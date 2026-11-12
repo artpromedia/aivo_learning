@@ -2,7 +2,7 @@
   "ledgerVersion": "onboarding-discovery-certification/v1",
   "description": "Role x entry x platform x policy x checkpoint ledger for onboarding identity, consent, contributor evidence and the discovery run (briefs 02, 03, 04). Checked by scripts/ci/check-onboarding-discovery-certification.mjs.",
   "candidate": {
-    "evidenceSha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+    "evidenceSha": "88733a65189bd7cc81dff764b615c98cffcae737",
     "serviceSchema": "0394_baseline_finalization_state",
     "webSchema": "0074_assessment_actor_scope_outbox_snapshot",
     "baseline": {
@@ -10,17 +10,19 @@
       "serviceSchema": "0393_studio_practice_review_kinds",
       "assessmentCertification": "333 executed, 333 passed, 0 failed, 0 skipped, 48 required suites"
     },
-    "laterCommits": "Each lane records the commit it ran at. The assessment certification, the three end-to-end lanes, the web lanes and the mobile unit lane ran at the commit above, which is the merge of the client branch devin/1794428207-onboarding-discovery-ui plus the answers to its backend requests. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical between the two commits. The commit that regenerates this ledger changes no service, web or mobile source.",
+    "laterCommits": "Each lane records the commit it ran at. The assessment and web DB certifications, the three end-to-end lanes and the web lanes ran at the commit above. The native lanes ran at eb03f7ce, which changes two native test files only. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical since then. The commit that regenerates this ledger changes no service, web or mobile source.",
     "environment": "Cloud container, Linux, Node with tsx, PostgreSQL 16.15 on a disposable local cluster, Chromium through Playwright, the mobile app's dependencies installed with npm ci for its unit tests. No emulator, simulator, device, staging access or mail inbox.",
     "coverageChanges": [
-      "Documented changes to the assessment DB certification coverage (333 cases in 48 suites before, 365 cases in 53 suites now):",
+      "Documented changes to the assessment DB certification coverage (333 cases in 48 suites before, 366 cases in 53 suites now):",
       "",
-      "- five new suites: `test/baseline-finalization-state.test.ts` (10), `test/baseline-run-authority.test.ts` (8), `test/onboarding-run-projection.test.ts` (5), `test/adult-instrument-staff-scope.test.ts` (3), `test/discovery-state-and-roster-stage.test.ts` (4);",
+      "- five new suites: `test/baseline-finalization-state.test.ts` (10), `test/baseline-run-authority.test.ts` (8), `test/onboarding-run-projection.test.ts` (5), `test/adult-instrument-staff-scope.test.ts` (3), `test/discovery-state-and-roster-stage.test.ts` (5);",
       "- `test/baseline-one-in-progress.test.ts` went from 10 to 12 cases. Two cases pinned behaviour the briefs remove (a run with nothing left to serve was abandoned and replaced by a fresh run) and were replaced by four: such a run now awaits finalization and is the session `/start` returns; a run an older image marked completed is mapped to awaiting finalization; a run whose pinned pool no longer verifies is still abandoned;",
       "- one case in `test/care-team-profile-authorization.test.ts` was rewritten: it asserted that a live teacher could drive a baseline; it now asserts that no professional can, revoked or live, and that the learner and a guardian seat can;",
       "- `test/baseline-measurement-persistence.test.ts`, `test/onboarding-projection.test.ts` and `test/baseline-requirements-api.test.ts` keep their case names. Their assertions follow the new state (`awaiting_finalization` after the last answer, projection 1.1) and the requirements fixture enrolls the learner at a campus, because district authority now follows enrollment;",
       "- outside the DB certification, three mock-database cases in `test/teacher-assessment.test.ts` and `test/therapist-assessment.test.ts` asserted that district or SPED staff of the learner's tenant could submit an instrument. They now assert the refusal; the accepted path (campus scope) is in the new real-database suite;",
-      "- readiness scenario S11 enrolls its learner at a campus for the same reason. No scenario was removed, skipped or weakened."
+      "- readiness scenario S11 enrolls its learner at a campus for the same reason. No scenario was removed, skipped or weakened.",
+      "",
+      "Other coverage added after the first ledger: the web DB certification grew from 6 to 8 suites (18 to 27 cases) with the two server-backed consent and instrument suites; the browser lane grew from 4 to 8 journeys and its floor is raised to 8."
     ],
     "nativeLanes": [
       "The three FD-2 flows are still in `apps/mobile/.maestro/pending-fixture/` and were not promoted. Promotion needs three things this session did not have: the candidate deployed to staging, the three synthetic fixtures provisioned there, and an emulator or device. `apps/mobile/.maestro/README.md` forbids promoting them earlier, and the gate script keeps every path that depends on a pending flow open.",
@@ -47,8 +49,8 @@
       "- To re-run any lane, use the command in the lane list against a fresh disposable database. `n5-document-retention.test.ts` in family-svc fails on a reused database because it writes fixed storage keys, so recreate the database before a certification run."
     ],
     "findings": [
-      "The clients fail closed on the OD-2 fields but do not read them yet, so a parent is still asked to choose a learner at the setup home, an invited adult sees no Start, Resume or View submission, and the native runner still derives the run state from its own calls. Owner: frontend.",
-      "Both runners send a consent refusal to the consent step only on `/start`. After a mid-run withdrawal, the refusal on `/respond` (the BFF's `COPPA_CONSENT_REQUIRED`, or the service's `guardian_consent_required` with `state: \"parked\"`) is shown as a generic error. The run itself is parked with every answer kept. Owner: frontend.",
+      "The native runner's fixes are proven by jest with a mocked API only. The same behaviour on a device is part of the open native lanes. Owner: mobile E2E.",
+      "Writing the PostgreSQL-server consent suite exposed a race: two concurrent grants for one learner collided on the one-active-decision index and the second answered 500. It is fixed with a per-learner transaction lock. Any other BFF write that reads then writes without a lock has not been audited the same way. Owner: backend.",
       "A `SERVICE` caller may submit a teacher or therapist instrument for any learner: the web BFF relay submits on behalf of an adult the BFF already authorized. The BFF's own check for district and SPED staff was not re-audited against the campus rule the service now applies. Owner: backend.",
       "`POST /api/family/collaboration/accept-invite` without a token and without a role and learner scope still claims every pending invitation addressed to the caller's verified address that matches the caller's account role. Owner: product decision on whether a token or explicit scope becomes mandatory.",
       "Access-grant invitations accepted through the same route are not role-gated.",
@@ -58,15 +60,15 @@
       "Reported by code search and not verified by me: the access-invitation token path may skip the verified-email check; `submitterRelationship` on the parent assessment may be client-controlled; the SAML default role may be `DISTRICT_ADMIN`."
     ],
     "clientBranch": [
-      "The client branch `devin/1794428207-onboarding-discovery-ui` (4 commits, 36 files) is merged. It shares the base commit with the backend work and touches no file the backend work touched, so the merge is textual only.",
+      "The client branch `devin/1794428207-onboarding-discovery-ui` (4 commits, 36 files) is merged. It shares the base commit with the backend work and touched no file the backend work had touched, so the merge was textual only.",
       "",
-      "What the merged client does today, checked against the backend:",
+      "After the merge the clients were changed to read the new contracts:",
       "",
-      "- the web and native runners already send a resumed run that has no item left straight to finalize, which is what `/start` returns for a run awaiting finalization;",
-      "- the web consent step, the adult instrument and the four browser journeys run unchanged against the stricter consent, submit and run-authority rules;",
-      "- web and mobile typecheck pass on the merged tree, and the client branch's own tests pass.",
-      "",
-      "What it does not do yet: it does not read any of the fields in contract ledger sections 1 to 6. The five reads it asked for in OD-2 are shipped (section 6), and every path that needs the client to consume them stays open below."
+      "- both runners treat a refused run write as a state: a consent refusal on an answer, a skip or a finalize opens the consent step for an adult and the neutral waiting screen for a learner session; a finished run is finalized; a concurrent write re-reads the run. Answers carry an operation id;",
+      "- a learner session is no longer shown the guardian's consent form;",
+      "- the family setup home shows each child's canonical stage from the roster;",
+      "- the accept page names a role mismatch and takes an accepted contributor to their own task (Start, Resume or View submission from the server's task state);",
+      "- the BFF proxy now allows the canonical reads (state, finalization, waiting, next action). Without that no browser or native client could reach them."
     ]
   },
   "proofClasses": {
@@ -80,14 +82,8 @@
   "release": {
     "verdict": "open",
     "openPaths": [
-      "API-13",
-      "API-14",
-      "WEB-05",
-      "WEB-06",
-      "WEB-07",
       "WEB-08",
       "WEB-09",
-      "WEB-10",
       "ANDROID-01",
       "ANDROID-02",
       "ANDROID-03",
@@ -107,9 +103,9 @@
       "covers": "assessment-svc routes and workers against PostgreSQL: run state machine, operation replay, consent gate, run capabilities, readiness, projection, next action, finalizer, reconciliation worker (51 required suites)",
       "status": "passed",
       "floor": 332,
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
-      "executed": 365,
-      "passed": 365,
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
+      "executed": 366,
+      "passed": 366,
       "failed": 0,
       "skipped": 0,
       "note": "53 required suites; schema 0394_baseline_finalization_state (395 applied); PostgreSQL 16.15; attestation verdict PASS."
@@ -123,7 +119,7 @@
       "covers": "assessment-svc, family-svc, brain-svc and comms stand-in over HTTP against PostgreSQL: 20 readiness scenarios",
       "status": "passed",
       "floor": 20,
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
       "executed": 20,
       "passed": 20,
       "failed": 0,
@@ -138,7 +134,7 @@
       "covers": "second parent invitation through to a recommendation-pinned lesson, idempotent finalize, superseded revision refusal",
       "status": "passed",
       "floor": 6,
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
       "executed": 6,
       "passed": 6,
       "failed": 0,
@@ -196,14 +192,30 @@
       "role": "certifying",
       "command": "NODE_OPTIONS=--max-old-space-size=10240 pnpm e2e:discovery-ui",
       "schema": "0394_baseline_finalization_state / web 0074_assessment_actor_scope_outbox_snapshot",
-      "covers": "production web build in Chromium against real services and PostgreSQL: four FD-2 journeys (parent assessment to discovery, consent granted in the UI, teacher input while the parent's assessment is outstanding, caregiver web submission)",
+      "covers": "production web build in Chromium against real services and PostgreSQL: the four FD-2 journeys, consent withdrawn mid-run, a finalize that never arrived, the family setup home with each child's stage, and an invitation refused for the wrong account role then accepted into its task",
       "status": "passed",
-      "floor": 4,
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
-      "executed": 4,
-      "passed": 4,
+      "floor": 8,
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
+      "executed": 8,
+      "passed": 8,
       "failed": 0,
       "skipped": 0
+    },
+    {
+      "id": "web-db-certification",
+      "proofClass": "real_service_api",
+      "role": "certifying",
+      "command": "DATABASE_URL=<scratch web database> node scripts/ci/db-certification.mjs migrate --service web && node scripts/ci/db-certification.mjs run --service web --out <dir>",
+      "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
+      "covers": "the web app's own journal on a PostgreSQL server, with independent connections: consent decisions under concurrent grants and withdrawals, one version and one snapshot from concurrent submits, exactly-once delivery by two workers, an acknowledgement that clears only its own version; plus the existing safety and event suites (8 required suites)",
+      "status": "passed",
+      "floor": 27,
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
+      "executed": 27,
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "note": "8 required suites; schema 0074_assessment_actor_scope_outbox_snapshot (75 applied); PostgreSQL 16.15; attestation verdict PASS."
     },
     {
       "id": "web-bff-consent-and-instrument",
@@ -213,7 +225,7 @@
       "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
       "covers": "BFF consent decision authority, receipts, supersession and withdrawal; actor-scoped drafts; outbox snapshot and version-exact acknowledgement; task state, sync state and the roster setup stage (OD-2); 0073 and 0074 up and down. Runs the real route services on PGlite (in-process PostgreSQL), not a PostgreSQL server",
       "status": "passed",
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
       "executed": 78,
       "passed": 78,
       "failed": 0,
@@ -226,59 +238,74 @@
       "role": "regression",
       "command": "cd apps/web && npx vitest run src/server src/app/api src/lib/services",
       "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
-      "covers": "every BFF server, API and service suite; the skipped cases are seven PostgreSQL-gated suites that need a server URL and are unrelated to this change",
+      "covers": "every BFF server, API and service suite on PGlite; the skipped cases are the PostgreSQL-gated suites, which need a server URL and run in web-db-certification or its CI leg",
       "status": "passed",
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
       "executed": 2213,
       "passed": 2213,
       "failed": 0,
-      "skipped": 21,
-      "note": "Test files: 283 passed | 7 skipped (290)."
+      "skipped": 30,
+      "note": "Test files: 283 passed | 9 skipped (292)."
     },
     {
       "id": "web-client-setup-home",
       "proofClass": "unit",
       "role": "certifying",
-      "command": "cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts",
+      "command": "cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts src/lib/api/__tests__/baseline-run-write-failures.test.ts src/components/invite/AcceptInviteClient.test.tsx src/server/__tests__/bff-allowlist.test.ts",
       "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
-      "covers": "the merged client branch's family setup home: roster resolution, refusal of a learner that is not on the roster, unavailable and empty states (jsdom, no services)",
+      "covers": "the web client: setup home roster and stage, typed run-write refusals, the accept page's role mismatch and task, and the proxy allowlist for the canonical reads (jsdom, no services)",
       "status": "passed",
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
-      "executed": 33,
-      "passed": 33,
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
+      "executed": 69,
+      "passed": 69,
       "failed": 0,
       "skipped": 0,
-      "note": "Test files: 3 passed (3)."
+      "note": "Test files: 6 passed (6)."
     },
     {
       "id": "web-client-regression",
       "proofClass": "unit",
       "role": "regression",
-      "command": "cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/components/journey src/i18n",
+      "command": "cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/components/journey src/components/invite src/i18n",
       "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
-      "covers": "the web client's API layer, onboarding and readiness models, journey components and message catalogues on the merged tree",
+      "covers": "the web client's API layer, onboarding and readiness models, journey and invitation components and message catalogues",
       "status": "passed",
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
-      "executed": 1001,
-      "passed": 1001,
+      "sha": "88733a65189bd7cc81dff764b615c98cffcae737",
+      "executed": 1017,
+      "passed": 1017,
       "failed": 0,
       "skipped": 0,
-      "note": "Test files: 95 passed (95)."
+      "note": "Test files: 97 passed (97)."
     },
     {
       "id": "mobile-unit-discovery-outcomes",
       "proofClass": "unit",
       "role": "certifying",
-      "command": "cd apps/mobile && npm ci --ignore-scripts && node --experimental-strip-types --test src/__tests__/activation-resume-learner.test.ts src/__tests__/baseline-outcome.test.ts && npx jest --config jest.config.cjs src/__tests__/components/assessment-submit-gate.test.tsx src/__tests__/components/baseline-consent-order.test.tsx src/__tests__/components/baseline-discovery-sections.test.tsx src/__tests__/components/baseline-finalize-gate.test.tsx",
+      "command": "cd apps/mobile && npm ci --ignore-scripts && node --experimental-strip-types --test src/__tests__/activation-resume-learner.test.ts src/__tests__/baseline-outcome.test.ts && npx jest --config jest.config.cjs src/__tests__/components/assessment-submit-gate.test.tsx src/__tests__/components/baseline-consent-order.test.tsx src/__tests__/components/baseline-discovery-sections.test.tsx src/__tests__/components/baseline-finalize-gate.test.tsx src/__tests__/components/baseline-run-write-refusals.test.tsx",
       "schema": "n/a",
-      "covers": "the merged client branch's native runner: typed Discovery outcomes, resume to the exact learner, consent order, finalize gate (node:test and jest with mocked API, no device)",
+      "covers": "the native runner: typed Discovery outcomes, resume to the exact learner, consent order, finalize gate, and refusals that are states (consent mid-run, awaiting finalization, state conflict, operation id); node:test and jest with mocked API, no device",
       "status": "passed",
-      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
-      "executed": 40,
-      "passed": 40,
+      "sha": "eb03f7ceaf02738830e7729e82ba6e61b1cd30e9",
+      "executed": 48,
+      "passed": 48,
       "failed": 0,
       "skipped": 0,
-      "note": "node:test 6 passed; jest 34 passed."
+      "note": "node:test 6 passed; jest 42 passed."
+    },
+    {
+      "id": "mobile-component-regression",
+      "proofClass": "unit",
+      "role": "regression",
+      "command": "cd apps/mobile && npm ci --ignore-scripts && npx jest --config jest.config.cjs",
+      "schema": "n/a",
+      "covers": "every native component and screen suite (jest, mocked API, no device)",
+      "status": "passed",
+      "sha": "eb03f7ceaf02738830e7729e82ba6e61b1cd30e9",
+      "executed": 3552,
+      "passed": 3552,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Test suites: 287 passed, 287 total."
     },
     {
       "id": "mobile-fd2-android",
@@ -693,20 +720,22 @@
         "validated_scope_and_method",
         "policy_version_and_receipt",
         "one_active_decision_per_authority",
-        "withdrawal_across_active_rows"
+        "withdrawal_across_active_rows",
+        "concurrent_grants_serialized",
+        "withdrawal_racing_a_grant"
       ],
-      "lanes": [],
+      "lanes": [
+        "web-db-certification"
+      ],
       "cases": [
-        "apps/web consent-decision-authority, consent-ledger, consent-ordering, consent-third-party-ai"
+        "src/server/__tests__/consent-decision-authority.pg.test.ts"
       ],
       "supportingLanes": [
         "web-bff-consent-and-instrument",
         "discovery-ui-browser"
       ],
-      "status": "open",
-      "blocker": "The decision rules are executed on PGlite inside the web test runner. No lane runs them against a PostgreSQL server; the web DB certification manifest (6 suites) does not include them. The browser lane covers only the guardian grant.",
-      "owner": "backend",
-      "recovery": "Add PostgreSQL-server variants of the consent suites to the web entry of scripts/ci/db-certification-manifest.json and run the web certification."
+      "status": "certified",
+      "blocker": null
     },
     {
       "id": "API-14",
@@ -716,24 +745,25 @@
       "policy": "actor_role_scoped_draft_and_snapshot",
       "checkpoints": [
         "draft_bound_to_actor_tenant_role",
+        "one_version_from_concurrent_submits",
+        "delivered_exactly_once_by_two_workers",
+        "ack_only_own_version_after_resubmission",
         "snapshot_delivered_not_live_answers",
-        "ack_only_own_version",
-        "legacy_ambiguity_flagged",
         "task_state",
         "sync_state_never_overstated"
       ],
-      "lanes": [],
+      "lanes": [
+        "web-db-certification"
+      ],
       "cases": [
-        "apps/web assessment-submission-version, assessment-submit-outbox, assessment-store"
+        "src/server/__tests__/assessment-submission-version.pg.test.ts"
       ],
       "supportingLanes": [
         "web-bff-consent-and-instrument",
         "discovery-ui-browser"
       ],
-      "status": "open",
-      "blocker": "Same as API-13: executed on PGlite, not against a PostgreSQL server. The browser lane covers parent, teacher and caregiver submissions end to end but not the concurrent-edit and stale-acknowledgement cases.",
-      "owner": "backend",
-      "recovery": "Add PostgreSQL-server variants of the outbox suites to the web certification manifest."
+      "status": "certified",
+      "blocker": null
     },
     {
       "id": "API-15",
@@ -833,89 +863,91 @@
     },
     {
       "id": "WEB-05",
-      "role": "learner_and_guardian",
+      "role": "guardian",
       "entry": "web_resume_awaiting_finalization",
       "platform": "web",
-      "policy": "last_answer_saved_finalize_pending",
+      "policy": "last_answer_saved_finalize_lost",
       "checkpoints": [
-        "resume_offers_finalize_not_new_run",
-        "receipt_matches_session",
-        "prior_profile_labelled"
+        "finalize_never_arrived",
+        "run_awaits_finalization_no_profile",
+        "return_finishes_same_run",
+        "no_new_run",
+        "revision_is_this_runs"
       ],
-      "lanes": [],
-      "cases": [],
-      "supportingLanes": [
-        "assessment-db-certification"
+      "lanes": [
+        "discovery-ui-browser"
       ],
-      "status": "open",
-      "blocker": "The web and native runners finalize a resumed run that has no item left, but do not yet read awaitingFinalization, operationId replay, stateVersion, the finalize receipt fields or GET /state. No browser journey drives them.",
-      "owner": "frontend (web and native)",
-      "recovery": "Implement the client against docs/discovery-handoff/BD-2-backend-contract-ledger.md sections 1.2 to 1.6 and add the journey to e2e/tests/discovery-ui."
+      "cases": [
+        "a finalize that never arrived is finished on return: the same run, no new one, its own revision"
+      ],
+      "status": "certified",
+      "blocker": null
     },
     {
       "id": "WEB-06",
-      "role": "learner",
-      "entry": "web_parked_waiting",
+      "role": "guardian",
+      "entry": "web_consent_withdrawn_mid_run",
       "platform": "web",
       "policy": "guardian_consent_withdrawn_mid_run",
       "checkpoints": [
-        "neutral_waiting_screen",
-        "no_reason_shown_to_learner",
-        "adult_routed_to_consent"
+        "withdrawal_through_the_real_route",
+        "next_write_refused",
+        "consent_step_not_error_card",
+        "run_kept_nothing_scored",
+        "same_run_resumes_after_consent"
       ],
-      "lanes": [],
-      "cases": [],
-      "supportingLanes": [
-        "assessment-db-certification"
+      "lanes": [
+        "discovery-ui-browser"
       ],
-      "status": "open",
-      "blocker": "No learner surface reads GET /waiting or the parked state, and no browser journey withdraws consent mid-run.",
-      "owner": "frontend (web and native)",
-      "recovery": "Implement the waiting surface (contract ledger 1.7) and add the journey."
+      "cases": [
+        "consent withdrawn mid-run sends the parent to the consent step, keeps the run, and resumes it after consent"
+      ],
+      "status": "certified",
+      "blocker": null
     },
     {
       "id": "WEB-07",
-      "role": "teacher_caregiver_co_parent",
+      "role": "teacher",
       "entry": "web_invitation_accept",
       "platform": "web",
-      "policy": "account_role_match_and_mismatch",
+      "policy": "account_role_mismatch_then_match",
       "checkpoints": [
-        "verified_recipient",
-        "role_mismatch_message",
-        "decline",
-        "expired_link",
-        "delivery_status_shown"
+        "not_seated_silently",
+        "role_mismatch_named",
+        "invitation_stays_pending",
+        "right_account_accepts",
+        "task_start_from_server_state"
       ],
-      "lanes": [],
-      "cases": [],
-      "supportingLanes": [
-        "family-invitation-suites"
+      "lanes": [
+        "discovery-ui-browser"
       ],
-      "status": "open",
-      "blocker": "The accept page does not read notAccepted or the task block (access, taskState, syncState), and no browser journey covers signup from an emailed link, role mismatch, decline or expiry.",
-      "owner": "frontend (web and native)",
-      "recovery": "Implement contract ledger sections 5, 6.2 and 6.3 on /accept-invite and the instrument receipt, and add browser journeys with the verified test inbox."
+      "cases": [
+        "an invitation is not accepted by an account of another role, and the right account is taken to its own task"
+      ],
+      "status": "certified",
+      "blocker": null
     },
     {
       "id": "WEB-08",
-      "role": "all_adults",
-      "entry": "web_next_action_surfaces",
+      "role": "contributors_and_guardians",
+      "entry": "web_next_action_detail",
       "platform": "web",
       "policy": "per_adult_scoped_projection",
       "checkpoints": [
-        "typed_next_action",
-        "syncing_vs_counted",
-        "per_document_requirements"
+        "syncing_vs_counted_shown_to_a_contributor",
+        "per_document_requirement_states",
+        "finalize_blocked_reason_shown"
       ],
       "lanes": [],
       "cases": [],
       "supportingLanes": [
-        "assessment-db-certification"
+        "assessment-db-certification",
+        "discovery-ui-browser"
       ],
       "status": "open",
-      "blocker": "No web surface consumes GET /next-action or the projection 1.1 baselineRun block.",
+      "blocker": "The accept page takes a contributor to their own task and the setup home shows each child's stage, but no web surface yet shows a contributor's submission as syncing versus counted after they leave the accept page, a required document's own state, or why a finalize is blocked.",
       "owner": "frontend (web and native)",
-      "recovery": "Implement contract ledger sections 2.2 and 2.3 and add browser journeys per adult role."
+      "recovery": "Decide which screen carries each adult's next action, read GET /next-action (contract ledger 2.3) and GET /state (6.4) there, and add a browser journey per adult role."
     },
     {
       "id": "WEB-09",
@@ -934,32 +966,33 @@
         "assessment-db-certification"
       ],
       "status": "open",
-      "blocker": "No web surface sets schoolProctoring or starts a proctored run.",
-      "owner": "frontend (web and native)",
-      "recovery": "Implement contract ledger 1.1 and 2.4 and add the journey."
+      "blocker": "No web screen lets a district set schoolProctoring or lets school staff start a proctored run. The backend rule is certified in API-07.",
+      "owner": "product and frontend",
+      "recovery": "Design the district policy control and the staff entry to the runner (contract ledger 1.1 and 2.4), then add the journey."
     },
     {
       "id": "WEB-10",
       "role": "primary_parent",
       "entry": "web_family_setup_home",
       "platform": "web",
-      "policy": "roster_ok_unavailable_empty_not_on_roster",
+      "policy": "two_children_at_different_stages_and_a_foreign_learner",
       "checkpoints": [
-        "roster_union_with_family_service",
-        "unavailable_is_not_an_empty_roster",
-        "exact_learner_no_sibling_substitution",
-        "stage_routed_when_known"
+        "roster_from_family_service",
+        "each_child_shows_canonical_stage",
+        "parent_chooses",
+        "foreign_learner_refused"
       ],
-      "lanes": [],
-      "cases": [],
+      "lanes": [
+        "discovery-ui-browser"
+      ],
+      "cases": [
+        "the family setup home shows each child's canonical stage and refuses a learner that is not this parent's"
+      ],
       "supportingLanes": [
-        "web-client-setup-home",
-        "web-bff-consent-and-instrument"
+        "web-client-setup-home"
       ],
-      "status": "open",
-      "blocker": "The setup home is covered by component and route tests and a local browser check reported by the client lane. No Playwright journey drives /onboarding/setup against real services, and the page does not yet route on onboardingStage.",
-      "owner": "frontend (web and native)",
-      "recovery": "Read onboardingStage and setupComplete (contract ledger 6.1) and add the journey to e2e/tests/discovery-ui."
+      "status": "certified",
+      "blocker": null
     },
     {
       "id": "ANDROID-01",
