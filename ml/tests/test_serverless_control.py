@@ -451,6 +451,7 @@ def test_sparse_endpoint_read_is_completed_from_authoritative_reads(monkeypatch)
     }
     actual.update(gpuCount=1, gpuTypeIds=["NVIDIA A100-SXM4-80GB"])
     assert control.observation_issues(expected, actual) == []
+    client = control.ServerlessClient()
     monkeypatch.setattr(client, "_request", sparse_reads(image="other", data_center="EU-RO-1"))
     assert set(
         control.observation_issues(
@@ -644,3 +645,68 @@ def test_service_and_ci_keep_durable_shutdown_contract():
     assert "TimeoutStopSec=infinity\n" in unit
     workflow = (root / ".github/workflows/model-runtime-qualification.yml").read_text()
     assert "tests/test_serverless_control.py" in workflow
+
+
+def test_resident_loop_stays_inside_provider_rest_quota(campaign, monkeypatch):
+    """RunPod REST allows 450/hour and 5400/day per key; a 10s loop exhausted it."""
+    controller, _, clock, ledger = campaign
+    controller.prepare()
+    config = controller.plan
+    rest_calls = []
+
+    def request(method, path, body=None, base=control.API_BASE):
+        if base == control.API_BASE:
+            rest_calls.append(clock())
+        if method == "PATCH":
+            return {}
+        if path.startswith("/billing/"):
+            endpoint_id = path.split("endpointId=")[1].split("&")[0]
+            return [{"endpointId": endpoint_id, "amount": 0.25}]
+        for e in config["endpoints"]:
+            if path.startswith(f"/endpoints/{e['endpointId']}?"):
+                return {
+                    "id": e["endpointId"],
+                    "templateId": e["templateId"],
+                    "gpuCount": 1,
+                    "gpuTypeIds": [e["gpuTypeId"]],
+                    "networkVolumeId": e["volumeId"],
+                    "template": {"id": e["templateId"]},
+                    "workersMin": 0,
+                    "workersMax": 0,
+                    "workers": [],
+                }
+            if path == f"/templates/{e['templateId']}":
+                return {"id": e["templateId"], "imageName": e["image"]}
+        assert path == "/networkvolumes/volume"
+        return {"id": "volume", "dataCenterId": "US-KS-2"}
+
+    client = control.ServerlessClient(clock=clock)
+    monkeypatch.setattr(client, "_request", request)
+    resident = control.Controller(config, controller.directory, ledger, client, clock)
+    report = resident.tick(stop=True)
+    started = clock()
+    while clock() - started < 3600:
+        clock.value += control.poll_seconds(report)
+        report = resident.tick()
+        assert report["status"] == "STOPPED_VERIFIED_BILLING_HELD", report["issues"]
+    assert report["measuredUsd"] == pytest.approx(0.5)
+    last_hour = [t for t in rest_calls if t > clock() - 3600]
+    assert len(last_hour) <= 5400 / 24
+    assert control.SETTLED_POLL_SECONDS < control.STALE_SECONDS
+
+
+def test_confirmed_zero_skips_patch_until_a_readback_stops_confirming(campaign):
+    controller, provider, clock, _ = campaign
+    controller.prepare()
+    controller.tick(stop=True)
+    clock.value += control.POLL_SECONDS
+    assert controller.tick()["status"] == "STOPPED_VERIFIED_BILLING_HELD"
+    provider.disabled.clear()
+    clock.value += control.POLL_SECONDS
+    controller.tick()
+    assert provider.disabled == []
+    provider.observations["endpoint-0"]["workersMax"] = 1
+    clock.value += control.POLL_SECONDS
+    result = controller.tick()
+    assert provider.disabled == ["endpoint-0"]
+    assert result["stoppedVerified"] is False

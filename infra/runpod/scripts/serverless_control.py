@@ -20,6 +20,7 @@ from aivo_runpod.serverless_control import (
     ControlRefused,
     ProviderUnavailable,
     ServerlessClient,
+    poll_seconds,
 )
 
 
@@ -66,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(report, sort_keys=True), flush=True)
                 if stopping and report["status"] == "STOPPED_VERIFIED_BILLING_HELD":
                     return 0
-                time.sleep(POLL_SECONDS)
+                time.sleep(POLL_SECONDS if stopping else poll_seconds(report))
     except (OSError, ValueError, ProviderUnavailable) as exc:
         detail = (
             str(exc)

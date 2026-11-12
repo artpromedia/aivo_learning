@@ -29,6 +29,13 @@ KIND = "aivo.serverless-control-plan/1"
 STATE_KIND = "aivo.serverless-control-state/1"
 POLL_SECONDS = 10
 STALE_SECONDS = 60
+# RunPod REST allows 450 requests/hour and 5400/day per account key, shared by
+# every tool using that key. A 10s loop issuing ~5 REST calls exhausted it and
+# turned every later readback into a 429, so verification could never complete.
+ACTIVE_POLL_SECONDS = 30
+SETTLED_POLL_SECONDS = 45  # must stay below STALE_SECONDS (heartbeat-gap check)
+BILLING_REFRESH_SECONDS = 300
+TEMPLATE_REFRESH_SECONDS = 600
 API_BASE = "https://rest.runpod.io/v1"
 GRAPHQL_URL = "https://api.runpod.io/graphql"
 HEALTH_BASE = "https://api.runpod.ai/v2"
@@ -168,6 +175,12 @@ class _NoRedirect(HTTPRedirectHandler):
 class ServerlessClient:
     """Fixed-origin, bounded reads plus the ONE shutdown-only PATCH."""
 
+    def __init__(self, clock: Callable[[], float] = time.monotonic) -> None:
+        self.clock = clock
+        self._template_images: dict[str, tuple[float, Any]] = {}
+        # A network volume cannot move between data centers.
+        self._volume_data_centers: dict[str, Any] = {}
+
     def _request(
         self, method: str, path: str, body: bytes | None = None, base: str = API_BASE
     ) -> Any:
@@ -224,9 +237,16 @@ class ServerlessClient:
             and "imageName" not in template
             and isinstance(template_id, str)
         ):
-            read = self._request("GET", f"/templates/{self._id(template_id)}")
-            if isinstance(read, dict) and read.get("id") == template_id:
-                value["template"] = {**template, "imageName": read.get("imageName")}
+            cached = self._template_images.get(template_id)
+            if cached is None or self.clock() - cached[0] >= TEMPLATE_REFRESH_SECONDS:
+                read = self._request("GET", f"/templates/{self._id(template_id)}")
+                if isinstance(read, dict) and read.get("id") == template_id:
+                    cached = (self.clock(), read.get("imageName"))
+                    self._template_images[template_id] = cached
+                else:
+                    cached = None
+            if cached is not None:
+                value["template"] = {**template, "imageName": cached[1]}
         volumes = value.get("networkVolumeIds")
         if volumes is None:
             volumes = [value.get("networkVolumeId")]
@@ -237,9 +257,12 @@ class ServerlessClient:
             and len(volumes) == 1
             and isinstance(volumes[0], str)
         ):
-            read = self._request("GET", f"/networkvolumes/{self._id(volumes[0])}")
-            if isinstance(read, dict) and read.get("id") == volumes[0]:
-                value["dataCenterIds"] = [read.get("dataCenterId")]
+            if volumes[0] not in self._volume_data_centers:
+                read = self._request("GET", f"/networkvolumes/{self._id(volumes[0])}")
+                if isinstance(read, dict) and read.get("id") == volumes[0]:
+                    self._volume_data_centers[volumes[0]] = read.get("dataCenterId")
+            if volumes[0] in self._volume_data_centers:
+                value["dataCenterIds"] = [self._volume_data_centers[volumes[0]]]
         if value.get("workers") is None:
             value["workers"] = self._workers(endpoint_id)
         return value
@@ -299,6 +322,13 @@ class ServerlessClient:
         return total
 
 
+def poll_seconds(report: dict[str, Any]) -> int:
+    """Resident loop interval that keeps REST reads inside the provider quota."""
+    if report.get("status") in {"SUPERVISING", "SHUTDOWN_PENDING"}:
+        return ACTIVE_POLL_SECONDS
+    return SETTLED_POLL_SECONDS
+
+
 def observation_issues(expected: dict[str, Any], actual: dict[str, Any]) -> list[str]:
     issues = []
     for field, value in {
@@ -354,6 +384,11 @@ class Controller:
         self.path = state_dir / "state.json"
         self.campaign = "serverless:" + plan["campaignId"]
         self.failed_closed = False
+        # Endpoints whose latest readback, taken after an earlier tick already
+        # sent shutdown, was a clean 0/0 with no workers; the PATCH is re-sent
+        # once a readback stops confirming that.
+        self.confirmed_zero: set[str] = set()
+        self.billing: dict[str, tuple[float, float]] = {}
 
     @contextlib.contextmanager
     def lock(self) -> Iterator[None]:
@@ -493,6 +528,8 @@ class Controller:
             except (OSError, ValueError, KeyError) as exc:
                 issues.append(f"shutdown-scope-recovery-unavailable:{type(exc).__name__}")
         for endpoint in endpoints:
+            if endpoint["endpointId"] in self.confirmed_zero:
+                continue
             try:
                 self.provider.disable(endpoint["endpointId"])
             except (ProviderUnavailable, ControlRefused) as exc:
@@ -514,6 +551,7 @@ class Controller:
                 "stoppedVerified": False,
             }
         now = self.clock()
+        already_stopping = state["shutdownRequested"]
         issues: list[str] = []
         if now < state["lastSeenAt"] or now - state["lastSeenAt"] > STALE_SECONDS:
             issues.append("controller-heartbeat-gap-or-clock-reversal")
@@ -543,6 +581,7 @@ class Controller:
         billed, observed_rate = 0.0, 0.0
         for endpoint in self.plan["endpoints"]:
             endpoint_id, model = endpoint["endpointId"], endpoint["modelId"]
+            self.confirmed_zero.discard(endpoint_id)
             try:
                 actual = self.provider.endpoint(endpoint_id)
                 mismatch = observation_issues(endpoint, actual)
@@ -552,6 +591,8 @@ class Controller:
                     and actual["workersMin"] == actual["workersMax"] == 0
                     and actual["workers"] == []
                 )
+                if zero and already_stopping:
+                    self.confirmed_zero.add(endpoint_id)
                 all_zero &= zero
                 worker_rate = 0.0
                 for worker in actual.get("workers", []):
@@ -561,9 +602,14 @@ class Controller:
                 observed_rate += max(endpoint["rateCeilingUsdPerHour"], worker_rate)
                 if worker_rate > endpoint["rateCeilingUsdPerHour"]:
                     issues.append(f"{model}:worker-price-over-ceiling")
-                billed += self.provider.billed(
-                    endpoint_id, state["startedAt"], max(now, state["lastSeenAt"])
-                )
+                end = max(now, state["lastSeenAt"])
+                cached = self.billing.get(endpoint_id)
+                # Billing is hour-bucketed and lags; accrual already charges
+                # elapsed time at the rate ceiling, so a bounded refresh is safe.
+                if cached is None or not 0 <= end - cached[0] < BILLING_REFRESH_SECONDS:
+                    cached = (end, self.provider.billed(endpoint_id, state["startedAt"], end))
+                    self.billing[endpoint_id] = cached
+                billed += cached[1]
             except (ProviderUnavailable, ControlRefused, TypeError) as exc:
                 all_zero = False
                 issues.append(f"{model}:observation-unavailable:{type(exc).__name__}")
@@ -582,6 +628,8 @@ class Controller:
             state["shutdownRequested"] = True
             if issues:
                 state["zeroSince"] = None
+            issues.extend(self._disable())
+        elif state["shutdownRequested"] and not all_zero:
             issues.extend(self._disable())
         if state["shutdownRequested"] and all_zero and not issues:
             if state["zeroSince"] is None:
