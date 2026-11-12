@@ -6,17 +6,17 @@ The JSON file is the record. `pnpm onboarding-discovery:certification` checks it
 exits nonzero while any path is open; `pnpm onboarding-discovery:certification:structure`
 checks only that the ledger is internally consistent.
 
-**Release verdict: open.** 27 of 35 paths are certified. 8 are open, and each open path names its blocker, owner and recovery below.
+**Release verdict: open.** 28 of 36 paths are certified. 8 are open, and each open path names its blocker, owner and recovery below.
 
 ## Candidate
 
 | | |
 | --- | --- |
-| Candidate commit | `c31b7e6c9424d2cc325041abe7c5a0190c1a34d7` |
+| Candidate commit | `2785adaa9c15123e8b61ee65e84943afe67e6e36` |
 | Service schema | `0394_baseline_finalization_state` (395 journal entries applied to a fresh database) |
 | Web BFF schema | `0074_assessment_actor_scope_outbox_snapshot` |
 | Pre-change baseline | `347925ee848cea1ec4c08cb00bfc01d7e74eded9`, schema `0393_studio_practice_review_kinds`: assessment-svc certification 333 executed, 333 passed, 0 failed, 0 skipped, 48 required suites |
-| Commits per lane | Each lane records the commit it ran at. The browser lane, the web lanes, the web DB certification and the native unit lanes ran at the candidate commit above; the browser lane ran with a full production build of that commit's tree. The assessment DB certification and the readiness and golden-journey end-to-end lanes ran at 88733a65189bd7cc81dff764b615c98cffcae737: no file under `services/` or `packages/` changed between that commit and the candidate, and the only `e2e/` changes are the browser lane's own files. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical since then. The commits after the candidate change documentation, this ledger and one label in the ledger's renderer; they change no service, web, native or test source. |
+| Commits per lane | Each lane records the commit it ran at. The browser lane (with a full production build), the web lanes and the web DB certification ran at the candidate commit above, after the school proctoring branch was merged. The native unit lanes, the family-svc certification, the invitation suites and the readiness and golden-journey end-to-end lanes ran at 87eb438501cd98e767833181089e70e1931b3914, the commit before it: the candidate differs from that commit by one import on a web page (`apps/web/src/app/parent/learners/[learnerId]/readiness/page.tsx`), which none of those lanes builds or imports. The assessment DB certification ran at 88733a65189bd7cc81dff764b615c98cffcae737: no file under `services/assessment-svc` or `packages/db`, and no package assessment-svc depends on, changed between that commit and the candidate. The 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; `packages/db` is byte-identical since then. The commit that regenerates this ledger changes documentation and the ledger only. |
 | Environment | Cloud container, Linux, Node with tsx, PostgreSQL 16.15 on a disposable local cluster, Chromium through Playwright, the mobile app's dependencies installed with npm ci for its unit tests. No hardware virtualization, so no usable Android emulator (measured below); no iOS simulator (Linux); no device, staging access or mail inbox. |
 
 All identities, learners, families and schools in every lane are synthetic and are
@@ -40,6 +40,16 @@ A later change closed the next-action detail (path WEB-08) on screens that alrea
 - the instrument's submitted panel already showed a contributor whether their submission was syncing or synced. The browser journey written for it holds the canonical store and found a defect: a teacher whose required submission was still syncing was told "Discovery doesn't wait for it". A requirement addressed to a whole role belongs to no member until a submission is confirmed, so the contributor's readiness has no row for it. The receipt (web and native) now reads the adult's own obligations from `GET /next-action` beside readiness, and says the status is unavailable when it cannot tell. The journey sees "syncing" and no claim that the input counted, lifts the hold, and sees the same submission counted once without a resubmit;
 - the setup home's checklist compared requirement rows against `<role>_report` names, which the backend never sends (it sends `<role>_assessment`). On real data the parent's own instrument was listed twice and never recognised as theirs. Rows are now read in the backend's vocabulary, the signed-in adult's own row comes from `GET /next-action`, another adult's requirement offers no Start, and each required document is its own row named by its type;
 - the web runner showed one generic error for every finalize refusal. It now names the reason as the native runner already did (a required input that went missing, an unresolvable grade, an unavailable service, a transaction failure), sends a learner session to the waiting screen, and offers Retry only where a retry can help.
+
+The branch `feat/discovery-school-proctoring` is merged (the school proctoring UI plus 16 other commits from its integration line: iep-svc, learning-svc, the tutor evaluation, lesson-shell, pedagogy, RunPod control and CI gates). It adds:
+
+- a per-learner district control on the district learner page, a read-only copy for school staff, and one read-only line for a parent when proctoring is permitted;
+- a staff entry on the teacher's roster and learner page and on the school admin's learner page, in five states (start, resume, not permitted, waiting on the family, and no entry at all when the learner is out of scope);
+- the proctored run at `/discovery/:learnerId`: a banner that names the facilitator and the learner for the whole run, calm stops for a withdrawn policy, a withdrawn consent and a lost connection, and a plain receipt at the end with no profile, levels or scores.
+
+Three files conflicted, all in the web client, because both branches had taught the runner about refused writes. They were resolved so both behaviours are kept: one relabel function and one operation id per serving; a consent refusal opens the form for a parent, the waiting screen for a learner and the proctor's own stop for school staff; the typed finalize card stays for parents. While merging I found that `data-testid="baseline-error"` had been on the wrong card, so a journey's "no error card" check could not see the generic error card; it is on the right card now.
+
+One release gate failed on the merged tree, and fails on the source branch itself: the surface-contract gate reported the parent readiness page's `api.getBaselineRequirements(...)` call as a call with no export, because the gate does not follow the API index's star re-exports. The page now imports the function from its own module, as the district card does, and the web BFF regression passes again.
 
 ## Proof classes
 
@@ -67,12 +77,12 @@ Counts are executed / passed / failed / skipped.
 | `family-invitation-suites` | real_service_api | 45 / 45 / 0 / 0 | 45 | family-svc invitation routes against PostgreSQL: seating eligibility, role-verified accept, single-use token, expiry, decline, truthful email delivery, outbox mirror |
 | `family-db-certification` | real_service_api | 699 / 699 / 0 / 0 |  | every required family-svc DB suite (111) under the runtime role |
 | `service-migration-0394` | real_service_api | 8 / 8 / 0 / 0 | 8 | 0394 forward mapping of legacy rows, DB-enforced vocabularies, consent gate lock, down file, forward again |
-| `discovery-ui-browser` | browser | 11 / 11 / 0 / 0 | 11 | production web build in Chromium against real services and PostgreSQL: the four FD-2 journeys, consent withdrawn mid-run, a finalize that never arrived, the family setup home with each child's stage, an invitation refused for the wrong account role then accepted into its task, a finalize blocked by a required input that went missing, the setup home's rows for each adult and each required document, and a contributor's submission shown as syncing and then counted |
+| `discovery-ui-browser` | browser | 12 / 12 / 0 / 0 | 12 | production web build in Chromium against real services and PostgreSQL: the four FD-2 journeys, consent withdrawn mid-run, a finalize that never arrived, the family setup home with each child's stage, an invitation refused for the wrong account role then accepted into its task, a finalize blocked by a required input that went missing, the setup home's rows for each adult and each required document, a contributor's submission shown as syncing and then counted, and a school-proctored run that starts only while the district permits it and stops calmly when it is withdrawn |
 | `web-db-certification` | real_service_api | 27 / 27 / 0 / 0 | 27 | the web app's own journal on a PostgreSQL server, with independent connections: consent decisions under concurrent grants and withdrawals, one version and one snapshot from concurrent submits, exactly-once delivery by two workers, an acknowledgement that clears only its own version; plus the existing safety and event suites (8 required suites) |
 | `web-bff-consent-and-instrument` | unit | 78 / 78 / 0 / 0 |  | BFF consent decision authority, receipts, supersession and withdrawal; actor-scoped drafts; outbox snapshot and version-exact acknowledgement; task state, sync state and the roster setup stage (OD-2); 0073 and 0074 up and down. Runs the real route services on PGlite (in-process PostgreSQL), not a PostgreSQL server |
 | `web-bff-regression` | unit (regression only) | 2213 / 2213 / 0 / 30 |  | every BFF server, API and service suite on PGlite; the skipped cases are the PostgreSQL-gated suites, which need a server URL and run in web-db-certification or its CI leg |
-| `web-client-setup-home` | unit | 191 / 191 / 0 / 0 |  | the web client: setup home roster and stage, the setup checklist's rows (the backend's evidence vocabulary, the signed-in adult's own row, one row per required document), the contributor receipt (a role-wide requirement is read from the adult's own obligations, never guessed), typed run-write and finalize refusals, the accept page's role mismatch and task, and the proxy allowlist for the canonical reads (jsdom, no services) |
-| `web-client-regression` | unit (regression only) | 1138 / 1138 / 0 / 0 |  | the web client's API layer, onboarding and readiness models, journey and invitation components and message catalogues |
+| `web-client-setup-home` | unit | 209 / 209 / 0 / 0 |  | the web client: setup home roster and stage, the setup checklist's rows (the backend's evidence vocabulary, the signed-in adult's own row, one row per required document), the contributor receipt (a role-wide requirement is read from the adult's own obligations, never guessed), typed run-write and finalize refusals, the accept page's role mismatch and task, the proxy allowlist for the canonical reads, and school proctoring (the district control keeps the district's own rows on a write, the staff entry's states, and the proctored runner's calm stops) (jsdom, no services) |
+| `web-client-regression` | unit (regression only) | 1194 / 1194 / 0 / 0 |  | the web client's API layer, onboarding and readiness models, journey and invitation components and message catalogues |
 | `mobile-unit-discovery-outcomes` | unit | 50 / 50 / 0 / 0 |  | the native runner: typed Discovery outcomes, resume to the exact learner, consent order, finalize gate, and refusals that are states (consent mid-run, awaiting finalization, state conflict, operation id); node:test and jest with mocked API, no device |
 | `mobile-component-regression` | unit (regression only) | 3554 / 3554 / 0 / 0 |  | every native component and screen suite (jest, mocked API, no device) |
 | `mobile-fd2-android` | device | not run |  | the three FD-2 native journeys on an Android build |
@@ -129,7 +139,7 @@ Exact commands:
   NODE_OPTIONS=--max-old-space-size=10240 pnpm e2e:discovery-ui
   ```
 
-  Ran with a full production build of the candidate commit's tree. The syncing journey holds the canonical store with a database trigger so the delivery fails for real, then waits for the web app's own worker to retry it (about 40 seconds). A second run at the same commit, reusing that build, also passed 11 of 11.
+  Ran with a full production build at the candidate commit. The syncing journey holds the canonical store with a database trigger so the delivery fails for real, then waits for the web app's own worker to retry it (about 40 seconds). The school proctoring journey changes the policy with the same PUT the district control makes, using a district admin token. The same twelve journeys also passed twice at the previous commit, 87eb4385.
 
 - `web-db-certification`
 
@@ -158,18 +168,18 @@ Exact commands:
 - `web-client-setup-home`
 
   ```bash
-  cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts src/lib/api/__tests__/baseline-run-write-failures.test.ts src/components/invite/AcceptInviteClient.test.tsx src/server/__tests__/bff-allowlist.test.ts src/lib/journey/setup-checklist.test.ts src/lib/api/__tests__/baseline-finalize-failure.test.ts src/lib/readiness/model.test.ts src/components/assessment/__tests__/fd1-discovery-next-steps.test.tsx
+  cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts src/lib/api/__tests__/baseline-run-write-failures.test.ts src/components/invite/AcceptInviteClient.test.tsx src/server/__tests__/bff-allowlist.test.ts src/lib/journey/setup-checklist.test.ts src/lib/api/__tests__/baseline-finalize-failure.test.ts src/lib/readiness/model.test.ts src/components/assessment/__tests__/fd1-discovery-next-steps.test.tsx src/lib/api/__tests__/school-proctoring.test.ts src/components/admin/school-proctoring/__tests__/DistrictSchoolProctoringCard.test.tsx src/components/discovery/__tests__/StaffDiscoveryEntryCard.test.tsx src/app/onboarding/baseline-adaptive/__tests__/school-proctor-runner.test.tsx
   ```
 
-  Test files: 10 passed (10).
+  Test files: 14 passed (14).
 
 - `web-client-regression`
 
   ```bash
-  cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/lib/journey src/components/journey src/components/invite src/components/assessment src/i18n
+  cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/lib/journey src/components/journey src/components/invite src/components/assessment src/components/admin/school-proctoring src/components/discovery src/app/onboarding src/i18n
   ```
 
-  Test files: 103 passed (103).
+  Test files: 111 passed (111).
 
 - `mobile-unit-discovery-outcomes`
 
@@ -216,7 +226,7 @@ Lanes that did not run:
 | Pinned lane | Floor | Result at the candidate |
 | --- | --- | --- |
 | `e2e:baseline-readiness` | 20 | 20 / 20 / 0 / 0 |
-| `e2e:discovery-ui` | 11 | 11 / 11 / 0 / 0 |
+| `e2e:discovery-ui` | 12 | 12 / 12 / 0 / 0 |
 | family golden journey | 6 | 6 / 6 / 0 / 0 |
 | assessment DB certification | 332 | 366 / 366 / 0 / 0 |
 
@@ -229,7 +239,7 @@ Documented changes to the assessment DB certification coverage (333 cases in 48 
 - outside the DB certification, three mock-database cases in `test/teacher-assessment.test.ts` and `test/therapist-assessment.test.ts` asserted that district or SPED staff of the learner's tenant could submit an instrument. They now assert the refusal; the accepted path (campus scope) is in the new real-database suite;
 - readiness scenario S11 enrolls its learner at a campus for the same reason. No scenario was removed, skipped or weakened.
 
-Other coverage added after the first ledger: the web DB certification grew from 6 to 8 suites (18 to 27 cases) with the two server-backed consent and instrument suites; the browser lane grew from 4 to 11 journeys and its floor is raised to 11.
+Other coverage added after the first ledger: the web DB certification grew from 6 to 8 suites (18 to 27 cases) with the two server-backed consent and instrument suites; the browser lane grew from 4 to 12 journeys and its floor is raised to 12.
 
 ## Paths
 
@@ -261,8 +271,9 @@ Other coverage added after the first ledger: the web DB certification grew from 
 | WEB-06 | guardian | web_consent_withdrawn_mid_run | web | guardian_consent_withdrawn_mid_run | withdrawal_through_the_real_route, next_write_refused, consent_step_not_error_card, run_kept_nothing_scored, same_run_resumes_after_consent | `discovery-ui-browser` | certified |
 | WEB-07 | teacher | web_invitation_accept | web | account_role_mismatch_then_match | not_seated_silently, role_mismatch_named, invitation_stays_pending, right_account_accepts, task_start_from_server_state | `discovery-ui-browser` | certified |
 | WEB-08 | contributors_and_guardians | web_next_action_detail | web | per_adult_scoped_projection | syncing_vs_counted_shown_to_a_contributor, per_document_requirement_states, own_obligation_named_per_adult, finalize_blocked_reason_shown | `discovery-ui-browser` (supporting: `assessment-db-certification`, `web-client-setup-home`) | certified |
-| WEB-09 | linked_teacher_or_campus_staff | web_school_proctored_run | web | school_proctoring_permitted | policy_toggle, proctored_start, performer_vs_facilitator_shown | none (supporting: `assessment-db-certification`) | open |
+| WEB-09 | linked_teacher_or_campus_staff | web_school_proctored_run | web | school_proctoring_permitted_then_withdrawn | staff_entry_not_permitted, parent_cannot_grant, staff_entry_startable_once_permitted, proctored_start, performer_vs_facilitator_shown, answer_attributed_to_the_proctor, withdrawn_mid_run_calm_stop_nothing_written, parent_resumes_same_run | `discovery-ui-browser` (supporting: `assessment-db-certification`, `web-client-setup-home`) | certified |
 | WEB-10 | primary_parent | web_family_setup_home | web | two_children_at_different_stages_and_a_foreign_learner | roster_from_family_service, each_child_shows_canonical_stage, parent_chooses, foreign_learner_refused | `discovery-ui-browser` (supporting: `web-client-setup-home`) | certified |
+| WEB-11 | district_admin | web_district_proctoring_control | web | per_learner_district_policy | policy_switch_on_the_district_learner_page, district_rows_kept_on_write, read_only_for_school_staff | none (supporting: `assessment-db-certification`, `web-client-setup-home`, `discovery-ui-browser`) | open |
 | ANDROID-01 | primary_parent | native_assessment_to_discovery | android | guardian_consent_effective | parent_instrument, readiness, first_discovery_item | `mobile-fd2-android` (supporting: `mobile-unit-discovery-outcomes`) | open |
 | ANDROID-02 | primary_parent | native_consent_step | android | guardian_consent_absent_then_granted | consent_granted_in_app, discovery_start | `mobile-fd2-android` (supporting: `mobile-unit-discovery-outcomes`) | open |
 | ANDROID-03 | teacher_and_parent | native_required_teacher | android | required_teacher_and_parent_outstanding | teacher_instrument, parent_still_outstanding | `mobile-fd2-android` (supporting: `mobile-unit-discovery-outcomes`) | open |
@@ -273,11 +284,11 @@ Other coverage added after the first ledger: the web DB certification grew from 
 
 ## Open paths
 
-### WEB-09: linked_teacher_or_campus_staff, web_school_proctored_run (web)
+### WEB-11: district_admin, web_district_proctoring_control (web)
 
-- Blocker: No web screen lets a district set schoolProctoring or lets school staff start a proctored run. Where both live, what staff may see and how the runner shows who is acting are product decisions; they are written as a design prompt, not built. The backend rule is certified in API-07.
-- Owner: product and frontend
-- Recovery: Design the district policy control and the staff entry to the runner from docs/onboarding-discovery/OD-3-school-proctoring-design-prompt.md (contract ledger 1.1 and 2.4), build them, then add the browser journey that prompt describes.
+- Blocker: The district control is built and is on the district learner page. Its write is proven three ways: against the real service by the browser journey of WEB-09 (the same PUT, with a district token), by API-07, and by jsdom suites for the card. The screen itself is not driven in a browser: the district learner page reads the district's settings and the learner record from identity-svc, and the browser lane does not run identity-svc.
+- Owner: e2e and frontend
+- Recovery: Add identity-svc to the browser lane's stack (district settings with per-learner drill-down on, and the district learner read), or run the step on staging: a district admin opens /admin/district/learners/:id, flips the switch, and the requirement set shows permitted with the district's rows intact.
 
 ### ANDROID-01: primary_parent, native_assessment_to_discovery (android)
 
@@ -372,7 +383,8 @@ All three are registered as unsafe for application rollback in `docs/devops/roll
 
 - The native runner's fixes are proven by jest with a mocked API only. The same behaviour on a device is part of the open native lanes. Owner: mobile E2E.
 - `GET /api/assessments/baseline/:learnerId/readiness` strips a contributor's view to rows whose member is the caller (`filterForContributor` in `services/assessment-svc/src/routes/baseline-requirements.ts`). An open requirement addressed to a whole role has no member, so the contributor it applies to sees no row for it. The clients now read `GET /next-action` for that case; the readiness filter itself is unchanged. Owner: backend, to decide whether readiness should carry that row too.
-- School proctoring has no web surface (path WEB-09). It needs product decisions, so it is written as a design prompt in `docs/onboarding-discovery/OD-3-school-proctoring-design-prompt.md` and not built. A template-level policy would also need a backend field; the per-learner setting works today. Owner: product and design.
+- School proctoring is built and merged. The staff side is certified in a browser (WEB-09). The district control screen is not (WEB-11): it reads district settings and the learner record from identity-svc, which the browser lane does not run, so the journey changes the policy with the same PUT the control makes. The control is per learner; a template-level policy would still need a backend field. Owner: e2e and frontend for the screen, product for the template question.
+- The school proctoring screens are web only: the merged branch changes no native file. Its transport change (a capability refusal keeps its own code on reads as well as writes) is shared with the native app, whose lanes were re-run. Owner: mobile, if school staff are meant to proctor from the native app.
 - The parent home and the brain-clone screens compare readiness sources against `<role>_report` names. They read a different contract from the setup checklist, and I did not check them against real data. Owner: frontend.
 - Writing the PostgreSQL-server consent suite exposed a race: two concurrent grants for one learner collided on the one-active-decision index and the second answered 500. It is fixed with a per-learner transaction lock. Any other BFF write that reads then writes without a lock has not been audited the same way. Owner: backend.
 - A `SERVICE` caller may submit a teacher or therapist instrument for any learner: the web BFF relay submits on behalf of an adult the BFF already authorized. The BFF's own check for district and SPED staff was not re-audited against the campus rule the service now applies. Owner: backend.

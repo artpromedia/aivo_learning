@@ -645,13 +645,16 @@ and native clients on this branch:
 | Own obligations (2.3) | `/onboarding/setup` reads `GET /next-action` and marks the signed-in adult's own instrument as theirs. Another adult's requirement is shown as that adult's and offers no Start. The contributor receipt (web and native) reads it beside readiness: a requirement addressed to a whole role has no member row in a contributor's readiness until a submission is confirmed, and only the next action names it as theirs |
 | Requirement rows (2.2, 2.5) | `/onboarding/setup` shows one row per requirement. Evidence types are read in the backend's vocabulary (`<role>_assessment`, `iep_document`, `support_plan`), and each required document has its own row and state |
 | Finalize refusal (1.4) | the web runner names the reason: a required input that went missing sends a learner session to the waiting screen and shows an adult what is missing; an unresolvable grade, an unavailable service and a transaction failure each have their own message, with Retry only where a retry can help |
+| School proctoring (1.1, 2.4) | the district learner page reads and sets `schoolProctoring` per learner and re-sends the district's own rows with it; school staff see it read-only; a parent sees one read-only line when it is permitted. The staff entry on the teacher's roster and learner page and on the school admin's learner page reads `GET /state`, and the proctored run is at `/discovery/:learnerId` |
 
 The BFF proxy allowlist now includes `GET /api/baseline/:id/state`,
 `/finalization`, `/waiting` and `GET /api/assessments/onboarding/:id/next-action`.
 They were not reachable from a browser or the native app before.
 
-Not read by any screen yet: the school proctoring policy. The design prompt
-for it is `docs/onboarding-discovery/OD-3-school-proctoring-design-prompt.md`.
+The school proctoring policy was the last item here with no screen. The
+district control screen is built and is the one not yet driven in a browser
+(certification path WEB-11). The proxy allowlist also carries `GET` and `PUT
+/api/assessments/baseline/:id/requirements` for it.
 
 ## 8. Not changed, and open items a client should know
 

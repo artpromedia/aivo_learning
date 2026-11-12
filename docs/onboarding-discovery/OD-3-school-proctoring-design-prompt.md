@@ -1,5 +1,12 @@
 # OD-3: design prompt for school-proctored Discovery (certification path WEB-09)
 
+Status: designed and built on `feat/discovery-school-proctoring`, which is
+merged. The design chose the per-learner control. The staff side is certified
+by a browser journey (path WEB-09). The district control screen is built and
+unit-tested but not yet driven in a browser (path WEB-11), because the browser
+lane does not run identity-svc. The prompt is kept as the record of what was
+asked.
+
 This is a prompt for the designer or design agent who will decide how school
 proctoring appears in the web app. The backend rule is built and certified
 (ledger path API-07). Nothing here needs a backend change to ship the first
