@@ -54,11 +54,20 @@ appId: com.aivo.mobile
 # clerk flows reach the app only through this normalizer, which did not. Poll-
 # and-tap for SpringBoard's unbounded presentation latency (the same reason
 # legacy-door polls). No-op when no dialog is present and on Android.
+# The poll stops once an app root is in the accessibility tree: the dialog
+# occludes the whole app, so a visible root means nothing is covering it.
+# Every missed iOS visibility check costs ~7 s, so four unconditional rounds
+# spent ~36 s per sign-in on a dialog that was almost never there
+# (exact-release 43282471920 iOS shard 1: learner-lesson-complete hit its
+# 1200 s cap 9 s short of passing, with ~119 s spent in these polls).
 - runFlow:
     when:
       platform: iOS
     commands:
+      - evalScript: '${output.normalizeAlertClear = false}'
       - repeat:
+          while:
+            true: '${output.normalizeAlertClear != true}'
           times: 4
           commands:
             - runFlow:
@@ -68,6 +77,12 @@ appId: com.aivo.mobile
                   - tapOn: "Cancel"
             - waitForAnimationToEnd:
                 timeout: 3000
+            - runFlow:
+                when:
+                  visible:
+                    id: "auth-signed-(in|out)-root|act-welcome-screen"
+                commands:
+                  - evalScript: '${output.normalizeAlertClear = true}'
 # Let the JS tree mount whichever root restored (a VIEW intent landing before
 # the tree exists is dropped by the platform — same reasoning as legacy-door).
 - extendedWaitUntil:

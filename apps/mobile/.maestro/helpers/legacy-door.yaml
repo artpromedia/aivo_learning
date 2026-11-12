@@ -59,15 +59,23 @@ appId: com.aivo.mobile
 # dialog un-tapped, the 3s settle "fixed" it for seven runs, and #104 caught
 # the dialog STILL up at the final assert — on a loaded simulator the
 # presentation latency is unbounded, so any single look can be too early.
-# POLL-and-tap instead: four rounds of (tap it if it is there, let the UI
-# settle). Exits cheaply when the door is already open — waitForAnimationToEnd
-# returns as soon as the screen is stable — and tapping costs nothing when the
-# dialog never appears. iOS only; Android delivers the intent directly.
+# POLL-and-tap instead: up to four rounds of (tap it if it is there, let the
+# UI settle), ending after the first round in which the legacy card is in the
+# accessibility tree. In the dual/clerk builds CI ships, the card mounts only
+# once the link has been delivered, i.e. after any dialog for it was answered,
+# and the dialog occludes the whole app while it is up. A missed iOS
+# visibility check costs ~7 s, so four unconditional rounds spent ~36 s per
+# door on a dialog that was almost never there (exact-release 43282471920 iOS
+# shard 1: learner-lesson-complete hit its 1200 s cap 9 s short of passing).
+# iOS only; Android delivers the intent directly.
 - runFlow:
     when:
       platform: iOS
     commands:
+      - evalScript: '${output.legacyDoorOpen = false}'
       - repeat:
+          while:
+            true: '${output.legacyDoorOpen != true}'
           times: 4
           commands:
             - runFlow:
@@ -77,6 +85,12 @@ appId: com.aivo.mobile
                   - tapOn: "Open"
             - waitForAnimationToEnd:
                 timeout: 3000
+            - runFlow:
+                when:
+                  visible:
+                    id: "auth-legacy-screen"
+                commands:
+                  - evalScript: '${output.legacyDoorOpen = true}'
 # One bounded retry: iOS delivers custom-scheme links through SpringBoard,
 # and run #83 caught a case where the link simply did not route — the app
 # sat on the Clerk start screen with no dialog pending, while sibling flows
@@ -105,7 +119,10 @@ appId: com.aivo.mobile
                 when:
                   platform: iOS
                 commands:
+                  - evalScript: '${output.legacyDoorOpen = false}'
                   - repeat:
+                      while:
+                        true: '${output.legacyDoorOpen != true}'
                       times: 4
                       commands:
                         - runFlow:
@@ -115,6 +132,12 @@ appId: com.aivo.mobile
                               - tapOn: "Open"
                         - waitForAnimationToEnd:
                             timeout: 3000
+                        - runFlow:
+                            when:
+                              visible:
+                                id: "auth-legacy-screen"
+                            commands:
+                              - evalScript: '${output.legacyDoorOpen = true}'
 # The legacy card. This is the ONLY place the suite waits on it after a door
 # change, so a door that fails to open fails here — loudly, once, and with a
 # name that says which door — instead of eighteen flows blaming a role screen.
