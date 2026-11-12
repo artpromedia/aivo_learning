@@ -106,26 +106,26 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
     .join(" ");
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-surface text-ink">
       {/* GOVERNANCE & PRIVACY DISCLOSURE BANNER */}
-      <div className="border-b border-indigo-200 bg-indigo-950 px-4 py-3 text-white">
+      <div className="border-b border-violet-200 bg-violet-950 px-4 py-3 text-ink-inverse">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-medium leading-relaxed text-indigo-100">
+          <p className="text-xs font-medium leading-relaxed text-violet-100">
             {governance_notice.disclosure_badge}
           </p>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-200">
+            <span className="rounded-full bg-success/20 px-2.5 py-0.5 text-ink-inverse">
               Joint k ≥ {governance_notice.safety_verification.minimum_joint_k} Verified
             </span>
             <Link
               href="/console/pilot-monitor"
-              className="rounded-md bg-white/10 px-2.5 py-1 text-white hover:bg-white/20"
+              className="rounded-md bg-ink-inverse/10 px-2.5 py-1 text-ink-inverse hover:bg-ink-inverse/20"
             >
               Console Sandbox →
             </Link>
             <Link
               href="/investor-teaser"
-              className="rounded-md bg-indigo-500 px-2.5 py-1 text-white hover:bg-indigo-400"
+              className="rounded-md bg-action px-2.5 py-1 text-action-fg hover:bg-action-hover"
             >
               1-Page Executive PDF →
             </Link>
@@ -135,29 +135,29 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
         {/* HERO HEADER */}
-        <header className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <header className="rounded-2xl border border-default bg-card p-6 shadow-sm sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-3xl">
-              <span className="inline-block rounded-full bg-indigo-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-indigo-800">
+              <span className="inline-block rounded-full bg-brand-wash px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-dark">
                 12-Week Multi-Site Efficacy & IEP/ELL Disability Architecture
               </span>
-              <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              <h1 className="font-heading mt-3 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 Before &amp; After Learner Outcomes Across Neurodiverse &amp; Bilingual Cohorts
               </h1>
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-muted">
                 Measuring true unassisted grade-level mastery growth alongside progressive Virtual Brain
                 scaffolding fade across N={headline_metrics.total_learners} learners spanning international
                 school, direct-to-family, and community partner channels.
               </p>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-right">
-              <span className="block text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <div className="rounded-xl border border-journey-status-complete-border bg-journey-status-complete-bg px-4 py-3 text-right">
+              <span className="block text-xs font-bold uppercase tracking-wider text-journey-status-complete-fg">
                 Learners Gaining ≥ +11 Pts
               </span>
-              <span className="font-mono text-3xl font-extrabold text-emerald-700">
+              <span className="font-mono text-3xl font-extrabold text-journey-status-complete-fg">
                 {headline_metrics.learners_with_significant_gain_pct}%
               </span>
-              <span className="block text-xs text-emerald-800">
+              <span className="block text-xs text-journey-status-complete-fg">
                 ({headline_metrics.total_learners} de-identified twins)
               </span>
             </div>
@@ -165,58 +165,58 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
           {/* HEADLINE KPI STRIP */}
           <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-xs font-bold uppercase text-slate-500">Cohort Size</span>
-              <p className="mt-1 font-mono text-2xl font-extrabold text-slate-900">
+            <div className="rounded-xl border border-default bg-surface p-3.5">
+              <span className="text-xs font-bold uppercase text-muted">Cohort Size</span>
+              <p className="mt-1 font-mono text-2xl font-extrabold text-ink">
                 N={headline_metrics.total_learners}
               </p>
-              <span className="text-xs text-slate-600">27 School • 14 Family • 6 Partner</span>
+              <span className="text-xs text-muted">27 School • 14 Family • 6 Partner</span>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl border border-default bg-surface p-3.5">
+              <span className="text-xs font-bold uppercase text-muted">
                 Mean Mastery Lift
               </span>
-              <p className="mt-1 font-mono text-2xl font-extrabold text-indigo-700">
+              <p className="mt-1 font-mono text-2xl font-extrabold text-primary">
                 +{headline_metrics.mean_grade_mastery_lift_pts} pts
               </p>
-              <span className="text-xs text-slate-600">
+              <span className="text-xs text-muted">
                 {before_after_cohort_overview.before_mastery_mean} →{" "}
                 {before_after_cohort_overview.after_mastery_mean} pts
               </span>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl border border-default bg-surface p-3.5">
+              <span className="text-xs font-bold uppercase text-muted">
                 Grade Deficit Closed
               </span>
-              <p className="mt-1 font-mono text-2xl font-extrabold text-emerald-700">
+              <p className="mt-1 font-mono text-2xl font-extrabold text-journey-status-complete-fg">
                 +{headline_metrics.mean_gle_closed} GLE
               </p>
-              <span className="text-xs text-slate-600">
+              <span className="text-xs text-muted">
                 {before_after_cohort_overview.before_gle_gap_mean}G →{" "}
                 {before_after_cohort_overview.after_gle_gap_mean}G
               </span>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl border border-default bg-surface p-3.5">
+              <span className="text-xs font-bold uppercase text-muted">
                 Scaffolding Fade
               </span>
-              <p className="mt-1 font-mono text-2xl font-extrabold text-amber-800">
+              <p className="mt-1 font-mono text-2xl font-extrabold text-journey-status-decision-fg">
                 {before_after_cohort_overview.before_scaffolding_gle_mean}G →{" "}
                 {before_after_cohort_overview.after_scaffolding_gle_mean}G
               </p>
-              <span className="text-xs text-slate-600">
+              <span className="text-xs text-muted">
                 Completion {before_after_cohort_overview.before_completion_pct_mean}% →{" "}
                 {before_after_cohort_overview.after_completion_pct_mean}%
               </span>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-              <span className="text-xs font-bold uppercase text-slate-500">
+            <div className="rounded-xl border border-default bg-surface p-3.5">
+              <span className="text-xs font-bold uppercase text-muted">
                 Adult Review Burden
               </span>
-              <p className="mt-1 font-mono text-2xl font-extrabold text-slate-900">
+              <p className="mt-1 font-mono text-2xl font-extrabold text-ink">
                 {headline_metrics.median_weekly_monitoring_seconds}s
               </p>
-              <span className="text-xs text-emerald-700">
+              <span className="text-xs text-journey-status-complete-fg">
                 +{headline_metrics.mean_post_checkin_4wk_lift_pts} pts 4-wk recovery
               </span>
             </div>
@@ -225,39 +225,39 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
         {/* MACRO PILOT FOOTPRINT SUMMARY CARDS (27 + 14 + 6) */}
         <section aria-label="Pilot Footprint Summary">
-          <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+          <h2 className="font-heading text-sm font-extrabold uppercase tracking-wider text-ink-2">
             Multi-Site Pilot Footprint (Aggregate Channel Reconciliation)
           </h2>
           <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
             {pilot_footprint_summary_cards.map((card) => (
               <div
                 key={card.segment_title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-default bg-card p-5 shadow-sm"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-sm font-bold text-slate-900">{card.segment_title}</h3>
-                  <span className="shrink-0 rounded-full bg-slate-900 px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+                  <h3 className="font-heading text-sm font-bold text-ink">{card.segment_title}</h3>
+                  <span className="shrink-0 rounded-full bg-surface-dark px-2.5 py-0.5 font-mono text-xs font-bold text-ink-inverse">
                     n={card.learners_count}
                   </span>
                 </div>
-                <div className="mt-4 flex items-baseline justify-between border-y border-slate-100 py-3 font-mono">
+                <div className="mt-4 flex items-baseline justify-between border-y border-subtle py-3 font-mono">
                   <div>
-                    <span className="block text-xs uppercase text-slate-500">Before → After</span>
-                    <span className="text-base font-bold text-slate-800">
+                    <span className="block text-xs uppercase text-muted">Before → After</span>
+                    <span className="text-base font-bold text-ink-2">
                       {card.before_mastery_mean} →{" "}
-                      <strong className="text-indigo-700">{card.after_mastery_mean} pts</strong>
+                      <strong className="text-primary">{card.after_mastery_mean} pts</strong>
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="block text-sm font-extrabold text-emerald-700">
+                    <span className="block text-sm font-extrabold text-journey-status-complete-fg">
                       +{card.mean_mastery_lift_pts} pts
                     </span>
-                    <span className="text-xs text-slate-600">
+                    <span className="text-xs text-muted">
                       {card.mean_gle_gap_closed} GLE closed
                     </span>
                   </div>
                 </div>
-                <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                <p className="mt-3 text-xs leading-relaxed text-muted">
                   {card.primary_strength_observed}
                 </p>
               </div>
@@ -268,10 +268,10 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
         {/* 5 IEP & ELL DISABILITY PROFILE BEFORE/AFTER ARCHITECTURE CARDS */}
         <section aria-label="Disability and ELL Profile Before After Outcomes">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-700">
+            <h2 className="font-heading text-sm font-extrabold uppercase tracking-wider text-ink-2">
               Before &amp; After Outcomes by IEP Disability &amp; Bilingual Profile
             </h2>
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-muted">
               Dynamic band generalization keeps every public equivalence cell ≥ 5 and disjoint from{" "}
               {"{6, 14, 27}"}
             </span>
@@ -280,46 +280,46 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
             {disability_profile_outcomes.map((prof) => (
               <div
                 key={prof.learning_profile}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                className="flex flex-col justify-between rounded-2xl border border-default bg-card p-4 shadow-sm"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-xs font-extrabold text-indigo-900">
+                    <h3 className="font-heading text-xs font-extrabold text-primary-dark">
                       {prof.learning_profile}
                     </h3>
-                    <span className="rounded-md bg-indigo-50 px-2 py-0.5 font-mono text-xs font-bold text-indigo-800">
+                    <span className="rounded-md bg-brand-wash px-2 py-0.5 font-mono text-xs font-bold text-primary-dark">
                       n={prof.learners_count}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs leading-snug text-slate-600">
+                  <p className="mt-2 text-xs leading-snug text-muted">
                     {prof.accommodation_summary}
                   </p>
                 </div>
 
-                <div className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 font-mono text-xs">
+                <div className="mt-4 space-y-1.5 border-t border-subtle pt-3 font-mono text-xs">
                   <div className="flex justify-between">
-                    <span className="font-sans text-xs text-slate-500">Mastery:</span>
+                    <span className="font-sans text-xs text-muted">Mastery:</span>
                     <span>
                       {prof.before_mastery} →{" "}
-                      <strong className="text-indigo-700">{prof.after_mastery}</strong>{" "}
-                      <span className="text-emerald-700">(+{prof.net_mastery_gain})</span>
+                      <strong className="text-primary">{prof.after_mastery}</strong>{" "}
+                      <span className="text-journey-status-complete-fg">(+{prof.net_mastery_gain})</span>
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="font-sans text-xs text-slate-500">GLE Gap:</span>
+                    <span className="font-sans text-xs text-muted">GLE Gap:</span>
                     <span>
                       {prof.before_gle_gap}G → {prof.after_gle_gap}G
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="font-sans text-xs text-slate-500">Scaffold:</span>
-                    <span className="text-amber-800">
+                    <span className="font-sans text-xs text-muted">Scaffold:</span>
+                    <span className="text-journey-status-decision-fg">
                       {prof.before_scaffolding_gle}G → {prof.after_scaffolding_gle}G
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="font-sans text-xs text-slate-500">Completion:</span>
-                    <span className="text-emerald-700">
+                    <span className="font-sans text-xs text-muted">Completion:</span>
+                    <span className="text-journey-status-complete-fg">
                       {prof.before_completion_pct}% → {prof.after_completion_pct}%
                     </span>
                   </div>
@@ -331,18 +331,18 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
         {/* TRAJECTORY + 5-DOMAIN COHORT SHIFT */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+          <div className="rounded-2xl border border-default bg-card p-5 shadow-sm lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+              <h2 className="font-heading text-xs font-extrabold uppercase tracking-wider text-ink-2">
                 12-Week Unassisted Mastery vs. Scaffolded Accuracy Trajectory
               </h2>
               <div className="flex gap-4 text-xs">
-                <span className="flex items-center gap-1.5 font-semibold text-indigo-700">
-                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-indigo-600" /> Unassisted
+                <span className="flex items-center gap-1.5 font-semibold text-primary">
+                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[var(--dataviz-2)]" /> Unassisted
                   Grade Mastery
                 </span>
-                <span className="flex items-center gap-1.5 text-emerald-700">
-                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-emerald-500" /> Assisted
+                <span className="flex items-center gap-1.5 text-journey-status-complete-fg">
+                  <span className="inline-block h-2.5 w-2.5 rounded-sm bg-[var(--dataviz-6)]" /> Assisted
                   Session Accuracy
                 </span>
               </div>
@@ -355,7 +355,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                     y1={yForScore(tick)}
                     x2={chartW - padX}
                     y2={yForScore(tick)}
-                    stroke="#e2e8f0"
+                    stroke="var(--border-default)"
                     strokeDasharray="3 3"
                   />
                   <text
@@ -363,7 +363,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                     y={yForScore(tick) + 3}
                     textAnchor="end"
                     fontSize="9.5"
-                    fill="#64748b"
+                    fill="var(--fg-3)"
                   >
                     {tick}
                   </text>
@@ -371,14 +371,14 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
               ))}
               <polyline
                 fill="none"
-                stroke="#10b981"
+                stroke="var(--dataviz-6)"
                 strokeWidth="2.2"
                 strokeDasharray="4 3"
                 points={assistedPolyline}
               />
               <polyline
                 fill="none"
-                stroke="#4f46e5"
+                stroke="var(--dataviz-2)"
                 strokeWidth="3"
                 points={masteryPolyline}
               />
@@ -388,14 +388,14 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                     cx={xForWeek(pt.pilot_week)}
                     cy={yForScore(pt.mean_grade_mastery)}
                     r="3.2"
-                    fill="#4f46e5"
+                    fill="var(--dataviz-2)"
                   />
                   <text
                     x={xForWeek(pt.pilot_week)}
                     y={chartH - 5}
                     textAnchor="middle"
                     fontSize="9"
-                    fill="#64748b"
+                    fill="var(--fg-3)"
                   >
                     W{pt.pilot_week}
                   </text>
@@ -404,8 +404,8 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
             </svg>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+          <div className="rounded-2xl border border-default bg-card p-5 shadow-sm lg:col-span-5">
+            <h2 className="font-heading text-xs font-extrabold uppercase tracking-wider text-ink-2">
               5-Domain Cohort Mastery Lift (Week 1 vs. Week 12)
             </h2>
             <div className="mt-4 space-y-3.5">
@@ -414,22 +414,22 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                 return (
                   <div key={dom.domain}>
                     <div className="flex justify-between text-xs">
-                      <span className="font-semibold text-slate-800">
+                      <span className="font-semibold text-ink-2">
                         {DOMAIN_LABELS[dom.domain] ?? dom.domain}
                       </span>
                       <span className="font-mono">
                         {dom.before_mastery} →{" "}
-                        <strong className="text-indigo-700">{dom.after_mastery} pts</strong>{" "}
-                        <span className="font-bold text-emerald-700">(+{lift})</span>
+                        <strong className="text-primary">{dom.after_mastery} pts</strong>{" "}
+                        <span className="font-bold text-journey-status-complete-fg">(+{lift})</span>
                       </span>
                     </div>
-                    <div className="relative mt-1.5 h-2.5 w-full rounded-full bg-slate-100">
+                    <div className="relative mt-1.5 h-2.5 w-full rounded-full bg-surface-hover">
                       <div
                         className="absolute inset-y-0 left-0 rounded-full bg-slate-300"
                         style={{ width: `${Math.min(100, dom.before_mastery)}%` }}
                       />
                       <div
-                        className="absolute inset-y-0 rounded-full bg-indigo-600"
+                        className="absolute inset-y-0 rounded-full bg-[var(--dataviz-2)]"
                         style={{
                           left: `${Math.min(100, dom.before_mastery)}%`,
                           width: `${Math.max(0, dom.after_mastery - dom.before_mastery)}%`,
@@ -444,13 +444,13 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
         </section>
 
         {/* DE-IDENTIFIED LEARNER CASE CARDS TABLE + LIVE k >= 5 FILTER BAR */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="rounded-2xl border border-default bg-card p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-extrabold text-slate-900">
+              <h2 className="font-heading text-base font-extrabold text-ink">
                 De-Identified Digital Twin Roster (Click Any Learner for 5-Domain Case Card)
               </h2>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-muted">
                 Showing <strong>{filteredLearners.length}</strong> learners • Every filter combination
                 maintains FERPA k ≥ 5 equivalence protection.
               </p>
@@ -464,8 +464,8 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
               onClick={() => setSelectedProfile("ALL")}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                 selectedProfile === "ALL"
-                  ? "bg-slate-900 text-white"
-                  : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  ? "bg-action text-action-fg"
+                  : "border border-default bg-surface text-ink-2 hover:bg-surface-hover"
               }`}
             >
               All Disability Profiles ({learners.length})
@@ -477,8 +477,8 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                 onClick={() => setSelectedProfile(prof.learning_profile)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   selectedProfile === prof.learning_profile
-                    ? "bg-indigo-600 text-white"
-                    : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    ? "bg-action text-action-fg"
+                    : "border border-default bg-surface text-ink-2 hover:bg-surface-hover"
                 }`}
               >
                 {prof.learning_profile} ({prof.learners_count})
@@ -488,14 +488,14 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
           {/* DEVELOPMENTAL BAND FILTER GUARD */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-500">Developmental Band:</span>
+            <span className="text-xs font-semibold text-muted">Developmental Band:</span>
             <button
               type="button"
               onClick={() => setSelectedBand("ALL")}
               className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
                 selectedBand === "ALL"
-                  ? "bg-slate-800 text-white"
-                  : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  ? "bg-action text-action-fg"
+                  : "border border-default bg-card text-ink-2 hover:bg-surface"
               }`}
             >
               All Bands
@@ -510,10 +510,10 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                   onClick={() => enabled && setSelectedBand(band)}
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
                     !enabled
-                      ? "cursor-not-allowed border border-slate-100 bg-slate-50 text-slate-300"
+                      ? "cursor-not-allowed border border-subtle bg-surface text-slate-300"
                       : selectedBand === band
-                        ? "bg-indigo-600 text-white"
-                        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                        ? "bg-action text-action-fg"
+                        : "border border-default bg-card text-ink-2 hover:bg-surface"
                   }`}
                 >
                   {band}
@@ -523,8 +523,8 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
           </div>
 
           <div className="mt-5 overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-              <thead className="bg-slate-50 font-bold uppercase tracking-wider text-slate-600">
+            <table className="min-w-full divide-y divide-default text-left text-xs">
+              <thead className="bg-surface font-bold uppercase tracking-wider text-muted">
                 <tr>
                   <th className="px-3 py-2.5">Twin ID</th>
                   <th className="px-3 py-2.5">IEP / ELL Profile</th>
@@ -536,7 +536,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                   <th className="px-3 py-2.5 text-right">Spotlight</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-subtle bg-card">
                 {filteredLearners.map((lrn) => (
                   <tr
                     key={lrn.learner_id}
@@ -550,33 +550,33 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                         setSpotlightLearnerId(lrn.learner_id);
                       }
                     }}
-                    className="cursor-pointer transition hover:bg-indigo-50/50 focus:bg-indigo-50/70 focus:outline-none"
+                    className="cursor-pointer transition hover:bg-surface focus:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action"
                   >
-                    <td className="px-3 py-2.5 font-mono font-bold text-slate-900">
+                    <td className="px-3 py-2.5 font-mono font-bold text-ink">
                       {lrn.learner_id}
                     </td>
-                    <td className="px-3 py-2.5 font-semibold text-indigo-900">
+                    <td className="px-3 py-2.5 font-semibold text-primary-dark">
                       {lrn.learning_profile}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-600">{lrn.developmental_band}</td>
+                    <td className="px-3 py-2.5 text-muted">{lrn.developmental_band}</td>
                     <td className="px-3 py-2.5 font-mono">
                       {lrn.before_mastery} →{" "}
-                      <strong className="text-indigo-700">{lrn.after_mastery}</strong>{" "}
-                      <span className="font-bold text-emerald-700">(+{lrn.net_mastery_gain})</span>
+                      <strong className="text-primary">{lrn.after_mastery}</strong>{" "}
+                      <span className="font-bold text-journey-status-complete-fg">(+{lrn.net_mastery_gain})</span>
                     </td>
                     <td className="px-3 py-2.5 font-mono">
                       {lrn.before_gle_gap}G → {lrn.after_gle_gap}G{" "}
-                      <span className="text-emerald-700">({lrn.gle_gap_closed}G)</span>
+                      <span className="text-journey-status-complete-fg">({lrn.gle_gap_closed}G)</span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-amber-900">
+                    <td className="px-3 py-2.5 font-mono text-journey-status-decision-fg">
                       {lrn.before_scaffolding_gle}G → {lrn.after_scaffolding_gle}G{" "}
-                      <span className="text-slate-500">({lrn.rigor_step_ups}↑)</span>
+                      <span className="text-muted">({lrn.rigor_step_ups}↑)</span>
                     </td>
                     <td className="px-3 py-2.5 font-mono">
                       {lrn.before_completion_pct}% →{" "}
-                      <strong className="text-emerald-700">{lrn.after_completion_pct}%</strong>
+                      <strong className="text-journey-status-complete-fg">{lrn.after_completion_pct}%</strong>
                     </td>
-                    <td className="px-3 py-2.5 text-right font-semibold text-indigo-700">
+                    <td className="px-3 py-2.5 text-right font-semibold text-primary">
                       Case Card →
                     </td>
                   </tr>

@@ -89,20 +89,20 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
   const isActiveApproved = activeCheckin ? Boolean(approvedIds[activeCheckin.learner_id]) : false;
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100">
+    <main className="min-h-screen bg-surface text-ink">
       {/* TOP SANDBOX HEADER */}
-      <header className="border-b border-slate-800 bg-slate-900/90 px-4 py-4">
+      <header className="border-b border-default bg-card px-4 py-4">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-0.5 text-xs font-bold text-emerald-300">
+              <span className="rounded-full border border-journey-status-complete-border bg-journey-status-complete-bg px-3 py-0.5 text-xs font-bold text-journey-status-complete-fg">
                 Sandbox Safe • Zero Live PII
               </span>
-              <span className="rounded-md bg-slate-800 px-2.5 py-0.5 font-mono text-xs text-slate-300">
+              <span className="rounded-md bg-surface-hover px-2.5 py-0.5 font-mono text-xs text-ink-2">
                 Median Review: {headline_metrics.median_weekly_monitoring_seconds}s
               </span>
             </div>
-            <h1 className="mt-2 text-xl font-extrabold text-white sm:text-2xl">
+            <h1 className="font-heading mt-2 text-xl font-extrabold text-ink sm:text-2xl">
               AIVO Platform Console — Virtual Brain Pilot Monitor
             </h1>
           </div>
@@ -110,13 +110,13 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
           <div className="flex items-center gap-2 text-xs font-semibold">
             <Link
               href="/case-study"
-              className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-slate-200 hover:bg-slate-700"
+              className="rounded-lg border border-default bg-surface-hover px-3 py-1.5 text-ink hover:bg-surface-hover"
             >
               ← Public Case Study
             </Link>
             <Link
               href="/investor-teaser"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-white hover:bg-indigo-500"
+              className="rounded-lg bg-action px-3 py-1.5 text-action-fg hover:bg-action-hover"
             >
               1-Page Investor PDF →
             </Link>
@@ -127,8 +127,8 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
       <div className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
         {/* 1-CLICK VIRTUAL BRAIN CHECK-IN WORKBENCH */}
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5 lg:col-span-5">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-400">
+          <div className="rounded-2xl border border-default bg-card p-5 lg:col-span-5">
+            <h2 className="font-heading text-xs font-extrabold uppercase tracking-wider text-muted">
               Educator &amp; Parent Check-In Queue ({checkins.length} Triggered / 47 Learners)
             </h2>
             <div className="mt-3 max-h-80 space-y-2 overflow-y-auto pr-1">
@@ -142,21 +142,21 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                     onClick={() => setSelectedCheckinId(ev.learner_id)}
                     className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
                       selected
-                        ? "border-indigo-500 bg-indigo-950/60 text-white"
-                        : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                        ? "border-primary bg-brand-wash text-ink"
+                        : "border-default bg-surface text-ink-2 hover:bg-surface-hover"
                     }`}
                   >
                     <div>
                       <span className="font-mono font-bold">{ev.learner_id}</span>
-                      <span className="ml-2 text-xs text-slate-400">
+                      <span className="ml-2 text-xs text-muted">
                         Wk {ev.pilot_week} • {ev.prompt_type.replace(/_/g, " ")}
                       </span>
                     </div>
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                         approved
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : "bg-amber-500/20 text-amber-300"
+                          ? "bg-journey-status-complete-bg text-journey-status-complete-fg"
+                          : "bg-journey-status-decision-bg text-journey-status-decision-fg"
                       }`}
                     >
                       {approved ? "Approved" : `${ev.review_time_seconds}s`}
@@ -167,39 +167,39 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
             </div>
           </div>
 
-          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6 lg:col-span-7">
+          <div className="rounded-2xl border border-default bg-card p-6 lg:col-span-7">
             {activeCheckin && (
               <div className="flex h-full flex-col justify-between space-y-5">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="rounded-full bg-indigo-500/20 px-3 py-0.5 text-xs font-bold text-indigo-300">
+                    <span className="rounded-full bg-brand-wash px-3 py-0.5 text-xs font-bold text-primary-dark">
                       {activeCheckin.learning_profile}
                     </span>
-                    <span className="font-mono text-xs text-slate-400">
+                    <span className="font-mono text-xs text-muted">
                       Pilot Week {activeCheckin.pilot_week} Escalation
                     </span>
                   </div>
 
-                  <h3 className="mt-3 font-mono text-2xl font-extrabold text-white">
+                  <h3 className="mt-3 font-mono text-2xl font-extrabold text-ink">
                     Virtual Brain Recommendation — {activeCheckin.learner_id}
                   </h3>
-                  <p className="mt-1 text-sm text-slate-300">
+                  <p className="mt-1 text-sm text-ink-2">
                     Trigger:{" "}
                     <strong>{activeCheckin.prompt_type.replace(/_/g, " ")}</strong> at baseline{" "}
-                    <span className="font-mono font-bold text-white">
+                    <span className="font-mono font-bold text-ink">
                       {activeCheckin.baseline_at_prompt} pts
                     </span>
                     . Historical 4-week post-approval lift:{" "}
-                    <span className="font-mono font-bold text-emerald-400">
+                    <span className="font-mono font-bold text-journey-status-complete-fg">
                       +{activeCheckin.post_4wk_lift_pts} pts
                     </span>{" "}
                     (median adult review {activeCheckin.review_time_seconds}s).
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-3 border-t border-slate-800 pt-4">
+                <div className="flex flex-wrap items-center gap-3 border-t border-default pt-4">
                   {isActiveApproved ? (
-                    <span className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 px-4 py-2.5 text-xs font-extrabold text-emerald-300">
+                    <span className="inline-flex items-center gap-2 rounded-xl border border-journey-status-complete-border bg-journey-status-complete-bg px-4 py-2.5 text-xs font-extrabold text-journey-status-complete-fg">
                       ✓ Approved in Demo — Virtual Brain Scaffolding Recalibrated
                     </span>
                   ) : (
@@ -211,7 +211,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                           [activeCheckin.learner_id]: true,
                         }))
                       }
-                      className="rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                      className="rounded-xl bg-success px-4 py-2.5 text-xs font-extrabold text-ink hover:bg-success/90"
                     >
                       Approve 1-Click Adjustment
                     </button>
@@ -220,7 +220,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                   <button
                     type="button"
                     onClick={() => setSpotlightLearnerId(activeCheckin.learner_id)}
-                    className="rounded-xl border border-slate-700 bg-slate-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-slate-700"
+                    className="rounded-xl border border-default bg-surface-hover px-4 py-2.5 text-xs font-bold text-ink hover:bg-surface-hover"
                   >
                     Inspect Case Card
                   </button>
@@ -231,13 +231,13 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
         </section>
 
         {/* COHORT ROSTER WITH DYNAMIC k >= 5 BAND FILTER GUARD */}
-        <section className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <section className="rounded-2xl border border-default bg-card p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-base font-extrabold text-white">
+              <h2 className="font-heading text-base font-extrabold text-ink">
                 De-Identified Twin Cohort Telemetry ({filteredLearners.length} Learners)
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-muted">
                 Select any IEP/ELL slice or inspect individual 5-Domain Before/After Case Cards.
               </p>
             </div>
@@ -249,8 +249,8 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
               onClick={() => setSelectedProfile("ALL")}
               className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
                 selectedProfile === "ALL"
-                  ? "bg-indigo-500 text-white"
-                  : "border border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800"
+                  ? "bg-action text-action-fg"
+                  : "border border-default bg-surface text-ink-2 hover:bg-surface-hover"
               }`}
             >
               All Profiles ({learners.length})
@@ -262,8 +262,8 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                 onClick={() => setSelectedProfile(prof.learning_profile)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-bold ${
                   selectedProfile === prof.learning_profile
-                    ? "bg-indigo-500 text-white"
-                    : "border border-slate-700 bg-slate-950 text-slate-300 hover:bg-slate-800"
+                    ? "bg-action text-action-fg"
+                    : "border border-default bg-surface text-ink-2 hover:bg-surface-hover"
                 }`}
               >
                 {prof.learning_profile} ({prof.learners_count})
@@ -272,14 +272,14 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-slate-400">Grade Band:</span>
+            <span className="text-xs font-semibold text-muted">Grade Band:</span>
             <button
               type="button"
               onClick={() => setSelectedBand("ALL")}
               className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
                 selectedBand === "ALL"
-                  ? "bg-slate-200 text-slate-950"
-                  : "border border-slate-700 bg-slate-950 text-slate-300"
+                  ? "bg-action text-action-fg"
+                  : "border border-default bg-surface text-ink-2"
               }`}
             >
               All Bands
@@ -294,10 +294,10 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                   onClick={() => enabled && setSelectedBand(band)}
                   className={`rounded-md px-2.5 py-1 text-xs font-semibold ${
                     !enabled
-                      ? "cursor-not-allowed border border-slate-800 bg-slate-950/40 text-slate-600"
+                      ? "cursor-not-allowed border border-default bg-surface text-muted"
                       : selectedBand === band
-                        ? "bg-indigo-500 text-white"
-                        : "border border-slate-700 bg-slate-950 text-slate-300"
+                        ? "bg-action text-action-fg"
+                        : "border border-default bg-surface text-ink-2"
                   }`}
                 >
                   {band}
@@ -307,8 +307,8 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
           </div>
 
           <div className="mt-4 overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-800 text-left text-xs">
-              <thead className="bg-slate-950/70 font-bold uppercase text-slate-400">
+            <table className="min-w-full divide-y divide-default text-left text-xs">
+              <thead className="bg-surface font-bold uppercase text-muted">
                 <tr>
                   <th className="px-3 py-2.5">Twin ID</th>
                   <th className="px-3 py-2.5">Profile</th>
@@ -318,7 +318,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                   <th className="px-3 py-2.5 text-right">Case Card</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/70">
+              <tbody className="divide-y divide-subtle">
                 {filteredLearners.map((lrn) => (
                   <tr
                     key={lrn.learner_id}
@@ -332,22 +332,22 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                         setSpotlightLearnerId(lrn.learner_id);
                       }
                     }}
-                    className="cursor-pointer hover:bg-slate-800/50 focus:bg-slate-800/70 focus:outline-none"
+                    className="cursor-pointer hover:bg-surface focus:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action"
                   >
-                    <td className="px-3 py-2.5 font-mono font-bold text-white">
+                    <td className="px-3 py-2.5 font-mono font-bold text-ink">
                       {lrn.learner_id}
                     </td>
-                    <td className="px-3 py-2.5 text-slate-200">{lrn.learning_profile}</td>
-                    <td className="px-3 py-2.5 text-slate-400">{lrn.developmental_band}</td>
+                    <td className="px-3 py-2.5 text-ink">{lrn.learning_profile}</td>
+                    <td className="px-3 py-2.5 text-muted">{lrn.developmental_band}</td>
                     <td className="px-3 py-2.5 font-mono">
                       {lrn.before_mastery} →{" "}
-                      <strong className="text-indigo-300">{lrn.after_mastery}</strong>{" "}
-                      <span className="text-emerald-400">(+{lrn.net_mastery_gain})</span>
+                      <strong className="text-primary-dark">{lrn.after_mastery}</strong>{" "}
+                      <span className="text-journey-status-complete-fg">(+{lrn.net_mastery_gain})</span>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-amber-300">
+                    <td className="px-3 py-2.5 font-mono text-journey-status-decision-fg">
                       {lrn.before_scaffolding_gle}G → {lrn.after_scaffolding_gle}G
                     </td>
-                    <td className="px-3 py-2.5 text-right font-semibold text-indigo-400">
+                    <td className="px-3 py-2.5 text-right font-semibold text-primary">
                       Inspect →
                     </td>
                   </tr>
