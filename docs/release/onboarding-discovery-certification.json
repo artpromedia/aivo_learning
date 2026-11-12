@@ -2,7 +2,7 @@
   "ledgerVersion": "onboarding-discovery-certification/v1",
   "description": "Role x entry x platform x policy x checkpoint ledger for onboarding identity, consent, contributor evidence and the discovery run (briefs 02, 03, 04). Checked by scripts/ci/check-onboarding-discovery-certification.mjs.",
   "candidate": {
-    "evidenceSha": "ac11369011e3016a65124659fa3bad4954988fba",
+    "evidenceSha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
     "serviceSchema": "0394_baseline_finalization_state",
     "webSchema": "0074_assessment_actor_scope_outbox_snapshot",
     "baseline": {
@@ -10,12 +10,12 @@
       "serviceSchema": "0393_studio_practice_review_kinds",
       "assessmentCertification": "333 executed, 333 passed, 0 failed, 0 skipped, 48 required suites"
     },
-    "laterCommits": "Each lane records the commit it ran at. The assessment certification and the three end-to-end lanes ran at the commit above. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical between the two commits. The two web lanes ran at 65c07cd8c06125fd1f9c824e99a2a774b65eb7c1; apps/web is byte-identical from that commit on. The commit that adds this ledger and its gate changes no service or web source.",
-    "environment": "Cloud container, Linux, Node with tsx, PostgreSQL 16.15 on a disposable local cluster, Chromium through Playwright. No emulator, simulator, device, staging access or mail inbox.",
+    "laterCommits": "Each lane records the commit it ran at. The assessment certification, the three end-to-end lanes, the web lanes and the mobile unit lane ran at the commit above, which is the merge of the client branch devin/1794428207-onboarding-discovery-ui plus the answers to its backend requests. The family-svc certification, the invitation suites and the 0394 migration test ran at 39ee40b96b8b50ca0ca4626286e83e84eab44751; family-svc and packages/db are byte-identical between the two commits. The commit that regenerates this ledger changes no service, web or mobile source.",
+    "environment": "Cloud container, Linux, Node with tsx, PostgreSQL 16.15 on a disposable local cluster, Chromium through Playwright, the mobile app's dependencies installed with npm ci for its unit tests. No emulator, simulator, device, staging access or mail inbox.",
     "coverageChanges": [
-      "Documented changes to the assessment DB certification coverage (333 cases in 48 suites before, 361 cases in 52 suites now):",
+      "Documented changes to the assessment DB certification coverage (333 cases in 48 suites before, 365 cases in 53 suites now):",
       "",
-      "- four new suites: `test/baseline-finalization-state.test.ts` (10), `test/baseline-run-authority.test.ts` (8), `test/onboarding-run-projection.test.ts` (5), `test/adult-instrument-staff-scope.test.ts` (3);",
+      "- five new suites: `test/baseline-finalization-state.test.ts` (10), `test/baseline-run-authority.test.ts` (8), `test/onboarding-run-projection.test.ts` (5), `test/adult-instrument-staff-scope.test.ts` (3), `test/discovery-state-and-roster-stage.test.ts` (4);",
       "- `test/baseline-one-in-progress.test.ts` went from 10 to 12 cases. Two cases pinned behaviour the briefs remove (a run with nothing left to serve was abandoned and replaced by a fresh run) and were replaced by four: such a run now awaits finalization and is the session `/start` returns; a run an older image marked completed is mapped to awaiting finalization; a run whose pinned pool no longer verifies is still abandoned;",
       "- one case in `test/care-team-profile-authorization.test.ts` was rewritten: it asserted that a live teacher could drive a baseline; it now asserts that no professional can, revoked or live, and that the learner and a guardian seat can;",
       "- `test/baseline-measurement-persistence.test.ts`, `test/onboarding-projection.test.ts` and `test/baseline-requirements-api.test.ts` keep their case names. Their assertions follow the new state (`awaiting_finalization` after the last answer, projection 1.1) and the requirements fixture enrolls the learner at a campus, because district authority now follows enrollment;",
@@ -47,6 +47,8 @@
       "- To re-run any lane, use the command in the lane list against a fresh disposable database. `n5-document-retention.test.ts` in family-svc fails on a reused database because it writes fixed storage keys, so recreate the database before a certification run."
     ],
     "findings": [
+      "The clients fail closed on the OD-2 fields but do not read them yet, so a parent is still asked to choose a learner at the setup home, an invited adult sees no Start, Resume or View submission, and the native runner still derives the run state from its own calls. Owner: frontend.",
+      "Both runners send a consent refusal to the consent step only on `/start`. After a mid-run withdrawal, the refusal on `/respond` (the BFF's `COPPA_CONSENT_REQUIRED`, or the service's `guardian_consent_required` with `state: \"parked\"`) is shown as a generic error. The run itself is parked with every answer kept. Owner: frontend.",
       "A `SERVICE` caller may submit a teacher or therapist instrument for any learner: the web BFF relay submits on behalf of an adult the BFF already authorized. The BFF's own check for district and SPED staff was not re-audited against the campus rule the service now applies. Owner: backend.",
       "`POST /api/family/collaboration/accept-invite` without a token and without a role and learner scope still claims every pending invitation addressed to the caller's verified address that matches the caller's account role. Owner: product decision on whether a token or explicit scope becomes mandatory.",
       "Access-grant invitations accepted through the same route are not role-gated.",
@@ -54,6 +56,17 @@
       "`scripts/ci/__tests__/copy-selector-ratchet.test.mjs` fails at the pre-change commit: `getByText` counts in four e2e specs (`discovery-ui/discovery-journeys.spec.ts`, `plane/plane-overview.plane.spec.ts` and two `ui/aivo-redesign` specs) exceed their allowance. None of those files was changed here. It is the only failure among 1,182 `scripts/ci` self-test cases. Owner: frontend and e2e.",
       "Learner assent is recorded when a client sends it and is not required by any route. `PLATFORM_ADMIN` keeps the `platform_support` run capability. Both are owner decisions.",
       "Reported by code search and not verified by me: the access-invitation token path may skip the verified-email check; `submitterRelationship` on the parent assessment may be client-controlled; the SAML default role may be `DISTRICT_ADMIN`."
+    ],
+    "clientBranch": [
+      "The client branch `devin/1794428207-onboarding-discovery-ui` (4 commits, 36 files) is merged. It shares the base commit with the backend work and touches no file the backend work touched, so the merge is textual only.",
+      "",
+      "What the merged client does today, checked against the backend:",
+      "",
+      "- the web and native runners already send a resumed run that has no item left straight to finalize, which is what `/start` returns for a run awaiting finalization;",
+      "- the web consent step, the adult instrument and the four browser journeys run unchanged against the stricter consent, submit and run-authority rules;",
+      "- web and mobile typecheck pass on the merged tree, and the client branch's own tests pass.",
+      "",
+      "What it does not do yet: it does not read any of the fields in contract ledger sections 1 to 6. The five reads it asked for in OD-2 are shipped (section 6), and every path that needs the client to consume them stays open below."
     ]
   },
   "proofClasses": {
@@ -74,6 +87,7 @@
       "WEB-07",
       "WEB-08",
       "WEB-09",
+      "WEB-10",
       "ANDROID-01",
       "ANDROID-02",
       "ANDROID-03",
@@ -93,12 +107,12 @@
       "covers": "assessment-svc routes and workers against PostgreSQL: run state machine, operation replay, consent gate, run capabilities, readiness, projection, next action, finalizer, reconciliation worker (51 required suites)",
       "status": "passed",
       "floor": 332,
-      "sha": "ac11369011e3016a65124659fa3bad4954988fba",
-      "executed": 361,
-      "passed": 361,
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "executed": 365,
+      "passed": 365,
       "failed": 0,
       "skipped": 0,
-      "note": "52 required suites; schema 0394_baseline_finalization_state (395 applied); PostgreSQL 16.15; attestation verdict PASS."
+      "note": "53 required suites; schema 0394_baseline_finalization_state (395 applied); PostgreSQL 16.15; attestation verdict PASS."
     },
     {
       "id": "baseline-readiness-e2e",
@@ -109,7 +123,7 @@
       "covers": "assessment-svc, family-svc, brain-svc and comms stand-in over HTTP against PostgreSQL: 20 readiness scenarios",
       "status": "passed",
       "floor": 20,
-      "sha": "ac11369011e3016a65124659fa3bad4954988fba",
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
       "executed": 20,
       "passed": 20,
       "failed": 0,
@@ -124,7 +138,7 @@
       "covers": "second parent invitation through to a recommendation-pinned lesson, idempotent finalize, superseded revision refusal",
       "status": "passed",
       "floor": 6,
-      "sha": "ac11369011e3016a65124659fa3bad4954988fba",
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
       "executed": 6,
       "passed": 6,
       "failed": 0,
@@ -185,7 +199,7 @@
       "covers": "production web build in Chromium against real services and PostgreSQL: four FD-2 journeys (parent assessment to discovery, consent granted in the UI, teacher input while the parent's assessment is outstanding, caregiver web submission)",
       "status": "passed",
       "floor": 4,
-      "sha": "ac11369011e3016a65124659fa3bad4954988fba",
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
       "executed": 4,
       "passed": 4,
       "failed": 0,
@@ -195,16 +209,16 @@
       "id": "web-bff-consent-and-instrument",
       "proofClass": "unit",
       "role": "certifying",
-      "command": "cd apps/web && npx vitest run src/server/__tests__/consent-decision-authority.test.ts src/server/__tests__/consent-ledger.test.ts src/server/__tests__/consent-ordering.test.ts src/server/__tests__/consent-third-party-ai.test.ts src/server/__tests__/assessment-submission-version.test.ts src/server/__tests__/assessment-submit-outbox.test.ts src/server/__tests__/assessment-store.test.ts src/server/db/__tests__/consent-and-assessment-scope-migrations.test.ts",
+      "command": "cd apps/web && npx vitest run src/server/__tests__/consent-decision-authority.test.ts src/server/__tests__/consent-ledger.test.ts src/server/__tests__/consent-ordering.test.ts src/server/__tests__/consent-third-party-ai.test.ts src/server/__tests__/assessment-submission-version.test.ts src/server/__tests__/assessment-submit-outbox.test.ts src/server/__tests__/assessment-store.test.ts src/server/__tests__/route.test.ts src/server/db/__tests__/consent-and-assessment-scope-migrations.test.ts",
       "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
-      "covers": "BFF consent decision authority, receipts, supersession and withdrawal; actor-scoped drafts; outbox snapshot and version-exact acknowledgement; 0073 and 0074 up and down. Runs the real route services on PGlite (in-process PostgreSQL), not a PostgreSQL server",
+      "covers": "BFF consent decision authority, receipts, supersession and withdrawal; actor-scoped drafts; outbox snapshot and version-exact acknowledgement; task state, sync state and the roster setup stage (OD-2); 0073 and 0074 up and down. Runs the real route services on PGlite (in-process PostgreSQL), not a PostgreSQL server",
       "status": "passed",
-      "sha": "65c07cd8c06125fd1f9c824e99a2a774b65eb7c1",
-      "executed": 57,
-      "passed": 57,
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "executed": 78,
+      "passed": 78,
       "failed": 0,
       "skipped": 0,
-      "note": "Test files: 8 passed (8)."
+      "note": "Test files: 9 passed (9)."
     },
     {
       "id": "web-bff-regression",
@@ -214,12 +228,57 @@
       "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
       "covers": "every BFF server, API and service suite; the skipped cases are seven PostgreSQL-gated suites that need a server URL and are unrelated to this change",
       "status": "passed",
-      "sha": "65c07cd8c06125fd1f9c824e99a2a774b65eb7c1",
-      "executed": 2199,
-      "passed": 2199,
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "executed": 2213,
+      "passed": 2213,
       "failed": 0,
       "skipped": 21,
       "note": "Test files: 283 passed | 7 skipped (290)."
+    },
+    {
+      "id": "web-client-setup-home",
+      "proofClass": "unit",
+      "role": "certifying",
+      "command": "cd apps/web && npx vitest run src/lib/onboarding/setup-roster.test.ts src/components/journey/SetupHomeStation.test.tsx src/lib/api/__tests__/support-roster.test.ts",
+      "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
+      "covers": "the merged client branch's family setup home: roster resolution, refusal of a learner that is not on the roster, unavailable and empty states (jsdom, no services)",
+      "status": "passed",
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "executed": 33,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Test files: 3 passed (3)."
+    },
+    {
+      "id": "web-client-regression",
+      "proofClass": "unit",
+      "role": "regression",
+      "command": "cd apps/web && npx vitest run src/lib/onboarding src/lib/api src/lib/readiness src/components/journey src/i18n",
+      "schema": "web 0074_assessment_actor_scope_outbox_snapshot",
+      "covers": "the web client's API layer, onboarding and readiness models, journey components and message catalogues on the merged tree",
+      "status": "passed",
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "executed": 1001,
+      "passed": 1001,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Test files: 95 passed (95)."
+    },
+    {
+      "id": "mobile-unit-discovery-outcomes",
+      "proofClass": "unit",
+      "role": "certifying",
+      "command": "cd apps/mobile && npm ci --ignore-scripts && node --experimental-strip-types --test src/__tests__/activation-resume-learner.test.ts src/__tests__/baseline-outcome.test.ts && npx jest --config jest.config.cjs src/__tests__/components/assessment-submit-gate.test.tsx src/__tests__/components/baseline-consent-order.test.tsx src/__tests__/components/baseline-discovery-sections.test.tsx src/__tests__/components/baseline-finalize-gate.test.tsx",
+      "schema": "n/a",
+      "covers": "the merged client branch's native runner: typed Discovery outcomes, resume to the exact learner, consent order, finalize gate (node:test and jest with mocked API, no device)",
+      "status": "passed",
+      "sha": "ae8a477cc81d1d904a3d561fb14b4e8873055225",
+      "executed": 40,
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "note": "node:test 6 passed; jest 34 passed."
     },
     {
       "id": "mobile-fd2-android",
@@ -580,6 +639,50 @@
       "blocker": null
     },
     {
+      "id": "API-17",
+      "role": "guardian",
+      "entry": "roster_setup_stage",
+      "platform": "api",
+      "policy": "full_read_access_vs_other_family_or_contributor",
+      "checkpoints": [
+        "stage_is_projection_current_stage",
+        "setup_complete",
+        "other_learner_unavailable_without_reason",
+        "bounded_batch"
+      ],
+      "lanes": [
+        "assessment-db-certification"
+      ],
+      "cases": [
+        "test/discovery-state-and-roster-stage.test.ts"
+      ],
+      "status": "certified",
+      "blocker": null
+    },
+    {
+      "id": "API-18",
+      "role": "learner_and_guardian",
+      "entry": "discovery_canonical_state",
+      "platform": "api",
+      "policy": "run_capabilities_learner_neutral_view",
+      "checkpoints": [
+        "state_follows_run",
+        "ready_to_finalize_never_startable",
+        "superseded_session_names_current_run",
+        "learner_gets_no_reason",
+        "contributor_typed_denial",
+        "revision_source_session"
+      ],
+      "lanes": [
+        "assessment-db-certification"
+      ],
+      "cases": [
+        "test/discovery-state-and-roster-stage.test.ts"
+      ],
+      "status": "certified",
+      "blocker": null
+    },
+    {
       "id": "API-13",
       "role": "guardian_or_district",
       "entry": "bff_consent_decision",
@@ -615,7 +718,9 @@
         "draft_bound_to_actor_tenant_role",
         "snapshot_delivered_not_live_answers",
         "ack_only_own_version",
-        "legacy_ambiguity_flagged"
+        "legacy_ambiguity_flagged",
+        "task_state",
+        "sync_state_never_overstated"
       ],
       "lanes": [],
       "cases": [
@@ -743,7 +848,7 @@
         "assessment-db-certification"
       ],
       "status": "open",
-      "blocker": "The web runner does not yet read awaitingFinalization, operationId replay, stateVersion or the finalize receipt fields. No browser journey drives them.",
+      "blocker": "The web and native runners finalize a resumed run that has no item left, but do not yet read awaitingFinalization, operationId replay, stateVersion, the finalize receipt fields or GET /state. No browser journey drives them.",
       "owner": "frontend (web and native)",
       "recovery": "Implement the client against docs/discovery-handoff/BD-2-backend-contract-ledger.md sections 1.2 to 1.6 and add the journey to e2e/tests/discovery-ui."
     },
@@ -787,9 +892,9 @@
         "family-invitation-suites"
       ],
       "status": "open",
-      "blocker": "The accept page does not read notAccepted, and no browser journey covers signup from an emailed link, role mismatch, decline or expiry.",
+      "blocker": "The accept page does not read notAccepted or the task block (access, taskState, syncState), and no browser journey covers signup from an emailed link, role mismatch, decline or expiry.",
       "owner": "frontend (web and native)",
-      "recovery": "Implement contract ledger section 5 on /accept-invite and add browser journeys with the verified test inbox."
+      "recovery": "Implement contract ledger sections 5, 6.2 and 6.3 on /accept-invite and the instrument receipt, and add browser journeys with the verified test inbox."
     },
     {
       "id": "WEB-08",
@@ -834,6 +939,29 @@
       "recovery": "Implement contract ledger 1.1 and 2.4 and add the journey."
     },
     {
+      "id": "WEB-10",
+      "role": "primary_parent",
+      "entry": "web_family_setup_home",
+      "platform": "web",
+      "policy": "roster_ok_unavailable_empty_not_on_roster",
+      "checkpoints": [
+        "roster_union_with_family_service",
+        "unavailable_is_not_an_empty_roster",
+        "exact_learner_no_sibling_substitution",
+        "stage_routed_when_known"
+      ],
+      "lanes": [],
+      "cases": [],
+      "supportingLanes": [
+        "web-client-setup-home",
+        "web-bff-consent-and-instrument"
+      ],
+      "status": "open",
+      "blocker": "The setup home is covered by component and route tests and a local browser check reported by the client lane. No Playwright journey drives /onboarding/setup against real services, and the page does not yet route on onboardingStage.",
+      "owner": "frontend (web and native)",
+      "recovery": "Read onboardingStage and setupComplete (contract ledger 6.1) and add the journey to e2e/tests/discovery-ui."
+    },
+    {
       "id": "ANDROID-01",
       "role": "primary_parent",
       "entry": "native_assessment_to_discovery",
@@ -849,6 +977,9 @@
       ],
       "cases": [
         "fd2-assessment-discovery.yaml"
+      ],
+      "supportingLanes": [
+        "mobile-unit-discovery-outcomes"
       ],
       "pendingFixtureFlows": [
         "apps/mobile/.maestro/pending-fixture/fd2-assessment-discovery.yaml"
@@ -874,6 +1005,9 @@
       "cases": [
         "fd2-consent-to-discovery.yaml"
       ],
+      "supportingLanes": [
+        "mobile-unit-discovery-outcomes"
+      ],
       "pendingFixtureFlows": [
         "apps/mobile/.maestro/pending-fixture/fd2-consent-to-discovery.yaml"
       ],
@@ -897,6 +1031,9 @@
       ],
       "cases": [
         "fd2-teacher-parent-readiness.yaml"
+      ],
+      "supportingLanes": [
+        "mobile-unit-discovery-outcomes"
       ],
       "pendingFixtureFlows": [
         "apps/mobile/.maestro/pending-fixture/fd2-teacher-parent-readiness.yaml"
@@ -923,6 +1060,9 @@
       "cases": [
         "fd2-assessment-discovery.yaml"
       ],
+      "supportingLanes": [
+        "mobile-unit-discovery-outcomes"
+      ],
       "pendingFixtureFlows": [
         "apps/mobile/.maestro/pending-fixture/fd2-assessment-discovery.yaml"
       ],
@@ -947,6 +1087,9 @@
       "cases": [
         "fd2-consent-to-discovery.yaml"
       ],
+      "supportingLanes": [
+        "mobile-unit-discovery-outcomes"
+      ],
       "pendingFixtureFlows": [
         "apps/mobile/.maestro/pending-fixture/fd2-consent-to-discovery.yaml"
       ],
@@ -970,6 +1113,9 @@
       ],
       "cases": [
         "fd2-teacher-parent-readiness.yaml"
+      ],
+      "supportingLanes": [
+        "mobile-unit-discovery-outcomes"
       ],
       "pendingFixtureFlows": [
         "apps/mobile/.maestro/pending-fixture/fd2-teacher-parent-readiness.yaml"
