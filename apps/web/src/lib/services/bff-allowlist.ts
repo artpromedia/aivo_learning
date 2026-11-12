@@ -102,15 +102,22 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/assessments/learner/:param/profile/revisions/:param/review" },
     { method: "GET", pattern: "/api/assessments/learner/:param/profile/revisions/latest" },
     { method: "POST", pattern: "/api/assessments/learner/:param/profile/synthesize" },
+    // The caller's own obligations and one typed next action (contract ledger 2.3).
+    { method: "GET", pattern: "/api/assessments/onboarding/:param/next-action" },
     { method: "GET", pattern: "/api/assessments/onboarding/:param/projection" },
     { method: "GET", pattern: "/api/assessments/parent/:param/insights" },
     { method: "GET", pattern: "/api/baseline/:param/discovery" },
+    // Canonical run reads (contract ledger 1.6, 1.7, 6.4). Without these three
+    // entries no browser or native client could reach them through the proxy.
+    { method: "GET", pattern: "/api/baseline/:param/finalization" },
     { method: "POST", pattern: "/api/baseline/:param/finalize" },
     { method: "POST", pattern: "/api/baseline/:param/pause" },
     // IX01: "Here is where you start" + parent brain review (BX02 item 4).
     { method: "GET", pattern: "/api/baseline/:param/placements" },
     { method: "POST", pattern: "/api/baseline/:param/respond" },
     { method: "POST", pattern: "/api/baseline/:param/start" },
+    { method: "GET", pattern: "/api/baseline/:param/state" },
+    { method: "GET", pattern: "/api/baseline/:param/waiting" },
     { method: "POST", pattern: "/api/iep/documents" },
     { method: "GET", pattern: "/api/iep/ingestions/:param" },
     { method: "POST", pattern: "/api/iep/ingestions/:param/finalize" },

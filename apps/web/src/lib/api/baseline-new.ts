@@ -112,6 +112,12 @@ export interface RespondBaselineOptions {
   supportUsed?: boolean;
   actualResponseMode?: string;
   consumedModality?: "text" | "audio" | "visual" | "interactive";
+  /**
+   * One id per SERVING, reused on every retry of that serving. When an answer
+   * committed but its response was lost, the retry with the same id gets the
+   * stored outcome back (`replayed: true`) instead of `stale_served_item`.
+   */
+  operationId?: string;
 }
 
 /**
@@ -159,6 +165,14 @@ export interface StartBaselineResult {
   /** Server-resolved adult/official access context (presentation only). */
   accessContext?: Record<string, unknown>;
   /**
+   * Every answer is saved and the run waits for its finalize: `item` is null,
+   * `done` is true, and the only valid next call is POST /finalize for this
+   * `sessionId`. A new run is never offered while this is true.
+   */
+  awaitingFinalization?: boolean;
+  /** The capability this session acts under and how its answers are recorded. */
+  authority?: { capability: string; performance: "learner_session" | "adult_mediated" };
+  /**
    * Four-area Discovery: the bundle's four-area coverage (contracts
    * `DiscoveryBundleCoverage`) — exactly four areas, no levels. Absent on a
    * legacy session.
@@ -173,6 +187,13 @@ export interface RespondBaselineResult {
   item: RenderItem | null;
   done: boolean;
   itemsAnswered: number;
+  /** The run this answer belongs to and its state version after it. */
+  sessionId?: string;
+  stateVersion?: number;
+  /** True on the last answer: POST /finalize for this session is next. */
+  awaitingFinalization?: boolean;
+  /** True when this is the stored outcome of an answer that had already committed. */
+  replayed?: boolean;
   /** True when this serving was recorded as an explicit skip. */
   skipped?: boolean;
   /** Phase AFTER this answer — the next item is served under it. */
@@ -209,6 +230,16 @@ export interface FinalizeBaselineResult {
   finalizedAt?: string | null;
   /** True when this response replayed an already-finalized session. */
   alreadyFinalized?: boolean;
+  /** The session this receipt is for. */
+  sessionId?: string;
+  /**
+   * True when `adaptiveProfileId` was finalized from THIS session. False only
+   * for a session finalized before revisions recorded their source run: that
+   * revision must not be presented as this run's result.
+   */
+  revisionMatchesSession?: boolean;
+  /** The revision that governed before this run's (a rebaseline's old profile). */
+  priorGoverningRevision?: { id: string; profileVersion: number } | null;
   /** Four-area Discovery: the bundle's finalized four-area coverage. */
   discovery?: DiscoveryBundleCoverage;
 }
@@ -324,6 +355,75 @@ export function readinessFromBaselineError(
   return readiness && typeof readiness === "object" ? (readiness as Record<string, unknown>) : null;
 }
 
+/** 409 on a run write: every answer is saved; POST /finalize for that session is the only next step. */
+export const BASELINE_AWAITING_FINALIZATION = "baseline_awaiting_finalization";
+/** 409 on a run write: another write changed the run; re-read it through /start. */
+export const BASELINE_SESSION_STATE_CONFLICT = "baseline_session_state_conflict";
+/** 403: the caller contributes an instrument and may not run or read the Discovery. */
+export const ASSESSMENT_CAPABILITY_DENIED = "assessment_capability_denied";
+
+/**
+ * The code the server actually sent with a refused run write. The transport
+ * labels every upstream refusal generically (SVC_409) and keeps the body in
+ * `details`; the BFF's own gate nests its code one level down.
+ */
+function servedRunCode(error: { details?: unknown } | undefined): string | undefined {
+  const d = error?.details as { code?: unknown; error?: unknown } | undefined;
+  if (!d) return undefined;
+  if (typeof d.code === "string") return d.code;
+  if (d.error && typeof d.error === "object" && typeof (d.error as { code?: unknown }).code === "string") {
+    return (d.error as { code: string }).code;
+  }
+  return typeof d.error === "string" ? d.error : undefined;
+}
+
+/**
+ * Give the typed refusals of a run write (start, respond, skip, pause,
+ * finalize) their own first-class code, so a runner can branch on what the
+ * server said. Only /start did this, and only for a missing consent: a
+ * withdrawal mid-run reached the runners as a generic error.
+ *
+ * Both consent refusals (the BFF's `COPPA_CONSENT_REQUIRED` and the service's
+ * `guardian_consent_required`) become `COPPA_CONSENT_REQUIRED`: they are the
+ * same missing step. Everything else on the error is passed through.
+ */
+export function relabelRunWriteError<T>(res: Result<T>): Result<T> {
+  if (res.status !== "error" || !res.error) return res;
+  const served = servedRunCode(res.error);
+  const code =
+    served === COPPA_CONSENT_REQUIRED || served === GUARDIAN_CONSENT_REQUIRED
+      ? COPPA_CONSENT_REQUIRED
+      : served === BASELINE_AWAITING_FINALIZATION ||
+          served === BASELINE_SESSION_STATE_CONFLICT ||
+          served === ASSESSMENT_CAPABILITY_DENIED
+        ? served
+        : null;
+  return code ? { status: "error", error: { ...res.error, code } } : res;
+}
+
+/** What a refused run write means for a runner; null when it is an ordinary error. */
+export type BaselineRunWriteFailure = "consent_required" | "awaiting_finalization" | "state_conflict" | "capability_denied";
+
+export function classifyRunWriteFailure(error: { code?: string } | undefined): BaselineRunWriteFailure | null {
+  switch (error?.code) {
+    case COPPA_CONSENT_REQUIRED:
+    case GUARDIAN_CONSENT_REQUIRED:
+      // A guardian has something to do. Every answer already sent is kept and
+      // the run resumes at the same item once consent is on file.
+      return "consent_required";
+    case BASELINE_AWAITING_FINALIZATION:
+      // Nothing is left to answer: finalize THIS session, never start another.
+      return "awaiting_finalization";
+    case BASELINE_SESSION_STATE_CONFLICT:
+      // Another write won. Re-read the run through /start and continue from it.
+      return "state_conflict";
+    case ASSESSMENT_CAPABILITY_DENIED:
+      return "capability_denied";
+    default:
+      return null;
+  }
+}
+
 export const startAdaptiveBaseline = async (
   learnerId: ID,
   input?: { gradeBand?: string; readingDifficulty?: boolean; accessPreferences?: AccessPreferences },
@@ -381,7 +481,7 @@ export const startAdaptiveBaseline = async (
   // Same treatment for the llm_required pause: a typed, resumable state that
   // must NOT be mistaken for the service being down (which would hand the
   // flow to the legacy local quiz and quietly abandon the certified path).
-  return labelItemUnavailable(res);
+  return labelItemUnavailable(relabelRunWriteError(res));
 };
 
 export const respondAdaptiveBaseline = async (
@@ -396,7 +496,7 @@ export const respondAdaptiveBaseline = async (
   servedItemId?: string,
   options?: RespondBaselineOptions,
 ) =>
-  labelItemUnavailable(
+  labelItemUnavailable(relabelRunWriteError(
     await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
       "assessment",
       `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
@@ -409,6 +509,7 @@ export const respondAdaptiveBaseline = async (
           responseTimeMs,
           ...(supported ? { supported: true } : {}),
           ...(servedItemId ? { servedItemId } : {}),
+          ...(options?.operationId ? { operationId: options.operationId } : {}),
           ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
           ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
           ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
@@ -419,7 +520,7 @@ export const respondAdaptiveBaseline = async (
       (w) => w,
       () => unavailable<RespondBaselineResult>(),
     ),
-  );
+  ));
 
 /** "Skip this one" (ADR 0009 §4): served-but-skipped, ZERO measurement effect. */
 export const skipAdaptiveBaselineItem = async (
@@ -433,7 +534,7 @@ export const skipAdaptiveBaselineItem = async (
   servedItemId?: string,
   options?: RespondBaselineOptions,
 ) =>
-  labelItemUnavailable(
+  labelItemUnavailable(relabelRunWriteError(
     await viaServiceWrite<RespondBaselineResult, RespondBaselineResult>(
       "assessment",
       `/api/baseline/${encodeURIComponent(learnerId)}/respond`,
@@ -446,6 +547,7 @@ export const skipAdaptiveBaselineItem = async (
           responseTimeMs,
           ...(supported ? { supported: true } : {}),
           ...(servedItemId ? { servedItemId } : {}),
+          ...(options?.operationId ? { operationId: options.operationId } : {}),
           ...(options?.supportRendered !== undefined ? { supportRendered: options.supportRendered } : {}),
           ...(options?.supportUsed !== undefined ? { supportUsed: options.supportUsed } : {}),
           ...(options?.actualResponseMode ? { actualResponseMode: options.actualResponseMode } : {}),
@@ -456,7 +558,7 @@ export const skipAdaptiveBaselineItem = async (
       (w) => w,
       () => unavailable<RespondBaselineResult>(),
     ),
-  );
+  ));
 
 export const finalizeAdaptiveBaseline = async (
   learnerId: ID,
@@ -489,7 +591,7 @@ export const finalizeAdaptiveBaseline = async (
       return { status: "error", error: { ...res.error, code: served as string } };
     }
   }
-  return res;
+  return relabelRunWriteError(res);
 };
 
 /** Four-area Discovery pause result (contracts DiscoveryBundleCoverage). */
@@ -513,15 +615,59 @@ export const pauseAdaptiveBaseline = async (
   reason: "break" | "finish_later",
   deferSection?: string,
 ): Promise<Result<PauseBaselineResult>> =>
-  viaServiceWrite<PauseBaselineResult, PauseBaselineResult>(
-    "assessment",
-    `/api/baseline/${encodeURIComponent(learnerId)}/pause`,
-    {
-      method: "POST",
-      body: { sessionId, reason, ...(deferSection ? { deferSection } : {}) },
-    },
-    (w) => w,
-    () => unavailable<PauseBaselineResult>(),
+  relabelRunWriteError(
+    await viaServiceWrite<PauseBaselineResult, PauseBaselineResult>(
+      "assessment",
+      `/api/baseline/${encodeURIComponent(learnerId)}/pause`,
+      {
+        method: "POST",
+        body: { sessionId, reason, ...(deferSection ? { deferSection } : {}) },
+      },
+      (w) => w,
+      () => unavailable<PauseBaselineResult>(),
+    ),
+  );
+
+/** GET /api/baseline/:learnerId/state: the run as one canonical state (contract ledger 6.4). */
+export type DiscoveryRunState =
+  | "waiting"
+  | "startable"
+  | "in_progress"
+  | "paused"
+  | "ready_to_finalize"
+  | "finalize_blocked"
+  | "finalized"
+  | "reviewed"
+  | "superseded";
+
+export interface DiscoveryStateResult {
+  projectionVersion: string;
+  learnerId: string;
+  state: DiscoveryRunState;
+  sessionId: string | null;
+  /** The revision finalized from THAT session; null until it exists. */
+  profileVersion: number | null;
+  profileRevisionId: string | null;
+  /** Null for a learner session: a learner is never told why a run waits. */
+  blockedReason: string | null;
+  blockerCodes: string[];
+  runState: string | null;
+  /** Set when `state` is `superseded`: the run to use instead. */
+  currentSessionId: string | null;
+  evaluatedAt: string;
+}
+
+export const getDiscoveryState = async (
+  learnerId: ID,
+  sessionId?: string,
+): Promise<Result<DiscoveryStateResult>> =>
+  relabelRunWriteError(
+    await viaService<DiscoveryStateResult, DiscoveryStateResult>(
+      "assessment",
+      `/api/baseline/${encodeURIComponent(learnerId)}/state${sessionId ? `?sessionId=${encodeURIComponent(sessionId)}` : ""}`,
+      (w) => w,
+      () => unavailable<DiscoveryStateResult>(),
+    ),
   );
 
 /** The learner's four-area Discovery coverage (contracts DiscoveryBundleCoverage). */

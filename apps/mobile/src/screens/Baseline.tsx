@@ -9,6 +9,7 @@ import {
   finalizeAdaptiveBaseline,
   pauseAdaptiveBaseline,
   finalizeFailureFrom,
+  classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
   type AccessPreferences,
@@ -180,6 +181,37 @@ function BaselineRunner({
   }, [phase, focus]);
 
   /**
+   * A guardian's consent is the missing step. An adult gets the consent step;
+   * a learner session gets the neutral waiting screen, with no reason: the
+   * consent form is not the learner's to see or to answer.
+   */
+  const openConsentStep = React.useCallback(() => {
+    if (audience === "learner") {
+      setPhase("waiting");
+      return;
+    }
+    setConsentState("needed");
+    setPhase("guardianConsent");
+  }, [audience]);
+
+  /**
+   * One operation id per serving, reused on every retry of that serving, so
+   * an answer whose response was lost is replayed by the server instead of
+   * being refused as stale.
+   */
+  const operation = React.useRef<{ servedItemId: string; id: string } | null>(null);
+  const operationIdFor = (servedItemId: string | undefined): string | undefined => {
+    if (!servedItemId) return undefined;
+    if (operation.current?.servedItemId !== servedItemId) {
+      operation.current = {
+        servedItemId,
+        id: `op-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`,
+      };
+    }
+    return operation.current.id;
+  };
+
+  /**
    * Finalize the run and advance ONLY on a confirmed durable write.
    *
    * This used to discard the Result: it awaited finalizeAdaptiveBaseline, then
@@ -199,6 +231,12 @@ function BaselineRunner({
       setFinalizeFailure(null);
       const r = await finalizeAdaptiveBaseline(learnerId, sid);
       if (r.status !== "success") {
+        // Consent withdrawn before the finalize: the run is parked with every
+        // answer kept. That is the consent step, not a finalize failure.
+        if (classifyRunWriteFailure(r.status === "error" ? r.error : undefined) === "consent_required") {
+          openConsentStep();
+          return;
+        }
         setFinalizeFailure(finalizeFailureFrom(r.status === "error" ? r.error : null));
         setPhase("finalizeError");
         return;
@@ -230,7 +268,7 @@ function BaselineRunner({
       // FX01: "Here is where you start" before onboarding moves on.
       setPhase("result");
     },
-    [learnerId],
+    [learnerId, openConsentStep],
   );
 
   const start = React.useCallback(async () => {
@@ -261,10 +299,9 @@ function BaselineRunner({
         pauseStartedAt.current = null;
         setPhase("item");
       }
-    } else if (r.status === "error" && r.error?.code === "COPPA_CONSENT_REQUIRED") {
+    } else if (r.status === "error" && classifyRunWriteFailure(r.error) === "consent_required") {
       // Retrying can never clear a missing consent — ask for it instead.
-      setConsentState("needed");
-      setPhase("guardianConsent");
+      openConsentStep();
     } else if (r.status === "error" && isBaselinePrereqIncomplete(r.error)) {
       // 409 baseline_prerequisites_incomplete (ADR 0014): the required adult
       // inputs aren't confirmed yet, and the server created NO session. This
@@ -283,7 +320,7 @@ function BaselineRunner({
     } else {
       setPhase("error");
     }
-  }, [learnerId, finish, responseMode, readAloud]);
+  }, [learnerId, finish, responseMode, readAloud, openConsentStep]);
 
   // Construct guard: a letter-sounds (decoding) item measures reading the
   // print itself, so read-aloud would silently turn it into a listening test.
@@ -313,6 +350,7 @@ function BaselineRunner({
       inRetest.current,
       item.servedItemId,
       {
+        operationId: operationIdFor(item.servedItemId),
         supportRendered,
         supportUsed: Boolean(supportRendered && item?.support?.hint),
         actualResponseMode,
@@ -332,8 +370,26 @@ function BaselineRunner({
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
-      setPhase("error");
-      return;
+      // A refusal that is a state, not an error. These used to show the
+      // generic error card: a consent withdrawn mid-run looked like a broken
+      // service.
+      switch (classifyRunWriteFailure(r.status === "error" ? r.error : undefined)) {
+        case "consent_required":
+          // Parked with every answer kept; resumes at this item once consent is on file.
+          openConsentStep();
+          return;
+        case "awaiting_finalization":
+          // Nothing is left to answer: finalize THIS session, never start another.
+          await finish(sessionId);
+          return;
+        case "state_conflict":
+          // Another write changed the run: re-read it and continue from there.
+          await start();
+          return;
+        default:
+          setPhase("error");
+          return;
+      }
     }
     // Phase AFTER this answer governs how the NEXT item must be answered.
     inRetest.current = r.data.phase === "supported_retest";

@@ -35,6 +35,7 @@ import {
   type RenderItem,
   type RespondBaselineResult,
   type StartBaselineResult,
+  classifyRunWriteFailure,
 } from "@/lib/api/baseline-new";
 import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
 import { DiscoveryProgress } from "./DiscoveryProgress";
@@ -303,6 +304,60 @@ export default function AdaptiveBaselineRunner({
     [readAloud, item, isDecodingItem],
   );
 
+  /**
+   * A guardian's consent is the missing step. An adult gets the consent form;
+   * a learner session gets the neutral waiting screen, with no reason: the
+   * form is not the learner's to see or to answer.
+   */
+  function openConsentStep() {
+    if (isLearner) {
+      setPhase("waiting");
+      return;
+    }
+    setConsentState("needed");
+    setPhase("guardianConsent");
+  }
+
+  /**
+   * One operation id per serving, reused on every retry of that serving, so
+   * an answer whose response was lost is replayed by the server instead of
+   * being refused as stale.
+   */
+  const operation = React.useRef<{ servedItemId: string; id: string } | null>(null);
+  function operationIdFor(servedItemId: string | undefined): string | undefined {
+    if (!servedItemId) return undefined;
+    if (operation.current?.servedItemId !== servedItemId) {
+      operation.current = { servedItemId, id: crypto.randomUUID() };
+    }
+    return operation.current.id;
+  }
+
+  /**
+   * A run write (answer, skip, pause, finalize) the server refused for a
+   * reason that is a state, not an error. Returns true when it was handled.
+   * These used to fall through to the generic error card: a consent withdrawn
+   * mid-run looked like a broken service.
+   */
+  function handleRunWriteFailure(error: { code?: string } | undefined): boolean {
+    switch (classifyRunWriteFailure(error)) {
+      case "consent_required":
+        // The run is parked with every answer kept; it resumes at the same
+        // item once consent is on file.
+        openConsentStep();
+        return true;
+      case "awaiting_finalization":
+        // Nothing is left to answer: finalize THIS session, never start another.
+        if (sessionId) void finish(sessionId);
+        return true;
+      case "state_conflict":
+        // Another write changed the run: re-read it and continue from there.
+        void start();
+        return true;
+      default:
+        return false;
+    }
+  }
+
   async function start() {
     if (!learnerId) {
       setPhase("error");
@@ -364,8 +419,7 @@ export default function AdaptiveBaselineRunner({
       // (docs/onboarding/dob-grade-wire-contract.md): the guardian's consent
       // is the missing step — open it instead of any "try again".
       if (failure === "consent_required") {
-        setConsentState("needed");
-        setPhase("guardianConsent");
+        openConsentStep();
         return;
       }
       // Content-capability refusal (bank_insufficient / adult unsupported):
@@ -413,6 +467,10 @@ export default function AdaptiveBaselineRunner({
     // persisted server-side, so surface an honest, retryable error instead.
     const r = await finalizeAdaptiveBaseline(learnerId, sid, exitTicket);
     if (r.status !== "success") {
+      if (classifyRunWriteFailure(r.status === "error" ? r.error : undefined) === "consent_required") {
+        openConsentStep();
+        return;
+      }
       setPhase("finalizeError");
       return;
     }
@@ -520,10 +578,11 @@ export default function AdaptiveBaselineRunner({
       snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
-      snap,
+      { ...snap, operationId: operationIdFor(item.servedItemId) },
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      if (handleRunWriteFailure(r.status === "error" ? r.error : undefined)) return;
       // The server prepares the NEXT item BEFORE persisting this answer, so an
       // llm_required generation failure commits nothing at all rather than
       // substitute a bank item. The pending choice is still selected on the
@@ -552,10 +611,11 @@ export default function AdaptiveBaselineRunner({
       snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
-      snap,
+      { ...snap, operationId: operationIdFor(item.servedItemId) },
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      if (handleRunWriteFailure(r.status === "error" ? r.error : undefined)) return;
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
         resumePaused.current = () => skip(snap);
         setPhase("paused");
