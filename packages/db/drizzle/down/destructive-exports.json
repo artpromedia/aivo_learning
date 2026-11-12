@@ -1,4 +1,49 @@
 {
+  "0394_baseline_finalization_state": [
+    {
+      "table": "adaptive_baseline_session_state_reconciliations"
+    },
+    {
+      "table": "adaptive_baseline_sessions",
+      "columns": [
+        "id",
+        "learner_id",
+        "status",
+        "state_version",
+        "last_finalize_outcome",
+        "last_finalize_at",
+        "last_finalize_ref",
+        "finalize_attempts",
+        "collection_hold_reason",
+        "collection_hold_at",
+        "started_by_actor_id",
+        "started_by_capability",
+        "learner_assent_at",
+        "learner_assent_capability"
+      ],
+      "where": "status = 'awaiting_finalization' OR last_finalize_outcome IS NOT NULL OR collection_hold_reason IS NOT NULL OR started_by_capability IS NOT NULL OR learner_assent_at IS NOT NULL"
+    },
+    {
+      "table": "baseline_generated_items",
+      "columns": [
+        "id",
+        "session_id",
+        "answered_by_actor_id",
+        "answered_capability",
+        "answer_operation_id"
+      ],
+      "where": "answered_capability IS NOT NULL OR answer_operation_id IS NOT NULL"
+    },
+    {
+      "table": "baseline_requirement_sets",
+      "columns": [
+        "id",
+        "learner_id",
+        "school_proctoring"
+      ],
+      "where": "school_proctoring <> 'not_permitted'"
+    }
+  ],
   "0392_sped_family_request_evidence_refs": [
     {
       "table": "sped_family_request_events",

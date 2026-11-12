@@ -108,11 +108,19 @@ describe("consent BEFORE the child's baseline responses", () => {
 });
 
 describe("BFF child-data gate addresses the adaptive baseline start", () => {
-  it("names the learner on the gated start path and nothing else", async () => {
+  it("names the learner on EVERY discovery write path and on nothing else", async () => {
     const { childDataGateLearnerId } = await import("../../lib/services/childDataGates");
     expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", "start"])).toBe("co-kid");
     expect(childDataGateLearnerId("assessment", ["api", "baseline", "co%2Dkid", "start"])).toBe("co-kid");
-    expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", "respond"])).toBeNull();
+    // The child's answers, the run's state and the profile derived from them:
+    // only `start` used to be gated, so a withdrawal mid-run stopped nothing.
+    for (const write of ["respond", "pause", "finalize"]) {
+      expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", write]), write).toBe("co-kid");
+    }
+    // Reads and other services are never gated here.
+    for (const read of ["discovery", "placements", "finalization", "waiting", "adaptive-profile"]) {
+      expect(childDataGateLearnerId("assessment", ["api", "baseline", "co-kid", read]), read).toBeNull();
+    }
     expect(childDataGateLearnerId("family", ["api", "baseline", "co-kid", "start"])).toBeNull();
     expect(childDataGateLearnerId("assessment", ["api", "health"])).toBeNull();
   });

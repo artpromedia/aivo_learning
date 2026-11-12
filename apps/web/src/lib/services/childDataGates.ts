@@ -8,10 +8,20 @@
  * route file because Next.js route modules may only export handlers.
  */
 const CHILD_DATA_CONSENT_GATES: Array<{ svc: string; pattern: RegExp }> = [
-  // assessment-svc adaptive baseline: start/respond/skip/finalize all carry
-  // or elicit the child's answers. Segment 1 is the learnerId only on start;
-  // respond/skip/finalize address the session, whose start was gated.
-  { svc: "assessment", pattern: /^api\/baseline\/([^/]+)\/start$/ },
+  // assessment-svc adaptive baseline. EVERY discovery write is gated, not just
+  // the start: start and resume open or re-serve the child's items, respond
+  // (and skip) carry the child's answers, pause writes the run's state, and
+  // finalize derives the profile from those answers. Each one names the
+  // learner in the path (/api/baseline/:learnerId/<write>).
+  //
+  // Only `start` used to be listed, on the claim that the later writes
+  // "address the session, whose start was gated" — so a guardian's withdrawal
+  // mid-run stopped nothing here: every later answer was still proxied. The
+  // withdrawal is in THIS app's ledger the moment it is recorded (the mirror
+  // to the canonical ledger is asynchronous), which makes this gate the one
+  // that closes immediately; assessment-svc rechecks the canonical ledger
+  // under its own consent gate lock on each of the same writes.
+  { svc: "assessment", pattern: /^api\/baseline\/([^/]+)\/(?:start|respond|pause|finalize)$/ },
 ];
 
 /** The learnerId a gated child-data path addresses, or null when ungated. */

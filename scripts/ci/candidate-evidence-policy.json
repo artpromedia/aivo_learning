@@ -279,7 +279,8 @@
                 "test/bx06-mapping-grade-validation.test.ts": 20,
                 "test/bx08-holiday-lifecycle.test.ts": 15,
                 "test/ix03-contract-mappings-and-settings.test.ts": 4,
-                "test/whole-learner-consents.test.ts": 13
+                "test/whole-learner-consents.test.ts": 13,
+                "test/invite-eligibility-and-delivery.test.ts": 5
               },
               "iep-svc": {
                 "src/lib/apply-saga-runner.test.ts": 4,
@@ -479,7 +480,7 @@
                 "test/baseline-item-presentation.test.ts": 16,
                 "test/baseline-legacy-retirement.test.ts": 3,
                 "test/baseline-measurement-persistence.test.ts": 15,
-                "test/baseline-one-in-progress.test.ts": 10,
+                "test/baseline-one-in-progress.test.ts": 12,
                 "test/baseline-personalizer.test.ts": 6,
                 "test/baseline-policy-exceptions.test.ts": 4,
                 "test/baseline-policy-templates.test.ts": 8,
@@ -509,7 +510,12 @@
                 "test/speech-sel-profile.test.ts": 6,
                 "test/assessments-ownership.test.ts": 7,
                 "test/ix01-contract-placements.test.ts": 1,
-                "test/ix04-lms-assessment-event.test.ts": 6
+                "test/ix04-lms-assessment-event.test.ts": 6,
+                "test/adult-instrument-staff-scope.test.ts": 3,
+                "test/discovery-state-and-roster-stage.test.ts": 4,
+                "test/baseline-finalization-state.test.ts": 10,
+                "test/baseline-run-authority.test.ts": 8,
+                "test/onboarding-run-projection.test.ts": 5
               }
             }
           }

@@ -9248,7 +9248,16 @@
         "emptyCta": "Kind hinzufügen",
         "unavailableTitle": "Die Einrichtungsliste lässt sich gerade nicht laden",
         "unavailableBody": "Nichts geht verloren — Ihr Fortschritt ist bei Aivo sicher. Das liegt an uns, nicht an Ihnen.",
-        "retry": "Erneut versuchen"
+        "retry": "Erneut versuchen",
+        "chooseTitle": "Wessen Einrichtung setzen wir fort?",
+        "chooseBody": "Wählen Sie ein Kind, um dort weiterzumachen, wo Sie aufgehört haben. Jedes Kind behält seinen eigenen Fortschritt.",
+        "chooseCta": "Einrichtung für {name} fortsetzen",
+        "addAnother": "Weiteres Kind hinzufügen",
+        "switchLabel": "Weitere Kinder",
+        "switchTo": "Zu {name} wechseln",
+        "notFoundTitle": "Wir finden dieses Kind nicht in Ihrer Familie",
+        "notFoundBody": "Dieser Link verweist auf ein Kind, das nicht zu Ihrem Konto gehört. Es wurde nichts geöffnet oder geändert. Wählen Sie unten eines Ihrer Kinder.",
+        "notFoundBodyNoChildren": "Dieser Link verweist auf ein Kind, das nicht zu Ihrem Konto gehört. Es wurde nichts geöffnet oder geändert. Fügen Sie Ihr Kind hinzu, um zu beginnen."
       },
       "setupTitle": "Einrichtung für {name}",
       "genericLearner": "Ihr Kind",

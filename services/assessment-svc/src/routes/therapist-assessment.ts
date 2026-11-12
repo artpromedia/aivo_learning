@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { therapistAssessments, learners, learnerTherapists , recordSubmissionInsertVersion } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { hasReadinessSchoolScope } from "../lib/readiness-read-access.js";
 import {
   enqueueCanonicalCompletionEvents,
   recomputeReadiness,
@@ -92,7 +93,13 @@ async function canSubmitTherapistAssessment(
   learnerId: string,
 ): Promise<{ allowed: boolean; tenantId: string | null }> {
   const [learner] = await db
-    .select({ tenantId: learners.tenantId })
+    .select({
+      id: learners.id,
+      tenantId: learners.tenantId,
+      parentId: learners.parentId,
+      userId: learners.userId,
+      schoolId: learners.schoolId,
+    })
     .from(learners)
     .where(eq(learners.id, learnerId))
     .limit(1);
@@ -102,7 +109,10 @@ async function canSubmitTherapistAssessment(
   // Trusted internal caller — the BFF already verified the web session's
   // therapist role and caseload scope before proxying.
   if (claims.role === "SERVICE") return { allowed: true, tenantId: learner.tenantId };
-  if (claims.role === "SPED_LEAD" && claims.tenantId === learner.tenantId) {
+  // A SPED lead enters a therapist's input only for a learner enrolled at a
+  // campus in their scope; sharing the learner's tenant is not a relationship
+  // to that learner (same rule as readiness and the teacher instrument).
+  if (claims.role === "SPED_LEAD" && (await hasReadinessSchoolScope(db, claims, learner))) {
     return { allowed: true, tenantId: learner.tenantId };
   }
   if (claims.role === "THERAPIST" && (await isTherapistOf(db, claims.sub, learnerId))) {

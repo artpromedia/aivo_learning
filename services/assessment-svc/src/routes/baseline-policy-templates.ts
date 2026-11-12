@@ -507,6 +507,8 @@ async function applyTemplateToLearner(
         startGate: active.startGate,
         finalizeGate: active.finalizeGate,
         allowParentWaiver: active.allowParentWaiver === true,
+        // Carried forward: a template changes requirements, never who may proctor.
+        schoolProctoring: active.schoolProctoring ?? "not_permitted",
       },
       candidateRows,
     );
@@ -529,6 +531,7 @@ async function applyTemplateToLearner(
         startGate: active.startGate,
         finalizeGate: "strict",
         allowParentWaiver: active.allowParentWaiver === true,
+        schoolProctoring: active.schoolProctoring ?? "not_permitted",
         effectiveFrom: setNow,
         createdBy: input.actorUserId,
         activatedBy: input.actorUserId,
@@ -633,6 +636,7 @@ async function removeTemplateFromLearner(
         startGate: active.startGate,
         finalizeGate: active.finalizeGate,
         allowParentWaiver: active.allowParentWaiver === true,
+        schoolProctoring: active.schoolProctoring ?? "not_permitted",
       },
       carried,
     );
@@ -652,6 +656,7 @@ async function removeTemplateFromLearner(
         startGate: active.startGate,
         finalizeGate: "strict",
         allowParentWaiver: active.allowParentWaiver === true,
+        schoolProctoring: active.schoolProctoring ?? "not_permitted",
         effectiveFrom: now,
         createdBy: input.actorUserId,
         activatedBy: input.actorUserId,

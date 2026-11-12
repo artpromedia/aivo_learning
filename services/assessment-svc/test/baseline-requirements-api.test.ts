@@ -40,7 +40,7 @@ let learnerToken = "";
 let learnerUserId = "";
 
 async function seed() {
-  const { tenants, users, learners, learnerTeachers, parentAssessments } = await import("@aivo/db");
+  const { tenants, users, learners, schools, learnerTeachers, parentAssessments } = await import("@aivo/db");
   const [tenant] = await db
     .insert(tenants)
     .values({ id: tenantId, name: "Req API Tenant", type: "B2C_FAMILY" } as any)
@@ -68,12 +68,20 @@ async function seed() {
   learnerUserId = learnerUser.id;
   teacherId = teacher.id;
   otherTeacherId = otherTeacher.id;
+  // The learner is enrolled at a campus of the district. A district admin's
+  // policy authority rests on that campus being one of their district's
+  // (lib/readiness-read-access.ts) — tenant membership alone is not scope.
+  const [school] = await db
+    .insert(schools)
+    .values({ tenantId: tenant.id, name: "Requirements API Campus" } as any)
+    .returning();
   const [learner] = await db
     .insert(learners)
     .values({
       tenantId: tenant.id,
       userId: learnerUser.id,
       parentId: parent.id,
+      schoolId: school.id,
       name: "Kid One",
       gradeLevel: "3",
     } as any)
@@ -149,6 +157,7 @@ after(async () => {
   await db.execute(sql`DELETE FROM learner_teachers WHERE learner_id = ${learnerId}`);
   await db.execute(sql`DELETE FROM learners WHERE id = ${learnerId}`);
   await db.execute(sql`DELETE FROM users WHERE tenant_id = ${tenantId}`);
+  await db.execute(sql`DELETE FROM schools WHERE tenant_id = ${tenantId}`);
   await db.execute(sql`DELETE FROM tenants WHERE id IN (${tenantId}, ${otherTenantId})`);
   await app.close();
   if (teardown) await teardown();

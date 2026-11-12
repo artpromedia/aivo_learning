@@ -433,7 +433,7 @@ describe("baseline prerequisite gate (rendered)", () => {
       },
     });
     const onComplete = jest.fn();
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={onComplete} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={onComplete} />);
     fireEvent.press(screen.getByText(/Start .*discovery/i));
 
     await waitFor(() =>
@@ -455,7 +455,7 @@ describe("baseline prerequisite gate (rendered)", () => {
       status: "error",
       error: { code: "SERVICE_UNREACHABLE", message: "down", ref: "AIVO-SVC-502" },
     });
-    render(<Baseline learnerId={learnerId} name="Ada" onComplete={jest.fn()} />);
+    render(<Baseline learnerId={learnerId} name="Ada" onOutcome={jest.fn()} />);
     fireEvent.press(screen.getByText(/Start .*discovery/i));
 
     await waitFor(() => expect(screen.getByText(/couldn't start the discovery/i)).toBeTruthy());

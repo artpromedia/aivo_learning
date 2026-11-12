@@ -23,6 +23,7 @@
  * notification. Limit denials return the structured error envelope from
  * @aivo/billing-entitlements and open a durable upgrade request.
  */
+import { mayAutoAcceptInvite, type ExistingInvitee } from "../lib/invite-eligibility.js";
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import crypto from "node:crypto";
@@ -200,14 +201,14 @@ async function findMember(
 async function findExistingUser(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   emailLower: string,
-): Promise<{ id: string } | null> {
+): Promise<ExistingInvitee | null> {
   try {
     return await withoutTenantContext(
       db,
       "learner-team invite: cross-tenant user lookup by email",
       async (tx) => {
         const [u] = await tx
-          .select({ id: users.id })
+          .select({ id: users.id, role: users.role, emailVerified: users.emailVerified })
           .from(users)
           .where(eq(users.email, emailLower))
           .limit(1);
@@ -217,6 +218,25 @@ async function findExistingUser(
   } catch {
     return null;
   }
+}
+
+/**
+ * What actually happened to an invitation email — never more than is known:
+ *
+ *   sent      the messaging service says the provider accepted the message;
+ *   queued    the messaging service accepted it into ITS queue; delivery to
+ *             the provider has not been confirmed. It used to be reported as
+ *             "sent";
+ *   pending   this service queued it in its own outbox (no messaging service
+ *             is configured here yet);
+ *   not_sent  no email was or will be sent, with the reason — the messaging
+ *             service has no provider (dev mode), or the invitee already has
+ *             a matching account and was seated without an invitation;
+ *   failed    the dispatch failed (set by the caller from the thrown error).
+ */
+export interface TeamInviteEmailDelivery {
+  status: "sent" | "queued" | "pending" | "not_sent" | "failed";
+  reason?: string;
 }
 
 // ── notifications + email (best-effort) ──────────────────────────────────────
@@ -285,7 +305,7 @@ export async function sendTeamInviteEmail(
     tenantId?: string | null;
     learnerId?: string | null;
   },
-): Promise<{ status: "sent" | "pending" }> {
+): Promise<TeamInviteEmailDelivery> {
   const base = appUrl();
   const acceptUrl = payload.token
     ? `${base}/accept-invite?token=${encodeURIComponent(payload.token)}&email=${encodeURIComponent(payload.to)}`
@@ -313,7 +333,7 @@ export async function sendTeamInviteEmail(
     .slice(0, 400);
 
   async function recordOutbox(
-    status: "pending" | "sent" | "failed",
+    status: "pending" | "sent" | "queued" | "not_sent" | "failed",
     extra: { lastError?: string; providerMessageId?: string } = {},
   ): Promise<void> {
     const now = new Date();
@@ -416,8 +436,21 @@ export async function sendTeamInviteEmail(
       );
     }
     const providerMessageId = outcome?.messageId ?? res.headers.get("x-message-id") ?? undefined;
-    await recordOutbox("sent", { providerMessageId });
-    return { status: "sent" };
+    // Report what the messaging service actually said. Only an explicit
+    // "sent" is a send; "dev_mode" means no provider is configured there and
+    // nothing will go out; anything else is the service's own queue, where
+    // delivery to the provider is not yet confirmed.
+    if (outcome?.status === "sent") {
+      await recordOutbox("sent", { providerMessageId });
+      return { status: "sent" };
+    }
+    if (outcome?.status === "dev_mode") {
+      await recordOutbox("not_sent", { lastError: "comms-svc has no email provider configured (dev mode)" });
+      app.log.warn({ to: payload.to, role: payload.role }, "team-invite email not sent: comms-svc is in dev mode");
+      return { status: "not_sent", reason: "provider_not_configured" };
+    }
+    await recordOutbox("queued", { providerMessageId });
+    return { status: "queued" };
   } catch (err: any) {
     if (err instanceof TeamInviteEmailError) throw err;
     await recordOutbox("failed", { lastError: err?.message ?? "comms-svc unreachable" });
@@ -746,8 +779,12 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           return reply.code(200).send({ ...existingActive[0], idempotent: true });
         }
 
-        const existingUser = await findExistingUser(db, email);
-        const autoAccept = !!existingUser;
+        // Seated at once only for an account that verified this address AND
+        // already holds the invited role; any other existing account gets the
+        // ordinary single-use invitation (mayAutoAcceptInvite).
+        const foundUser = await findExistingUser(db, email);
+        const autoAccept = mayAutoAcceptInvite(foundUser, role);
+        const existingUser = autoAccept ? foundUser : null;
         const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
         const expiresAt = autoAccept
           ? null
@@ -807,9 +844,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
           // failure must NOT roll it back — but it must be visible (F-20), not a
           // silent drop: we record the outcome on the audit row and surface it
           // to the caller so the parent can resend / fix the messaging config.
-          let emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string } = {
-            status: "pending",
-          };
+          let emailDelivery: TeamInviteEmailDelivery = { status: "pending" };
           if (!autoAccept) {
             try {
               emailDelivery = await sendTeamInviteEmail(db, app, {
@@ -834,8 +869,10 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
               );
             }
           } else {
-            // Existing user auto-accepted — no invitation email is sent.
-            emailDelivery = { status: "sent" };
+            // A matching, verified account was seated at once: NO invitation
+            // email is sent, and the response and the audit say so (they used
+            // to say "sent").
+            emailDelivery = { status: "not_sent", reason: "seated_existing_account" };
           }
 
           await emitFamilyAudit({
@@ -907,9 +944,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       // Re-dispatch the invite email and surface the delivery outcome (F-20):
       // a resend whose email is silently dropped is exactly the bug we are
       // fixing, so a missing/broken comms-svc must be visible here too.
-      let emailDelivery: { status: "sent" | "pending" | "failed"; reason?: string } = {
-        status: "pending",
-      };
+      let emailDelivery: TeamInviteEmailDelivery = { status: "pending" };
       if (outcome.member.email) {
         try {
           emailDelivery = await sendTeamInviteEmail(db, app, {

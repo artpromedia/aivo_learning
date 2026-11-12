@@ -17,6 +17,7 @@
  *   • Idempotent PUT: identical policy content (canonical hash) returns the
  *     current version instead of minting an empty new one.
  */
+import { hasReadinessSchoolScope } from "../lib/readiness-read-access.js";
 import type { FastifyRequest } from "fastify";
 import { and, eq, inArray } from "drizzle-orm";
 import {
@@ -81,10 +82,14 @@ export async function managedSourceForActor(
   learner: any,
 ): Promise<ManagedSource | null> {
   const role = String(actor.role ?? "").toUpperCase();
-  const sameTenant =
-    learner.tenantId && actor.tenantId && String(actor.tenantId) === String(learner.tenantId);
-  if ((role === "DISTRICT_ADMIN" || role === "SPED_LEAD") && sameTenant) return "district";
-  if (role === "SCHOOL_ADMIN" && sameTenant) return "school";
+  // School and district staff manage their slice only with a CURRENT scope to
+  // this learner's campus (lib/readiness-read-access.ts) — an active
+  // assignment for a school admin / SPED lead, a campus of their district for
+  // a district admin. Tenant membership alone used to be enough.
+  if (role === "DISTRICT_ADMIN" || role === "SPED_LEAD" || role === "SCHOOL_ADMIN") {
+    if (!(await hasReadinessSchoolScope(db, actor, learner))) return null;
+    return role === "SCHOOL_ADMIN" ? "school" : "district";
+  }
   if (role === "PLATFORM_ADMIN") return "parent"; // platform support acts on the family scope
   if (role === "PARENT" && learner.parentId === actor.sub) return "parent";
   // Equal-standing rule (spec §19 role matrix): an ACCEPTED/ACTIVE
@@ -229,6 +234,12 @@ export async function replaceRequirements(
     requirements: RequirementSpec[];
     startGate?: "strict" | "advisory";
     allowParentWaiver?: boolean;
+    /**
+     * Whether school staff with a current relationship to the learner may
+     * PROCTOR the discovery run. An organisation decision: only a district or
+     * school caller may change it; a parent edit carries it forward.
+     */
+    schoolProctoring?: "not_permitted" | "permitted";
     request: FastifyRequest;
   },
 ): Promise<ReplaceResult> {
@@ -239,6 +250,13 @@ export async function replaceRequirements(
   }
   if (input.startGate && input.startGate !== "strict" && input.startGate !== "advisory") {
     throw new PolicyValidationError("invalid startGate");
+  }
+  if (
+    input.schoolProctoring !== undefined &&
+    input.schoolProctoring !== "not_permitted" &&
+    input.schoolProctoring !== "permitted"
+  ) {
+    throw new PolicyValidationError("invalid schoolProctoring");
   }
 
   // Ensure a current active set exists before entering the tx.
@@ -285,6 +303,17 @@ export async function replaceRequirements(
       input.allowParentWaiver !== undefined && managed !== "parent"
         ? input.allowParentWaiver === true
         : active.allowParentWaiver;
+    // School proctoring is the organisation's to decide. A parent (or
+    // platform support acting on the family slice) asking to change it is
+    // refused outright rather than silently ignored.
+    const currentProctoring: string = active.schoolProctoring ?? "not_permitted";
+    let schoolProctoring = currentProctoring;
+    if (input.schoolProctoring !== undefined && input.schoolProctoring !== currentProctoring) {
+      if (managed !== "district" && managed !== "school") {
+        throw new PolicyAuthorizationError("school_proctoring_owned_by_org_policy");
+      }
+      schoolProctoring = input.schoolProctoring;
+    }
 
     const candidateRows = [
       ...carried.map((r: any) => ({
@@ -318,6 +347,7 @@ export async function replaceRequirements(
       startGate,
       finalizeGate: "strict",
       allowParentWaiver: allowParentWaiver === true,
+      schoolProctoring,
     };
     const nextHash = computePolicyHash(setFields, candidateRows);
     const currentHash = computePolicyHash(
@@ -326,6 +356,7 @@ export async function replaceRequirements(
         startGate: active.startGate,
         finalizeGate: active.finalizeGate,
         allowParentWaiver: active.allowParentWaiver === true,
+        schoolProctoring: currentProctoring,
       },
       existingRows,
     );
@@ -368,6 +399,7 @@ export async function replaceRequirements(
         startGate,
         finalizeGate: "strict",
         allowParentWaiver: allowParentWaiver === true,
+        schoolProctoring,
         effectiveFrom: now,
         createdBy: actorUserId,
         activatedBy: actorUserId,
@@ -449,6 +481,7 @@ export async function replaceRequirements(
         supersedesId: active.id,
         policyHash: nextHash,
         managedSource: managed,
+        schoolProctoring,
         requirementCount: insertedRows.length,
         canStart: loaded.readiness.canStart,
         canFinalize: loaded.readiness.canFinalize,

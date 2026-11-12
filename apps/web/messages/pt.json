@@ -9248,7 +9248,16 @@
         "emptyCta": "Adicionar seu aluno",
         "unavailableTitle": "Não conseguimos carregar a lista de configuração agora",
         "unavailableBody": "Nada se perdeu — seu progresso está seguro com a Aivo. O problema é nosso, não seu.",
-        "retry": "Tentar de novo"
+        "retry": "Tentar de novo",
+        "chooseTitle": "De quem vamos continuar a configuração?",
+        "chooseBody": "Escolha uma criança para continuar de onde parou. Cada criança mantém o próprio progresso.",
+        "chooseCta": "Continuar a configuração de {name}",
+        "addAnother": "Adicionar outro aluno",
+        "switchLabel": "Outras crianças",
+        "switchTo": "Mudar para {name}",
+        "notFoundTitle": "Não encontramos esta criança na sua família",
+        "notFoundBody": "Este link aponta para uma criança que não está na sua conta, então nada foi aberto ou alterado. Escolha um dos seus filhos abaixo.",
+        "notFoundBodyNoChildren": "Este link aponta para uma criança que não está na sua conta, então nada foi aberto ou alterado. Adicione seu filho para começar."
       },
       "setupTitle": "Configuração de {name}",
       "genericLearner": "seu aluno",

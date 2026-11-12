@@ -157,3 +157,175 @@ describe("input validation at the boundary", () => {
     expect(good.status).toBe(200);
   });
 });
+
+describe("GET /api/parent/learners — canonical family-svc roster", () => {
+  const FAMILY = "http://family-svc.test";
+  async function getAs(parentId: string, fetchImpl: () => Promise<Response>) {
+    const { GET } = await import("../../app/api/parent/learners/route");
+    await signIn(parentId, "parent");
+    process.env.FAMILY_SVC_URL = FAMILY;
+    vi.stubGlobal("fetch", vi.fn(fetchImpl));
+    try {
+      return await GET();
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.FAMILY_SVC_URL;
+      signOut();
+    }
+  }
+
+  it("reports an unreachable family-svc as unavailable, never as an empty roster", async () => {
+    const res = await getAs("ppl-roster-down", async () => { throw new Error("ECONNREFUSED"); });
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
+  });
+
+  it("reports a failing family-svc response as unavailable", async () => {
+    const res = await getAs("ppl-roster-500", async () => new Response("boom", { status: 500 }));
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
+  });
+
+  it("returns an empty roster only when family-svc confirms there are no learners", async () => {
+    const res = await getAs("ppl-roster-empty", async () => new Response(JSON.stringify({ learners: [] }), { status: 200 }));
+    expect(res.status).toBe(200);
+    expect((await json(res)).data).toEqual([]);
+  });
+
+  it("returns the canonical family-svc learners when the local copy is empty", async () => {
+    const res = await getAs("ppl-roster-canonical", async () =>
+      new Response(JSON.stringify({ learners: [{ id: "lrn-canon-1", name: "Ada Lovelace" }] }), { status: 200 }));
+    expect(res.status).toBe(200);
+    const data = (await json(res)).data as Array<{ id: string; firstName: string }>;
+    expect(data.map((l) => [l.id, l.firstName])).toEqual([["lrn-canon-1", "Ada"]]);
+  });
+
+  it("unions family-only learners into a nonempty local roster without duplicating local ones", async () => {
+    const res = await getAs("ppl-sarah", async () =>
+      new Response(JSON.stringify({ learners: [{ id: "liam", name: "Liam Hill" }, { id: "lrn-family-only", name: "Noor Hill" }] }), { status: 200 }));
+    expect(res.status).toBe(200);
+    const data = (await json(res)).data as Array<{ id: string; firstName: string }>;
+    const ids = data.map((l) => l.id);
+    expect(ids).toEqual(expect.arrayContaining(["liam", "maya", "ava", "lrn-family-only"]));
+    expect(ids.filter((id) => id === "liam")).toHaveLength(1);
+    expect(data.find((l) => l.id === "lrn-family-only")?.firstName).toBe("Noor");
+  });
+
+  it("reports a failing family-svc as unavailable even when the local copy has learners", async () => {
+    const res = await getAs("ppl-sarah", async () => { throw new Error("ECONNREFUSED"); });
+    expect(res.status).toBe(503);
+    expect((await json(res)).error?.code).toBe("ROSTER_UNAVAILABLE");
+  });
+});
+
+/**
+ * OD-2 §1: the roster carries the canonical onboarding stage, read from
+ * assessment-svc in one call. It is attached only for learners that service
+ * answered for; it is never inferred, and its absence never fails the roster.
+ */
+describe("GET /api/parent/learners — canonical onboarding stage (OD-2 §1)", () => {
+  const FAMILY = "http://family-svc.test";
+  const ASSESSMENT = "http://assessment-svc.test";
+  const KID_A = "11111111-1111-4111-8111-111111111111";
+  const KID_B = "22222222-2222-4222-8222-222222222222";
+  type Call = { url: string; body: unknown };
+
+  async function getWith(
+    parentId: string,
+    family: Array<{ id: string; name: string }>,
+    assessment: (body: { learnerIds: string[] }) => Response | Promise<Response>,
+  ) {
+    const { GET } = await import("../../app/api/parent/learners/route");
+    await signIn(parentId, "parent");
+    process.env.FAMILY_SVC_URL = FAMILY;
+    process.env.ASSESSMENT_SVC_URL = ASSESSMENT;
+    const calls: Call[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        const body = init?.body ? JSON.parse(String(init.body)) : null;
+        calls.push({ url, body });
+        if (url.startsWith(FAMILY)) return new Response(JSON.stringify({ learners: family }), { status: 200 });
+        if (url.startsWith(ASSESSMENT)) return assessment(body);
+        throw new Error(`unexpected upstream ${url}`);
+      }),
+    );
+    try {
+      const res = await GET();
+      return { res, calls };
+    } finally {
+      vi.unstubAllGlobals();
+      delete process.env.FAMILY_SVC_URL;
+      delete process.env.ASSESSMENT_SVC_URL;
+      signOut();
+    }
+  }
+  const twoKids = [
+    { id: KID_A, name: "Ada Lovelace" },
+    { id: KID_B, name: "Bo Lovelace" },
+  ];
+  type Row = { id: string; onboardingStage?: string; setupComplete?: boolean };
+
+  it("attaches the stage for each learner assessment-svc answered for, and nothing for one it did not", async () => {
+    const { res, calls } = await getWith("ppl-stage-ok", twoKids, () =>
+      new Response(
+        JSON.stringify({
+          projectionVersion: "adaptive-onboarding-1.1",
+          stages: [{ learnerId: KID_A, onboardingStage: "baseline", setupComplete: false, nextAction: "resume_baseline", baselineRunState: "paused" }],
+          unavailable: [KID_B],
+        }),
+        { status: 200 },
+      ));
+    expect(res.status).toBe(200);
+    const data = (await json(res)).data as Row[];
+    expect(data.find((l) => l.id === KID_A)).toMatchObject({ onboardingStage: "baseline", setupComplete: false });
+    const b = data.find((l) => l.id === KID_B)!;
+    expect("onboardingStage" in b).toBe(false);
+    expect("setupComplete" in b).toBe(false);
+
+    // One call, to the batch route, for exactly the roster's learners.
+    const stageCalls = calls.filter((c) => c.url.startsWith(ASSESSMENT));
+    expect(stageCalls).toHaveLength(1);
+    expect(stageCalls[0].url).toBe(`${ASSESSMENT}/api/assessments/onboarding/stages`);
+    expect(stageCalls[0].body).toEqual({ learnerIds: [KID_A, KID_B] });
+  });
+
+  it("reports a completed setup as complete", async () => {
+    const { res } = await getWith("ppl-stage-done", [twoKids[0]], () =>
+      new Response(JSON.stringify({ stages: [{ learnerId: KID_A, onboardingStage: "brain_approval", setupComplete: true }], unavailable: [] }), { status: 200 }));
+    const [row] = (await json(res)).data as Row[];
+    expect(row).toMatchObject({ id: KID_A, onboardingStage: "brain_approval", setupComplete: true });
+  });
+
+  it("still returns the roster, with no stage, when assessment-svc is down, refuses or answers in an unknown shape", async () => {
+    for (const assessment of [
+      () => { throw new Error("ECONNREFUSED"); },
+      () => new Response("boom", { status: 503 }),
+      () => new Response(JSON.stringify({ stages: "nope" }), { status: 200 }),
+      // A stage id this client does not know, and a row with no boolean: dropped, never guessed.
+      () => new Response(JSON.stringify({ stages: [
+        { learnerId: KID_A, onboardingStage: "something_new", setupComplete: false },
+        { learnerId: KID_B, onboardingStage: "baseline" },
+      ] }), { status: 200 }),
+    ] as Array<() => Response>) {
+      const { res } = await getWith("ppl-stage-down", twoKids, assessment);
+      expect(res.status).toBe(200);
+      const data = (await json(res)).data as Row[];
+      expect(data.map((l) => l.id).sort()).toEqual([KID_A, KID_B]);
+      for (const row of data) {
+        expect("onboardingStage" in row).toBe(false);
+        expect("setupComplete" in row).toBe(false);
+      }
+    }
+  });
+
+  it("never sends this app's seed learner ids to assessment-svc", async () => {
+    // ppl-sarah's local learners (liam, maya, ava) are not canonical learner ids.
+    const { res, calls } = await getWith("ppl-sarah", [{ id: "liam", name: "Liam Hill" }], () => {
+      throw new Error("assessment-svc must not be called with no canonical id");
+    });
+    expect(res.status).toBe(200);
+    expect(calls.filter((c) => c.url.startsWith(ASSESSMENT))).toHaveLength(0);
+  });
+});

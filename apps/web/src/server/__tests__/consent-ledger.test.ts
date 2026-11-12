@@ -21,11 +21,32 @@ beforeEach(async () => {
 
 describe("consent ledger", () => {
   it("appends a granted then a revoked event (immutable history)", async () => {
-    await recordConsent(db, admin, { learnerId: "maya", guardianId: "g1", method: "gov_id" });
-    await revokeConsent(db, admin, "maya");
-    const ledger = await getConsentLedger(db, T, "maya");
+    // A learner with no consent on file: one grant, one withdrawal.
+    await db.insert(s.learners).values({ id: "ledger-kid", tenantId: T, firstName: "Led", lastName: "Ger", grade: "3", guardianIds: ["g1"] });
+    await recordConsent(db, admin, { learnerId: "ledger-kid", guardianId: "g1", method: "gov_id" });
+    await revokeConsent(db, admin, "ledger-kid");
+    const ledger = await getConsentLedger(db, T, "ledger-kid");
     expect(ledger.map((e) => e.event)).toEqual(["granted", "revoked"]);
     expect(ledger[0].method).toBe("gov_id");
+    // Each event names the decision it is about, its authority and the policy.
+    expect(ledger[0].consentId).toBe(ledger[1].consentId);
+    expect(ledger.map((e) => e.decisionAuthority)).toEqual(["guardian", "guardian"]);
+    expect(ledger[0].policyVersion).not.toBe("");
+  });
+
+  it("a new decision SUPERSEDES the learner's earlier active one — recorded, never a second active row", async () => {
+    // The seed has an active guardian consent for maya. Granting again used
+    // to leave two active rows (and a withdrawal then closed only one).
+    await recordConsent(db, admin, { learnerId: "maya", guardianId: "g1", method: "gov_id" });
+    const active = await db.select().from(s.consents)
+      .where(and(eq(s.consents.tenantId, T), eq(s.consents.learnerId, "maya"), eq(s.consents.status, "active")));
+    expect(active.length).toBe(1);
+    await revokeConsent(db, admin, "maya");
+    const ledger = await getConsentLedger(db, T, "maya");
+    expect(ledger.map((e) => e.event).slice(-3)).toEqual(["superseded", "granted", "revoked"]);
+    const after = await db.select().from(s.consents)
+      .where(and(eq(s.consents.tenantId, T), eq(s.consents.learnerId, "maya"), eq(s.consents.status, "active")));
+    expect(after.length).toBe(0);
   });
 
   it("surfaces the ledger in the FERPA export", async () => {

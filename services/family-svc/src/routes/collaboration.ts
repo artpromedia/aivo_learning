@@ -1,3 +1,8 @@
+import {
+  ACCOUNT_ROLE_FOR_INVITE,
+  mayAutoAcceptInvite,
+  type ExistingInvitee,
+} from "../lib/invite-eligibility.js";
 import { FastifyInstance } from "fastify";
 import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
@@ -267,7 +272,7 @@ async function loadInviteContext(
 async function findExistingUser(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   emailLower: string,
-): Promise<{ id: string } | null> {
+): Promise<ExistingInvitee | null> {
   try {
     // Sprint 14 (RLS): looking up an invitee's account by email is
     // cross-tenant BY DESIGN (a family can invite a school-tenant
@@ -281,7 +286,7 @@ async function findExistingUser(
       "invite auto-accept: cross-tenant user lookup by email",
       async (tx) => {
         const [u] = await tx
-          .select({ id: users.id })
+          .select({ id: users.id, role: users.role, emailVerified: users.emailVerified })
           .from(users)
           .where(eq(users.email, emailLower))
           .limit(1);
@@ -845,8 +850,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (learnerRows.length === 0) return reply.code(404).send({ error: "Learner not found" });
       const tenantId = learnerRows[0].tenantId;
 
-      const existingUser = await findExistingUser(db, normalizedEmail);
-      const autoAccept = !!existingUser;
+      // Seated at once only for an account that verified this address AND
+      // already holds the invited role; any other existing account gets the
+      // ordinary single-use invitation (lib/invite-eligibility.ts).
+      const foundUser = await findExistingUser(db, normalizedEmail);
+      const autoAccept = mayAutoAcceptInvite(foundUser, "teacher");
+      const existingUser = autoAccept ? foundUser : null;
       // A pending invite carries a single-use token (hash stored, raw emailed)
       // and a TTL; an auto-accepted invite (existing user) needs neither.
       const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
@@ -968,8 +977,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (learnerRows.length === 0) return reply.code(404).send({ error: "Learner not found" });
       const tenantId = learnerRows[0].tenantId;
 
-      const existingUser = await findExistingUser(db, normalizedEmail);
-      const autoAccept = !!existingUser;
+      // Seated at once only for an account that verified this address AND
+      // already holds the invited role; any other existing account gets the
+      // ordinary single-use invitation (lib/invite-eligibility.ts).
+      const foundUser = await findExistingUser(db, normalizedEmail);
+      const autoAccept = mayAutoAcceptInvite(foundUser, "caregiver");
+      const existingUser = autoAccept ? foundUser : null;
       const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
       const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
@@ -1088,8 +1101,12 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (learnerRows.length === 0) return reply.code(404).send({ error: "Learner not found" });
       const tenantId = learnerRows[0].tenantId;
 
-      const existingUser = await findExistingUser(db, normalizedEmail);
-      const autoAccept = !!existingUser;
+      // Seated at once only for an account that verified this address AND
+      // already holds the invited role; any other existing account gets the
+      // ordinary single-use invitation (lib/invite-eligibility.ts).
+      const foundUser = await findExistingUser(db, normalizedEmail);
+      const autoAccept = mayAutoAcceptInvite(foundUser, "therapist");
+      const existingUser = autoAccept ? foundUser : null;
       const rawToken = autoAccept ? null : crypto.randomBytes(32).toString("base64url");
       const expiresAt = autoAccept ? null : new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
 
@@ -1558,6 +1575,33 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // A null expiry means a legacy invite (pre-TTL) — treat as non-expiring.
       const notExpired = (expiresAt: Date | null) => !expiresAt || expiresAt > now;
 
+      // The account must hold the role the invitation is for. Every access
+      // rule downstream is keyed on the account role AND the relationship, so
+      // a PARENT account bound to a teacher invitation would show the teacher
+      // as accepted while that account can never submit the teacher
+      // instrument: readiness would wait on an adult who cannot act. Such an
+      // invitation stays PENDING (the inviter can revoke or reissue it; the
+      // right account can still accept it) and is reported, typed, in
+      // `notAccepted` so the client can say which account is needed.
+      const callerRole = String(claims.role ?? "").toUpperCase();
+      const notAccepted: {
+        role: string;
+        learnerId: string;
+        reason: "account_role_mismatch";
+        requiredAccountRole: string;
+      }[] = [];
+      const holdsInvitedRole = (inviteRole: string, learnerId: string): boolean => {
+        const required = ACCOUNT_ROLE_FOR_INVITE[inviteRole];
+        if (!required || callerRole === required) return true;
+        notAccepted.push({
+          role: inviteRole,
+          learnerId,
+          reason: "account_role_mismatch",
+          requiredAccountRole: required,
+        });
+        return false;
+      };
+
       const pendingTeacher = await db
         .select()
         .from(learnerTeachers)
@@ -1589,6 +1633,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           });
           continue;
         }
+        if (!holdsInvitedRole("teacher", row.learnerId)) continue;
         await db.transaction(async (tx) => {
           await tx
             .update(learnerTeachers)
@@ -1646,6 +1691,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           });
           continue;
         }
+        if (!holdsInvitedRole("caregiver", row.learnerId)) continue;
         await db.transaction(async (tx) => {
           await tx
             .update(learnerCaregivers)
@@ -1703,6 +1749,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           });
           continue;
         }
+        if (!holdsInvitedRole("therapist", row.learnerId)) continue;
         await db.transaction(async (tx) => {
           await tx
             .update(learnerTherapists)
@@ -1765,6 +1812,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           });
           continue;
         }
+        if (!holdsInvitedRole("parent", row.learnerId)) continue;
         // uniq_learner_parents_user_active forbids a second active seat for
         // the same user, so a caller who already holds one (e.g. the primary
         // parent invited at their own address) releases the duplicate invite
@@ -2085,10 +2133,25 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           eventType: "TEAM_INVITE_ACCEPTED",
           tenantId: claims.tenantId || null,
           learnerId: accepted[0].learnerId,
+          // This route authenticates through `authenticateRequest`, which does
+          // not populate `request.auth`, so the actor is passed explicitly:
+          // an acceptance with no recorded actor is not an audit record.
+          actor: { userId: claims.sub, role: claims.role },
           details: { accepted },
         });
       }
-      return { accepted, count: accepted.length };
+      if (notAccepted.length > 0) {
+        await emitFamilyAudit({
+          db,
+          request,
+          eventType: "TEAM_INVITE_ACCEPT_REFUSED",
+          tenantId: claims.tenantId || null,
+          learnerId: notAccepted[0].learnerId,
+          actor: { userId: claims.sub, role: claims.role },
+          details: { notAccepted },
+        });
+      }
+      return { accepted, count: accepted.length, notAccepted };
     },
   );
 

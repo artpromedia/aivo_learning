@@ -37,6 +37,7 @@ import {
   learnerTherapists,
 } from "@aivo/db";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { readinessReadAccessFor, type ReadinessReadAccess } from "../lib/readiness-read-access.js";
 import {
   loadBaselineReadiness,
   recomputeReadiness,
@@ -86,59 +87,16 @@ async function loadLearner(db: any, learnerId: string) {
   return learner ?? null;
 }
 
-type ReadAccess = "full" | "contributor" | null;
+type ReadAccess = ReadinessReadAccess;
 
-/** Read-access level for readiness/requirements GETs (fail closed). */
-async function readAccessFor(db: any, user: AuthClaims, learner: any): Promise<ReadAccess> {
-  const role = String(user.role ?? "").toUpperCase();
-  if (role === "SERVICE" || role === "PLATFORM_ADMIN") return "full";
-  if (role === "LEARNER") return null;
-  if (role === "PARENT" && learner.parentId && learner.parentId === user.sub) return "full";
-  // Equal-standing rule (spec §19 role matrix): an ACCEPTED/ACTIVE
-  // learner_parents seat (invited co-parent / guardian) reads exactly what
-  // the primary parent reads. Keyed on the seat row, not the JWT role,
-  // because an invited guardian's role depends on how they registered.
-  if (isUuid(user.sub)) {
-    const seats = await db
-      .select({ id: learnerParents.id })
-      .from(learnerParents)
-      .where(
-        and(
-          eq(learnerParents.learnerId, learner.id),
-          eq(learnerParents.userId, user.sub),
-          inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
-        ),
-      )
-      .limit(1);
-    if (seats.length > 0) return "full";
-  }
-  if (role === "PARENT") return null;
-  const sameTenant =
-    learner.tenantId && user.tenantId && String(user.tenantId) === String(learner.tenantId);
-  if (!sameTenant) return null;
-  if (role === "DISTRICT_ADMIN" || role === "SPED_LEAD" || role === "SCHOOL_ADMIN") return "full";
-  const contributorTables: Record<string, { table: any; userCol: any }> = {
-    TEACHER: { table: learnerTeachers, userCol: learnerTeachers.teacherUserId },
-    THERAPIST: { table: learnerTherapists, userCol: learnerTherapists.therapistUserId },
-    CAREGIVER: { table: learnerCaregivers, userCol: learnerCaregivers.caregiverUserId },
-  };
-  const contributor = contributorTables[role];
-  if (contributor && isUuid(user.sub)) {
-    const rows = await db
-      .select({ id: contributor.table.id })
-      .from(contributor.table)
-      .where(
-        and(
-          eq(contributor.table.learnerId, learner.id),
-          eq(contributor.userCol, user.sub),
-          eq(contributor.table.status, "ACCEPTED"),
-        ),
-      )
-      .limit(1);
-    return rows.length > 0 ? "contributor" : null;
-  }
-  return null;
-}
+/**
+ * Read-access level (fail closed) — the ONE shared rule in
+ * lib/readiness-read-access.ts: the caller's CURRENT relationship to this
+ * learner (a live guardian seat, school scope to the learner's campus, a live
+ * contributor relationship), never tenant membership alone.
+ */
+const readAccessFor = (db: any, user: AuthClaims, learner: any): Promise<ReadAccess> =>
+  readinessReadAccessFor(db, user, learner);
 
 /** Contributor projection: strip every entry that isn't the caller's own. */
 function filterForContributor(
@@ -251,6 +209,7 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
           startGate: set.startGate,
           finalizeGate: set.finalizeGate,
           allowParentWaiver: set.allowParentWaiver,
+          schoolProctoring: set.schoolProctoring ?? "not_permitted",
           policyHash: set.policyHash,
           supersedesId: set.supersedesId,
           activatedAt: set.activatedAt,
@@ -297,6 +256,9 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
             },
             startGate: { type: "string", enum: ["strict", "advisory"] },
             allowParentWaiver: { type: "boolean" },
+            // Whether school staff with a current relationship to the learner
+            // may proctor the discovery run. District / school callers only.
+            schoolProctoring: { type: "string", enum: ["not_permitted", "permitted"] },
           },
         },
       },
@@ -309,6 +271,7 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
         requirements: RequirementSpec[];
         startGate?: "strict" | "advisory";
         allowParentWaiver?: boolean;
+        schoolProctoring?: "not_permitted" | "permitted";
       };
       const learner = await loadLearner(db(), learnerId);
       if (!learner) return reply.status(404).send({ error: "Learner not found" });
@@ -325,6 +288,7 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
           requirements: body.requirements ?? [],
           startGate: body.startGate,
           allowParentWaiver: body.allowParentWaiver,
+          schoolProctoring: body.schoolProctoring,
           request: req as any,
         });
         await emitAssessmentAudit({
@@ -352,6 +316,7 @@ export async function registerBaselineRequirementRoutes(app: FastifyInstance) {
             startGate: result.set.startGate,
             finalizeGate: result.set.finalizeGate,
             allowParentWaiver: result.set.allowParentWaiver,
+            schoolProctoring: result.set.schoolProctoring ?? "not_permitted",
             policyHash: result.set.policyHash,
             supersedesId: result.set.supersedesId,
           },

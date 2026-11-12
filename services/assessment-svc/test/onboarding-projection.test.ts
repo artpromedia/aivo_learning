@@ -121,7 +121,7 @@ test("fresh learner: currentStage parent_assessment; canStartBaseline mirrors re
     assert.equal(res.statusCode, 200, res.body);
     const body = res.json() as any;
 
-    assert.equal(body.projectionVersion, "adaptive-onboarding-1.0");
+    assert.equal(body.projectionVersion, "adaptive-onboarding-1.1");
     assert.equal(body.learnerId, s.learnerId);
     assert.equal(body.exactEnrolledGrade, "6");
     assert.equal(body.normalizedAssessmentBand, "6");

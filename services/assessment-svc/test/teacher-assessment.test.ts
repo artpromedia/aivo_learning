@@ -7,7 +7,9 @@
  *   - connected teacher (ACCEPTED learner_teachers link) can submit
  *   - teacher WITHOUT a link gets 403
  *   - parent cannot submit
- *   - SPED_LEAD / DISTRICT_ADMIN in-tenant can submit
+ *   - SPED_LEAD / DISTRICT_ADMIN whose only tie is the learner's tenant are
+ *     refused. They submit only with campus scope over the learner, which
+ *     needs real school rows: test/adult-instrument-staff-scope.test.ts
  *   - status route reports the latest completed row
  *   - missing auth / invalid learnerId are rejected
  */
@@ -157,28 +159,34 @@ test("parent cannot submit a teacher assessment", async () => {
   await app.close();
 });
 
-test("SPED_LEAD in the learner's tenant can submit", async () => {
-  const app = await buildApp(BASE_ROWS);
+// This case used to assert 200: sharing the learner's tenant was the whole
+// rule. The accepted path (campus scope over the learner) is pinned against
+// real school rows in test/adult-instrument-staff-scope.test.ts.
+test("SPED_LEAD whose only tie is the learner's tenant cannot submit", async () => {
+  const { app, inserted } = await buildAppRecording(BASE_ROWS);
   const res = await app.inject({
     method: "POST",
     url: "/api/assessments/teacher",
     headers: { authorization: `Bearer ${await token(STRANGER, "SPED_LEAD")}` },
     payload: { learnerId: LEARNER },
   });
-  assert.equal(res.statusCode, 200);
+  assert.equal(res.statusCode, 403);
+  assert.equal(inserted.length, 0);
   await app.close();
 });
 
-test("DISTRICT_ADMIN in the learner's tenant can submit; out-of-tenant cannot", async () => {
-  const inTenant = await buildApp(BASE_ROWS);
-  const okRes = await inTenant.inject({
+// Same change as the SPED_LEAD case above: the in-tenant half asserted 200.
+test("DISTRICT_ADMIN whose only tie is the learner's tenant cannot submit; out-of-tenant cannot", async () => {
+  const inTenant = await buildAppRecording(BASE_ROWS);
+  const inTenantRes = await inTenant.app.inject({
     method: "POST",
     url: "/api/assessments/teacher",
     headers: { authorization: `Bearer ${await token(STRANGER, "DISTRICT_ADMIN")}` },
     payload: { learnerId: LEARNER },
   });
-  assert.equal(okRes.statusCode, 200);
-  await inTenant.close();
+  assert.equal(inTenantRes.statusCode, 403);
+  assert.equal(inTenant.inserted.length, 0);
+  await inTenant.app.close();
 
   const otherTenant = await buildApp(BASE_ROWS);
   const denyRes = await otherTenant.inject({

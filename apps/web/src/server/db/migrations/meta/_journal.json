@@ -512,6 +512,20 @@
       "when": 1788500000072,
       "tag": "0072_learner_create_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1788500000073,
+      "tag": "0073_consent_decision_authority",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "7",
+      "when": 1788500000074,
+      "tag": "0074_assessment_actor_scope_outbox_snapshot",
+      "breakpoints": true
     }
   ]
 }

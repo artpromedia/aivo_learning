@@ -18,6 +18,20 @@
  *   POST /api/baseline/:learnerId/start
  *   POST /api/baseline/:learnerId/respond
  *   POST /api/baseline/:learnerId/finalize
+ *   POST /api/baseline/:learnerId/pause
+ *   GET  /api/baseline/:learnerId/finalization
+ *
+ * Every run WRITE (start / resume / respond / pause / finalize):
+ *   - is decided by the caller's CURRENT assessment capability
+ *     (lib/baseline-run-authority.ts) — seeing a learner is not permission to
+ *     be measured in their place, and who sent each answer is recorded;
+ *   - rechecks effective guardian consent inside its transaction, serialized
+ *     against a withdrawal (services/baseline-run-state.ts); a refused write
+ *     parks the run with every response preserved;
+ *   - moves ONE authoritative run through the durable state machine
+ *     in_progress → awaiting_finalization → completed, guarded by an optimistic
+ *     state version. /start returns the learner's exact unfinished run and
+ *     never opens a second one.
  */
 import { FastifyInstance } from "fastify";
 import {
@@ -45,6 +59,24 @@ import { verifyJWT } from "@aivo/security";
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
+import {
+  resolveBaselineRunAuthority,
+  sendRunAuthorityDenied,
+  type BaselineRunActor,
+} from "../lib/baseline-run-authority.js";
+import {
+  BASELINE_AWAITING_FINALIZATION,
+  BASELINE_STATE_CONFLICT,
+  BaselineStateConflictError,
+  GuardianConsentNotEffectiveError,
+  assertConsentForCollection,
+  consentRequiredBody,
+  findUnfinishedSession,
+  normalizeLegacyUnfinalized,
+  parkForConsent,
+  readFinalizationStatus,
+  selectStatusSession,
+} from "../services/baseline-run-state.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
 import { resolveBaselineSnapshot } from "../services/baseline-bank-provider.js";
 import {
@@ -130,6 +162,9 @@ import {
   type DiscoverySectionKey,
 } from "@aivo/aivo-intelligence-contracts";
 import { rawRevisionWire, readLatestAdaptiveProfile } from "../services/adaptive-profile-writer.js";
+import { loadOnboardingProjection } from "../services/onboarding-projection.js";
+import { evaluateLearnerWaiting } from "../services/onboarding-next-action.js";
+import { evaluateDiscoveryState } from "../services/discovery-state.js";
 import { isOneInProgressViolation } from "../services/baseline-one-in-progress.js";
 import {
   finalizeBaselineSession,
@@ -170,14 +205,26 @@ async function loadLearner(db: any, learnerId: string) {
 const SESSION_NOT_IN_PROGRESS = "baseline_session_not_in_progress";
 
 /**
- * /respond refusal for a run that no longer takes answers. A completed run
- * keeps its existing answer. Any other status (an abandoned run — see
+ * /respond refusal for a run that no longer takes answers. A run awaiting
+ * finalization answers the typed `baseline_awaiting_finalization` (action
+ * `finalize`); a finalized run keeps its existing answer. Any other status (an abandoned run — see
  * migration 0297 and /start's unresumable-run rule) is the typed
  * `baseline_session_not_in_progress`: answering it again can never succeed
  * (`retryable: false`); POST /start resumes the learner's current run or
  * opens a new one. `status` is omitted when it could not be read.
  */
-function sessionNotInProgress(reply: any, status: string | null) {
+function sessionNotInProgress(reply: any, status: string | null, sessionId?: string) {
+  // Every response is saved and the run awaits its finalize: the one thing
+  // left to do is POST /finalize for THIS session (never a new run).
+  if (status === "awaiting_finalization") {
+    return reply.status(409).send({
+      error: "Session already completed",
+      code: BASELINE_AWAITING_FINALIZATION,
+      action: "finalize",
+      retryable: false,
+      ...(sessionId ? { sessionId } : {}),
+    });
+  }
   if (status === "completed") return reply.status(409).send({ error: "Session already completed" });
   return reply.status(409).send({
     error: SESSION_NOT_IN_PROGRESS,
@@ -335,6 +382,92 @@ function servedWireItem(
   return { ...payload, servedItemId: instanceId, sourceMode, itemMode, servedSequence };
 }
 
+/**
+ * Lost-response replay for /respond (migration 0394's `answer_operation_id`).
+ *
+ * An answer can commit while its response never reaches the client. The
+ * client then retries the same request, and before this the retry was refused
+ * as `stale_served_item` (or, for the LAST answer, "Session already
+ * completed") — leaving the client with no item and, for the last answer, no
+ * way to tell the run was complete. When the retry names the operation id the
+ * answered serving recorded, this returns the outcome that was lost:
+ *
+ *   - the run's CURRENT pending serving (the frozen payload, never
+ *     regenerated), or
+ *   - `done` + `awaitingFinalization` when it was the last answer.
+ *
+ * Nothing is scored, written or re-served that the run does not already hold.
+ * Returns null — the ordinary checks then decide — unless ALL of these hold:
+ * the session serves frozen instances; the named serving belongs to this
+ * session, is answered, and carries the same operation id; it is the run's
+ * MOST RECENT answer (an older one means the client is further behind and
+ * must resume through /start); and the run is not parked.
+ */
+async function replayAnsweredServing(
+  db: any,
+  row: any,
+  body: { operationId?: string; servedItemId?: string; servedActivityId: string; skipped?: boolean },
+): Promise<Record<string, unknown> | null> {
+  if (!body.operationId || !body.servedItemId) return null;
+  if (row.collectionHoldReason) return null;
+  if (row.status !== "in_progress" && row.status !== "awaiting_finalization") return null;
+  const persisted = (row.state ?? {}) as PersistedState;
+  if (typeof persisted.servedCount !== "number") return null;
+  const [inst] = await db
+    .select()
+    .from(baselineGeneratedItems)
+    .where(eq(baselineGeneratedItems.id, body.servedItemId))
+    .limit(1);
+  if (
+    !inst ||
+    inst.sessionId !== row.id ||
+    inst.status !== "answered" ||
+    !inst.answerOperationId ||
+    inst.answerOperationId !== body.operationId ||
+    inst.blueprintItemKey !== body.servedActivityId
+  ) {
+    return null;
+  }
+  const pending = persisted.servedInstance ?? null;
+  const lastAnsweredSequence = persisted.servedCount - (pending ? 2 : 1);
+  if (inst.sequence !== lastAnsweredSequence) return null;
+
+  const isDisc = isDiscoveryBundle(persisted);
+  const common = {
+    sessionId: row.id,
+    stateVersion: row.stateVersion ?? 0,
+    itemsAnswered: persisted.itemsAnswered ?? 0,
+    skipped: Boolean(body.skipped),
+    earlyDone: (persisted.run as { earlyDone?: boolean } | undefined)?.earlyDone === true,
+    // This is the stored outcome of an answer that already committed.
+    replayed: true,
+    ...(isDisc && row.coverage ? { discovery: row.coverage as DiscoveryBundleCoverage } : {}),
+  };
+  if (!pending) {
+    if (row.status !== "awaiting_finalization") return null;
+    return { ...common, item: null, done: true, awaitingFinalization: true, phase: "done" };
+  }
+  if (row.status !== "in_progress") return null;
+  const [pendingRow] = await db
+    .select()
+    .from(baselineGeneratedItems)
+    .where(eq(baselineGeneratedItems.id, pending.id))
+    .limit(1);
+  if (!pendingRow || pendingRow.sessionId !== row.id || pendingRow.status !== "served") return null;
+  return {
+    ...common,
+    item: servedWireItem(
+      pendingRow.generatedPayload as Record<string, unknown>,
+      pendingRow.id,
+      pendingRow.sourceMode,
+      baselineItemMode(process.env),
+      pendingRow.sequence ?? pending.sequence,
+    ),
+    done: false,
+    phase: (persisted.run as { phase?: string } | undefined)?.phase ?? "independent",
+  };
+}
+
 const ITEM_UNAVAILABLE_503 = {
   error: BASELINE_ITEM_UNAVAILABLE,
   code: BASELINE_ITEM_UNAVAILABLE,
@@ -412,6 +545,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               },
               additionalProperties: false,
             },
+            // The learner's own yes from the assent step, when the client
+            // collected one. Recorded on the run as its OWN fact — it is not
+            // guardian consent, not an access selection and not collection
+            // state. Only `given: true` is accepted: a learner who says "not
+            // now" never starts a run, so there is nothing to record.
+            learnerAssent: {
+              type: "object",
+              required: ["given"],
+              properties: { given: { type: "boolean", enum: [true] } },
+              additionalProperties: false,
+            },
           },
         },
       },
@@ -425,36 +569,96 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         readingDifficulty?: boolean;
         gradeBand?: string;
         accessPreferences?: AccessPreferences;
+        learnerAssent?: { given: true };
       };
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return learnerNotReachable(reply, user);
-      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
 
-      // RESUME (ADR 0009 §4): "Finish later" keeps every answer — when an
-      // in-progress session exists, re-serve its pending item instead of
-      // opening a fresh run. A run that cannot be resumed (drifted bank, or
-      // nothing left to serve) is abandoned — its answers stay in the row —
-      // and a new session opens below: at most ONE bundle per learner is in
-      // progress (migration 0297's unique index), so the unresumable row
-      // must give way first. Returns the resume response, or null. A
-      // concurrent start's just-committed winner is only ever resumed, never
-      // abandoned (`abandonUnresumable: false`).
-      const resumeInProgress = async (
+      // A run an assessment-svc image built before migration 0394 left
+      // 'completed' and unfinalized (it can still do so during a rollout) is
+      // mapped by 0394's own deterministic rule before anything is decided,
+      // so it is found below as this learner's unfinished run.
+      await normalizeLegacyUnfinalized(db, learner.id, "baseline_start");
+
+      /** What /start answers for a run whose responses are complete. */
+      const awaitingFinalizationBody = async (unfinished: any): Promise<Record<string, unknown>> => {
+        const persisted = (unfinished.state ?? {}) as PersistedState;
+        return {
+          sessionId: unfinished.id,
+          ...(persisted.bankRef
+            ? { bank: { bankId: persisted.bankRef.bankId, bankVersion: persisted.bankRef.bankVersion } }
+            : {}),
+          // Nothing left to answer: the client's next call is POST /finalize
+          // for THIS session. A new run is never offered while it is pending.
+          item: null,
+          done: true,
+          resumed: true,
+          awaitingFinalization: true,
+          itemsAnswered: persisted.itemsAnswered ?? 0,
+          phase: "done",
+          accessContext: persisted.accessContext ?? EMPTY_ACCESS_CONTEXT,
+          authority: { capability: authority.capability, performance: authority.performance },
+          finalization: await readFinalizationStatus(db, learner, unfinished),
+          ...(isDiscoveryBundle(persisted) && unfinished.coverage
+            ? { discovery: unfinished.coverage as DiscoveryBundleCoverage }
+            : {}),
+        };
+      };
+
+      // THE LEARNER'S EXACT UNFINISHED RUN, before any new run is considered
+      // (ADR 0009 §4 "Finish later" keeps every answer; migration 0394: at
+      // most ONE run per learner is in progress or awaiting finalization).
+      //   - awaiting finalization → answered `done` with its finalization
+      //     status; the client finalizes THAT session;
+      //   - in progress → its pending item is re-served;
+      //   - in progress with nothing left to serve → its responses are
+      //     complete, so it becomes awaiting finalization (it used to be
+      //     abandoned, which threw the answers away and opened a new run);
+      //   - in progress but not honestly resumable (drifted bank, a pinned
+      //     serving that is gone) → abandoned, its answers stay in the row,
+      //     and a new session opens below. A concurrent start's
+      //     just-committed winner is only ever resumed, never abandoned
+      //     (`abandonUnresumable: false`).
+      // Resuming is a discovery write: consent is rechecked first, serialized
+      // against a withdrawal, and a refusal parks the run.
+      const serveUnfinished = async (
         { abandonUnresumable }: { abandonUnresumable: boolean } = { abandonUnresumable: true },
-      ): Promise<Record<string, unknown> | null> => {
-        const [inProgress] = await db
-          .select()
-          .from(adaptiveBaselineSessions)
-          .where(
-            and(
-              eq(adaptiveBaselineSessions.learnerId, learner.id),
-              eq(adaptiveBaselineSessions.status, "in_progress"),
-            ),
-          )
-          .orderBy(desc(adaptiveBaselineSessions.startedAt))
-          .limit(1);
+      ): Promise<{ status: number; body: Record<string, unknown> } | null> => {
+        const inProgress = await findUnfinishedSession(db, learner.id);
         if (!inProgress) return null;
+        try {
+          await db.transaction(async (tx: any) => {
+            await assertConsentForCollection(tx, learner);
+            // A permitted resume lifts a hold left by an earlier refusal.
+            if (inProgress.collectionHoldReason) {
+              await tx
+                .update(adaptiveBaselineSessions)
+                .set({ collectionHoldReason: null, collectionHoldAt: null })
+                .where(eq(adaptiveBaselineSessions.id, inProgress.id));
+            }
+          });
+        } catch (err) {
+          if (!(err instanceof GuardianConsentNotEffectiveError)) throw err;
+          await parkForConsent(db, inProgress.id);
+          await emitAssessmentAudit({
+            db,
+            request: req,
+            eventType: "BASELINE_COLLECTION_PARKED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceId: inProgress.id,
+            resourceType: "adaptive_baseline_session",
+            details: { reason: "guardian_consent_not_effective", on: "resume" },
+          });
+          return { status: 409, body: consentRequiredBody(inProgress.id) };
+        }
+        if (inProgress.status === "awaiting_finalization") {
+          return { status: 200, body: await awaitingFinalizationBody(inProgress) };
+        }
+        let nothingLeftToServe = false;
         try {
           const persisted = inProgress.state as PersistedState;
           const existingSnapshot = await resolveSessionSnapshot(db, learner.id, persisted);
@@ -523,28 +727,68 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               }
             }
             return {
-              sessionId: inProgress.id,
-              bank: { bankId: existingSnapshot.bankId, bankVersion: existingSnapshot.bankVersion },
-              item: wireItem,
-              done: false,
-              resumed: true,
-              itemsAnswered: resumed.itemsAnswered,
-              phase: resumed.phase,
-              accessContext: persisted.accessContext ?? EMPTY_ACCESS_CONTEXT,
-              // K-T4: the language each subject is measured in (the pin).
-              placementLanguage: placementLanguageResult(
-                persisted.bankParams?.placementLanguage,
-                measuredInLanguageBySubject(existingSnapshot),
-              ),
-              ...(discoveryCoverage ? { discovery: discoveryCoverage } : {}),
+              status: 200,
+              body: {
+                sessionId: inProgress.id,
+                bank: { bankId: existingSnapshot.bankId, bankVersion: existingSnapshot.bankVersion },
+                item: wireItem,
+                done: false,
+                resumed: true,
+                itemsAnswered: resumed.itemsAnswered,
+                phase: resumed.phase,
+                accessContext: persisted.accessContext ?? EMPTY_ACCESS_CONTEXT,
+                authority: { capability: authority.capability, performance: authority.performance },
+                // K-T4: the language each subject is measured in (the pin).
+                placementLanguage: placementLanguageResult(
+                  persisted.bankParams?.placementLanguage,
+                  measuredInLanguageBySubject(existingSnapshot),
+                ),
+                ...(discoveryCoverage ? { discovery: discoveryCoverage } : {}),
+              },
             };
           }
-          // The run holds no item to re-serve: it cannot be resumed.
-          req.log?.warn?.({ sessionId: inProgress.id }, "baseline_resume_nothing_to_serve");
+          // The pool verified and the run simply holds no item to serve: its
+          // responses are complete.
+          nothingLeftToServe = true;
         } catch (err: any) {
           // Snapshot drift since the session started — the old run can't be
           // resumed honestly.
           req.log?.warn?.({ err_message: err?.message, sessionId: inProgress.id }, "baseline_resume_failed");
+        }
+        if (nothingLeftToServe) {
+          // Only from the exact row that was read: a concurrent answer or
+          // pause that moved it decides for itself.
+          const [moved] = await db
+            .update(adaptiveBaselineSessions)
+            .set({
+              status: "awaiting_finalization",
+              completedAt: inProgress.completedAt ?? new Date(),
+              updatedAt: new Date(),
+              stateVersion: (inProgress.stateVersion ?? 0) + 1,
+            })
+            .where(
+              and(
+                eq(adaptiveBaselineSessions.id, inProgress.id),
+                eq(adaptiveBaselineSessions.status, "in_progress"),
+                eq(adaptiveBaselineSessions.stateVersion, inProgress.stateVersion ?? 0),
+              ),
+            )
+            .returning();
+          req.log?.info?.({ sessionId: inProgress.id, moved: Boolean(moved) }, "baseline_resume_responses_complete");
+          // It moved under us: a last answer (this image writes
+          // awaiting_finalization; an image built before 0394 writes
+          // 'completed', mapped here by the same rule) or a pause. Decide on
+          // the row as it now is.
+          if (!moved) await normalizeLegacyUnfinalized(db, learner.id, "baseline_start");
+          const current = moved ?? (await findUnfinishedSession(db, learner.id));
+          if (current?.status === "awaiting_finalization") {
+            return { status: 200, body: await awaitingFinalizationBody(current) };
+          }
+          // It moved under us and still takes answers: the caller retries.
+          return {
+            status: 409,
+            body: { error: "baseline_session_in_progress", code: "baseline_session_in_progress", retryable: true },
+          };
         }
         if (!abandonUnresumable) return null;
         // Abandon it (answers stay persisted in the row) and open a fresh
@@ -561,8 +805,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           );
         return null;
       };
-      const resumedResponse = await resumeInProgress();
-      if (resumedResponse) return reply.send(resumedResponse);
+      const served = await serveUnfinished();
+      if (served) return reply.status(served.status).send(served.body);
 
       // ─────────────────────────────────────────────────────────────────
       // CARE-TEAM READINESS GATE (ADR 0014 Decision 3). Evaluated AFTER the
@@ -1049,17 +1293,31 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // active by then), the snapshot records the gate decision this start
       // was actually made on, and the durable event exists iff the session
       // committed.
+      const startedAt = new Date();
       const row = await db.transaction(async (tx: any) => {
+        // Consent was evaluated by the readiness load above; it is read again
+        // HERE, under the consent gate lock, so a withdrawal that committed in
+        // between refuses the start instead of racing it.
+        await assertConsentForCollection(tx, learner);
         const [session] = await tx
           .insert(adaptiveBaselineSessions)
           .values({
             tenantId: learner.tenantId,
             learnerId: learner.id,
-            status: done ? "completed" : "in_progress",
+            // A run with nothing to serve has complete (empty) responses: it
+            // awaits its finalize like any other finished run.
+            status: done ? "awaiting_finalization" : "in_progress",
+            ...(done ? { completedAt: startedAt } : {}),
             state,
             requirementSetId: readinessCtx.set.id,
             requirementSetVersion: readinessCtx.set.version,
             policyHash: readinessCtx.set.policyHash,
+            // Who opened the run, under which assessment capability.
+            startedByActorId: authority.actorId,
+            startedByCapability: authority.capability,
+            ...(body.learnerAssent?.given === true
+              ? { learnerAssentAt: startedAt, learnerAssentCapability: authority.capability }
+              : {}),
           })
           .returning();
         // Frozen serving instance + mandatory source event, atomic with the
@@ -1131,16 +1389,23 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         });
         return { ...session, readinessSnapshotId: startSnap.id, discoveryCoverage: startCoverage };
       }).catch((err: unknown) => {
-        // A concurrent start for the same learner committed its in-progress
-        // bundle first (migration 0297's unique index refused this one; the
+        // A concurrent start for the same learner committed its unfinished
+        // run first (the one-unfinished-run index refused this one; the
         // whole transaction — instance, snapshot, outbox event — rolled
         // back): resume the winner below instead of opening a second bundle.
         if (isOneInProgressViolation(err)) return null;
+        // Consent was withdrawn between the readiness load and the insert:
+        // nothing was written, no run exists.
+        if (err instanceof GuardianConsentNotEffectiveError) return "consent_required" as const;
         throw err;
       });
+      if (row === "consent_required") {
+        baselineReadinessBlockedTotal.increment(1, { reason: READINESS_BLOCKER_CODES.guardianConsent });
+        return reply.status(409).send(consentRequiredBody(null));
+      }
       if (row === null) {
-        const winner = await resumeInProgress({ abandonUnresumable: false });
-        if (winner) return reply.send(winner);
+        const winner = await serveUnfinished({ abandonUnresumable: false });
+        if (winner) return reply.status(winner.status).send(winner.body);
         return reply.status(409).send({
           error: "baseline_session_in_progress",
           code: "baseline_session_in_progress",
@@ -1190,6 +1455,13 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         sessionId: row.id,
         bank: { bankId: snapshot.bankId, bankVersion: snapshot.bankVersion },
         accessContext,
+        // The capability this session acts under and how answers it sends
+        // are recorded: only a learner session is verified learner
+        // performance; an adult session is adult-mediated.
+        authority: { capability: authority.capability, performance: authority.performance },
+        // True when the run opened with nothing to serve: the next call is
+        // POST /finalize for this session.
+        ...(done ? { awaitingFinalization: true } : {}),
         // Session-level source disclosure (WS4): what the scored pool
         // actually is, whether any AI-generated items exist in the snapshot,
         // and — when personalization was requested but refused/failed — the
@@ -1252,6 +1524,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           properties: {
             sessionId: { type: "string" },
             servedActivityId: { type: "string" },
+            // The client's id for THIS answer attempt (one per tap, reused on
+            // a retry of the same request). An answer that committed but
+            // whose response was lost replays its outcome when the retry
+            // carries the same id, instead of being refused as stale. It is
+            // never a way to change an answer: nothing is re-scored.
+            operationId: { type: "string", minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9._:-]+$" },
             // Frozen-instance id (RenderItem.servedItemId) — REQUIRED whenever
             // the session state pinned a served instance (every session started
             // since ADR 0014 Decision 5 landed). Legacy in-flight sessions,
@@ -1304,6 +1582,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const body = req.body as {
         sessionId: string;
         servedActivityId: string;
+        operationId?: string;
         servedItemId?: string;
         response?: unknown;
         responseTimeMs?: number;
@@ -1333,7 +1612,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return learnerNotReachable(reply, user);
-      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
 
       const [row] = await db
         .select()
@@ -1345,15 +1625,29 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (row.learnerId !== learner.id) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
+
+      // LOST-RESPONSE REPLAY. The answer this request carries may already be
+      // committed: the server answered and the response never arrived. When
+      // the retry names the SAME operation id the answered serving recorded,
+      // its outcome is replayed — the run's current pending item, or `done`
+      // for the last answer — and nothing is scored again. A different (or
+      // no) operation id on an answered serving is not a replay: it keeps the
+      // typed refusals below.
+      const replay = await replayAnsweredServing(db, row, body);
+      if (replay) return reply.send(replay);
+
       // Only an IN-PROGRESS run takes answers, refused before any scoring or
-      // serving work. An abandoned run (migration 0297's dedupe, or a /start
-      // that could not resume it) is never re-opened: the state write below
-      // used to set it back to in_progress — a stale resumable run, or, with
-      // the learner's newer run in progress, a 500 on the one-in-progress
-      // index.
-      if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status);
+      // serving work. A run awaiting finalization answers the typed
+      // `baseline_awaiting_finalization` (the next call is /finalize). An
+      // abandoned run (migration 0297's dedupe, or a /start that could not
+      // resume it) is never re-opened: the state write below used to set it
+      // back to in_progress — a stale resumable run, or, with the learner's
+      // newer run in progress, a 500 on the one-in-progress index.
+      if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status, row.id);
 
       const persisted = row.state as PersistedState;
+      /** The state version this answer is scored against (optimistic guard). */
+      const readVersion: number = row.stateVersion ?? 0;
       const session = hydrateServerSession(persisted);
       const snapshot = await resolveSessionSnapshot(db, learner.id, persisted);
 
@@ -1617,10 +1911,24 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // all commit together with the server-side scoring result.
       try {
         await db.transaction(async (tx: any) => {
+          // CONSENT, rechecked on EVERY answer under the consent gate lock,
+          // before anything is written: a withdrawal either committed first
+          // (this answer is refused and nothing of it is kept) or commits
+          // after this transaction does.
+          await assertConsentForCollection(tx, learner);
           if (pinnedRow) {
             const updated = await tx
               .update(baselineGeneratedItems)
-              .set({ status: "answered", answeredAt: new Date() })
+              .set({
+                status: "answered",
+                answeredAt: new Date(),
+                // Who sent this answer and under which capability. Only
+                // `learner_self` is verified learner performance; any other
+                // capability is an adult session mediating the run.
+                answeredByActorId: authority.actorId,
+                answeredCapability: authority.capability,
+                ...(body.operationId ? { answerOperationId: body.operationId } : {}),
+              })
               .where(
                 and(
                   eq(baselineGeneratedItems.id, pinnedRow.id),
@@ -1652,9 +1960,17 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             .update(adaptiveBaselineSessions)
             .set({
               state: nextState,
-              status: norm.done ? "completed" : "in_progress",
+              // The LAST answer does not complete the run: every response is
+              // saved and no revision exists yet, so the run AWAITS its
+              // finalize. Only /finalize (or the reconciliation worker)
+              // completes it, and /start keeps returning it until then.
+              status: norm.done ? "awaiting_finalization" : "in_progress",
               completedAt: norm.done ? new Date() : null,
               updatedAt: new Date(),
+              stateVersion: readVersion + 1,
+              // A permitted answer lifts a hold left by an earlier refusal.
+              collectionHoldReason: null,
+              collectionHoldAt: null,
               // Discovery coverage + break count persist with the state. A
               // legacy session leaves these untouched.
               ...(isDisc && norm.persist.discovery
@@ -1669,10 +1985,20 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               and(
                 eq(adaptiveBaselineSessions.id, row.id),
                 eq(adaptiveBaselineSessions.status, "in_progress"),
+                // Optimistic concurrency: the state this answer was scored
+                // against is still the row's state. A pause, another tab's
+                // answer or a finalize that moved it refuses this write.
+                eq(adaptiveBaselineSessions.stateVersion, readVersion),
               ),
             )
             .returning({ id: adaptiveBaselineSessions.id });
           if (written.length === 0) {
+            const [current] = await tx
+              .select({ status: adaptiveBaselineSessions.status })
+              .from(adaptiveBaselineSessions)
+              .where(eq(adaptiveBaselineSessions.id, row.id))
+              .limit(1);
+            if (current?.status === "in_progress") throw new BaselineStateConflictError();
             const notInProgressErr: any = new Error(SESSION_NOT_IN_PROGRESS);
             notInProgressErr.code = SESSION_NOT_IN_PROGRESS;
             throw notInProgressErr;
@@ -1694,9 +2020,37 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           }
         });
       } catch (err: any) {
+        if (err instanceof GuardianConsentNotEffectiveError) {
+          // Nothing of this answer was kept. The run is parked: every earlier
+          // response stays exactly as it is, and no stale client can score
+          // another until an adult records consent again.
+          await parkForConsent(db, row.id);
+          await emitAssessmentAudit({
+            db,
+            request: req,
+            eventType: "BASELINE_COLLECTION_PARKED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceId: row.id,
+            resourceType: "adaptive_baseline_session",
+            details: { reason: "guardian_consent_not_effective", on: "respond" },
+          });
+          return reply.status(409).send(consentRequiredBody(row.id));
+        }
         if (err?.code === "stale_served_item") {
           assessmentGenerationFailureTotal.increment(1, { gate: "answer_verification" });
           return reply.status(409).send({ error: "stale_served_item" });
+        }
+        if (err instanceof BaselineStateConflictError) {
+          // The run moved (a pause, another tab) since this answer was read.
+          // Nothing was written; POST /start re-serves the current item.
+          return reply.status(409).send({
+            error: BASELINE_STATE_CONFLICT,
+            code: BASELINE_STATE_CONFLICT,
+            retryable: true,
+            action: "resume",
+            sessionId: row.id,
+          });
         }
         if (err?.code === SESSION_NOT_IN_PROGRESS) {
           const [current] = await db
@@ -1704,7 +2058,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             .from(adaptiveBaselineSessions)
             .where(eq(adaptiveBaselineSessions.id, row.id))
             .limit(1);
-          return sessionNotInProgress(reply, current?.status ?? null);
+          return sessionNotInProgress(reply, current?.status ?? null, row.id);
         }
         throw err;
       }
@@ -1740,6 +2094,12 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               )
             : norm.item,
         done: norm.done,
+        // The run this answer belongs to and its state version after it.
+        sessionId: row.id,
+        stateVersion: readVersion + 1,
+        // On the last answer the run awaits its finalize: every response is
+        // saved, no profile exists yet for it, and POST /finalize is next.
+        ...(norm.done ? { awaitingFinalization: true } : {}),
         itemsAnswered: norm.itemsAnswered,
         skipped: norm.skipped,
         // Dynamic-assessment phase AFTER this answer; when it flips to
@@ -1812,7 +2172,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return learnerNotReachable(reply, user);
-      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
 
       const [row] = await db
         .select()
@@ -1839,6 +2200,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         request: req as any,
         log: req.log,
         requestId: (req as any).id ?? null,
+        actor: authority,
       });
       switch (outcome.kind) {
         case "finalized":
@@ -1863,8 +2225,19 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             error: BASELINE_PREREQ_ERROR,
             code: BASELINE_PREREQ_ERROR,
             state: "pending_resolution",
+            sessionId: row.id,
             readiness: outcome.readiness,
           });
+        case "consent_required":
+          // Guardian consent is not effective: nothing was derived, the run
+          // is parked with every response preserved, and the SAME session
+          // finalizes once an adult records consent.
+          return reply.status(409).send(consentRequiredBody(row.id));
+        case "not_finalizable":
+          // Not this learner's unfinished run (abandoned / superseded): the
+          // typed, non-retryable refusal /respond gives the same run. POST
+          // /start returns the run that is current.
+          return sessionNotInProgress(reply, outcome.status, row.id);
         case "bank_integrity":
           return reply.status(409).send({
             error: "bank_integrity_error",
@@ -1901,8 +2274,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
   // Pause an in-progress Discovery bundle (a calm break, or "finish later").
   // Idempotent and NEVER scores: it only records the pause, bumps breaks_taken,
   // stamps paused_at, and re-persists coverage. `deferSection` advances past the
-  // current section so the learner can continue with the rest. Learner-self is
-  // allowed (canAccessLearner, as the other run writes).
+  // current section so the learner can continue with the rest. Decided by the
+  // caller's run capability and consent-gated, like the other run writes; a
+  // deferral that closes the last open section moves the run to awaiting
+  // finalization.
   app.post(
     "/api/baseline/:learnerId/pause",
     {
@@ -1938,7 +2313,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, learnerId);
       if (!learner) return learnerNotReachable(reply, user);
-      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
 
       const [row] = await db
         .select()
@@ -1949,8 +2325,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (row.learnerId !== learner.id) {
         return reply.status(403).send({ error: "Session does not belong to learner" });
       }
-      if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status);
+      if (row.status !== "in_progress") return sessionNotInProgress(reply, row.status, row.id);
       const persisted = row.state as PersistedState;
+      /** The state version this pause was computed from (optimistic guard). */
+      const readVersion: number = row.stateVersion ?? 0;
       if (!isDiscoveryBundle(persisted)) {
         // Pause is a four-area Discovery capability; a legacy single run has no
         // section boundaries to pause between.
@@ -1998,33 +2376,93 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         itemsAnswered: outcome.itemsAnswered,
         discovery: outcome.discovery,
       };
-      await db.transaction(async (tx: any) => {
-        const written = await tx
-          .update(adaptiveBaselineSessions)
-          .set({
-            state: nextState,
-            coverage: pauseCoverage,
-            coverageBlueprintVersion: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
-            breaksTaken: outcome.discovery.breaksTaken,
-            pausedAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .where(
-            and(
-              eq(adaptiveBaselineSessions.id, row.id),
-              eq(adaptiveBaselineSessions.status, "in_progress"),
-            ),
-          )
-          .returning({ id: adaptiveBaselineSessions.id });
-        if (written.length === 0) {
-          const notInProgressErr: any = new Error(SESSION_NOT_IN_PROGRESS);
-          notInProgressErr.code = SESSION_NOT_IN_PROGRESS;
-          throw notInProgressErr;
-        }
-      }).catch((err: any) => {
-        if (err?.code === SESSION_NOT_IN_PROGRESS) return "not_in_progress";
-        throw err;
-      });
+      // Deferring the last open section leaves nothing to serve: the run's
+      // responses are complete and it awaits its finalize. It used to stay
+      // in_progress, and the next /start abandoned it — answers and all.
+      const nothingLeft = outcome.discovery.current === null;
+      const pausedAt = new Date();
+      const pauseWrite: "written" | "consent_required" | "not_in_progress" | "conflict" = await db
+        .transaction(async (tx: any) => {
+          // A pause writes run state, so it is a discovery write like any
+          // other: consent is rechecked under the gate lock first.
+          await assertConsentForCollection(tx, learner);
+          const written = await tx
+            .update(adaptiveBaselineSessions)
+            .set({
+              state: nextState,
+              coverage: pauseCoverage,
+              coverageBlueprintVersion: DISCOVERY_COVERAGE_BLUEPRINT_VERSION,
+              breaksTaken: outcome.discovery.breaksTaken,
+              pausedAt,
+              updatedAt: pausedAt,
+              stateVersion: readVersion + 1,
+              collectionHoldReason: null,
+              collectionHoldAt: null,
+              ...(nothingLeft
+                ? { status: "awaiting_finalization", completedAt: row.completedAt ?? pausedAt }
+                : {}),
+            })
+            .where(
+              and(
+                eq(adaptiveBaselineSessions.id, row.id),
+                eq(adaptiveBaselineSessions.status, "in_progress"),
+                // Optimistic concurrency: an answer that committed after this
+                // pause read the row is never overwritten by it.
+                eq(adaptiveBaselineSessions.stateVersion, readVersion),
+              ),
+            )
+            .returning({ id: adaptiveBaselineSessions.id });
+          if (written.length === 0) {
+            const [current] = await tx
+              .select({ status: adaptiveBaselineSessions.status })
+              .from(adaptiveBaselineSessions)
+              .where(eq(adaptiveBaselineSessions.id, row.id))
+              .limit(1);
+            if (current?.status === "in_progress") throw new BaselineStateConflictError();
+            const notInProgressErr: any = new Error(SESSION_NOT_IN_PROGRESS);
+            notInProgressErr.code = SESSION_NOT_IN_PROGRESS;
+            throw notInProgressErr;
+          }
+          return "written" as const;
+        })
+        .catch((err: any) => {
+          if (err instanceof GuardianConsentNotEffectiveError) return "consent_required" as const;
+          if (err instanceof BaselineStateConflictError) return "conflict" as const;
+          if (err?.code === SESSION_NOT_IN_PROGRESS) return "not_in_progress" as const;
+          throw err;
+        });
+      // A pause that did not commit is never answered as a pause.
+      if (pauseWrite === "consent_required") {
+        await parkForConsent(db, row.id);
+        await emitAssessmentAudit({
+          db,
+          request: req,
+          eventType: "BASELINE_COLLECTION_PARKED",
+          tenantId: learner.tenantId ?? null,
+          learnerId: learner.id,
+          resourceId: row.id,
+          resourceType: "adaptive_baseline_session",
+          details: { reason: "guardian_consent_not_effective", on: "pause" },
+        });
+        return reply.status(409).send(consentRequiredBody(row.id));
+      }
+      if (pauseWrite === "conflict") {
+        return reply.status(409).send({
+          error: BASELINE_STATE_CONFLICT,
+          code: BASELINE_STATE_CONFLICT,
+          retryable: true,
+          action: "resume",
+          sessionId: row.id,
+        });
+      }
+      if (pauseWrite === "not_in_progress") {
+        const [current] = await db
+          .select({ status: adaptiveBaselineSessions.status })
+          .from(adaptiveBaselineSessions)
+          .where(eq(adaptiveBaselineSessions.id, row.id))
+          .limit(1);
+        return sessionNotInProgress(reply, current?.status ?? null, row.id);
+      }
 
       await emitAssessmentAudit({
         db,
@@ -2043,11 +2481,161 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
 
       return reply.send({
         sessionId: row.id,
+        stateVersion: readVersion + 1,
         // False when the bundle was already paused (idempotent no-op).
         paused: outcome.paused,
         breaksTaken: outcome.discovery.breaksTaken,
+        // True when the deferral closed the last open section: nothing is
+        // left to answer and POST /finalize is next.
+        ...(nothingLeft ? { awaitingFinalization: true } : {}),
         discovery: pauseCoverage,
       });
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/finalization
+  // ===================================================================
+  // The exact finalization status of one run, re-read from canonical rows: is
+  // it still collecting, are its responses complete and pending, was its
+  // finalize blocked or parked, or does a revision for THIS run exist. A
+  // client that lost a finalize response reads this instead of guessing, and
+  // never mistakes a prior governing profile for the new run's result — the
+  // two are reported apart. `?sessionId=` names a run (it must be this
+  // learner's); without it: the unfinished run, else the latest finished one.
+  // Decided by the caller's run capability, like the writes it reports on.
+  app.get(
+    "/api/baseline/:learnerId/finalization",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+        querystring: {
+          type: "object",
+          properties: { sessionId: { type: "string", format: "uuid" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const { sessionId } = (req.query ?? {}) as { sessionId?: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+
+      const row = await selectStatusSession(db, learner.id, sessionId);
+      // A session id that is not this learner's answers like one that does
+      // not exist.
+      if (!row) return reply.status(404).send({ error: "no_baseline_session", code: "no_baseline_session" });
+      return reply.send({ finalization: await readFinalizationStatus(db, learner, row) });
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/waiting
+  // ===================================================================
+  // The learner's NEUTRAL view of their warm-up: one state (ready to start,
+  // in progress, finishing, waiting for a grown-up, all set) and whether they
+  // can carry on. It carries no reason, blocker, requirement or adult — a
+  // child is never shown that a consent is missing or which adult has not
+  // finished something. Readable by the learner themself and by anyone who
+  // may drive their run.
+  app.get(
+    "/api/baseline/:learnerId/waiting",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+      return reply.send(evaluateLearnerWaiting(await loadOnboardingProjection(db, { learner })));
+    },
+  );
+
+  // ===================================================================
+  // GET /api/baseline/:learnerId/state
+  // ===================================================================
+  // The run as ONE canonical state, in the vocabulary the clients asked for
+  // (OD-2 §4): waiting | startable | in_progress | paused | ready_to_finalize
+  // | finalize_blocked | finalized | reviewed | superseded. A view over the
+  // onboarding projection's baselineRun block, so a runner no longer derives
+  // the state from whichever start / respond / finalize response it saw.
+  // Readable by the capabilities that may write a run; a learner session gets
+  // the neutral view (no reason). `?sessionId=` asks about one session: a
+  // session that is no longer the learner's run answers `superseded`.
+  app.get(
+    "/api/baseline/:learnerId/state",
+    {
+      schema: {
+        tags: ["Adaptive Baseline"],
+        security: [{ bearerAuth: [] }],
+        params: {
+          type: "object",
+          required: ["learnerId"],
+          properties: { learnerId: { type: "string", format: "uuid" } },
+        },
+        querystring: {
+          type: "object",
+          properties: { sessionId: { type: "string", format: "uuid" } },
+        },
+      },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      const { learnerId } = req.params as { learnerId: string };
+      const { sessionId } = (req.query ?? {}) as { sessionId?: string };
+
+      const learner = await loadLearner(db, learnerId);
+      if (!learner) return learnerNotReachable(reply, user);
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) return sendRunAuthorityDenied(reply, authority);
+      reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
+
+      const projection = await loadOnboardingProjection(db, { learner });
+      let otherSession = null;
+      if (sessionId && sessionId !== projection.baselineRun.run?.sessionId) {
+        const row = await selectStatusSession(db, learner.id, sessionId);
+        // A session id that is not this learner's answers like one that does
+        // not exist.
+        if (!row) return reply.status(404).send({ error: "no_baseline_session", code: "no_baseline_session" });
+        otherSession = await readFinalizationStatus(db, learner, row);
+      }
+      return reply.send(
+        evaluateDiscoveryState({
+          projection,
+          audience: authority.capability === "learner_self" ? "learner" : "adult",
+          otherSession,
+        }),
+      );
     },
   );
 
@@ -2084,18 +2672,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied" });
       reply.header("cache-control", PROFILE_READ_CACHE_CONTROL);
 
-      // 1) In-progress bundle: its stored coverage (kept current on every write).
-      const [inProgress] = await db
-        .select()
-        .from(adaptiveBaselineSessions)
-        .where(
-          and(
-            eq(adaptiveBaselineSessions.learnerId, learner.id),
-            eq(adaptiveBaselineSessions.status, "in_progress"),
-          ),
-        )
-        .orderBy(desc(adaptiveBaselineSessions.startedAt))
-        .limit(1);
+      // 1) The unfinished bundle (in progress, or awaiting its finalize): its
+      // stored coverage (kept current on every write). An older revision's
+      // coverage is never shown for a run that has replaced it.
+      const inProgress = await findUnfinishedSession(db, learner.id);
       if (inProgress && isDiscoveryBundle(inProgress.state) && inProgress.coverage) {
         return reply.send({ discovery: inProgress.coverage as DiscoveryBundleCoverage });
       }

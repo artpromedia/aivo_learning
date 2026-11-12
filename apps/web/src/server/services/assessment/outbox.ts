@@ -12,7 +12,17 @@
  * (`${assessmentId}:${submissionVersion}`) is unique here AND on the
  * canonical tables, so duplicate drains/retries can never double-write.
  * Errors are persisted on the outbox row and audited — never swallowed.
+ *
+ * EXACT VERSION (migration 0074). The outbox row carries a SNAPSHOT of what
+ * was submitted — answers, relationship, instrument version, locale — taken in
+ * the submit transaction, and delivery sends that snapshot. The worker used to
+ * re-read the live assessment row, so an edit made after submitting (allowed:
+ * amend, then submit again) changed what the queued version delivered. A
+ * delivery also acknowledges ONLY its own version: delivering version N marks
+ * the assessment "synced" only while N is still the row's current submission —
+ * it used to mark it synced with version N+1 still queued.
  */
+import { createHash } from "node:crypto";
 import { and, asc, eq, inArray, isNull, lte, or } from "drizzle-orm";
 import type { Db } from "@/server/db/client";
 import { assessmentSyncOutbox, learnerAssessments } from "@/server/db/schema";
@@ -32,6 +42,29 @@ export function clientAssessmentIdFor(assessmentId: string, submissionVersion: n
   return `${assessmentId}:${submissionVersion}`;
 }
 
+/** The exact submitted version an outbox row delivers. */
+export interface AssessmentSubmissionSnapshot {
+  answers: Record<string, unknown>;
+  respondentRelationship: string | null;
+  instrumentVersion: string | null;
+  locale: string | null;
+}
+
+/** Canonical JSON: object keys sorted at every depth, so equal content hashes equally. */
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const entries = Object.entries(value as Record<string, unknown>)
+    .filter(([, v]) => v !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${canonicalJson(v)}`).join(",")}}`;
+}
+
+/** `sha256:<hex>` over the canonical JSON of a snapshot (or of answers alone). */
+export function submissionHash(value: unknown): string {
+  return `sha256:${createHash("sha256").update(canonicalJson(value)).digest("hex")}`;
+}
+
 /**
  * Enqueue (or re-arm) the outbox row for a submission. MUST run inside the
  * same transaction as the `submitted=true` write. Re-submission of the same
@@ -46,9 +79,12 @@ export async function enqueueAssessmentSync(
     respondentId: string;
     respondentRole: string;
     submissionVersion: number;
+    /** The exact submitted version (the row `markSubmitted` returned, in this tx). */
+    snapshot: AssessmentSubmissionSnapshot;
   },
-): Promise<void> {
+): Promise<{ clientAssessmentId: string; payloadHash: string }> {
   const clientAssessmentId = clientAssessmentIdFor(args.assessmentId, args.submissionVersion);
+  const payloadHash = submissionHash(args.snapshot);
   await tx
     .insert(assessmentSyncOutbox)
     .values({
@@ -58,14 +94,20 @@ export async function enqueueAssessmentSync(
       respondentId: args.respondentId,
       respondentRole: args.respondentRole,
       clientAssessmentId,
+      submissionVersion: args.submissionVersion,
+      payload: args.snapshot,
+      payloadHash,
       status: "pending",
       attempts: 0,
       nextAttemptAt: new Date(),
     })
+    // The same version enqueued again re-arms the delivery. Its snapshot is
+    // NOT replaced: a version, once captured, never changes content.
     .onConflictDoUpdate({
       target: assessmentSyncOutbox.clientAssessmentId,
       set: { status: "pending", attempts: 0, nextAttemptAt: new Date(), lastError: null, updatedAt: new Date() },
     });
+  return { clientAssessmentId, payloadHash };
 }
 
 export interface OutboxDrainSummary {
@@ -124,16 +166,36 @@ export async function processAssessmentOutbox(
       continue;
     }
 
+    // The EXACT submitted version. A row queued before migration 0074 has no
+    // snapshot and is delivered from the live row, as it always was.
+    const snapshot = (row.payload as AssessmentSubmissionSnapshot | null) ?? null;
+    if (snapshot && row.payloadHash && submissionHash(snapshot) !== row.payloadHash) {
+      // The stored snapshot no longer matches its hash: never deliver it.
+      await db
+        .update(assessmentSyncOutbox)
+        .set({ status: "failed", lastError: "snapshot_integrity", updatedAt: new Date() })
+        .where(eq(assessmentSyncOutbox.id, row.id));
+      summary.failed += 1;
+      continue;
+    }
+    const version =
+      row.submissionVersion ?? (Number(row.clientAssessmentId.split(":").pop()) || assessment.submissionVersion);
+    /** Only the row's CURRENT submission may move its visible sync status. */
+    const currentVersion = and(
+      eq(learnerAssessments.id, row.assessmentId),
+      eq(learnerAssessments.submissionVersion, version),
+    );
+
     const result = await deliverAssessmentToCanonical({
       learnerId: row.learnerId,
       respondentId: row.respondentId,
       respondentRole: row.respondentRole as AssessorRole,
-      respondentRelationship: assessment.respondentRelationship,
+      respondentRelationship: snapshot ? snapshot.respondentRelationship : assessment.respondentRelationship,
       tenantId: row.tenantId,
-      answers: (assessment.responses as Record<string, unknown>) ?? {},
+      answers: snapshot ? snapshot.answers : ((assessment.responses as Record<string, unknown>) ?? {}),
       clientAssessmentId: row.clientAssessmentId,
-      instrumentVersion: assessment.instrumentVersion,
-      locale: assessment.locale,
+      instrumentVersion: snapshot ? snapshot.instrumentVersion : assessment.instrumentVersion,
+      locale: snapshot ? snapshot.locale : assessment.locale,
     });
 
     if (result.delivered) {
@@ -142,10 +204,12 @@ export async function processAssessmentOutbox(
         .update(assessmentSyncOutbox)
         .set({ status: "delivered", deliveredAt, lastError: null, updatedAt: deliveredAt })
         .where(eq(assessmentSyncOutbox.id, row.id));
+      // Acknowledge THIS version only: with a newer submission queued the
+      // assessment is not "synced" yet, and stays sync_pending.
       await db
         .update(learnerAssessments)
         .set({ syncStatus: "synced", syncedAt: deliveredAt, syncError: null, updatedAt: deliveredAt })
-        .where(eq(learnerAssessments.id, row.assessmentId));
+        .where(currentVersion);
       summary.delivered += 1;
       continue;
     }
@@ -167,6 +231,8 @@ export async function processAssessmentOutbox(
             },
       )
       .where(eq(assessmentSyncOutbox.id, row.id));
+    // A failure of an OLDER version never overwrites the status of the
+    // submission that replaced it.
     await db
       .update(learnerAssessments)
       .set({
@@ -174,7 +240,7 @@ export async function processAssessmentOutbox(
         syncError: reason,
         updatedAt: new Date(),
       })
-      .where(eq(learnerAssessments.id, row.assessmentId));
+      .where(currentVersion);
 
     if (exhausted) {
       summary.failed += 1;

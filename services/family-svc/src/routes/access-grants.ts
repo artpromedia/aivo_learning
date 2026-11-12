@@ -68,7 +68,7 @@ import {
   resolveEffectivePermissions,
   listAccessibleLearners,
 } from "../lib/policy.js";
-import { sendTeamInviteEmail, TeamInviteEmailError } from "./learner-team.js";
+import { sendTeamInviteEmail, TeamInviteEmailError, type TeamInviteEmailDelivery } from "./learner-team.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -204,10 +204,10 @@ export async function recordStatusChange(
   });
 }
 
-export interface AccessInviteEmailDelivery {
-  status: "sent" | "pending" | "failed";
-  reason?: string;
-}
+/** The same truthful delivery vocabulary as every family-svc invitation
+ *  (learner-team.ts `TeamInviteEmailDelivery`): sent | queued | pending |
+ *  not_sent | failed. */
+export type AccessInviteEmailDelivery = TeamInviteEmailDelivery;
 
 /**
  * Dispatch an access-grant invitation email through the SAME fail-loud

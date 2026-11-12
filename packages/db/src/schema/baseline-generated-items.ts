@@ -113,6 +113,17 @@ export const baselineGeneratedItems = pgTable(
     generatedAt: timestamp("generated_at", { withTimezone: true }).defaultNow().notNull(),
     servedAt: timestamp("served_at", { withTimezone: true }),
     answeredAt: timestamp("answered_at", { withTimezone: true }),
+    /**
+     * Who sent the answer and under which BASELINE_ASSESSMENT_CAPABILITIES
+     * member (migration 0394). `learner_self` is the only verified learner
+     * performance; any other value is an adult session mediating the run and
+     * is never reported as the learner's own unassisted response. NULL on an
+     * answer recorded before 0394 — not recorded, never inferred.
+     */
+    answeredByActorId: uuid("answered_by_actor_id"),
+    answeredCapability: varchar("answered_capability", { length: 32 }),
+    /** The client's operation id for the answer, so a lost response replays. */
+    answerOperationId: varchar("answer_operation_id", { length: 64 }),
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     retirementReason: varchar("retirement_reason", { length: 160 }),
   },

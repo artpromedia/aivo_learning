@@ -60,6 +60,10 @@ export const BASELINE_POLICY_SOURCES = [
   "programme",
 ] as const;
 
+/** Whether school staff may proctor the learner's discovery run. */
+export const BASELINE_SCHOOL_PROCTORING = ["not_permitted", "permitted"] as const;
+export type BaselineSchoolProctoring = (typeof BASELINE_SCHOOL_PROCTORING)[number];
+
 /** Evidence a requirement can demand. */
 export const BASELINE_EVIDENCE_TYPES = [
   "parent_assessment",
@@ -108,6 +112,14 @@ export const baselineRequirementSets = pgTable(
     finalizeGate: varchar("finalize_gate", { length: 12 }).notNull().default("strict"),
     /** Whether the primary parent may waive parent-selected requirements in this set. */
     allowParentWaiver: boolean("allow_parent_waiver").notNull().default(true),
+    /**
+     * BASELINE_SCHOOL_PROCTORING member (migration 0394). `permitted` lets
+     * school staff with a current relationship to the learner PROCTOR the
+     * discovery run (open, pause, hand the device over); only a district or
+     * school policy can set it. `not_permitted` (default): a roster link or a
+     * progress read never confers run authority.
+     */
+    schoolProctoring: varchar("school_proctoring", { length: 16 }).notNull().default("not_permitted"),
     effectiveFrom: timestamp("effective_from", { withTimezone: true }),
     effectiveTo: timestamp("effective_to", { withTimezone: true }),
     /** Null for system-backfilled sets. */

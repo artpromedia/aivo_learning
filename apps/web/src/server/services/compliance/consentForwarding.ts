@@ -47,6 +47,8 @@ export async function forwardConsentToGovernance(payload: {
   actorId?: string;
   actorRole?: string;
   tenantId?: string;
+  /** The consent policy the decision was recorded under (migration 0073). */
+  policyVersion?: string;
 }): Promise<ConsentForwardResult> {
   const base = serviceBaseUrl("governance");
   if (!base) return { forwarded: false, skipped: "unconfigured" };
@@ -75,6 +77,7 @@ export async function forwardConsentToGovernance(payload: {
         ...(payload.actorId ? { actorId: payload.actorId } : {}),
         ...(payload.actorRole ? { actorRole: payload.actorRole } : {}),
         ...(payload.tenantId ? { tenantId: payload.tenantId } : {}),
+        ...(payload.policyVersion ? { policyVersion: payload.policyVersion } : {}),
       }),
     });
   } catch (err) {
@@ -108,6 +111,7 @@ export function registerConsentGovernanceForwarder(): void {
       actorId: p.actorId,
       actorRole: p.actorRole,
       tenantId: event.tenantId,
+      policyVersion: typeof p.policyVersion === "string" ? p.policyVersion : undefined,
     });
     if (!result.forwarded) {
       // Topology without data-governance-svc: nothing to mirror to (the local
