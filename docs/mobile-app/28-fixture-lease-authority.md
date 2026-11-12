@@ -226,12 +226,29 @@ fails planning; not-executed flows remain failures downstream.
 The derived caps also lengthen the path to the **run lease** (the seed
 manifest's `lease.expiresAt`). Every shard and device job adopts that manifest
 at entry and refuses an expired one. The device jobs wait for every shard lane,
-so they adopt at up to seed-preflight 35 + android-build 50 + longest Android
-shard + longest iOS shard minutes after the converge started (403 on the
-current nightly plan). `manifestAdoptionChain` computes this from the plan's
-own matrices. Planning fails when that time plus 45 minutes of runner queueing
-exceeds `leases.ttlMinutes` (480). Tests pin the caps to `mobile-e2e.yml` and
-the TTL to `required-state.yaml`.
+so they adopt at up to seed-preflight 65 + android-build 50 + longest Android
+shard + longest iOS shard minutes after the converge started (504 on the
+current nightly plan: 65 + 50 + 176 + 213). `manifestAdoptionChain` computes
+this from the plan's own matrices. Planning fails when that time plus 45
+minutes of runner queueing exceeds `leases.ttlMinutes` (600). Tests pin the
+caps to `mobile-e2e.yml` and the TTL to `required-state.yaml`.
+
+The per-flow numbers come from `apps/mobile/scripts/e2e-timing-baseline.json`.
+Refresh it after a full run by folding that run's job logs into the committed
+file:
+
+```bash
+node apps/mobile/scripts/e2e-timing-baseline.mjs \
+  --base apps/mobile/scripts/e2e-timing-baseline.json \
+  --log <runId>:<jobId>:<sha>:<path/to/job-log.txt>
+```
+
+Without `--base` the tool rebuilds from the logs it is given alone, and logs
+expire. The iOS numbers went stale that way: exact-release run 43282471920
+killed `learner-lesson-complete` at a 1200 s cap derived from a 641 s sample,
+while the walk needed about 1217 s and was on its completion screen. A flow
+that needed a retry is left out of the fold by design, so its duration has to
+come from a run where it passed first time.
 
 **What generation fencing means here:** the manifest's `generation` +
 `lease.leaseId` + `owner` uniquely identify the producing run; adoption

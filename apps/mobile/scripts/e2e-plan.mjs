@@ -869,7 +869,7 @@ export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
  * Unit tests pin PRE_ADOPTION_JOB_MINUTES to mobile-e2e.yml and
  * RUN_LEASE_TTL_MINUTES to required-state.yaml.
  */
-export const RUN_LEASE_TTL_MINUTES = 540;
+export const RUN_LEASE_TTL_MINUTES = 600;
 /**
  * Caps of the fixed-size jobs in front of an adoption (mobile-e2e.yml
  * timeout-minutes). seed-preflight counts WHOLE: the converge stamps

@@ -15,6 +15,8 @@ import {
   FAILURE_ONLY_FACTOR,
   MEASUREMENT_MARGIN,
   buildBaseline,
+  extendBaseline,
+  jobsOfBaseline,
   loadBaseline,
   parseJobLog,
   planBasis,
@@ -25,7 +27,7 @@ import {
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
 import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 // @ts-expect-error — plain .mjs module, resolved at runtime by the node runner
-import { plan } from "../../scripts/e2e-plan.mjs";
+import { flowTimeoutSeconds, plan } from "../../scripts/e2e-plan.mjs";
 
 const journalLog = [
   "﻿2026-09-23T05:00:00.0000000Z Current runner version: '2.328.0'",
@@ -199,4 +201,58 @@ test("the committed baseline is consistent with its method and every sample trac
     }
   }
   assert.ok(b.derivations.iosFromAndroidRatioP90 >= 1, "the iOS simulator is not faster than the Android emulator");
+});
+
+// ── Folding new logs into an existing baseline (--base) ──────────────────────
+// Job logs expire, so the baseline must be extendable from itself. Before
+// this the tool could only rebuild from every log at once; nobody could, and
+// the iOS numbers stayed where run 35815707186 left them.
+
+test("jobsOfBaseline: the committed baseline rebuilds to itself from its own samples", () => {
+  const b = loadBaseline();
+  assert.deepEqual(buildBaseline(jobsOfBaseline(b)), b);
+});
+
+test("extendBaseline: a new job adds its samples, raises the worst case and keeps every earlier job", () => {
+  const first = buildBaseline([
+    { runId: 1, jobId: 10, sha: "a".repeat(40), parsed: parseJobLog(journalLog) },
+    { runId: 1, jobId: 11, sha: "a".repeat(40), parsed: parseJobLog(markerLog) },
+  ]);
+  const slower = [
+    "2026-11-12T20:00:00.0000000Z Current runner version: '2.338.2'",
+    "2026-11-12T20:05:00.0000000Z ── flow 1/2: a.yaml (attempt 1) ──",
+    "2026-11-12T20:08:20.0000000Z [Passed] a (3m 20s)",
+    "2026-11-12T20:08:30.0000000Z ── flow 2/2: n.yaml (attempt 1) ──",
+    "2026-11-12T20:10:10.0000000Z [Passed] n (1m 40s)",
+    "2026-11-12T20:10:12.0000000Z lane-result: lane=ios-shard1 ok=true",
+    "2026-11-12T20:20:12.0000000Z Cleaning up orphan processes",
+  ].join("\n");
+  const next = extendBaseline(first, [{ runId: 2, jobId: 20, sha: "b".repeat(40), parsed: parseJobLog(slower) }]);
+
+  assert.deepEqual(next.sources.map((s: { jobId: number }) => s.jobId), [10, 11, 20]);
+  // a: 87.2 s in run 1, 200 s in run 2. The plan follows the worst sample.
+  assert.deepEqual(next.flows.ios.a.samples.map((s: { runId: number; seconds: number }) => [s.runId, s.seconds]), [[1, 87.2], [2, 200]]);
+  assert.equal(next.flows.ios.a.maxObservedSeconds, 200);
+  assert.equal(next.flows.ios.a.planSeconds, 220);
+  assert.equal(next.flows.ios.n.planSeconds, 110);
+  // The other lane's samples and overhead are untouched.
+  assert.deepEqual(next.flows["android-device:small-phone-api30"], first.flows["android-device:small-phone-api30"]);
+  assert.deepEqual(next.overhead["android-device:small-phone-api30"], first.overhead["android-device:small-phone-api30"]);
+  assert.equal(next.overhead.ios.samples.length, first.overhead.ios.samples.length + 1);
+});
+
+test("extendBaseline: folding a job in twice counts it once", () => {
+  const job = { runId: 1, jobId: 10, sha: "a".repeat(40), parsed: parseJobLog(journalLog) };
+  const once = buildBaseline([job]);
+  assert.deepEqual(extendBaseline(once, [job]), once);
+});
+
+test("the iOS lesson walk's cap rests on its current measurement, with room over it", () => {
+  // Exact-release run 43282471920: the walk reached the completion screen
+  // after 1149 s of commands and was killed by the 1200 s cap that the stale
+  // 641 s sample produced. Run 43114038194 measured 1154.7 s for a pass.
+  const lesson = loadBaseline().flows.ios["learner-lesson-complete"];
+  assert.ok(lesson.maxObservedSeconds >= 1154.7, "the baseline must hold the current walk, not the pre-studio one");
+  const cap = flowTimeoutSeconds("ios", "learner-lesson-complete", (f: string) => planSeconds("ios", f));
+  assert.ok(cap >= lesson.maxObservedSeconds * 1.25, `cap ${cap} s leaves under 25% over the worst measured walk`);
 });

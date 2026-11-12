@@ -286,16 +286,64 @@
       "lane": "ios-device-ipad",
       "profile": "ios-device:ipad",
       "flows": 4
+    },
+    {
+      "runId": 43114038194,
+      "jobId": 130866621685,
+      "sha": "20e7a9fee0a95d0df5d65b20a4921df2bca4801a",
+      "lane": "ios-shard1",
+      "profile": "ios",
+      "flows": 3
+    },
+    {
+      "runId": 43282471920,
+      "jobId": 131474601162,
+      "sha": "52c8039d09e682485988264f0967befeff4631cc",
+      "lane": "ios-shard2",
+      "profile": "ios",
+      "flows": 7
+    },
+    {
+      "runId": 43282471920,
+      "jobId": 131474601217,
+      "sha": "52c8039d09e682485988264f0967befeff4631cc",
+      "lane": "ios-shard3",
+      "profile": "ios",
+      "flows": 10
+    },
+    {
+      "runId": 43282471920,
+      "jobId": 131474601307,
+      "sha": "52c8039d09e682485988264f0967befeff4631cc",
+      "lane": "ios-shard4",
+      "profile": "ios",
+      "flows": 4
+    },
+    {
+      "runId": 43282471920,
+      "jobId": 131474601315,
+      "sha": "52c8039d09e682485988264f0967befeff4631cc",
+      "lane": "ios-shard1",
+      "profile": "ios",
+      "flows": 7
+    },
+    {
+      "runId": 43282471920,
+      "jobId": 131474601406,
+      "sha": "52c8039d09e682485988264f0967befeff4631cc",
+      "lane": "ios-shard5",
+      "profile": "ios",
+      "flows": 6
     }
   ],
   "derivations": {
-    "iosFromAndroidRatioP90": 2.86,
-    "ratioSampleCount": 29
+    "iosFromAndroidRatioP90": 3.43,
+    "ratioSampleCount": 33
   },
   "overhead": {
     "ios": {
-      "setupSeconds": 510,
-      "teardownSeconds": 1340,
+      "setupSeconds": 530,
+      "teardownSeconds": 1480,
       "samples": [
         {
           "runId": 35179413228,
@@ -344,6 +392,42 @@
           "jobId": 107051867801,
           "setupSeconds": 368,
           "teardownSeconds": 904
+        },
+        {
+          "runId": 43114038194,
+          "jobId": 130866621685,
+          "setupSeconds": 502,
+          "teardownSeconds": 521
+        },
+        {
+          "runId": 43282471920,
+          "jobId": 131474601162,
+          "setupSeconds": 478,
+          "teardownSeconds": 445
+        },
+        {
+          "runId": 43282471920,
+          "jobId": 131474601217,
+          "setupSeconds": 489,
+          "teardownSeconds": 284
+        },
+        {
+          "runId": 43282471920,
+          "jobId": 131474601307,
+          "setupSeconds": 523,
+          "teardownSeconds": 270
+        },
+        {
+          "runId": 43282471920,
+          "jobId": 131474601315,
+          "setupSeconds": 461,
+          "teardownSeconds": 1472
+        },
+        {
+          "runId": 43282471920,
+          "jobId": 131474601406,
+          "setupSeconds": 472,
+          "teardownSeconds": 224
         }
       ]
     },
@@ -543,9 +627,9 @@
   "flows": {
     "ios": {
       "caregiver-journey": {
-        "planSeconds": 485,
+        "planSeconds": 325,
         "maxObservedSeconds": 291.8,
-        "basis": "measured-failure-only",
+        "basis": "measured",
         "samples": [
           {
             "runId": 35179413228,
@@ -574,12 +658,19 @@
             "seconds": 250.2,
             "status": "failed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 244.7,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "caregiver-restricted-section": {
-        "planSeconds": 345,
-        "maxObservedSeconds": 311.4,
+        "planSeconds": 350,
+        "maxObservedSeconds": 315.8,
         "basis": "measured",
         "samples": [
           {
@@ -609,12 +700,19 @@
             "seconds": 269.7,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 315.8,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "clerk-identity-review": {
-        "planSeconds": 120,
-        "maxObservedSeconds": 105.1,
+        "planSeconds": 150,
+        "maxObservedSeconds": 134.3,
         "basis": "measured",
         "samples": [
           {
@@ -644,12 +742,19 @@
             "seconds": 87.2,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 134.3,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "clerk-learner-toggle": {
-        "planSeconds": 150,
-        "maxObservedSeconds": 134.7,
+        "planSeconds": 165,
+        "maxObservedSeconds": 146.7,
         "basis": "measured",
         "samples": [
           {
@@ -679,6 +784,13 @@
             "seconds": 134.7,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 146.7,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
@@ -714,12 +826,19 @@
             "seconds": 139.1,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 113,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "clerk-password-escape": {
-        "planSeconds": 135,
-        "maxObservedSeconds": 119.5,
+        "planSeconds": 160,
+        "maxObservedSeconds": 141.4,
         "basis": "measured",
         "samples": [
           {
@@ -749,12 +868,19 @@
             "seconds": 119.5,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 141.4,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "clerk-start-methods": {
-        "planSeconds": 115,
-        "maxObservedSeconds": 102.3,
+        "planSeconds": 160,
+        "maxObservedSeconds": 144.4,
         "basis": "measured",
         "samples": [
           {
@@ -784,12 +910,19 @@
             "seconds": 102.3,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 144.4,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "cross-tenant-denial": {
-        "planSeconds": 360,
-        "maxObservedSeconds": 324.4,
+        "planSeconds": 430,
+        "maxObservedSeconds": 389.6,
         "basis": "measured",
         "samples": [
           {
@@ -819,12 +952,19 @@
             "seconds": 304.7,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 389.6,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "deeplink-homework-assignment-scheme": {
-        "planSeconds": 485,
-        "maxObservedSeconds": 438.3,
+        "planSeconds": 505,
+        "maxObservedSeconds": 454.9,
         "basis": "measured",
         "samples": [
           {
@@ -852,6 +992,13 @@
             "runId": 35815707186,
             "jobId": 107051867801,
             "seconds": 373.2,
+            "status": "passed",
+            "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 454.9,
             "status": "passed",
             "source": "journal"
           }
@@ -889,12 +1036,75 @@
             "seconds": 362,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 97.9,
+            "status": "passed",
+            "source": "journal"
+          }
+        ]
+      },
+      "deeplink-parent-edit-form-scheme": {
+        "planSeconds": 310,
+        "maxObservedSeconds": 279.5,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601307,
+            "seconds": 279.5,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
+      "deeplink-resource-slug-scheme": {
+        "planSeconds": 290,
+        "maxObservedSeconds": 260.9,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601307,
+            "seconds": 260.9,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
+      "deeplink-wrong-role-recovery-scheme": {
+        "planSeconds": 465,
+        "maxObservedSeconds": 418.5,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 418.5,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
+      "iep-lifecycle": {
+        "planSeconds": 310,
+        "maxObservedSeconds": 278,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601406,
+            "seconds": 278,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "language-family-nonparent": {
-        "planSeconds": 270,
-        "maxObservedSeconds": 244.4,
+        "planSeconds": 300,
+        "maxObservedSeconds": 269.5,
         "basis": "measured",
         "samples": [
           {
@@ -924,6 +1134,13 @@
             "seconds": 244.4,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601406,
+            "seconds": 269.5,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
@@ -959,6 +1176,13 @@
             "seconds": 304.1,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601406,
+            "seconds": 250.5,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
@@ -994,12 +1218,19 @@
             "seconds": 410.1,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601406,
+            "seconds": 363.2,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "language-preauth-persist": {
-        "planSeconds": 165,
-        "maxObservedSeconds": 147.5,
+        "planSeconds": 170,
+        "maxObservedSeconds": 153,
         "basis": "measured",
         "samples": [
           {
@@ -1029,12 +1260,19 @@
             "seconds": 147.5,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601406,
+            "seconds": 153,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "language-rtl-restart-now": {
-        "planSeconds": 145,
-        "maxObservedSeconds": 129.7,
+        "planSeconds": 170,
+        "maxObservedSeconds": 150.9,
         "basis": "measured",
         "samples": [
           {
@@ -1064,12 +1302,19 @@
             "seconds": 124.5,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601406,
+            "seconds": 150.9,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "language-settings-change": {
-        "planSeconds": 270,
-        "maxObservedSeconds": 243.5,
+        "planSeconds": 360,
+        "maxObservedSeconds": 325.2,
         "basis": "measured",
         "samples": [
           {
@@ -1099,12 +1344,19 @@
             "seconds": 243.5,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 325.2,
+            "status": "passed",
+            "source": "journal"
           }
         ]
       },
       "language-settings-restart-later": {
-        "planSeconds": 380,
-        "maxObservedSeconds": 342.4,
+        "planSeconds": 540,
+        "maxObservedSeconds": 487.6,
         "basis": "measured",
         "samples": [
           {
@@ -1134,12 +1386,19 @@
             "seconds": 342.4,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 487.6,
+            "status": "passed",
+            "source": "journal"
           }
         ]
       },
       "language-signin-reconciliation": {
-        "planSeconds": 410,
-        "maxObservedSeconds": 370.8,
+        "planSeconds": 555,
+        "maxObservedSeconds": 500.6,
         "basis": "measured",
         "samples": [
           {
@@ -1169,12 +1428,19 @@
             "seconds": 349.9,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 500.6,
+            "status": "passed",
+            "source": "journal"
           }
         ]
       },
       "learner-lesson-complete": {
-        "planSeconds": 710,
-        "maxObservedSeconds": 641.2,
+        "planSeconds": 1275,
+        "maxObservedSeconds": 1154.7,
         "basis": "measured",
         "samples": [
           {
@@ -1204,6 +1470,13 @@
             "seconds": 518.4,
             "status": "failed",
             "source": "journal"
+          },
+          {
+            "runId": 43114038194,
+            "jobId": 130866621685,
+            "seconds": 1154.7,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
@@ -1229,8 +1502,8 @@
         ]
       },
       "login-caregiver": {
-        "planSeconds": 230,
-        "maxObservedSeconds": 208.8,
+        "planSeconds": 280,
+        "maxObservedSeconds": 253.3,
         "basis": "measured",
         "samples": [
           {
@@ -1260,12 +1533,19 @@
             "seconds": 208.8,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 253.3,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "login-learner": {
-        "planSeconds": 450,
-        "maxObservedSeconds": 406,
+        "planSeconds": 485,
+        "maxObservedSeconds": 440.1,
         "basis": "measured",
         "samples": [
           {
@@ -1288,12 +1568,19 @@
             "seconds": 406,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 440.1,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "login-parent": {
-        "planSeconds": 210,
-        "maxObservedSeconds": 187.9,
+        "planSeconds": 300,
+        "maxObservedSeconds": 271.1,
         "basis": "measured",
         "samples": [
           {
@@ -1309,12 +1596,19 @@
             "seconds": 187.9,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 271.1,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "login-teacher": {
-        "planSeconds": 195,
-        "maxObservedSeconds": 177.2,
+        "planSeconds": 295,
+        "maxObservedSeconds": 267.6,
         "basis": "measured",
         "samples": [
           {
@@ -1330,12 +1624,19 @@
             "seconds": 158.4,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 267.6,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "login-therapist": {
-        "planSeconds": 195,
-        "maxObservedSeconds": 175.9,
+        "planSeconds": 310,
+        "maxObservedSeconds": 278.7,
         "basis": "measured",
         "samples": [
           {
@@ -1351,13 +1652,20 @@
             "seconds": 174.5,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601217,
+            "seconds": 278.7,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
       "onboarding-school-district-control": {
-        "planSeconds": 465,
-        "maxObservedSeconds": 279.5,
-        "basis": "measured-failure-only",
+        "planSeconds": 530,
+        "maxObservedSeconds": 478,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35179413228,
@@ -1386,13 +1694,27 @@
             "seconds": 260.6,
             "status": "failed",
             "source": "journal"
+          },
+          {
+            "runId": 43114038194,
+            "jobId": 130866621685,
+            "seconds": 445.1,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 478,
+            "status": "passed",
+            "source": "journal"
           }
         ]
       },
       "onboarding-school-external-only": {
-        "planSeconds": 540,
-        "maxObservedSeconds": 326.6,
-        "basis": "measured-failure-only",
+        "planSeconds": 570,
+        "maxObservedSeconds": 516.7,
+        "basis": "measured",
         "samples": [
           {
             "runId": 35179413228,
@@ -1421,6 +1743,34 @@
             "seconds": 248.3,
             "status": "failed",
             "source": "journal"
+          },
+          {
+            "runId": 43114038194,
+            "jobId": 130866621685,
+            "seconds": 435.3,
+            "status": "passed",
+            "source": "markers"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601315,
+            "seconds": 516.7,
+            "status": "passed",
+            "source": "journal"
+          }
+        ]
+      },
+      "parent-learner-switch": {
+        "planSeconds": 380,
+        "maxObservedSeconds": 344.2,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601307,
+            "seconds": 344.2,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       },
@@ -1452,9 +1802,23 @@
           }
         ]
       },
+      "push-deeplink-open": {
+        "planSeconds": 415,
+        "maxObservedSeconds": 373.6,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601307,
+            "seconds": 373.6,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
       "rbac-learner-denied-parent-billing": {
-        "planSeconds": 305,
-        "maxObservedSeconds": 273.8,
+        "planSeconds": 475,
+        "maxObservedSeconds": 430.5,
         "basis": "measured",
         "samples": [
           {
@@ -1463,6 +1827,41 @@
             "seconds": 273.8,
             "status": "passed",
             "source": "journal"
+          },
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 430.5,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
+      "teacher-journey": {
+        "planSeconds": 375,
+        "maxObservedSeconds": 337.5,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 337.5,
+            "status": "passed",
+            "source": "markers"
+          }
+        ]
+      },
+      "therapist-journey": {
+        "planSeconds": 340,
+        "maxObservedSeconds": 306.4,
+        "basis": "measured",
+        "samples": [
+          {
+            "runId": 43282471920,
+            "jobId": 131474601162,
+            "seconds": 306.4,
+            "status": "passed",
+            "source": "markers"
           }
         ]
       }
