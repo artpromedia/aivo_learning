@@ -95,6 +95,10 @@ const SEGMENT_PERSONAS = {
   therapist: "therapist",
   assessment: "any_authenticated",
   "profile-review": "staff",
+  // School-proctored Discovery runner (/discovery/[learnerId]): role-gated to
+  // a linked teacher, a school admin or a SPED lead. A district admin sets the
+  // policy and never runs it; parents and learners have their own runners.
+  discovery: "staff",
   legal: "public",
   invite: "public",
   "accept-invite": "public",

@@ -17460,7 +17460,7 @@
       },
       "schoolProctoring": {
         "title": "Accompagnement scolaire de Discovery",
-        "disclosure": "Lorsque cette option est autorisée, les enseignants liés à cet élève ainsi que la direction d’établissement ou les référents d’éducation spécialisée de son campus peuvent démarrer, poursuivre et terminer sa session Discovery. Chaque réponse saisie lors d’une session accompagnée à l’école est enregistrée comme médiée par un adulte, jamais comme la performance vérifiée de l’élève seul. Le consentement parental de la famille reste requis avant de démarrer ou d’enregistrer toute activité Discovery.",
+        "disclosure": "Lorsque cette option est autorisée, les enseignants liés à cet apprenant ainsi que la direction d’établissement ou les référents d’éducation spécialisée de son campus peuvent démarrer, poursuivre et terminer sa session Discovery. Chaque réponse saisie lors d’une session accompagnée à l’école est enregistrée comme médiée par un adulte, jamais comme la performance vérifiée de l’apprenant seul. Le consentement parental de la famille reste requis avant de démarrer ou d’enregistrer toute activité Discovery.",
         "switchLabel": "Autoriser le personnel scolaire à accompagner Discovery pour {name}",
         "statusPermitted": "Autorisé",
         "statusNotPermitted": "Non autorisé",
@@ -17475,9 +17475,9 @@
         "readOnlyBadge": "Politique du district · Lecture seule",
         "readOnlyNote": "Géré par l’administration du district. Le personnel de l’établissement peut consulter ce réglage ici sans le modifier.",
         "refusedBadge": "Hors périmètre de l’établissement",
-        "refusedTitle": "L’accompagnement scolaire n’est pas disponible pour cet élève",
-        "refusedBody": "Cet élève n’est inscrit dans aucun établissement de votre district ; votre district ne peut donc ni consulter ni modifier sa politique d’accompagnement Discovery.",
-        "templateCrossRef": "L’accompagnement scolaire est autorisé élève par élève sur la fiche de district de chacun, et non dans les modèles de politiques."
+        "refusedTitle": "L’accompagnement scolaire n’est pas disponible pour cet apprenant",
+        "refusedBody": "Cet apprenant n’est inscrit dans aucun établissement de votre district ; votre district ne peut donc ni consulter ni modifier sa politique d’accompagnement Discovery.",
+        "templateCrossRef": "L’accompagnement scolaire est autorisé apprenant par apprenant sur la fiche de district de chacun, et non dans les modèles de politiques."
       }
     },
     "accountMenu": {
@@ -27609,7 +27609,7 @@
         "attributionBanner": "Accompagné par {staffName}, répondu par {learnerName}",
         "adultMediatedBadge": "Médié par un adulte",
         "autoSavedNote": "Session enregistrée automatiquement",
-        "backToLearner": "Retour à l’élève",
+        "backToLearner": "Retour à l’apprenant",
         "finishedTitle": "Discovery enregistré pour {name}",
         "finishedBody": "Chaque réponse est enregistrée avec la mention médiée par un adulte. La famille de {name} consultera le profil d’apprentissage.",
         "policyWithdrawnTitle": "L’accompagnement scolaire a pris fin pour cette session",
@@ -34570,9 +34570,9 @@
         "adultMediatedNote": "Installez-vous avec {name} sur cet appareil. Les réponses sont enregistrées comme médiées par un adulte.",
         "startCta": "Démarrer Discovery avec {name}",
         "resumeCta": "Reprendre Discovery",
-        "notPermittedLine": "Votre district n’a pas activé l’accompagnement scolaire pour le parcours Discovery de cet élève.",
+        "notPermittedLine": "Votre district n’a pas activé l’accompagnement scolaire pour le parcours Discovery de cet apprenant.",
         "waitingOnFamilyLine": "En attente de la famille avant que Discovery puisse commencer.",
-        "completedLine": "Discovery est terminé pour cet élève.",
+        "completedLine": "Discovery est terminé pour cet apprenant.",
         "loadFailedLine": "Impossible de charger le statut Discovery pour le moment."
       }
     }

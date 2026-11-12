@@ -17477,7 +17477,7 @@
         "refusedBadge": "Fuera del alcance del plantel",
         "refusedTitle": "La supervisión escolar no está disponible para este estudiante",
         "refusedBody": "Este estudiante no está inscrito en un plantel de su distrito, por lo que su distrito no puede ver ni cambiar su política de supervisión de Discovery.",
-        "templateCrossRef": "La supervisión escolar se autoriza por estudiante en el expediente distrital de cada alumno, no en las plantillas de políticas."
+        "templateCrossRef": "La supervisión escolar se autoriza por estudiante en el expediente distrital de cada estudiante, no en las plantillas de políticas."
       }
     },
     "accountMenu": {

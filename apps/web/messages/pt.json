@@ -17460,7 +17460,7 @@
       },
       "schoolProctoring": {
         "title": "Aplicação escolar do Discovery",
-        "disclosure": "Quando permitido, professores vinculados a este estudante e administradores escolares ou coordenadores de educação especial de sua escola podem iniciar, continuar e concluir o Discovery. Cada resposta registrada durante uma sessão acompanhada na escola é gravada como mediada por adulto, nunca como desempenho próprio verificado do estudante. O consentimento do responsável da família continua sendo obrigatório antes de iniciar ou salvar qualquer atividade do Discovery.",
+        "disclosure": "Quando permitido, professores vinculados a este aluno e administradores escolares ou coordenadores de educação especial de sua escola podem iniciar, continuar e concluir o Discovery. Cada resposta registrada durante uma sessão acompanhada na escola é gravada como mediada por adulto, nunca como desempenho próprio verificado do aluno. O consentimento do responsável da família continua sendo obrigatório antes de iniciar ou salvar qualquer atividade do Discovery.",
         "switchLabel": "Permitir que a equipe escolar acompanhe o Discovery de {name}",
         "statusPermitted": "Permitido",
         "statusNotPermitted": "Não permitido",
@@ -17475,9 +17475,9 @@
         "readOnlyBadge": "Política da rede · Somente leitura",
         "readOnlyNote": "Gerenciado pela administração da rede. A equipe escolar pode consultar esta configuração aqui, mas não alterá-la.",
         "refusedBadge": "Fora do escopo escolar",
-        "refusedTitle": "A aplicação escolar não está disponível para este estudante",
-        "refusedBody": "Este estudante não está matriculado em uma escola da sua rede; portanto, sua rede não pode visualizar nem alterar a política de aplicação do Discovery.",
-        "templateCrossRef": "A aplicação escolar é permitida por estudante no registro distrital de cada aluno, e não nos modelos de política."
+        "refusedTitle": "A aplicação escolar não está disponível para este aluno",
+        "refusedBody": "Este aluno não está matriculado em uma escola da sua rede; portanto, sua rede não pode visualizar nem alterar a política de aplicação do Discovery.",
+        "templateCrossRef": "A aplicação escolar é permitida por aluno, no registro distrital de cada um, e não nos modelos de política."
       }
     },
     "accountMenu": {
@@ -27609,7 +27609,7 @@
         "attributionBanner": "Facilitado por {staffName}, respondido por {learnerName}",
         "adultMediatedBadge": "Mediado por adulto",
         "autoSavedNote": "Sessão salva automaticamente",
-        "backToLearner": "Voltar ao estudante",
+        "backToLearner": "Voltar ao aluno",
         "finishedTitle": "Discovery salvo para {name}",
         "finishedBody": "Cada resposta foi salva e registrada como mediada por adulto. A família de {name} revisará o perfil de aprendizagem.",
         "policyWithdrawnTitle": "A aplicação escolar foi encerrada nesta sessão",
@@ -34570,9 +34570,9 @@
         "adultMediatedNote": "Sente-se com {name} neste dispositivo. As respostas são registradas como mediadas por adulto.",
         "startCta": "Iniciar Discovery com {name}",
         "resumeCta": "Retomar Discovery",
-        "notPermittedLine": "Sua rede escolar não habilitou a aplicação escolar para o Discovery deste estudante.",
+        "notPermittedLine": "Sua rede escolar não habilitou a aplicação escolar para o Discovery deste aluno.",
         "waitingOnFamilyLine": "Aguardando a família antes que o Discovery possa começar.",
-        "completedLine": "O Discovery está concluído para este estudante.",
+        "completedLine": "O Discovery está concluído para este aluno.",
         "loadFailedLine": "Não foi possível carregar o status do Discovery agora."
       }
     }

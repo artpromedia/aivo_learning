@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 374 | 288 | 733 |
+| apps/web | 375 | 288 | 736 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 108 (108 registered) | — | 293 |
-| **Repo** | **470 + 108 screens** | **315** | **1801** |
+| **Repo** | **471 + 108 screens** | **315** | **1804** |
 
 ## apps/web
 
@@ -21,7 +21,7 @@ this contract — drift means an unreviewed surface shipped.
 |---|---|---|
 | `/` | public | — |
 | `/about` | public | — |
-| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>listPendingInvites (service → services/family-svc) |
+| `/accept-invite` | public | acceptInvite (service → services/family-svc)<br>declineInvite (service → services/family-svc)<br>getInvite (service → services/family-svc)<br>getOrCreateParentAssessment (next-local → web-bff)<br>listPendingInvites (service → services/family-svc) |
 | `/accessibility` | public | — |
 | `/account/security` | any_authenticated | — |
 | `/admin` | org_admin | — |
@@ -80,7 +80,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/import` | school_admin | getLearnerImportJob (service → services/admin-svc)<br>runLearnerImport (service → services/admin-svc)<br>validateLearnerImport (service → services/admin-svc) |
 | `/admin/school/integrations` | school_admin | getIntegrations (next-local → web-bff)<br>getSchoolClassroomRoster (service → services/admin-svc)<br>listSchoolClassrooms (service → services/admin-svc)<br>listSchoolTeachers (service → services/identity-svc) |
 | `/admin/school/learners` | school_admin | deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
-| `/admin/school/learners/[learnerId]` | school_admin | — |
+| `/admin/school/learners/[learnerId]` | school_admin | listStudentsForTeacher (service → services/family-svc) |
 | `/admin/school/learners/provision` | school_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/admin/school/notifications` | school_admin | getSchoolNotifications (service → services/admin-svc)<br>saveSchoolNotifications (service → services/admin-svc) |
 | `/admin/school/reports` | school_admin | getSchoolReports (service → services/admin-svc)<br>runSchoolReport (service → services/admin-svc) |
@@ -124,6 +124,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/design-system` | internal | — |
 | `/design-system/adaptive-approvals` | internal | — |
 | `/design-system/learning-patterns` | internal | — |
+| `/discovery/[learnerId]` | staff | — |
 | `/families` | public | — |
 | `/families/get-started` | public | — |
 | `/families/homeschool` | public | — |
@@ -356,7 +357,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/review-queue` | teacher | — |
 | `/teacher/settings` | teacher | connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listAccountLinks (service → services/identity-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
 | `/teacher/students` | teacher | listStudentsForTeacher (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc) |
-| `/teacher/students/[learnerId]/adaptive` | teacher | getTeamBrainSummary (next-local → web-bff) |
+| `/teacher/students/[learnerId]/adaptive` | teacher | getTeamBrainSummary (next-local → web-bff)<br>listStudentsForTeacher (service → services/family-svc) |
 | `/teacher/students/[learnerId]/corrections/[incidentId]` | teacher | getCorrectionExplanation (service → services/learning-svc) |
 | `/teacher/students/[learnerId]/work` | teacher | getScratchPadHistory (service → services/learning-svc)<br>sendScratchPadFeedback (service → services/learning-svc) |
 | `/teacher/syllabus` | teacher | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |

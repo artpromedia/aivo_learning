@@ -17460,7 +17460,7 @@
       },
       "schoolProctoring": {
         "title": "Discovery 学校监考协助",
-        "disclosure": "开启允许后，与该学生关联的教师以及其所在校区的学校管理员或特殊教育负责人可以开始、继续并完成其 Discovery 流程。在学校协助运行期间录入的每一项回答都会记录为成人协助，绝不会记为学生本人独立验证的表现。在任何 Discovery 活动开始或保存之前，仍必须获得家庭监护人同意。",
+        "disclosure": "开启允许后，与该学习者关联的教师以及其所在校区的学校管理员或特殊教育负责人可以开始、继续并完成其 Discovery 流程。在学校协助运行期间录入的每一项回答都会记录为成人协助，绝不会记为学习者本人独立验证的表现。在任何 Discovery 活动开始或保存之前，仍必须获得家庭监护人同意。",
         "switchLabel": "允许学校教职员工协助 {name} 进行 Discovery",
         "statusPermitted": "已允许",
         "statusNotPermitted": "未允许",
@@ -17475,9 +17475,9 @@
         "readOnlyBadge": "学区政策 · 只读",
         "readOnlyNote": "由学区管理部门统一管理。校区教职员工可在此查看该设置，但无法修改。",
         "refusedBadge": "不在校区范围内",
-        "refusedTitle": "该学生不可使用学校监考协助",
-        "refusedBody": "该学生未在贵学区下属校区注册，因此贵学区无法查看或更改其 Discovery 学校协助政策。",
-        "templateCrossRef": "学校监考协助需在每位学生的学区档案中按个人授权，而非在政策模板中设置。"
+        "refusedTitle": "该学习者不可使用学校监考协助",
+        "refusedBody": "该学习者未在贵学区下属校区注册，因此贵学区无法查看或更改其 Discovery 学校协助政策。",
+        "templateCrossRef": "学校监考协助需在每位学习者的学区档案中按个人授权，而非在政策模板中设置。"
       }
     },
     "accountMenu": {
@@ -27609,7 +27609,7 @@
         "attributionBanner": "由 {staffName} 协助，由 {learnerName} 作答",
         "adultMediatedBadge": "成人协助",
         "autoSavedNote": "会话已自动保存",
-        "backToLearner": "返回学生页面",
+        "backToLearner": "返回学习者页面",
         "finishedTitle": "{name} 的 Discovery 已保存",
         "finishedBody": "所有回答均已保存并标记为成人协助。{name} 的家人将审阅学习档案。",
         "policyWithdrawnTitle": "本次会话的学校协助已结束",
@@ -34570,9 +34570,9 @@
         "adultMediatedNote": "请与 {name} 一同在此设备上完成。所有回答均记录为成人协助。",
         "startCta": "与 {name} 一起开始 Discovery",
         "resumeCta": "继续 Discovery",
-        "notPermittedLine": "贵学区尚未为该学生的 Discovery 启用学校协助。",
+        "notPermittedLine": "贵学区尚未为该学习者的 Discovery 启用学校协助。",
         "waitingOnFamilyLine": "正在等待家庭完成准备后方可开始 Discovery。",
-        "completedLine": "该学生的 Discovery 已完成。",
+        "completedLine": "该学习者的 Discovery 已完成。",
         "loadFailedLine": "暂时无法加载 Discovery 状态。"
       }
     }

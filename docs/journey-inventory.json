@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 374,
+    "routes": 375,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
@@ -13,20 +13,20 @@
       "parent": 83,
       "public": 92,
       "school_admin": 17,
-      "staff": 34,
+      "staff": 35,
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 733,
-    "serviceWired": 524,
-    "nextLocal": 209,
+    "controls": 736,
+    "serviceWired": 526,
+    "nextLocal": 210,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 374,
+        "routes": 375,
         "apis": 288,
-        "controls": 733
+        "controls": 736
       },
       "platform-admin": {
         "routes": 81,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 470,
+      "routes": 471,
       "apis": 315,
       "screens": 108,
-      "controls": 1801
+      "controls": 1804
     }
   },
   "routes": [
@@ -89,6 +89,13 @@
           "store": "services/family-svc",
           "path": "/api/family/collaboration/invite/${encodeURIComponent(token)}",
           "auditWired": null
+        },
+        {
+          "name": "getOrCreateParentAssessment",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": "/api/assessments/${encodeURIComponent(id)}",
+          "auditWired": false
         },
         {
           "name": "listPendingInvites",
@@ -1182,7 +1189,15 @@
       "route": "/admin/school/learners/[learnerId]",
       "file": "apps/web/src/app/admin/school/learners/[learnerId]/page.tsx",
       "persona": "school_admin",
-      "controls": []
+      "controls": [
+        {
+          "name": "listStudentsForTeacher",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/students",
+          "auditWired": null
+        }
+      ]
     },
     {
       "route": "/admin/school/learners/provision",
@@ -2283,6 +2298,12 @@
       "route": "/design-system/learning-patterns",
       "file": "apps/web/src/app/design-system/learning-patterns/page.tsx",
       "persona": "internal",
+      "controls": []
+    },
+    {
+      "route": "/discovery/[learnerId]",
+      "file": "apps/web/src/app/discovery/[learnerId]/page.tsx",
+      "persona": "staff",
       "controls": []
     },
     {
@@ -7026,6 +7047,13 @@
           "wire": "next-local",
           "store": "web-bff",
           "path": "/api/team/learners/${encodeURIComponent(id)}/brain-summary?role=${encodeURIComponent(role)}",
+          "auditWired": null
+        },
+        {
+          "name": "listStudentsForTeacher",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/teacher/students",
           "auditWired": null
         }
       ]
