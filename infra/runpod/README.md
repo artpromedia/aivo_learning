@@ -426,7 +426,13 @@ The gateway's model-readiness surface remains honest: idle is not a
 verified, running model.
 
 The canonical supervisor gains an opt-in `--serverless-health-port 9091`.
-Set worker `PORT=9090`, `PORT_HEALTH=9091`, `HEALTH_CHECK_PATH=/ping`.
+Set worker `PORT=9090`, `PORT_HEALTH=9091`, `HEALTH_CHECK_PATH=/ping`, and
+`AIVO_RUNTIME_IMAGE_DIGEST=<release target image digest>`; without the digest
+the static preflight's `container_identity` step blocks and the worker exits
+before `/ping` ever returns 200. The governed snapshot directory must also hold
+the `acquisition_manifest.json` sidecar that `snapshot_publish.py` rebuilds from
+the signed snapshot document; without it `model_snapshot_hashes` and
+`safetensors` fail.
 Port 9091 exposes only status: 204 during initialization, 200 after the
 existing static/cache/live checks and authenticated ingress health pass,
 and 503 on draining or failed child health. The inference port retains its

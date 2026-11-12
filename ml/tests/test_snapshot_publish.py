@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT / "ml/src"))
 sys.path.insert(0, str(ROOT / "infra/runpod"))
 
 from aivo_ml.acquisition.approvals import ApprovalRecord, apply_approval_governed  # noqa: E402
+from aivo_ml.acquisition.cache import build_manifest, manifest_digest, verify_cache  # noqa: E402
 from aivo_ml.acquisition.receipts import sign_document  # noqa: E402
 from aivo_ml.receipts import SigningKeyring  # noqa: E402
 
@@ -63,7 +64,10 @@ def snapshot(tmp_path, keyring):
         "snapshotId": "synthetic-publish-test",
         "modelRef": "hf:tests/publish",
         "candidateId": "tests-publish",
+        "provider": "huggingface",
         "immutableRevision": REV,
+        "capturedAt": "2026-10-29T00:00:00Z",
+        "policyDigest": "sha256:" + "c" * 64,
         "weightsDigest": "sha256:" + hashlib.sha256(BODIES["model.safetensors"]).hexdigest(),
         "approvalState": "metadata_unverified",
         "fileManifest": [
@@ -71,6 +75,15 @@ def snapshot(tmp_path, keyring):
             for p, b in BODIES.items()
         ],
     }
+    document["fileManifestDigest"] = manifest_digest(
+        build_manifest(
+            files=document["fileManifest"],
+            provider=document["provider"],
+            revision=REV,
+            retrieved_at=document["capturedAt"],
+            policy_digest=document["policyDigest"],
+        )
+    )
     document["signature"] = sign_document(document, "synthetic-producer", keyring)
     record = ApprovalRecord(
         snapshot_id=document["snapshotId"],
@@ -109,10 +122,51 @@ def test_apply_copies_only_manifest_files_into_governed_prefix(snapshot, tmp_pat
     work = tmp_path / "work"
     work.mkdir()
     result = publisher.publish(s3, "bucket", snapshot, apply=True, replace=False, workdir=work)
-    assert sorted(s3.uploads) == sorted(DST + p for p in BODIES)
+    assert s3.uploads == [*sorted(DST + p for p in BODIES), DST + "acquisition_manifest.json"]
     assert all(s3.objects[DST + p] == b for p, b in BODIES.items())
-    assert result["copiedVerified"] == 2
+    assert s3.objects[DST + "acquisition_manifest.json"] != b"{}"  # rebuilt, never copied
+    assert (result["copiedVerified"], result["sidecarManifest"]) == (2, "copy")
     assert not list(work.iterdir())
+
+
+def test_published_prefix_passes_the_serving_startup_cache_verifier(snapshot, tmp_path):
+    s3 = FakeS3(_source())
+    publisher.publish(s3, "bucket", snapshot, apply=True, replace=False, workdir=tmp_path)
+    mounted = tmp_path / "mounted"
+    mounted.mkdir()
+    for key, body in s3.objects.items():
+        if key.startswith(DST):
+            (mounted / key[len(DST) :]).write_bytes(body)
+    document = json.loads((tmp_path / "snapshot.json").read_text())
+    assert verify_cache(mounted, expected_manifest_digest=document["fileManifestDigest"]) == []
+
+
+def test_sidecar_is_idempotent_and_a_differing_one_refuses(snapshot, tmp_path):
+    s3 = FakeS3(_source())
+    publisher.publish(s3, "bucket", snapshot, apply=True, replace=False, workdir=tmp_path)
+    s3.uploads.clear()
+    again = publisher.publish(s3, "bucket", snapshot, apply=True, replace=False, workdir=tmp_path)
+    assert (again["sidecarManifest"], s3.uploads) == ("present", [])
+
+    s3.objects[DST + "acquisition_manifest.json"] = b"{}"
+    with pytest.raises(publisher.PublishRefused, match=r"differs.*acquisition_manifest\.json"):
+        publisher.publish(s3, "bucket", snapshot, apply=True, replace=False, workdir=tmp_path)
+    publisher.publish(s3, "bucket", snapshot, apply=True, replace=True, workdir=tmp_path)
+    assert s3.objects[DST + "acquisition_manifest.json"] == snapshot["sidecarManifest"]
+
+
+def test_document_that_cannot_reproduce_its_manifest_refuses(snapshot, tmp_path):
+    s3 = FakeS3(_source())
+    with pytest.raises(publisher.PublishRefused, match="cannot-reproduce-sidecar-manifest"):
+        publisher.publish(
+            s3,
+            "bucket",
+            {**snapshot, "sidecarManifest": None},
+            apply=True,
+            replace=False,
+            workdir=tmp_path,
+        )
+    assert s3.uploads == []
 
 
 def test_corrupt_source_is_never_uploaded(snapshot, tmp_path):
@@ -135,7 +189,10 @@ def test_incomplete_source_refuses_before_any_write(snapshot, tmp_path):
 def test_present_destination_is_skipped_and_differing_one_refuses(snapshot, tmp_path):
     s3 = FakeS3(_source(**{DST + "config.json": BODIES["config.json"]}))
     result = publisher.publish(s3, "bucket", snapshot, apply=True, replace=False, workdir=tmp_path)
-    assert (result["alreadyPresent"], s3.uploads) == (1, [DST + "model.safetensors"])
+    assert (result["alreadyPresent"], s3.uploads) == (
+        1,
+        [DST + "model.safetensors", DST + "acquisition_manifest.json"],
+    )
 
     s3 = FakeS3(_source(**{DST + "config.json": b"different-size"}))
     with pytest.raises(publisher.PublishRefused, match="destination-differs"):
@@ -181,6 +238,7 @@ def test_committed_snapshots_resolve_to_governed_template_keys():
             f"model-cache/models/huggingface/{document['modelRef'].removeprefix('hf:')}/"
             f"{document['immutableRevision']}/"
         )
+        assert publisher.inventory.reproduce_sidecar_manifest(document) is not None, candidate
 
 
 @pytest.mark.parametrize(

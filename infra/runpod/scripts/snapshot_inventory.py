@@ -5,7 +5,10 @@ Compares every object under ``snapshots/<candidateId>/<revision>/`` (the
 governed base-snapshots layout every deployment template pins) against the
 committed, signed ``00-snapshot.json`` file manifest: presence, byte size and
 (for files up to ``--hash-limit-bytes``, or all files with ``--hash-all``) the
-sha256 of downloaded bytes. Uses the inference read-only principal only.
+sha256 of downloaded bytes. Uses the inference read-only principal only. The
+``acquisition_manifest.json`` sidecar that the serving startup verifier
+requires must also be present, byte-identical to the one rebuilt from the
+signed document (``snapshot_publish.py`` publishes it).
 
 The snapshot document's own signature and its approval ladder are verified
 against the keyring (``AIVO_TRAINING_RECEIPT_KEY_V<N>``) BEFORE its manifest
@@ -37,6 +40,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(ROOT / "ml" / "src"))
 
 from aivo_ml.acquisition.approvals import verify_ladder  # noqa: E402
+from aivo_ml.acquisition.cache import (  # noqa: E402
+    MANIFEST_FILENAME,
+    build_manifest,
+    manifest_digest,
+)
 from aivo_ml.receipts import SigningKeyring, keyring_from_env  # noqa: E402
 from aivo_runpod.storage import PRINCIPAL_CREDENTIAL_ENV  # noqa: E402
 
@@ -78,6 +86,9 @@ def load_snapshot(path: Path, keyring: SigningKeyring | None = None) -> dict[str
             or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256")))
         ):
             raise InventoryRefused(f"snapshot-manifest-entry-invalid:{path.name}")
+    sidecar = reproduce_sidecar_manifest(document)
+    if document.get("fileManifestDigest") is not None and sidecar is None:
+        raise InventoryRefused(f"snapshot-sidecar-manifest-unreproducible:{path.name}")
     resolved = path.resolve()
     return {
         "document": str(resolved.relative_to(ROOT) if resolved.is_relative_to(ROOT) else resolved),
@@ -90,7 +101,28 @@ def load_snapshot(path: Path, keyring: SigningKeyring | None = None) -> dict[str
         "approvalState": ladder.verified_state if ladder.signature_verifiable else None,
         "approvalIssues": ladder.signature_issues[:10],
         "manifest": {e["path"]: e for e in manifest},
+        "sidecarManifest": sidecar,
     }
+
+
+def reproduce_sidecar_manifest(document: dict[str, Any]) -> bytes | None:
+    """The serving-side ``acquisition_manifest.json`` rebuilt from the signed
+    snapshot document — or ``None`` when the document cannot reproduce its own
+    signed ``fileManifestDigest``. The startup verifier refuses a snapshot dir
+    without this sidecar, and pins its digest, so only these bytes qualify."""
+    fields = ("provider", "immutableRevision", "capturedAt", "policyDigest", "fileManifestDigest")
+    if not all(isinstance(document.get(f), str) and document[f] for f in fields):
+        return None
+    manifest = build_manifest(
+        files=document["fileManifest"],
+        provider=document["provider"],
+        revision=document["immutableRevision"],
+        retrieved_at=document["capturedAt"],
+        policy_digest=document["policyDigest"],
+    )
+    if manifest_digest(manifest) != document["fileManifestDigest"]:
+        return None
+    return (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
 
 
 def client(host: str):
@@ -172,7 +204,18 @@ def inventory(
                 hashed += 1
         else:
             size_only += 1
-    extra = sorted(set(objects) - set(manifest))
+    sidecar = snapshot.get("sidecarManifest")
+    if sidecar is not None:
+        if MANIFEST_FILENAME not in objects:
+            issues.append(f"missing-sidecar:{MANIFEST_FILENAME}")
+        elif (
+            objects[MANIFEST_FILENAME] != len(sidecar)
+            or sha256_object(s3, bucket, snapshot["prefix"] + MANIFEST_FILENAME)
+            != hashlib.sha256(sidecar).hexdigest()
+        ):
+            issues.append(f"sidecar-mismatch:{MANIFEST_FILENAME}")
+    expected = set(manifest) | ({MANIFEST_FILENAME} if sidecar is not None else set())
+    extra = sorted(set(objects) - expected)
     sealed = [e for e in extra if e.endswith(".sealed.json")]
     unexpected = [e for e in extra if e not in sealed]
     if unexpected:

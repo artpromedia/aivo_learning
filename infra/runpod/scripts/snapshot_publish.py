@@ -17,7 +17,10 @@ object class), using the TRAINING (read-write) principal:
   read-only inventory to hash; one of a different size refuses unless
   ``--replace``;
 * acquisition-side extras (``acquisition_manifest.json``, ``sbom.json``) are
-  never copied.
+  never copied from the source. The serving-side ``acquisition_manifest.json``
+  the startup verifier requires is instead REBUILT from the signed snapshot
+  document, and is published only when its digest reproduces the signed
+  ``fileManifestDigest``. ``sbom.json`` is not published.
 
 Without ``--apply`` nothing is written: the plan is reported from listings.
 No Pod, no GPU, no serving authorization. Exit 0 on success, 2 on refusal.
@@ -26,6 +29,7 @@ No Pod, no GPU, no serving authorization. Exit 0 on success, 2 on refusal.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import os
@@ -46,6 +50,7 @@ _spec.loader.exec_module(inventory)
 
 PRINCIPAL = "aivo-model-training-rw"
 SOURCE_ROOT = "model-cache/models/huggingface/"
+SIDECAR = inventory.MANIFEST_FILENAME
 
 
 class PublishRefused(ValueError):
@@ -98,6 +103,9 @@ def publish(
 ) -> dict[str, Any]:
     src = source_prefix(snapshot)
     dst = snapshot["prefix"]
+    sidecar = snapshot.get("sidecarManifest")
+    if sidecar is None:
+        raise PublishRefused("snapshot-document-cannot-reproduce-sidecar-manifest")
     sources = inventory.list_objects(s3, bucket, src)
     targets = inventory.list_objects(s3, bucket, dst)
     manifest = snapshot["manifest"]
@@ -110,7 +118,7 @@ def publish(
             f"source-incomplete:missing={len(missing)}:size-mismatch={len(wrong)}:"
             + ",".join((missing + wrong)[:5])
         )
-    unexpected = sorted(set(targets) - set(manifest))
+    unexpected = sorted(set(targets) - set(manifest) - {SIDECAR})
     if unexpected:
         raise PublishRefused(f"destination-has-unexpected-objects:{len(unexpected)}")
     plan: dict[str, str] = {}
@@ -123,6 +131,19 @@ def publish(
             plan[rel] = "replace"
         else:
             raise PublishRefused(f"destination-differs-refusing-without-replace:{rel}")
+    # Same-size is not enough for a small JSON file: compare the exact bytes.
+    if SIDECAR not in targets:
+        sidecar_action = "copy"
+    elif (
+        targets[SIDECAR] == len(sidecar)
+        and inventory.sha256_object(s3, bucket, dst + SIDECAR)
+        == hashlib.sha256(sidecar).hexdigest()
+    ):
+        sidecar_action = "present"
+    elif replace:
+        sidecar_action = "replace"
+    else:
+        raise PublishRefused(f"destination-differs-refusing-without-replace:{SIDECAR}")
     copied = 0
     if apply:
         for rel, action in sorted(plan.items()):
@@ -138,6 +159,17 @@ def publish(
             if after.get("") != manifest[rel]["byteSize"]:
                 raise PublishRefused(f"post-upload-size-mismatch:{rel}")
             copied += 1
+        # The sidecar goes last: a snapshot dir only verifies once every
+        # manifested file is in place.
+        if sidecar_action != "present":
+            local = workdir / "sidecar.part"
+            try:
+                local.write_bytes(sidecar)
+                s3.upload_file(str(local), bucket, dst + SIDECAR)
+            finally:
+                local.unlink(missing_ok=True)
+            if inventory.list_objects(s3, bucket, dst + SIDECAR).get("") != len(sidecar):
+                raise PublishRefused(f"post-upload-size-mismatch:{SIDECAR}")
     return {
         "snapshotId": snapshot["snapshotId"],
         "candidateId": snapshot["candidateId"],
@@ -148,6 +180,7 @@ def publish(
         "toCopy": sum(1 for a in plan.values() if a != "present"),
         "alreadyPresent": sum(1 for a in plan.values() if a == "present"),
         "copiedVerified": copied,
+        "sidecarManifest": sidecar_action,
         "applied": apply,
     }
 

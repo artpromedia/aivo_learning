@@ -410,6 +410,7 @@ def test_plan_pins_zero_idle_one_worker_and_passive_bridge_readiness(tmp_path, m
         "PORT": "9090",
         "PORT_HEALTH": "9091",
         "HEALTH_CHECK_PATH": "/ping",
+        "AIVO_RUNTIME_IMAGE_DIGEST": plan["worker"]["image"].rsplit("@", 1)[1],
     }
     assert plan["balancer"]["readinessProbe"]["httpGet"]["path"] == "/ping"
     assert plan["qualificationGatewayEnv"] == {

@@ -81,7 +81,9 @@ def test_hash_uses_managed_download_and_cleans_temporary_file(fail):
     assert not store.destination.parent.exists()
 
 
-def _store(snapshot: dict, *, drop=None, resize=None, corrupt=None, extra=None) -> FakeS3:
+def _store(
+    snapshot: dict, *, drop=None, resize=None, corrupt=None, extra=None, sidecar=True
+) -> FakeS3:
     """Bound inventory-unit-test objects to KiB, never allocate production shards."""
     objects = {}
     for rel, entry in snapshot["manifest"].items():
@@ -101,6 +103,10 @@ def _store(snapshot: dict, *, drop=None, resize=None, corrupt=None, extra=None) 
         objects[snapshot["prefix"] + corrupt] = bytes(len(objects[snapshot["prefix"] + corrupt]))
     for rel, body in (extra or {}).items():
         objects[snapshot["prefix"] + rel] = body
+    if sidecar and snapshot.get("sidecarManifest") is not None:
+        objects.setdefault(
+            snapshot["prefix"] + inventory.MANIFEST_FILENAME, snapshot["sidecarManifest"]
+        )
     return FakeS3(objects)
 
 
@@ -144,7 +150,7 @@ def test_verified_requires_signed_ladder_and_every_byte():
     partial = inventory.inventory(store, "bucket", snapshot, 1024, False)
     assert partial["status"] == "PRESENT_NOT_FULLY_VERIFIED"
     assert partial["sizeMatchedOnly"] > 0
-    assert len(store.downloaded) == partial["hashVerified"]
+    assert len(store.downloaded) == partial["hashVerified"] + 1  # + the sidecar manifest
     full = inventory.inventory(_store(snapshot), "bucket", snapshot, 1024, True)
     assert full["status"] == "VERIFIED_FROM_DOWNLOADED_BYTES"
     assert full["sizeMatchedOnly"] == 0 and full["issues"] == []
@@ -157,6 +163,8 @@ def test_verified_requires_signed_ladder_and_every_byte():
         ({"resize": "README.md"}, "size-mismatch:README.md"),
         ({"corrupt": "README.md"}, "sha256-mismatch:README.md"),
         ({"extra": {"rogue.bin": b"x"}}, "unexpected-objects:1"),
+        ({"sidecar": False}, "missing-sidecar:acquisition_manifest.json"),
+        ({"extra": {"acquisition_manifest.json": b"{}"}}, "sidecar-mismatch"),
     ],
 )
 def test_any_mismatch_is_a_mismatch_never_a_pass(perturb, expected):

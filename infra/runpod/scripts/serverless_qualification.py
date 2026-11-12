@@ -103,7 +103,14 @@ def render_plan(release_target: Path, endpoint_id: str | None = None) -> dict[st
             "gpuTypeIds": [GPU_TYPES[target.gpu_profile]],
             "dataCenterIds": [target.data_center_id],
             "networkVolumeId": volumes[0]["resourceId"],
-            "env": {"PORT": "9090", "PORT_HEALTH": "9091", "HEALTH_CHECK_PATH": "/ping"},
+            "env": {
+                "PORT": "9090",
+                "PORT_HEALTH": "9091",
+                "HEALTH_CHECK_PATH": "/ping",
+                # Startup's container_identity step compares this against the
+                # release target's digest; without it the worker never readies.
+                "AIVO_RUNTIME_IMAGE_DIGEST": target.image_digest,
+            },
             "secretRefs": [target.auth_ref],
             "command": [
                 "python3",
