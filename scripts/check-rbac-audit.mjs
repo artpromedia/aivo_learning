@@ -894,6 +894,16 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   // seat, fail closed (null → 403 at every site). Successor to
   // isParentOrAcceptedCaregiver on those routes.
   /\bresolveParentAssessmentSubmitter\s*\(/,
+  // Discovery run authority: resolveBaselineRunAuthority(db, user, learner) —
+  // assessment-svc lib/baseline-run-authority.ts. It replaced canAccessLearner
+  // on the run routes (start / respond / pause / finalize / finalization /
+  // waiting / state) and is narrower: the learner's own session, the primary
+  // parent or a current guardian seat, same-tenant school staff with a live
+  // link or campus scope where the active policy permits proctoring, or
+  // platform support. Staff never cross tenants; a lookup that cannot decide
+  // throws (503), never allows. Every call site refuses on `!authority.allow`
+  // (sendRunAuthorityDenied) — DB-backed in test/baseline-run-authority.test.ts.
+  /\bresolveBaselineRunAuthority\s*\(\s*db\s*,\s*(?:user|auth|claims)\b/,
   // ─────────────────────────────────────────────────────────────────────
   // Platform-capability gates (capability convergence, @aivo/security
   // PLATFORM_CAPABILITIES): requireCapability / capabilityPreHandler
