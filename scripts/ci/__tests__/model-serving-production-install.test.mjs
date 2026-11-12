@@ -135,7 +135,12 @@ test("dual-model preparation selects only the newer pools across deployment and 
     for (const [key, value] of Object.entries(expected)) {
       assert.equal(ai[key], value, `${environment}:${key}`);
     }
+    // Staging may lift aivo-tutor alone for the supervised synthetic
+    // qualification lane; ai-svc above stays internal_eval at 0%, and the
+    // signed serving ceiling still refuses every non-synthetic request.
+    const liftable = environment === "staging" ? new Set(["aivo-tutor"]) : new Set();
     for (const model of ["aivo-educore", "aivo-tutor", "aivo-reasoner"]) {
+      if (liftable.has(model)) continue;
       assert.ok(heldModels(gateway).has(model), `${environment} must hold ${model}`);
     }
   }
