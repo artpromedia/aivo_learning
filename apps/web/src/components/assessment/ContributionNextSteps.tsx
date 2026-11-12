@@ -2,17 +2,24 @@
 
 /**
  * What a submitted adult assessment counted toward, and where the learner's
- * discovery stands (FD-1). Renders ONLY from the canonical readiness
- * projection, which assessment-svc already narrows to the contributor's own
- * rows — so a teacher, therapist or caregiver sees no child data beyond what
- * their role already reads. A failed read says so plainly and offers a retry.
+ * discovery stands (FD-1). Renders ONLY from two canonical reads, both already
+ * narrowed by assessment-svc to the contributor's own rows: the readiness
+ * projection and the adult's next action. A teacher, therapist or caregiver
+ * sees no child data beyond what their role already reads.
+ *
+ * The next action is needed because a requirement addressed to a whole role
+ * ("any teacher") belongs to no member until a submission is confirmed, so
+ * readiness alone has no row for it and a required submission that was still
+ * syncing read as "discovery doesn't wait for it". A failed read says so
+ * plainly and offers a retry; the panel never guesses.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CheckCircle2, Clock, HandHelping, RefreshCw } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { contributionSummaryFor, type ContributorReadinessState } from "@/lib/readiness/model";
+import { getAdultNextAction } from "@/lib/api/onboarding-projection";
+import { contributionSummaryFor, type ContributorReadinessState, type OwnObligationForSummary } from "@/lib/readiness/model";
 
 const STATE_ICON: Record<ContributorReadinessState, React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>> = {
   ready: CheckCircle2,
@@ -31,6 +38,19 @@ export function ContributionNextSteps({
 }) {
   const t = useTranslations("assessmentEcosystem.nextSteps");
   const readiness = useResult(() => api.getBaselineReadiness(learnerId), [learnerId]);
+  const nextAction = useResult(() => getAdultNextAction(learnerId), [learnerId]);
+  const reload = () => {
+    readiness.reload();
+    nextAction.reload();
+  };
+  /** The adult's own obligations, or null when that read did not succeed. */
+  const obligations: OwnObligationForSummary[] | null =
+    nextAction.status === "success" && nextAction.data ? nextAction.data.obligations : null;
+  const summary =
+    readiness.status === "success" && readiness.data ? contributionSummaryFor(readiness.data, role, obligations) : null;
+  // Without the next action, "no row of your own" cannot be told apart from
+  // "a role-wide requirement that is yours": say the status is unavailable.
+  const undecided = summary !== null && obligations === null && summary.counted === "context_only";
 
   return (
     <section
@@ -41,37 +61,34 @@ export function ContributionNextSteps({
       <h2 id="contribution-next-steps-title" className="font-heading text-base font-bold text-ink">
         {t("title")}
       </h2>
-      {readiness.status === "loading" ? (
+      {readiness.status === "loading" || nextAction.status === "loading" ? (
         <p className="mt-1.5 text-sm text-muted">{t("loading")}</p>
-      ) : readiness.status === "error" || !readiness.data ? (
-        <div role="status">
+      ) : !summary || undecided ? (
+        <div role="status" data-testid="contribution-next-steps-unavailable">
           <p className="mt-1.5 text-sm leading-relaxed text-muted-strong">{t("unavailable")}</p>
           <button
             type="button"
-            onClick={readiness.reload}
+            onClick={reload}
             className="mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-sm border border-default bg-white px-4 text-sm font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             <RefreshCw className="size-4" aria-hidden /> {t("retry")}
           </button>
         </div>
       ) : (
-        <Summary readiness={readiness.data} role={role} learnerName={learnerName} />
+        <Summary summary={summary} learnerName={learnerName} />
       )}
     </section>
   );
 }
 
 function Summary({
-  readiness,
-  role,
+  summary,
   learnerName,
 }: {
-  readiness: api.BaselineReadiness;
-  role: string;
+  summary: ReturnType<typeof contributionSummaryFor>;
   learnerName: string;
 }) {
   const t = useTranslations("assessmentEcosystem.nextSteps");
-  const summary = contributionSummaryFor(readiness, role);
   const Icon = STATE_ICON[summary.state];
   return (
     <div role="status" data-readiness-state={summary.state} data-counted={summary.counted}>

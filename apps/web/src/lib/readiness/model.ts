@@ -326,7 +326,32 @@ function ownEntry(
   return entries.find((e) => (e.member?.role ?? "").toLowerCase() === r) ?? null;
 }
 
-export function contributionSummaryFor(readiness: BaselineReadiness, role: string): ContributionSummary {
+/**
+ * One of the submitter's own obligations, as the canonical next action lists
+ * them (`GET /next-action`, `obligations[]`).
+ */
+export interface OwnObligationForSummary {
+  evidenceType: string;
+  required: boolean;
+  completionStatus: string;
+  counted: boolean;
+}
+
+/**
+ * `obligations` are the submitter's own, from the canonical next action.
+ *
+ * Readiness alone cannot answer for a requirement addressed to a whole role
+ * ("any teacher"): until a submission is confirmed that row belongs to no
+ * member, so a contributor's readiness carries no row for it. Reading only
+ * readiness told a teacher whose REQUIRED submission was still syncing that
+ * discovery "doesn't wait for it". The next action does name that requirement
+ * as theirs, so it decides when readiness has no row of their own.
+ */
+export function contributionSummaryFor(
+  readiness: BaselineReadiness,
+  role: string,
+  obligations: readonly OwnObligationForSummary[] | null = null,
+): ContributionSummary {
   const state: ContributorReadinessState = readiness.canStart
     ? "ready"
     : readiness.status === "needs_parent_decision"
@@ -339,6 +364,18 @@ export function contributionSummaryFor(readiness: BaselineReadiness, role: strin
       visual === "done"
         ? "required_confirmed"
         : visual === "attention"
+          ? "required_attention"
+          : "required_syncing";
+    return { counted, state };
+  }
+  const owed = (obligations ?? []).find(
+    (o) => o.required && o.evidenceType === `${role.toLowerCase()}_assessment` && o.completionStatus !== "waived",
+  );
+  if (owed) {
+    const counted: ContributionCounted =
+      owed.completionStatus === "completed" && owed.counted
+        ? "required_confirmed"
+        : owed.completionStatus === "invalid"
           ? "required_attention"
           : "required_syncing";
     return { counted, state };

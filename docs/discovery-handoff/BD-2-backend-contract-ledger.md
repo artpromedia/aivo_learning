@@ -31,10 +31,11 @@ rows on every request.
 | --- | --- | --- |
 | `learner_self` | the learner's own session | `learner_session` |
 | `guardian_facilitator` | a parent or guardian with a current seat | `adult_mediated` |
-| `school_proctor` | `SCHOOL_ADMIN` or `SPED_LEAD` with campus scope, only when the learner's active requirement set has `schoolProctoring: "permitted"` | `adult_mediated` |
+| `school_proctor` | a `TEACHER` with a current teacher link to the learner, or a `SCHOOL_ADMIN` or `SPED_LEAD` with campus scope, only when the learner's active requirement set has `schoolProctoring: "permitted"` | `adult_mediated` |
 | `platform_support` | `PLATFORM_ADMIN` | `adult_mediated` |
 
-Teachers, therapists, caregivers and district admins cannot write a run.
+Therapists, caregivers and district admins cannot write a run. A teacher
+cannot either unless school proctoring is permitted for that learner.
 
 Refusals:
 
@@ -332,8 +333,14 @@ A contributor only receives their own obligations.
 
 `GET` and `PUT /baseline/:learnerId/requirements` carry
 `schoolProctoring: "not_permitted" | "permitted"`. Only a district or school
-actor with campus scope can set it. The policy hash changes only when it is
-`permitted`, so existing pins keep verifying.
+actor with campus scope can set it; a parent who sends a different value gets
+`403 school_proctoring_owned_by_org_policy`. The policy hash changes only when
+it is `permitted`, so existing pins keep verifying.
+
+The `PUT` replaces the caller's own slice of the requirement list with the
+`requirements` it sends, and carries every other source's rows forward. A
+control that only changes `schoolProctoring` must send the caller's current
+rows with it.
 
 ### 2.5 Document requirements (changed)
 
@@ -634,14 +641,17 @@ and native clients on this branch:
 | Roster stage (6.1) | `/onboarding/setup` shows each child's stage in the child list |
 | `notAccepted` (5.2) | `/accept-invite` names the role the invitation is for and keeps the link for the right account |
 | Task block and sync state (6.2, 6.3) | `/accept-invite` offers Start, Resume or View submission from the server's task state |
+| Sync state after submitting (6.3) | the instrument's submitted panel at `/assessment/:learnerId`: a status that reads syncing or synced (`role-assessment-sync-status`), a "Check again" action while it is syncing, and a receipt that says whether the input counted (`contribution-next-steps`). A contributor who comes back later gets the same panel from the server's state |
+| Own obligations (2.3) | `/onboarding/setup` reads `GET /next-action` and marks the signed-in adult's own instrument as theirs. Another adult's requirement is shown as that adult's and offers no Start |
+| Requirement rows (2.2, 2.5) | `/onboarding/setup` shows one row per requirement. Evidence types are read in the backend's vocabulary (`<role>_assessment`, `iep_document`, `support_plan`), and each required document has its own row and state |
+| Finalize refusal (1.4) | the web runner names the reason: a required input that went missing sends a learner session to the waiting screen and shows an adult what is missing; an unresolvable grade, an unavailable service and a transaction failure each have their own message, with Retry only where a retry can help |
 
 The BFF proxy allowlist now includes `GET /api/baseline/:id/state`,
 `/finalization`, `/waiting` and `GET /api/assessments/onboarding/:id/next-action`.
 They were not reachable from a browser or the native app before.
 
-Not read by any screen yet: a contributor's syncing versus counted state after
-they leave the accept page, a required document's own state, the reason a
-finalize is blocked, and the school proctoring policy.
+Not read by any screen yet: the school proctoring policy. The design prompt
+for it is `docs/onboarding-discovery/OD-3-school-proctoring-design-prompt.md`.
 
 ## 8. Not changed, and open items a client should know
 

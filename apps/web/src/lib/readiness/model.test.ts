@@ -354,6 +354,45 @@ describe("contributionSummaryFor — what a submitter's input counted toward (FD
   it("maps needs_parent_decision to its own state", () => {
     expect(contributionSummaryFor(readiness({ status: "needs_parent_decision" }), "teacher").state).toBe("needs_decision");
   });
+
+  describe("a requirement addressed to the whole role (no member row in readiness)", () => {
+    const owed = { evidenceType: "teacher_assessment", required: true, completionStatus: "pending", counted: false };
+
+    it("a required submission that has not been confirmed is syncing, never 'discovery doesn't wait for it'", () => {
+      // The contributor's readiness has no row of their own: the requirement
+      // belongs to no member until a submission is confirmed.
+      expect(contributionSummaryFor(readiness(), "teacher", [owed])).toEqual({ counted: "required_syncing", state: "waiting" });
+    });
+
+    it("is counted only when the next action says the submission counted", () => {
+      expect(contributionSummaryFor(readiness(), "teacher", [{ ...owed, completionStatus: "completed", counted: true }]).counted).toBe(
+        "required_confirmed",
+      );
+      // Completed by someone else's submission: this adult's own did not count.
+      expect(contributionSummaryFor(readiness(), "teacher", [{ ...owed, completionStatus: "completed", counted: false }]).counted).toBe(
+        "required_syncing",
+      );
+    });
+
+    it("an invalidated submission is flagged for attention", () => {
+      expect(contributionSummaryFor(readiness(), "teacher", [{ ...owed, completionStatus: "invalid" }]).counted).toBe("required_attention");
+    });
+
+    it("another role's obligation, an optional one and a waived one are not claimed as required", () => {
+      expect(contributionSummaryFor(readiness(), "teacher", [{ ...owed, evidenceType: "caregiver_assessment" }]).counted).toBe("context_only");
+      expect(contributionSummaryFor(readiness(), "teacher", [{ ...owed, required: false }]).counted).toBe("context_only");
+      expect(contributionSummaryFor(readiness(), "teacher", [{ ...owed, completionStatus: "waived" }]).counted).toBe("context_only");
+    });
+
+    it("the member's own readiness row still decides when there is one", () => {
+      const r = readiness({ required: [entry(confirmed)] });
+      expect(contributionSummaryFor(r, "teacher", [owed]).counted).toBe("required_confirmed");
+    });
+
+    it("without obligations the answer is what readiness alone gives", () => {
+      expect(contributionSummaryFor(readiness(), "teacher", null).counted).toBe("context_only");
+    });
+  });
 });
 
 describe("learnerDiscoveryReady (FD-1)", () => {

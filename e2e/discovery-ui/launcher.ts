@@ -140,6 +140,10 @@ async function main(): Promise<void> {
         ...(stack.learningUrl ? { LEARNING_SVC_URL: stack.learningUrl } : {}),
         ...(stack.recommendationUrl ? { RECOMMENDATION_SVC_URL: stack.recommendationUrl } : {}),
         NEXT_TELEMETRY_DISABLED: "1",
+        // The web app's own worker retries a held adult-instrument delivery.
+        // Its shortest interval keeps the "syncing, then counted" journey
+        // inside a minute; the retry backoff itself is the production 30 s.
+        IEP_WORKER_INTERVAL_MS: "10000",
       },
     });
     await waitForHealth(webUrl, web);

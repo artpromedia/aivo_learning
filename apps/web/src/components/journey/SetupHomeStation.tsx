@@ -20,6 +20,7 @@
  */
 import * as React from "react";
 import type { SetupStageId } from "@/lib/onboarding/setup-roster";
+import type { OwnObligations } from "@/lib/journey/setup-checklist";
 import { useTranslations } from "next-intl";
 import type { AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
 import { buildSetupChecklist, resumeItemFor, type ChecklistAction, type ChecklistItem } from "@/lib/journey/setup-checklist";
@@ -44,12 +45,18 @@ export interface SetupHomeStationProps {
   onRetrySync?: () => void;
   onNavigate: (href: string) => void;
   className?: string;
+  /**
+   * The signed-in adult's own obligations from the canonical next action.
+   * When present it decides which rows read "your" and offer Start / Resume.
+   */
+  ownObligations?: OwnObligations | null;
 }
 
 export function SetupHomeStation({
   projection,
   learnerName,
   selfUserId = null,
+  ownObligations = null,
   syncPending = false,
   onRetrySync,
   onNavigate,
@@ -57,8 +64,8 @@ export function SetupHomeStation({
 }: SetupHomeStationProps) {
   const t = useTranslations("parent.journey");
   const checklist = React.useMemo(
-    () => buildSetupChecklist(projection, selfUserId),
-    [projection, selfUserId],
+    () => buildSetupChecklist(projection, selfUserId, ownObligations),
+    [projection, selfUserId, ownObligations],
   );
   const resume = resumeItemFor(checklist);
 

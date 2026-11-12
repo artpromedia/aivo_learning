@@ -69,7 +69,8 @@
       "- the family setup home shows each child's canonical stage from the roster;",
       "- the accept page names a role mismatch and takes an accepted contributor to their own task (Start, Resume or View submission from the server's task state);",
       "- the BFF proxy now allows the canonical reads (state, finalization, waiting, next action). Without that no browser or native client could reach them."
-    ]
+    ],
+    "serviceJournalEntries": 395
   },
   "proofClasses": {
     "source": "read in the code, not executed",

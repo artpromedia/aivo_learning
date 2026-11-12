@@ -255,7 +255,11 @@ export function RoleAssessmentRunner({
             {t("submittedBody", { provenance: t(`provenance.${role}`), name: learnerName })}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className={cn("inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-sm font-bold", status.tone)}>
+            <span
+              data-testid="role-assessment-sync-status"
+              data-sync-status={submitState.syncStatus}
+              className={cn("inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-sm font-bold", status.tone)}
+            >
               <CloudUpload className="size-4" aria-hidden /> {t(status.labelKey)}
             </span>
             <span className={cn("rounded-sm px-3.5 py-1.5 text-sm font-bold", ROLE_BADGE_TINT[role])}>

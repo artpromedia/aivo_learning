@@ -693,3 +693,227 @@ test("an invitation is not accepted by an account of another role, and the right
     await teacher.close();
   }
 });
+
+test("a finalize blocked by a required input that went missing names the reason, and finishes once the parent resolves it", async ({ browser }, testInfo) => {
+  test.setTimeout(240_000);
+  const family = await createFamily("blocked");
+  // A named teacher's input is required, and that teacher is on the team and has submitted.
+  const teacherUser = await seedUser(stack, family.tenantId, "TEACHER", "FD2 blocked Teacher");
+  const invite = await fetch(`${stack.familyUrl}/api/learners/${family.learnerId}/team/teachers/invite`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+    body: JSON.stringify({ email: teacherUser.email }),
+  });
+  const invited = await invite.json();
+  expect(invited.status, JSON.stringify(invited)).toBe("ACCEPTED");
+  await stack.drainFamilyOutbox();
+  const teacherToken = await stack.signJwt({ sub: teacherUser.id, role: "TEACHER", tenantId: family.tenantId, email: teacherUser.email });
+  const put = await fetch(`${stack.assessmentUrl}/api/assessments/baseline/${family.learnerId}/requirements`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      requirements: [{
+        evidenceType: "teacher_assessment",
+        requirementScope: "member_specific",
+        relationshipId: invited.id,
+        assessorUserId: teacherUser.id,
+        required: true,
+      }],
+    }),
+  });
+  expect(put.status).toBe(200);
+  const teacherRequirement = (await put.json()).requirements.find((r: { evidenceType: string }) => r.evidenceType === "teacher_assessment");
+  const submitted = await fetch(`${stack.assessmentUrl}/api/assessments/teacher`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${teacherToken}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      learnerId: family.learnerId,
+      instrumentVersion: "teacher-v2",
+      observations: "Learns best with visual anchors and short blocks.",
+      strengths: ["patterns"],
+    }),
+  });
+  expect(submitted.status).toBe(200);
+
+  const principal = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
+  const { page } = principal;
+  try {
+    await grantConsentThroughUi(page, family.learnerId, family.learnerName);
+    await assessThroughUi(page, family.learnerId);
+    await stack.drainAssessmentOutbox();
+    await page.goto(`/parent/learners/${family.learnerId}/readiness`);
+    await startDiscovery(page);
+
+    // Mid-run the teacher is removed from the team. The run pinned the policy it started under.
+    const removed = await fetch(`${stack.familyUrl}/api/learners/${family.learnerId}/team/members/${invited.id}`, {
+      method: "DELETE",
+      headers: { authorization: `Bearer ${family.parentToken}` },
+    });
+    expect(removed.status).toBe(200);
+    await stack.drainFamilyOutbox();
+
+    await skipUntilExitTicket(page);
+    await page.getByTestId("baseline-exit-skip").click();
+
+    // The card says WHY: a required contribution needs attention. Not a generic "try again".
+    const card = page.getByTestId("baseline-finalize-error");
+    await expect(card).toBeVisible({ timeout: 60_000 });
+    await expect(card).toHaveAttribute("data-finalize-kind", "prerequisites");
+    const [waiting] = await sessionsOf(family.learnerId);
+    expect(waiting.status).toBe("awaiting_finalization");
+    await consentAndReadinessAxe(page);
+
+    // Trying again without resolving it is refused for the same reason.
+    await page.getByTestId("baseline-finalize-retry").click();
+    await expect(card).toHaveAttribute("data-finalize-kind", "prerequisites");
+    expect((await sessionsOf(family.learnerId))[0].status).toBe("awaiting_finalization");
+
+    // The parent removes the broken requirement; the same run then finishes.
+    const waive = await fetch(
+      `${stack.assessmentUrl}/api/assessments/baseline/${family.learnerId}/requirements/${teacherRequirement.id}/waive`,
+      {
+        method: "POST",
+        headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+        body: JSON.stringify({ reason: "teacher left the school" }),
+      },
+    );
+    expect(waive.status).toBe(200);
+    await page.getByTestId("baseline-finalize-retry").click();
+    await expect(page.getByTestId("baseline-result")).toBeVisible({ timeout: 90_000 });
+    const after = await sessionsOf(family.learnerId);
+    expect(after).toHaveLength(1);
+    expect(after[0]).toMatchObject({ id: waiting.id, status: "completed" });
+  } finally {
+    await saveFinalScreenshot(page, testInfo, "finalize-blocked-reason-final.png");
+    await principal.close();
+  }
+});
+
+test("the setup home names the parent's own instrument as theirs, a teacher's as the teacher's, and each required document on its own row", async ({ browser }, testInfo) => {
+  const family = await createFamily("rows");
+  const put = await fetch(`${stack.assessmentUrl}/api/assessments/baseline/${family.learnerId}/requirements`, {
+    method: "PUT",
+    headers: { authorization: `Bearer ${family.parentToken}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      requirements: [
+        { evidenceType: "teacher_assessment", requirementScope: "role_any", required: true },
+        { evidenceType: "iep_document", requirementScope: "role_any", required: true },
+        { evidenceType: "support_plan", requirementScope: "role_any", required: true },
+      ],
+    }),
+  });
+  expect(put.status).toBe(200);
+  const requirementId = (type: string, body: { requirements: Array<{ id: string; evidenceType: string }> }) =>
+    body.requirements.find((r) => r.evidenceType === type)!.id;
+  const stored = await put.json();
+
+  const principal = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
+  const { page } = principal;
+  try {
+    const query = new URLSearchParams({ learnerId: family.learnerId, name: family.learnerName });
+    await page.goto(`/onboarding/setup?${query.toString()}`);
+    const rows = page.locator("[data-checklist-item]");
+    await expect(rows.first()).toBeVisible();
+    const row = (type: string) => page.locator(`[data-checklist-item][data-evidence-type="${type}"]`);
+
+    // The signed-in parent's own instrument: theirs, once, with Start.
+    await expect(row("parent_assessment")).toHaveCount(1);
+    await expect(row("parent_assessment")).toHaveAttribute("data-label-key", "yourParentAssessment");
+    await expect(row("parent_assessment").locator('[data-checklist-action="start"]')).toBeVisible();
+    await expect(page.locator('[data-checklist-item="stage:parent_assessment"]')).toHaveCount(0);
+
+    // The teacher's requirement is the teacher's: not the parent's to start.
+    await expect(row("teacher_assessment")).toHaveCount(1);
+    await expect(row("teacher_assessment")).toHaveAttribute("data-label-key", "teacherAssessment");
+    await expect(row("teacher_assessment").locator('[data-checklist-action="start"]')).toHaveCount(0);
+
+    // Each required document is its own row, named by its own type, with its own state.
+    const iep = page.locator(`[data-checklist-item^="req:${requirementId("iep_document", stored)}"]`);
+    const plan = page.locator(`[data-checklist-item^="req:${requirementId("support_plan", stored)}"]`);
+    await expect(iep).toHaveCount(1);
+    await expect(plan).toHaveCount(1);
+    await expect(iep).toHaveAttribute("data-label-key", "supportRecord");
+    await expect(plan).toHaveAttribute("data-label-key", "support_plan");
+    for (const document of [iep, plan]) {
+      await expect(document.locator("xpath=ancestor::*[@data-checklist-group][1]")).toHaveAttribute("data-checklist-group", "required");
+    }
+    await consentAndReadinessAxe(page);
+  } finally {
+    await saveFinalScreenshot(page, testInfo, "setup-home-rows-final.png");
+    await principal.close();
+  }
+});
+
+test("a contributor whose submission has not reached the care team is told it is syncing, not counted, and sees it counted once it lands", async ({ browser }, testInfo) => {
+  const family = await createFamily("syncing");
+  const teacher = await makeTeacher(family);
+  const teacherPage = await principalPage(browser, teacher.user, "TEACHER", family.tenantId, teacher.token);
+  const parentPage = await principalPage(browser, family.parent, "PARENT", family.tenantId, family.parentToken);
+
+  // The canonical store refuses this learner's teacher submission until the
+  // hold is lifted: the delivery fails for real and the web app's own worker
+  // retries it on its production backoff.
+  const hold = `e2e_hold_teacher_sync_${Date.now()}`;
+  const liftHold = async () => {
+    await stack.sql(`DROP TRIGGER IF EXISTS ${hold} ON teacher_assessments`);
+    await stack.sql(`DROP FUNCTION IF EXISTS ${hold}()`);
+  };
+  await stack.sql(
+    `CREATE FUNCTION ${hold}() RETURNS trigger LANGUAGE plpgsql AS $hold$
+     BEGIN
+       IF NEW.learner_id = '${family.learnerId}'::uuid THEN
+         RAISE EXCEPTION 'e2e: the canonical store is holding this submission';
+       END IF;
+       RETURN NEW;
+     END $hold$`,
+  );
+  await stack.sql(`CREATE TRIGGER ${hold} BEFORE INSERT ON teacher_assessments FOR EACH ROW EXECUTE FUNCTION ${hold}()`);
+  const canonicalRows = () =>
+    stack.sql<{ n: number }>(
+      `SELECT count(*)::int AS n FROM teacher_assessments WHERE learner_id = $1 AND submitted_by = $2`,
+      [family.learnerId, teacher.user.id],
+    );
+
+  try {
+    await grantConsentThroughUi(parentPage.page, family.learnerId, family.learnerName);
+    await assessThroughUi(teacherPage.page, family.learnerId);
+
+    // Submitted, and honestly not there yet: the status says syncing, the
+    // receipt does not claim the input counted, and nothing reached the store.
+    const { page } = teacherPage;
+    const status = page.getByTestId("role-assessment-sync-status");
+    const receipt = page.getByTestId("contribution-next-steps").locator("[data-readiness-state]");
+    await expect(status).toHaveAttribute("data-sync-status", "sync_pending");
+    await expect(page.getByTestId("role-assessment-check-sync")).toBeVisible();
+    await expect(receipt).toHaveAttribute("data-counted", "required_syncing");
+    expect(await canonicalRows()).toEqual([{ n: 0 }]);
+    await consentAndReadinessAxe(page);
+    await saveFinalScreenshot(page, testInfo, "contributor-syncing.png");
+
+    // Coming back later shows the same thing: it is the server's state, not the page's.
+    await page.reload();
+    await expect(status).toHaveAttribute("data-sync-status", "sync_pending");
+    await expect(receipt).toHaveAttribute("data-counted", "required_syncing");
+
+    // The store recovers. The teacher does not resubmit: the retry delivers the
+    // version they submitted, and "Check again" shows it once it has landed.
+    await liftHold();
+    await expect(async () => {
+      await page.getByTestId("role-assessment-check-sync").click({ timeout: 2_000 }).catch(() => undefined);
+      await expect(status).toHaveAttribute("data-sync-status", "synced", { timeout: 3_000 });
+    }).toPass({ timeout: 150_000, intervals: [3_000] });
+    await expect(page.getByTestId("role-assessment-check-sync")).toHaveCount(0);
+
+    // Counted, once: the receipt now says so and the store holds one row.
+    await page.reload();
+    await expect(status).toHaveAttribute("data-sync-status", "synced");
+    await expect(receipt).toHaveAttribute("data-counted", "required_confirmed");
+    expect(await canonicalRows()).toEqual([{ n: 1 }]);
+    await consentAndReadinessAxe(page);
+  } finally {
+    await liftHold().catch(() => undefined);
+    await saveFinalScreenshot(teacherPage.page, testInfo, "contributor-counted-final.png");
+    await teacherPage.close();
+    await parentPage.close();
+  }
+});

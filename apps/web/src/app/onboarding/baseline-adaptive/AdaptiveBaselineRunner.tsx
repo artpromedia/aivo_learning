@@ -36,6 +36,8 @@ import {
   type RespondBaselineResult,
   type StartBaselineResult,
   classifyRunWriteFailure,
+  finalizeFailureFrom,
+  type FinalizeFailure,
 } from "@/lib/api/baseline-new";
 import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
 import { DiscoveryProgress } from "./DiscoveryProgress";
@@ -117,6 +119,10 @@ export default function AdaptiveBaselineRunner({
 }: { context?: BaselineRunnerContext } = {}) {
   const t = useTranslations("assessmentEcosystem.baseline");
   const tw = useTranslations("learner.waiting");
+  // The typed finalize failures share their wording with the native runner
+  // (one reviewed string per class, in every locale).
+  const tm = useTranslations("mobile.pages.baseline");
+  const [finalizeFailure, setFinalizeFailure] = React.useState<FinalizeFailure | null>(null);
   const isLearner = context === "learner";
   /** Context-aware copy: learner variant when one exists, shared string otherwise. */
   const c = React.useCallback(
@@ -471,9 +477,22 @@ export default function AdaptiveBaselineRunner({
         openConsentStep();
         return;
       }
+      // WHY the finalize did not go through, classified from the server's
+      // typed refusal. It used to be one generic card whatever the cause: a
+      // required input that went missing mid-run, a missing grade and a
+      // dropped connection all read "try again".
+      const failure = finalizeFailureFrom(r.status === "error" ? r.error : null);
+      if (isLearner && failure.kind === "prerequisites") {
+        // A grown-up has something to do. The learner gets the neutral
+        // waiting screen and no reason.
+        setPhase("waiting");
+        return;
+      }
+      setFinalizeFailure(failure);
       setPhase("finalizeError");
       return;
     }
+    setFinalizeFailure(null);
     setPhase("result");
   }
 
@@ -885,21 +904,39 @@ export default function AdaptiveBaselineRunner({
   }
 
   if (phase === "finalizeError") {
+    // A learner session keeps the plain card: the reason is the adults' to see.
+    const kind = isLearner ? "transaction" : (finalizeFailure?.kind ?? "transaction");
+    const typed: Record<FinalizeFailure["kind"], { title: string; body: string; retry: string | null }> = {
+      prerequisites: { title: tm("finalizePrereqTitle"), body: tm("finalizePrereqSub", { name }), retry: tm("finalizeCheckAgain") },
+      sessionExpired: { title: tm("finalizeExpiredTitle"), body: tm("finalizeExpiredSub", { name }), retry: null },
+      notAuthorized: { title: tm("finalizeNotAuthorizedTitle"), body: tm("finalizeNotAuthorizedSub", { name }), retry: null },
+      sessionMissing: { title: tm("finalizeMissingTitle"), body: tm("finalizeMissingSub", { name }), retry: null },
+      bankIntegrity: { title: tm("finalizeIntegrityTitle"), body: tm("finalizeIntegritySub", { name }), retry: null },
+      gradeUnresolvable: { title: tm("finalizeGradeTitle", { name }), body: tm("finalizeGradeSub", { name }), retry: tm("tryAgain") },
+      unavailable: { title: tm("finalizeUnavailableTitle"), body: tm("finalizeUnavailableSub", { name }), retry: tm("tryAgain") },
+      transaction: { title: t("finalizeErrorTitle"), body: c("finalizeErrorBody", { name }), retry: t("finalizeErrorRetry") },
+    };
+    const card = typed[kind];
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div data-testid="baseline-finalize-error" className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
-          <h1 className="font-heading text-2xl font-bold">{t("finalizeErrorTitle")}</h1>
-          <p className="mt-2 text-muted">
-            {c("finalizeErrorBody", { name })}
-          </p>
-          <button
-            type="button"
-            data-testid="baseline-finalize-retry"
-            onClick={() => { if (sessionId) void finish(sessionId); }}
-            className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
-          >
-            {t("finalizeErrorRetry")} <ArrowRight className="size-5" aria-hidden />
-          </button>
+        <div data-testid="baseline-finalize-error" data-finalize-kind={kind} className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
+          <h1 className="font-heading text-2xl font-bold">{card.title}</h1>
+          <p className="mt-2 text-muted">{card.body}</p>
+          {!isLearner && finalizeFailure?.ref ? (
+            <p className="mt-2 text-xs text-muted" data-testid="baseline-finalize-ref">
+              {tm("finalizeRef", { ref: finalizeFailure.ref })}
+            </p>
+          ) : null}
+          {card.retry ? (
+            <button
+              type="button"
+              data-testid="baseline-finalize-retry"
+              onClick={() => { if (sessionId) void finish(sessionId); }}
+              className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
+            >
+              {card.retry} <ArrowRight className="size-5" aria-hidden />
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={() => router.push("/parent/home")}

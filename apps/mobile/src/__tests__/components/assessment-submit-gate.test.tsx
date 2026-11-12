@@ -91,6 +91,12 @@ jest.mock("@mobile/lib/offline", () => ({
 // Only the network calls are mocked. The runner's typed classification
 // (classifyRunWriteFailure and the code constants) is the real one: a mock
 // that dropped it made every start failure throw inside the runner.
+// The adult's own obligations (GET /next-action). The receipt reads them
+// beside readiness; the default is "none of this adult's own".
+jest.mock("@/lib/api/onboarding-projection", () => ({
+  ...jest.requireActual("@/lib/api/onboarding-projection"),
+  getAdultNextAction: jest.fn(),
+}));
 jest.mock("@/lib/api/baseline-new", () => ({
   ...jest.requireActual("@/lib/api/baseline-new"),
   startAdaptiveBaseline: jest.fn(),
@@ -103,11 +109,13 @@ import { Baseline } from "@mobile/screens/Baseline";
 import { api } from "@mobile/shared";
 import { assessmentSubmitOutbox } from "@mobile/lib/offline";
 import * as baselineApi from "@/lib/api/baseline-new";
+import * as projectionApi from "@/lib/api/onboarding-projection";
 
 const getMock = api.getOrCreateParentAssessment as unknown as jest.Mock;
 const patchMock = api.patchAssessmentSection as unknown as jest.Mock;
 const submitMock = api.submitAssessment as unknown as jest.Mock;
 const readinessMock = api.getBaselineReadiness as unknown as jest.Mock;
+const nextActionMock = projectionApi.getAdultNextAction as unknown as jest.Mock;
 
 /** Contributor-filtered readiness: only the teacher's own (confirmed) row. */
 function teacherReadiness(over: Record<string, unknown> = {}) {
@@ -196,6 +204,7 @@ async function attestAndSubmit() {
 beforeEach(() => {
   jest.clearAllMocks();
   pendingMock.mockResolvedValue(null);
+  nextActionMock.mockResolvedValue({ status: "success", data: { obligations: [] } });
 });
 
 describe("mobile assessment submit gate (rendered)", () => {
@@ -300,6 +309,39 @@ describe("mobile assessment submit gate (rendered)", () => {
     expect(screen.getByText(/counted toward the required inputs for Ada/i)).toBeTruthy();
     expect(screen.getByText("Ready: the family can start discovery.")).toBeTruthy();
     expect(readinessMock).toHaveBeenCalledWith(learnerId);
+  });
+
+  it("a required input addressed to any teacher that is still syncing is never told discovery doesn't wait for it", async () => {
+    arrangeDraft();
+    // The contributor's readiness has no row of their own: a role-wide
+    // requirement belongs to no member until a submission is confirmed.
+    readinessMock.mockResolvedValue(teacherReadiness({ required: [] }));
+    nextActionMock.mockResolvedValue({
+      status: "success",
+      data: { obligations: [{ requirementId: "req-any", evidenceType: "teacher_assessment", required: true, completionStatus: "pending", counted: false }] },
+    });
+    submitMock.mockResolvedValue({ status: "success", data: { learnerId, submitted: true, syncStatus: "sync_pending" } });
+    renderForm();
+    await playToReview();
+    await attestAndSubmit();
+
+    await waitFor(() => expect(screen.getByTestId("contribution-next-steps-waiting")).toBeTruthy());
+    expect(screen.getByText(/one of the required inputs for Ada/i)).toBeTruthy();
+    expect(screen.queryByText(/Discovery doesn.t wait for it/i)).toBeNull();
+    expect(nextActionMock).toHaveBeenCalledWith(learnerId);
+  });
+
+  it("without the next action a contributor with no row of their own is shown unavailable, not a guess", async () => {
+    arrangeDraft();
+    readinessMock.mockResolvedValue(teacherReadiness({ required: [] }));
+    nextActionMock.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "down" } });
+    submitMock.mockResolvedValue({ status: "success", data: { learnerId, submitted: true, syncStatus: "sync_pending" } });
+    renderForm();
+    await playToReview();
+    await attestAndSubmit();
+
+    await waitFor(() => expect(screen.getByTestId("contribution-next-steps-retry")).toBeTruthy());
+    expect(screen.queryByText(/Discovery doesn.t wait for it/i)).toBeNull();
   });
 
   it("FD-1: a readiness read failure is said plainly with a retry, never hidden", async () => {

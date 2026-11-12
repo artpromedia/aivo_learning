@@ -167,3 +167,44 @@ export const getAdaptiveOnboardingProjection = (
     (w) => w,
     () => unavailable<AdaptiveOnboardingProjectionV1>(),
   );
+
+/**
+ * GET /api/assessments/onboarding/:learnerId/next-action (contract ledger
+ * 2.3): what THIS adult owes for this learner, and one typed next action.
+ * The service narrows `obligations` to the caller's own, so this is how a
+ * screen knows which requirement rows are the signed-in adult's.
+ */
+export interface AdultNextActionV1 {
+  projectionVersion: string;
+  learnerId: string;
+  audience: string;
+  action: {
+    kind: string;
+    requirementId: string | null;
+    evidenceType: string | null;
+    sessionId: string | null;
+    profileRevisionId: string | null;
+    blockerCodes: string[];
+  };
+  obligations: Array<{
+    requirementId: string | null;
+    evidenceType: string;
+    required: boolean;
+    scope: string;
+    source: string;
+    relationshipStatus: string | null;
+    assessmentStatus: string;
+    syncStatus: string;
+    completionStatus: string;
+    counted: boolean;
+  }>;
+  evaluatedAt: string;
+}
+
+export const getAdultNextAction = (learnerId: ID): Promise<Result<AdultNextActionV1>> =>
+  viaService<AdultNextActionV1, AdultNextActionV1>(
+    "assessment",
+    `/api/assessments/onboarding/${encodeURIComponent(learnerId)}/next-action`,
+    (w) => w,
+    () => unavailable<AdultNextActionV1>(),
+  );

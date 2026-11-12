@@ -60,7 +60,7 @@ section 6.
 | §4 discovery state | `GET /api/baseline/:learnerId/state[?sessionId=]` |
 | §5 revision source | `sourceSessionId` on every profile revision |
 
-The clients now read §1 (setup home), §2 and §3 (accept page) and the run
-contracts behind §4 (both runners); see section 7 of the contract ledger. What
-no screen reads yet is listed there and stays open in
-`docs/release/onboarding-discovery-certification.json`.
+The clients now read §1 (setup home), §2 and §3 (accept page and the
+instrument's submitted panel) and the run contracts behind §4 (both runners);
+see section 7 of the contract ledger. What no screen reads yet is listed there
+and stays open in `docs/release/onboarding-discovery-certification.json`.

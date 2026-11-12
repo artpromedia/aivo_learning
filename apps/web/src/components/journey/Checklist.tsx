@@ -57,9 +57,14 @@ export function ChecklistRow({ item, taskSize = null, onAction, className }: Che
   // A member-anchored row reads possessively ("Devon Carter's parent
   // assessment"); a station row reads as a plain task noun. Two catalog keys
   // rather than a string concat, because possessive grammar is not universal.
-  const title = item.memberName
-    ? t(`checklist.itemsOwned.${item.labelKey}`, { name: item.memberName })
-    : t(`checklist.items.${item.labelKey}`);
+  const tEvidence = useTranslations("parent.readiness.evidenceTypes");
+  // A required document other than the support record is named by its own
+  // evidence type, so two required documents never share one title.
+  const title = item.documentTitleType
+    ? tEvidence(item.documentTitleType)
+    : item.memberName
+      ? t(`checklist.itemsOwned.${item.labelKey}`, { name: item.memberName })
+      : t(`checklist.items.${item.labelKey}`);
   const statusLine = t(`checklist.statusLines.${item.statusKey}`);
 
   return (
@@ -67,6 +72,8 @@ export function ChecklistRow({ item, taskSize = null, onAction, className }: Che
       className={cn("flex min-w-0 flex-wrap items-start gap-3 border-t border-subtle px-4 py-3 first:border-t-0 min-[480px]:flex-nowrap min-[480px]:items-center", className)}
       data-checklist-item={item.id}
       data-status={item.status}
+      data-evidence-type={item.evidenceType ?? undefined}
+      data-label-key={item.documentTitleType ?? item.labelKey}
     >
       <span
         aria-hidden
@@ -97,6 +104,7 @@ export function ChecklistRow({ item, taskSize = null, onAction, className }: Che
         {primary ? (
           <button
             type="button"
+            data-checklist-action={primary}
             onClick={() => onAction?.(primary, item)}
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-pill border border-default bg-card px-3.5 text-sm font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-[480px]:w-auto"
           >

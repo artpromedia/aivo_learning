@@ -23,7 +23,8 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { listLearnersForParent } from "@/lib/api";
-import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
+import { getAdaptiveOnboardingProjection, getAdultNextAction } from "@/lib/api/onboarding-projection";
+import { ownObligationsFrom } from "@/lib/journey/setup-checklist";
 import { resolveSetupTarget, setupHomeHref, setupRosterFrom, type SetupRosterChild } from "@/lib/onboarding/setup-roster";
 import { useResult } from "@/lib/api/useResult";
 import {
@@ -56,6 +57,20 @@ export default function SetupHomePage() {
     [learnerId, reloadKey],
   );
 
+  // Which rows are THIS adult's own: the canonical service's answer, read
+  // beside the projection. When it cannot be read the page falls back to the
+  // checklist's own heuristics; it never guesses a row into "yours".
+  const nextAction = useResult(
+    () =>
+      learnerId
+        ? getAdultNextAction(learnerId)
+        : Promise.resolve({ status: "success" as const, data: null }),
+    [learnerId, reloadKey],
+  );
+  const ownObligations = React.useMemo(
+    () => (nextAction.status === "success" && nextAction.data ? ownObligationsFrom(nextAction.data.obligations) : null),
+    [nextAction],
+  );
   const navigate = React.useCallback((href: string) => router.push(href), [router]);
   const choose = React.useCallback((child: SetupRosterChild) => router.push(setupHomeHref(child)), [router]);
   const addLearner = React.useCallback(() => router.push("/onboarding/learner/new"), [router]);
@@ -108,7 +123,12 @@ export default function SetupHomePage() {
         <SetupHomeUnavailable onRetry={() => setReloadKey((k) => k + 1)} />
       ) : null}
       {projection.status === "success" && projection.data ? (
-        <SetupHomeStation projection={projection.data} learnerName={name} onNavigate={navigate} />
+        <SetupHomeStation
+          projection={projection.data}
+          learnerName={name}
+          ownObligations={ownObligations}
+          onNavigate={navigate}
+        />
       ) : null}
     </Shell>
   );

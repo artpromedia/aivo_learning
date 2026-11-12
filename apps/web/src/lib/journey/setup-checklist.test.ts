@@ -5,7 +5,7 @@ import type {
   OnboardingStage,
 } from "@/lib/api/onboarding-projection";
 import { ONBOARDING_STAGE_IDS } from "@/lib/api/onboarding-projection";
-import { buildSetupChecklist, resumeItemFor } from "./setup-checklist";
+import { buildSetupChecklist, ownObligationsFrom, resumeItemFor } from "./setup-checklist";
 
 // ---------------------------------------------------------------------------
 // Fixtures — shaped exactly like the wire contract, never hand-waved
@@ -348,5 +348,130 @@ describe("checklist action routing", () => {
     for (const action of ["remind", "resend", "waive", "replace", "remove_requirement"] as const) {
       expect(checklistActionHref(action, row, "l-jordan", "Jordan")).toBe("/parent/learners/l-jordan/readiness");
     }
+  });
+});
+
+/**
+ * The canonical service names instruments `<role>_assessment`; the cases above
+ * use the `<role>_report` spelling this model was written against. With the
+ * service's own names none of the model's comparisons matched, so these pin
+ * the same behaviour on the names that actually arrive.
+ */
+describe("buildSetupChecklist — evidence types as the canonical service sends them", () => {
+  const rowsOf = (c: ReturnType<typeof buildSetupChecklist>) => [...c.required, ...c.optional, ...c.complete];
+
+  it("the signed-in parent's own instrument is 'your parent assessment', listed once", () => {
+    const checklist = buildSetupChecklist(
+      projection({
+        requiredInputs: [
+          readinessEntry({
+            evidenceType: "parent_assessment",
+            scope: "member_specific",
+            member: { id: "u-self", displayName: "Sam Parent", role: "parent", discipline: null },
+          }),
+        ],
+      }),
+      "u-self",
+    );
+    const rows = rowsOf(checklist);
+    const own = rows.filter((r) => r.evidenceType === "parent_assessment");
+    expect(own).toHaveLength(1);
+    expect(own[0].labelKey).toBe("yourParentAssessment");
+    // The stage row is recognised as covered by the requirement row: no duplicate.
+    expect(rows.filter((r) => r.id === "stage:parent_assessment")).toHaveLength(0);
+  });
+
+  it("a teacher's, a caregiver's and a therapist's instrument keep their own names", () => {
+    const member = (id: string, role: string) => ({ id, displayName: `${role} person`, role, discipline: null });
+    const checklist = buildSetupChecklist(
+      projection({
+        requiredInputs: [readinessEntry({ requirementId: "r-t", evidenceType: "teacher_assessment", member: member("u-t", "teacher") })],
+        optionalInputs: [
+          readinessEntry({ requirementId: "r-c", evidenceType: "caregiver_assessment", member: member("u-c", "caregiver") }),
+          readinessEntry({ requirementId: "r-th", evidenceType: "therapist_assessment", member: member("u-th", "therapist") }),
+        ],
+      }),
+      "u-self",
+    );
+    const label = (type: string) => rowsOf(checklist).find((r) => r.evidenceType === type)?.labelKey;
+    expect(label("teacher_assessment")).toBe("teacherAssessment");
+    expect(label("caregiver_assessment")).toBe("caregiverAssessment");
+    expect(label("therapist_assessment")).toBe("therapistAssessment");
+  });
+
+  it("each required document is its own row with its own name and its own state", () => {
+    const doc = (requirementId: string, evidenceType: string, completionStatus: "pending" | "completed") =>
+      readinessEntry({ requirementId, evidenceType, scope: "role_any", member: null, relationshipId: null, completionStatus });
+    const checklist = buildSetupChecklist(
+      projection({
+        requiredInputs: [
+          doc("r-iep", "iep_document", "completed"),
+          doc("r-plan", "support_plan", "pending"),
+          doc("r-other", "other_authorized_evidence", "pending"),
+        ],
+      }),
+      "u-self",
+    );
+    const rows = rowsOf(checklist).filter((r) => r.kind === "requirement");
+    expect(new Set(rows.map((r) => r.id)).size).toBe(3);
+    const byType = Object.fromEntries(rows.map((r) => [r.evidenceType, r]));
+    // The support record keeps its catalogue name; the other two are named by their own type.
+    expect(byType.iep_document.documentTitleType).toBeUndefined();
+    expect(byType.iep_document.labelKey).toBe("supportRecord");
+    expect(byType.support_plan.documentTitleType).toBe("support_plan");
+    expect(byType.other_authorized_evidence.documentTitleType).toBe("other_authorized_evidence");
+    // One reviewed document does not complete another's row.
+    expect(byType.iep_document.group).toBe("complete");
+    expect(byType.support_plan.group).toBe("required");
+    expect(byType.other_authorized_evidence.group).toBe("required");
+  });
+});
+
+describe("buildSetupChecklist — the adult's own rows come from the canonical next action", () => {
+  const rowsOf = (c: ReturnType<typeof buildSetupChecklist>) => [...c.required, ...c.optional, ...c.complete];
+  // The parent requirement exactly as the service sends it: unanchored, scope role_any.
+  const parentRequirement = readinessEntry({
+    requirementId: "req-parent",
+    evidenceType: "parent_assessment",
+    scope: "role_any",
+    member: null,
+    relationshipId: null,
+    assessmentStatus: "not_started",
+  });
+  const teacherRequirement = readinessEntry({
+    requirementId: "req-teacher",
+    evidenceType: "teacher_assessment",
+    scope: "role_any",
+    member: null,
+    relationshipId: null,
+  });
+
+  it("without it, the parent's own requirement is not recognised (the old behaviour on real data)", () => {
+    const [row] = rowsOf(buildSetupChecklist(projection({ requiredInputs: [parentRequirement] }))).filter(
+      (r) => r.requirementId === "req-parent",
+    );
+    expect(row.labelKey).toBe("parentAssessment");
+    expect(row.actions).not.toContain("start");
+  });
+
+  it("with it, the parent's own requirement reads 'your parent assessment' and offers Start; a teacher's does not", () => {
+    const own = ownObligationsFrom([{ requirementId: "req-parent", evidenceType: "parent_assessment" }]);
+    const rows = rowsOf(buildSetupChecklist(projection({ requiredInputs: [parentRequirement, teacherRequirement] }), null, own));
+    const parent = rows.find((r) => r.requirementId === "req-parent")!;
+    const teacher = rows.find((r) => r.requirementId === "req-teacher")!;
+    expect(parent.labelKey).toBe("yourParentAssessment");
+    expect(parent.actions).toEqual(["start"]);
+    expect(teacher.labelKey).toBe("teacherAssessment");
+    expect(teacher.actions).not.toContain("start");
+    expect(teacher.actions).not.toContain("resume");
+  });
+
+  it("an obligation listed without a requirement id is matched by its evidence type; no obligations means no own rows", () => {
+    const byType = ownObligationsFrom([{ requirementId: null, evidenceType: "parent_assessment" }]);
+    const derived = readinessEntry({ requirementId: null, evidenceType: "parent_assessment", scope: "role_any", member: null });
+    expect(rowsOf(buildSetupChecklist(projection({ requiredInputs: [derived] }), null, byType))[0].labelKey).toBe("yourParentAssessment");
+    const none = ownObligationsFrom([]);
+    expect(rowsOf(buildSetupChecklist(projection({ requiredInputs: [parentRequirement] }), null, none))[0].labelKey).toBe("parentAssessment");
+    expect(ownObligationsFrom(null)).toBeNull();
   });
 });
