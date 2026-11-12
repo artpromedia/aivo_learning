@@ -46,6 +46,7 @@ import { assembleVersionContent, computeVersionContentHash } from "../lib/versio
 import { LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { canTransition, type IepLifecycleState } from "../domain/lifecycle.js";
 import { SUPPORT_KINDS, toSupportColumns, type SupportKind } from "./version-supports.js";
+import { inlineOperation } from "./schemas.js";
 
 const uuid = { type: "string", minLength: 1 } as const;
 const errorResponse = { type: "object", required: ["error"], additionalProperties: true, properties: { error: { type: "string" }, code: { type: "string" } } } as const;
@@ -174,7 +175,7 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
     {
       schema: {
         tags: ["Drafts"],
-        operationId: "resumeIepDraft",
+        operationId: inlineOperation("resumeIepDraft"),
         summary: "Create or resume the learner's draft: the plan being authored and its draft version, with content and content hash",
         security,
         params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuid } },
@@ -258,7 +259,7 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
     {
       schema: {
         tags: ["Drafts"],
-        operationId: "saveIepDraft",
+        operationId: inlineOperation("saveIepDraft"),
         summary: "Save a draft: upsert / remove items across sections in one transaction, bound to the content hash the client last read",
         security,
         params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuid } },
@@ -382,7 +383,7 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
     {
       schema: {
         tags: ["Drafts"],
-        operationId: "submitIepDraft",
+        operationId: inlineOperation("submitIepDraft"),
         summary: "Submit the exact draft content for team review (draft / changes_requested -> team_review)",
         security,
         params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuid } },
@@ -435,7 +436,7 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
     {
       schema: {
         tags: ["Drafts"],
-        operationId: "reopenIepDraft",
+        operationId: inlineOperation("reopenIepDraft"),
         summary: "Send a submitted draft back for changes (review / approval / signature / approved -> changes_requested)",
         security,
         params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuid } },
@@ -501,7 +502,7 @@ export function registerDraftRoutes(app: FastifyInstance, db: Database): void {
     {
       schema: {
         tags: ["Drafts"],
-        operationId: "materializeIepImport",
+        operationId: inlineOperation("materializeIepImport"),
         summary: "Materialize a reviewed document import onto the learner's draft version (idempotent; duplicates detected)",
         security,
         body: {

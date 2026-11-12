@@ -179,6 +179,14 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // derivative) for every keystroke. The learner create that uses the result
   // IS audited (apps/web/src/app/api/parent/learners/route.ts, identity-svc).
   "/api/parent/learners/grade-suggestion",
+  // Roster setup stages (onboarding and discovery, OD-2 §1): a batch READ of
+  // the onboarding projection for up to 20 learners. POST only so the list of
+  // learner ids travels in a body; it writes nothing (loadLearner, the
+  // readiness read access check and loadOnboardingProjection only select).
+  // The single-learner form is the GET projection route in the same file,
+  // which is not audited either. Learners the caller cannot fully read are
+  // returned as `unavailable`.
+  "/api/assessments/onboarding/stages",
   // Anonymous crash-report intake ("Diagnostics NOT linked to identity"):
   // there is deliberately no actor to attribute, the structured log line IS
   // the durable record, and an unauthenticated surface must never be able to

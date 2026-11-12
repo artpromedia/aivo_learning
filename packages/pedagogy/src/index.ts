@@ -94,6 +94,7 @@ export {
   skillCodeMatchesSkill,
   graphSkillIdsMatchSkill,
   LESSON_INSTRUCTION_CONTRACT_VERSION,
+  READING_DEMAND_TOLERANCE_GRADES,
   type LessonInstructionContractVersion,
   type BuildLessonInstructionContractInput,
   type ConformanceCheck,

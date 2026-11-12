@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { LiveModelClient, buildTurnEndpoint, isForbiddenModelId, modelMatchesExpected } from "./live-client.js";
+import {
+  LiveModelClient,
+  absentModelReason,
+  buildTurnEndpoint,
+  isForbiddenModelId,
+  modelMatchesExpected,
+} from "./live-client.js";
 
 test("buildTurnEndpoint appends turn path from bare origin", () => {
   assert.equal(
@@ -195,4 +201,83 @@ test("an APPLICATION answer is never retried — 500 and 4xx are diagnoses, not 
     assert.equal(client.transportRetries, 0);
     assert.deepEqual(client.failureSummary(), [{ code: `http_${status}`, count: 1 }]);
   }
+});
+
+/* ------------------------------------- why ai-svc answered without a model */
+
+test("a model-less turn keeps ai-svc's own reason, as a code that is safe in an artifact", () => {
+  // The closed vocabulary passes through.
+  for (const reason of ["self_hosted_unavailable", "token_envelope_exhausted", "tool_roundtrip_cap"]) {
+    assert.equal(absentModelReason({ kind: "fallback", fallback_reason: reason }), reason);
+  }
+  // A gateway error keeps its class and routing outcomes and drops its message.
+  assert.equal(
+    absentModelReason({
+      kind: "fallback",
+      fallback_reason:
+        "gateway_error:AllModelsFailed:upstream 10.0.3.7 refused token sk-***" +
+        " [routing_outcomes=skipped_self_hosted_unconfigured,dual_model_unavailable]",
+    }),
+    "gateway_error:AllModelsFailed[skipped_self_hosted_unconfigured,dual_model_unavailable]",
+  );
+  assert.equal(
+    absentModelReason({ kind: "fallback", fallback_reason: "gateway_error:BudgetExceeded" }),
+    "gateway_error:BudgetExceeded",
+  );
+  // Nothing free-form survives: not a sentence, not a look-alike prefix, not
+  // an outcomes list that is anything but lower-case words.
+  for (const reason of [
+    "the pool at 10.0.3.7 is down",
+    "gateway_error: token abc",
+    "Gateway_Error:Boom",
+    "self_hosted_unavailable; token=abc",
+  ]) {
+    assert.equal(absentModelReason({ kind: "fallback", fallback_reason: reason }), "unrecognised", reason);
+  }
+  assert.equal(
+    absentModelReason({
+      kind: "fallback",
+      fallback_reason: "gateway_error:Boom:msg [routing_outcomes=ok,Bearer abc]",
+    }),
+    "gateway_error:Boom",
+  );
+  // No reason stated is itself reported, and told apart by the turn's kind.
+  assert.equal(absentModelReason({ kind: "fallback" }), "fallback_without_reason");
+  assert.equal(absentModelReason({ kind: "fallback", fallback_reason: null }), "fallback_without_reason");
+  assert.equal(absentModelReason({ kind: "action", fallback_reason: "  " }), "no_fallback_stated");
+});
+
+test("the client counts the reason beside the model_identity_absent failure and only there", async () => {
+  const client = retryClient();
+  const turns = [
+    { kind: "fallback", fallback_reason: "self_hosted_unavailable", usage: { model: "" } },
+    { kind: "fallback", fallback_reason: "self_hosted_unavailable", usage: {} },
+    { kind: "fallback", fallback_reason: "gateway_error:AllModelsFailed:secret text", usage: { model: "" } },
+  ];
+  for (const turn of turns) {
+    await assert.rejects(
+      withFetch(
+        (async () => jsonResponse(turn)) as typeof fetch,
+        () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+      ),
+      /never reached a model/,
+    );
+  }
+  assert.deepEqual(client.failureSummary(), [{ code: "model_identity_absent", count: 3 }]);
+  assert.deepEqual(client.absentReasonSummary(), [
+    { code: "self_hosted_unavailable", count: 2 },
+    { code: "gateway_error:AllModelsFailed", count: 1 },
+  ]);
+  assert.equal(JSON.stringify(client.absentReasonSummary()).includes("secret"), false);
+
+  // A different failure (drift: a model WAS reached) records no reason.
+  const drift = retryClient();
+  await assert.rejects(
+    withFetch(
+      (async () => jsonResponse({ ...GOOD_TURN, usage: { model: "gpt-5.6" } })) as typeof fetch,
+      () => drift.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+    ),
+  );
+  assert.deepEqual(drift.failureSummary(), [{ code: "model_drift", count: 1 }]);
+  assert.deepEqual(drift.absentReasonSummary(), []);
 });

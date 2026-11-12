@@ -132,13 +132,25 @@ export async function viaService<W, T>(
     const message = typeof body?.error === "string" ? body.error : undefined;
     // D04: an ended/absent relationship is a verdict on ACCESS, not a setup
     // state — callers (AccessEndedGate) branch on the stable code.
+    const isCapDenied =
+      body?.code === "assessment_capability_denied" || body?.error === "assessment_capability_denied";
     const code =
-      body?.code === "access_revoked" || body?.code === "relationship_not_found" || body?.code === "learner_not_permitted"
-        ? body.code
-        : learnerAccessDenied(svc, res.status, body)
-          ? LEARNER_ACCESS_DENIED
-          : `SVC_${res.status}`;
-    return serviceError<T>(svc, res.status, code, message, policy ? { policy } : undefined);
+      isCapDenied
+        ? "assessment_capability_denied"
+        : body?.code === "access_revoked" ||
+            body?.code === "relationship_not_found" ||
+            body?.code === "learner_not_permitted"
+          ? body.code
+          : learnerAccessDenied(svc, res.status, body)
+            ? LEARNER_ACCESS_DENIED
+            : `SVC_${res.status}`;
+    const readDetails =
+      body && isCapDenied
+        ? (policy ? { ...body, policy } : body)
+        : policy
+          ? { policy }
+          : undefined;
+    return serviceError<T>(svc, res.status, code, message, readDetails);
   }
   if (res.status === 204) return { status: "success", data: adapt(null as W) };
   try {
@@ -242,7 +254,11 @@ export async function viaServiceWrite<W, T>(
       const code =
         body.locked === true
           ? "SUBSCRIPTION_REQUIRED"
-          : body.code === "access_revoked" || body.code === "relationship_not_found" || body.code === "learner_not_permitted"
+          : body.code === "assessment_capability_denied" || body.error === "assessment_capability_denied"
+            ? "assessment_capability_denied"
+          : body.code === "access_revoked" ||
+              body.code === "relationship_not_found" ||
+              body.code === "learner_not_permitted"
             ? (body.code as string)
           : body.code === "STEP_UP_REQUIRED"
             ? "STEP_UP_REQUIRED"

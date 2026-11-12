@@ -423,8 +423,10 @@ jobs:
           if [ "$DEVICE_MATRIX" = "true" ] && [ "$RUN_IOS" = "true" ]; then ios_dev=shared; fi
           if [ "$mode" = "split" ]; then
             if [ "$RUN_ANDROID" = "true" ] && [ "$RUN_IOS" = "true" ]; then ios=ios; fi
-            if [ "$android_dev" = "shared" ]; then android_dev=android-dev; fi
-            if [ "$ios_dev" = "shared" ]; then ios_dev=ios-dev; fi
+            # Quoted: `ios` is a variable here, so shellcheck reads a bare
+            # ios-dev as an attempted subtraction (SC2100).
+            if [ "$android_dev" = "shared" ]; then android_dev="android-dev"; fi
+            if [ "$ios_dev" = "shared" ]; then ios_dev="ios-dev"; fi
           fi
           separate=false
           if [ "$ios" = "ios" ] || [ "$android_dev" = "android-dev" ] || [ "$ios_dev" = "ios-dev" ]; then separate=true; fi
@@ -1467,6 +1469,9 @@ jobs:
             return 1
           }
           export -f check_flow
+          # "$1" belongs to the bash that xargs starts, so it must stay in
+          # single quotes here.
+          # shellcheck disable=SC2016
           printf '%s\0' apps/mobile/.maestro/flows/*.yaml apps/mobile/.maestro/helpers/*.yaml \
             | xargs -0 -n 1 -P "$(( $(nproc) * 2 ))" bash -c 'check_flow "$1"' _
 

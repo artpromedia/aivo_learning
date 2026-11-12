@@ -91,6 +91,35 @@ export function requiredLiveEnv(env: NodeJS.ProcessEnv = process.env): LiveClien
   return { url, token, expectedModel };
 }
 
+/** ai-svc's closed fallback vocabulary (agent/loop.py): one lower-case word. */
+const CLOSED_FALLBACK_REASON = /^[a-z][a-z0-9_]{0,63}$/;
+const GATEWAY_ERROR_CLASS = /^gateway_error:([A-Za-z][A-Za-z0-9_]{0,63})(?::|$| )/;
+const ROUTING_OUTCOMES = /\[routing_outcomes=([a-z0-9_]{1,64}(?:,[a-z0-9_]{1,64}){0,15})\]$/;
+
+/**
+ * Why ai-svc says it answered a turn without a model, reduced to a code that
+ * is safe in an uploaded artifact.
+ *
+ * ai-svc states the reason on the turn itself (`fallback_reason`). It is
+ * either one word of a closed vocabulary (`self_hosted_unavailable`,
+ * `token_envelope_exhausted`, …) or `gateway_error:<class>:<message>
+ * [routing_outcomes=a,b]`. The words, the exception class and the routing
+ * outcomes pass through; the message never does (see failureCounts for why),
+ * and anything else is `unrecognised`.
+ */
+export function absentModelReason(result: {
+  kind?: unknown;
+  fallback_reason?: unknown;
+}): string {
+  const raw = typeof result.fallback_reason === "string" ? result.fallback_reason.trim() : "";
+  if (!raw) return result.kind === "fallback" ? "fallback_without_reason" : "no_fallback_stated";
+  if (CLOSED_FALLBACK_REASON.test(raw)) return raw;
+  const gateway = GATEWAY_ERROR_CLASS.exec(raw);
+  if (!gateway) return "unrecognised";
+  const outcomes = ROUTING_OUTCOMES.exec(raw);
+  return `gateway_error:${gateway[1]}${outcomes ? `[${outcomes[1]}]` : ""}`;
+}
+
 /** A live-call failure the harness itself diagnosed, carrying a stable
  *  evidence-safe code alongside the human-readable message (messages reach
  *  only TAP/log output, where CI secret masking applies). */
@@ -140,6 +169,12 @@ export class LiveModelClient {
    *  void the evidence — but the reset still happened, so the artifact must
    *  still show it. */
   readonly retryCounts = new Map<string, number>();
+  /** For every `model_identity_absent` call: the reason ai-svc itself gave
+   *  for answering without a model (absentModelReason code → count). The
+   *  failure code says a model was not reached; this says why, so the
+   *  operator knows whether to look at the self-hosted pool, the gateway or
+   *  the session's token envelope. */
+  readonly absentReasonCounts = new Map<string, number>();
   liveRequests = 0;
   transportFailures = 0;
   transportRetries = 0;
@@ -279,7 +314,10 @@ export class LiveModelClient {
     if (!model) {
       // No identity whatsoever: the turn was answered WITHOUT reaching a
       // model — provider credentials, quota, or an upstream error that the
-      // service degraded past. Look at ai-svc, not at this suite.
+      // service degraded past. Look at ai-svc, not at this suite. ai-svc
+      // says which on the turn itself; keep it.
+      const reason = absentModelReason(result);
+      this.absentReasonCounts.set(reason, (this.absentReasonCounts.get(reason) ?? 0) + 1);
       throw new LiveCallError(
         "live response carried no model identity — the turn never reached a model",
         "model_identity_absent",
@@ -312,6 +350,14 @@ export class LiveModelClient {
   /** Distinct failure codes with counts, most frequent first (top 10). */
   failureSummary(): Array<{ code: string; count: number }> {
     return [...this.failureCounts.entries()]
+      .map(([code, count]) => ({ code, count }))
+      .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))
+      .slice(0, 10);
+  }
+
+  /** ai-svc's own reasons for the model-less turns, same shape as failureSummary. */
+  absentReasonSummary(): Array<{ code: string; count: number }> {
+    return [...this.absentReasonCounts.entries()]
       .map(([code, count]) => ({ code, count }))
       .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))
       .slice(0, 10);
@@ -366,6 +412,9 @@ export interface LiveEvidence {
    *  clean run. Without this a fully-failing run is indistinguishable between
    *  an HTTP rejection, a network error, and model-identity drift. */
   failureSummary: Array<{ code: string; count: number }>;
+  /** For the `model_identity_absent` failures: the reason ai-svc gave on the
+   *  turn for not reaching a model (code → count) — [] when there were none. */
+  absentReasonSummary: Array<{ code: string; count: number }>;
   acceptedActions: number;
   unacceptable: Array<{
     scenarioId: string;
@@ -397,6 +446,7 @@ export function writeEvidence(
     transportRetries: client.transportRetries,
     retrySummary: client.retrySummary(),
     failureSummary: client.failureSummary(),
+    absentReasonSummary: client.absentReasonSummary(),
     acceptedActions: summary.acceptedActions,
     unacceptable: summary.unacceptable,
     responseDigestSha256: client.responseDigestSha256(),

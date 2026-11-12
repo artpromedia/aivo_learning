@@ -11,6 +11,7 @@ import { useResult } from "@/lib/api/useResult";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
 import { DistrictLearnerBrainStatusLine } from "@/components/brain-clone/DistrictBrainStatus";
+import { DistrictSchoolProctoringCard } from "@/components/admin/school-proctoring/DistrictSchoolProctoringCard";
 import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminEmptyPanel, AdminNotConfiguredPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
@@ -132,6 +133,11 @@ function LearnerDetailBody({ id }: { id: string }) {
           <Field label={t("grade")} value={d.learner.gradeLevel} emptyValue={t("notRecorded")} />
           <Field label={tcol("level")} value={d.learner.functioningLevel} emptyValue={t("notRecorded")} />
         </div>
+      </div>
+
+      {/* Discovery school proctoring — per-learner district policy control (BD-2 §1.1) */}
+      <div className="mb-5">
+        <DistrictSchoolProctoringCard learnerId={d.learner.id} learnerName={d.learner.name} />
       </div>
 
       {/* R3 — Learning Brain status line (audited drill-down; status only, never insight contents) */}

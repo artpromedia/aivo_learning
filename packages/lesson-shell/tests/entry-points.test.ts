@@ -191,6 +191,7 @@ describe("@aivo/lesson-shell/client", () => {
       "topicTeachingSpec",
       "verifyServedContentPin",
       "withStoredTeachingSegmentText",
+      "withholdStudioAboveReadingDemand",
       "withoutInvalidTeaching",
     ]);
   });

@@ -614,6 +614,14 @@ export function graphSkillIdsMatchSkill(
   });
 }
 
+/**
+ * How far above the contract's reading demand the served lesson's measured
+ * Flesch-Kincaid grade may sit before `reading_demand` fails. Exported so a
+ * caller that shapes the lesson before the check (the prepare route's studio
+ * guard) uses the same line the check draws.
+ */
+export const READING_DEMAND_TOLERANCE_GRADES = 1;
+
 function gradeNumber(band: string | null): number | null {
   if (!band) return null;
   const lower = band.trim().toLowerCase();
@@ -737,7 +745,7 @@ export function checkLessonConformance(
   const measured = served.measuredReadabilityGrade ?? null;
   if (demand === null || measured === null) {
     checks.push({ check: "reading_demand", verdict: "unresolved", note: "served readability was not measured; reading demand unverified" });
-  } else if (measured <= demand + 1) {
+  } else if (measured <= demand + READING_DEMAND_TOLERANCE_GRADES) {
     checks.push({ check: "reading_demand", verdict: "pass", note: `measured FK grade ${measured.toFixed(1)} within tolerance of demand ${contract.access.readingDemand}` });
   } else {
     checks.push({ check: "reading_demand", verdict: "fail", note: `measured FK grade ${measured.toFixed(1)} exceeds reading demand ${contract.access.readingDemand}` });

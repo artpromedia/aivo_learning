@@ -92,6 +92,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/assessments/baseline-policy-exceptions/:param/deny" },
     { method: "GET", pattern: "/api/assessments/baseline-policy-locks" },
     { method: "GET", pattern: "/api/assessments/baseline/:param/readiness" },
+    { method: "GET", pattern: "/api/assessments/baseline/:param/requirements" },
+    { method: "PUT", pattern: "/api/assessments/baseline/:param/requirements" },
     { method: "POST", pattern: "/api/assessments/baseline/:param/requirements/:param/reinstate" },
     { method: "POST", pattern: "/api/assessments/baseline/:param/requirements/:param/waive" },
     { method: "GET", pattern: "/api/assessments/learner/:param/profile/care-team-view" },

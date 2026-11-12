@@ -2072,9 +2072,43 @@ jobs:
     # The pre-merge live gate for a source branch: a `workflow_dispatch` on that
     # branch (working-branch pushes no longer start CI). Skip the duplicate PR
     # event; on main, build-artifacts.yml owns the exact-SHA evaluation.
+    #
+    # HERMETIC: the live suite drives THIS branch's ai-svc, booted on the
+    # runner in production mode — not the deployed production ai-svc. The old
+    # target evaluated whatever production was running rather than the branch,
+    # and failed every branch whenever production could not serve the
+    # synthetic learner (CI 43121867471: owned plane down and no
+    # third_party_ai consent for the eval learner → 177× model_identity_absent).
+    # Mirrors agent-certification.yml's interim serving: a runner has no owned
+    # GPU plane, so the owned gateway is deliberately unreachable and every
+    # turn takes ai-svc's runtime Anthropic fallback — restricted to the
+    # synthetic eval tenant and unlocked only by a synthetic consent seeded
+    # into a throwaway postgres.
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: agent_eval
+          POSTGRES_PASSWORD: agent_eval
+          POSTGRES_DB: agent_eval
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U agent_eval -d agent_eval"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      AGENT_EVAL_DATABASE_URL: postgresql://agent_eval:agent_eval@127.0.0.1:5432/agent_eval
+      # The synthetic identities live-behavior.test.ts sends on every turn.
+      AGENT_EVAL_TENANT_ID: 00000000-0000-4000-8000-00000011eva3
+      AGENT_EVAL_LEARNER_ID: 00000000-0000-4000-8000-00000011eva1
+      # Same interim model the post-image certification uses.
+      AGENT_EVAL_INTERIM_MODEL: ${{ vars.AIVO_CERTIFICATION_INTERIM_MODEL || 'anthropic/claude-opus-5' }}
+      AI_SVC_URL: http://127.0.0.1:18080
     steps:
       - uses: actions/checkout@v4
         with:
@@ -2092,13 +2126,133 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
+      - name: Set up Python 3.12 (branch ai-svc)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/ai-svc/requirements.txt
+
+      - name: Install ai-svc
+        run: python -m pip install -r services/ai-svc/requirements.txt
+
+      - name: Seed the synthetic eval consent (throwaway postgres)
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import os
+
+          import psycopg2
+
+          with psycopg2.connect(os.environ["AGENT_EVAL_DATABASE_URL"]) as conn, conn.cursor() as cur:
+              # The consents shape ai-svc's third_party_ai_permission reads.
+              cur.execute(
+                  """
+                  CREATE TABLE IF NOT EXISTS consents (
+                    tenant_id text NOT NULL,
+                    learner_id text NOT NULL,
+                    scope text NOT NULL,
+                    status text NOT NULL,
+                    revoked_at timestamptz
+                  )
+                  """
+              )
+              cur.execute(
+                  "INSERT INTO consents (tenant_id, learner_id, scope, status) "
+                  "VALUES (%s, %s, 'third_party_ai', 'active')",
+                  (os.environ["AGENT_EVAL_TENANT_ID"], os.environ["AGENT_EVAL_LEARNER_ID"]),
+              )
+          PY
+
+      - name: Boot the branch ai-svc (production mode, interim Anthropic fallback)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          [[ "${AGENT_EVAL_INTERIM_MODEL}" == anthropic/?* && "${AGENT_EVAL_INTERIM_MODEL}" != *[[:space:]]* ]] || { echo "::error::AIVO_CERTIFICATION_INTERIM_MODEL must be an anthropic/ model id"; exit 1; }
+          test -n "${ANTHROPIC_API_KEY}" || { echo "::error title=ANTHROPIC_API_KEY missing::the live agent eval serves through ai-svc's interim Anthropic fallback and requires the ANTHROPIC_API_KEY secret"; exit 1; }
+          # Ephemeral shared secret for X-Internal-Auth: per run, masked.
+          INTERNAL_AI_TOKEN="$(openssl rand -hex 32)"
+          echo "::add-mask::${INTERNAL_AI_TOKEN}"
+          echo "AGENT_EVAL_INTERNAL_AI_TOKEN=${INTERNAL_AI_TOKEN}" >> "$GITHUB_ENV"
+          SPEECH_TRANSCRIPT_MASTER_KEY="$(openssl rand -base64 32)"
+          echo "::add-mask::${SPEECH_TRANSCRIPT_MASTER_KEY}"
+          # Production boot requires a workload token file; it is only ever
+          # presented to the unreachable owned gateway below.
+          umask 077
+          printf 'agent-eval-unused' > "${RUNNER_TEMP}/aivo-workload-token"
+          # The guardrail flag and Speech Buddy/S3 values are the production
+          # boot minimum (the same set agent-certification.yml passes); agent
+          # turns never dial them.
+          cd services/ai-svc
+          nohup env \
+            PYTHONPATH=src \
+            NODE_ENV=production \
+            AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS=true \
+            ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY}" \
+            INTERNAL_AI_TOKEN="${INTERNAL_AI_TOKEN}" \
+            AIVO_MODEL_GATEWAY_URL=http://127.0.0.1:9 \
+            AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner \
+            AIVO_SELF_HOSTED_DEFAULT_MODEL=aivo-tutor \
+            AIVO_SELF_HOSTED_FIRST=on \
+            AIVO_WORKLOAD_TOKEN_FILE="${RUNNER_TEMP}/aivo-workload-token" \
+            AIVO_LESSON_GENERATION_MODEL_CHAIN=aivo-tutor,aivo-reasoner \
+            AIVO_AGENT_MODELS_DECISION=aivo-tutor \
+            AIVO_AGENT_MODELS_TEACH=aivo-tutor \
+            AIVO_AGENT_MODELS_PLAN=aivo-reasoner \
+            DATABASE_URL="${AGENT_EVAL_DATABASE_URL}" \
+            AI_SVC_FLEET_BUDGET=off \
+            AIVO_ANTHROPIC_FALLBACK_ENABLED=true \
+            AIVO_ANTHROPIC_FALLBACK_MODEL="${AGENT_EVAL_INTERIM_MODEL}" \
+            AIVO_ANTHROPIC_FALLBACK_TENANTS="${AGENT_EVAL_TENANT_ID}" \
+            AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS=5 \
+            AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS=60 \
+            SPEECH_BUDDY_STT_PROVIDER=owned \
+            SPEECH_BUDDY_TTS_PROVIDER=owned \
+            SPEECH_BUDDY_JUDGE_PROVIDER=llm \
+            SPEECH_BUDDY_TRANSCRIPT_BUCKET=agent-eval-unused \
+            SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=agent-eval-unused \
+            SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY="${SPEECH_TRANSCRIPT_MASTER_KEY}" \
+            AWS_ACCESS_KEY_ID=agent-eval-unused \
+            AWS_SECRET_ACCESS_KEY=agent-eval-unused \
+            AWS_DEFAULT_REGION=us-east-1 \
+            AWS_ENDPOINT_URL_S3=http://127.0.0.1:9 \
+            AWS_EC2_METADATA_DISABLED=true \
+            GIT_SHA="${GITHUB_SHA}" \
+            python -m uvicorn ai_svc.main:app --host 127.0.0.1 --port 18080 \
+            > "${RUNNER_TEMP}/ai-svc.log" 2>&1 &
+          echo "AI_SVC_PID=$!" >> "$GITHUB_ENV"
+
+      - name: Wait for ai-svc health (fail closed)
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            if ! kill -0 "${AI_SVC_PID}" 2>/dev/null; then
+              echo "::error title=ai-svc exited::the branch ai-svc exited before becoming healthy"
+              tail -n 200 "${RUNNER_TEMP}/ai-svc.log" || true
+              exit 1
+            fi
+            if curl -fsS --max-time 5 "${AI_SVC_URL}/health" >/dev/null 2>&1; then
+              echo "ai-svc healthy after ~$((i * 2))s"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error title=ai-svc never became healthy::${AI_SVC_URL}/health did not answer within 120s"
+          tail -n 200 "${RUNNER_TEMP}/ai-svc.log" || true
+          exit 1
+
       - name: Live agent evaluation
         env:
           GIT_SHA: ${{ github.sha }}
-          AGENT_EVAL_AI_SVC_URL: ${{ secrets.AGENT_EVAL_AI_SVC_URL }}
-          AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ secrets.AGENT_EVAL_INTERNAL_AI_TOKEN }}
-          AGENT_EVAL_MODEL_ID: ${{ secrets.AGENT_EVAL_MODEL_ID }}
+          AGENT_EVAL_AI_SVC_URL: ${{ env.AI_SVC_URL }}
+          AGENT_EVAL_MODEL_ID: ${{ env.AGENT_EVAL_INTERIM_MODEL }}
+          AGENT_EVAL_PROVIDER: anthropic
         run: pnpm agent:eval
+
+      - name: ai-svc log (failure only)
+        if: failure()
+        run: tail -n 300 "${RUNNER_TEMP}/ai-svc.log" || true
 
       - name: Upload exact-SHA live-model scorecard
         if: success()

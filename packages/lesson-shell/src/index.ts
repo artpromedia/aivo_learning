@@ -8,6 +8,7 @@ export * from "./teaching/domains/harmony-client.js";
 export * from "./teaching/domains/pixel-client.js";
 export * from "./teaching-generators.js";
 export * from "./teaching-isolation.js";
+export * from "./teaching-reading-demand.js";
 export * from "./served-content-pin.js";
 export * from "./studio-practice.js";
 export * from "./templates/studio-practice-manifest.js";

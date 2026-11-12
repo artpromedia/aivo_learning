@@ -66,7 +66,13 @@ export type TeachingAttachmentReason =
   | "no_teach_step"
   | "mapping_missing"
   | "answer_collision"
-  | "generator_refused";
+  | "generator_refused"
+  /**
+   * The studio was attached, and its words lifted the lesson's measured
+   * reading grade above what this learner's reading demand allows, while the
+   * lesson without it stays inside. The lesson is served without the studio.
+   */
+  | "reading_demand_exceeded";
 
 /**
  * teaching-attachment/v1: what composition actually put on the lesson and

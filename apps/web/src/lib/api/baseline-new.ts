@@ -359,22 +359,24 @@ export function readinessFromBaselineError(
 export const BASELINE_AWAITING_FINALIZATION = "baseline_awaiting_finalization";
 /** 409 on a run write: another write changed the run; re-read it through /start. */
 export const BASELINE_SESSION_STATE_CONFLICT = "baseline_session_state_conflict";
-/** 403: the caller contributes an instrument and may not run or read the Discovery. */
+/**
+ * 403: the caller has a relationship to the learner but no authority over the
+ * run. A contributor may only submit their instrument; a linked teacher or
+ * campus staff member may run the Discovery only while the district permits
+ * school proctoring.
+ */
 export const ASSESSMENT_CAPABILITY_DENIED = "assessment_capability_denied";
 
 /**
- * The code the server actually sent with a refused run write. The transport
- * labels every upstream refusal generically (SVC_409) and keeps the body in
- * `details`; the BFF's own gate nests its code one level down.
+ * Every code a refused run write carries: the one already on the error, and
+ * the ones in the server's body. The transport labels every upstream refusal
+ * generically (SVC_409) and keeps the body in `details`; the BFF's own gate
+ * nests its code one level down.
  */
-function servedRunCode(error: { details?: unknown } | undefined): string | undefined {
+function servedRunCodes(error: { code?: string; details?: unknown } | undefined): string[] {
   const d = error?.details as { code?: unknown; error?: unknown } | undefined;
-  if (!d) return undefined;
-  if (typeof d.code === "string") return d.code;
-  if (d.error && typeof d.error === "object" && typeof (d.error as { code?: unknown }).code === "string") {
-    return (d.error as { code: string }).code;
-  }
-  return typeof d.error === "string" ? d.error : undefined;
+  const nested = d?.error && typeof d.error === "object" ? (d.error as { code?: unknown }).code : undefined;
+  return [error?.code, d?.code, d?.error, nested].filter((v): v is string => typeof v === "string");
 }
 
 /**
@@ -384,20 +386,22 @@ function servedRunCode(error: { details?: unknown } | undefined): string | undef
  * withdrawal mid-run reached the runners as a generic error.
  *
  * Both consent refusals (the BFF's `COPPA_CONSENT_REQUIRED` and the service's
- * `guardian_consent_required`) become `COPPA_CONSENT_REQUIRED`: they are the
- * same missing step. Everything else on the error is passed through.
+ * `guardian_consent_required`, in either letter case) become
+ * `COPPA_CONSENT_REQUIRED`: they are the same missing step. A required input
+ * that went missing mid-run keeps `baseline_prerequisites_incomplete`, and a
+ * school proctor whose permission was withdrawn gets
+ * `assessment_capability_denied`. Everything else on the error is passed
+ * through.
  */
 export function relabelRunWriteError<T>(res: Result<T>): Result<T> {
   if (res.status !== "error" || !res.error) return res;
-  const served = servedRunCode(res.error);
-  const code =
-    served === COPPA_CONSENT_REQUIRED || served === GUARDIAN_CONSENT_REQUIRED
+  const served = servedRunCodes(res.error);
+  const has = (code: string) => served.includes(code);
+  const code = has(BASELINE_PREREQUISITES_INCOMPLETE)
+    ? BASELINE_PREREQUISITES_INCOMPLETE
+    : served.some((c) => c.toUpperCase() === COPPA_CONSENT_REQUIRED || c.toLowerCase() === GUARDIAN_CONSENT_REQUIRED)
       ? COPPA_CONSENT_REQUIRED
-      : served === BASELINE_AWAITING_FINALIZATION ||
-          served === BASELINE_SESSION_STATE_CONFLICT ||
-          served === ASSESSMENT_CAPABILITY_DENIED
-        ? served
-        : null;
+      : ([BASELINE_AWAITING_FINALIZATION, BASELINE_SESSION_STATE_CONFLICT, ASSESSMENT_CAPABILITY_DENIED].find(has) ?? null);
   return code ? { status: "error", error: { ...res.error, code } } : res;
 }
 
