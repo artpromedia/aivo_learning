@@ -1394,7 +1394,7 @@ describe("the committed certification (real repository)", () => {
     // Every *.pg.test.ts(x) in the app is a required suite, and nothing else is.
     const pg = cert.listTestFiles(path.join(REPO_ROOT, "apps/web"), ["src", "scripts"], true).filter((f) => /\.pg\.test\.tsx?$/.test(f));
     assert.deepEqual(web.suites.map((s) => s.file).sort(), pg);
-    assert.equal(pg.length, 6);
+    assert.equal(pg.length, 8);
     for (const f of pg) {
       assert.match(fs.readFileSync(path.join(REPO_ROOT, "apps/web", f), "utf8"), /const URL_ = pgSuiteDatabaseUrl\(\)/, `${f} goes through the strict gate`);
     }
@@ -1402,11 +1402,17 @@ describe("the committed certification (real repository)", () => {
       "c09-safety-lease-takeover-and-delivery-races": ["delivery-concurrency.pg.test.ts", "c09-probe-v2-concurrent-takeover.pg.test.ts", "c09-probe-v7-concurrent-recompute.pg.test.ts"],
       "c10-durable-event-claims-and-legacy-ledger": ["event-consumer-claims.pg.test.ts", "c10-probe3-legacy-ledger.pg.test.ts"],
       "p08-two-replica-revocation": ["p08-revocation-two-replicas.pg.test.ts"],
+      // Consent decisions and adult-instrument versions under concurrent
+      // connections (onboarding briefs 02 and 04, ledger paths API-13 and API-14).
+      "consent-decisions-and-instrument-versions-under-concurrency": [
+        "consent-decision-authority.pg.test.ts",
+        "assessment-submission-version.pg.test.ts",
+      ],
     };
     for (const [group, names] of Object.entries(need)) {
       for (const n of names) assert.ok(web.acceptance[group]?.some((f) => f.endsWith(`/${n}`)), `web acceptance ${group} must include ${n}`);
     }
-    assert.equal(web.suites.reduce((n, s) => n + s.minCases, 0), 18);
+    assert.equal(web.suites.reduce((n, s) => n + s.minCases, 0), 27);
     // The one DB-gated web file of ANOTHER contract is named, and stays uncertified here.
     assert.deepEqual(web.otherDbContractSuites.map((g) => g.file), ["src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts"]);
   });

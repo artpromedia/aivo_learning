@@ -8,7 +8,7 @@
 import * as React from "react";
 import { createRequire } from "node:module";
 import { waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { BaselineReadiness } from "@/lib/api";
 import { renderWithIntl, messagesFor, WEB_LOCALES, type IntlRender } from "@/test/render-with-intl";
 
@@ -16,6 +16,13 @@ const getBaselineReadiness = vi.fn();
 vi.mock("@/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api")>()),
   getBaselineReadiness: (...args: unknown[]) => getBaselineReadiness(...args),
+}));
+/** The adult's own obligations (`GET /next-action`). Default: none. */
+const noObligations = { status: "success", data: { obligations: [] } };
+const getAdultNextAction = vi.fn();
+vi.mock("@/lib/api/onboarding-projection", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/api/onboarding-projection")>()),
+  getAdultNextAction: (...args: unknown[]) => getAdultNextAction(...args),
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
@@ -39,9 +46,13 @@ const axeClean = async (el: HTMLElement) =>
   (await axe.run(el, { rules: { "color-contrast": { enabled: false }, region: { enabled: false } } })).violations;
 
 const renders: IntlRender[] = [];
+beforeEach(() => {
+  getAdultNextAction.mockResolvedValue(noObligations);
+});
 afterEach(() => {
   while (renders.length) renders.pop()?.unmount();
   getBaselineReadiness.mockReset();
+  getAdultNextAction.mockReset();
 });
 
 function readiness(over: Partial<BaselineReadiness> = {}): BaselineReadiness {
@@ -106,6 +117,53 @@ describe("ContributionNextSteps", () => {
     const r = await mount(<ContributionNextSteps learnerId="l-1" learnerName="Ada" role="caregiver" />);
     await waitFor(() => expect(r.container.textContent).toContain("Ready: the family can start discovery."));
     expect(r.container.querySelector("[data-counted]")!.getAttribute("data-counted")).toBe("optional");
+  });
+
+  describe("a requirement addressed to any teacher (readiness has no row for this teacher yet)", () => {
+    const owed = { requirementId: "req-any", evidenceType: "teacher_assessment", required: true, completionStatus: "pending", counted: false };
+
+    it("a required submission that is still syncing is not told discovery does not wait for it", async () => {
+      getBaselineReadiness.mockResolvedValue({ status: "success", data: readiness() });
+      getAdultNextAction.mockResolvedValue({ status: "success", data: { obligations: [owed] } });
+      const r = await mount(<ContributionNextSteps learnerId="l-1" learnerName="Ada" role="teacher" />);
+      await waitFor(() => expect(r.container.querySelector("[data-counted]")).not.toBeNull());
+      expect(r.container.querySelector("[data-counted]")!.getAttribute("data-counted")).toBe("required_syncing");
+      expect(r.container.textContent).toContain("It counts once it’s confirmed.");
+      expect(r.container.textContent).not.toContain("Discovery doesn’t wait for it.");
+      expect(getAdultNextAction).toHaveBeenCalledWith("l-1");
+    });
+
+    it("says it counted once the next action says so", async () => {
+      getBaselineReadiness.mockResolvedValue({ status: "success", data: readiness() });
+      getAdultNextAction.mockResolvedValue({
+        status: "success",
+        data: { obligations: [{ ...owed, completionStatus: "completed", counted: true }] },
+      });
+      const r = await mount(<ContributionNextSteps learnerId="l-1" learnerName="Ada" role="teacher" />);
+      await waitFor(() => expect(r.container.querySelector("[data-counted]")).not.toBeNull());
+      expect(r.container.querySelector("[data-counted]")!.getAttribute("data-counted")).toBe("required_confirmed");
+    });
+
+    it("does not guess when the next action cannot be read: unavailable, with a retry that re-reads both", async () => {
+      getBaselineReadiness.mockResolvedValue({ status: "success", data: readiness() });
+      getAdultNextAction.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "down" } });
+      const r = await mount(<ContributionNextSteps learnerId="l-1" learnerName="Ada" role="teacher" />);
+      await waitFor(() => expect(r.container.querySelector("[data-testid=contribution-next-steps-unavailable]")).not.toBeNull());
+      expect(r.container.querySelector("[data-counted]")).toBeNull();
+      getAdultNextAction.mockResolvedValue({ status: "success", data: { obligations: [owed] } });
+      r.container.querySelector("button")!.click();
+      await waitFor(() => expect(r.container.querySelector("[data-counted]")).not.toBeNull());
+      expect(getBaselineReadiness).toHaveBeenCalledTimes(2);
+      expect(r.container.querySelector("[data-counted]")!.getAttribute("data-counted")).toBe("required_syncing");
+    });
+
+    it("a member's own readiness row is enough when the next action cannot be read", async () => {
+      getBaselineReadiness.mockResolvedValue({ status: "success", data: readiness({ required: [teacherRow] }) });
+      getAdultNextAction.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "down" } });
+      const r = await mount(<ContributionNextSteps learnerId="l-1" learnerName="Ada" role="teacher" />);
+      await waitFor(() => expect(r.container.querySelector("[data-counted]")).not.toBeNull());
+      expect(r.container.querySelector("[data-counted]")!.getAttribute("data-counted")).toBe("required_syncing");
+    });
   });
 
   it("a failed read is said plainly with a retry", async () => {

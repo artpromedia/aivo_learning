@@ -95,6 +95,8 @@ export type {
 export * from "./classroom-sync";
 // Sensitive health & SEL district policy + parent topic consent (whole-learner-district-policy.md).
 export * from "./whole-learner-policy";
+// Discovery school proctoring policy + staff entry state (BD-2 §1.1 & §2.4).
+export * from "./school-proctoring";
 export { getTeacherQuizSubmission, reviewTeacherQuizSubmission } from "./quiz-review";
 export type {
   MeasurementDenominators,
@@ -3415,15 +3417,30 @@ export const listPendingInvites = () =>
 // a `scope` (from an in-app pending-invites list) accepts only the invite
 // for that (role, learner). Callers should always pass one of the two — an
 // unscoped call claims every still-valid pending invite for the address.
+/**
+ * An invitation the signed-in account could not accept because it does not
+ * hold the role the invitation is for. The invitation stays pending; the
+ * right account can still accept it with the same link.
+ */
+export interface InviteNotAccepted {
+  role: string;
+  learnerId: string;
+  reason: "account_role_mismatch";
+  requiredAccountRole: string;
+}
+export interface AcceptInviteResult {
+  accepted: { role: string; learnerId: string }[];
+  notAccepted?: InviteNotAccepted[];
+}
 export const acceptInvite = (token?: string, scope?: { role?: string; learnerId?: string }) =>
-  viaServiceWrite<{ accepted: { role: string; learnerId: string }[] }, { accepted: { role: string; learnerId: string }[] }>(
+  viaServiceWrite<AcceptInviteResult, AcceptInviteResult>(
     "family",
     "/api/family/collaboration/accept-invite",
     { method: "POST", body: { ...(token ? { token } : {}), ...(scope ?? {}) } },
     (w) => w ?? { accepted: [] },
     // An empty accepted[] here would read as "no pending invites" — a lie when
     // the service is simply unreachable. Fail honestly instead.
-    () => unavailable<{ accepted: { role: string; learnerId: string }[] }>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"),
+    () => unavailable<AcceptInviteResult>("FAMILY_SERVICE_UNAVAILABLE", "Invitation responses are unavailable right now.", "AIVO-FAMILY-503"),
   );
 // Decline pending invite(s) — token- or (role, learner)-scoped when provided.
 export const declineInvite = (token?: string, scope?: { role?: string; learnerId?: string }) =>

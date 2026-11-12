@@ -276,3 +276,55 @@ test("the roster stage batch answers for the caller's own learners and says noth
   assert.equal((await stagesFor(fx.parentToken, ["not-a-uuid"])).statusCode, 400);
   assert.equal((await stagesFor(fx.parentToken, Array.from({ length: 21 }, () => randomUUID()))).statusCode, 400);
 });
+
+test("a requirement any accepted teacher may satisfy is each accepted teacher's own task while it is open", { skip: SKIP }, async () => {
+  const learner = await fx.seedLearner();
+  const id = learner.learnerId;
+  const put = await fx.app.inject({
+    method: "PUT",
+    url: `/api/assessments/baseline/${id}/requirements`,
+    headers: { authorization: `Bearer ${fx.parentToken}` },
+    payload: { requirements: [{ evidenceType: "teacher_assessment", requirementScope: "role_any", required: true }] },
+  });
+  assert.equal(put.statusCode, 200, put.body);
+
+  const link = async () => {
+    const teacher = await fx.addUser("TEACHER");
+    await fx.db.execute(
+      sql`INSERT INTO learner_teachers (tenant_id, learner_id, teacher_email, teacher_user_id, invited_by, status, accepted_at)
+          VALUES (${fx.tenantId}, ${id}, ${teacher.email}, ${teacher.id}, ${fx.parentId}, 'ACCEPTED', now())`,
+    );
+    return fx.token({ sub: teacher.id, role: "TEACHER" });
+  };
+  const nextAction = async (token: string) => {
+    const res = await fx.get(`/api/assessments/onboarding/${id}/next-action`, token);
+    assert.equal(res.statusCode, 200, res.body);
+    return res.json() as Json;
+  };
+
+  // Two accepted teachers: the open requirement is the task of each of them.
+  // Before this an accepted teacher was told there was nothing to do while
+  // readiness waited on a teacher's input.
+  for (const token of [await link(), await link()]) {
+    const mine = await nextAction(token);
+    assert.equal(mine.audience, "teacher");
+    const required = (mine.obligations as Json[]).filter((o) => o.evidenceType === "teacher_assessment" && o.required === true);
+    assert.equal(required.length, 1, JSON.stringify(mine.obligations));
+    assert.equal(required[0].scope, "role_any");
+    assert.equal(required[0].counted, false);
+    assert.equal(mine.action.kind, "complete_own_assessment");
+    assert.equal(mine.action.evidenceType, "teacher_assessment");
+    assert.equal(mine.action.requirementId, required[0].requirementId);
+  }
+
+  // It is not the parent's own obligation: the parent's action is about the contributors.
+  const parent = await nextAction(fx.parentToken);
+  assert.equal(
+    (parent.obligations as Json[]).some((o) => o.evidenceType === "teacher_assessment"),
+    false,
+    "a teacher's requirement is never listed as the parent's own obligation",
+  );
+  // A teacher with no relationship to the learner still reads nothing.
+  const stranger = await fx.get(`/api/assessments/onboarding/${id}/next-action`, await fx.token({ role: "TEACHER" }));
+  assert.equal(stranger.statusCode, 403, stranger.body);
+});

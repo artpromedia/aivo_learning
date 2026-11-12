@@ -12,6 +12,9 @@ const baselineApi = {
   finalizeAdaptiveBaseline: jest.fn(),
   pauseAdaptiveBaseline: jest.fn(),
   finalizeFailureFrom: jest.fn(),
+  // The runner's typed classification of a refused run write is pure: use
+  // the real one, so a start failure is classified exactly as in the app.
+  classifyRunWriteFailure: jest.requireActual("@/lib/api/baseline-new").classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED: "ADULT_BASELINE_UNSUPPORTED",
   BASELINE_BANK_INSUFFICIENT: "BASELINE_BANK_INSUFFICIENT",
 };

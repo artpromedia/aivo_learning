@@ -59,7 +59,9 @@ const getInvite = vi.fn();
 const listPendingInvites = vi.fn();
 const acceptInvite = vi.fn();
 const declineInvite = vi.fn();
+const getOrCreateParentAssessment = vi.fn();
 vi.mock("@/lib/api", () => ({
+  getOrCreateParentAssessment: (id: string) => getOrCreateParentAssessment(id),
   getInvite: (token: string) => getInvite(token),
   listPendingInvites: () => listPendingInvites(),
   acceptInvite: (...args: unknown[]) => acceptInvite(...args),
@@ -149,6 +151,8 @@ beforeEach(() => {
   listMyInvitations.mockResolvedValue({ invitations: [] });
   acceptInvitation.mockResolvedValue({ grantId: "grant-1", status: "ACCEPTED" });
   acceptInvite.mockResolvedValue({ status: "success", data: { accepted: [{ role: "caregiver", learnerId: "learner-legacy" }] } });
+  // The canonical service could not be read: no task is offered.
+  getOrCreateParentAssessment.mockResolvedValue({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down" } });
 });
 
 afterEach(async () => {
@@ -297,5 +301,105 @@ describe("AcceptInviteClient — B05 ?invite=<id> nudge link", () => {
     await mountById("inv-1");
     await settle();
     expect(byTestId("invite-accepted")).toBeTruthy();
+  });
+});
+
+/**
+ * The accept response and the contributor's task (contract ledger 5.2, 6.2,
+ * 6.3). The page used to read only `accepted`: an account of another role saw
+ * "no pending invitations" for an invitation that was still there, and an
+ * accepted contributor was sent to a dashboard with no way to their task.
+ */
+describe("AcceptInviteClient — role mismatch and the contributor's task", () => {
+  async function acceptLegacy() {
+    resolveInvitationByToken.mockResolvedValue(null);
+    await mount();
+    await settle();
+    await act(async () => {
+      cta()!.click();
+    });
+    await settle();
+  }
+  const task = (over: Record<string, unknown>, syncState: string | null = null) => ({
+    status: "success",
+    data: {
+      learnerId: "learner-1",
+      answers: {},
+      completedSections: [],
+      submitted: false,
+      syncState,
+      task: { access: "contribute_required", assessmentTaskId: "a-1", requirementId: "req-1", taskState: "not_started", ...over },
+    },
+  });
+  const taskCta = () => byTestId("invite-task-cta") as HTMLAnchorElement | null;
+
+  it("an account of another role is told which role the invitation is for; it is not shown as empty or accepted", async () => {
+    acceptInvite.mockResolvedValue({
+      status: "success",
+      data: {
+        accepted: [],
+        notAccepted: [{ role: "teacher", learnerId: "learner-1", reason: "account_role_mismatch", requiredAccountRole: "TEACHER" }],
+      },
+    });
+    await acceptLegacy();
+
+    const mismatch = byTestId("invite-role-mismatch");
+    expect(mismatch).toBeTruthy();
+    expect(mismatch!.getAttribute("data-required-role")).toBe("TEACHER");
+    expect(mismatch!.getAttribute("data-invited-role")).toBe("teacher");
+    // The link still works for the right account, so it is kept on the way to sign-in.
+    expect(byTestId("invite-role-mismatch-switch")!.getAttribute("href")).toContain(encodeURIComponent(`token=${TOKEN}`));
+    expect(byTestId("invite-accepted")).toBeNull();
+    expect(byTestId("invite-unavailable-consumed")).toBeNull();
+    expect(getOrCreateParentAssessment).not.toHaveBeenCalled();
+  });
+
+  it("an accepted contributor is offered their own task, from the server's task state", async () => {
+    acceptInvite.mockResolvedValue({ status: "success", data: { accepted: [{ role: "teacher", learnerId: "learner-1" }], notAccepted: [] } });
+
+    getOrCreateParentAssessment.mockResolvedValue(task({}));
+    await acceptLegacy();
+    expect(getOrCreateParentAssessment).toHaveBeenCalledWith("learner-1");
+    expect(taskCta()!.getAttribute("href")).toBe("/assessment/learner-1");
+    expect(taskCta()!.getAttribute("data-task-state")).toBe("not_started");
+    expect(taskCta()!.getAttribute("data-access")).toBe("contribute_required");
+    expect(byTestId("invite-task-sync")).toBeNull();
+  });
+
+  it("a saved draft is resumed and a submitted instrument is viewed, with its sync state", async () => {
+    acceptInvite.mockResolvedValue({ status: "success", data: { accepted: [{ role: "teacher", learnerId: "learner-1" }] } });
+
+    getOrCreateParentAssessment.mockResolvedValue(task({ taskState: "draft", access: "contribute_optional" }));
+    await acceptLegacy();
+    expect(taskCta()!.getAttribute("data-task-state")).toBe("draft");
+    expect(taskCta()!.getAttribute("data-access")).toBe("contribute_optional");
+    await act(async () => {
+      root?.unmount();
+    });
+    host.remove();
+
+    getOrCreateParentAssessment.mockResolvedValue(task({ taskState: "submitted" }, "counted"));
+    await acceptLegacy();
+    expect(taskCta()!.getAttribute("data-task-state")).toBe("submitted");
+    expect(taskCta()!.getAttribute("data-sync-state")).toBe("counted");
+    expect(byTestId("invite-task-sync")).toBeTruthy();
+  });
+
+  it("no task is offered when access is unknown or observe-only", async () => {
+    acceptInvite.mockResolvedValue({ status: "success", data: { accepted: [{ role: "caregiver", learnerId: "learner-1" }] } });
+    for (const read of [
+      task({ access: null }),
+      task({ access: "observe" }),
+      { status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down" } },
+    ]) {
+      getOrCreateParentAssessment.mockResolvedValue(read);
+      await acceptLegacy();
+      expect(byTestId("invite-accepted")).toBeTruthy();
+      expect(taskCta()).toBeNull();
+      await act(async () => {
+        root?.unmount();
+      });
+      host.remove();
+    }
   });
 });

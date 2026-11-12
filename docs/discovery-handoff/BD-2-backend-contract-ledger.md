@@ -31,10 +31,11 @@ rows on every request.
 | --- | --- | --- |
 | `learner_self` | the learner's own session | `learner_session` |
 | `guardian_facilitator` | a parent or guardian with a current seat | `adult_mediated` |
-| `school_proctor` | `SCHOOL_ADMIN` or `SPED_LEAD` with campus scope, only when the learner's active requirement set has `schoolProctoring: "permitted"` | `adult_mediated` |
+| `school_proctor` | a `TEACHER` with a current teacher link to the learner, or a `SCHOOL_ADMIN` or `SPED_LEAD` with campus scope, only when the learner's active requirement set has `schoolProctoring: "permitted"` | `adult_mediated` |
 | `platform_support` | `PLATFORM_ADMIN` | `adult_mediated` |
 
-Teachers, therapists, caregivers and district admins cannot write a run.
+Therapists, caregivers and district admins cannot write a run. A teacher
+cannot either unless school proctoring is permitted for that learner.
 
 Refusals:
 
@@ -317,6 +318,12 @@ One typed action for the calling adult.
 }
 ```
 
+A requirement that any accepted teacher or caregiver may satisfy
+(`scope: "role_any"`) is listed as the own obligation of every accepted
+contributor of that role while it is open, so each of them is offered the
+task. Once one person satisfies it, it belongs to that person only. A
+discipline requirement is listed only for the therapist it is anchored to.
+
 Client rule: `relationshipStatus`, `assessmentStatus`, `syncStatus` and
 `completionStatus` are four separate facts. Show "submitted, syncing" when
 `syncStatus` is `canonical_pending`; show "counted" only when `counted` is true.
@@ -326,8 +333,14 @@ A contributor only receives their own obligations.
 
 `GET` and `PUT /baseline/:learnerId/requirements` carry
 `schoolProctoring: "not_permitted" | "permitted"`. Only a district or school
-actor with campus scope can set it. The policy hash changes only when it is
-`permitted`, so existing pins keep verifying.
+actor with campus scope can set it; a parent who sends a different value gets
+`403 school_proctoring_owned_by_org_policy`. The policy hash changes only when
+it is `permitted`, so existing pins keep verifying.
+
+The `PUT` replaces the caller's own slice of the requirement list with the
+`requirements` it sends, and carries every other source's rows forward. A
+control that only changes `schoolProctoring` must send the caller's current
+rows with it.
 
 ### 2.5 Document requirements (changed)
 
@@ -614,7 +627,36 @@ finalized. The finalize receipt says the same from the other side
 
 Proof for 6.4 and 6.5: `services/assessment-svc/test/discovery-state-and-roster-stage.test.ts` (4 cases).
 
-## 7. Not changed, and open items a client should know
+## 7. What the clients read now
+
+After the client branch was merged, these contracts were wired into the web
+and native clients on this branch:
+
+| Contract | Where it is read |
+| --- | --- |
+| Typed run-write refusals (1.2 to 1.5) | `apps/web/src/lib/api/baseline-new.ts` (`relabelRunWriteError`, `classifyRunWriteFailure`), used by the web runner and the native runner. A consent refusal on an answer, a skip or a finalize opens the consent step for an adult and the neutral waiting screen for a learner session |
+| `operationId` (1.3) | sent by both runners, one per serving |
+| `awaitingFinalization` (1.2, 1.3) | both runners finalize that session; a run is never restarted to get there |
+| Discovery state (6.4) | `getDiscoveryState` in the shared client; reachable through the BFF proxy |
+| Roster stage (6.1) | `/onboarding/setup` shows each child's stage in the child list |
+| `notAccepted` (5.2) | `/accept-invite` names the role the invitation is for and keeps the link for the right account |
+| Task block and sync state (6.2, 6.3) | `/accept-invite` offers Start, Resume or View submission from the server's task state |
+| Sync state after submitting (6.3) | the instrument's submitted panel at `/assessment/:learnerId`: a status that reads syncing or synced (`role-assessment-sync-status`), a "Check again" action while it is syncing, and a receipt that says whether the input counted (`contribution-next-steps`). A contributor who comes back later gets the same panel from the server's state |
+| Own obligations (2.3) | `/onboarding/setup` reads `GET /next-action` and marks the signed-in adult's own instrument as theirs. Another adult's requirement is shown as that adult's and offers no Start. The contributor receipt (web and native) reads it beside readiness: a requirement addressed to a whole role has no member row in a contributor's readiness until a submission is confirmed, and only the next action names it as theirs |
+| Requirement rows (2.2, 2.5) | `/onboarding/setup` shows one row per requirement. Evidence types are read in the backend's vocabulary (`<role>_assessment`, `iep_document`, `support_plan`), and each required document has its own row and state |
+| Finalize refusal (1.4) | the web runner names the reason: a required input that went missing sends a learner session to the waiting screen and shows an adult what is missing; an unresolvable grade, an unavailable service and a transaction failure each have their own message, with Retry only where a retry can help |
+| School proctoring (1.1, 2.4) | the district learner page reads and sets `schoolProctoring` per learner and re-sends the district's own rows with it; school staff see it read-only; a parent sees one read-only line when it is permitted. The staff entry on the teacher's roster and learner page and on the school admin's learner page reads `GET /state`, and the proctored run is at `/discovery/:learnerId` |
+
+The BFF proxy allowlist now includes `GET /api/baseline/:id/state`,
+`/finalization`, `/waiting` and `GET /api/assessments/onboarding/:id/next-action`.
+They were not reachable from a browser or the native app before.
+
+The school proctoring policy was the last item here with no screen. The
+district control screen is built and is the one not yet driven in a browser
+(certification path WEB-11). The proxy allowlist also carries `GET` and `PUT
+/api/assessments/baseline/:id/requirements` for it.
+
+## 8. Not changed, and open items a client should know
 
 - Readiness blocker codes are unchanged (`@aivo/events`). Consent is
   `required_guardian_consent`.

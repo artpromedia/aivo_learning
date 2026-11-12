@@ -140,13 +140,25 @@ async function main(): Promise<void> {
         ...(stack.learningUrl ? { LEARNING_SVC_URL: stack.learningUrl } : {}),
         ...(stack.recommendationUrl ? { RECOMMENDATION_SVC_URL: stack.recommendationUrl } : {}),
         NEXT_TELEMETRY_DISABLED: "1",
+        // The web app's own worker retries a held adult-instrument delivery.
+        // Its shortest interval keeps the "syncing, then counted" journey
+        // inside a minute; the retry backoff itself is the production 30 s.
+        IEP_WORKER_INTERVAL_MS: "10000",
       },
     });
     await waitForHealth(webUrl, web);
     console.log("[discovery-ui] production web healthy; its own migrations applied by /api/health");
     const testProcess = spawn(
       path.join(E2E_DIR, "node_modules/.bin/playwright"),
-      ["test", "--config", "playwright.discovery-ui.config.ts"],
+      [
+        "test",
+        "--config",
+        "playwright.discovery-ui.config.ts",
+        // Local iteration only: run the journeys whose title matches. The lane
+        // script still enforces its floor, so a filtered run cannot pass as
+        // the lane unless DISCOVERY_UI_MIN_PASSED is lowered on purpose.
+        ...(process.env.DISCOVERY_UI_GREP ? ["--grep", process.env.DISCOVERY_UI_GREP] : []),
+      ],
       {
         cwd: E2E_DIR,
         stdio: "inherit",

@@ -21,9 +21,28 @@ import styles from "@/components/assessment/FlowSurface.module.css";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Hand, Keyboard, Mic, UsersRound, Wrench, Smile, Meh, Heart, Check, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Hand,
+  Keyboard,
+  Mic,
+  UsersRound,
+  Wrench,
+  Smile,
+  Meh,
+  Heart,
+  Check,
+  Sparkles,
+  Pause,
+  WifiOff,
+} from "lucide-react";
+import { DialogTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 import {
+  ASSESSMENT_CAPABILITY_DENIED,
+  BASELINE_PREREQUISITES_INCOMPLETE,
+  COPPA_CONSENT_REQUIRED,
+  GUARDIAN_CONSENT_REQUIRED,
   startAdaptiveBaseline,
   respondAdaptiveBaseline,
   skipAdaptiveBaselineItem,
@@ -35,7 +54,11 @@ import {
   type RenderItem,
   type RespondBaselineResult,
   type StartBaselineResult,
+  classifyRunWriteFailure,
+  finalizeFailureFrom,
+  type FinalizeFailure,
 } from "@/lib/api/baseline-new";
+import { makeBaselineOperationId } from "@/lib/api/school-proctoring";
 import type { DiscoveryBundleCoverage } from "@aivo/aivo-intelligence-contracts";
 import { DiscoveryProgress } from "./DiscoveryProgress";
 import { classifyBaselineStartError } from "@/lib/onboarding/baseline-routing";
@@ -49,9 +72,50 @@ const BREAK_EVERY = 5;
  * session, so its copy hands work over ("Parent part complete", "hand off the
  * device") and its finish sends the reader to the plan — all wrong in a
  * learner's own session at /learner/baseline (design `Baseline
- * Warm-up.dc.html`, which is the learner-context flow).
+ * Warm-up.dc.html`, which is the learner-context flow) or in a school-proctored
+ * session at /discovery/[learnerId] (`context="school_proctor"`).
  */
-export type BaselineRunnerContext = "parent" | "learner";
+export type BaselineRunnerContext = "parent" | "learner" | "school_proctor";
+
+export interface AdaptiveBaselineRunnerProps {
+  context?: BaselineRunnerContext;
+  /** Authenticated school facilitator display name (`context === "school_proctor"`). */
+  facilitatorName?: string;
+  /** Optional prop overrides for `/discovery/[learnerId]`. */
+  learnerIdOverride?: string;
+  learnerNameOverride?: string;
+  exitHref?: string;
+  /** When true, skip pre-run assent/access beats and resume the in-progress run immediately. */
+  autoResume?: boolean;
+}
+
+const PROCTOR_FOCUS =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
+
+function isPolicyWithdrawnCode(code: string | undefined): boolean {
+  return code === ASSESSMENT_CAPABILITY_DENIED;
+}
+
+function isConsentOrFamilyWaitCode(code: string | undefined): boolean {
+  return (
+    code === COPPA_CONSENT_REQUIRED ||
+    code === GUARDIAN_CONSENT_REQUIRED ||
+    code === BASELINE_PREREQUISITES_INCOMPLETE
+  );
+}
+
+const TRANSIENT_PROCTOR_CODES = new Set([
+  "SERVICE_UNREACHABLE",
+  "SERVICE_UNCONFIGURED",
+  "ADAPTIVE_BASELINE_UNAVAILABLE",
+  "TIMEOUT",
+  "NETWORK",
+  "SVC_500",
+  "SVC_502",
+  "SVC_503",
+  "SVC_504",
+  "finalize_failed",
+]);
 
 /**
  * Keys with a learner-voice variant under `assessmentEcosystem.baseline.learner.*`.
@@ -113,15 +177,30 @@ const RESPONSE_MODES = [
 
 export default function AdaptiveBaselineRunner({
   context = "parent",
-}: { context?: BaselineRunnerContext } = {}) {
+  facilitatorName,
+  learnerIdOverride,
+  learnerNameOverride,
+  exitHref,
+  autoResume = false,
+}: AdaptiveBaselineRunnerProps = {}) {
   const t = useTranslations("assessmentEcosystem.baseline");
+  const tp = useTranslations("assessmentEcosystem.baseline.proctor");
   const tw = useTranslations("learner.waiting");
+  // The typed finalize failures share their wording with the native runner
+  // (one reviewed string per class, in every locale).
+  const tm = useTranslations("mobile.pages.baseline");
+  const [finalizeFailure, setFinalizeFailure] = React.useState<FinalizeFailure | null>(null);
+  const tc = useTranslations("common");
+  const tOffline = useTranslations("staffIep.case.header.saveChip");
   const isLearner = context === "learner";
+  const isSchoolProctor = context === "school_proctor";
   /** Context-aware copy: learner variant when one exists, shared string otherwise. */
   const c = React.useCallback(
     (key: string, values?: Record<string, string | number>) =>
-      isLearner && LEARNER_COPY_KEYS.has(key) ? t(`learner.${key}`, values) : t(key, values),
-    [isLearner, t],
+      (isLearner || isSchoolProctor) && LEARNER_COPY_KEYS.has(key)
+        ? t(`learner.${key}`, values)
+        : t(key, values),
+    [isLearner, isSchoolProctor, t],
   );
   const areaLabel = React.useCallback(
     (area: string | undefined): string | null => {
@@ -132,8 +211,13 @@ export default function AdaptiveBaselineRunner({
   );
   const router = useRouter();
   const params = useSearchParams();
-  const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") ?? "your child";
+  const learnerId = learnerIdOverride ?? params.get("learnerId") ?? "";
+  const name =
+    learnerNameOverride ??
+    params.get("name") ??
+    (isSchoolProctor ? tc("aLearner") : "your child");
+  const homeHref = exitHref ?? "/parent/home";
+  const staffDisplayName = facilitatorName?.trim() || params.get("staffName")?.trim() || "Staff";
 
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
@@ -149,27 +233,27 @@ export default function AdaptiveBaselineRunner({
     // The bank cannot measure this learner's grade band (503 bank_insufficient
     // — e.g. the approved production bank refusing "Grade 7"/"Grade 10"
     // learners until the K-12 v2 bank passes human curriculum review), or no
-    // qualified adult instrument exists. NON-RETRYABLE by nature: showing the
-    // generic "try again in a moment" card here promised something retrying
-    // can never deliver and dead-ended the parent at the final onboarding
-    // step. Honest copy, no retry button, no legacy hand-off (the legacy quiz
-    // cannot measure ability and is barred in production anyway).
+    // qualified adult instrument exists. NON-RETRYABLE by nature.
     | "unsupported"
-  >("intro");
+    // School proctor terminal states (Decisions 5 & 6):
+    | "proctorFinished"
+    | "policyWithdrawn"
+    | "consentWithdrawn"
+  >(isSchoolProctor ? (autoResume ? "loading" : "assent") : "intro");
   const [busy, setBusy] = React.useState(false);
   // COPPA ordering (M06): the child's activities collect the CHILD's own
   // responses, so the guardian's consent must exist BEFORE they begin — the
   // server refuses the run otherwise. "unknown" until the ledger answers;
-  // learner context reaches this surface only for an already-consented
-  // learner (and the server gate still holds if not).
+  // learner and school_proctor contexts never attest guardian consent here
+  // (and the server gate still holds on every write).
   const [consentState, setConsentState] = React.useState<"unknown" | "needed" | "active">(
-    isLearner ? "active" : "unknown",
+    isLearner || isSchoolProctor ? "active" : "unknown",
   );
   const [attested, setAttested] = React.useState(false);
   const [consentBusy, setConsentBusy] = React.useState(false);
   const [consentErr, setConsentErr] = React.useState(false);
   React.useEffect(() => {
-    if (isLearner || !learnerId) return;
+    if (isLearner || isSchoolProctor || !learnerId) return;
     let alive = true;
     void getConsentStatus(learnerId).then((res) => {
       if (!alive) return;
@@ -177,7 +261,7 @@ export default function AdaptiveBaselineRunner({
       else setConsentState("needed");
     });
     return () => { alive = false; };
-  }, [isLearner, learnerId]);
+  }, [isLearner, isSchoolProctor, learnerId]);
   // Consent already on file (or the ledger answered while the card was open):
   // continue straight to the child's assent — never re-ask.
   React.useEffect(() => {
@@ -187,16 +271,15 @@ export default function AdaptiveBaselineRunner({
   // the consent step once the ledger confirms consent is still missing.
   const openAtStep = params.get("step");
   React.useEffect(() => {
-    if (openAtStep === "consent" && phase === "intro" && consentState === "needed") setPhase("guardianConsent");
-  }, [openAtStep, phase, consentState]);
+    if (!isSchoolProctor && openAtStep === "consent" && phase === "intro" && consentState === "needed") {
+      setPhase("guardianConsent");
+    }
+  }, [isSchoolProctor, openAtStep, phase, consentState]);
 
   const grantGuardianConsent = async () => {
     if (consentBusy || !attested) return;
     setConsentBusy(true);
     setConsentErr(false);
-    // The honest method for an authenticated guardian's on-screen affirmation
-    // — never recorded as a signed form. The evidenceRef names the exact
-    // surface so the ledger row carries real provenance.
     const res = await grantConsent(learnerId, undefined, "in_app_attestation", {
       evidenceRef: "web/onboarding/baseline-adaptive#guardian-consent",
     });
@@ -211,6 +294,12 @@ export default function AdaptiveBaselineRunner({
   // The action that hit the pause, replayed verbatim by "Try again" (the
   // server committed nothing, so the identical request is the correct retry).
   const resumePaused = React.useRef<(() => Promise<void>) | null>(null);
+  // Idempotent operationId preserved across offline retries for the active item.
+  const activeOperationId = React.useRef<string | null>(null);
+  const [connectionLost, setConnectionLost] = React.useState<{
+    retry: () => Promise<void>;
+    heldChoiceLabel: string | null;
+  } | null>(null);
   // The run ended on the server's early-done signal (two skips in a row) —
   // the completion screen owes that its own copy.
   const [earlyDone, setEarlyDone] = React.useState(false);
@@ -261,6 +350,7 @@ export default function AdaptiveBaselineRunner({
     backgroundMs.current = 0;
     hiddenStartedAt.current = null;
     readAloudUsedForItem.current = false;
+    activeOperationId.current = null;
     setSupportOpened(false);
   }, []);
 
@@ -303,17 +393,92 @@ export default function AdaptiveBaselineRunner({
     [readAloud, item, isDecodingItem],
   );
 
+  /**
+   * A guardian's consent is the missing step. A parent gets the consent form.
+   * A learner session gets the neutral waiting screen, with no reason, and
+   * school staff get their own calm stop: the form is neither the learner's
+   * nor the school's to see or to answer.
+   */
+  function openConsentStep() {
+    if (isLearner) {
+      setPhase("waiting");
+      return;
+    }
+    if (isSchoolProctor) {
+      // School staff never see the family's consent form: a calm stop, and
+      // the family carries on later.
+      setShowBreak(false);
+      setConnectionLost(null);
+      setPhase("consentWithdrawn");
+      return;
+    }
+    setConsentState("needed");
+    setPhase("guardianConsent");
+  }
+
+  /**
+   * A run write (answer, skip, pause, finalize) the server refused for a
+   * reason that is a state, not an error. Returns true when it was handled.
+   * These used to fall through to the generic error card: a consent withdrawn
+   * mid-run looked like a broken service.
+   */
+  function handleRunWriteFailure(error: { code?: string } | undefined): boolean {
+    switch (classifyRunWriteFailure(error)) {
+      case "consent_required":
+        // The run is parked with every answer kept; it resumes at the same
+        // item once consent is on file.
+        openConsentStep();
+        return true;
+      case "awaiting_finalization":
+        // Nothing is left to answer: finalize THIS session, never start another.
+        if (sessionId) void finish(sessionId);
+        return true;
+      case "state_conflict":
+        // Another write changed the run: re-read it and continue from there.
+        void start();
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  /**
+   * Handle school-proctor mid-run policy withdrawal, guardian consent withdrawal,
+   * and transient offline reachability errors uniformly across start / respond /
+   * skip / pause / finalize. Returns `true` when handled.
+   */
+  function handleSchoolProctorWriteFailure(
+    code: string | undefined,
+    retryFn: () => Promise<void>,
+    heldChoiceLabel: string | null = null,
+  ): boolean {
+    if (!isSchoolProctor) return false;
+    if (isPolicyWithdrawnCode(code)) {
+      setShowBreak(false);
+      setConnectionLost(null);
+      setPhase("policyWithdrawn");
+      return true;
+    }
+    if (isConsentOrFamilyWaitCode(code)) {
+      setShowBreak(false);
+      setConnectionLost(null);
+      setPhase("consentWithdrawn");
+      return true;
+    }
+    if (code && TRANSIENT_PROCTOR_CODES.has(code)) {
+      setConnectionLost({ retry: retryFn, heldChoiceLabel });
+      return true;
+    }
+    return false;
+  }
+
   async function start() {
     if (!learnerId) {
       setPhase("error");
       return;
     }
+    setConnectionLost(null);
     setPhase("loading");
-    // Send the access check the learner just completed. These choices used to
-    // be collected and then dropped on the floor — start took no arguments, so
-    // the server never learned that a learner wanted read-aloud or answers via
-    // a partner, could not honour it when choosing items, and the finalized
-    // profile recorded a hardcoded "touch" default over the real answer.
     const r = await startAdaptiveBaseline(learnerId, {
       accessPreferences: {
         ...(responseMode ? { responseMode: responseMode as "touch" | "keyboard" | "speech" | "partner" } : {}),
@@ -326,8 +491,6 @@ export default function AdaptiveBaselineRunner({
       if (r.data.done || !r.data.item) {
         await finish(r.data.sessionId);
       } else {
-        // Resume support (ADR 0009 §4): an in-progress session picks up at
-        // its pending item with all prior answers intact.
         if (r.data.resumed) {
           setResumed(true);
           setAnswered(r.data.itemsAnswered ?? 0);
@@ -339,54 +502,28 @@ export default function AdaptiveBaselineRunner({
       }
     } else {
       const code = r.status === "error" ? r.error?.code : undefined;
-      // llm_required could not generate the FIRST item: no session row was
-      // created, so retrying start is exactly the right resume. Checked before
-      // the topology classifier so this never reads as "assessment-svc is
-      // down" and hands the child to the legacy local quiz — that would be the
-      // silent bank substitution ADR 0014 forbids, wearing a different hat.
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
         resumePaused.current = start;
         setPhase("paused");
         return;
       }
+      if (handleSchoolProctorWriteFailure(code, start, null)) {
+        return;
+      }
       const failure = classifyBaselineStartError(code);
-      // ADR 0014 readiness gate (board 1e): the server refused to open a
-      // session because a grown-up still owes required input. This is NOT an
-      // error the child caused and NOT a service outage — show the neutral,
-      // child-safe waiting screen (no blame, no admin vocabulary, no adult
-      // names) with a refresh affordance. Never fall through to the legacy
-      // quiz, which would bypass the server-enforced gate.
       if (failure === "waiting_for_grown_ups") {
         setPhase("waiting");
         return;
       }
-      // 409 COPPA_CONSENT_REQUIRED, action "record_consent"
-      // (docs/onboarding/dob-grade-wire-contract.md): the guardian's consent
-      // is the missing step — open it instead of any "try again".
       if (failure === "consent_required") {
-        setConsentState("needed");
-        setPhase("guardianConsent");
+        openConsentStep();
         return;
       }
-      // Content-capability refusal (bank_insufficient / adult unsupported):
-      // deterministic, not transient — retrying can never succeed, so the
-      // honest state says so and sends the parent home instead of looping
-      // them through "try again in a moment" forever.
       if (failure === "grade_unsupported") {
         setPhase("unsupported");
         return;
       }
-      // Truthful topology fallback: assessment-svc being unconfigured or
-      // unreachable is a DISTINGUISHABLE error (the BFF's SERVICE_UNCONFIGURED /
-      // SERVICE_UNREACHABLE envelope surfaced by the transport). No session or
-      // answers exist yet, so hand the flow to the legacy local baseline —
-      // which persists via the web BFF — instead of dead-ending the parent on
-      // a generic retry card that can never succeed.
-      if (failure === "service_unavailable") {
-        // The legacy quiz is only a valid hand-off where the server allows it
-        // (dev / explicitly self-contained topologies). In production a
-        // missing assessment-svc is an operator error — show the honest
-        // error card rather than silently downgrading the baseline.
+      if (!isSchoolProctor && failure === "service_unavailable") {
         let allowLegacy = true;
         try {
           const res = await fetch("/api/onboarding/baseline-config", { headers: { accept: "application/json" } });
@@ -406,14 +543,49 @@ export default function AdaptiveBaselineRunner({
     }
   }
 
+  const autoStartedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!isSchoolProctor || !autoResume || autoStartedRef.current) return;
+    autoStartedRef.current = true;
+    void start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSchoolProctor, autoResume]);
+
   async function finish(sid: string, exitTicket?: BaselineExitTicket) {
+    setConnectionLost(null);
     setPhase("finalizing");
-    // Finalize builds the learning profile server-side. A failed finalize must
-    // NOT advance to brain-review with a fake "All done!" — the answers are
-    // persisted server-side, so surface an honest, retryable error instead.
     const r = await finalizeAdaptiveBaseline(learnerId, sid, exitTicket);
     if (r.status !== "success") {
+      const error = r.status === "error" ? r.error : undefined;
+      // School staff: policy or consent withdrawn, or the connection dropped.
+      if (handleSchoolProctorWriteFailure(error?.code, () => finish(sid, exitTicket), null)) {
+        return;
+      }
+      if (classifyRunWriteFailure(error) === "consent_required") {
+        openConsentStep();
+        return;
+      }
+      // WHY the finalize did not go through, classified from the server's
+      // typed refusal. It used to be one generic card whatever the cause: a
+      // required input that went missing mid-run, a missing grade and a
+      // dropped connection all read "try again".
+      const failure = finalizeFailureFrom(error ?? null);
+      if (isLearner && failure.kind === "prerequisites") {
+        // A grown-up has something to do. The learner gets the neutral
+        // waiting screen and no reason.
+        setPhase("waiting");
+        return;
+      }
+      setFinalizeFailure(failure);
       setPhase("finalizeError");
+      return;
+    }
+    setFinalizeFailure(null);
+    // Decision 6: school staff never see the finalized profile, levels, or
+    // scores, and `/placements` is never called — render the plain "saved, the
+    // family will review it" receipt immediately.
+    if (isSchoolProctor) {
+      setPhase("proctorFinished");
       return;
     }
     setPhase("result");
@@ -430,19 +602,15 @@ export default function AdaptiveBaselineRunner({
 
   /** Shared post-response bookkeeping for commit() and skip(). */
   function applyOutcome(data: RespondBaselineResult, message: string) {
-    // Neutral acknowledgement only — never correct/incorrect during the core.
+    activeOperationId.current = null;
+    setConnectionLost(null);
     setToast(message);
     setTimeout(() => setToast(null), 1400);
     setPendingChoice(null);
-    // The phase AFTER this answer governs how the NEXT item must be answered.
     inRetest.current = data.phase === "supported_retest";
     setAnswered(data.itemsAnswered);
     if (data.done || !data.item) {
-      // "We have what we need at this level" — the server's early-done signal
-      // (two skips in a row) gets its own completion copy; claiming "all done,
-      // we adapted N activities" here would read as if the skips were scored.
       setEarlyDone(data.earlyDone === true);
-      // Exit ticket first (learner voice) — finalize happens when it's done.
       setPhase("exitTicket");
       return;
     }
@@ -452,8 +620,6 @@ export default function AdaptiveBaselineRunner({
     if (readAloud === "always" && !isDecodingItem(data.item) && data.item.prompt) {
       speak(data.item.prompt, data.item);
     }
-    // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
-    // BREAK_EVERY scored answers (the existing cadence) — whichever comes first.
     const atSectionBoundary = data.offerBreak === true;
     const atEveryFive =
       data.itemsAnswered > 0 &&
@@ -472,8 +638,6 @@ export default function AdaptiveBaselineRunner({
     const foregroundExposureMs = Math.max(0, rawElapsed - pausedTotal);
     const supportRendered = Boolean(inRetest.current && item?.support);
     const supportUsed = Boolean(supportRendered && (supportOpened || Boolean(item?.support?.hint)));
-    // When speech mode was selected in the pre-check, choice cards are still
-    // answered via touch/pointer; record actualResponseMode honestly.
     const actualResponseMode =
       responseMode === "speech" ? "touch" : (responseMode ?? "touch");
     return {
@@ -499,7 +663,7 @@ export default function AdaptiveBaselineRunner({
         breakTaken: breaksTaken.current > 0,
         selectedResponseMode: responseMode ?? "touch",
         actualResponseMode,
-        partnerAssisted: responseMode === "partner",
+        partnerAssisted: isSchoolProctor || responseMode === "partner",
       },
     };
   }
@@ -507,10 +671,14 @@ export default function AdaptiveBaselineRunner({
   async function commit(
     choiceOverride?: string,
     frozenTiming?: ReturnType<typeof snapshotTelemetry>,
+    operationIdOverride?: string,
   ) {
     const choiceId = choiceOverride ?? pendingChoice;
     if (busy || !item || !sessionId || !choiceId) return;
     const snap = frozenTiming ?? snapshotTelemetry(false);
+    const opId = operationIdOverride ?? activeOperationId.current ?? makeBaselineOperationId();
+    activeOperationId.current = opId;
+    setConnectionLost(null);
     setBusy(true);
     const r = await respondAdaptiveBaseline(
       learnerId,
@@ -520,18 +688,23 @@ export default function AdaptiveBaselineRunner({
       snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
-      snap,
+      { ...snap, operationId: opId },
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      if (handleRunWriteFailure(r.status === "error" ? r.error : undefined)) return;
       // The server prepares the NEXT item BEFORE persisting this answer, so an
       // llm_required generation failure commits nothing at all rather than
       // substitute a bank item. The pending choice is still selected on the
       // card, and replaying the identical request with its FROZEN timing is
       // the honest resume.
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
-        resumePaused.current = () => commit(choiceId, snap);
+        resumePaused.current = () => commit(choiceId, snap, opId);
         setPhase("paused");
+        return;
+      }
+      const heldLabel = item.choices.find((ch) => ch.id === choiceId)?.label ?? choiceId;
+      if (handleSchoolProctorWriteFailure(r.error?.code, () => commit(choiceId, snap, opId), heldLabel)) {
         return;
       }
       setPhase("error");
@@ -541,9 +714,15 @@ export default function AdaptiveBaselineRunner({
   }
 
   // "Skip this one" — always available, zero measurement effect (ADR 0009 §4).
-  async function skip(frozenTiming?: ReturnType<typeof snapshotTelemetry>) {
+  async function skip(
+    frozenTiming?: ReturnType<typeof snapshotTelemetry>,
+    operationIdOverride?: string,
+  ) {
     if (busy || !item || !sessionId) return;
     const snap = frozenTiming ?? snapshotTelemetry(true);
+    const opId = operationIdOverride ?? activeOperationId.current ?? makeBaselineOperationId();
+    activeOperationId.current = opId;
+    setConnectionLost(null);
     setBusy(true);
     const r = await skipAdaptiveBaselineItem(
       learnerId,
@@ -552,13 +731,17 @@ export default function AdaptiveBaselineRunner({
       snap.foregroundExposureMs,
       inRetest.current,
       item.servedItemId,
-      snap,
+      { ...snap, operationId: opId },
     );
     setBusy(false);
     if (r.status !== "success" || !r.data) {
+      if (handleRunWriteFailure(r.status === "error" ? r.error : undefined)) return;
       if (isBaselineItemUnavailable(r.status === "error" ? r.error : undefined)) {
-        resumePaused.current = () => skip(snap);
+        resumePaused.current = () => skip(snap, opId);
         setPhase("paused");
+        return;
+      }
+      if (handleSchoolProctorWriteFailure(r.error?.code, () => skip(snap, opId), null)) {
         return;
       }
       setPhase("error");
@@ -571,13 +754,218 @@ export default function AdaptiveBaselineRunner({
   async function retryPaused() {
     const again = resumePaused.current;
     if (!again) {
-      setPhase(sessionId ? "item" : "intro");
+      setPhase(sessionId ? "item" : isSchoolProctor ? "assent" : "intro");
       return;
     }
     setPhase(sessionId ? "item" : "loading");
     await again();
   }
 
+
+  async function pauseProctorForBreak() {
+    if (!isSchoolProctor || !sessionId) return;
+    const r = await pauseAdaptiveBaseline(learnerId, sessionId, "break");
+    if (r.status === "error") {
+      handleSchoolProctorWriteFailure(r.error?.code, pauseProctorForBreak, null);
+    }
+  }
+
+  function renderProctorHeader(itemControls?: React.ReactNode) {
+    return (
+      <header className="relative z-40 flex flex-wrap items-center justify-between gap-3 border-b border-default bg-surface px-4 py-3 sm:px-8">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="inline-flex min-h-[36px] items-center gap-2 rounded-sm border border-subtle bg-card px-3 py-1.5 text-sm font-bold text-ink">
+            <img src="/assets/cloud-coach.png" alt="" className="w-[26px]" aria-hidden /> Discovery
+          </span>
+          {connectionLost && (
+            <span
+              data-testid="proctor-offline-chip"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900"
+            >
+              <WifiOff className="size-3.5" aria-hidden />
+              {tOffline("offline")}
+            </span>
+          )}
+        </div>
+
+        <div
+          role="status"
+          aria-label={tp("attributionAriaLabel")}
+          data-testid="proctor-attribution-banner"
+          className="inline-flex flex-wrap items-center gap-2 rounded-full border border-default bg-card px-3.5 py-1.5 text-xs sm:text-sm font-semibold text-ink"
+        >
+          <span>{tp("attributionBanner", { staffName: staffDisplayName, learnerName: name })}</span>
+          <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-bold text-action">
+            {tp("adultMediatedBadge")}
+          </span>
+        </div>
+
+        {itemControls ? (
+          <div className="flex flex-wrap items-center gap-2">{itemControls}</div>
+        ) : (
+          <span className="text-xs font-semibold text-muted">{tp("autoSavedNote")}</span>
+        )}
+      </header>
+    );
+  }
+
+  const connectionLostModal =
+    isSchoolProctor && connectionLost ? (
+      <div className="fixed inset-0 z-30 grid place-items-center bg-ink/45 px-6 pt-16">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="proctor-connection-lost-title"
+          data-testid="proctor-connection-lost"
+          className="w-full max-w-[520px] rounded-lg border border-default bg-card p-8 text-center text-ink"
+        >
+          <DialogTrap onClose={() => setConnectionLost(null)} />
+          <div className="mx-auto grid size-14 place-items-center rounded-full bg-amber-50 text-amber-800">
+            <WifiOff className="size-6" aria-hidden />
+          </div>
+          <h2 id="proctor-connection-lost-title" className="mt-4 font-heading text-2xl font-semibold text-ink">
+            {tp("connectionLostTitle")}
+          </h2>
+          <p className="mx-auto mt-2.5 max-w-md text-base leading-relaxed text-ink-2">
+            {tp("connectionLostBody")}
+          </p>
+          {connectionLost.heldChoiceLabel && (
+            <p className="mx-auto mt-4 inline-flex items-center rounded-full border border-default bg-surface px-4 py-1.5 text-sm font-semibold text-ink">
+              {tp("heldSelectionLabel", { choice: connectionLost.heldChoiceLabel })}
+            </p>
+          )}
+          <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void connectionLost.retry()}
+              className={cn(
+                "min-h-[52px] rounded-sm bg-action px-7 font-heading text-base font-semibold text-action-fg hover:bg-action-hover disabled:opacity-60",
+                PROCTOR_FOCUS,
+              )}
+            >
+              {tc("actions.tryAgain")}
+            </button>
+            <button
+              type="button"
+              onClick={() => router.push(homeHref)}
+              className={cn(
+                "min-h-[52px] rounded-sm border border-default bg-card px-6 text-base font-semibold text-ink hover:bg-surface",
+                PROCTOR_FOCUS,
+              )}
+            >
+              {tp("backToLearner")}
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : null;
+
+  function wrapProctorCenter(content: React.ReactNode) {
+    return (
+      <div data-workspace-theme="warm" className={SHELL}>
+        {renderProctorHeader()}
+        <main className="flex flex-1 items-center justify-center px-6 py-10 text-center">
+          {content}
+        </main>
+        {connectionLostModal}
+      </div>
+    );
+  }
+
+  // ── School-proctor terminal & calm mid-run stop states (Decisions 5 & 6) ──
+  if (phase === "proctorFinished") {
+    return wrapProctorCenter(
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="proctor-finished"
+        className="w-full max-w-[540px] rounded-lg border border-default bg-card px-8 py-10 text-center"
+      >
+        <div className="mx-auto grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-700">
+          <Check className="size-7" aria-hidden />
+        </div>
+        <h1 className="mt-4 font-heading text-2xl sm:text-3xl font-bold text-ink">
+          {tp("finishedTitle", { name })}
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-ink-2">
+          {tp("finishedBody", { name })}
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className={cn(
+            "mt-7 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-sm bg-action px-8 font-heading text-lg font-semibold text-action-fg hover:bg-action-hover",
+            PROCTOR_FOCUS,
+          )}
+        >
+          {tp("backToLearner")} <ArrowRight className="size-5" aria-hidden />
+        </button>
+      </div>,
+    );
+  }
+
+  if (phase === "policyWithdrawn") {
+    return wrapProctorCenter(
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="proctor-policy-withdrawn"
+        className="w-full max-w-[560px] rounded-lg border border-default bg-card px-8 py-10 text-center"
+      >
+        <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#EBF7F8] text-[#0E7490]">
+          <Pause className="size-6" aria-hidden />
+        </div>
+        <h1 className="mt-4 font-heading text-2xl sm:text-3xl font-semibold text-ink">
+          {tp("policyWithdrawnTitle")}
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-ink-2">
+          {tp("policyWithdrawnBody", { name })}
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className={cn(
+            "mt-7 inline-flex min-h-[52px] items-center justify-center rounded-sm bg-action px-8 font-heading text-lg font-semibold text-action-fg hover:bg-action-hover",
+            PROCTOR_FOCUS,
+          )}
+        >
+          {tp("backToLearner")}
+        </button>
+      </div>,
+    );
+  }
+
+  if (phase === "consentWithdrawn") {
+    return wrapProctorCenter(
+      <div
+        role="status"
+        aria-live="polite"
+        data-testid="proctor-consent-withdrawn"
+        className="w-full max-w-[560px] rounded-lg border border-default bg-card px-8 py-10 text-center"
+      >
+        <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#EBF7F8] text-[#0E7490]">
+          <Pause className="size-6" aria-hidden />
+        </div>
+        <h1 className="mt-4 font-heading text-2xl sm:text-3xl font-semibold text-ink">
+          {tp("consentWithdrawnTitle")}
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-ink-2">
+          {tp("consentWithdrawnBody", { name })}
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className={cn(
+            "mt-7 inline-flex min-h-[52px] items-center justify-center rounded-sm bg-action px-8 font-heading text-lg font-semibold text-action-fg hover:bg-action-hover",
+            PROCTOR_FOCUS,
+          )}
+        >
+          {tp("backToLearner")}
+        </button>
+      </div>,
+    );
+  }
 
   if (phase === "intro") {
     return (
@@ -600,7 +988,7 @@ export default function AdaptiveBaselineRunner({
           </button>
           <button
             type="button"
-            onClick={() => router.push("/parent/home")}
+            onClick={() => router.push(homeHref)}
             className="ml-0 mt-3 block w-full text-sm font-bold text-muted hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
             {c("saveLater")}
@@ -618,7 +1006,7 @@ export default function AdaptiveBaselineRunner({
   if (phase === "guardianConsent") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 text-left ">
+        <div data-testid="baseline-consent-step" className="max-w-[560px] rounded-lg bg-white px-9 py-10 text-left ">
           <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-action">{t("consentGate.kicker")}</p>
           <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("consentGate.title", { name })}</h1>
           <p className="mt-3 text-base leading-relaxed text-muted">{t("consentGate.body", { name })}</p>
@@ -649,7 +1037,7 @@ export default function AdaptiveBaselineRunner({
           </button>
           <button
             type="button"
-            onClick={() => router.push("/parent/home")}
+            onClick={() => router.push(homeHref)}
             className="mt-3 block w-full text-center text-sm font-bold text-muted hover:underline"
           >
             {t("consentGate.notNow")}
@@ -667,7 +1055,7 @@ export default function AdaptiveBaselineRunner({
   if (phase === "waiting") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
+        <div data-testid="baseline-waiting" className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(26px,4vw,34px)] font-semibold text-ink">{tw("title")}</h1>
           <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">{tw("body")}</p>
@@ -688,63 +1076,71 @@ export default function AdaptiveBaselineRunner({
   // light shell — intro, discovery, and the item run alike.
   if (phase === "assent" || phase === "declined") {
     if (phase === "declined") {
+      const declinedCard = (
+        <div className="max-w-[560px] rounded-lg bg-white p-9 ">
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("declinedTitle")}</h1>
+          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">
+            {c("declinedBody", { name })}
+          </p>
+          <button
+            type="button"
+            onClick={() => router.push(homeHref)}
+            className="mt-7 min-h-[52px] rounded-sm bg-action hover:bg-action-hover px-8 py-4 font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {isSchoolProctor ? tp("backToLearner") : c("backHome")}
+          </button>
+        </div>
+      );
+      if (isSchoolProctor) return wrapProctorCenter(declinedCard);
       return (
         <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-          <div className="max-w-[560px] rounded-lg bg-white p-9 ">
-            <h1 className="font-heading text-2xl font-bold text-ink">{t("declinedTitle")}</h1>
-            <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">
-              {c("declinedBody", { name })}
-            </p>
-            <button
-              type="button"
-              onClick={() => router.push("/parent/home")}
-              className="mt-7 rounded-sm bg-action hover:bg-action-hover px-8 py-4 font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {c("backHome")}
-            </button>
-          </div>
+          {declinedCard}
         </div>
       );
     }
+    const assentCard = (
+      <div className="max-w-[640px] rounded-lg bg-white p-9 ">
+        <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+        <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold text-ink">
+          {t("assentTitle", { name })}
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">
+          {t("assentSub")}
+        </p>
+        {assentInfo && (
+          <p className="mx-auto mt-3 max-w-md rounded-lg bg-surface p-4 text-base leading-relaxed text-muted">
+            {t("assentMore")}
+          </p>
+        )}
+        <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <button
+            type="button"
+            onClick={() => setPhase("access")}
+            className="min-h-[56px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading text-xl font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {t("assentYes")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setAssentInfo((v) => !v)}
+            className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {t("assentTellMe")}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPhase("declined")}
+            className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {t("assentNotNow")}
+          </button>
+        </div>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(assentCard);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[640px] rounded-lg bg-white p-9 ">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
-          <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold text-ink">
-            {t("assentTitle", { name })}
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">
-            {t("assentSub")}
-          </p>
-          {assentInfo && (
-            <p className="mx-auto mt-3 max-w-md rounded-lg bg-surface p-4 text-base leading-relaxed text-muted">
-              {t("assentMore")}
-            </p>
-          )}
-          <div className="mt-7 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={() => setPhase("access")}
-              className="min-h-[56px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading text-xl font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {t("assentYes")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setAssentInfo((v) => !v)}
-              className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {t("assentTellMe")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPhase("declined")}
-              className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {t("assentNotNow")}
-            </button>
-          </div>
-        </div>
+        {assentCard}
       </div>
     );
   }
@@ -752,119 +1148,155 @@ export default function AdaptiveBaselineRunner({
   // ── Access check beat: how the learner wants to answer + read-aloud.
   // Drives PRESENTATION only — never an ability signal (ADR 0009 §4).
   if (phase === "access") {
+    const accessCard = (
+      <div className="w-full max-w-[720px] rounded-lg bg-white p-9 ">
+        <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">{t("accessTitle")}</h1>
+        <p className="mt-2 text-lg text-muted">{t("accessSub")}</p>
+        <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {RESPONSE_MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              aria-pressed={responseMode === m.id}
+              onClick={() => setResponseMode(m.id)}
+              className={cn(
+                "flex min-h-[76px] items-center gap-4 rounded-lg border p-4 text-left text-xl font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                responseMode === m.id
+                  ? "border-action bg-surface"
+                  : "border-default bg-white hover:border-action",
+              )}
+            >
+              <m.icon className="size-5 shrink-0 text-action" strokeWidth={1.75} aria-hidden /> {t(m.labelKey)}
+            </button>
+          ))}
+        </div>
+        <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("readAloudTitle")}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-3">
+          {([
+            ["always", t("readAloudAlways")],
+            ["onRequest", t("readAloudOnRequest")],
+            ["off", t("readAloudOff")],
+          ] as const).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={readAloud === id}
+              onClick={() => setReadAloud(id)}
+              className={cn(
+                "min-h-[56px] rounded-sm border px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                readAloud === id ? "border-action bg-surface" : "border-default bg-white hover:border-action",
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          disabled={!responseMode}
+          onClick={start}
+          className={cn(
+            "mt-8 min-h-[56px] rounded-sm px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+            responseMode
+              ? "bg-action hover:bg-action-hover text-white "
+              : "cursor-not-allowed bg-surface-hover text-muted",
+          )}
+        >
+          {t("letsStart")} <ArrowRight className="ml-1 inline size-5" aria-hidden />
+        </button>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(accessCard);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="w-full max-w-[720px] rounded-lg bg-white p-9 ">
-          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">{t("accessTitle")}</h1>
-          <p className="mt-2 text-lg text-muted">{t("accessSub")}</p>
-          <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-            {RESPONSE_MODES.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                aria-pressed={responseMode === m.id}
-                onClick={() => setResponseMode(m.id)}
-                className={cn(
-                  "flex min-h-[76px] items-center gap-4 rounded-lg border p-4 text-left text-xl font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                  responseMode === m.id
-                    ? "border-action bg-surface"
-                    : "border-default bg-white hover:border-action",
-                )}
-              >
-                <m.icon className="size-5 shrink-0 text-action" strokeWidth={1.75} aria-hidden /> {t(m.labelKey)}
-              </button>
-            ))}
-          </div>
-          <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("readAloudTitle")}</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-3">
-            {([
-              ["always", t("readAloudAlways")],
-              ["onRequest", t("readAloudOnRequest")],
-              ["off", t("readAloudOff")],
-            ] as const).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={readAloud === id}
-                onClick={() => setReadAloud(id)}
-                className={cn(
-                  "min-h-[56px] rounded-sm border px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                  readAloud === id ? "border-action bg-surface" : "border-default bg-white hover:border-action",
-                )}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            disabled={!responseMode}
-            onClick={start}
-            className={cn(
-              "mt-8 min-h-[56px] rounded-sm px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-              responseMode
-                ? "bg-action hover:bg-action-hover text-white "
-                : "cursor-not-allowed bg-surface-hover text-muted",
-            )}
-          >
-            {t("letsStart")} <ArrowRight className="ml-1 inline size-5" aria-hidden />
-          </button>
-        </div>
+        {accessCard}
       </div>
     );
   }
 
   if (phase === "loading" || phase === "finalizing") {
+    const statusText = (
+      <p className="text-lg font-semibold text-muted">
+        {phase === "loading" ? t("settingUp") : t("buildingProfile")}
+      </p>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(statusText);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center")}>
-        <p className="text-lg font-semibold text-muted">
-          {phase === "loading" ? t("settingUp") : t("buildingProfile")}
-        </p>
+        {statusText}
       </div>
     );
   }
 
   if (phase === "finalizeError") {
+    // A learner session and a school proctor keep the plain card: the reason
+    // is the family's to see.
+    const kind = isLearner || isSchoolProctor ? "transaction" : (finalizeFailure?.kind ?? "transaction");
+    const typed: Record<FinalizeFailure["kind"], { title: string; body: string; retry: string | null }> = {
+      prerequisites: { title: tm("finalizePrereqTitle"), body: tm("finalizePrereqSub", { name }), retry: tm("finalizeCheckAgain") },
+      sessionExpired: { title: tm("finalizeExpiredTitle"), body: tm("finalizeExpiredSub", { name }), retry: null },
+      notAuthorized: { title: tm("finalizeNotAuthorizedTitle"), body: tm("finalizeNotAuthorizedSub", { name }), retry: null },
+      sessionMissing: { title: tm("finalizeMissingTitle"), body: tm("finalizeMissingSub", { name }), retry: null },
+      bankIntegrity: { title: tm("finalizeIntegrityTitle"), body: tm("finalizeIntegritySub", { name }), retry: null },
+      gradeUnresolvable: { title: tm("finalizeGradeTitle", { name }), body: tm("finalizeGradeSub", { name }), retry: tm("tryAgain") },
+      unavailable: { title: tm("finalizeUnavailableTitle"), body: tm("finalizeUnavailableSub", { name }), retry: tm("tryAgain") },
+      transaction: { title: t("finalizeErrorTitle"), body: c("finalizeErrorBody", { name }), retry: t("finalizeErrorRetry") },
+    };
+    const card = typed[kind];
+    const finalizeErrCard = (
+      <div data-testid="baseline-finalize-error" data-finalize-kind={kind} className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
+        <h1 className="font-heading text-2xl font-bold">{card.title}</h1>
+        <p className="mt-2 text-muted">{card.body}</p>
+        {!isLearner && !isSchoolProctor && finalizeFailure?.ref ? (
+          <p className="mt-2 text-xs text-muted" data-testid="baseline-finalize-ref">
+            {tm("finalizeRef", { ref: finalizeFailure.ref })}
+          </p>
+        ) : null}
+        {card.retry ? (
+          <button
+            type="button"
+            data-testid="baseline-finalize-retry"
+            onClick={() => { if (sessionId) void finish(sessionId); }}
+            className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {card.retry} <ArrowRight className="size-5" aria-hidden />
+          </button>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className="mt-3 block min-h-[44px] w-full text-sm font-bold text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        >
+          {isSchoolProctor ? tp("backToLearner") : c("finalizeErrorHome")}
+        </button>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(finalizeErrCard);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
-          <h1 className="font-heading text-2xl font-bold">{t("finalizeErrorTitle")}</h1>
-          <p className="mt-2 text-muted">
-            {c("finalizeErrorBody", { name })}
-          </p>
-          <button
-            type="button"
-            onClick={() => { if (sessionId) void finish(sessionId); }}
-            className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
-          >
-            {t("finalizeErrorRetry")} <ArrowRight className="size-5" aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push("/parent/home")}
-            className="mt-3 block w-full text-sm font-bold text-muted hover:underline"
-          >
-            {c("finalizeErrorHome")}
-          </button>
-        </div>
+        {finalizeErrCard}
       </div>
     );
   }
 
   if (phase === "error") {
+    const errCard = (
+      <div data-testid="baseline-error" className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
+        <h1 className="font-heading text-2xl font-bold">{t("startErrorTitle")}</h1>
+        <p className="mt-2 text-muted">{t("startErrorBody")}</p>
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className="mt-6 inline-flex min-h-[48px] items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        >
+          {isSchoolProctor ? tp("backToLearner") : c("startErrorHome")}
+        </button>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(errCard);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
-          <h1 className="font-heading text-2xl font-bold">{t("startErrorTitle")}</h1>
-          <p className="mt-2 text-muted">{t("startErrorBody")}</p>
-          <button
-            type="button"
-            onClick={() => router.push("/parent/home")}
-            className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
-          >
-            {c("startErrorHome")}
-          </button>
-        </div>
+        {errCard}
       </div>
     );
   }
@@ -877,24 +1309,28 @@ export default function AdaptiveBaselineRunner({
   // ships. No retry button (retry theater), no legacy quiz hand-off (it
   // cannot measure ability and is barred in production).
   if (phase === "unsupported") {
+    const unsupportedCard = (
+      <div className="max-w-[520px] rounded-lg bg-white px-9 py-10 ">
+        <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
+        <h1 className="font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
+          {t("unsupportedTitle", { name })}
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">
+          {c("unsupportedBody", { name })}
+        </p>
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className="mt-7 min-h-[52px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        >
+          {isSchoolProctor ? tp("backToLearner") : c("unsupportedHome")}
+        </button>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(unsupportedCard);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[520px] rounded-lg bg-white px-9 py-10 ">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
-          <h1 className="font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
-            {t("unsupportedTitle", { name })}
-          </h1>
-          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">
-            {c("unsupportedBody", { name })}
-          </p>
-          <button
-            type="button"
-            onClick={() => router.push("/parent/home")}
-            className="mt-7 min-h-[52px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-          >
-            {c("unsupportedHome")}
-          </button>
-        </div>
+        {unsupportedCard}
       </div>
     );
   }
@@ -904,31 +1340,35 @@ export default function AdaptiveBaselineRunner({
   // NOTHING — no bank item was quietly served in its place. Resumable by
   // design: the spot is saved and "Try again" replays the identical request.
   if (phase === "paused") {
+    const pausedCard = (
+      <div className="max-w-[520px]  bg-white px-9 py-10 ">
+        <Wrench className="mx-auto size-8 text-action" strokeWidth={1.75} aria-hidden />
+        <h1 className="mt-3 font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
+          {t("pauseTitle")}
+        </h1>
+        <p className="mx-auto mt-3 max-w-md  leading-relaxed text-muted">
+          {t("pauseBody")}
+        </p>
+        <button
+          type="button"
+          onClick={() => void retryPaused()}
+          className="mt-7 min-h-[52px]  bg-action hover:bg-action-hover px-8 font-heading  font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        >
+          {t("pauseRetry")}
+        </button>
+        <button
+          type="button"
+          onClick={() => router.push(homeHref)}
+          className="mt-3 block min-h-[44px] w-full text-sm font-bold text-muted hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+        >
+          {isSchoolProctor ? tp("backToLearner") : c("pauseExit")}
+        </button>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(pausedCard);
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[520px]  bg-white px-9 py-10 ">
-          <Wrench className="mx-auto size-8 text-action" strokeWidth={1.75} aria-hidden />
-          <h1 className="mt-3 font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
-            {t("pauseTitle")}
-          </h1>
-          <p className="mx-auto mt-3 max-w-md  leading-relaxed text-muted">
-            {t("pauseBody")}
-          </p>
-          <button
-            type="button"
-            onClick={() => void retryPaused()}
-            className="mt-7 min-h-[52px]  bg-action hover:bg-action-hover px-8 font-heading  font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-          >
-            {t("pauseRetry")}
-          </button>
-          <button
-            type="button"
-            onClick={() => router.push("/parent/home")}
-            className="mt-3 block w-full text-sm font-bold text-muted hover:underline"
-          >
-            {c("pauseExit")}
-          </button>
-        </div>
+        {pausedCard}
       </div>
     );
   }
@@ -942,78 +1382,83 @@ export default function AdaptiveBaselineRunner({
       { id: "tough" as const, icon: Heart, label: t("exitTough") },
     ];
     const WORKED = [t("exitWorkedOwn"), t("exitWorkedTogether"), t("exitWorkedBreaks"), t("exitWorkedRead")];
-    return (
-      <div data-workspace-theme="warm" className={cn(STAGE, "items-center justify-center px-6 text-center")}>
-        <div className="w-full max-w-[640px] rounded-lg bg-white p-9 ">
-          <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[84px]" aria-hidden />
-          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">
-            {t("exitTitle", { name })}
-          </h1>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {FACES.map((f) => (
+    const exitTicketCard = (
+      <div className="w-full max-w-[640px] rounded-lg bg-white p-9 ">
+        <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[84px]" aria-hidden />
+        <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">
+          {t("exitTitle", { name })}
+        </h1>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {FACES.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={exitFeeling === f.id}
+              onClick={() => setExitFeeling(exitFeeling === f.id ? undefined : f.id)}
+              className={cn(
+                "flex min-h-[96px] min-w-[110px] flex-col items-center justify-center gap-1.5 rounded-lg border text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                exitFeeling === f.id
+                  ? "border-action bg-surface"
+                  : "border-default bg-white hover:border-action",
+              )}
+            >
+              <f.icon className="size-6 text-action" strokeWidth={1.75} aria-hidden /> {f.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("exitWorkedTitle")}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-3">
+          {WORKED.map((w) => {
+            const selected = exitWorked.includes(w);
+            return (
               <button
-                key={f.id}
+                key={w}
                 type="button"
-                aria-pressed={exitFeeling === f.id}
-                onClick={() => setExitFeeling(exitFeeling === f.id ? undefined : f.id)}
+                aria-pressed={selected}
+                onClick={() =>
+                  setExitWorked((cur) => (selected ? cur.filter((x) => x !== w) : [...cur, w]))
+                }
                 className={cn(
-                  "flex min-h-[96px] min-w-[110px] flex-col items-center justify-center gap-1.5 rounded-lg border text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                  exitFeeling === f.id
-                    ? "border-action bg-surface"
-                    : "border-default bg-white hover:border-action",
+                  "min-h-[52px] rounded-sm border px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                  selected ? "border-action bg-surface" : "border-default bg-white hover:border-action",
                 )}
               >
-                <f.icon className="size-6 text-action" strokeWidth={1.75} aria-hidden /> {f.label}
+                {w}
               </button>
-            ))}
-          </div>
-          <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("exitWorkedTitle")}</p>
-          <div className="mt-3 flex flex-wrap justify-center gap-3">
-            {WORKED.map((w) => {
-              const selected = exitWorked.includes(w);
-              return (
-                <button
-                  key={w}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() =>
-                    setExitWorked((cur) => (selected ? cur.filter((x) => x !== w) : [...cur, w]))
-                  }
-                  className={cn(
-                    "min-h-[52px] rounded-sm border px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
-                    selected ? "border-action bg-surface" : "border-default bg-white hover:border-action",
-                  )}
-                >
-                  {w}
-                </button>
-              );
-            })}
-          </div>
-          <p className="mx-auto mt-5 max-w-md text-base text-muted">
-            {t("exitNote")}
-          </p>
-          <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={submitExitTicket}
-              className="min-h-[56px] rounded-sm bg-action px-9 font-heading text-xl font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {t("exitDone")}
-            </button>
-            <button
-              type="button"
-              onClick={submitExitTicket}
-              className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-            >
-              {t("exitSkip")}
-            </button>
-          </div>
+            );
+          })}
         </div>
+        <p className="mx-auto mt-5 max-w-md text-base text-muted">
+          {t("exitNote")}
+        </p>
+        <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+          <button
+            type="button"
+            onClick={submitExitTicket}
+            className="min-h-[56px] rounded-sm bg-action px-9 font-heading text-xl font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {t("exitDone")}
+          </button>
+          <button
+            type="button"
+            data-testid="baseline-exit-skip"
+            onClick={submitExitTicket}
+            className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+          >
+            {t("exitSkip")}
+          </button>
+        </div>
+      </div>
+    );
+    if (isSchoolProctor) return wrapProctorCenter(exitTicketCard);
+    return (
+      <div data-workspace-theme="warm" className={cn(STAGE, "items-center justify-center px-6 text-center")}>
+        {exitTicketCard}
       </div>
     );
   }
 
-  // FX01: "Here is where you start" sits between finalize and done.
+  // FX01: "Here is where you start" sits between finalize and done (parent/learner only).
   if (phase === "result") {
     return (
       <div data-workspace-theme="warm" className={cn(SHELL, "place-items-center grid px-6")}>
@@ -1059,35 +1504,78 @@ export default function AdaptiveBaselineRunner({
   // supported retest. Light theme by product decision — the original dark
   // stage read as gloomy, not calm.
   const readAloudBlocked = isDecodingItem(item);
+  const proctorItemControls = isSchoolProctor ? (
+    <>
+      {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
+        <button
+          type="button"
+          onClick={() => speak(item.prompt, item)}
+          className={cn(
+            "min-h-[44px] rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted hover:text-ink",
+            PROCTOR_FOCUS,
+          )}
+        >
+          {t("readToMe")}
+        </button>
+      )}
+      <span className="inline-flex min-h-[44px] items-center rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted">
+        {t("done", { count: answered })}
+      </span>
+      <button
+        type="button"
+        onClick={async () => {
+          if (sessionId) {
+            try {
+              await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
+            } catch {
+              /* best-effort; session resumes on return */
+            }
+          }
+          router.push(homeHref);
+        }}
+        className={cn(
+          "min-h-[44px] rounded-sm border border-subtle bg-card px-4 py-2 text-sm font-bold text-muted hover:text-ink",
+          PROCTOR_FOCUS,
+        )}
+      >
+        {c("finishLater")}
+      </button>
+    </>
+  ) : null;
+
   return (
-    <div className={STAGE}>
-      <header className="flex items-center justify-between px-6 py-5 sm:px-8">
-        <span className="flex items-center gap-2.5 rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
-          <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
-        </span>
-        <div className="flex items-center gap-2.5">
-          {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
+    <div data-workspace-theme={isSchoolProctor ? "warm" : undefined} className={STAGE}>
+      {isSchoolProctor ? (
+        renderProctorHeader(proctorItemControls)
+      ) : (
+        <header className="flex items-center justify-between px-6 py-5 sm:px-8">
+          <span className="flex items-center gap-2.5 rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
+            <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
+          </span>
+          <div className="flex items-center gap-2.5">
+            {readAloud !== "off" && !readAloudBlocked && item?.prompt && (
+              <button
+                type="button"
+                onClick={() => speak(item.prompt, item)}
+                className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+              >
+                {t("readToMe")}
+              </button>
+            )}
+            <span className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
+              {t("done", { count: answered })}
+            </span>
             <button
               type="button"
-              onClick={() => speak(item.prompt, item)}
+              onClick={() => router.push(homeHref)}
               className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
-              {t("readToMe")}
+              {c("finishLater")}
             </button>
-          )}
-          <span className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
-            {t("done", { count: answered })}
-          </span>
-          <button
-            type="button"
-            onClick={() => router.push("/parent/home")}
-            className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
-          >
-            {c("finishLater")}
-          </button>
-        </div>
-      </header>
-      <main className="flex flex-1 items-center justify-center px-6 pb-16 sm:px-10">
+          </div>
+        </header>
+      )}
+      <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-6 sm:px-10">
         <div className="w-full max-w-[840px]">
           {/* Four-area Discovery: the learner's per-area progress. Coverage
               STATES only (no grades, no gap language, no psychometrics) — the
@@ -1209,6 +1697,7 @@ export default function AdaptiveBaselineRunner({
               </button>
               <button
                 type="button"
+                data-testid="baseline-skip"
                 disabled={busy}
                 onClick={() => void skip()}
                 className="min-h-[56px] rounded-sm border-2 border-default px-6 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
@@ -1234,7 +1723,13 @@ export default function AdaptiveBaselineRunner({
 
       {/* ── Break overlay: a calm pause, learner-controlled, never a penalty ── */}
       {showBreak && (
-        <div className="fixed inset-0 z-30 grid place-items-center bg-ink/45 px-6" role="dialog" aria-label="Break time">
+        <div
+          className={cn("fixed inset-0 z-30 grid place-items-center bg-ink/45 px-6", isSchoolProctor && "pt-16")}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Break time"
+        >
+          <DialogTrap onClose={() => setShowBreak(false)} />
           <div className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center ">
             <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
             <h2 className="font-heading text-2xl font-semibold text-ink">{t("breakTitle")}</h2>
@@ -1247,6 +1742,7 @@ export default function AdaptiveBaselineRunner({
                 onClick={() => {
                   breaksTaken.current += 1;
                   setShowBreak(false);
+                  void pauseProctorForBreak();
                 }}
                 className="min-h-[56px] rounded-sm bg-action px-8 font-heading text-lg font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
@@ -1254,6 +1750,7 @@ export default function AdaptiveBaselineRunner({
               </button>
               <button
                 type="button"
+                data-testid="baseline-break-keep-going"
                 onClick={() => setShowBreak(false)}
                 className="min-h-[56px] rounded-sm border-2 border-default px-7 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
@@ -1268,14 +1765,14 @@ export default function AdaptiveBaselineRunner({
                   // legacy session (no discovery) it simply navigates away, as
                   // before. Navigation happens regardless — a pause that fails to
                   // reach the server must never trap the family on this screen.
-                  if (sessionId && discovery) {
+                  if (sessionId && (discovery || isSchoolProctor)) {
                     try {
                       await pauseAdaptiveBaseline(learnerId, sessionId, "finish_later");
                     } catch {
                       /* best-effort; the in-progress bundle resumes on return */
                     }
                   }
-                  router.push("/parent/home");
+                  router.push(homeHref);
                 }}
                 className="min-h-[56px] rounded-sm border-2 border-default px-6 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
@@ -1285,6 +1782,9 @@ export default function AdaptiveBaselineRunner({
           </div>
         </div>
       )}
+
+      {connectionLostModal}
     </div>
   );
 }
+

@@ -66,6 +66,11 @@ export interface ChecklistItem {
   rowIcon: ChecklistRowIcon;
   /** i18n leaf under parent.journey.checklist.items.* — never a server string. */
   labelKey: string;
+  /**
+   * Set for a required document other than the support record: the evidence
+   * type whose name is the row's title (parent.readiness.evidenceTypes.*).
+   */
+  documentTitleType?: "support_plan" | "other_authorized_evidence";
   /** Machine code for the row's status line; localized by the renderer. */
   statusKey: string;
   role: JourneyRole | null;
@@ -126,6 +131,26 @@ const STAGE_LABEL_KEY: Record<string, string> = {
   brain_approval: "brainApproval",
 };
 
+/**
+ * The canonical service names an adult's instrument `<role>_assessment`
+ * (packages/db BASELINE_EVIDENCE_TYPES); this model was written against the
+ * `<role>_report` names the brain-clone surfaces use. The projection is read
+ * as the service sends it, so with real data none of the comparisons below
+ * matched: the signed-in parent's own row read "Contributor assessment", a
+ * teacher's row lost its role label, and the parent assessment was listed
+ * twice (its stage row was never recognised as covered). Every comparison
+ * goes through this one normalizer, and both spellings are accepted.
+ */
+const CANONICAL_EVIDENCE: Record<string, string> = {
+  parent_assessment: "parent_report",
+  teacher_assessment: "teacher_report",
+  caregiver_assessment: "caregiver_report",
+  therapist_assessment: "therapist_report",
+};
+export function evidenceKind(evidenceType: string): string {
+  return CANONICAL_EVIDENCE[evidenceType] ?? evidenceType;
+}
+
 /** Evidence type → i18n leaf for a requirement row's title. */
 const EVIDENCE_LABEL_KEY: Record<string, string> = {
   parent_report: "parentAssessment",
@@ -137,8 +162,17 @@ const EVIDENCE_LABEL_KEY: Record<string, string> = {
 };
 
 function evidenceLabelKey(evidenceType: string): string {
-  return EVIDENCE_LABEL_KEY[evidenceType] ?? "contributorAssessment";
+  return EVIDENCE_LABEL_KEY[evidenceKind(evidenceType)] ?? "contributorAssessment";
 }
+
+/**
+ * Required documents that are NOT the support record itself. Each is its own
+ * requirement with its own state, so each needs its own name: they used to
+ * fall through to "Contributor assessment". The renderer reads the title from
+ * the readiness catalogue (parent.readiness.evidenceTypes.*), which already
+ * names every evidence type in every locale.
+ */
+const DOCUMENT_TITLE_TYPES: ReadonlySet<string> = new Set(["support_plan", "other_authorized_evidence"]);
 
 /**
  * Status line leaf for a requirement row. Machine codes only — the renderer
@@ -206,8 +240,37 @@ function actionsFor(entry: OnboardingReadinessEntry, status: JourneyStatus, isSe
 }
 
 /** Rows the signed-in adult owns themselves (their own instrument). */
-function isSelfRow(entry: OnboardingReadinessEntry, selfUserId: string | null): boolean {
+/**
+ * The signed-in adult's OWN obligations, as the canonical service lists them
+ * (GET …/next-action). When this is known it decides which rows are the
+ * adult's own; nothing is inferred from scope names or display data.
+ */
+export interface OwnObligations {
+  requirementIds: ReadonlySet<string>;
+  /** For obligations the service lists without a requirement id. */
+  evidenceTypes: ReadonlySet<string>;
+}
+
+export function ownObligationsFrom(
+  obligations: ReadonlyArray<{ requirementId: string | null; evidenceType: string }> | null | undefined,
+): OwnObligations | null {
+  if (!obligations) return null;
+  return {
+    requirementIds: new Set(obligations.flatMap((o) => (o.requirementId ? [o.requirementId] : []))),
+    evidenceTypes: new Set(obligations.filter((o) => !o.requirementId).map((o) => o.evidenceType)),
+  };
+}
+
+function isSelfRow(entry: OnboardingReadinessEntry, selfUserId: string | null, own: OwnObligations | null): boolean {
   if (entry.evidenceType === "iep_document" || entry.evidenceType === "learner_baseline") return false;
+  // The canonical answer wins. Without it the parent's own requirement was
+  // never recognised on real data: the service anchors it to the parent, or
+  // leaves it unanchored with scope `role_any`, and this page had neither the
+  // viewer's id nor a scope called "primary_parent" to match on. The parent
+  // saw their own assessment as somebody else's, with no Start or Resume.
+  if (own) {
+    return entry.requirementId ? own.requirementIds.has(entry.requirementId) : own.evidenceTypes.has(entry.evidenceType);
+  }
   if (!entry.member) return entry.scope === "primary_parent";
   return selfUserId != null && entry.member.id === selfUserId;
 }
@@ -216,14 +279,15 @@ function itemFromEntry(
   entry: OnboardingReadinessEntry,
   required: boolean,
   selfUserId: string | null,
+  own: OwnObligations | null,
 ): ChecklistItem {
   const status = statusForReadinessEntry(entry);
-  const isSelf = isSelfRow(entry, selfUserId);
+  const isSelf = isSelfRow(entry, selfUserId, own);
   const done = status === "complete" || status === "waived";
   // The signed-in adult's own instrument reads "Your parent assessment", not
   // "<their own name>'s parent assessment".
-  const labelKey =
-    isSelf && entry.evidenceType === "parent_report" ? "yourParentAssessment" : evidenceLabelKey(entry.evidenceType);
+  const kind = evidenceKind(entry.evidenceType);
+  const labelKey = isSelf && kind === "parent_report" ? "yourParentAssessment" : evidenceLabelKey(entry.evidenceType);
   return {
     id: `req:${entry.requirementId ?? entry.evidenceType}:${entry.member?.id ?? entry.scope}`,
     kind: "requirement",
@@ -231,8 +295,11 @@ function itemFromEntry(
     status,
     rowIcon: rowIconFor(entry, { awaitingSelf: isSelf }),
     labelKey,
+    ...(DOCUMENT_TITLE_TYPES.has(entry.evidenceType)
+      ? { documentTitleType: entry.evidenceType as "support_plan" | "other_authorized_evidence" }
+      : {}),
     statusKey: statusKeyFor(entry, status),
-    role: journeyRoleFor(entry.member?.role ?? null) ?? (entry.evidenceType === "parent_report" ? "parent" : null),
+    role: journeyRoleFor(entry.member?.role ?? null) ?? (kind === "parent_report" ? "parent" : null),
     // Suppressed for the signed-in adult's own row so the title stays "Your
     // parent assessment" rather than the family reading their own name back.
     memberName: isSelf ? null : (entry.member?.displayName ?? null),
@@ -253,6 +320,7 @@ function itemFromEntry(
 export function buildSetupChecklist(
   projection: AdaptiveOnboardingProjectionV1,
   selfUserId: string | null = null,
+  own: OwnObligations | null = null,
 ): SetupChecklist {
   const items: ChecklistItem[] = [];
 
@@ -261,7 +329,7 @@ export function buildSetupChecklist(
   // rows whenever a requirement exists; the stage row is the fallback so the
   // family still sees the task when the policy carries no requirement for it.
   const allInputs = [...projection.requiredInputs, ...projection.optionalInputs];
-  const requirementEvidence = new Set(allInputs.map((e) => e.evidenceType));
+  const requirementEvidence = new Set(allInputs.map((e) => evidenceKind(e.evidenceType)));
   // A contributor is any requirement anchored to somebody other than the
   // primary parent. When there are none, the care-team stage row is what keeps
   // "invite someone" reachable from the setup home — without it a family who
@@ -298,8 +366,8 @@ export function buildSetupChecklist(
   }
 
   // ── 2. Requirement rows (the readiness ladder, verbatim) ──────────────────
-  for (const entry of projection.requiredInputs) items.push(itemFromEntry(entry, true, selfUserId));
-  for (const entry of projection.optionalInputs) items.push(itemFromEntry(entry, false, selfUserId));
+  for (const entry of projection.requiredInputs) items.push(itemFromEntry(entry, true, selfUserId, own));
+  for (const entry of projection.optionalInputs) items.push(itemFromEntry(entry, false, selfUserId, own));
 
   // ── 3. Imported official record awaiting the guardian's claim decisions ───
   // `in_review` is a decision the family owns, not a wait on anybody else.

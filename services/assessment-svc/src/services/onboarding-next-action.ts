@@ -117,6 +117,11 @@ export interface AdultNextActionV1 {
 }
 
 const CONTRIBUTOR_AUDIENCES: readonly AdultAudience[] = ["teacher", "therapist", "caregiver"];
+/** The role-any evidence type a contributor audience may satisfy. */
+const ROLE_ANY_EVIDENCE: Readonly<Partial<Record<AdultAudience, string>>> = {
+  teacher: "teacher_assessment",
+  caregiver: "caregiver_assessment",
+};
 const isMet = (e: ReadinessRequirementEntry): boolean =>
   e.completionStatus === "completed" || e.completionStatus === "waived";
 const RUN_ACTIONS: ReadonlySet<string> = new Set([
@@ -147,8 +152,20 @@ export function evaluateAdultNextAction(input: {
   // belongs to the primary parent and to nobody else.
   const isPrimaryParentEntry = (e: ReadinessRequirementEntry) =>
     e.evidenceType === "parent_assessment" && (e.member == null || e.member.id === input.learnerParentId);
+  // A requirement ANY accepted teacher (or caregiver) may satisfy is not
+  // anchored to a person until someone satisfies it. While it is open it is
+  // each such contributor's own task: without this an accepted teacher was
+  // told they had nothing to do while readiness waited on a teacher's input.
+  // Once another person satisfies it the entry is anchored to them and is no
+  // longer this caller's. A discipline requirement is left out on purpose:
+  // whether the caller's discipline matches is not known here, so a therapist
+  // is only shown a requirement anchored to them.
+  const openToAudience = (e: ReadinessRequirementEntry) =>
+    e.member == null && e.scope === "role_any" && e.evidenceType === ROLE_ANY_EVIDENCE[actor.audience];
   const own = all.filter(({ entry }) =>
-    actor.audience === "primary_parent" ? entry.member?.id === actor.sub || isPrimaryParentEntry(entry) : entry.member?.id === actor.sub,
+    actor.audience === "primary_parent"
+      ? entry.member?.id === actor.sub || isPrimaryParentEntry(entry)
+      : entry.member?.id === actor.sub || openToAudience(entry),
   );
 
   const obligations: AdultObligation[] = own.map(({ entry, required }) => {

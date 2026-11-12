@@ -4,7 +4,7 @@
  * child-facing AI runs without an active guardian consent on file. No child data is processed by the
  * tutor before consent — the orchestrator throws `coppa_consent_required` otherwise.
  */
-import { and, asc, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { consents, consentEvents, learners, type ConsentEventRow, type ConsentRow } from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -214,6 +214,27 @@ const activeFor = (db: Db, tenantId: string, learnerId: string) =>
     .orderBy(desc(consents.grantedAt));
 
 /**
+ * Serialize every decision write for one learner: a grant, the retirement of
+ * the decision it replaces, a withdrawal, a scope change.
+ *
+ * Each of those reads the learner's active decisions and then writes. Without
+ * this, two requests that read at the same moment both decide from the same
+ * rows: two grants both insert an active decision (the second fails on the
+ * one-active-per-authority index and the caller sees a 500 for a double
+ * click), and a withdrawal that read just before a grant committed ends
+ * nothing while reporting that no consent remained. The lock is
+ * transaction-scoped and keyed by tenant and learner, so writes for other
+ * learners never wait on it. Proven with concurrent connections in
+ * __tests__/consent-decision-authority.pg.test.ts; a single-connection
+ * database cannot show the race.
+ */
+async function lockConsentDecisions(tx: Db, tenantId: string, learnerId: string): Promise<void> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext('aivo.web.consent_decision'), hashtext(${`${tenantId}:${learnerId}`}))`,
+  );
+}
+
+/**
  * Record a consent decision. ONE active decision per authority per learner
  * (migration 0073's unique index):
  *
@@ -264,6 +285,7 @@ export async function recordConsent(
   const requestedScope = new Set<string>([...BASE_CONSENT_SCOPE, ...requested]);
 
   const outcome = await db.transaction(async (tx) => {
+    await lockConsentDecisions(tx as unknown as Db, actor.tenantId, input.learnerId);
     const existing = (await activeFor(tx as unknown as Db, actor.tenantId, input.learnerId)).filter(
       (r) => r.decisionAuthority === authority,
     );
@@ -422,6 +444,7 @@ export async function revokeConsent(
 ): Promise<ConsentWithdrawal> {
   const authority = opts.decisionAuthority ?? "guardian";
   const ended = await db.transaction(async (tx) => {
+    await lockConsentDecisions(tx as unknown as Db, actor.tenantId, learnerId);
     const active = await activeFor(tx as unknown as Db, actor.tenantId, learnerId);
     const targets = authority === "guardian" ? active : active.filter((r) => r.decisionAuthority === "district");
     const now = new Date();
@@ -525,6 +548,7 @@ export async function setThirdPartyAiConsent(
   evidenceRef?: string,
 ): Promise<{ updated: boolean; id?: string; allowed?: boolean }> {
   const replacement = await db.transaction(async (tx) => {
+    await lockConsentDecisions(tx as unknown as Db, actor.tenantId, learnerId);
     const active = await activeFor(tx as unknown as Db, actor.tenantId, learnerId);
     const guardianRow = active.find((r) => r.decisionAuthority === "guardian");
     if (!guardianRow) return null;

@@ -29,6 +29,7 @@ import { getLatestSessionAdaptiveSummary, listAdaptiveDomains } from "@/lib/api/
 import { AdultEntryCheckSummary } from "@/components/learner/entry-check/AdultEntryCheckSummary";
 import { ObjectivePinSection } from "@/components/adaptive/ObjectivePinSection";
 import { OversightPanel } from "@/components/oversight/OversightPanel";
+import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEntryCard";
 
 /** D08 staff surface: when the latest lesson carried planned bridge work,
  *  name it as a prerequisite — wording never changes scoring. */
@@ -89,6 +90,10 @@ export default function TeacherAdaptiveView({ supportReasonRequired = false }: {
           <p className="text-xs text-muted">{t("subtitle")}</p>
         </div>
       </header>
+      <StaffDiscoveryEntryCard
+        learnerId={learnerId}
+        returnTo={`/teacher/students/${encodeURIComponent(learnerId)}/adaptive`}
+      />
       {/* Role-scoped subject placement summary (D01 1h; care-team-view). Fed by
           the live server allowlist projection — omitted groups render as locked
           rows, never client-filtered from a wider payload. */}

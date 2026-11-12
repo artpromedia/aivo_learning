@@ -19,6 +19,8 @@
  * Continue).
  */
 import * as React from "react";
+import type { SetupStageId } from "@/lib/onboarding/setup-roster";
+import type { OwnObligations } from "@/lib/journey/setup-checklist";
 import { useTranslations } from "next-intl";
 import type { AdaptiveOnboardingProjectionV1 } from "@/lib/api/onboarding-projection";
 import { buildSetupChecklist, resumeItemFor, type ChecklistAction, type ChecklistItem } from "@/lib/journey/setup-checklist";
@@ -43,12 +45,18 @@ export interface SetupHomeStationProps {
   onRetrySync?: () => void;
   onNavigate: (href: string) => void;
   className?: string;
+  /**
+   * The signed-in adult's own obligations from the canonical next action.
+   * When present it decides which rows read "your" and offer Start / Resume.
+   */
+  ownObligations?: OwnObligations | null;
 }
 
 export function SetupHomeStation({
   projection,
   learnerName,
   selfUserId = null,
+  ownObligations = null,
   syncPending = false,
   onRetrySync,
   onNavigate,
@@ -56,8 +64,8 @@ export function SetupHomeStation({
 }: SetupHomeStationProps) {
   const t = useTranslations("parent.journey");
   const checklist = React.useMemo(
-    () => buildSetupChecklist(projection, selfUserId),
-    [projection, selfUserId],
+    () => buildSetupChecklist(projection, selfUserId, ownObligations),
+    [projection, selfUserId, ownObligations],
   );
   const resume = resumeItemFor(checklist);
 
@@ -155,7 +163,21 @@ const secondaryActionClass =
 export interface SetupHomeChild {
   id: string;
   name: string;
+  /** The child's canonical stage from the roster, when it is known (see lib/onboarding/setup-roster). */
+  stage?: SetupStageId;
+  setupComplete?: boolean;
 }
+
+/** Roster stage id -> the stage label the stepper already uses. */
+const STAGE_LABEL_KEY: Readonly<Record<string, string>> = {
+  add_learner: "addLearner",
+  parent_assessment: "parentAssessment",
+  contributors: "contributors",
+  official_record: "officialRecord",
+  baseline: "baseline",
+  profile_review: "profileReview",
+  brain_approval: "brainApproval",
+};
 
 /**
  * Roster child picker. With no target on the link the parent chooses — even a
@@ -196,6 +218,22 @@ function SetupHomeChildList({ learners, onChoose }: { learners: SetupHomeChild[]
               {t("chooseCta", { name: child.name || tj("genericLearner") })}
             </span>
           </HomePrimaryAction>
+          {/* Where this child's setup stands, from the roster. Shown only when
+              the canonical service answered for this child: an unknown stage
+              is never drawn as "not started". */}
+          {child.stage && STAGE_LABEL_KEY[child.stage] && typeof child.setupComplete === "boolean" ? (
+            <p
+              className="mt-1 px-1 text-xs font-bold text-muted"
+              data-testid="setup-child-stage"
+              data-learner-id={child.id}
+              data-stage={child.stage}
+              data-setup-complete={child.setupComplete ? "true" : "false"}
+            >
+              {child.setupComplete
+                ? tj("checklist.groups.complete.title")
+                : tj(`stages.${STAGE_LABEL_KEY[child.stage]}`)}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>

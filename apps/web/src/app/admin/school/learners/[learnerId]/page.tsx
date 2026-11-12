@@ -7,6 +7,8 @@ import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 import { CUSTOMER_RETURN_PREFIXES } from "@/lib/admin-dashboard/navigation";
 import { getSchoolLearner, type SchoolLearnerSection } from "@/lib/admin-dashboard/sources/school-learner";
 import { SectionRetry } from "@/components/admin/SectionRetry";
+import { DistrictSchoolProctoringCard } from "@/components/admin/school-proctoring/DistrictSchoolProctoringCard";
+import { StaffDiscoveryEntryCard } from "@/components/discovery/StaffDiscoveryEntryCard";
 
 /**
  * School learner detail — /admin/school/learners/[learnerId].
@@ -89,6 +91,9 @@ export default async function SchoolLearnerPage({
   const backHref = schoolId
     ? `/admin/school/learners?school=${encodeURIComponent(schoolId)}`
     : "/admin/school/learners";
+  const currentLearnerHref = schoolId
+    ? `/admin/school/learners/${encodeURIComponent(learner.id)}?school=${encodeURIComponent(schoolId)}`
+    : `/admin/school/learners/${encodeURIComponent(learner.id)}`;
 
   return (
     <>
@@ -107,6 +112,19 @@ export default async function SchoolLearnerPage({
           </span>
         }
       />
+
+      <div className="mb-4 space-y-3">
+        <StaffDiscoveryEntryCard
+          learnerId={learner.id}
+          learnerName={learner.name}
+          returnTo={currentLearnerHref}
+        />
+        <DistrictSchoolProctoringCard
+          learnerId={learner.id}
+          learnerName={learner.name}
+          mode="readonly"
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {learner.sections.map((section) => (

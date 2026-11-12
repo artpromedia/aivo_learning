@@ -6,7 +6,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$HERE/../../.." && pwd)"
 E2E_DIR="$REPO_ROOT/e2e"
-MIN_PASSED="${DISCOVERY_UI_MIN_PASSED:-4}"
+MIN_PASSED="${DISCOVERY_UI_MIN_PASSED:-12}"
 
 log() { echo "[discovery-ui] $*"; }
 bail() {
