@@ -18,6 +18,8 @@ export type Step =
   | { kind: "scene" }
   | { kind: "move" }
   | { kind: "band" }
+  /** BalanceAlgebraNative: Check stays disabled until `units` ones are removed */
+  | { kind: "balance"; units: number }
   | { kind: "studio"; beats: number; reteachBeats: number; task: "fraction" | "scene"; correct?: number }
   | { kind: "unknown" }
   | { kind: "error" };
@@ -164,6 +166,16 @@ export class LessonScreen implements Screen {
           push(this.ending("lesson-next"));
         }
         break;
+      case "balance":
+        if (this.phase === "ask" || this.phase === "retry") {
+          out.push({ id: "band-adjuster-balance-increment", enabled: this.increments < step.units, y: 250 });
+          push(this.ending("band-check", this.increments >= step.units));
+          if (this.phase === "retry") out.push({ id: "feedback-retry", y: 420 });
+        } else {
+          out.push({ id: "feedback-ok", y: 420 });
+          push(this.ending("lesson-next"));
+        }
+        break;
       case "studio":
         this.studio(step, out, push);
         break;
@@ -256,6 +268,10 @@ export class LessonScreen implements Screen {
         const right = this.increments >= 1;
         return this.later(latency, () => this.enter(right ? "feedback" : "retry"), now);
       }
+    }
+    if (step.kind === "balance" && (this.phase === "ask" || this.phase === "retry")) {
+      if (id === "band-adjuster-balance-increment") { this.increments += 1; return; }
+      if (id === "band-check") return this.later(latency, () => this.enter("feedback"), now);
     }
     if (id === "lesson-next" && (this.phase === "feedback" || this.phase === "handback")) return this.nextStep(now);
     if (step.kind === "studio") {

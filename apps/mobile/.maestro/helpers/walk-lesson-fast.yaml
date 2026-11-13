@@ -244,6 +244,24 @@ appId: com.aivo.mobile
                   - runFlow:
                       file: submit-lesson-band.yaml
                   - evalScript: '${output.lwActed = true}'
+            # A band whose Check stays disabled until the task is worked (the
+            # balance arms it once x stands alone): the helper steps it.
+            - runFlow:
+                when:
+                  true: '${output.lwActed != true}'
+                  visible:
+                    id: "band-check"
+                    enabled: false
+                commands:
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "band-adjuster-.*-increment"
+                          enabled: true
+                      commands:
+                        - runFlow:
+                            file: submit-lesson-band.yaml
+                        - evalScript: '${output.lwActed = true}'
 
       # A shell choice. No answer key is on the wire, so the walk answers like
       # a learner: the first choice, and after the server asks for a retry
