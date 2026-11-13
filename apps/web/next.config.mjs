@@ -34,6 +34,18 @@ const nextConfig = {
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
   transpilePackages: ["@aivo/case-study-kit"],
+  // Compile the server, edge and browser bundles in separate worker processes,
+  // one after another, so each releases its memory before the next starts.
+  // Next does this by default, but only for apps with no custom webpack hook,
+  // and the next-intl plugin adds one, so it has to be asked for. Without it
+  // the whole build ran in one process that climbed to its heap ceiling.
+  // Measured on 2 cores with CI's settings (peak memory of the build's
+  // processes): 11.5 GB in one process under an 8 GB ceiling, with an
+  // earlier build's cache present; with workers, 8.4 GB under a 6 GB ceiling
+  // from a cold cache. The real-infra job's runner killed the
+  // single-process build twice on 2026-11-12/13 (run 43353381298 and the
+  // first attempt on 52c8039d).
+  experimental: { webpackBuildWorker: true },
   async redirects() {
     return [
       // The onboarding help landing maps to the new Getting Started category.

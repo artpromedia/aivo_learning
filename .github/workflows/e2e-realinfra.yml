@@ -122,14 +122,47 @@ jobs:
         run: pnpm --filter @aivo/reports-svc exec vitest run tests/artifact-store.realinfra.test.ts
 
       # ── k6 load-smoke ────────────────────────────────────────────────────────
-      # Match the image build's 8 GB heap and skip duplicate in-build checks;
-      # ci.yml independently gates this commit with turbo typecheck and lint.
+      # The web build is by far the largest process in this job, and it runs
+      # with Postgres, NATS and the object-storage server already up. Runs
+      # 43353381298 (e6261477) and the first attempt on 52c8039d lost it to the
+      # kernel: "Killed", exit 137, then "The runner has received a shutdown
+      # signal". Measured on 2 cores from a cold cache, the build's processes
+      # peak at 8.4 GB under a 6 GB heap ceiling (about 2 GB of it is outside
+      # the JavaScript heap, so the ceiling does not bound it), and a 6 GB
+      # memory limit kills the build even under a 4 GB ceiling. So the build
+      # cannot be made to fit a small runner by the ceiling alone: it gets
+      # swap to fall back on, and the runner's memory is printed so the next
+      # failure can be read.
+      - name: Report runner memory and add swap for the web build
+        run: |
+          echo "cores: $(nproc)"
+          free -m
+          swapon --show || true
+          df -h / | tail -1
+          # Best effort: without swap the job behaves as it did before.
+          if sudo fallocate -l 8G /swapfile-webbuild \
+            && sudo chmod 600 /swapfile-webbuild \
+            && sudo mkswap /swapfile-webbuild >/dev/null \
+            && sudo swapon /swapfile-webbuild; then
+            free -m
+          else
+            echo "::warning title=No swap for the web build::could not add an 8 GB swap file; the build runs on the runner's memory alone"
+          fi
+
+      # Skip duplicate in-build checks; ci.yml independently gates this commit
+      # with turbo typecheck and lint. The heap ceiling is per build worker
+      # (apps/web/next.config.mjs runs each bundle in its own). 6 GB built
+      # from a cold cache; 5 GB also built, with a cache present. If the build
+      # ever ends with "JavaScript heap out of memory", the app has outgrown
+      # this number.
       - name: Build the web app for k6
         env:
           NEXT_BUILD_TARGET: server
           NEXT_SKIP_BUILD_CHECKS: "1"
-          NODE_OPTIONS: --max-old-space-size=8192
-        run: pnpm --filter @aivo/web build
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          pnpm --filter @aivo/web build
+          free -m
 
       - name: Boot the production web app for k6
         env:
