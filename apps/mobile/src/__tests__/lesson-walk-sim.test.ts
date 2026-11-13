@@ -73,6 +73,8 @@ const LESSONS: Record<string, Step[]> = {
   "shell only": [{ kind: "choice", correct: 0 }, { kind: "teach" }, { kind: "choice", correct: 1 }, { kind: "band" }, { kind: "speak" }, { kind: "scene" }, { kind: "move" }, { kind: "choice", correct: 2 }, { kind: "choice", correct: 0 }],
   // run 42955897983: comparing fractions, the fraction studio on the learn step
   "fraction studio": [{ kind: "choice", correct: 0 }, { kind: "choice", correct: 1 }, STUDIO_FRACTION, { kind: "choice", correct: 0 }, { kind: "band" }, { kind: "speak" }, { kind: "choice", correct: 2 }, { kind: "choice", correct: 0 }],
+  // exact-release 43386977093: the balance arms Check only once x stands alone
+  "balance band": [{ kind: "teach" }, { kind: "balance", units: 3 }, { kind: "choice", correct: 0 }, { kind: "balance", units: 2 }, { kind: "speak" }],
   "scene studio": [{ kind: "teach" }, STUDIO_SCENE, { kind: "choice", correct: 1 }, { kind: "scene" }, { kind: "choice", correct: 0 }],
 };
 const DEVICES: [string, "Android" | "iOS", Partial<ModelOptions>][] = [

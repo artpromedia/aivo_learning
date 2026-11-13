@@ -1,7 +1,35 @@
 # Use the visible native controls, never an answer key. The server decides
 # whether this attempt needs a retry or has armed the shell's Next button.
+#
+# Some bands keep Check disabled until the learner has worked the task: the
+# balance (x + 3 = 7) arms "x = 4, lock it in" only once x stands alone, i.e.
+# after removing a one from both pans until the left pan is empty. Exact-release
+# 43386977093 spun 40 iterations on that card on every lane because this helper
+# only acted on an ENABLED Check. Step the adjuster the way a learner would
+# until Check arms (bounded: a stepper stops at its max and disables itself).
 appId: com.aivo.mobile
 ---
+- runFlow:
+    when:
+      visible:
+        id: "band-check"
+        enabled: false
+    commands:
+      - repeat:
+          times: 12
+          while:
+            visible:
+              id: "band-adjuster-.*-increment"
+              enabled: true
+            notVisible:
+              id: "band-check"
+              enabled: true
+          commands:
+            - tapOn:
+                id: "band-adjuster-.*-increment"
+                enabled: true
+                index: 0
+                retryTapIfNoChange: false
 - runFlow:
     when:
       visible:

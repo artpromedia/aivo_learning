@@ -54,11 +54,17 @@ tags:
       platform: iOS
     commands:
       - tapOn: "Email address"
+# CENTRE Send before tapping it (exact-release 43386977093, android shard 2):
+# the phone tab bar is an absolute overlay at the bottom of the shell, and a
+# plain reveal stopped with Send's centre under it, so the tap opened the IEP
+# tab and no seat was ever invited. Send is not the column's last control
+# (the seat list follows), so centring is reachable.
 - scrollUntilVisible:
     element:
       id: "care-team-invite-send"
     direction: DOWN
     timeout: 20000
+    centerElement: true
 - tapOn:
     id: "care-team-invite-send"
 - scrollUntilVisible:
