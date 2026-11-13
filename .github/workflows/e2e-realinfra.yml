@@ -137,9 +137,11 @@ jobs:
       # NEXT_BUILD_CACHE=off drops it. Measured cold on 2 cores, with no swap
       # and a 6.7 GB memory limit, the build then peaks at 5.8 GB under this
       # 5 GB heap ceiling and at 4.8 GB under 4 GB; under 3 GB it ends with
-      # "JavaScript heap out of memory". If it ever ends that way here, the app
-      # has outgrown the ceiling: raise it, and compare the peak this step
-      # prints with the runner's memory.
+      # "JavaScript heap out of memory". On this runner (run 43369814778): 223 s,
+      # largest process 5.6 GB with 6.7 GB available, and no swap used. If the
+      # build ever ends with that heap error here, the app has outgrown the
+      # ceiling: raise it, and compare the peak this step prints with the
+      # runner's memory.
       #
       # Skip duplicate in-build checks; ci.yml independently gates this commit
       # with turbo typecheck and lint.
