@@ -17,6 +17,9 @@ const serverBuild = process.env.NEXT_BUILD_TARGET === "server";
 // `pnpm turbo typecheck` / `pnpm turbo lint` already gate every candidate commit, and
 // re-running both inside `next build` exhausts the 4 GB builder heap.
 const skipBuildChecks = process.env.NEXT_SKIP_BUILD_CHECKS === "1";
+// Builds whose directory is thrown away afterwards (CI) set NEXT_BUILD_CACHE=off.
+// See the `webpack` hook below for what that saves.
+const persistBuildCache = process.env.NEXT_BUILD_CACHE !== "off";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -46,6 +49,19 @@ const nextConfig = {
   // single-process build twice on 2026-11-12/13 (run 43353381298 and the
   // first attempt on 52c8039d).
   experimental: { webpackBuildWorker: true },
+  // A production build also keeps webpack's cache and writes it to
+  // .next/cache/webpack, and for this app the cache is what makes the build
+  // large. Measured cold on 2 cores under a 4 GB heap ceiling: with the cache,
+  // the server bundle's worker runs out of heap with 7.1 GB of memory in use;
+  // without it the whole build completes at a 4.8 GB peak (5.8 GB under a
+  // 5 GB ceiling; under 3 GB it runs out of heap). Nothing in CI restores
+  // .next/cache, so a CI build pays for a cache it never reads back.
+  // `cache: false` is webpack's own default for a production build. A local
+  // build keeps the cache, which makes the next one faster.
+  webpack(config, { dev }) {
+    if (!dev && !persistBuildCache) config.cache = false;
+    return config;
+  },
   async redirects() {
     return [
       // The onboarding help landing maps to the new Getting Started category.

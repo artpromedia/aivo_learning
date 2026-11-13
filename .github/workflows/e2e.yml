@@ -807,9 +807,15 @@ jobs:
       - name: Build production web
         run: pnpm --filter @aivo/web build
         env:
-          # Match the image/k6 builds; ci.yml owns the separate lint/typecheck gates.
+          # Same settings as the k6 build (e2e-realinfra.yml has the
+          # measurements): no webpack disk cache, which nothing here reads
+          # back, and a 5 GB heap ceiling. Measured on 2 cores, this build
+          # peaked at 9.1 GB under the old 8 GB ceiling with the cache, on a
+          # runner with 7.9 GB of memory, and peaks at 5.8 GB with these.
+          # ci.yml owns the separate lint/typecheck gates.
           NEXT_SKIP_BUILD_CHECKS: "1"
-          NODE_OPTIONS: --max-old-space-size=8192
+          NEXT_BUILD_CACHE: "off"
+          NODE_OPTIONS: --max-old-space-size=5120
 
       # The e2e package pins @playwright/test; install it FIRST so the browser
       # below is the build that pinned version launches. Without it `npx`
