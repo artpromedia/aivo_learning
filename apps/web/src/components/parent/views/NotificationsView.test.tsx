@@ -66,8 +66,14 @@ const toast = vi.fn();
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast }) }));
 
 const MIA = { id: "learner-mia", firstName: "Mia", lastName: "Chen" } as Learner;
+// False models the roster still loading: the view has no active learner yet,
+// so its recommendations and tasks reads are not enabled.
+let rosterResolved = true;
 vi.mock("../ParentLearnerContext", () => ({
-  useParentLearners: () => ({ status: "success", learners: [MIA], activeLearner: MIA }),
+  useParentLearners: () =>
+    rosterResolved
+      ? { status: "success", learners: [MIA], activeLearner: MIA }
+      : { status: "loading", learners: [], activeLearner: undefined },
 }));
 
 import { NotificationsView } from "./NotificationsView";
@@ -92,6 +98,7 @@ let root: Root | null = null;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  rosterResolved = true;
   listNotifications.mockResolvedValue({ status: "success", data: [] });
   listParentTasks.mockResolvedValue({ status: "success", data: { tasks: [], sources: [] } });
   respondToRecommendation.mockResolvedValue({ status: "success", data: { id: "x", status: "updated", effect: "applied" } });
@@ -361,6 +368,147 @@ describe("NotificationsView — inbox return context (back preserves scroll)", (
     await settle();
     expect(scrollTo.mock.calls.length).toBe(calls);
     rect.mockRestore();
+    raf.mockRestore();
+  });
+
+  // Deploy — Staging run 43343577289 (journey-evidence, notification
+  // destinations). Right after a deploy the learner roster took 1.1 to 1.4 s,
+  // so the journey opened the row while the sections above the list were
+  // still loading. Those sections changed state before the route change
+  // committed; the view that was being left re-ran its restore check, found
+  // the context it had just saved, saw no back-navigation (the history push
+  // had not happened yet) and deleted it. The parent came back to scrollY 89
+  // and 0 from departures of 240 and 453. Both orders are covered.
+  const modelDeparture = (anchor: Element) => {
+    Object.defineProperty(window, "scrollY", { value: 240, configurable: true, writable: true });
+    anchor.getBoundingClientRect = () => ({ top: 272, bottom: 349, left: 0, right: 0, width: 0, height: 77, x: 0, y: 272, toJSON: () => ({}) });
+  };
+  const comeBackAndExpectRestore = async () => {
+    const { peekInboxReturnContext } = await import("./NotificationsView");
+    // The destination pushed one entry; the browser restored against the
+    // loading skeleton and clamped to 89.
+    window.history.pushState({}, "", window.location.href);
+    Object.defineProperty(window, "scrollY", { value: 89, configurable: true, writable: true });
+    const scrollTo = vi.fn((_x: number, y: number) => {
+      Object.defineProperty(window, "scrollY", { value: y, configurable: true, writable: true });
+    });
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      cb(0);
+      return 0;
+    });
+    const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const top = this.getAttribute?.("data-notification-id") === "n-7" ? 530 : 0;
+      return { top, bottom: top + 77, left: 0, right: 0, width: 0, height: 77, x: 0, y: top, toJSON: () => ({}) } as DOMRect;
+    });
+    act(() => root!.unmount());
+    container?.remove();
+    rosterResolved = true;
+    await render([]);
+    await settle();
+    // The row goes back to its departure viewport top (272): 530 + 89 − 272.
+    expect(scrollTo).toHaveBeenCalled();
+    expect(scrollTo.mock.calls[0][1]).toBe(347);
+    expect(peekInboxReturnContext()).toBeNull();
+    rect.mockRestore();
+    raf.mockRestore();
+  };
+
+  it("REGRESSION (Deploy — Staging run 43343577289): a row opened while the recommendations are still loading keeps its return context", async () => {
+    const rows = Array.from({ length: 12 }, (_, i) => notif(`n-${i}`));
+    listNotifications.mockResolvedValue({ status: "success", data: rows });
+    const slowRecs = deferred<{ status: "success"; data: Recommendation[] }>();
+    listRecommendations.mockReturnValue(slowRecs.promise);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root!.render(React.createElement(NotificationsView));
+    });
+    await settle();
+    const { rememberInboxReturnContext, peekInboxReturnContext } = await import("./NotificationsView");
+    const anchor = document.querySelector('[data-testid="notif-row"][data-notification-id="n-7"]')!;
+    expect(anchor).not.toBeNull();
+    modelDeparture(anchor);
+    rememberInboxReturnContext("n-7", anchor);
+
+    // The recommendations settle while this view is still mounted and the
+    // history stack is unchanged: the route change has not committed.
+    await act(async () => {
+      slowRecs.resolve({ status: "success", data: [] });
+    });
+    await settle();
+    expect(peekInboxReturnContext()).toMatchObject({ anchorId: "n-7", scrollY: 240, anchorTop: 272 });
+
+    await comeBackAndExpectRestore();
+  });
+
+  it("REGRESSION (Deploy — Staging run 43343577289): a row opened before the roster resolves keeps its return context", async () => {
+    const rows = Array.from({ length: 12 }, (_, i) => notif(`n-${i}`));
+    listNotifications.mockResolvedValue({ status: "success", data: rows });
+    listRecommendations.mockResolvedValue({ status: "success", data: [] });
+    rosterResolved = false;
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root!.render(React.createElement(NotificationsView));
+    });
+    await settle();
+    expect(listRecommendations).not.toHaveBeenCalled();
+    const { rememberInboxReturnContext, peekInboxReturnContext } = await import("./NotificationsView");
+    const anchor = document.querySelector('[data-testid="notif-row"][data-notification-id="n-7"]')!;
+    expect(anchor).not.toBeNull();
+    modelDeparture(anchor);
+    rememberInboxReturnContext("n-7", anchor);
+
+    // The roster resolves on the view that is being left: its recommendations
+    // and tasks reads start, then settle, before the route change commits.
+    rosterResolved = true;
+    await act(async () => {
+      root!.render(React.createElement(NotificationsView));
+    });
+    await settle();
+    expect(listRecommendations).toHaveBeenCalledWith(MIA.id);
+    expect(peekInboxReturnContext()).toMatchObject({ anchorId: "n-7", scrollY: 240, anchorTop: 272 });
+
+    await comeBackAndExpectRestore();
+  });
+
+  it("a row opened on the view that has just restored saves a context that view does not drop", async () => {
+    const rows = Array.from({ length: 12 }, (_, i) => notif(`n-${i}`));
+    listNotifications.mockResolvedValue({ status: "success", data: rows });
+    await render([]);
+    const { rememberInboxReturnContext, peekInboxReturnContext } = await import("./NotificationsView");
+    const first = document.querySelector('[data-testid="notif-row"][data-notification-id="n-7"]')!;
+    rememberInboxReturnContext("n-7", first);
+    window.history.pushState({}, "", window.location.href);
+    window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((cb) => {
+      cb(0);
+      return 0;
+    });
+    // Back: the remount restores and consumes the first context.
+    act(() => root!.unmount());
+    container?.remove();
+    const slowRecs = deferred<{ status: "success"; data: Recommendation[] }>();
+    listRecommendations.mockReturnValue(slowRecs.promise);
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    await act(async () => {
+      root!.render(React.createElement(NotificationsView));
+    });
+    await settle();
+    // The parent opens another row before the recommendations have settled
+    // (inside the restore's settle cap).
+    const second = document.querySelector('[data-testid="notif-row"][data-notification-id="n-3"]')!;
+    rememberInboxReturnContext("n-3", second);
+    await act(async () => {
+      slowRecs.resolve({ status: "success", data: [] });
+    });
+    await settle();
+    expect(peekInboxReturnContext()).toMatchObject({ anchorId: "n-3" });
     raf.mockRestore();
   });
 

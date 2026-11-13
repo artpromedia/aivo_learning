@@ -71,7 +71,16 @@ const CAT: Record<Recommendation["category"], { icon: LucideIcon; tint: string }
  *     left from (a fresh forward visit to the same URL never restores);
  *   - applied once, after the notification list has rendered and the sections
  *     above it have settled — bounded by a short cap so a section that never
- *     settles cannot hold the restore hostage.
+ *     settles cannot hold the restore hostage;
+ *   - restored and dropped only by a mount that FOUND it pending. A row opened
+ *     on a mount saves a context for the next mount, and the mount that saved
+ *     it never touches it. It used to: the restore check re-read the store
+ *     every time the list or the sections above changed state, so a row
+ *     opened while those sections were still loading had its context found,
+ *     judged "not a back-navigation" (the history push had not committed yet)
+ *     and deleted by the view being left. Deploy — Staging run 43343577289:
+ *     the roster took 1.1 to 1.4 s after a deploy and the journey came back
+ *     to scrollY 89 and 0 from departures of 240 and 453.
  */
 interface InboxReturnContext {
   scrollY: number;
@@ -181,16 +190,26 @@ export function NotificationsView() {
   // notification list has rendered (the anchor row exists) and the sections
   // above it have settled — or the settle cap elapses — re-place the activated
   // row where it was at departure. Bounded frames, no polling, no sleeps.
+  //
+  // The context this mount may restore is the one that was pending for this
+  // URL when it mounted, read once. Anything saved later was saved by a row
+  // opened on this mount and belongs to the mount a back-navigation produces.
+  const [pendingReturn] = React.useState<{ key: string; saved: InboxReturnContext } | null>(() => {
+    if (typeof window === "undefined") return null;
+    const key = inboxKey();
+    const saved = RETURN_CONTEXT.get(key);
+    return saved ? { key, saved } : null;
+  });
   const restoredRef = React.useRef(false);
   const listSettled = notifs.status === "success";
   const asideSettled = !recs.isFetching && !aggregate.isFetching;
   React.useEffect(() => {
-    if (restoredRef.current || !listSettled || typeof window === "undefined") return;
-    const key = inboxKey();
-    const saved = RETURN_CONTEXT.get(key);
-    if (!saved) return;
+    if (restoredRef.current || !pendingReturn || !listSettled || typeof window === "undefined") return;
+    const { key, saved } = pendingReturn;
     const consume = () => {
-      RETURN_CONTEXT.delete(key);
+      // Drop only the context this mount was handed. A newer one under the
+      // same URL was saved by a row opened here; it is not this mount's.
+      if (RETURN_CONTEXT.get(key) === saved) RETURN_CONTEXT.delete(key);
       restoredRef.current = true;
     };
     // A back-navigation lands on the entry we left with the same stack depth
@@ -203,8 +222,11 @@ export function NotificationsView() {
     let frame = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const apply = () => {
-      consume();
       frame = window.requestAnimationFrame(() => {
+        // Consumed when the scroll is applied, not when it is scheduled: a
+        // state change in the frame between cancels this callback, and the
+        // re-run must still find the restore owed.
+        consume();
         const row = document.querySelector(
           `[data-testid="notif-row"][data-notification-id="${cssEscape(saved.anchorId)}"]`,
         );
@@ -225,7 +247,7 @@ export function NotificationsView() {
       if (timer) clearTimeout(timer);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [listSettled, asideSettled]);
+  }, [listSettled, asideSettled, pendingReturn]);
 
   const [modes, setModes] = React.useState<Record<string, Mode>>({});
   const setMode = (rid: string, m: Mode) => setModes((s) => ({ ...s, [rid]: m }));

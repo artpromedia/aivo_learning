@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { resolvedId } from "../../utils/fixture-manifest";
 import { test } from "../../utils/invitation-fixtures";
 
@@ -54,6 +54,54 @@ async function settledScrollY(page: Page): Promise<number> {
   );
 }
 
+type Departure = { top: number; scrollY: number };
+
+/**
+ * Record where the activated row sits in the viewport at the instant it is
+ * activated: a capture listener on the link itself, so the reading is taken
+ * in the same event the inbox takes its own, with no layout between them. A
+ * reading taken a step earlier goes stale when a section above the list
+ * finishes loading in between (Deploy — Staging run 43343577289: the roster
+ * took over a second and the sections above were still loading at the click).
+ */
+async function recordDepartureOnActivation(open: Locator) {
+  await open.evaluate((el) => {
+    el.addEventListener(
+      "click",
+      () => {
+        const row = el.closest('[data-testid="notif-row"]');
+        if (!row) return;
+        (window as unknown as { __inboxDeparture?: Departure }).__inboxDeparture = {
+          top: row.getBoundingClientRect().top,
+          scrollY: window.scrollY,
+        };
+      },
+      { capture: true, once: true },
+    );
+  });
+}
+
+/**
+ * "restored" once the row is back where it was in the viewport at departure,
+ * or as near as the document allows (the page cannot scroll past either end);
+ * otherwise what was measured, for the failure message. The inbox restores
+ * the ROW's position, not a raw scroll offset: the sections above the list can
+ * have a different height on return (a loading card became an empty state, a
+ * task list became a notice), and a raw offset would then put a different row
+ * under the parent's eye.
+ */
+function returnContextState(row: Element, departureTop: number): string {
+  const top = row.getBoundingClientRect().top;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const restored =
+    Math.abs(top - departureTop) <= 8 ||
+    (window.scrollY <= 1 && top < departureTop) ||
+    (window.scrollY >= max - 1 && top > departureTop);
+  return restored
+    ? "restored"
+    : `row top ${Math.round(top)} (departure ${Math.round(departureTop)}), scrollY ${Math.round(window.scrollY)} of ${Math.round(max)}`;
+}
+
 test.describe("notification destinations (real staging browser)", () => {
   requireOrSkip(!BASE, "a deployed target", "E2E_BASE_URL");
   requireOrSkip(!MANIFEST, "the journey fixture manifest", "JOURNEY_FIXTURE_MANIFEST");
@@ -83,6 +131,7 @@ test.describe("notification destinations (real staging browser)", () => {
       beforeScroll,
       `the inbox must scroll to a meaningful non-zero departure position (fixture notification.destination_rows tops the parent inbox up to 12 rows on a mutating converge); got ${beforeScroll}`,
     ).toBeGreaterThanOrEqual(200);
+    await recordDepartureOnActivation(open);
     await open.click();
     await expect(page).toHaveURL(new RegExp(`${sessionId}$`));
     await expect(page.getByTestId("session-review-root")).toBeVisible({ timeout: 30_000 });
@@ -95,12 +144,21 @@ test.describe("notification destinations (real staging browser)", () => {
     await expect(returned).toHaveAttribute("data-read", "true");
     // The inbox re-applies its return context once its lists have settled —
     // observed through a bounded poll, never a sleep and never a test-side scroll.
+    // The context is the activated row's place in the viewport (see
+    // returnContextState), read from the departure recorded at the click.
+    const departure = await page.evaluate(
+      () => (window as unknown as { __inboxDeparture?: Departure }).__inboxDeparture ?? null,
+    );
+    expect(
+      departure,
+      "the departure reading did not survive the round trip: the row was not activated by a click, or the visit to the destination and back reloaded the document",
+    ).not.toBeNull();
     await expect
-      .poll(() => page.evaluate(() => window.scrollY), {
+      .poll(() => returned.evaluate(returnContextState, departure!.top), {
         timeout: 10_000,
-        message: `inbox return context was not restored (departure scrollY ${beforeScroll})`,
+        message: `inbox return context was not restored (departure scrollY ${departure!.scrollY}, row top ${Math.round(departure!.top)})`,
       })
-      .toBeGreaterThanOrEqual(Math.max(0, beforeScroll - 40));
+      .toBe("restored");
     await expect(returned).toBeInViewport();
 
     await page.reload();
