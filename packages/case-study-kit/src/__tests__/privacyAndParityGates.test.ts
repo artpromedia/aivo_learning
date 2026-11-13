@@ -1,6 +1,12 @@
 import fs from "fs";
 import path from "path";
 import { assertPublicPayloadSafety, type PublicCaseStudyPayload } from "../types";
+import {
+  PINNED_FEATURED_LEARNER_ID,
+  getFeaturedLearner,
+  getSupervisionSplit,
+  getTotalRigorStepUps,
+} from "../selectors";
 
 const PAYLOAD_FILE = path.resolve(__dirname, "../../data/public_case_study_payload.json");
 
@@ -16,13 +22,69 @@ describe("Aivo Investor Case Study — Privacy, k-Anonymity & Math Parity Gates"
     expect(() => assertPublicPayloadSafety(payload)).not.toThrow();
   });
 
-  test("reconciles exact N = 47 cohort and 27 + 14 + 6 macro channel split", () => {
+  test("reconciles exact N = 47 cohort, baseline KPIs, scaffolding (536 step-ups), and Week 5 supervision split", () => {
     expect(payload.headline_metrics.total_learners).toBe(47);
     expect(payload.blended_learner_summaries).toHaveLength(47);
+    expect(payload.headline_metrics.mean_grade_mastery_lift_pts).toBe(17.8);
+    expect(payload.headline_metrics.mean_gle_closed).toBe(1.27);
+    expect(payload.headline_metrics.learners_with_significant_gain_pct).toBe(91.5);
+    expect(payload.headline_metrics.median_weekly_monitoring_seconds).toBe(46);
+    expect(payload.headline_metrics.mean_post_checkin_4wk_lift_pts).toBe(7.4);
+
+    expect(payload.before_after_cohort_overview).toEqual({
+      before_mastery_mean: 45.3,
+      after_mastery_mean: 63.1,
+      before_gle_gap_mean: -2.05,
+      after_gle_gap_mean: -0.78,
+      before_scaffolding_gle_mean: -1.72,
+      after_scaffolding_gle_mean: -0.58,
+      before_completion_pct_mean: 50.6,
+      after_completion_pct_mean: 88.9,
+    });
+
+    expect(getTotalRigorStepUps(payload.blended_learner_summaries)).toBe(536);
+
+    const supervision = getSupervisionSplit(payload);
+    expect(supervision.flaggedCount).toBe(13);
+    expect(supervision.flaggedPct).toBe(28);
+    expect(supervision.autonomousCount).toBe(34);
+    expect(supervision.autonomousPct).toBe(72);
 
     const cardCounts = payload.pilot_footprint_summary_cards.map((c) => c.learners_count);
     expect(cardCounts).toEqual([27, 14, 6]);
     expect(cardCounts.reduce((a, b) => a + b, 0)).toBe(47);
+  });
+
+  test("reconciles pinned featured digital twin LRN-1531 and 12-week trajectory breathers", () => {
+    const featured = getFeaturedLearner(payload);
+    expect(featured.learner_id).toBe(PINNED_FEATURED_LEARNER_ID);
+    expect(featured.learning_profile).toBe("Bilingual / ELL Academic Transfer");
+    expect(featured.developmental_band).toBe("Grades 3-8 (Multi-Grade)");
+    expect(featured.before_mastery).toBe(46.0);
+    expect(featured.after_mastery).toBe(67.3);
+    expect(featured.net_mastery_gain).toBe(21.3);
+    expect(featured.before_gle_gap).toBe(-2.0);
+    expect(featured.after_gle_gap).toBe(-0.48);
+    expect(featured.gle_gap_closed).toBe(1.52);
+    expect(featured.before_completion_pct).toBe(57.1);
+    expect(featured.after_completion_pct).toBe(89.5);
+    expect(featured.rigor_step_ups).toBe(10);
+    expect(featured.domain_before_after.map((d) => [d.domain, d.before_mastery, d.after_mastery])).toEqual([
+      ["ELA", 42.0, 68.0],
+      ["Math", 52.0, 72.0],
+      ["Science", 44.0, 65.0],
+      ["SEL", 48.0, 66.0],
+      ["Speech_Fluency", 44.0, 65.5],
+    ]);
+
+    const w8 = payload.cohort_weekly_trajectory.find((w) => w.pilot_week === 8);
+    const w11 = payload.cohort_weekly_trajectory.find((w) => w.pilot_week === 11);
+    const w12 = payload.cohort_weekly_trajectory.find((w) => w.pilot_week === 12);
+    expect(w8?.mean_active_minutes).toBe(118);
+    expect(w8?.mean_assisted_accuracy).toBe(74.9);
+    expect(w11?.mean_active_minutes).toBe(126);
+    expect(w11?.mean_assisted_accuracy).toBe(76.1);
+    expect(w12?.cumulative_step_ups).toBe(536);
   });
 
   test("enforces joint k >= 5 across every (developmental_band x learning_profile) cell", () => {
@@ -78,7 +140,6 @@ describe("Aivo Investor Case Study — Privacy, k-Anonymity & Math Parity Gates"
       }
     }
 
-    // Weighted channel mean lift must reconcile with overall N=47 headline mean lift
     const weightedLift =
       payload.pilot_footprint_summary_cards.reduce(
         (acc, c) => acc + c.learners_count * c.mean_mastery_lift_pts,

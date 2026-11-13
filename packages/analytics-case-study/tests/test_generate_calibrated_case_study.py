@@ -71,6 +71,30 @@ class TestCalibratedCaseStudyGenerator(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "matching macro channel counts"):
                 gen.load_and_validate_config(p2)
 
+    def test_baseline_reconciliation_and_testimonial_pii_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_path = Path(tmp) / "baseline.json"
+            gen.main(str(gen.DEFAULT_CONFIG), str(out_path))
+            data = json.loads(out_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(data["headline_metrics"]["mean_grade_mastery_lift_pts"], 17.8)
+            self.assertEqual(data["headline_metrics"]["mean_gle_closed"], 1.27)
+            self.assertEqual(data["headline_metrics"]["median_weekly_monitoring_seconds"], 46)
+            self.assertEqual(data["headline_metrics"]["mean_post_checkin_4wk_lift_pts"], 7.4)
+            self.assertEqual(data["headline_metrics"]["learners_with_significant_gain_pct"], 91.5)
+            self.assertEqual(len(data["monitoring_checkins_feed"]), 13)
+            self.assertEqual(sum(l["rigor_step_ups"] for l in data["blended_learner_summaries"]), 536)
+            self.assertEqual(len(data["parent_testimonials"]), 6)
+
+            bad_cfg = copy.deepcopy(self.base_cfg)
+            bad_cfg["parent_testimonials"][0]["redacted_quote"] = (
+                "My son improved after moving to Doha with Rewired."
+            )
+            bad_cfg_path = Path(tmp) / "bad_pii.json"
+            bad_cfg_path.write_text(json.dumps(bad_cfg), encoding="utf-8")
+            with self.assertRaisesRegex(RuntimeError, "TESTIMONIAL PII GATE BLOCKED EXPORT"):
+                gen.main(str(bad_cfg_path), str(out_path))
+
 
 if __name__ == "__main__":
     unittest.main()
