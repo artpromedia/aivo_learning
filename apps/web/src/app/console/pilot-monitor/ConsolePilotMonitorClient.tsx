@@ -619,7 +619,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                         setSpotlightLearnerId(lrn.learner_id);
                       }
                     }}
-                    className="cursor-pointer hover:bg-surface focus:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action"
+                    className="cursor-pointer outline-action hover:outline hover:outline-1 hover:-outline-offset-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
                   >
                     <td className="px-3 py-2.5 font-mono font-bold text-ink">
                       {lrn.learner_id}

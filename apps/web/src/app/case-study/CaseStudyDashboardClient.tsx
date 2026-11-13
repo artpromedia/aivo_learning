@@ -555,7 +555,9 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
               <svg
                 viewBox={`0 0 ${chartW} ${chartH}`}
                 data-testid="scissors-crossover-svg"
-                role="img"
+                // A group, not an image: the week markers inside are focusable
+                // buttons, and an image may not contain controls.
+                role="group"
                 aria-label="12-Week Scissors Crossover dual-axis chart showing mastery rising from 45.3 to 63.1 while scaffolding offset tapers from -1.72 to -0.58 GLE"
                 className="mt-2 h-60 w-full select-none"
               >
@@ -729,7 +731,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
               {activePoint && (
                 <div
                   data-testid="active-week-readout"
-                  className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default bg-surface px-3.5 py-2.5 text-xs"
+                  className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 text-xs"
                 >
                   <div>
                     <strong className="font-mono text-ink">
@@ -973,7 +975,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                           setSpotlightLearnerId(lrn.learner_id);
                         }
                       }}
-                      className="cursor-pointer transition hover:bg-surface focus:bg-surface-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action"
+                      className="cursor-pointer outline-action hover:outline hover:outline-1 hover:-outline-offset-1 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
                     >
                       <td className="px-3 py-2.5 font-mono font-bold text-ink">
                         {lrn.learner_id}

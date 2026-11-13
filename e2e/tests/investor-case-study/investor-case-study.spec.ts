@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 function attachRuntimeErrorCollector(page: Page): string[] {
@@ -196,5 +197,37 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
     expect(articleBox!.height).toBeLessThanOrEqual(1010);
 
     expect(runtimeErrors).toEqual([]);
+  });
+
+  // The parent testimonials change put small coloured figures on tinted
+  // grounds (4.2:1 and less at 12 px) and marked the crossover chart up as an
+  // image while it holds focusable week markers. Both were found by a one-off
+  // scan after the suite had passed, so the scan is part of the suite now.
+  test("the three screens and the spotlight modal have no serious or critical accessibility violation", async ({
+    page,
+  }) => {
+    const scan = async (surface: string) => {
+      const results = await new AxeBuilder({ page }).analyze();
+      const blocking = results.violations
+        .filter((v) => v.impact === "serious" || v.impact === "critical")
+        .map((v) => `${v.id} x${v.nodes.length}: ${v.nodes[0]?.target.join(" ")}`);
+      expect(blocking, `${surface}: serious or critical axe violations`).toEqual([]);
+    };
+
+    for (const [surface, url] of [
+      ["public case study", "/case-study"],
+      ["pilot monitor console", "/console/pilot-monitor"],
+      ["investor teaser", "/admin/investor-teaser"],
+    ] as const) {
+      await page.goto(url, { waitUntil: "networkidle" });
+      await scan(surface);
+    }
+
+    // The opened row keeps focus behind the modal, so its focus state is
+    // scanned with it: that state is where the roster's figures failed.
+    await page.goto("/case-study", { waitUntil: "networkidle" });
+    await page.locator('[data-testid="learner-roster-table"] tbody tr').first().click();
+    await expect(page.getByTestId("learner-spotlight-modal")).toBeVisible();
+    await scan("spotlight modal over the roster");
   });
 });

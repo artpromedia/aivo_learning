@@ -195,7 +195,7 @@ export function InvestorTeaserClient({ payload }: InvestorTeaserClientProps) {
             <span className="font-mono text-sm font-extrabold text-ink">
               +{headline_metrics.mean_gle_closed} GLE
             </span>
-            <span className="block font-mono text-xs text-journey-status-decision-fg">
+            <span className="block font-mono text-xs text-ink-2">
               Scaff {before_after_cohort_overview.before_scaffolding_gle_mean}→
               {before_after_cohort_overview.after_scaffolding_gle_mean}G
             </span>

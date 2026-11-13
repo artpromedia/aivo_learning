@@ -363,7 +363,7 @@ export function LearnerSpotlightModal({
                   {learner.milestone_checkpoints.map((ms) => (
                     <div
                       key={ms.pilot_week}
-                      className="flex items-center justify-between rounded-lg bg-surface px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded-lg border border-subtle bg-card px-3 py-2 text-xs"
                     >
                       <span className="font-semibold text-ink-2">{ms.stage_label}</span>
                       <div className="text-right font-mono">
