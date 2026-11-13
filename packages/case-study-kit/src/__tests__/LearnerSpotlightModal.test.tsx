@@ -1,15 +1,27 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, vi } from "vitest";
 import { LearnerSpotlightModal } from "../components/LearnerSpotlightModal";
 import { getValidatedCaseStudyPayload } from "../payload";
+import {
+  getFeaturedLearner,
+  getSpotlightTestimonialForLearner,
+} from "../selectors";
 
 describe("LearnerSpotlightModal interactive Before/After Case Card", () => {
-  const payload = getValidatedCaseStudyPayload();
-  const sampleLearner = payload.blended_learner_summaries[0];
-  const sampleCheckin = payload.monitoring_checkins_feed[0];
+  afterEach(() => {
+    cleanup();
+  });
 
-  test("renders 5-domain radar polygon by default, toggles to shift bars, and supports keyboard navigation", () => {
+  const payload = getValidatedCaseStudyPayload();
+  const sampleLearner = getFeaturedLearner(payload);
+  const sampleCheckin = payload.monitoring_checkins_feed[0];
+  const pathwayTestimonial = getSpotlightTestimonialForLearner(
+    payload.parent_testimonials,
+    sampleLearner
+  );
+
+  test("renders 5-domain radar polygon, unlinked pathway parent voice, Shift Bars toggle, and keyboard nav", () => {
     const onClose = vi.fn();
     const onNavigate = vi.fn();
 
@@ -17,6 +29,7 @@ describe("LearnerSpotlightModal interactive Before/After Case Card", () => {
       <LearnerSpotlightModal
         learner={sampleLearner}
         checkinEvent={sampleCheckin}
+        pathwayTestimonial={pathwayTestimonial}
         onClose={onClose}
         onNavigate={onNavigate}
       />
@@ -24,6 +37,9 @@ describe("LearnerSpotlightModal interactive Before/After Case Card", () => {
 
     expect(screen.getByTestId("learner-spotlight-modal")).toBeTruthy();
     expect(screen.getByTestId("spotlight-radar-svg")).toBeTruthy();
+    expect(screen.getByTestId("spotlight-pathway-parent-voice").textContent).toContain(
+      `Unlinked pathway perspective • Not tied to ${sampleLearner.learner_id}`
+    );
 
     fireEvent.click(screen.getByRole("button", { name: /Shift Bars/i }));
     expect(screen.getByTestId("spotlight-bars-view")).toBeTruthy();

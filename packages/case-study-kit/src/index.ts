@@ -1,6 +1,11 @@
 export * from "./types";
+export * from "./selectors";
 export { getValidatedCaseStudyPayload } from "./payload";
 export {
   LearnerSpotlightModal,
   type LearnerSpotlightModalProps,
 } from "./components/LearnerSpotlightModal";
+export {
+  ParentTestimonialsSection,
+  type ParentTestimonialsSectionProps,
+} from "./components/ParentTestimonialsSection";

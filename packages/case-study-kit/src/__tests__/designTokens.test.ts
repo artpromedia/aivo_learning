@@ -18,6 +18,7 @@ const SCREENS = [
   "apps/web/src/app/console/pilot-monitor/ConsolePilotMonitorClient.tsx",
   "apps/web/src/app/investor-teaser/InvestorTeaserClient.tsx",
   "packages/case-study-kit/src/components/LearnerSpotlightModal.tsx",
+  "packages/case-study-kit/src/components/ParentTestimonialsSection.tsx",
 ];
 /** Tailwind families with no token behind them in apps/web/tailwind.config.ts. */
 const STOCK_FAMILIES =
