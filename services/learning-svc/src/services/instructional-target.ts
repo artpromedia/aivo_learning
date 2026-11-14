@@ -47,10 +47,10 @@ import {
   canonicalTargetIdentity,
   RESOLVED_TARGET_SCHEMA_VERSION,
 } from "@aivo/aivo-intelligence-contracts";
-import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
-import { TEACHER_OBJECTIVE_UNBOUND } from "@aivo/pedagogy";
+import type { CanonicalCurriculumTargetLike, CurriculumSourceAnchor } from "@aivo/pedagogy";
+import { TEACHER_OBJECTIVE_UNBOUND, normalizeSourceAnchor, normalizeTeacherConstraints } from "@aivo/pedagogy";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { curriculumObjectiveStandards, curriculumUnitObjectives, curriculumVersionUnits } from "@aivo/db";
 import {
   fetchActiveWeeklyPlan,
@@ -270,6 +270,14 @@ export type ObjectiveDetail = {
   skillRefs: string[];
   /** proposed | confirmed | unmapped; null when an older resolver omits it. */
   mappingStatus: MappingStatus | null;
+  /**
+   * SG08: method/material lines the class source requires for THIS objective
+   * (wire contract §2). [] when the resolver reports none or omits the field
+   * — never invented. Untrusted source text, normalised to bounded lines.
+   */
+  teacherConstraints: string[];
+  /** SG08: where THIS objective sits in the class source; null when unknown. */
+  sourceAnchor: CurriculumSourceAnchor | null;
 };
 
 export function objectiveDetailsFrom(context: Record<string, unknown> | null): ObjectiveDetail[] {
@@ -289,6 +297,8 @@ export function objectiveDetailsFrom(context: Record<string, unknown> | null): O
           o.mappingStatus === undefined || o.mappingStatus === null
             ? null
             : normalizeMappingStatus(o.mappingStatus, skillRefs),
+        teacherConstraints: normalizeTeacherConstraints(o.teacherConstraints),
+        sourceAnchor: normalizeSourceAnchor(o.sourceAnchor),
       };
     });
 }
@@ -416,6 +426,9 @@ export interface ResolvedTargetBundle {
     selectedObjective: {
       index: number;
       id: string | null;
+      /** SG07: the plan objective's stable id + wording digest (evidence key). */
+      planObjectiveId?: string | null;
+      objectiveContentHash?: string | null;
       text: string;
       allCompleted: boolean;
     } | null;
@@ -663,6 +676,9 @@ export async function fetchObjectiveDetail(
   /** BX06: the STEERING mapped skills only (contract B). */
   skillRefs: string[];
   mappingStatus: MappingStatus;
+  /** SG08: this objective's own source requirements ([] / null when none). */
+  teacherConstraints: string[];
+  sourceAnchor: CurriculumSourceAnchor | null;
 } | null> {
   const [row] = await db
     .select({
@@ -672,6 +688,11 @@ export async function fetchObjectiveDetail(
       versionId: curriculumVersionUnits.versionId,
       skillRefs: curriculumUnitObjectives.skillRefs,
       mappingStatus: curriculumUnitObjectives.mappingStatus,
+      // SG08: read through to_jsonb so the query is valid whether or not the
+      // ingestion migration that adds these columns has been applied (a
+      // missing key is NULL, i.e. "none recorded").
+      teacherConstraints: sql<unknown>`to_jsonb(${curriculumUnitObjectives}) -> 'teacher_constraints'`,
+      sourceAnchor: sql<unknown>`to_jsonb(${curriculumUnitObjectives}) -> 'source_anchor'`,
     })
     .from(curriculumUnitObjectives)
     .innerJoin(curriculumVersionUnits, eq(curriculumUnitObjectives.unitId, curriculumVersionUnits.id))
@@ -694,6 +715,8 @@ export async function fetchObjectiveDetail(
       .filter((c: string) => c.length > 0),
     skillRefs: mappingSteers(mappingStatus, opts.proposedMappingsSteer === true) ? refs : [],
     mappingStatus,
+    teacherConstraints: normalizeTeacherConstraints(row.teacherConstraints),
+    sourceAnchor: normalizeSourceAnchor(row.sourceAnchor),
   };
 }
 
@@ -748,6 +771,9 @@ export function canonicalTargetForPlanner(
     // BX06: the objective's own steering mapping (contract C), never [].
     skillRefs: first?.skillRefs ?? [],
     mappingStatus: first?.mappingStatus ?? null,
+    // SG08: the objective's own source requirements and anchor.
+    teacherConstraints: first?.teacherConstraints ?? [],
+    sourceAnchor: first?.sourceAnchor ?? null,
   });
 
   // Supplemental practice deliberately does not steer the canonical target.
@@ -781,6 +807,10 @@ export function canonicalTargetForPlanner(
       // BX06: the ALIGNED objective's own mapping — never the default one's.
       skillRefs: alignedDetail?.skillRefs ?? [],
       mappingStatus: alignedDetail?.mappingStatus ?? null,
+      // SG08: the ALIGNED objective's own requirements — never the default
+      // objective's (a method required for objective A says nothing about B).
+      teacherConstraints: alignedDetail?.teacherConstraints ?? [],
+      sourceAnchor: alignedDetail?.sourceAnchor ?? null,
     }),
     source: "external_alignment",
   };
@@ -964,6 +994,8 @@ export async function resolveInstructionalTarget(
           // BX06: the enriched objective's own steering mapping.
           skillRefs: enriched.skillRefs,
           mappingStatus: enriched.mappingStatus,
+          teacherConstraints: enriched.teacherConstraints,
+          sourceAnchor: enriched.sourceAnchor,
         }),
       };
     } else {
@@ -998,7 +1030,7 @@ export async function resolveInstructionalTarget(
       const evidence = await fetchWeeklyObjectiveEvidence(
         opts.db,
         opts.learnerId,
-        plan.id,
+        plan,
       ).catch(() => ({ completed: new Set<number>(), deferred: new Set<number>() }));
       const selected = selectWeeklyObjective(plan, evidence.completed, evidence.deferred);
       weeklyPlanSummary = {
@@ -1009,6 +1041,8 @@ export async function resolveInstructionalTarget(
         selectedObjective: {
           index: selected.index,
           id: selected.syllabusObjectiveId,
+          planObjectiveId: selected.planObjectiveId,
+          objectiveContentHash: selected.contentHash,
           text: selected.text,
           allCompleted: selected.allCompleted,
         },

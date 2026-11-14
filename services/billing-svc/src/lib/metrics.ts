@@ -96,3 +96,7 @@ export const reconciliationDrift = createCounter(
 export const couponsCreated = createCounter("billing_coupons_created_total", ["type"]);
 
 export const couponsRedeemed = createCounter("billing_coupons_redeemed_total", ["type"]);
+
+// Tutor add-on rows the daily `billing.addon-grace-expiry` job moved from
+// grace_period to expired once their grace_ends_at had passed (G-049).
+export const tutorAddonGraceExpired = createCounter("billing_tutor_addon_grace_expired_total");

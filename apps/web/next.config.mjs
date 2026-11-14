@@ -17,6 +17,9 @@ const serverBuild = process.env.NEXT_BUILD_TARGET === "server";
 // `pnpm turbo typecheck` / `pnpm turbo lint` already gate every candidate commit, and
 // re-running both inside `next build` exhausts the 4 GB builder heap.
 const skipBuildChecks = process.env.NEXT_SKIP_BUILD_CHECKS === "1";
+// Builds whose directory is thrown away afterwards (CI) set NEXT_BUILD_CACHE=off.
+// See the `webpack` hook below for what that saves.
+const persistBuildCache = process.env.NEXT_BUILD_CACHE !== "off";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -33,6 +36,32 @@ const nextConfig = {
   // PGlite ships WASM and must not be bundled — it runs in the Node server runtime
   // (route handlers). Swapping to managed Postgres is a DATABASE_URL change only.
   serverExternalPackages: ["@electric-sql/pglite"],
+  transpilePackages: ["@aivo/case-study-kit"],
+  // Compile the server, edge and browser bundles in separate worker processes,
+  // one after another, so each releases its memory before the next starts.
+  // Next does this by default, but only for apps with no custom webpack hook,
+  // and the next-intl plugin adds one, so it has to be asked for. Without it
+  // the whole build ran in one process that climbed to its heap ceiling.
+  // Measured on 2 cores with CI's settings (peak memory of the build's
+  // processes): 11.5 GB in one process under an 8 GB ceiling, with an
+  // earlier build's cache present; with workers, 8.4 GB under a 6 GB ceiling
+  // from a cold cache. The real-infra job's runner killed the
+  // single-process build twice on 2026-11-12/13 (run 43353381298 and the
+  // first attempt on 52c8039d).
+  experimental: { webpackBuildWorker: true },
+  // A production build also keeps webpack's cache and writes it to
+  // .next/cache/webpack, and for this app the cache is what makes the build
+  // large. Measured cold on 2 cores under a 4 GB heap ceiling: with the cache,
+  // the server bundle's worker runs out of heap with 7.1 GB of memory in use;
+  // without it the whole build completes at a 4.8 GB peak (5.8 GB under a
+  // 5 GB ceiling; under 3 GB it runs out of heap). Nothing in CI restores
+  // .next/cache, so a CI build pays for a cache it never reads back.
+  // `cache: false` is webpack's own default for a production build. A local
+  // build keeps the cache, which makes the next one faster.
+  webpack(config, { dev }) {
+    if (!dev && !persistBuildCache) config.cache = false;
+    return config;
+  },
   async redirects() {
     return [
       // The onboarding help landing maps to the new Getting Started category.
@@ -72,6 +101,9 @@ const nextConfig = {
       // Safe in production: the handlers themselves fail closed (WEB_TEST_MODE
       // + AIVO_DEPLOY_ENV + x-fixture-auth), so the rewrite exposes nothing.
       { source: "/api/__test__/:path*", destination: "/api/e2e-fixtures/:path*" },
+      // Printable 1-page executive investor teaser renders outside AdminConsoleShell
+      // while preserving /admin/investor-teaser URL + X-Robots-Tag noindex headers.
+      { source: "/admin/investor-teaser", destination: "/investor-teaser" },
     ];
   },
 };

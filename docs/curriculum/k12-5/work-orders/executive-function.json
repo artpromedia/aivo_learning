@@ -3301,412 +3301,6 @@
    "rows": [
     {
      "subject": "executive-function",
-     "level": "K",
-     "subDomain": "flexible-thinking",
-     "universeEntry": "u.executive-function.aivo.flexible-thinking.k.switch-sort-rule",
-     "skillId": "aivo.executive-function.k.switch-sort-rule",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With red/blue circles and squares, begin grouping by one visible cue, then place three objects according to a replacement cue; point, place, gesture, or direct a partner with AAC to show the change.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "flexible-thinking",
-     "universeEntry": "u.executive-function.aivo.flexible-thinking.k.take-backup-choice",
-     "skillId": "aivo.executive-function.k.take-backup-choice",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "When a preferred block or art tool is unavailable in a supported activity, inspect two suitable alternatives, select one by pointing, sign or AAC, and try it; requesting a pause or help remains available.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "organization",
-     "universeEntry": "u.executive-function.aivo.organization.k.match-the-photo",
-     "skillId": "aivo.executive-function.k.match-the-photo",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Compare a cubby or work spot with its photo, identify two misplaced objects through pointing or AAC, and move or direct their placement so the space matches the visible model.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "organization",
-     "universeEntry": "u.executive-function.aivo.organization.k.pack-by-picture-list",
-     "skillId": "aivo.executive-function.k.pack-by-picture-list",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With a three-object picture list, place or direct each listed object into a bag, then unpack it into matching picture spaces; indicate an absent object through pointing, sign or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "planning",
-     "universeEntry": "u.executive-function.aivo.planning.k.first-next-last-cards",
-     "skillId": "aivo.executive-function.k.first-next-last-cards",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Arrange three pictures for a familiar job such as placing a mat, building on it and clearing it, then complete or direct the actions in that order and point to the current picture.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "planning",
-     "universeEntry": "u.executive-function.aivo.planning.k.gather-pictured-materials",
-     "skillId": "aivo.executive-function.k.gather-pictured-materials",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For a pictured collage or building plan, select each shown material from a small mixed set and place or direct it onto a ready tray; use pointing, sign or AAC to request a missing supply.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "self-monitoring",
-     "universeEntry": "u.executive-function.aivo.self-monitoring.k.check-off-each-step",
-     "skillId": "aivo.executive-function.k.check-off-each-step",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During a three-part familiar routine, move a token or check each corresponding picture after the action and point, sign or use AAC to identify the next unfinished action.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "self-monitoring",
-     "universeEntry": "u.executive-function.aivo.self-monitoring.k.two-item-work-check",
-     "skillId": "aivo.executive-function.k.two-item-work-check",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given a completed drawing/build and a two-picture checklist, point to evidence for each requirement, locate a deliberately missing part, and add it or direct the correction through AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "task-initiation",
-     "universeEntry": "u.executive-function.aivo.task-initiation.k.first-then-nonpreferred",
-     "skillId": "aivo.executive-function.k.first-then-nonpreferred",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With an agreed first-then board and an accessible short task, select its first action and begin or request an appropriate adjustment using point, sign or AAC; a preferred activity is not withheld to override distress or an unmet access need.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "task-initiation",
-     "universeEntry": "u.executive-function.aivo.task-initiation.k.start-on-signal",
-     "skillId": "aivo.executive-function.k.start-on-signal",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For a familiar task, respond to a visual, audible or tactile start cue by identifying and beginning its first step, or requesting help through point/sign/AAC; record the strategy without a one-minute deadline or speed score.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "time-awareness",
-     "universeEntry": "u.executive-function.aivo.time-awareness.k.check-whats-next",
-     "skillId": "aivo.executive-function.k.check-whats-next",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "On a three-activity schedule with the present activity marked, point, match, sign or use AAC to identify the next activity, then move the marker when the transition occurs.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "time-awareness",
-     "universeEntry": "u.executive-function.aivo.time-awareness.k.work-until-timer-ends",
-     "skillId": "aivo.executive-function.k.work-until-timer-ends",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During a learner-agreed short activity, observe a visual timer and use point/sign/AAC at its signal to mark the completed work and choose the next action; pauses and an extended work period remain available without endurance or speed scoring.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "working-memory",
-     "universeEntry": "u.executive-function.aivo.working-memory.k.copy-short-pattern",
-     "skillId": "aivo.executive-function.k.copy-short-pattern",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "View a two- or three-block arrangement or accessible movement sequence, then reproduce its order through placement, gesture or AAC-directed action after the model is covered; allow self-rehearsal and untimed responding.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
-     "level": "K",
-     "subDomain": "working-memory",
-     "universeEntry": "u.executive-function.aivo.working-memory.k.two-step-direction",
-     "skillId": "aivo.executive-function.k.two-step-direction",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After one accessible instruction to collect an object and put it in a named location, complete or direct both actions in order; a two-picture backup and point/sign/AAC response remain available.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026",
-      "life-skills-prek-fall-2026",
-      "life-skills-prek-protocols-fall-2026",
-      "executive-function-prek-fall-2026",
-      "executive-function-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "executive-function",
      "level": "1",
      "subDomain": "flexible-thinking",
      "universeEntry": "u.executive-function.aivo.flexible-thinking.1.follow-changed-rule",
@@ -3730,7 +3324,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3759,7 +3355,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3788,7 +3386,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3817,7 +3417,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3846,7 +3448,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3875,7 +3479,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3904,7 +3510,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3933,7 +3541,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3962,7 +3572,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -3991,7 +3603,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4020,7 +3634,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4049,7 +3665,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4078,7 +3696,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4107,7 +3727,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4136,7 +3758,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4165,7 +3789,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4194,7 +3820,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4223,7 +3851,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4252,7 +3882,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4281,7 +3913,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4310,7 +3944,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4339,7 +3975,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4368,7 +4006,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4397,7 +4037,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4426,7 +4068,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4455,7 +4099,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4484,7 +4130,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -4513,7 +4161,9 @@
       "executive-function-prek-fall-2026",
       "executive-function-prek-protocols-fall-2026",
       "life-skills-k-fall-2026",
-      "executive-function-k-fall-2026"
+      "life-skills-k-lessons-fall-2026",
+      "executive-function-k-fall-2026",
+      "executive-function-k-lessons-fall-2026"
      ],
      "templates": []
     }

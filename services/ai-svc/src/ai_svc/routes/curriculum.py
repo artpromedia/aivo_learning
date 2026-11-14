@@ -6,6 +6,7 @@ returns a structured "focus" object the tutor can align around.
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
@@ -127,7 +128,11 @@ async def parse_curriculum(
     # This endpoint is reachable through the public /api/ai/* rewrite, but it
     # is only meant to be called by tutor-svc. Require an internal shared
     # token so it cannot be used as a free LLM/OCR amplifier.
-    if x_internal_auth != _INTERNAL_TOKEN:
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth.encode(), _INTERNAL_TOKEN.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     if not req.text and not req.image_base64:

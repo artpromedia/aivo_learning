@@ -149,7 +149,7 @@ The destination is a navState entry carrying the intent; Back pops to the inbox 
 | Action | Owning route | Authorization | Persistence | Error state | Acceptance test |
 |---|---|---|---|---|---|
 | List inbox (web) | `GET /api/comms/in-app-notifications?unread&learnerId` | JWT subject = parent_id | none | `ErrorState` w/ retry; offline → stale cached | rows carry `destination`; server error ≠ empty |
-| List inbox (Android) | `GET /api/comms/notifications/:userId` | subject = `:userId` (or platform/district admin) | none | `DataState` error; stale cache | same |
+| List inbox (Android) | `GET /api/comms/notifications/:userId` | subject = `:userId` (or `PLATFORM_ADMIN`, or a `DISTRICT_ADMIN` of that user's own tenant; anyone else 403) | none | `DataState` error; stale cache | same |
 | Open destination | client navigation → destination read (`/api/comms/messages/[threadId]`, `/api/lesson-shell/summaries/[sessionId]`, `/api/iep/[learnerId]`, …) | resource read: recipient, tenant, role, relationship at read time | none | 404 gone · 403 revoked · wrong_role recovery | exact `threadId`/`sessionId` asserted; possession never grants |
 | Mark read (web) | `POST /api/comms/in-app-notifications/mark-read {ids:[id]}` | subject = parent_id | `read_at` set once | inline retry; navigation unaffected | persisted `readAt` asserted after reload |
 | Mark read (Android) | `POST /api/comms/notifications/:id/read` | subject = parent_id | same | inline retry (F24) | same |

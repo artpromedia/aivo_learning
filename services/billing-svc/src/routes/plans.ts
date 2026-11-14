@@ -1,6 +1,7 @@
 import { audited } from "@aivo/audit-client";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { desc, eq } from "drizzle-orm";
+import { adminScopeAllows } from "../lib/tenant-scope.js";
 import { authorizeEnrollment, withEnrollmentTransaction, certificationRequestContext, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   verifyJWT,
@@ -30,9 +31,11 @@ import {
   isPlanId,
   isPurchaseOrigin,
   isSelfServePlan,
+  isTutorAddonGranting,
   isTutorSku,
   listAmountCentsForPlan,
   normalizeStoredPlan,
+  normalizeTutorSubscriptionStatus,
   getDisplayPrice,
   ADDON_CATALOG as CANONICAL_ADDONS,
   PLAN_CATALOG as CANONICAL_PLANS,
@@ -41,7 +44,6 @@ import {
   type SubscriptionRecord,
   type SubscriptionStatus,
   type TutorSubscriptionRecord,
-  type TutorSubscriptionStatus,
 } from "@aivo/billing-entitlements";
 import {
   createPlanCheckoutSession,
@@ -92,7 +94,6 @@ import {
   activateFreeSchema,
 } from "./schemas.js";
 
-const PRIVILEGED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 const auditLog = createLogger("billing-svc.plans");
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
@@ -127,7 +128,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
 }
 
 function ensureTenantAccess(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
-  if (user.tenantId === tenantId || PRIVILEGED_ROLES.has(user.role)) return true;
+  if (user.tenantId === tenantId || adminScopeAllows(user, tenantId)) return true;
   reply.status(403).send({ error: "Access denied" });
   return false;
 }
@@ -173,20 +174,6 @@ function normalizeStatus(stripeStatus: string | null, legacy: string | null): Su
   }
 }
 
-function normalizeTutorSubStatus(s: string | null): TutorSubscriptionStatus {
-  switch ((s || "").toLowerCase()) {
-    case "active":
-      return "active";
-    case "grace_period":
-      return "grace_period";
-    case "canceled":
-    case "cancelled":
-      return "canceled";
-    default:
-      return "inactive";
-  }
-}
-
 async function loadSubscriptionRow(db: any, tenantId: string) {
   const rows = await db
     .select()
@@ -219,7 +206,13 @@ function toTutorSubRecords(rows: any[]): TutorSubscriptionRecord[] {
   const out: TutorSubscriptionRecord[] = [];
   for (const r of rows) {
     if (!isTutorSku(r.tutorSku)) continue;
-    out.push({ tutorSku: r.tutorSku, status: normalizeTutorSubStatus(r.status) });
+    out.push({
+      tutorSku: r.tutorSku,
+      status: normalizeTutorSubscriptionStatus(r.status),
+      // Read so a grace_period add-on stops counting at its end date even
+      // before the daily `billing.addon-grace-expiry` job flips the row.
+      graceEndsAt: r.graceEndsAt ?? null,
+    });
   }
   return out;
 }
@@ -1241,12 +1234,14 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const plan: PlanId = subscription?.plan ?? "free";
       const status = subscription?.status ?? "active";
       const included = getIncludedTutorSkusForPlan(plan);
+      const now = new Date();
       const purchased = tutorSubs
-        .filter((t) => t.status === "active" || t.status === "grace_period")
+        .filter((t) => isTutorAddonGranting(t, now))
         .map((t) => t.tutorSku);
       const effective = computeEffectiveTutorSkus({
         subscription,
         tutorSubscriptions: tutorSubs,
+        now,
       });
       return {
         tenantId,

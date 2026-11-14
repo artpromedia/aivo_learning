@@ -11,6 +11,7 @@ Both endpoints are intended for operator / watchdog use — guarded by the
 """
 from __future__ import annotations
 
+import hmac
 import os
 
 from fastapi import APIRouter, Header, HTTPException, status
@@ -31,7 +32,7 @@ def _check_internal_token(provided: str | None) -> None:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Admin token not configured",
         )
-    if not provided or provided != expected:
+    if not provided or not hmac.compare_digest(provided.encode(), expected.encode()):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid internal service token",

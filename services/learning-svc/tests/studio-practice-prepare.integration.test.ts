@@ -10,6 +10,13 @@
  * gate (off: nothing changes), the evidence policy (practice only), and a
  * complete walk to the server-confirmed completion for every tutor.
  *
+ * Two rows pin their studio in the lesson (Nova finance_ledger and
+ * logic_graph, whose kinds are the topic-map kind of no serving skill). They
+ * are an enumerated case below with their own strict assertions: the studio
+ * attaches as the lesson's authored model (authored_step_model, modelSource
+ * authored), never through the skill's topic row. Every other row is held to
+ * the bound-skill path exactly as before.
+ *
  * Skipped when DATABASE_URL is unset (CI runs these in the DB-backed job).
  */
 import { test, before, after } from "node:test";
@@ -61,6 +68,14 @@ async function seedFamily(grade: string): Promise<Family> {
 }
 
 const gradeFor = (entry: StudioPracticeEntry) => (entry.gradeBand === "PRE_K" ? "K" : entry.gradeBand);
+
+/** The pinned-studio rows, enumerated: kind, bound skill and the spec values the studio must show. */
+const PINNED: Record<string, { skillId: string; focus: string; values: number[] }> = {
+  "nova:finance_ledger": { skillId: "ccss-math.7.RP.A.3", focus: "discount_tax", values: [4000, 2500, 800] },
+  "nova:logic_graph": { skillId: "ccss-math.HSF.BF.A.2", focus: "recursion_trace", values: [3, 4, 5] },
+};
+const pinnedOf = (entry: StudioPracticeEntry) => PINNED[`${entry.tutor}:${entry.kind}`] ?? null;
+const PINNED_ENTRIES = STUDIO_PRACTICE_MANIFEST.filter((entry) => pinnedOf(entry));
 
 async function prepare(fam: Family, tutorSlug: string, extra: Record<string, unknown> = {}) {
   const res = await app.inject({
@@ -150,7 +165,7 @@ async function hasAuthoredLessonAt(tutor: string, grade: string): Promise<boolea
 test("gate off: an objective for a practice-only skill is served exactly as before", { skip: SKIP }, async () => {
   process.env[FLAG] = "false";
   try {
-    for (const entry of [STUDIO_PRACTICE_MANIFEST[0]!, STUDIO_PRACTICE_MANIFEST[40]!, STUDIO_PRACTICE_MANIFEST[100]!]) {
+    for (const entry of [STUDIO_PRACTICE_MANIFEST[0]!, STUDIO_PRACTICE_MANIFEST[40]!, STUDIO_PRACTICE_MANIFEST[100]!, ...PINNED_ENTRIES]) {
       const fam = await seedFamily(gradeFor(entry));
       const res = await prepare(fam, entry.tutor, { objectiveGraphSkillId: entry.skillId });
       const row = res.body.sessionId ? await sessionRow(res.body.sessionId) : null;
@@ -180,12 +195,29 @@ test("gate on: every practice lesson is served for its skill, with its studio, a
     assert.equal(shell.evidenceRole, "practice_only", where);
     assert.deepEqual(shell.graphSkillIds, [entry.skillId], where);
 
-    const gate = row.qualityGateResult as { teachingAttachment: TeachingAttachmentOutcome; servedContentPin: ServedContentPin };
+    const gate = row.qualityGateResult as { teachingAttachment: TeachingAttachmentOutcome; servedContentPin: ServedContentPin; teachingIsolationRecheck?: unknown };
+    const pinned = pinnedOf(entry);
     assert.equal(gate.teachingAttachment.status, "attached", `${where}: ${gate.teachingAttachment.reason}`);
     assert.equal(gate.teachingAttachment.kind, entry.kind, where);
     assert.equal(gate.teachingAttachment.boundSkillId, entry.skillId, where);
-    assert.equal(gate.teachingAttachment.modelSource, "bound", where);
+    assert.equal(gate.teachingAttachment.stepId, "sp-model", where);
+    assert.equal(gate.teachingAttachment.path, "segment", where);
+    if (pinned) {
+      // The studio pinned in the lesson: its authored model, not the skill's topic row.
+      assert.equal(entry.skillId, pinned.skillId, where);
+      assert.equal(gate.teachingAttachment.reason, "authored_step_model", where);
+      assert.equal(gate.teachingAttachment.modelSource, "authored", where);
+      assert.equal(gate.teachingAttachment.modelSkillId, null, where);
+      assert.equal(gate.servedContentPin.teaching.modelSource, "authored", where);
+    } else {
+      assert.equal(gate.teachingAttachment.reason, "attached_bound_skill", where);
+      assert.equal(gate.teachingAttachment.modelSource, "bound", where);
+      assert.equal(gate.teachingAttachment.modelSkillId, entry.skillId, where);
+      assert.equal(gate.servedContentPin.teaching.modelSource, "bound", where);
+    }
     assert.equal(gate.servedContentPin.teaching.kind, entry.kind, where);
+    // The final answer re-check left the studio as composed.
+    assert.equal(gate.teachingIsolationRecheck, undefined, where);
 
     // The wire: the studio is mounted on the teach step and owned by this tutor.
     const wire = res.body.lesson as { title: string; steps: { id: string; stage: string; teaching?: unknown; choices?: { correct?: boolean }[] }[] };
@@ -194,11 +226,19 @@ test("gate on: every practice lesson is served for its skill, with its studio, a
     assert.ok(owner, `${where}: no valid, owned studio on the wire`);
     assert.equal(owner!.tutor, entry.tutor, where);
     assert.equal(owner!.kind, entry.kind, where);
+    if (pinned) {
+      // The pinned spec's values are what the learner's studio shows.
+      const model = (wire.steps.find((step) => step.id === "sp-model")!.teaching as { model: { construct: string; beats: { state: Record<string, { values?: number[] }> }[] } }).model;
+      assert.equal(model.construct, pinned.focus, where);
+      const state = model.beats[0]!.state;
+      assert.deepEqual((state.finance ?? state.logic)?.values, pinned.values, where);
+    }
     assert.deepEqual([...new Set(wire.steps.map((step) => step.stage))], ["ready", "learn", "guided", "practice", "show", "reflect"], where);
     assert.doesNotMatch(JSON.stringify(wire), /"correct":\s*true/, `${where}: a keyed choice is on the learner wire`);
     routeServed.add(`${entry.tutor}:${entry.kind}`);
   }
-  assert.equal(routeServed.size, 126);
+  assert.equal(routeServed.size, 128);
+  assert.ok(Object.keys(PINNED).every((key) => routeServed.has(key)));
 });
 
 test("a grade with no authored lesson is practice only on the tutor list and at prepare; with the gate off it is closed on both", { skip: SKIP }, async () => {
@@ -255,8 +295,10 @@ test("a learner can walk a practice lesson to the server-confirmed completion, a
     if (!perTutor.has(entry.tutor)) perTutor.set(entry.tutor, entry);
   }
   assert.equal(perTutor.size, 14);
+  // Plus both pinned-studio lessons.
+  assert.equal(PINNED_ENTRIES.length, 2);
 
-  for (const entry of perTutor.values()) {
+  for (const entry of [...perTutor.values(), ...PINNED_ENTRIES]) {
     const where = `${entry.tutor}/${entry.kind}`;
     const fam = await seedFamily(gradeFor(entry));
     const prep = await prepare(fam, entry.tutor, { objectiveGraphSkillId: entry.skillId });

@@ -1,1353 +1,1498 @@
 {
   "source_commit": "8907560b900ba286ffe6763bd353af018011b16c",
-  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test in both directions. 'prepare-route-tested': the real prepare route served this studio from the AUTHORED catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts). 'compose-tested': a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts). 'practice-route-tested': no authored lesson reaches this studio; the real prepare route served it through a compiled studio-practice/v1 lesson (unscored, practice-only, no skill-graph evidence) with AIVO_FEATURE_STUDIO_PRACTICE_LESSONS on, in authored_only serving. For 114 of them the tutor has authored lessons at that grade and the practice lesson takes the place of an off-target authored pick; for 12 the tutor has no authored lesson in that grade range and the practice lessons are what the tutor serves there (the tutor list shows the grade as practice only). That gate is ON by default (product decision 2026-11-11) and can be turned off per tenant; the wrapper copy of these lessons is generated and has not had content review (services/learning-svc/tests/studio-practice-prepare.integration.test.ts). 'unverified': no serving skill maps to this studio, so no lesson of either kind reaches it. web_journey and native_journey stay 'unverified' until real browser and device journeys are run.",
+  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test in both directions. 'prepare-route-tested': the real prepare route served this studio from the AUTHORED catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts). 'compose-tested': a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts). 'practice-route-tested': no authored lesson reaches this studio; the real prepare route served it through a compiled studio-practice/v1 lesson (unscored, practice-only, no skill-graph evidence) with AIVO_FEATURE_STUDIO_PRACTICE_LESSONS on, in authored_only serving. For nova finance_ledger and logic_graph, which are the topic-map kind of no serving skill, the studio is pinned in the lesson (an authored segment, served as authored_step_model) for ccss-math.7.RP.A.3 and ccss-math.HSF.BF.A.2; those skills keep their topic-map studios (ratio_table, pattern) everywhere else. Of the 128 practice-route-tested rows, for 116 the tutor has authored lessons at that grade and the practice lesson takes the place of an off-target authored pick; for 12 the tutor has no authored lesson in that grade range and the practice lessons are what the tutor serves there (the tutor list shows the grade as practice only). That gate is ON by default (product decision 2026-11-11) and can be turned off per tenant (services/learning-svc/tests/studio-practice-prepare.integration.test.ts). The wrapper copy of these lessons is generated. Its review state is practice_copy_review: on 2026-11-14 the repository owner confirmed that their approval covers this copy, which is recorded as an owner attestation at the content digests listed there. The two pinned-studio lessons were added later on 2026-11-14 and are not covered: practice_copy_review.pending_review lists them as generated, with no reviewer; services/learning-svc/tests/studio-practice-copy-attestation.test.ts holds those digests to the copy that is served. The attestation names no individual reviewer, is not a qualified-educator content review (learning_content_reviews) and changes no authored_prepare, web_journey or native_journey value. 'unverified': no lesson of either kind reaches this studio (no row has it now). web_journey and native_journey each hold one of three states, counted apart in summary: 'journey-tested' (automated: a real browser or device journey ran for this studio; allowed only for a row listed in journey_evidence with its run, and journey_evidence is empty, so no row has it); 'owner-attested:<date>' (a human approval recorded in studio_kind_attestation: on 2026-11-14 the repository owner approved all 168 studio kinds, knowing that no journey had been run and that nova logic_graph and finance_ledger reach no learner; it is not a browser or device run); 'unverified' (neither). packages/lesson-shell/tests/studio-kind-checklist.test.ts holds the attestation to the kind list by digest and summary to the rows. No CI gate, release gate or production-certificate condition reads these columns; only the checklist test suites do.",
   "tutor_count": 14,
   "tutor_kind_count": 168,
   "distinct_bare_kind_count": 167,
+  "practice_copy_review": {
+    "scope": "The wrapper copy of the 126 studio-practice/v1 lessons (the rows marked practice-route-tested when the owner confirmed on 2026-11-14; the two pinned-studio lessons added after that are not covered and are listed under pending_review): the shared lesson frame, and each tutor's lesson titles and descriptions that fill it.",
+    "provenance": "generated",
+    "reviewer": "owner-attested:2026-11-14",
+    "copy_version": 1,
+    "lesson_count": 126,
+    "frame": {
+      "content_kind": "studio_practice_wrapper",
+      "key": "studio-practice-frame",
+      "digest": "b70548ec5bed19897035fd7578d7e9622351058c187abd72c93798c5ff4badda"
+    },
+    "lessons": [
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.nova",
+        "lessons": 24,
+        "digest": "6ea82151346a99499b366e5668e981d62f5340d02f7fc56ebf39bf34555db717"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.sage",
+        "lessons": 7,
+        "digest": "98d658c14b5a70a750b07961dfa87739ebe01a19e68dd7e30189bff2117d80dd"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.spark",
+        "lessons": 10,
+        "digest": "052ebf54f2ef99213359daf2ed73f0d0a95bcc5cb488c3b588d96c004370141f"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.chrono",
+        "lessons": 4,
+        "digest": "af69018ed377abd3efda7bcd48c29f4353d72addb0d705b0ff3012b72877fc89"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.pixel",
+        "lessons": 11,
+        "digest": "4908105f191e089050881245223b5cd83c3abb150dcfb083b56ea6072c1c700f"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.echo",
+        "lessons": 8,
+        "digest": "a1615e52e58d389bb9398aafdbb529093287d96ac41c4187cb28ad33758e405b"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.harmony",
+        "lessons": 10,
+        "digest": "30446b27b67146d48d91874d3d7a29db12084f75a280f46d75c2a17a242e8243"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.atlas",
+        "lessons": 8,
+        "digest": "e64dbf204d3bdf39d91bab34c9fed287a04a1142102d0e937a77a3ec7f9e61b5"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.cadence",
+        "lessons": 12,
+        "digest": "ca06d338c5158c92e59b39feb9448c501d17b4cc5a6d536f876a2c60e48323df"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.vigor",
+        "lessons": 5,
+        "digest": "d8bc59c74db17bb8292c8965d751d79ea7e39dc356a359af78ce04cc99044db1"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.lingua",
+        "lessons": 8,
+        "digest": "634b24c57d5fb9a0ea391e9c5a829ba7d0ae9870b45fc70f83f8c84f96e38459"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.forge",
+        "lessons": 3,
+        "digest": "a852f8e6608f232fb245f9281dbf8db14001da9e2e230de9ad64876dffc04b3d"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.compass",
+        "lessons": 4,
+        "digest": "f3f0e914abd4d1480158a3b46224f6e38c39675f3fb370d5b525afdecb5ba37f"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.muse",
+        "lessons": 12,
+        "digest": "2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889"
+      }
+    ],
+    "pending_review": [
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.nova.pinned-studio",
+        "lessons": 2,
+        "digest": "c9a24f6e6c7ad87ff09116c0970acc1dd2064bfdcaf0814e58c4053fed90b353",
+        "provenance": "generated",
+        "reviewer": null,
+        "status": "pending_owner_review",
+        "note": "Nova finance_ledger (ccss-math.7.RP.A.3, spec from NOVA_PROPOSED_TOPICS M20:discount_tax) and logic_graph (ccss-math.HSF.BF.A.2, spec from M19:recursion_trace), written on 2026-11-14 at the owner's instruction to build skill maps for these kinds. Not reviewed by the owner or anyone else. Served behind AIVO_FEATURE_STUDIO_PRACTICE_LESSONS like every practice lesson; serving is not gated on this review."
+      }
+    ],
+    "limits": "Owner attestation only: it names no individual reviewer, and no qualified-educator review (learning_content_reviews) is recorded. Serving, scoring and evidence are unchanged: the lessons stay unscored practice that records no skill-graph evidence."
+  },
+  "summary": {
+    "renderer_dispatch": {
+      "registry-tested": 168,
+      "unverified": 0
+    },
+    "authored_prepare": {
+      "prepare-route-tested": 22,
+      "compose-tested": 18,
+      "practice-route-tested": 128,
+      "unverified": 0
+    },
+    "web_journey": {
+      "journey-tested": 0,
+      "owner-attested": 168,
+      "unverified": 0
+    },
+    "native_journey": {
+      "journey-tested": 0,
+      "owner-attested": 168,
+      "unverified": 0
+    }
+  },
+  "studio_kind_attestation": {
+    "scope": "The 168 tutor-kind studios listed in rows (14 tutors, 167 distinct bare kinds), approved as studio kinds. kinds_sha256 is the sha256 of the sorted 'tutor:model_kind' lines joined by a newline, so a kind added, removed or moved to another tutor is not covered.",
+    "reviewer": "owner-attested:2026-11-14",
+    "tutor_kind_count": 168,
+    "kinds_sha256": "364b50fd4fa8b93482537aa659a4548d2f05c5cc53bdab9196f907109c75847e",
+    "context": "On 2026-11-14 the repository owner stated in writing that the studio kinds themselves were approved, in reply to the release lead's note that web_journey and native_journey were 'unverified' for all 168 tutor-kinds and that nova logic_graph and finance_ledger had no serving skill.",
+    "limits": "A human approval, not journey evidence: no browser or device journey has been run for any studio kind, and journey_evidence stays empty. It names no individual reviewer and is not a qualified-educator review. It changes no renderer_dispatch or authored_prepare value and nothing that is served, scored or counted as evidence. nova logic_graph and finance_ledger are approved as kinds. When the owner approved them they were reached by no serving skill; on 2026-11-14, at the owner's written instruction to build skill maps for them, each of the two kinds gained one practice-route lesson whose copy is generated and not yet owner-reviewed (practice_copy_review.pending_review)."
+  },
+  "journey_evidence": {
+    "web": [],
+    "native": []
+  },
   "rows": [
     {
       "tutor": "atlas",
       "model_kind": "atlas_grid_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_route",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_lat_long",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_climate_chart",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_elevation",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_data_layers",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_population",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_flow_chain",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_region_compare",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_decision_matrix",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "atlas",
       "model_kind": "atlas_place_sort",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "pulse_grid",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "rhythm_grid",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "staff_reader",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "pitch_contour",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "chord_stack",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "form_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "expression_compare",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "listening_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "motif_workshop",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "ensemble_parts",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "context_listening",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "track_mixer",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "rehearsal_log",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "practice_loop",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "cadence",
       "model_kind": "vocal_phrase",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-timeline",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-source-inquiry",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-cause-consequence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-place-map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-civic-process",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-economic-choice",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "chrono",
       "model_kind": "chrono-claim-check",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "compass",
       "model_kind": "compass_routine_sequence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "compass",
       "model_kind": "compass_plan_timeline",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "compass",
       "model_kind": "compass_money_ledger",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "compass",
       "model_kind": "compass_check_revise",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "compass",
       "model_kind": "compass_sort_rules",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "compass",
       "model_kind": "compass_safe_choice",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "aac_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "direction_scene",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "semantic_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "sentence_builder",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "listening_timeline",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "conversation_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "story_sequence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "sound_contrast",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "phrase_contour",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "echo",
       "model_kind": "message_composer",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "forge",
       "model_kind": "forge_design_cycle",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "forge",
       "model_kind": "forge_structure",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "forge",
       "model_kind": "forge_mechanism",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "forge",
       "model_kind": "forge_circuit",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "feeling_explorer",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "support_menu",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "strength_evidence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "goal_plan",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "consent_check",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "conversation_repair",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "perspective_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "negotiation_table",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "decision_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "request_composer",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "share_check",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "harmony",
       "model_kind": "setting_guide",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_mediation_bridge",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_composer",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_script_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_lexical_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_form_builder",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_entry_map",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_listening_timeline",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_register_roleplay",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_text_reader",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "lingua",
       "model_kind": "lingua_speech_rehearsal",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "composition_canvas",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "color_lab",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "drawing_stages",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "paint_layers",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "collage_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "print_matrix",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "form_builder",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "weave_loom",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "frame_sequence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "layout_hierarchy",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "plan_model",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "artwork_context",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "critique_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "muse",
       "model_kind": "portfolio_curation",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "fraction_area",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "number_line",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "angle",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "balance",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "coordinate",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "linear_function",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "count_bond",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "array",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "count_compare",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "shape_attributes",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "measurement",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "data_display",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "pattern",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "open_line",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "place_value",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "tape_diagram",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "fraction_ops",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "area_model",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "ratio_table",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "expression",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "function_family",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "probability",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "transformation",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "solid_figure",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "circle_measure",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "right_triangle",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "proof_steps",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "unit_circle",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "vector_plane",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "matrix_grid",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "rate_of_change",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "logic_graph",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "authored_prepare": "practice-route-tested",
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "nova",
       "model_kind": "finance_ledger",
       "renderer_dispatch": "registry-tested",
-      "authored_prepare": "unverified",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "authored_prepare": "practice-route-tested",
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "command_grid",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "block_events",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "text_trace",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "debug_test",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "data_structure",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "algorithm_trace",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "module_contract",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "ui_event_flow",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "data_query",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "network_path",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "access_control",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "model_eval",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "change_review",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "pixel",
       "model_kind": "device_bench",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "sound_boxes",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "print_tracker",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "morpheme_builder",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "phrase_reader",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "word_meaning",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "text_evidence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "letter_formation",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "sentence_builder",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "writing_planner",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "sage",
       "model_kind": "revision_lab",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "fair_test",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "measurement_lab",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "particle_matter",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "reaction_ledger",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "force_motion",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "energy_bar",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "wave_lab",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "circuit_bench",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "life_process",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "inheritance_lab",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "food_web",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "rock_record",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "sky_model",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "spark",
       "model_kind": "earth_cycle",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "movement_pathway",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "rhythm_sequence",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "object_trajectory",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "tactics_board",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "balance_base",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "compose-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "effort_planner",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "prepare-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "label_compare",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     },
     {
       "tutor": "vigor",
       "model_kind": "decision_scene",
       "renderer_dispatch": "registry-tested",
       "authored_prepare": "practice-route-tested",
-      "web_journey": "unverified",
-      "native_journey": "unverified"
+      "web_journey": "owner-attested:2026-11-14",
+      "native_journey": "owner-attested:2026-11-14"
     }
   ]
 }

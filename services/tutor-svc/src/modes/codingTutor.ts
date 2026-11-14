@@ -42,6 +42,8 @@ export const codingTutor: TutorDefinition = defineTutor({
     // the in-group fallback and are never relabelled as PreK.
     "coding-prek-fall-2026", "coding-prek-protocols-fall-2026",
     "coding-k2-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "coding-k-lessons-fall-2026",
     "coding-1-fall-2026",
     "coding-2-fall-2026",
     "coding-3-5-fall-2026",

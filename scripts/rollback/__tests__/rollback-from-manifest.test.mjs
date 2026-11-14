@@ -16,7 +16,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -92,6 +92,36 @@ test("rollback.yml's exact re-pin invocation is accepted, re-pins the verified m
     assert.notEqual(failed.status, 0);
   } finally {
     rmSync(sb.dir, { recursive: true, force: true });
+  }
+});
+
+// The sandbox above replaces the deploy + smoke primitives with shims it chmods
+// 0o755 itself, so it can never notice the REAL files losing their executable
+// bit. rollback-from-manifest.sh execs both DIRECTLY (no `bash` prefix): at
+// 100644 the exec returns 126 ("Permission denied") and the manifest re-pin
+// dies before re-pinning anything. deploy-from-manifest.sh shipped that way
+// once (an API-side push recreated it as 100644), so pin the committed mode of
+// every primitive the rollback script executes directly.
+test("every primitive the rollback script executes directly is committed executable (100755)", () => {
+  const script = readFileSync(join(ROOT, "scripts", "rollback", "rollback-from-manifest.sh"), "utf8");
+  const direct = new Set();
+  for (const line of script.split("\n")) {
+    if (/^\s*#/.test(line)) continue;
+    // A sibling script at command position: `"${SCRIPT_DIR}/../<dir>/<name>.sh" args…`,
+    // optionally behind `if !`. A `bash "<path>"` call does not need the bit.
+    const m = /^\s*(?:if\s+)?(?:!\s+)?"\$\{SCRIPT_DIR\}\/\.\.\/([A-Za-z0-9_./-]+\.sh)"/.exec(line);
+    if (m) direct.add(`scripts/${m[1]}`);
+  }
+  assert.deepEqual([...direct].sort(), ["scripts/deploy/deploy-from-manifest.sh", "scripts/smoke/smoke-all.sh"], "the directly-executed primitives of the rollback script");
+  for (const rel of direct) {
+    // The mode git recorded is the one a fresh checkout (the rollback runner) gets.
+    const ls = spawnSync("git", ["ls-files", "-s", "--", rel], { cwd: ROOT, encoding: "utf8" });
+    if (ls.status === 0 && ls.stdout.trim() !== "") {
+      assert.equal(ls.stdout.trim().split(/\s+/)[0], "100755", `${rel} must be committed with mode 100755 (rollback-from-manifest.sh executes it directly)`);
+    } else if (process.platform !== "win32") {
+      // Not a git work tree (e.g. an exported tarball): fall back to the file mode.
+      assert.notEqual(statSync(join(ROOT, rel)).mode & 0o111, 0, `${rel} must be executable (rollback-from-manifest.sh executes it directly)`);
+    }
   }
 });
 

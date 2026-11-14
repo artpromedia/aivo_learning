@@ -27,6 +27,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -71,7 +72,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -104,6 +134,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -148,7 +179,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -179,6 +239,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -223,7 +284,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -254,6 +344,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -298,7 +389,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -331,6 +451,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -375,7 +496,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -408,6 +558,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -452,7 +603,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -483,6 +663,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -527,7 +708,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -560,6 +770,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -604,7 +815,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -635,6 +875,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -679,7 +920,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -710,6 +980,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -754,7 +1025,35 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -787,6 +1086,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -831,7 +1131,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -864,6 +1193,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -908,7 +1238,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -939,6 +1298,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -983,7 +1343,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1016,6 +1405,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1060,7 +1450,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1093,6 +1512,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": true,
@@ -1137,7 +1557,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1166,6 +1615,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1177,16 +1627,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.ask-to-join-play",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.relationship-skills.k.follow-turn-cards",
@@ -1211,6 +1722,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1261,7 +1773,36 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 1,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 10
+      }
      },
      {
       "packId": "harmony-sel-k2-starter",
@@ -1274,7 +1815,33 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -1305,6 +1872,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1355,7 +1923,36 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 1,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 10
+      }
      },
      {
       "packId": "harmony-sel-k2-starter",
@@ -1368,7 +1965,33 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -1397,6 +2020,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1408,16 +2032,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.pick-a-pictured-fix",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.responsible-decision-making.k.sort-safe-not-safe",
@@ -1443,6 +2128,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1488,7 +2174,36 @@
        "SUPPORTED",
        "LOW_VERBAL"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 1,
+       "rubric": 2,
+       "freeForm": 1,
+       "activities": 9
+      }
      },
      {
       "packId": "harmony-sel-k2-starter",
@@ -1500,7 +2215,30 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "pointing",
+       "selection",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -1529,6 +2267,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1540,16 +2279,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.stay-with-choice",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.k.five-feeling-checkin",
@@ -1575,6 +2375,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1614,7 +2415,36 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 1,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 9
+      }
      },
      {
       "packId": "harmony-sel-k2-starter",
@@ -1630,7 +2460,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 6
+      }
      }
     ]
    },
@@ -1661,6 +2518,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1672,16 +2530,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.show-likes-dislikes",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-awareness.k.sort-situation-feelings",
@@ -1704,6 +2623,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1715,16 +2635,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.sort-situation-feelings",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.k.ask-break-with-card",
@@ -1747,6 +2728,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1758,16 +2740,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.ask-break-with-card",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.self-management.k.pick-from-calm-menu",
@@ -1794,6 +2837,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1843,7 +2887,34 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 1,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      },
      {
       "packId": "harmony-sel-k2-starter",
@@ -1862,7 +2933,35 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 1,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 6
+      }
      }
     ]
    },
@@ -1891,6 +2990,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1902,16 +3002,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.switch-on-signal",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.social-awareness.k.choose-helping-action",
@@ -1934,6 +3095,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1945,16 +3107,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.choose-helping-action",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.social-awareness.k.match-classmate-feeling",
@@ -1979,6 +3202,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -1991,15 +3215,18 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
      "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
      "harmony-sel-k2-starter",
      "sel-k-fall-2026",
+     "sel-k-lessons-fall-2026",
      "sel-k2-fall-2026"
     ],
     "draftPhases": [],
@@ -2016,7 +3243,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 1,
+       "activities": 4
+      }
      },
      {
       "packId": "sel-k2-fall-2026",
@@ -2027,7 +3281,82 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 1
+      }
+     },
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "casel.k2.social_awareness.perspective",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      },
      {
       "packId": "harmony-sel-k2-starter",
@@ -2040,15 +3369,38 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 3,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: sel-k-fall-2026:no_usable_content; sel-k2-fall-2026:no_usable_content; harmony-sel-k2-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.social-awareness.k.same-different-sort",
@@ -2073,6 +3425,7 @@
    "boundPackIds": [
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "sel-prek-fall-2026",
     "sel-prek-protocols-fall-2026",
     "harmony-sel-k2-starter"
@@ -2084,16 +3437,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "sel-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "sel-k-lessons-fall-2026",
+      "source": "default:sel-k-lessons-fall-2026",
+      "skillId": "aivo.sel.k.same-different-sort",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.social.aivo.relationship-skills.1.invite-lone-peer",
@@ -2120,6 +3534,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2163,6 +3578,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2208,6 +3624,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2251,6 +3668,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2296,6 +3714,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2341,6 +3760,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2386,6 +3806,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2431,6 +3852,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2474,6 +3896,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2519,6 +3942,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2565,6 +3989,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2610,6 +4035,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2653,6 +4079,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2698,6 +4125,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2743,6 +4171,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2788,6 +4217,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2834,6 +4264,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2879,6 +4310,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2924,6 +4356,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -2969,6 +4402,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3014,6 +4448,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3059,6 +4494,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3104,6 +4540,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3149,6 +4586,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3194,6 +4632,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3239,6 +4678,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3284,6 +4724,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3329,6 +4770,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3374,6 +4816,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -3419,6 +4862,7 @@
     "sel-prek-protocols-fall-2026",
     "sel-k-fall-2026",
     "sel-k2-fall-2026",
+    "sel-k-lessons-fall-2026",
     "harmony-sel-k2-starter"
    ],
    "boundExactGrade": false,
@@ -5338,7 +6782,35 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -5649,7 +7121,37 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "draw",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 5
+      }
      }
     ]
    },
@@ -5792,7 +7294,35 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -5935,7 +7465,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -5997,7 +7554,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 0,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 3
+      }
      }
     ]
    },
@@ -6263,7 +7847,33 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 3
+      }
      }
     ]
    },
@@ -6696,7 +8306,36 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 4
+      }
      }
     ]
    },
@@ -7168,7 +8807,33 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },

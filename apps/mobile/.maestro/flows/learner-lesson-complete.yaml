@@ -145,49 +145,15 @@ tags:
     visible:
       id: "lesson-root-welcome"
     timeout: 30000
-# IDEMPOTENCY ACROSS ATTEMPTS AND RUNS: the resume offer is a welcome VARIANT
-# (contract doc 02 — lesson-root-welcome carrying lesson-resume-offer), and it
-# is DURABLE: an attempt that dies mid-lesson leaves an in-progress session on
-# the staging learner server-side, so the offer greets the NEXT execution too
-# — the per-flow retry, the next shard, tomorrow's run (33506173643 attempt 2
-# and 33518619846 attempt 1 both failed here on a session abandoned by an
-# earlier run's 480s timeout). Decline it EXPLICITLY by its contract id:
-# Start fresh re-prepares the lesson and lands on the true welcome step this
-# flow certifies. Never by copy, and never blindly — a fresh welcome skips
-# this block entirely.
+# A resume offer (the durable in-progress session an earlier attempt or run
+# abandoned) is declined by its contract id, and Start is revealed on every
+# form factor and font scale: helpers/reveal-lesson-start.yaml (budgets and
+# the evidence from exact-release 43492141321 are there).
 - runFlow:
-    when:
-      visible:
-        id: "lesson-resume-offer"
-    commands:
-      - tapOn:
-          id: "lesson-resume-start-fresh"
-      # SCROLL, never a bare wait: on the a11y large-font lane
-      # (small-phone-api30, accessibility-medium) the re-prepared welcome
-      # card's Start sits below the fold, so a plain visibility wait for
-      # lesson-start timed out on a correct screen while the reveal scroll
-      # below was never reached (nightly #525: the resume block failed here
-      # before the outer scroll). scrollUntilVisible waits AND reveals it, so
-      # "Start fresh" landing on the welcome step is confirmed on every
-      # form factor and font scale.
-      - scrollUntilVisible:
-          element:
-            id: "lesson-start"
-          direction: DOWN
-          timeout: 30000
-          centerElement: true
+    file: ../helpers/reveal-lesson-start.yaml
+# Still the WELCOME state: invariant W1, the step counter does not exist yet.
 - assertNotVisible:
     id: "lesson-step-counter"
-# The welcome card's Start sits below its "why it matters" copy; on the
-# small-phone lane (1080×1920, nightly 34184580919) it settled below the fold
-# of the stage ScrollView and the visibility assert failed on a correct
-# screen. Scroll it into view first (a no-op where it already is).
-- scrollUntilVisible:
-    element:
-      id: "lesson-start"
-    direction: DOWN
-    timeout: 20000
-    centerElement: true
 - assertVisible:
     id: "lesson-start"
 # Welcome card → begin the lesson.

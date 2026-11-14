@@ -248,6 +248,56 @@ describe("FamilyLearningProfileView — honest labels", () => {
     expect(text()).toContain("Independent performance");
   });
 
+  it("labels a bare target grade code like the enrolled grade ('Grade 5', never a lone '5')", async () => {
+    getFamilyLearningProfile.mockResolvedValue({
+      status: "success",
+      data: view({ exactEnrolledGrade: "Grade 7", targetCurriculumGrade: "5" }),
+    });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    const facts = [...container!.querySelectorAll("dd")].map((d) => d.textContent);
+    expect(facts).toContain("Grade 7");
+    expect(facts).toContain("Grade 5");
+    expect(facts).not.toContain("5");
+  });
+
+  /** The enrolled-grade and target-grade header facts, in render order. */
+  async function gradeFacts(grades: Partial<Pick<FamilyView, "exactEnrolledGrade" | "targetCurriculumGrade">>) {
+    getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view(grades) });
+    await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);
+    return [...container!.querySelectorAll("dd")].slice(0, 2).map((d) => d.textContent);
+  }
+
+  it("labels both header grades when both arrive as bare codes (the default fixture's '4')", async () => {
+    expect(await gradeFacts({})).toEqual(["Grade 4", "Grade 4"]);
+  });
+
+  it.each([
+    { code: "k", label: "Grade K" },
+    { code: "K", label: "Grade K" },
+    { code: "pk", label: "Grade PK" },
+    { code: "tk", label: "Grade TK" },
+    { code: " 12 ", label: "Grade 12" },
+  ])("labels the bare code '$code' as '$label'", async ({ code, label }) => {
+    expect(await gradeFacts({ exactEnrolledGrade: code, targetCurriculumGrade: code })).toEqual([label, label]);
+  });
+
+  it.each([{ missing: null }, { missing: "" }, { missing: "   " }])(
+    "shows 'Not set' for a missing grade ($missing), never an empty fact or 'Grade '",
+    async ({ missing }) => {
+      expect(await gradeFacts({ exactEnrolledGrade: missing, targetCurriculumGrade: missing })).toEqual([
+        "Not set",
+        "Not set",
+      ]);
+    },
+  );
+
+  it.each(["Grade 7", "3-5", "unspecified", "5th", "123"])(
+    "passes a value that is not a bare grade code ('%s') through unchanged, never double-labelled",
+    async (value) => {
+      expect(await gradeFacts({ exactEnrolledGrade: value, targetCurriculumGrade: value })).toEqual([value, value]);
+    },
+  );
+
   it("retires the aggregate assessment-band header fact and shows Discovery coverage instead", async () => {
     getFamilyLearningProfile.mockResolvedValue({ status: "success", data: view() });
     await render(<FamilyLearningProfileView learnerId="l1" learnerName="Sam" />);

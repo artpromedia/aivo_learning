@@ -109,6 +109,11 @@ export type FamilyAuditEventType =
   // Teacher-authored instruction records (web parity wave): quiz + gradebook
   // CRUD is audited with field names / counts only — never learner content.
   | "QUIZ_UPDATED"
+  | "QUIZ_QUESTION_CREATED"
+  | "QUIZ_QUESTION_UPDATED"
+  | "QUIZ_QUESTIONS_REORDERED"
+  | "QUIZ_QUESTION_DUPLICATED"
+  | "QUIZ_QUESTION_DELETED"
   | "QUIZ_DELETED"
   | "GRADE_CATEGORY_UPDATED"
   | "GRADE_CATEGORY_DELETED"
@@ -180,6 +185,7 @@ export type FamilyAuditEventType =
   | "WEEKLY_PLAN_CORRECTED"
   | "WEEKLY_PLAN_WITHDRAWN"
   | "WEEKLY_PLAN_CONFLICT_RESOLVED"
+  | "WEEKLY_PLAN_RETRIED"
   | "CURRICULUM_ASSIGNMENT_CREATED"
   | "CURRICULUM_ASSIGNMENT_ENDED"
   // Holiday-learning plans (syllabus-sync WS10/11) — parent-approved break

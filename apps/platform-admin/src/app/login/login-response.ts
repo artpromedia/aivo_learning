@@ -5,6 +5,7 @@
  * from the response body other than a known code, a same-origin path, and a
  * shape-valid request id is ever surfaced.
  */
+import { isSafeInAppPath } from "@/lib/auth/safe-next";
 
 export type LoginMessageKey =
   | "fieldsRequired"
@@ -38,7 +39,7 @@ function safeId(v: unknown): string | undefined {
 
 /** Only in-app absolute paths are followed — never another origin. */
 function safePath(v: unknown): string | undefined {
-  return typeof v === "string" && v.startsWith("/") && !v.startsWith("//") && !v.includes("\\") ? v : undefined;
+  return isSafeInAppPath(v) ? v : undefined;
 }
 
 /** Status-only mapping, for responses whose body the BFF did not write. */

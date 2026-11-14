@@ -43,6 +43,8 @@ export const peHealthTutor: TutorDefinition = defineTutor({
     "pe-health-prek-fall-2026", "pe-health-prek-protocols-fall-2026",
     "pe-health-k-fall-2026",
     "pe-health-k2-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "pe-health-k-lessons-fall-2026",
     "pe-health-3-5-fall-2026",
     "pe-health-6-8-fall-2026",
     "pe-health-9-12-fall-2026",

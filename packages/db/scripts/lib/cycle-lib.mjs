@@ -539,20 +539,33 @@ export async function verifyNotNullAndChecks(adapter) {
 /**
  * Normalize a pg_dump --schema-only output for comparison: strip comments,
  * SET/SELECT preamble, blank lines and version banners. DDL statements are
- * preserved verbatim.
+ * preserved verbatim, except the server-managed `pg_attver` column option:
+ * newer postgres:16-alpine builds dump it and bump it whenever DDL rewrites a
+ * column (e.g. ALTER COLUMN … TYPE in a down migration), so it records DDL
+ * history, not schema. CI run 43328756471 failed stage e on it alone while
+ * the catalog diff proved the rolled-back schema identical.
  */
 export function normalizeSchemaDump(text) {
   return text
     .split("\n")
+    .map((l) =>
+      l
+        .replace(/ SET \(([^()]*)\);$/, (whole, opts) => {
+          if (!opts.includes("pg_attver=")) return whole;
+          const kept = opts.split(/,\s*/).filter((o) => !o.startsWith("pg_attver="));
+          return ` SET (${kept.join(", ")});`;
+        })
+        .replace(/\s+$/, "")
+    )
     .filter(
       (l) =>
         !/^\s*--/.test(l) &&
         !/^\s*$/.test(l) &&
         !/^SET\s/.test(l) &&
         !/^SELECT pg_catalog\./.test(l) &&
-        !/^\\(connect|restrict|unrestrict)/.test(l)
+        !/^\\(connect|restrict|unrestrict)/.test(l) &&
+        !/^ALTER TABLE ONLY \S+ ALTER COLUMN \S+ SET \(\);$/.test(l)
     )
-    .map((l) => l.replace(/\s+$/, ""))
     .join("\n");
 }
 

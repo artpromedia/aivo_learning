@@ -27,7 +27,7 @@
  */
 import { FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { learners } from "@aivo/db";
 import { readinessReadAccessFor, type ReadinessReadAccess } from "../lib/readiness-read-access.js";
 import {
@@ -54,7 +54,7 @@ const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.tes
 async function authenticate(req: any, reply: any) {
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = req.headers["x-service-token"];
-  if (internalToken && typeof presented === "string" && presented === internalToken) {
+  if (matchesLegacyInternalSecret(presented, internalToken)) {
     req.user = {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",

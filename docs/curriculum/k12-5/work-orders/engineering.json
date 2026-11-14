@@ -2416,6 +2416,7 @@
      ],
      "boundPackIds": [
       "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026",
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026"
      ],
@@ -2446,90 +2447,13 @@
      ],
      "boundPackIds": [
       "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026",
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026"
      ],
      "templates": [
       "forge.all-tutors.v1"
      ]
-    },
-    {
-     "subject": "engineering",
-     "level": "K",
-     "subDomain": "structures",
-     "universeEntry": "u.engineering.aivo.structures.k.copy-structure-model",
-     "skillId": "aivo.engineering.k.copy-structure-model",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given a side-view card for a four-block arch, position the feet and top so that the opening and relative positions match the card.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "stem-engineering-k-fall-2026",
-      "stem-engineering-prek-fall-2026",
-      "stem-engineering-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "engineering",
-     "level": "K",
-     "subDomain": "structures",
-     "universeEntry": "u.engineering.aivo.structures.k.enclose-toy-animal",
-     "skillId": "aivo.engineering.k.enclose-toy-animal",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Make a block fence around a toy and move a size card around it to check that every section reaches the marked height and that no gap is wide enough for the toy to pass.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "stem-engineering-k-fall-2026",
-      "stem-engineering-prek-fall-2026",
-      "stem-engineering-prek-protocols-fall-2026"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "engineering",
-     "level": "K",
-     "subDomain": "structures",
-     "universeEntry": "u.engineering.aivo.structures.k.pick-steady-base",
-     "skillId": "aivo.engineering.k.pick-steady-base",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With the same two-block top on two different bases, use an adult-set gentle tilt on a tray and match the steady-base card to the base that remains in its marked position.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "stem-engineering-k-fall-2026",
-      "stem-engineering-prek-fall-2026",
-      "stem-engineering-prek-protocols-fall-2026"
-     ],
-     "templates": []
     },
     {
      "subject": "engineering",
@@ -2553,7 +2477,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2579,7 +2504,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2605,7 +2531,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2631,7 +2558,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2657,7 +2585,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2683,7 +2612,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2709,7 +2639,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2735,7 +2666,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2761,7 +2693,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2787,7 +2720,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2813,7 +2747,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     },
@@ -2839,7 +2774,8 @@
      "boundPackIds": [
       "stem-engineering-prek-fall-2026",
       "stem-engineering-prek-protocols-fall-2026",
-      "stem-engineering-k-fall-2026"
+      "stem-engineering-k-fall-2026",
+      "stem-engineering-k-lessons-fall-2026"
      ],
      "templates": []
     }

@@ -37,6 +37,8 @@ export interface LearnerSummary {
 export interface TenantSummary {
   id: string;
   type: string;
+  /** tenants.status (`active` | `suspended` | …); null when unset. */
+  status: string | null;
   /** From tenants.settings.curriculumFramework when the tenant records one; null = unknown. */
   curriculumFramework: string | null;
 }
@@ -93,7 +95,7 @@ export async function loadLearnerSummary(db: Db, learnerId: string): Promise<Lea
 export async function loadTenantSummary(db: Db, tenantId: string | null): Promise<TenantSummary | null> {
   if (!tenantId) return null;
   const [row] = await db
-    .select({ id: tenants.id, type: tenants.type, settings: tenants.settings })
+    .select({ id: tenants.id, type: tenants.type, status: tenants.status, settings: tenants.settings })
     .from(tenants)
     .where(eq(tenants.id, tenantId))
     .limit(1);
@@ -106,6 +108,7 @@ export async function loadTenantSummary(db: Db, tenantId: string | null): Promis
   return {
     id: row.id,
     type: String(row.type),
+    status: row.status == null ? null : String(row.status),
     curriculumFramework: typeof fw === "string" && fw.trim() ? fw.trim() : null,
   };
 }

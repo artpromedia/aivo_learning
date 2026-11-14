@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners, useActiveLearnerResult } from "../ParentLearnerContext";
 import { LessonShellSummariesSection } from "./LessonShellSummaryCard";
+import { SESSIONS_PAGE_SIZE, useOlderSessions } from "./useOlderSessions";
 
 const KIND_ICON: Record<Session["kind"], { icon: LucideIcon; tint: string; tag: string }> = {
   ai_lesson: { icon: Sparkles, tint: "bg-action/10 text-action", tag: "bg-action/10 text-action" },
@@ -31,7 +32,33 @@ export function SessionsView() {
   // resolves (never firing with an empty id, which family-svc would 404),
   // then a real fetch — or the page's empty state for a zero-learner parent
   // instead of a spinner that hangs forever.
-  const sessions = useActiveLearnerResult<Session[]>((lid) => api.listSessions(lid), []);
+  // One row more than a page is asked for: it says whether older sessions
+  // exist (useOlderSessions). An older family-svc ignores the limit and
+  // answers its 20 most recent, which then show with no "older" control.
+  const sessions = useActiveLearnerResult<Session[]>((lid) => api.listSessions(lid, { limit: SESSIONS_PAGE_SIZE + 1 }), []);
+  const older = useOlderSessions(activeLearner?.id, sessions.status === "success" ? sessions.data : undefined);
+  const olderButtonRef = React.useRef<HTMLButtonElement>(null);
+  const olderEndRef = React.useRef<HTMLParagraphElement>(null);
+  const olderHadFocus = React.useRef(false);
+  // When the last page arrives the control goes away; keep keyboard focus
+  // in the list's tail (the end-of-list status) instead of dropping it to
+  // the document.
+  React.useEffect(() => {
+    if (older.status === "end" && olderHadFocus.current) {
+      olderHadFocus.current = false;
+      olderEndRef.current?.focus();
+    }
+  }, [older.status]);
+  const olderAnnouncement =
+    older.status === "loading"
+      ? t("olderLoading")
+      : older.status === "error"
+        ? t("olderError")
+        : older.paged && older.lastAdded > 0
+          ? `${t("olderLoaded", { count: older.lastAdded })}${older.status === "end" ? ` ${t("olderEnd")}` : ""}`
+          : older.status === "end"
+            ? t("olderEnd")
+            : "";
   const runs = useActiveLearnerResult<LessonRun[]>((lid) => api.listLessonRuns(lid), []);
 
   const [selected, setSelected] = React.useState<Session | null>(null);
@@ -109,9 +136,11 @@ export function SessionsView() {
           <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />
         )}
         {sessions.status === "success" && (sessions.data?.length ?? 0) > 0 && (
+          <>
+          {/* Server order (newest first, a total order), so an older page
+              appends below without moving any row already shown. */}
           <ul className="flex flex-col gap-2.5">
-            {[...sessions.data!]
-              .sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))
+            {older.rows
               .map((s) => {
                 const { icon: Icon, tint, tag } = KIND_ICON[s.kind];
                 return (
@@ -147,7 +176,39 @@ export function SessionsView() {
                 );
               })}
           </ul>
+          {older.showControl && (
+            <div className="mt-4 flex flex-col items-center gap-2">
+              {older.status === "error" && (
+                <p className="text-sm font-bold text-danger">{t("olderError")}</p>
+              )}
+              <button
+                ref={olderButtonRef}
+                type="button"
+                aria-busy={older.status === "loading" || undefined}
+                aria-disabled={older.status === "loading" || undefined}
+                onClick={() => {
+                  if (older.status === "loading") return;
+                  olderHadFocus.current = document.activeElement === olderButtonRef.current;
+                  void older.loadOlder();
+                }}
+                className="rounded-md border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-action transition-colors hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action aria-disabled:cursor-wait aria-disabled:opacity-70 motion-reduce:transition-none"
+              >
+                {older.status === "loading" ? t("olderLoading") : older.status === "error" ? t("olderRetry") : t("olderShow")}
+              </button>
+            </div>
+          )}
+          {older.paged && older.status === "end" && (
+            <p ref={olderEndRef} tabIndex={-1} className="mt-4 text-center text-sm font-bold text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
+              {t("olderEnd")}
+            </p>
+          )}
+          </>
         )}
+        {/* Polite status for the older-sessions control (loading, how many
+            rows arrived, failure, end of list). */}
+        <p role="status" aria-live="polite" className="sr-only">
+          {olderAnnouncement}
+        </p>
       </div>
 
       <Modal

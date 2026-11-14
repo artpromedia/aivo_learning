@@ -27,6 +27,7 @@
  * id, so no read confirms that a learner exists.
  */
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
 import {
   enqueueAdaptiveEvent,
@@ -82,6 +83,24 @@ export function brainRecommendUrl(learnerId: string): string {
 
 export function internalServiceToken(): string {
   return process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
+}
+
+/**
+ * The one x-service-token value POST /api/family/internal/holiday-progress
+ * accepts (red team 2026-11-04, SEC-2). The route used to compare against the
+ * module constant above, which falls back to the PUBLIC dev token in every
+ * environment, so a production pod without INTERNAL_SERVICE_TOKEN (the boot
+ * contract only requires INTERNAL_SERVICE_KEY) accepted
+ * "aivo-internal-dev-token" from anyone. Now: the configured
+ * INTERNAL_SERVICE_TOKEN, else the dev token ONLY when NODE_ENV is exactly
+ * "development" or "test", else "" (nothing matches; the route answers 401).
+ * No other value is accepted, so the route is not widened.
+ */
+export function holidayProgressServiceToken(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  if (env.INTERNAL_SERVICE_TOKEN) return env.INTERNAL_SERVICE_TOKEN;
+  return env.NODE_ENV === "development" || env.NODE_ENV === "test" ? "aivo-internal-dev-token" : "";
 }
 
 /**
@@ -1945,8 +1964,9 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
     "/api/family/internal/holiday-progress",
     { schema: holidaySchema("internalHolidayProgress", "POST /api/family/internal/holiday-progress", { body: passthroughObject }) },
     async (request, reply) => {
-      const token = request.headers["x-service-token"];
-      if (!token || token !== INTERNAL_SERVICE_TOKEN) {
+      // Constant-time compare; the public dev fallback is a credential only
+      // in development and test (holidayProgressServiceToken above).
+      if (!matchesLegacyInternalSecret(request.headers["x-service-token"], holidayProgressServiceToken())) {
         return reply.code(401).send({ error: "Service token required" });
       }
       const body = (request.body ?? {}) as { eventType?: unknown; idempotencyKey?: unknown };

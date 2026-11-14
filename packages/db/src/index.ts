@@ -74,6 +74,7 @@ export * from "./governed-profile.js";
 export * from "./lead-intake.js";
 export * from "./admin-operations.js";
 export * from "./curriculum-publication.js";
+export * from "./weekly-plan-objectives.js";
 export * from "./holiday-learning.js";
 export * from "./tenant-context.js";
 export * from "./audit-chain-verify.js";
@@ -94,3 +95,7 @@ export * from "./learner-lifecycle-inventory.js";
 // Whole-learner (health & SEL) district policy: vocabulary, floor resolver,
 // proposal and consent rules, readers, and the draft legal packs (0384).
 export * from "./whole-learner-policy/index.js";
+
+// Per-request access-token authority (R7): installPlatformAuthority(db)
+// makes verifyJWT re-read session, account and membership state.
+export * from "./platform-authority.js";

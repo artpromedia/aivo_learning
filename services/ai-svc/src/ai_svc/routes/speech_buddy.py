@@ -12,6 +12,7 @@ the orchestrator's text-mode entry point and for end-of-session reflection.
 """
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 
@@ -54,7 +55,11 @@ def _internal_key() -> str | None:
 
 def _check_internal(x_internal_key: str | None) -> None:
     expected = _internal_key()
-    if not expected or not x_internal_key or x_internal_key != expected:
+    if (
+        not expected
+        or not x_internal_key
+        or not hmac.compare_digest(x_internal_key.encode(), expected.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 

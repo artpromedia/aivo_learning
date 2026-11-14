@@ -39,6 +39,12 @@ export type TutorAuditEventType =
   | "TUTOR_LEARNING_PLAN_CREATED"
   | "TUTOR_LEARNING_PLAN_REVISED"
   | "TUTOR_OUTCOME_RECORD_WRITTEN"
+  // K2/K5: kindergarten lesson sessions (routes/kLessons.ts).
+  | "TUTOR_K_LESSON_OPENED"
+  | "TUTOR_K_STEP_ANSWERED"
+  | "TUTOR_K_STEP_SKIPPED"
+  | "TUTOR_K_LESSON_COMPLETED"
+  | "TUTOR_K_TRY_AT_HOME_ACK"
   // D02 item 3: an adult confirmed a needs_confirmation scoring receipt.
   | "TUTOR_RECEIPT_CONFIRMED"
   | "TUTOR_EF_SESSION_OUTCOME_RECORDED"
@@ -59,6 +65,13 @@ export interface EmitTutorAuditInput {
    *  grants (TUTOR_SUPPORT_ACCESS_READ) use "learner_scope". */
   resourceType?: string;
   details?: Record<string, unknown>;
+  /**
+   * Rethrow an append failure after logging it. For callers whose access
+   * decision depends on the row existing (an admin drilldown served only as
+   * an audited read). Learner-facing flows leave it unset: an audit outage
+   * must never break them.
+   */
+  strict?: boolean;
 }
 
 export async function emitTutorAudit(input: EmitTutorAuditInput): Promise<void> {
@@ -91,5 +104,6 @@ export async function emitTutorAudit(input: EmitTutorAuditInput): Promise<void> 
       },
       "tutor-svc audit append failed",
     );
+    if (input.strict) throw err;
   }
 }

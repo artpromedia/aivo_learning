@@ -2,8 +2,6 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
-import swagger from "@fastify/swagger";
-import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
@@ -22,6 +20,7 @@ import { registerEfRoutes } from "./routes/ef.js";
 import { registerTutorSessionRoutes } from "./routes/tutorSession.js";
 import { registerAgentSessionRoutes } from "./routes/agentSession.js";
 import { registerLearningPlanRoutes } from "./routes/learningPlan.js";
+import { registerKLessonRoutes } from "./routes/kLessons.js";
 import { registerAgentOpsRoutes } from "./routes/agentOps.js";
 import { registerAgentAvailabilityRoute } from "./routes/agentAvailability.js";
 import { registerTutorSurfaceRoutes } from "./routes/tutorSurface.js";
@@ -31,6 +30,7 @@ import { registerReceiptConfirmationRoute } from "./routes/receiptConfirmation.j
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerInternalRepresentationRoutes } from "./routes/internalRepresentations.js";
 import { registerInternalLessonPersonalizationRoutes } from "./routes/internalLessonPersonalization.js";
+import { registerInternalCodeRunRoutes } from "./routes/internalCodeRuns.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
@@ -38,6 +38,7 @@ import { registerRaiGateway } from "./lib/rai-gateway.js";
 import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from "./lib/outbox-drain.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 import { assertTutorBootEnv } from "./boot-env.js";
+import { registerTutorApiDocs } from "./lib/api-docs.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
@@ -79,20 +80,9 @@ export async function buildApp() {
     timeWindow: "1 minute",
   });
 
-  await app.register(swagger, {
-    openapi: {
-      info: { title: "AIVO Tutor Service", version: "1.0.0" },
-      servers: process.env.SWAGGER_SERVER_URL
-        ? [{ url: process.env.SWAGGER_SERVER_URL }]
-        : process.env.NODE_ENV === "production"
-          ? []
-          : [{ url: `http://localhost:${PORT}` }],
-      components: {
-        securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
-      },
-    },
-  });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // OpenAPI + Swagger UI at /docs: development/test only, staging only with
+  // TUTOR_SVC_DOCS_ENABLED=1, never in production (red team 2026-11-04).
+  await registerTutorApiDocs(app, { port: PORT });
 
   // WebSocket support is REQUIRED for the Speech Buddy stream endpoint.
   // We register it eagerly so a missing dependency or registration
@@ -116,6 +106,10 @@ export async function buildApp() {
   // 14-Tutor Agentic Completeness: pre-session learning plans, the
   // server-authoritative replan, and post-session outcome records.
   registerLearningPlanRoutes(app, db);
+  // K2/K5: kindergarten lesson sessions — deterministic authored K content
+  // served step by step (server-scored), try-at-home tasks, and the
+  // internal progress feed learning-svc's K projection reads.
+  registerKLessonRoutes(app, db);
   // All-Tutors program: per-tutor ops (readiness matrix, pause/kill,
   // trace review) + the availability probe lesson-shell prepare consults.
   registerAgentOpsRoutes(app, db);
@@ -130,6 +124,10 @@ export async function buildApp() {
   // stop/pause/caution/fatigue are decided in exactly one place.
   registerInternalRepresentationRoutes(app, db);
   registerInternalLessonPersonalizationRoutes(app, db);
+  // B10: assessed-code receipts for Pixel — learning-svc runs an item's
+  // declared test cases through the real sandboxed runner here and scores
+  // from the versioned receipt (fail-closed without CODE_RUNNER_MODE).
+  registerInternalCodeRunRoutes(app);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
   // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside

@@ -134,6 +134,14 @@ function renderContent(item: ReviewableItem): string[] {
       out.push("| Title | Description | Skill | Grade band | Studio |", "|---|---|---|---|---|");
       for (const l of c.lessons) out.push(`| ${esc(l.title)} | ${esc(l.description)} | \`${l.skillId}\` | ${l.gradeBand} | ${String(l.studio).replace(/_/g, " ")} |`);
       out.push("");
+      // A pinned studio: the reviewer reads the example the learner is shown.
+      for (const l of c.lessons.filter((lesson: any) => lesson.pinnedStudio)) {
+        const model = l.pinnedStudio.segment?.model ?? {};
+        out.push(`**Pinned studio for "${l.title}"** (${String(l.studio).replace(/_/g, " ")}, values from ${l.pinnedStudio.source}): \`${JSON.stringify(l.pinnedStudio.spec)}\``, "");
+        for (const b of model.beats ?? []) out.push(`- "${b.caption}"${b.why ? ` (why: "${b.why}")` : ""}`);
+        if (model.guided) out.push(`- Guided try: "${model.guided.prompt}" · Choices: ${(model.guided.choices ?? []).map((choice: any) => `"${choice.label}"`).join(" · ")}`);
+        out.push("");
+      }
       break;
     }
     case "cross_domain_no_bridge": {

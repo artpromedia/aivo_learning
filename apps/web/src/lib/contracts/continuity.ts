@@ -200,3 +200,109 @@ export interface ContinuityDecisionInput {
   verification: { method: ContinuityVerificationMethod; ref?: string };
   note?: string;
 }
+
+// ── B16: destination-school lookup ─────────────────────────────────────────
+// GET /api/family/continuity/destinations?learnerId=&q=&kind=[&limit=&cursor=]
+// (docs/backend-prek12-adaptive-2026-11-08/contracts-b16-continuity.md).
+// Display fields only — the service never returns admin PII, enrolment counts
+// or any learner data; `current` marks the learner's own tenant (school_change
+// only), which then needs a `schoolId` for a same-tenant change.
+
+export const DESTINATION_LOOKUP_KINDS = ["family_to_school_link", "school_change"] as const;
+export type DestinationLookupKind = (typeof DESTINATION_LOOKUP_KINDS)[number];
+export const DESTINATION_QUERY_MIN = 2;
+
+export interface ContinuityDestinationSchool {
+  id: string;
+  name: string;
+  city: string | null;
+  state: string | null;
+}
+
+export interface ContinuityDestination {
+  tenantId: string;
+  name: string;
+  kind: "district" | "school";
+  current: boolean;
+  schools: ContinuityDestinationSchool[];
+}
+
+export interface ContinuityDestinationsResponse {
+  destinations: ContinuityDestination[];
+  kind: DestinationLookupKind;
+  learnerId?: string;
+  hasMore: boolean;
+  nextCursor: string | null;
+  source: { service: string; contract: string };
+  asOf: string;
+}
+
+export interface ContinuityDestinationsQuery {
+  learnerId: string;
+  q: string;
+  kind: DestinationLookupKind;
+  cursor?: string | null;
+  limit?: number;
+}
+
+/**
+ * The typed states a destination search surface renders. `unavailable` is
+ * reserved for the service genuinely refusing/being unreachable — never for
+ * "no results" (`empty`) or a bad request (`error`) — so the honest
+ * unavailable copy appears only when nothing could be asked.
+ */
+export type DestinationSearchState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "empty"; query: string }
+  | { kind: "error"; code: string }
+  | { kind: "forbidden"; code: string }
+  | { kind: "unavailable"; code: string }
+  | { kind: "success"; query: string; destinations: ContinuityDestination[]; hasMore: boolean; nextCursor: string | null };
+
+const DESTINATION_UNAVAILABLE_CODES = new Set([
+  "CONTINUITY_UNAVAILABLE",
+  "SERVICE_UNCONFIGURED",
+  "SERVICE_UNREACHABLE",
+  "TIMEOUT",
+  "SVC_PARSE",
+]);
+const DESTINATION_FORBIDDEN_CODES = new Set(["SVC_401", "SVC_403", "SVC_404", "FORBIDDEN", "NOT_FOUND"]);
+
+/** Map a lookup Result onto the closed search-state set (pure; shared by web and native). */
+export function destinationSearchStateFromResult(
+  query: string,
+  result: { status: string; data?: ContinuityDestinationsResponse; error?: { code: string } },
+): DestinationSearchState {
+  if (result.status === "success" && result.data) {
+    const destinations = Array.isArray(result.data.destinations) ? result.data.destinations : [];
+    if (destinations.length === 0) return { kind: "empty", query };
+    return {
+      kind: "success",
+      query,
+      destinations,
+      hasMore: result.data.hasMore === true,
+      nextCursor: typeof result.data.nextCursor === "string" ? result.data.nextCursor : null,
+    };
+  }
+  const code = result.error?.code ?? "CONTINUITY_UNAVAILABLE";
+  if (DESTINATION_UNAVAILABLE_CODES.has(code) || /^SVC_5\d\d$/.test(code)) return { kind: "unavailable", code };
+  if (DESTINATION_FORBIDDEN_CODES.has(code)) return { kind: "forbidden", code };
+  return { kind: "error", code };
+}
+
+/** The guardian's choice, as sent on the draft: tenant plus an optional school inside it. */
+export interface DestinationSelection {
+  tenantId: string;
+  tenantName: string;
+  current: boolean;
+  schoolId: string | null;
+  schoolName: string | null;
+}
+
+/** A same-tenant school change needs a school; everything else may name the whole programme. */
+export function destinationSelectionComplete(kind: DestinationLookupKind, selection: DestinationSelection | null): boolean {
+  if (!selection) return false;
+  if (kind === "school_change" && selection.current && !selection.schoolId) return false;
+  return true;
+}

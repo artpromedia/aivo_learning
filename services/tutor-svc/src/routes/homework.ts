@@ -11,6 +11,8 @@ import {
   languageProfiles,
   learners,
   lookupGoverningProfile,
+  users,
+  districtLearnerFilter,
   authorizeLearnerRead,
   CAREGIVER_ASSIGNMENTS_READ,
 } from "@aivo/db";
@@ -582,6 +584,9 @@ export function resolveHomeworkSubjectId(
   const subjectKey = normalizeSubjectKey(assignmentSubject);
   return SUBJECT_TO_SUBJECT_ID[subjectKey] ?? null;
 }
+
+/** A users.id; anything else can never name a parent row. */
+const PARENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> {
   const authHeader = request.headers.authorization;
@@ -3224,18 +3229,101 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { parentId } = request.params as any;
 
-      if (
-        authUser.sub !== parentId &&
-        authUser.role !== "PLATFORM_ADMIN" &&
-        authUser.role !== "DISTRICT_ADMIN"
-      ) {
+      const isSelf = authUser.sub === parentId;
+      const isAdmin = authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN";
+      if (!isSelf && !isAdmin) {
         return reply.code(403).send({ error: "Access denied" });
       }
 
-      const childLearners = await db
-        .select({ id: learners.id, displayName: learners.name })
+      // An admin reading ANOTHER parent's children is a child-level
+      // drilldown, so it follows the same policy verifyLearnerOwnership
+      // enforces for a single learner — a bare role claim is never authority
+      // over a family's children:
+      //   - an explicit x-support-reason is required;
+      //   - a DISTRICT_ADMIN stays inside their own tenant: the parent must
+      //     be a user of that tenant, and only the district's own
+      //     (unreleased) learners are read;
+      //   - every child read lands a durable TUTOR_SUPPORT_ACCESS_READ row,
+      //     and the list is served only once those rows are written.
+      // Every refusal is the same 403 and serves nothing. The parent's own
+      // read (sub === parentId) is unchanged.
+      let supportReason: string | undefined;
+      let districtTenantId: string | null = null;
+      if (!isSelf) {
+        supportReason = supportReasonFrom(request);
+        if (!supportReason) return reply.code(403).send({ error: "Access denied" });
+        if (typeof parentId !== "string" || !PARENT_ID_RE.test(parentId)) {
+          return reply.code(403).send({ error: "Access denied" });
+        }
+        if (authUser.role === "DISTRICT_ADMIN") {
+          if (typeof authUser.tenantId !== "string" || authUser.tenantId.length === 0) {
+            return reply.code(403).send({ error: "Access denied" });
+          }
+          const [parent] = await db
+            .select({ tenantId: users.tenantId })
+            .from(users)
+            .where(eq(users.id, parentId))
+            .limit(1);
+          if (!parent || parent.tenantId !== authUser.tenantId) {
+            return reply.code(403).send({ error: "Access denied" });
+          }
+          districtTenantId = authUser.tenantId;
+        }
+      }
+
+      const childLearners: Array<{
+        id: string;
+        displayName: string | null;
+        tenantId: string | null;
+        districtReleasedAt: Date | string | null;
+      }> = await db
+        .select({
+          id: learners.id,
+          displayName: learners.name,
+          tenantId: learners.tenantId,
+          districtReleasedAt: learners.districtReleasedAt,
+        })
         .from(learners)
-        .where(eq(learners.parentId, parentId));
+        .where(
+          districtTenantId
+            ? and(eq(learners.parentId, parentId), districtLearnerFilter(districtTenantId))
+            : eq(learners.parentId, parentId),
+        );
+
+      if (!isSelf) {
+        // Defence in depth behind the scoped query above: a district admin
+        // is never served a child of another tenant or one the district has
+        // released, whatever the query returned.
+        if (
+          districtTenantId &&
+          childLearners.some(
+            (child) => child.tenantId !== districtTenantId || child.districtReleasedAt != null,
+          )
+        ) {
+          return reply.code(403).send({ error: "Access denied" });
+        }
+        try {
+          for (const child of childLearners) {
+            await emitTutorAudit({
+              db,
+              request,
+              eventType: "TUTOR_SUPPORT_ACCESS_READ",
+              tenantId: child.tenantId ?? null,
+              learnerId: child.id,
+              sessionId: null,
+              resourceType: "learner_scope",
+              details: { route: request.url, supportReason, role: authUser.role, parentId },
+              // The drilldown is only allowed as an AUDITED read: if the row
+              // cannot be written, nothing is served.
+              strict: true,
+            });
+          }
+        } catch {
+          // Not in the route's typed response map on purpose (the OpenAPI
+          // contract is unchanged); the status is the honest one.
+          return (reply as FastifyReply).code(503).send({ error: "Audit trail unavailable" });
+        }
+      }
 
       const results: any[] = [];
       for (const child of childLearners) {

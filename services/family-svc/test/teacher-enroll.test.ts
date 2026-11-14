@@ -49,8 +49,8 @@ async function tokenFor(claims: Record<string, unknown>) {
 
 test("teacher → enroll learner: creates learner + pending parent + classroom + invite, shows on roster", { skip: SKIP }, async () => {
   const { app, db } = await bootstrap();
-  const { eq } = await import("drizzle-orm");
-  const { tenants, users, learners, schools, classrooms, classroomEnrollments, teacherParentInvites } =
+  const { and, eq } = await import("drizzle-orm");
+  const { tenants, users, learners, schools, classrooms, classroomEnrollments, teacherParentInvites, auditEvents } =
     await import("@aivo/db");
   const stamp = Date.now();
 
@@ -102,6 +102,28 @@ test("teacher → enroll learner: creates learner + pending parent + classroom +
     assert.equal(classroom.tenantId, t.id);
     assert.equal(school.tenantId, t.id);
     assert.notEqual(school.id, foreignSchool.id);
+
+    // 1a. FERPA: the enrollment is audited. emitFamilyAudit swallows append
+    //     failures (it only logs), so nothing else fails if this row stops
+    //     being written — the sibling GRADE_RECORDED / QUIZ_SUBMITTED events
+    //     are pinned the same way. Matched by details.learnerId so the check
+    //     does not couple to other audit writes in the tenant; parentEmail is
+    //     deliberately not asserted (no PII pinned into the audit contract).
+    const enrollAudits = (
+      await db
+        .select()
+        .from(auditEvents)
+        .where(and(eq(auditEvents.tenantId, t.id), eq(auditEvents.eventType, "LEARNER_ENROLLED")))
+    ).filter((a: any) => (a.details as any)?.learnerId === body.learner.id);
+    assert.equal(enrollAudits.length, 1, "the enrollment writes exactly one LEARNER_ENROLLED audit row for the learner");
+    const enrollAudit = enrollAudits[0];
+    assert.equal(enrollAudit.userId, teacher.id, "audit actor is the enrolling teacher");
+    assert.equal(enrollAudit.resourceType, "family");
+    assert.equal(enrollAudit.resourceId, classroom.id, "audit resource is the classroom the learner joined");
+    assert.equal((enrollAudit.details as any).via, "teacher_enroll");
+    assert.equal((enrollAudit.details as any).callerRole, "TEACHER");
+    assert.equal((enrollAudit.details as any).inviteId, body.invite.id, "audit row references the issued parent invite");
+    assert.ok(enrollAudit.hash, "audit row is hash-chained (appendAudit), not a bare insert");
 
     // 1b. BX08 item 1: joining the classroom enqueued brain-svc's pacing
     //     refresh in the same transaction (outbox → /internal/pacing-refresh).

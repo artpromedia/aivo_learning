@@ -11,6 +11,7 @@
  * closed (503) when INTERNAL_SERVICE_TOKEN is unconfigured.
  */
 import type { FastifyInstance } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import {
   actorOf,
@@ -160,7 +161,7 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
         return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
       }
       const presented = request.headers["x-service-token"];
-      if (typeof presented !== "string" || presented !== expected) {
+      if (!matchesLegacyInternalSecret(presented, expected)) {
         return reply.code(401).send({ error: "service token required" });
       }
 

@@ -94,20 +94,12 @@ onFlowComplete:
       id: "lesson-root-welcome"
     timeout: 30000
 # A session an earlier run abandoned greets this one as a resume offer —
-# decline it by its contract id so THIS run finishes a fresh lesson.
+# decline it by its contract id so THIS run finishes a fresh lesson, then
+# reveal Start (helpers/reveal-lesson-start.yaml: scheduled run 43552889692
+# failed this flow on the old centring scroll, "No visible element found:
+# id: lesson-start").
 - runFlow:
-    when:
-      visible:
-        id: "lesson-resume-offer"
-    commands:
-      - tapOn:
-          id: "lesson-resume-start-fresh"
-- scrollUntilVisible:
-    element:
-      id: "lesson-start"
-    direction: DOWN
-    timeout: 30000
-    centerElement: true
+    file: ../helpers/reveal-lesson-start.yaml
 - tapOn:
     id: "lesson-start"
 - extendedWaitUntil:

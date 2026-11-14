@@ -7,6 +7,7 @@
  * so the test/local harness works without env wiring.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DEV_TOKEN = "aivo-internal-dev-token";
@@ -26,7 +27,7 @@ export async function requireServiceToken(
     return reply.code(503).send({ error: "INTERNAL_SERVICE_TOKEN not configured" });
   }
   const presented = req.headers["x-service-token"];
-  if (typeof presented !== "string" || presented !== expected) {
+  if (!matchesLegacyInternalSecret(presented, expected)) {
     return reply.code(401).send({ error: "service token required" });
   }
 }

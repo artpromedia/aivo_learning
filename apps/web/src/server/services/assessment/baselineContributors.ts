@@ -19,7 +19,15 @@
  * The composite result is HONEST: when one leg fails, the response names the
  * failed leg, carries `partial: true` and a `retryable` classification — it
  * never reports the saga as complete.
+ *
+ * Every partial composite also writes ONE structured server log line
+ * (`baseline_contributors.leg_failed`, see `reportPartial`). The composite is
+ * otherwise visible only in the 207 body sent to the browser, and the audit
+ * row keeps just `partial` and `failedLeg`, so without the line a reported
+ * "one step didn't finish" could not be traced to a requirements read, a
+ * requirements write or an invitation refusal after the fact.
  */
+import { logEvent } from "../../core/observability";
 
 export type ContributorRole = "parent" | "teacher" | "caregiver" | "therapist";
 
@@ -91,7 +99,43 @@ async function upstream(
   }
 }
 
+/**
+ * What the BFF knows about a failed upstream call beyond what the response
+ * body carries. Kept BESIDE the leg outcome, never on it: the composite is
+ * serialized to the browser as-is and its contract must not grow.
+ */
+interface LegDiagnostics {
+  /** Which upstream call failed, in the BFF's own fixed vocabulary. */
+  step: string;
+  /** The `x-request-id` the upstream echoed: the id of its own log line. */
+  requestId: string | null;
+}
+const legDiagnostics = new WeakMap<LegOutcome, LegDiagnostics>();
+
+/** A machine token (code / request id) that is safe to log; anything else is dropped. */
+const loggableToken = (value: unknown, maxLength: number): string | null =>
+  typeof value === "string" && value.length <= maxLength && /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(value)
+    ? value
+    : null;
+
+function upstreamRequestId(res: Response | null): string | null {
+  try {
+    return loggableToken(res?.headers?.get("x-request-id"), 128);
+  } catch {
+    return null;
+  }
+}
+
 function failedLeg(
+  result: { res: Response | null; body: Record<string, unknown> | null; error?: string },
+  reason: string,
+): LegOutcome {
+  const outcome = failedLegOutcome(result, reason);
+  legDiagnostics.set(outcome, { step: reason, requestId: upstreamRequestId(result.res) });
+  return outcome;
+}
+
+function failedLegOutcome(
   result: { res: Response | null; body: Record<string, unknown> | null; error?: string },
   reason: string,
 ): LegOutcome {
@@ -260,6 +304,61 @@ async function inviteContributor(
   };
 }
 
+// ───────────────────────────────────────────────────────────── diagnostics ──
+
+export type ContributorOperation = "invite" | "update" | "remind" | "replace";
+
+/**
+ * Failure reasons the BFF itself authors. A leg's `error` is logged only when
+ * it is one of these: any other value is the upstream's own text, which may
+ * quote what the caller sent, and never reaches the log.
+ */
+const BFF_FAILURE_STEPS: ReadonlySet<string> = new Set([
+  "requirements_read_failed",
+  "requirements_write_failed",
+  "invitation_failed",
+  "reminder_failed",
+  "revoke_failed",
+  "requirement_not_found",
+  "requirement_not_parent_managed",
+  "requirement_has_no_invitation",
+  "requirement_not_replaceable",
+]);
+
+/**
+ * One structured, PII-free log line per partial composite. It names the
+ * operation, the leg the response reports as failed, the upstream call that
+ * actually failed (`step` tells a requirements READ from a WRITE), the
+ * upstream status and structured code, the retry classification the client
+ * was given, and the upstream's request id.
+ *
+ * Deliberately absent: learner and user ids, the contributor's email, the
+ * token, URLs, and the upstream's free-text error. The result is returned
+ * untouched, and a logging failure never changes it.
+ */
+function reportPartial(operation: ContributorOperation, result: CompositeResult): CompositeResult {
+  if (!result.partial) return result;
+  try {
+    const leg = result.failedLeg ? result[result.failedLeg] : null;
+    const known = leg ? legDiagnostics.get(leg) : undefined;
+    const authored = typeof leg?.error === "string" && BFF_FAILURE_STEPS.has(leg.error) ? leg.error : null;
+    logEvent({
+      level: "warn",
+      msg: "baseline_contributors.leg_failed",
+      operation,
+      leg: result.failedLeg ?? null,
+      step: known?.step ?? authored,
+      status: typeof leg?.status === "number" ? leg.status : null,
+      code: loggableToken(leg?.code, 80),
+      retryable: typeof result.retryable === "boolean" ? result.retryable : null,
+      requestId: known?.requestId ?? null,
+    });
+  } catch {
+    /* diagnostics are best-effort; the composite is returned regardless */
+  }
+  return result;
+}
+
 // ─────────────────────────────────────────────────────────────────── sagas ──
 
 export interface InviteAndRequireInput {
@@ -278,6 +377,13 @@ export interface InviteAndRequireInput {
 
 /** POST — invite (or reuse) the contributor AND anchor the baseline requirement. */
 export async function inviteAndRequire(
+  ctx: SagaContext,
+  input: InviteAndRequireInput,
+): Promise<CompositeResult> {
+  return reportPartial("invite", await inviteAndRequireSaga(ctx, input));
+}
+
+async function inviteAndRequireSaga(
   ctx: SagaContext,
   input: InviteAndRequireInput,
 ): Promise<CompositeResult> {
@@ -356,6 +462,13 @@ export async function inviteAndRequire(
 /** PATCH — toggle required/optional and/or move the due date of one parent-managed requirement. */
 export async function patchRequirement(
   ctx: SagaContext,
+  input: Parameters<typeof patchRequirementSaga>[1],
+): Promise<CompositeResult> {
+  return reportPartial("update", await patchRequirementSaga(ctx, input));
+}
+
+async function patchRequirementSaga(
+  ctx: SagaContext,
   input: {
     learnerId: string;
     requirementId: string;
@@ -429,6 +542,13 @@ export async function patchRequirement(
 /** POST …/remind — resend the pending family-svc invitation behind a requirement. */
 export async function remindContributor(
   ctx: SagaContext,
+  input: Parameters<typeof remindContributorSaga>[1],
+): Promise<CompositeResult> {
+  return reportPartial("remind", await remindContributorSaga(ctx, input));
+}
+
+async function remindContributorSaga(
+  ctx: SagaContext,
   input: { learnerId: string; requirementId: string; idempotencyKey?: string },
 ): Promise<CompositeResult> {
   const read = await readRequirements(ctx, input.learnerId);
@@ -472,6 +592,13 @@ export async function remindContributor(
 
 /** POST …/replace — revoke the old invitation, invite the new contributor, re-anchor the requirement. */
 export async function replaceContributor(
+  ctx: SagaContext,
+  input: Parameters<typeof replaceContributorSaga>[1],
+): Promise<CompositeResult> {
+  return reportPartial("replace", await replaceContributorSaga(ctx, input));
+}
+
+async function replaceContributorSaga(
   ctx: SagaContext,
   input: { learnerId: string; requirementId: string; email: string; idempotencyKey?: string },
 ): Promise<CompositeResult> {
@@ -545,6 +672,9 @@ export async function replaceContributor(
     idempotencyKey: key,
   });
   const invitationWithRevoke = { ...invitation, revokedPrevious: cancelOutcome };
+  // The copy is the object the composite carries: keep the failed call's diagnostics with it.
+  const invitationDiagnostics = legDiagnostics.get(invitation);
+  if (invitationDiagnostics) legDiagnostics.set(invitationWithRevoke, invitationDiagnostics);
   if (!invitation.ok) {
     return {
       invitation: invitationWithRevoke,

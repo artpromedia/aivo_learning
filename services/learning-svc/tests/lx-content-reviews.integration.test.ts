@@ -73,9 +73,12 @@ const FAMILY = { id: "lee.family@school.example", name: "Lee Family", qualificat
 test("only a human platform admin records a review, and only against the current digest", { skip: SKIP }, async () => {
   const items = await itemsOf();
   // 11 learning-experience items + the 5 expanded-explanation extensions
-  // (Profile Visibility & Recap pack) + the 3 cross-domain relation proposals,
-  // each digest-bound and draft until reviewed.
-  assert.equal(items.length, 34);
+  // (Profile Visibility & Recap pack) + the 3 cross-domain relation proposals
+  // + the studio practice frame and 14 tutor lesson lists + Nova's
+  // pinned-studio lesson list (added 2026-11-14), each digest-bound and draft
+  // until reviewed.
+  assert.equal(items.length, 35);
+  assert.ok(find(items, "studio_practice_lessons", "studio-practice-lessons.nova.pinned-studio"));
   assert.equal(items.filter((i) => i.kind === "cross_domain_relation").length, 3);
   assert.equal(items.filter((i) => i.kind === "explanation_extension").length, 5);
   assert.ok(items.every((i) => i.review.status === "draft_pending_review"), "nothing is reviewed until a human review is recorded");

@@ -98,7 +98,7 @@ describe("copy rule: no grade or level words in anything a child receives", () =
     for (const template of getAllStudioPracticeTemplates()) {
       hits.push(...gradeWordHits(projectLessonForClient(template.lesson), template.id));
     }
-    expect(getAllStudioPracticeTemplates()).toHaveLength(126);
+    expect(getAllStudioPracticeTemplates()).toHaveLength(128);
     expect(hits).toEqual([]);
   });
 

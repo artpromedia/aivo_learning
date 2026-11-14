@@ -205,22 +205,37 @@ const unq = (s) => (s?.startsWith('"') ? s.slice(1, -1) : s);
 // as an object named "public" (an unsatisfiable probe that wedges heal).
 const QNAME = String.raw`(?:("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)\s*\.\s*)?("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)(?![A-Za-z0-9_$"]|\s*\.)`;
 
-function indexReplacementUnits(units) {
+// An entry that DROPs an index or constraint and re-creates it under the same
+// name REPLACES its definition; the old object's name proves nothing about
+// whether the replacement ran. Production 2026-11-13: 0393 re-creates
+// learning_content_reviews_content_kind_check with two new kinds, the old
+// check was still live, and the name alone classified 0393 as applied — a
+// backfill would have recorded it without ever widening the check.
+function replacementUnits(units) {
   const dropped = new Map();
   const replacements = new Map();
-  const dropRe = new RegExp(
+  const dropIndexRe = new RegExp(
     String.raw`^\s*DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?${QNAME}\s*(?:RESTRICT|CASCADE)?\s*$`,
     "i",
   );
+  const dropConRe = new RegExp(
+    String.raw`^\s*ALTER\s+TABLE\s+(?:ONLY\s+)?(?:IF\s+EXISTS\s+)?${QNAME}\s+DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?(${ID})\s*(?:RESTRICT|CASCADE)?\s*$`,
+    "i",
+  );
   for (const [i, unit] of units.entries()) {
-    const drop = dropRe.exec(stripSqlNoise(unit));
-    if (drop) dropped.set(unq(drop[2]).toLowerCase(), i);
+    const s = stripSqlNoise(unit);
+    const dropIndex = dropIndexRe.exec(s);
+    if (dropIndex) dropped.set(`index:${unq(dropIndex[2]).toLowerCase()}`, i);
+    const dropCon = dropConRe.exec(s);
+    if (dropCon) dropped.set(`constraint:${unq(dropCon[3]).toLowerCase()}`, i);
     for (const probe of extractProbes(unit)) {
+      if (probe.kind !== "index" && probe.kind !== "constraint") continue;
       const key = probeKey(probe);
-      if (probe.kind === "index" && dropped.has(key)) {
-        replacements.set(dropped.get(key), key);
-        replacements.set(i, key);
-      }
+      const at = dropped.get(`${probe.kind}:${key}`);
+      if (at === undefined) continue;
+      const replacement = { key, label: `${probeLabel(probe)} (unrecorded replacement)` };
+      replacements.set(at, replacement);
+      replacements.set(i, replacement);
     }
   }
   return replacements;
@@ -558,14 +573,14 @@ async function main() {
       };
       const recorded = maxDb !== null && e.when <= maxDb; // migrator already skips it
       const later = supersededAfter[e.pos];
-      const replacements = indexReplacementUnits(e.units);
+      const replacements = replacementUnits(e.units);
       for (let i = 0; i < e.units.length; i++) {
         const cs = { i, state: null, present: [], missing: [] };
         const replacement = replacements.get(i);
-        // An old index with the same name does not prove an unrecorded
-        // DROP/CREATE replacement ran. Replay both statements, not just ADD COLUMN.
-        const replay = !recorded && replacement && !later.has(replacement);
-        if (replay) cs.missing.push(`index ${replacement} (unrecorded replacement)`);
+        // An old index or constraint with the same name does not prove an
+        // unrecorded DROP/CREATE replacement ran. Replay both statements.
+        const replay = !recorded && replacement && !later.has(replacement.key);
+        if (replay) cs.missing.push(replacement.label);
         for (const p of replay ? [] : extractProbes(e.units[i])) {
           const key = probeKey(p);
           // A dropped/renamed table also supersedes probes for its columns

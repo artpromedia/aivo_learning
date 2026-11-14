@@ -115,6 +115,23 @@ test("normalizeSchemaDump: strips volatile lines, keeps DDL", () => {
   assert.equal(normalizeSchemaDump(dump), "CREATE TABLE public.t (id uuid NOT NULL);");
 });
 
+test("normalizeSchemaDump: ignores the server-managed pg_attver column option", () => {
+  const before = [
+    "ALTER TABLE ONLY public.s ALTER COLUMN status SET (pg_attver=34653224);",
+    "ALTER TABLE ONLY public.s ALTER COLUMN state SET (n_distinct=5, pg_attver=34653224);",
+    "ALTER TABLE ONLY public.s ALTER COLUMN id SET (pg_attver=34653224, n_distinct=-1);",
+  ].join("\n");
+  const after = before.replaceAll("34653224", "61433944");
+  assert.equal(normalizeSchemaDump(before), normalizeSchemaDump(after));
+  assert.equal(
+    normalizeSchemaDump(before),
+    [
+      "ALTER TABLE ONLY public.s ALTER COLUMN state SET (n_distinct=5);",
+      "ALTER TABLE ONLY public.s ALTER COLUMN id SET (n_distinct=-1);",
+    ].join("\n")
+  );
+});
+
 test("firstDumpDifference: locates the first differing line", () => {
   const a = "line1\nline2\nline3";
   const b = "line1\nlineX\nline3";

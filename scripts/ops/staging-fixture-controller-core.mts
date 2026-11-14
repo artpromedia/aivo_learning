@@ -3242,9 +3242,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             `baseline-handoff learner verification failed: namespace=${inNamespace} setup_needed=${setupNeeded}; refusing any readiness/baseline mutation`,
           ), { learnerId: learner.id, learnerName: display }, { setupNeeded, baselineEvidence: false });
         } else {
-          await api.pin.set(session, learner.id, pin);
+          // The guardian PIN route UPSERTS the credential and resets its
+          // lockout counters — a write. Only the verbs that re-arm mutable
+          // state perform it; verify / renew / cleanup READ whether a PIN is
+          // configured and report, exactly like learner.pin does.
+          if (convergesMutable) await api.pin.set(session, learner.id, pin);
           const configured = await api.pin.configured(session, learner.id);
-          if (!configured) throw new Error("canonical PIN route did not persist for baseline-handoff learner");
+          if (!configured) {
+            throw new Error(
+              convergesMutable
+                ? "canonical PIN route did not persist for baseline-handoff learner"
+                : `no canonical PIN is configured for the baseline-handoff learner and verb=${verb} does not write one (run provision or converge)`,
+            );
+          }
           if (!api.family.baselineReadiness) {
             throw new Error("canonical parent baseline readiness route is not wired");
           }
@@ -3379,22 +3389,44 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       const isCompleted = (row: { summary?: { completed?: boolean } }) => row.summary?.completed === true;
       // Two reads, two id spaces that must agree: the summaries route proves
       // the session COMPLETED; the parent Sessions screen renders the family
-      // sessions list (the learner's 20 most recent sessions, newest first)
-      // and the flow taps `sessions-row-<id>` from THAT list. Exact-release
-      // run 41819158346's session-review timed out scrolling for a completed
-      // session that every later lesson flow had pushed out of the window —
-      // the published id was real, complete, and unreachable from the
-      // screen. So the bridged session must be completed AND listed; when the
-      // reused one has aged out, a fresh completed session (newest, so it
-      // heads the list) replaces it instead of accreting another row per run.
-      const listedIds = async (): Promise<Set<string>> =>
-        new Set((await api.lessonShell!.parentSessions(session, alphaId)).map((row) => row.id));
+      // sessions list (family-svc: the learner's SESSION_LIST_WINDOW most
+      // recent sessions by startedAt, newest first, NO paging) and the flow
+      // taps `sessions-row-<id>` from THAT list.
+      //
+      // Invariant (NEWEST-ROW): a MUTATING verb that holds the alias's
+      // learner.alpha.progress lease always ends with a completed session
+      // that is the NEWEST row of that list — it reuses the top row only
+      // when that row is itself completed, and otherwise prepares and
+      // completes a fresh one (startedAt=now, so it heads the list). Merely
+      // "listed" was half a fix: exact-release 41819158346 lost a session
+      // that every later lesson flow had pushed out, and run 43622204165
+      // reused one that sat at row 20 at seed time, so the next two lesson
+      // runs of learner alpha (its own lane + a concurrent PR lane) pushed
+      // it off before session-review tapped it. Heading the list gives the
+      // whole run SESSION_LIST_WINDOW - 1 newer sessions of headroom.
+      //
+      // Read-only verbs never write and report readiness honestly: the
+      // newest completed listed session is ready only while it sits within
+      // the top SESSION_REACHABLE_DEPTH rows — a session in the bottom half
+      // of the window is real and complete but one run's lesson writes away
+      // from becoming untappable, so it is NOT called ready.
+      const SESSION_LIST_WINDOW = 20;
+      const SESSION_REACHABLE_DEPTH = 10;
+      const readListed = async (): Promise<string[]> =>
+        (await api.lessonShell!.parentSessions(session, alphaId)).map((row) => row.id);
       let summaries = await api.lessonShell.summaries(session, alphaId);
-      let listed = await listedIds();
+      let listed = await readListed();
+      const completedIds = (rows: typeof summaries) => new Set(rows.filter(isCompleted).map((row) => row.sessionId));
       const completedAny = summaries.filter(isCompleted);
-      let completed = completedAny.find((row) => listed.has(row.sessionId));
+      /** Newest completed session the screen lists → { sessionId, rank (1-based) } or null. */
+      const newestCompletedListed = (ids: string[], completed: Set<string>) => {
+        const index = ids.findIndex((id) => completed.has(id));
+        return index < 0 ? null : { sessionId: ids[index]!, rank: index + 1 };
+      };
+      let found = newestCompletedListed(listed, completedIds(summaries));
+      const mayRearm = mutating && holdsResource("learner.alpha.progress");
       let action: FixtureEntry["action"] = "reused";
-      if (!completed && mutating) {
+      if (mayRearm && found?.rank !== 1) {
         const prepared = await api.lessonShell.prepare(session, {
           learnerId: alphaId,
           tutorSlug: canonical.lessonTutor?.slug ?? "nova",
@@ -3403,22 +3435,39 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         });
         await api.lessonShell.complete(session, prepared.sessionId);
         summaries = await api.lessonShell.summaries(session, alphaId);
-        listed = await listedIds();
-        completed = summaries.find((row) => row.sessionId === prepared.sessionId && isCompleted(row) && listed.has(row.sessionId));
+        listed = await readListed();
+        const freshRank = listed.indexOf(prepared.sessionId) + 1;
+        found = completedIds(summaries).has(prepared.sessionId) && freshRank > 0
+          ? { sessionId: prepared.sessionId, rank: freshRank }
+          : null;
         action = completedAny.length > 0 ? "reset" : "created";
       }
-      if (!completed) {
-        const agedOut = completedAny.filter((row) => !listed.has(row.sessionId)).map((row) => row.sessionId);
+      const requiredRank = mayRearm ? 1 : SESSION_REACHABLE_DEPTH;
+      if (!found || found.rank > requiredRank) {
+        const agedOut = completedAny.filter((row) => !listed.includes(row.sessionId)).map((row) => row.sessionId);
+        const notRearmed = mutating
+          ? "; learner.alpha.progress lease is not held, so it is not re-armed"
+          : `; verb=${verb} does not re-arm it (run converge or provision)`;
         put(
           "session.completed_alpha",
           action,
           failedV(
-            agedOut.length > 0
-              ? `completed lesson-shell session(s) [${agedOut.join(", ")}] exist for learner.alpha but none is among the ` +
-                `${listed.size} session(s) the parent Sessions screen lists (family sessions read, 20 most recent) — ` +
-                `the session-review flow could never tap its row` +
-                (mutating ? "; a fresh completed session did not land in the list either" : `; verb=${verb} does not re-arm it (run converge or preflight)`)
-              : "lesson-shell summary re-read did not prove a completed session listed on the parent Sessions screen",
+            action !== "reused"
+              ? `a fresh completed lesson-shell session did not land as the newest row of the parent Sessions list ` +
+                  `(${found ? `rank ${found.rank}` : "not listed or not completed"} of ${listed.length} listed)`
+              : found
+                ? `the newest completed lesson-shell session for learner.alpha (${found.sessionId}) sits at rank ` +
+                  `${found.rank} of the ${listed.length} session(s) the parent Sessions screen lists (family sessions read, ` +
+                  `${SESSION_LIST_WINDOW} most recent, no paging) — below the top ${SESSION_REACHABLE_DEPTH} it is ` +
+                  `${SESSION_LIST_WINDOW - found.rank + 1} newer session(s) away from becoming untappable, so it is not ready` +
+                  notRearmed
+                : agedOut.length > 0
+                  ? `completed lesson-shell session(s) [${agedOut.join(", ")}] exist for learner.alpha but none is among the ` +
+                    `${listed.length} session(s) the parent Sessions screen lists (family sessions read, ${SESSION_LIST_WINDOW} most recent) — ` +
+                    `the session-review flow could never tap its row` +
+                    notRearmed
+                  : "lesson-shell summary re-read did not prove a completed session listed on the parent Sessions screen" +
+                    (mayRearm ? "" : notRearmed),
           ),
         );
       } else {
@@ -3427,10 +3476,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           action,
           verified(
             "completed lesson-shell summary verified through the parent summaries route AND listed by the parent sessions read the " +
-              `Sessions screen renders (${listed.size} listed)` +
-              (action === "reset" ? " — re-armed: the previous completed session had aged out of the list" : ""),
+              `Sessions screen renders (rank ${found.rank} of ${listed.length} listed` +
+              (mayRearm ? ", the newest row" : `, within the top ${SESSION_REACHABLE_DEPTH}`) +
+              ")" +
+              (action === "reset" ? " — re-armed: the previous completed session was not the newest row" : ""),
           ),
-          { sessionId: completed.sessionId, learnerId: alphaId },
+          { sessionId: found.sessionId, learnerId: alphaId },
           { completed: true, listed: true },
         );
       }
@@ -3444,6 +3495,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // meaningful departure scroll (≥ 200px at the default 1280×720 viewport
   // with the tasks + recommendations sections above the list).
   const INBOX_MIN_ROWS = 12;
+  // FIXTURE AUTHORITY: creating rows is a WRITE to the parent's shared inbox
+  // (required-state.yaml: writes [parent.notifications.read-state]). Two gates,
+  // both required, both BEFORE the first fixture call: the verb must be a
+  // mutating one (provision / converge), and the run must hold that lease
+  // exclusively. Every other verb — verify, preflight, reset, renew, cleanup —
+  // creates nothing and says so; a mutating lane without the lease is refused.
   diagAlias("notification.destination_rows");
   if (!sel("notification.destination_rows")) {
     /* excluded by --only */
@@ -3451,6 +3508,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("notification.destination_rows", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
   } else if (entries.get("session.completed_alpha")?.verification.status !== "verified") {
     put("notification.destination_rows", "reused", failedV("blocked: session.completed_alpha must verify before notification destinations"));
+  } else if (!mutating) {
+    put("notification.destination_rows", "reused", failedV(`fresh notification rows require a converge WRITE — verb=${verb} does not create them (run provision or converge)`));
+  } else if (!holdsResource("parent.notifications.read-state")) {
+    put("notification.destination_rows", "reused", failedV("blocked: parent.notifications.read-state exclusive lease is required to create notification rows"));
   } else if (!api.fixtures) {
     fixturesDark("notification.destination_rows");
   } else {
@@ -4196,11 +4257,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // ── learner.alpha.entry_check — NO music entry-check session at lane start ──
   // A completed check hides the cadence offer forever and an abandoned open
   // session resumes instead of offering (run 39122462025), so the contract is
-  // "no session at all". Only the lane holding the entry-check lease may
-  // evaluate or re-arm it — every other lane leaves the state untouched.
+  // "no session at all". Verify observes without re-arming; a mutating lane
+  // must hold the entry-check lease before evaluating or repairing it.
   diagAlias("learner.alpha.entry_check");
-  if (!sel("learner.alpha.entry_check") || !holdsResource("learner.alpha.entry_check")) {
-    /* gated like billing.pro_upgrade_subject: lanes evaluate only what they select AND lease */
+  if (!sel("learner.alpha.entry_check")) {
+    /* excluded by --only */
+  } else if (verb !== "verify" && !holdsResource("learner.alpha.entry_check")) {
+    put("learner.alpha.entry_check", "reused", failedV("blocked: learner.alpha.entry_check exclusive lease is required to evaluate or re-arm this lane"));
   } else if (!session || !alphaId) {
     put("learner.alpha.entry_check", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
   } else if (!api.learning?.adaptiveDomains) {
@@ -4331,8 +4394,18 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         );
       });
       const teacherConflict = otherTeacher ?? unclassifiedTeacher;
+      // The label is printed into the manifest and the workflow step summary.
+      // A member whose address IS the invite secret in everything but letter
+      // case or surrounding whitespace is still a conflict — the contract
+      // revokes exact matches only — but its address must not be the label:
+      // the manifest's secret scan and GitHub's log masking both compare exact
+      // values, so they would let the secret through in its stored spelling.
+      // Name the row by id and the cause by the secret's NAME instead.
       const otherTeacherLabel = teacherConflict
-        ? teacherConflict.email || teacherConflict.userId || teacherConflict.id
+        ? sameAddress(teacherConflict.email, configuredEmail)
+          ? `member ${teacherConflict.id}, whose address equals MAESTRO_CARE_TEAM_INVITE_EMAIL except for letter case or spacing ` +
+            "(only an exact match is revoked: store the secret exactly as staging stores the address)"
+          : teacherConflict.email || teacherConflict.userId || teacherConflict.id
         : "";
       const teacherConflictDetail = teacherConflict
         ? unclassifiedTeacher === teacherConflict

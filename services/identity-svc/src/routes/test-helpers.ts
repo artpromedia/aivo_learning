@@ -27,6 +27,7 @@ import {
   userContactMethods,
   clerkMigrationLedger,
   auditEvents,
+  sessions,
 } from "@aivo/db";
 import { eq, and, sql, desc, inArray } from "drizzle-orm";
 import argon2 from "argon2";
@@ -46,6 +47,25 @@ import {
   testSeedIepEvaluationFixtureSchema,
   testSeedIepAuthoringFixtureSchema,
 } from "./schemas.js";
+
+/**
+ * Fixture tokens carry the sid of a REAL sessions row (R7): the per-request
+ * authority check refuses a native-session sid with no live row, so a fixture
+ * token must look exactly like a login. The row's refresh token is a hash of
+ * a value nobody holds; the row expires with the fixture's useful life.
+ */
+async function fixtureSessionId(db: any, userId: string): Promise<string> {
+  const id = crypto.randomUUID();
+  await db.insert(sessions).values({
+    id,
+    userId,
+    refreshToken: crypto.createHash("sha256").update(crypto.randomUUID()).digest("hex"),
+    expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000),
+    provider: "e2e-fixture",
+    authenticatedAt: new Date(),
+  });
+  return id;
+}
 
 function testModeEnabled(): boolean {
   return process.env.IDENTITY_TEST_MODE === "1" && process.env.NODE_ENV !== "production";
@@ -151,7 +171,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         // Round 9: fixtures mint real-shaped access tokens — explicit
         // family + a fresh stable sid so step-up flows work end-to-end.
         token_use: "access",
-        sid: crypto.randomUUID(),
+        sid: await fixtureSessionId(db, user.id),
       });
 
       return {
@@ -366,7 +386,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         // Round 9: fixtures mint real-shaped access tokens — explicit
         // family + a fresh stable sid so step-up flows work end-to-end.
         token_use: "access",
-        sid: crypto.randomUUID(),
+        sid: await fixtureSessionId(db, user.id),
       });
       return {
         id: user.id,
@@ -441,7 +461,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       name: user.name,
       // Round 9: explicit family + fresh stable sid (see above).
       token_use: "access",
-      sid: crypto.randomUUID(),
+      sid: await fixtureSessionId(db, user.id),
     });
     return {
       id: user.id,
@@ -501,7 +521,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         name: user.name,
         // Round 9: explicit family + fresh stable sid (see above).
         token_use: "access",
-        sid: crypto.randomUUID(),
+        sid: await fixtureSessionId(db, user.id),
       });
       return {
         id: user.id,
@@ -563,7 +583,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
         name: user.name,
         // Round 9: explicit family + fresh stable sid (see above).
         token_use: "access",
-        sid: crypto.randomUUID(),
+        sid: await fixtureSessionId(db, user.id),
       });
       return { userId: user.id, tenantId: "", role: user.role, accessToken };
     },

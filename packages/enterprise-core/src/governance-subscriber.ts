@@ -13,6 +13,9 @@
  * checksum. See ADR 0034.
  */
 import type { FastifyInstance } from "fastify";
+// Side-effect-free subpath (node:crypto only): the constant-time receiver
+// check without loading @aivo/security's root index and its key material.
+import { matchesLegacyInternalSecret } from "@aivo/security/internal-service-token";
 import {
   SensitiveExportFieldError,
   assertNoSensitiveFields,
@@ -144,7 +147,7 @@ export function registerGovernanceSubscriber(
     // is accepted so local fan-out works without extra config.
     const provided = request.headers["x-internal-key"];
     if (!internalKey) return process.env.NODE_ENV !== "production";
-    return provided === internalKey;
+    return matchesLegacyInternalSecret(provided, internalKey);
   };
 
   app.post("/__governance/erase", async (request, reply) => {

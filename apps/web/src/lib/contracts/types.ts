@@ -125,6 +125,15 @@ export interface Learner {
   needsDateOfBirth?: boolean;
   /** Under 13 on the date of birth, or no date on file (safe default). */
   requiresParentConsent?: boolean;
+  /**
+   * Parent roster only: this learner's grade and age could not be read. The
+   * learner is known only to family-svc (no local row) and identity-svc gave
+   * no usable placement for it. `age` (0) and `gradeBand` ("") are then
+   * placeholders, never facts about the learner, and the placement fields
+   * above are absent: surfaces say "not available" instead of printing them,
+   * and nothing may be inferred from them.
+   */
+  placementUnavailable?: boolean;
 }
 
 export type LearnerGradeSource =
@@ -651,9 +660,75 @@ export interface SpecialNeedsData { dyslexia: DyslexiaSession; slp: SlpSession; 
 // ============================================================================
 export type WorkSurfaceKind = "ink" | "geometry" | "math" | "scratchpad";
 export interface InputMethod { icon: string; label: string }
-/** Public math-surface task: identity + render payload. The answer key never leaves the server. */
-export interface LearnerSurfacesData { taskId: string; taskVersion: number; problem: string; ticks: string[]; interaction: "number_line_or_expression"; inputMethods: InputMethod[] }
-export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number; taskId?: string } // -1 n/a · 0 no · 1 yes
+/**
+ * B12 — the math surface task as learning-svc serves it (PUBLIC projection:
+ * prompt, ticks, response modes — never a key). `instructionalLevel` names
+ * the band the learner is INSTRUCTED at and where that came from; the task
+ * is pinned by (taskId, taskVersion) and every answer names an attempt.
+ */
+export interface MathSurfaceTaskPublic {
+  taskId: string;
+  version: number;
+  band: "K-2" | "3-5" | "6-8" | "9-12";
+  title: string;
+  problem: string;
+  ticks: string[];
+  line: { min: number; max: number; step: string };
+  responseModes: Array<"tick" | "expression">;
+  acceptedForms: Array<"integer" | "decimal" | "fraction" | "mixed">;
+  hint: string;
+}
+export interface MathSurfaceInstructionalLevel {
+  subject: string;
+  band: string | null;
+  source: string;
+  presentationGrade: string | null;
+  presentationRegister: "early" | "elementary" | "middle" | "secondary";
+  governance: "governed" | "degraded";
+  measurementState: string;
+}
+/**
+ * The surfaces page's data. `ready` carries the resolved task + an open
+ * attempt; `unavailable` is the honest state when the canonical learning-svc
+ * surface cannot be reached — the web-local fallback no longer resolves a
+ * task (or holds a key) on its own.
+ */
+export type LearnerSurfacesData =
+  | {
+      state: "ready";
+      problem: string;
+      ticks: string[];
+      inputMethods: InputMethod[];
+      task: MathSurfaceTaskPublic;
+      taskVersion: number;
+      attemptId: string;
+      instructionalLevel: MathSurfaceInstructionalLevel;
+    }
+  | {
+      state: "unavailable";
+      reason: "learning_svc_unavailable" | "learning_svc_unconfigured" | "instructional_level_unresolved" | "profile_authority_withdrawn" | "profile_temporarily_unavailable";
+      retryable: boolean;
+      inputMethods: InputMethod[];
+    };
+export interface SurfaceCaptureResult { surface: WorkSurfaceKind; description: string; correct: number; state?: "scored" | "captured" | "unavailable"; reason?: string } // -1 n/a · 0 no · 1 yes
+/** B12 — server verdict for one attempt; never carries the key. */
+export interface MathSurfaceAnswerResult {
+  attemptId: string;
+  taskId: string;
+  taskVersion: number;
+  verdict: "correct" | "incorrect";
+  accepted: { form: string | null; precision: number | null };
+  description: string;
+  deduped: boolean;
+}
+export type MathSurfaceArtifactState = "complete" | "incomplete" | "unreadable";
+export interface MathSurfaceArtifactWire {
+  attemptId: string;
+  artifactVersion: number;
+  state: MathSurfaceArtifactState;
+  artifact: Record<string, unknown> | null;
+  savedAt: string;
+}
 
 // ============================================================================
 // Scratch pad — durable learner work sessions (vector strokes + objects,

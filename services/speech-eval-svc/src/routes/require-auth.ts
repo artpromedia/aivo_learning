@@ -14,7 +14,7 @@
  * (503) to avoid silently permitting unauthenticated peers.
  */
 import type { FastifyReply, FastifyRequest } from "fastify";
-import { verifyJWT, type JWTPayload } from "@aivo/security";
+import { verifyJWT, type JWTPayload, matchesLegacyInternalSecret } from "@aivo/security";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DEV_TOKEN = "aivo-internal-dev-token";
@@ -60,7 +60,7 @@ export async function requireAuth(req: FastifyRequest, reply: FastifyReply): Pro
         .code(503)
         .send({ error: "INTERNAL_SERVICE_TOKEN not configured" });
     }
-    if (presented === expected) {
+    if (matchesLegacyInternalSecret(presented, expected)) {
       // CC-07 follow-up: a peer service scopes its call with the canonical
       // `x-tenant-id` header (@aivo/security internalServiceHeaders). It is
       // the tenant ai-svc will charge for the governed ASR call; absent →

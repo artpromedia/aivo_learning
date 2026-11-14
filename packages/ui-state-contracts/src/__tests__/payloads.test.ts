@@ -126,7 +126,16 @@ void _breakAdult; void _homework; void _safety; void _chat; void _coverage; void
 test("placements: envelope keys and the closed status set", () => {
   assert.deepEqual(
     Object.keys(FIXTURE_BASELINE_PLACEMENTS).sort(),
-    ["baselineCompletedAt", "gradeBand", "learnerId", "placements"],
+    [
+      "baselineCompletedAt",
+      "deliveryLevelsStatus",
+      "gradeBand",
+      "learnerId",
+      "measuredBand",
+      "placementSource",
+      "placements",
+      "transitionedFromPreK",
+    ],
   );
   // CLOSED: exactly these four statuses, no more.
   assert.deepEqual(

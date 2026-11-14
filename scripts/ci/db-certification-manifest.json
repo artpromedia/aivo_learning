@@ -82,6 +82,11 @@
           "file": "test/curriculum-av-scan.test.ts",
           "gate": "CLAMAV_HOST (live clamd daemon)",
           "reason": "Malware-scanner integration against a live clamd, not Postgres; the scanner contract cases in the same file run everywhere."
+        },
+        {
+          "file": "test/sca-ingestion-extraction.test.ts",
+          "gate": "tesseract + pdftoppm CLIs on PATH",
+          "reason": "Syllabus extraction fidelity with no Postgres. One case reads a five-page scan through the real tesseract and pdftoppm CLIs and skips where they are not installed; the other ten cases run everywhere (OCR goes through an injected driver). The certification leg requires both CLIs as tools of test/teacher-syllabus.test.ts."
         }
       ],
       "suites": [
@@ -222,6 +227,14 @@
           "minCases": 1
         },
         {
+          "file": "test/curriculum-exact-revision.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "test/curriculum-effective-sources.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/curriculum-publication-atomic.test.ts",
           "minCases": 8
         },
@@ -248,6 +261,10 @@
         {
           "file": "test/family-calendar-roundtrip.test.ts",
           "minCases": 2
+        },
+        {
+          "file": "test/family-consent-ownership.test.ts",
+          "minCases": 8
         },
         {
           "file": "test/fixture-lease-route.test.ts",
@@ -386,6 +403,10 @@
           "minCases": 3
         },
         {
+          "file": "test/quiz-submit-learner-binding.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/recommendations-honest.test.ts",
           "minCases": 2
         },
@@ -422,6 +443,10 @@
           "minCases": 21
         },
         {
+          "file": "test/sca-ingestion-parse-jobs.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/schema-drift-resilience.test.ts",
           "minCases": 2
         },
@@ -442,8 +467,16 @@
           "minCases": 16
         },
         {
+          "file": "test/sessions-cursor-paging.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/sg11-curriculum-application-status.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/syllabus-link.test.ts",
-          "minCases": 5
+          "minCases": 13
         },
         {
           "file": "test/task-requests.test.ts",
@@ -514,6 +547,10 @@
           "minCases": 5
         },
         {
+          "file": "test/weekly-plan-recovery.test.ts",
+          "minCases": 14
+        },
+        {
           "file": "test/weekly-plans-hardening.test.ts",
           "minCases": 8
         },
@@ -532,6 +569,22 @@
         {
           "file": "test/whole-learner-consents.test.ts",
           "minCases": 13
+        },
+        {
+          "file": "test/b16-continuity-destinations.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/learner-voice-states.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/quiz-submission-integrity.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/teacher-quiz-question-builder.test.ts",
+          "minCases": 5
         }
       ]
     },
@@ -832,6 +885,9 @@
         ],
         "p08-two-replica-revocation": [
           "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts"
+        ],
+        "handoff-receipt-writes-atomic-with-audit": [
+          "src/server/__tests__/web-handoffs-atomicity.pg.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -863,6 +919,10 @@
         },
         {
           "file": "src/server/__tests__/event-consumer-claims.pg.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/server/__tests__/web-handoffs-atomicity.pg.test.ts",
           "minCases": 4
         },
         {
@@ -1089,6 +1149,10 @@
           "minCases": 14
         },
         {
+          "file": "tests/addon-grace-expiry-gate.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/entry-check.integration.test.ts",
           "minCases": 8
         },
@@ -1285,6 +1349,42 @@
           "minCases": 6
         },
         {
+          "file": "tests/sg07-weekly-evidence-identity.test.ts",
+          "minCases": 9
+        },
+        {
+          "file": "tests/b10-lingua-speech-capture.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/b11-completion-exactly-once.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/domain-review-integrity.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/k-progress.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/k-summative-reviews.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/math-surface-api.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/pixel-code-receipt-scoring.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/prek-observation-probe.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "tests/b13-safe-error-masking.test.ts",
           "minCases": 2
         },
@@ -1318,7 +1418,7 @@
         },
         {
           "file": "tests/bx06-syllabus-steering.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "tests/bx07-show-me-exposure.test.ts",
@@ -1370,7 +1470,7 @@
         },
         {
           "file": "tests/ix03-objective-coverage.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "tests/ix04-homework-producer-db.test.ts",
@@ -1890,6 +1990,10 @@
           "minCases": 9
         },
         {
+          "file": "test/learner-baseline-access.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "test/placement-area-bank.test.ts",
           "minCases": 5
         },
@@ -1912,6 +2016,26 @@
         {
           "file": "test/profile-review-platform-step-up.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/baseline-access-modes-db.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/k-facilitator-observations.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/k1-placement-provenance.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/prek-observation-evidence.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "test/speech-educational-probes.test.ts",
+          "minCases": 6
         }
       ]
     }

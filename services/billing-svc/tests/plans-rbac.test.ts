@@ -9,6 +9,8 @@
  *     usage, cancel, plan-change, and free-activate (403);
  *   - a care-team member (TEACHER) is likewise denied billing reads;
  *   - a PARENT from ANOTHER tenant is denied (tenant isolation);
+ *   - a DISTRICT_ADMIN from ANOTHER tenant is denied too (customer-org
+ *     admins are scoped to their own tenant; only PLATFORM_ADMIN is global);
  *   - the tenant-open entitlements read still works for a LEARNER (tutor
  *     lock state is not billing-sensitive).
  *
@@ -119,6 +121,138 @@ test("a parent from another tenant is denied (tenant isolation)", { skip: SKIP }
     headers: { authorization: `Bearer ${await token("PARENT", otherTenantId)}` },
   });
   assert.equal(res.statusCode, 403);
+});
+
+test("a DISTRICT_ADMIN from another tenant is denied every billing surface", { skip: SKIP }, async () => {
+  const auth = { authorization: `Bearer ${await token("DISTRICT_ADMIN", otherTenantId)}` };
+  for (const [method, url] of [
+    ["GET", `/api/billing/subscription/${tenantId}`],
+    ["GET", `/api/billing/invoices/${tenantId}`],
+    ["GET", `/api/billing/usage/${tenantId}`],
+    ["GET", `/api/billing/entitlements/${tenantId}`],
+    ["POST", `/api/billing/subscription/${tenantId}/cancel`],
+  ] as const) {
+    const res = await app.inject({ method, url, headers: auth });
+    assert.equal(res.statusCode, 403, `${method} ${url} must be 403 for a foreign DISTRICT_ADMIN`);
+  }
+  const free = await app.inject({
+    method: "POST",
+    url: "/api/billing/free/activate",
+    headers: auth,
+    payload: { tenantId },
+  });
+  assert.equal(free.statusCode, 403);
+});
+
+test("a DISTRICT_ADMIN of the same tenant reads its subscription", { skip: SKIP }, async () => {
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/billing/subscription/${tenantId}`,
+    headers: { authorization: `Bearer ${await token("DISTRICT_ADMIN")}` },
+  });
+  assert.equal(res.statusCode, 200);
+});
+
+test("a DISTRICT_ADMIN without a tenant claim is denied every billing surface", { skip: SKIP }, async () => {
+  const { signJWT } = await import("@aivo/security");
+  const tenantless = await signJWT({ sub: "00000000-0000-4000-8000-00000000abce", role: "DISTRICT_ADMIN" } as any);
+  const auth = { authorization: `Bearer ${tenantless}`, "x-support-reason": "ticket 4821" };
+  for (const [method, url] of [
+    ["GET", `/api/billing/subscription/${tenantId}`],
+    ["GET", `/api/billing/invoices/${tenantId}`],
+    ["GET", `/api/billing/usage/${tenantId}`],
+    ["GET", `/api/billing/entitlements/${tenantId}`],
+    ["POST", `/api/billing/subscription/${tenantId}/cancel`],
+    ["POST", `/api/billing/subscription/${tenantId}/resume`],
+  ] as const) {
+    const res = await app.inject({ method, url, headers: auth });
+    assert.equal(res.statusCode, 403, `${method} ${url} must be 403 for a tenantless DISTRICT_ADMIN`);
+  }
+});
+
+test("a foreign DISTRICT_ADMIN's refused mutations write no subscription and no audit row", { skip: SKIP }, async () => {
+  const { and, eq, like } = await import("drizzle-orm");
+  const { auditEvents, subscriptions } = await import("@aivo/db");
+  const billingAuditRows = () =>
+    db
+      .select({ id: auditEvents.id })
+      .from(auditEvents)
+      .where(and(eq(auditEvents.tenantId, tenantId), like(auditEvents.eventType, "billing.%")));
+  const before = (await billingAuditRows()).length;
+
+  const auth = { authorization: `Bearer ${await token("DISTRICT_ADMIN", otherTenantId)}` };
+  for (const [url, payload] of [
+    ["/api/billing/subscription", { tenantId, planId: "pro" }],
+    ["/api/billing/checkout/session", { tenantId, planId: "pro" }],
+    ["/api/billing/portal/session", { tenantId }],
+    [`/api/billing/subscription/${tenantId}/resume`, undefined],
+    [`/api/billing/subscription/${tenantId}/plan-change`, { planId: "premium", termsAccepted: true }],
+    [`/api/billing/subscription/${tenantId}/plan`, { planId: "premium" }],
+    [`/api/billing/subscription/${tenantId}/payment-method`, { brand: "visa", last4: "4242" }],
+    ["/api/billing/free/activate", { tenantId }],
+  ] as const) {
+    const res = await app.inject({ method: "POST", url, headers: auth, ...(payload ? { payload } : {}) });
+    assert.equal(res.statusCode, 403, `POST ${url} must be 403 for a foreign DISTRICT_ADMIN`);
+  }
+
+  assert.equal((await billingAuditRows()).length, before, "a refused request leaves no billing audit row");
+  const subs = await db.select({ id: subscriptions.id }).from(subscriptions).where(eq(subscriptions.tenantId, tenantId));
+  assert.equal(subs.length, 0, "a refused request creates no subscription");
+});
+
+test("PLATFORM_ADMIN reads another tenant's subscription, with or without a support reason", { skip: SKIP }, async () => {
+  // billing-svc models no support reason: platform support is global here
+  // (pinned so that adding a reason requirement is a deliberate change).
+  for (const extra of [{}, { "x-support-reason": "ticket 4821" }]) {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/billing/subscription/${tenantId}`,
+      headers: { authorization: `Bearer ${await token("PLATFORM_ADMIN", otherTenantId)}`, ...extra },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+  }
+});
+
+test("an own-tenant DISTRICT_ADMIN's admitted mutation is audited to that admin and that tenant", { skip: SKIP }, async () => {
+  const { and, eq } = await import("drizzle-orm");
+  const { auditEvents, tenants } = await import("@aivo/db");
+  const { signJWT } = await import("@aivo/security");
+  // A tenant of its own, so this activation cannot interfere with the
+  // parent's Free-plan assertions on the shared fixture tenant.
+  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const [own] = await db
+    .insert(tenants)
+    .values({ name: `rbac-${stamp}-district`, type: "B2B_DISTRICT" } as any)
+    .returning();
+  const adminId = "00000000-0000-4000-8000-0000000d15a1";
+  const sign = (forTenant: string) =>
+    signJWT({ sub: adminId, role: "DISTRICT_ADMIN", tenantId: forTenant, email: "district-admin@rbac.test.local" } as any);
+  const activations = () =>
+    db
+      .select()
+      .from(auditEvents)
+      .where(and(eq(auditEvents.tenantId, own.id), eq(auditEvents.eventType, "billing.free.activated")));
+
+  const foreign = await app.inject({
+    method: "POST",
+    url: "/api/billing/free/activate",
+    headers: { authorization: `Bearer ${await sign(otherTenantId)}` },
+    payload: { tenantId: own.id },
+  });
+  assert.equal(foreign.statusCode, 403);
+  assert.equal((await activations()).length, 0, "the cross-tenant attempt is not recorded as an activation");
+
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/billing/free/activate",
+    headers: { authorization: `Bearer ${await sign(own.id)}` },
+    payload: { tenantId: own.id },
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  const rows = await activations();
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].userId, adminId);
+  assert.equal(rows[0].tenantId, own.id);
 });
 
 test("entitlements stay tenant-readable (learner tutor lock state is not billing)", { skip: SKIP }, async () => {

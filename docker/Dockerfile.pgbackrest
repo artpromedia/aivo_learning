@@ -1,5 +1,6 @@
 # ==============================================================================
-# AIVO Platform - backup-dr image (postgres 15 + pgBackRest + psql + drill script)
+# AIVO Platform - backup-dr image (postgres 15 + pgBackRest + psql + drill script
+#                 + node runtime for the audit-chain content verifier)
 # ==============================================================================
 # Built by build-artifacts.yml for the `backup-dr` component (ci/components.json,
 # kind=ops-image) and pinned BY DIGEST into the release manifest (opsImages).
@@ -14,17 +15,28 @@ FROM postgres:15-alpine
 
 # pgbackrest: restore verb only (repo READ). bash/jq/openssl/curl/coreutils:
 # the drill script's contract (receipt JSON, sha256/HMAC, ConfigMap publish,
-# GNU date for PITR target parsing).
-RUN apk add --no-cache pgbackrest bash curl jq openssl coreutils \
+# GNU date for PITR target parsing). nodejs: the runtime of
+# verify-audit-chain.mjs, which recomputes every restored audit_events row's
+# hash from its content with the platform's canonical event hash (JavaScript
+# canonical JSON — not reproducible faithfully in SQL or jq). Runtime only:
+# no npm, no packages, no network use.
+RUN apk add --no-cache pgbackrest bash curl jq openssl coreutils nodejs \
   && rm -f /usr/local/bin/gosu \
   && mkdir -p /opt/aivo/backup /var/lib/aivo-restore /var/lib/aivo-restore-receipts \
               /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest \
   && chown -R 1000:1000 /var/lib/aivo-restore /var/lib/aivo-restore-receipts \
               /var/log/pgbackrest /var/lib/pgbackrest /var/spool/pgbackrest /etc/pgbackrest
 
-COPY infra/backup/verify-restore.sh infra/backup/pgbackrest.sh /opt/aivo/backup/
+# verify-audit-chain.mjs must sit NEXT TO verify-restore.sh: the drill resolves
+# it from its own directory and refuses a hash-chained audit_events without it.
+# The build fails unless the verifier's known-answer self-test passes on this
+# image's node, so an image that cannot verify audit content is never pinned.
+COPY infra/backup/verify-restore.sh infra/backup/pgbackrest.sh infra/backup/verify-audit-chain.mjs /opt/aivo/backup/
 RUN chmod 0755 /opt/aivo/backup/verify-restore.sh /opt/aivo/backup/pgbackrest.sh \
+  && chmod 0644 /opt/aivo/backup/verify-audit-chain.mjs \
   && bash -n /opt/aivo/backup/verify-restore.sh \
+  && node --version \
+  && node /opt/aivo/backup/verify-audit-chain.mjs self-test \
   && pgbackrest version \
   && /usr/local/bin/pg_ctl --version \
   && /usr/local/bin/psql --version

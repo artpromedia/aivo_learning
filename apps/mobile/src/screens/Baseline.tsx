@@ -12,10 +12,11 @@ import {
   classifyRunWriteFailure,
   ADULT_BASELINE_UNSUPPORTED,
   BASELINE_BANK_INSUFFICIENT,
-  type AccessPreferences,
+  BASELINE_MODE_NOT_AVAILABLE,
   type FinalizeFailure,
   type RenderItem,
 } from "@/lib/api/baseline-new";
+import { BaselineAccessCheck, type BaselineAccessSelection } from "@mobile/components/BaselineAccessCheck";
 import {
   DISCOVERY_AREA_KEYS,
   isCountedCoverageState,
@@ -52,34 +53,6 @@ type Phase =
  * time, no pass/fail. If the service is unavailable it never blocks onboarding —
  * the parent can continue and the learner runs baseline later.
  */
-const ACCESS_MODES: ReadonlyArray<{ id: NonNullable<AccessPreferences["responseMode"]>; labelKey: string }> = [
-  { id: "touch", labelKey: "modeTouch" },
-  { id: "keyboard", labelKey: "modeKeyboard" },
-  { id: "speech", labelKey: "modeSpeech" },
-  { id: "partner", labelKey: "modePartner" },
-];
-const READ_ALOUD_OPTIONS: ReadonlyArray<{ id: NonNullable<AccessPreferences["readAloud"]>; labelKey: string }> = [
-  { id: "always", labelKey: "readAloudAlways" },
-  { id: "onRequest", labelKey: "readAloudOnRequest" },
-  { id: "off", labelKey: "readAloudOff" },
-];
-
-function AccessChip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID: string }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      aria-checked={selected}
-      accessibilityLabel={label}
-      testID={testID}
-      style={[s.chip, selected && s.chipOn]}
-    >
-      <Text style={[s.chipText, selected && s.chipTextOn]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 export interface BaselineProps {
   learnerId: string;
   name: string;
@@ -109,12 +82,16 @@ function BaselineRunner({
   const t = useTranslations("mobile.pages.baseline");
   const tob = useTranslations("onboarding.baseline");
   const tae = useTranslations("assessmentEcosystem.baseline");
+  const tas = useTranslations("assessmentEcosystem.baseline.accessStates");
   const tone = audience === "learner" ? "learner" : "adult";
   const [phase, setPhase] = React.useState<Phase>(initialPhase ?? "intro");
-  // Access check (web parity): how the learner wants to answer and whether
-  // to read aloud. PRESENTATION only — never an ability signal (ADR 0009 §4).
-  const [responseMode, setResponseMode] = React.useState<AccessPreferences["responseMode"] | null>(null);
-  const [readAloud, setReadAloud] = React.useState<NonNullable<AccessPreferences["readAloud"]>>("onRequest");
+  // Access check (B14): how the learner wants to answer and whether to read
+  // aloud, chosen from the SERVER's typed state per mode (BaselineAccessCheck).
+  // PRESENTATION only — never an ability signal (ADR 0009 §4).
+  const [access, setAccess] = React.useState<BaselineAccessSelection>({ responseMode: null, readAloud: "onRequest", readAloudRestricted: false });
+  // A typed start refusal for the chosen mode (409 mode_not_available): shown
+  // on the access check, never a generic "try again".
+  const [modeNotice, setModeNotice] = React.useState<string | null>(null);
   const [item, setItem] = React.useState<RenderItem | null>(null);
   const [sessionId, setSessionId] = React.useState<string | null>(null);
   const [answered, setAnswered] = React.useState(0);
@@ -277,8 +254,15 @@ function BaselineRunner({
       return;
     }
     setPhase("loading");
+    setModeNotice(null);
     const r = await startAdaptiveBaseline(learnerId, {
-      accessPreferences: { ...(responseMode ? { responseMode } : {}), readAloud },
+      accessPreferences: {
+        ...(access.responseMode ? { responseMode: access.responseMode } : {}),
+        readAloud: access.readAloud,
+        // Speech is admitted only with the device's grant attested; the
+        // server records the attestation as provenance and refuses otherwise.
+        ...(access.responseMode === "speech" && access.microphonePermission ? { microphonePermission: access.microphonePermission } : {}),
+      },
     });
     if (r.status === "success" && r.data) {
       setSessionId(r.data.sessionId);
@@ -299,6 +283,14 @@ function BaselineRunner({
         pauseStartedAt.current = null;
         setPhase("item");
       }
+    } else if (r.status === "error" && r.error?.code === BASELINE_MODE_NOT_AVAILABLE) {
+      // The chosen way to answer is not available by server truth (pending an
+      // adult's confirmation, the speech service down, the microphone not
+      // granted). No session opened; back to the access check with the typed
+      // reason so another way can be picked — never a run labelled with a
+      // mode it did not have.
+      setModeNotice(tas("modeNotAvailable"));
+      setPhase("intro");
     } else if (r.status === "error" && classifyRunWriteFailure(r.error) === "consent_required") {
       // Retrying can never clear a missing consent — ask for it instead.
       openConsentStep();
@@ -320,15 +312,20 @@ function BaselineRunner({
     } else {
       setPhase("error");
     }
-  }, [learnerId, finish, responseMode, readAloud, openConsentStep]);
+  }, [learnerId, finish, access, tas, openConsentStep]);
 
   // Construct guard: a letter-sounds (decoding) item measures reading the
   // print itself, so read-aloud would silently turn it into a listening test.
   // The prompt is never spoken for it; the learner is told why instead.
-  const readAloudBlocked = isDecodingConstruct(item);
+  // F06 (web parity) + B14: read-aloud follows the learner's access choice and
+  // is never applied to a decoding item — the server's `readAloudSuppressed`
+  // flag on the served item, or the local construct guard.
+  const { responseMode, readAloud } = access;
+  const readAloudBlocked = item?.readAloudSuppressed === "construct_restricted" || isDecodingConstruct(item);
   const canReadAloud = readAloud !== "off" && !readAloudBlocked && Boolean(item?.prompt);
   // Held while a break is offered; the prompt is spoken when the learner resumes.
   React.useEffect(() => {
+    if (item?.readAloudSuppressed === "construct_restricted") return;
     if (readAloud === "always" && !showBreak && !isDecodingConstruct(item) && item?.prompt) speak(item.prompt);
   }, [item, readAloud, showBreak]);
   const pick = async (choiceId: string) => {
@@ -510,30 +507,7 @@ function BaselineRunner({
             <Text style={s.eyebrow}>{t("eyebrow")}</Text>
             <Text style={s.title}>{t("introTitle", { name })}</Text>
             <Text style={s.sub}>{t("introSub")}</Text>
-            <Text style={s.accessHead} accessibilityRole="header">{tae("accessTitle")}</Text>
-            <View style={s.chipRow} accessibilityRole="radiogroup">
-              {ACCESS_MODES.map((m) => (
-                <AccessChip
-                  key={m.id}
-                  label={tae(m.labelKey)}
-                  selected={responseMode === m.id}
-                  onPress={() => setResponseMode(responseMode === m.id ? null : m.id)}
-                  testID={`baseline-access-${m.id}`}
-                />
-              ))}
-            </View>
-            <Text style={s.accessHead} accessibilityRole="header">{tae("readAloudTitle")}</Text>
-            <View style={s.chipRow} accessibilityRole="radiogroup">
-              {READ_ALOUD_OPTIONS.map((o) => (
-                <AccessChip
-                  key={o.id}
-                  label={tae(o.labelKey)}
-                  selected={readAloud === o.id}
-                  onPress={() => setReadAloud(o.id)}
-                  testID={`baseline-read-aloud-${o.id}`}
-                />
-              ))}
-            </View>
+            <BaselineAccessCheck learnerId={learnerId} onSelection={setAccess} startNotice={modeNotice} />
             <MobileButton label={t("startCta", { name })} onPress={begin} testID="baseline-start" />
             <MobileButton label={t("saveLater")} onPress={() => onOutcome({ kind: "savedForLater", learnerId, sessionId, pause: "not_started" })} variant="outline" testID="baseline-save-later" />
           </MobileCard>
@@ -707,9 +681,14 @@ function BaselineRunner({
             <MobileButton label={tae("readToMe")} variant="outline" onPress={() => item?.prompt && speak(item.prompt)} testID="baseline-read-aloud" />
           ) : null}
           {readAloud !== "off" && readAloudBlocked ? (
-            <Text style={s.sub} testID="baseline-read-aloud-construct" accessibilityLiveRegion="polite">{t("readAloudConstruct")}</Text>
+            // B14 / F06: this item's construct refuses read-aloud (the server
+            // marked the serving, or it decodes print) — say so instead of
+            // silently reading or silently not.
+            <Text style={s.sub} testID="baseline-read-aloud-suppressed" accessibilityLiveRegion="polite">{tas("readAloudSuppressed")}</Text>
           ) : null}
           {responseMode === "speech" ? (
+            // Speech capture is not available on this device yet: the chosen
+            // mode is honoured as a preference, and the learner is told to tap.
             <Text style={s.sub} testID="baseline-speech-unavailable" accessibilityLiveRegion="polite">{t("speechCaptureUnavailable")}</Text>
           ) : null}
           <View style={s.choices}>
@@ -782,12 +761,6 @@ function DiscoveryProgress({
 
 const s = StyleSheet.create({
   center: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg, gap: SPACE.md },
-  accessHead: { fontFamily: FONT.bodyBold, fontSize: 15, color: C.ink, marginTop: SPACE.sm },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
-  chip: { minHeight: TARGET.min, justifyContent: "center", paddingHorizontal: SPACE.md, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: C.ink2, backgroundColor: C.card },
-  chipOn: { borderColor: C.actionBg, borderWidth: 2 },
-  chipText: { fontFamily: FONT.bodyMd, fontSize: 15, color: C.ink },
-  chipTextOn: { fontFamily: FONT.bodyBold, color: C.actionBg },
   itemWrap: { flex: 1, justifyContent: "center", padding: SPACE.lg, gap: SPACE.md },
   card: { width: "100%", maxWidth: 560, alignSelf: "center", borderRadius: RADIUS.panel, padding: SPACE.xl, gap: SPACE.sm },
   eyebrow: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.primaryDeep, letterSpacing: 1.2 },

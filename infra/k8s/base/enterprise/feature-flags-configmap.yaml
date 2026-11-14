@@ -212,8 +212,10 @@ data:
   # range are served and the tutor list shows practice only. Practice-only
   # (no skill-graph evidence). ON by default
   # (product decision 2026-11-11, so the studios can be reached and seen
-  # working). The wrapper copy is generated and has not had content review;
-  # turn off per tenant with "false".
+  # working). The wrapper copy is generated; the repository owner approved it
+  # on 2026-11-14 (owner attestation: practice_copy_review in
+  # docs/teaching-studios/studio-kind-checklist.json). No qualified-educator
+  # review is recorded; turn off per tenant with "false".
   AIVO_FEATURE_STUDIO_PRACTICE_LESSONS: "true"
   # Cross-domain learning support (presentation + reviewed bridges from this
   # learner's other-subject evidence; target-verified transfer hypotheses).

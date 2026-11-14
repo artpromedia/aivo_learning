@@ -448,7 +448,12 @@ export async function registerDistrictWholeLearnerPolicyRoutes(app: FastifyInsta
     app.post(
       `${POLICY_PATH}/proposals/:id/${decision}`,
       {
-        schema: postDistrictWholeLearnerPolicyDecisionSchema,
+        // One operation id per path: approve and reject share a schema, and a
+        // shared id emits a duplicate key in the generated client types.
+        schema: {
+          ...postDistrictWholeLearnerPolicyDecisionSchema,
+          operationId: decision === "approve" ? "postDistrictWholeLearnerPolicyProposalApprove" : "postDistrictWholeLearnerPolicyProposalReject",
+        },
         preHandler: [requireDistrictAdmin, requireStepUp(WHOLE_LEARNER_POLICY_STEP_UP_SCOPE)],
       },
       async (req: any, reply: any) => {

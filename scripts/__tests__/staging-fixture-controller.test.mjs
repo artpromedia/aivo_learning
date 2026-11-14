@@ -49,7 +49,7 @@ import {
 import { buildFixturesApi, buildLiveApi, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
 import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
-import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
+import { assertValidManifest, ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(HERE, "../ops/staging-fixture-controller.mts");
@@ -1361,6 +1361,46 @@ test("baseline handoff verify-only runs read readiness and do not submit parent 
   assert.deepEqual(calls.parentAssessmentWrites, []);
 });
 
+test("baseline handoff read-only verbs never write the learner PIN — they read whether one is configured and report", async () => {
+  const BASELINE_ONLY = ["parent.primary", "learner.baseline_handoff"];
+  for (const verb of ["verify", "renew", "cleanup"]) {
+    const { api, calls, state, env, first } = await convergedFixture();
+    const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+    calls.pinSet.length = 0;
+
+    // Configured: the config read alone carries the verdict.
+    const healthy = await runController(...opts(verb, api, { env, only: BASELINE_ONLY }));
+    assert.deepEqual(calls.pinSet, [], `verb=${verb} does not rewrite a configured PIN (the guardian route resets lockout counters)`);
+    assert.equal(entryOf(healthy.manifest, "learner.baseline_handoff").verification.status, "verified", `verb=${verb}`);
+
+    // Unconfigured: reported as drift, never repaired by a read-only verb.
+    state.pinConfigured.delete(baselineLearnerId);
+    const drifted = await runController(...opts(verb, api, { env, only: BASELINE_ONLY }));
+    const entry = entryOf(drifted.manifest, "learner.baseline_handoff");
+    assert.equal(entry.verification.status, "failed", `verb=${verb}`);
+    assert.ok(
+      entry.verification.detail.includes(
+        `no canonical PIN is configured for the baseline-handoff learner and verb=${verb} does not write one (run provision or converge)`,
+      ),
+      entry.verification.detail,
+    );
+    assert.deepEqual(calls.pinSet, [], `verb=${verb} leaves the missing PIN missing`);
+    assert.equal(state.pinConfigured.has(baselineLearnerId), false);
+  }
+
+  // Control: a lane that re-arms mutable state still heals the same drift.
+  const { api, calls, state, env, first } = await convergedFixture();
+  const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  state.pinConfigured.delete(baselineLearnerId);
+  calls.pinSet.length = 0;
+  const healed = await runController(...opts("preflight", api, {
+    env, leaseStore: new InMemoryLeaseStore(), lane: "baseline-pin-heal",
+    only: BASELINE_ONLY, leaseResources: ["learner.baseline_handoff.baseline"],
+  }));
+  assert.deepEqual(calls.pinSet.map((c) => c.learnerId), [baselineLearnerId], "preflight writes the PIN exactly once");
+  assert.equal(entryOf(healed.manifest, "learner.baseline_handoff").verification.status, "verified");
+});
+
 test("baseline handoff preflight does not submit parent evidence without its exclusive lease", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
   const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
@@ -1478,6 +1518,52 @@ test("Beta seat verification fails closed on an unrecognized other-teacher statu
   assert.match(pcOf(seat, "care-team.beta.teacher-seat.free").detail, /uncertain@example\.test.*FUTURE_STATUS/);
   assert.deepEqual(calls.teamRemove, []);
   assert.equal(state.careTeamMembers[0].status, "FUTURE_STATUS");
+});
+
+test("a Beta seat held by the invite address in ANOTHER letter case is refused by row id — the invite secret never reaches the manifest", async () => {
+  // The contract revokes EXACT matches of MAESTRO_CARE_TEAM_INVITE_EMAIL only,
+  // so a secret typed with capitals does not match the normalized address
+  // staging stores and the member is reported as a seat conflict. That report
+  // names the conflicting teacher — which here is the secret in everything but
+  // letter case. The manifest's secret scan and GitHub's log masking compare
+  // exact values, so neither would stop it reaching the uploaded manifest and
+  // the workflow's step summary (the manual fixture workflow prints `detail`).
+  const stored = "maestro-care-team-invite@example.test";
+  const secret = " Maestro-Care-Team-Invite@Example.test";
+  const { api, calls, state, env } = await convergedFixture();
+  assert.equal(env.MAESTRO_CARE_TEAM_INVITE_EMAIL, stored, "the fixture's own secret is the stored, normalized address");
+  const betaId = parentLearners(state).find((l) => l.firstName === "Beta E2E").id;
+  const SEAT_ONLY = ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"];
+  for (const { verb, status, lane } of [
+    { verb: "verify", status: "ACCEPTED", lane: {} },
+    // A lane that HOLDS the care-team lease still revokes nothing: the match is not exact.
+    { verb: "converge", status: "ACCEPTED", lane: { leaseStore: new InMemoryLeaseStore(), lane: "care-team-case", leaseResources: ["learner.beta.care-team", "tenant.entitlements"] } },
+    { verb: "verify", status: "FUTURE_STATUS", lane: {} },
+  ]) {
+    state.careTeamMembers = [
+      { id: "fixture-other-case", learnerId: betaId, role: "teacher", email: stored, status, source: "parent_invited" },
+    ];
+    const seat = await runController(...opts(verb, api, {
+      env: { ...env, MAESTRO_CARE_TEAM_INVITE_EMAIL: secret }, only: SEAT_ONLY, ...lane,
+    }));
+    const where = `verb=${verb} status=${status}`;
+    const entry = entryOf(seat.manifest, "care-team.beta.teacher-seat");
+    assert.equal(entry.verification.status, "failed", where);
+    assert.deepEqual(calls.teamRemove, [], `${where}: only an exact match is revoked`);
+    assert.equal(state.careTeamMembers[0].status, status, `${where}: the member is left as it was`);
+    assert.equal(
+      seat.serializedManifest.toLowerCase().includes(stored),
+      false,
+      `${where}: the manifest carries the invite address in no letter case`,
+    );
+    for (const pc of seat.postconditions) {
+      assert.equal(pc.detail.toLowerCase().includes(stored), false, `${where}: postcondition ${pc.name} does not print it either`);
+    }
+    // Still diagnosable: the row is named by id and the cause by the secret's NAME.
+    assert.match(entry.verification.detail, /member fixture-other-case/, where);
+    assert.match(entry.verification.detail, /MAESTRO_CARE_TEAM_INVITE_EMAIL/, where);
+    assert.match(pcOf(seat, "care-team.beta.teacher-seat.free").detail, /member fixture-other-case/, where);
+  }
 });
 
 test("converge is idempotent over durable state and ALWAYS rotates the invite leases", async () => {
@@ -2961,6 +3047,27 @@ test("the staging web workflow restores subjects left selected by a mobile lane"
   assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, canonical);
 });
 
+test("the manual fixture workflow forwards the care-team invite secret to the controller", () => {
+  const workflow = readFileSync(path.resolve(HERE, "../../.github/workflows/provision-staging-e2e-fixtures.yml"), "utf8");
+  const controller = workflow.split("- name: Run the controller with the repo's own secrets")[1]?.split("\n        run:")[0];
+  assert.ok(controller, "the controller step has an explicit environment");
+  assert.match(controller, /MAESTRO_CARE_TEAM_INVITE_EMAIL: \$\{\{ secrets\.MAESTRO_CARE_TEAM_INVITE_EMAIL \}\}/);
+});
+
+test("the manual fixture workflow hands the care-team invite address to the controller env ONLY — never argv, never a log line", () => {
+  const workflow = readFileSync(path.resolve(HERE, "../../.github/workflows/provision-staging-e2e-fixtures.yml"), "utf8");
+  const mentions = workflow.split("\n").filter((line) => line.includes("MAESTRO_CARE_TEAM_INVITE_EMAIL"));
+  // Exactly the one env mapping: no echo, no step summary, no --flag, no other job.
+  assert.deepEqual(
+    mentions.map((line) => line.trim()),
+    ["MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}"],
+  );
+  // ...and it reaches the same step that runs the controller, like mobile-e2e.yml's lanes.
+  const step = workflow.split("- name: Run the controller with the repo's own secrets")[1]?.split("\n      - name:")[0] ?? "";
+  assert.match(step, /MAESTRO_CARE_TEAM_INVITE_EMAIL: \$\{\{ secrets\.MAESTRO_CARE_TEAM_INVITE_EMAIL \}\}/);
+  assert.match(step, /scripts\/ops\/staging-fixture-controller\.mts "\$\{VERB\}"/);
+});
+
 test("the target-unselected postcondition is FALSIFIABLE: a selected configured subject fails the lane", async () => {
   // Regression: `target` was drawn from the unselected candidates, so
   // "target is unselected" was true by construction and could never catch the
@@ -4126,6 +4233,107 @@ async function entryCheckFixture({ entryCheck } = {}) {
   return { api, calls, state, env, alphaId };
 }
 
+test("verify observes entry-check readiness without acquiring a mutation lease or resetting sessions", async () => {
+  for (const status of [undefined, "completed", "offered"]) {
+    const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: status });
+    const before = state.entryChecks.get(alphaId);
+    const result = await runController(...opts("verify", api, { env, only: ENTRY_CHECK_ONLY }));
+    const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+    assert.equal(entry.verification.status, status ? "failed" : "verified");
+    assert.equal(pcOf(result, "entry-check.offerable").status, status ? "fail" : "pass");
+    assert.doesNotMatch(entry.verification.detail, /internal gap/);
+    assert.deepEqual(calls.entryCheckReset, []);
+    assert.deepEqual(state.entryChecks.get(alphaId), before);
+  }
+});
+
+test("a selected entry-check lane without its lease fails explicitly without reading or resetting", async () => {
+  const { api, calls, env } = await entryCheckFixture({ entryCheck: "completed" });
+  let reads = 0;
+  api.learning.adaptiveDomains = async () => {
+    reads += 1;
+    throw new Error("a non-holder must not evaluate a mutating lane");
+  };
+  const result = await runController(...opts("preflight", api, {
+    env, leaseStore: new InMemoryLeaseStore(), lane: "unleased-entry-check",
+    only: ENTRY_CHECK_ONLY, leaseResources: ["subjects:learner.alpha", "parent.billing"],
+  }));
+  const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /exclusive lease is required/);
+  assert.equal(reads, 0);
+  assert.deepEqual(calls.entryCheckReset, []);
+});
+
+test("every lane-mutating verb that selects the entry check WITHOUT its lease is blocked by name — no read, no reset, no internal gap", async () => {
+  // The four verbs whose blocking scope contains the alias. Before the lease
+  // gate reported itself, each of them left the alias with no entry at all and
+  // manifest assembly filled in the generic "internal gap" failure.
+  for (const verb of ["provision", "converge", "reset", "preflight"]) {
+    const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
+    let reads = 0;
+    const adaptiveDomains = api.learning.adaptiveDomains;
+    api.learning.adaptiveDomains = async (...args) => {
+      reads += 1;
+      return adaptiveDomains(...args);
+    };
+    const result = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `unleased-${verb}`,
+      only: ENTRY_CHECK_ONLY, leaseResources: ["subjects:learner.alpha", "parent.billing"],
+    }));
+    const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+    assert.equal(entry.verification.status, "failed", `verb=${verb}`);
+    assert.equal(
+      entry.verification.detail,
+      "blocked: learner.alpha.entry_check exclusive lease is required to evaluate or re-arm this lane",
+      `verb=${verb} names the missing lease`,
+    );
+    assert.equal(reads, 0, `verb=${verb} performs no entry-check read without the lease`);
+    assert.deepEqual(calls.entryCheckReset, [], `verb=${verb} resets nothing`);
+    assert.deepEqual(state.entryChecks.get(alphaId), { status: "completed", sessionId: `ec-seeded-${alphaId}` }, `verb=${verb} leaves the session`);
+    assert.equal(pcOf(result, "entry-check.offerable"), undefined, `verb=${verb} evaluates no entry-check postcondition`);
+    assert.ok(
+      result.blockingFailures.some((f) => f.alias === "learner.alpha.entry_check"),
+      `verb=${verb}: the unleased lane fails closed instead of running on an unevaluated check`,
+    );
+  }
+});
+
+test("renew and cleanup do not judge the entry check either: no read, no reset, the lease named — and outside their blocking scope", async () => {
+  // Neither verb can hold the lease (renew acquires none, cleanup only
+  // releases), so neither may evaluate a check another lane could be consuming.
+  // On main both left the alias with no entry: the generic "internal gap".
+  const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
+  let reads = 0;
+  const adaptiveDomains = api.learning.adaptiveDomains;
+  api.learning.adaptiveDomains = async (...args) => {
+    reads += 1;
+    return adaptiveDomains(...args);
+  };
+  for (const verb of ["renew", "cleanup"]) {
+    const result = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `entry-check-${verb}`,
+      only: ENTRY_CHECK_ONLY, leaseResources: ["learner.alpha.entry_check"],
+    }));
+    const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+    assert.equal(entry.verification.status, "failed", `verb=${verb}`);
+    assert.equal(
+      entry.verification.detail,
+      "blocked: learner.alpha.entry_check exclusive lease is required to evaluate or re-arm this lane",
+      `verb=${verb} names the lease, not an internal gap`,
+    );
+    assert.equal(reads, 0, `verb=${verb} performs no entry-check read`);
+    assert.deepEqual(calls.entryCheckReset, [], `verb=${verb} resets nothing`);
+    assert.deepEqual(state.entryChecks.get(alphaId), { status: "completed", sessionId: `ec-seeded-${alphaId}` }, `verb=${verb} leaves the session`);
+    assert.equal(pcOf(result, "entry-check.offerable"), undefined, `verb=${verb} evaluates no entry-check postcondition`);
+    assert.equal(
+      result.blockingFailures.some((f) => f.alias === "learner.alpha.entry_check"),
+      false,
+      `verb=${verb}: the alias is reported, never blocking, for a verb that cannot re-arm it`,
+    );
+  }
+});
+
 test("the entry-check holder resets a COMPLETED music session and re-verifies the offer is fresh", async () => {
   const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
   const result = await runController(
@@ -5173,7 +5381,7 @@ test("caregiver.primary holder binding falls back to the ACCEPTED invitation, an
   assert.ok(unresolved.blockingFailures.length > 0, "an unresolvable holder blocks the run instead of passing on another holder's grant");
 });
 
-test("notification.destination_rows: the depth top-up runs only on mutating verbs", async () => {
+test("verify never calls fixture writes, including notification creation and depth top-up", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   await runController(...opts("provision", api, { env }));
@@ -5181,12 +5389,289 @@ test("notification.destination_rows: the depth top-up runs only on mutating verb
   // Shrink the inbox below the minimum so a regressed guard WOULD emit fillers.
   state.notifications.length = 3;
   calls.notification.length = 0;
+  const writes = [];
+  for (const name of Object.keys(api.fixtures)) {
+    if (name === "previewInvite") continue;
+    api.fixtures[name] = async () => {
+      writes.push(name);
+      throw new Error(`verify must not call ${name}`);
+    };
+  }
   const result = await runController(...opts("verify", api, { env }));
-  assert.equal(calls.notification.filter((n) => / filler \d+$/.test(n.title)).length, 0, "verify adds no filler rows even when the inbox is short");
-  assert.match(
-    entryOf(result.manifest, "notification.destination_rows").verification.detail,
-    /inbox depth not converged \(verb=verify is not a mutating verb\)/,
-  );
+  assert.deepEqual(writes, [], "verify attempts no fixture writes, even if errors would be caught");
+  assert.equal(calls.notification.length, 0);
+  assert.equal(state.notifications.length, 3, "the existing inbox is unchanged");
+  const entry = entryOf(result.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "failed", "verify cannot claim newly minted notification evidence");
+  assert.deepEqual(entry.resolvedIds, {});
+  assert.match(entry.verification.detail, /verb=verify does not create them \(run provision or converge\)/);
+});
+
+test("notification creation requires ownership of the notification mutation resource", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  calls.notification.length = 0;
+  const before = state.notifications.length;
+  const result = await runController(...opts("converge", api, {
+    env, leaseStore: new InMemoryLeaseStore(),
+    only: ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"],
+    leaseResources: ["parent.roster"],
+  }));
+  const entry = entryOf(result.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /parent\.notifications\.read-state exclusive lease is required/);
+  assert.equal(calls.notification.length, 0);
+  assert.equal(state.notifications.length, before);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// VERIFY IS READ-ONLY — fixture authority for the FULL contract. `verify` is
+// the verb an operator runs to ask "is staging ready?"; the CLI documents it
+// as "no mutations". The two tests above pin the notification alias; this one
+// arms a tripwire on EVERY write the controller can make and runs a
+// full-contract verify against converged AND deliberately drifted staging, so
+// each repair branch is offered the exact drift it exists to fix.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The ControllerApi operations that only READ staging state. DENY BY DEFAULT:
+ * the tripwire treats every operation that is not listed here as a write, so
+ * an operation added to the API later is a write until someone classifies it.
+ */
+const CONTROLLER_READ_OPS = {
+  // Session mints are authentication, not fixture state: verify must sign in
+  // to read anything at all.
+  family: [
+    "login", "tokenSignIn", "tokenSession", "usersMe", "listLearners", "focusEntitlement", "baselineReadiness",
+    "guardianConsentActive", "canonicalLearnerIds", "therapistCaseload", "teacherLearningContexts",
+  ],
+  team: ["members", "entitlements", "careMembers"],
+  pin: ["configured"],
+  invites: ["list"],
+  notifications: ["list"],
+  grants: ["list"],
+  billing: ["planIds", "subjects"],
+  resources: ["slugs"],
+  language: ["read"],
+  lessonShell: ["summaries", "parentSessions"],
+  tutors: ["learnerGradeBand", "availability"],
+  learning: ["adaptiveDomains"],
+  // The REAL product preview route (GET /api/auth/invite/:token) — the only
+  // member of the fixtures group that is not a /api/__test__ write.
+  fixtures: ["previewInvite"],
+  // The run's own best-effort audit record (POST /api/audit): it describes the
+  // controller run and is not fixture state.
+  audit: ["post"],
+  diagnostics: ["setAlias"],
+};
+
+/**
+ * Replace every operation that is not an allow-listed read with a tripwire
+ * that RECORDS the call and throws. Recording (not just throwing) matters: the
+ * controller catches per-alias errors, so a write attempt would otherwise
+ * surface only as a failed alias — which verify reports anyway.
+ */
+function armWriteTripwire(api, { recordOnly = false } = {}) {
+  const writes = [];
+  for (const [group, ops] of Object.entries(api)) {
+    if (!ops || typeof ops !== "object") continue;
+    const reads = CONTROLLER_READ_OPS[group] ?? [];
+    for (const op of Object.keys(ops)) {
+      if (typeof ops[op] !== "function" || reads.includes(op)) continue;
+      const original = ops[op].bind(ops);
+      ops[op] = async (...args) => {
+        writes.push(`${group}.${op}`);
+        // recordOnly: the control run — the write goes through, so a mutating
+        // verb can be shown to reach the very operations the tripwire guards.
+        if (recordOnly) return original(...args);
+        throw new Error(`write tripwire: ${group}.${op} must not be called by a read-only verb`);
+      };
+    }
+  }
+  return writes;
+}
+
+/** A lease store whose compare-and-set (the only lease WRITE) is a tripwire too. */
+class WriteTripwireLeaseStore extends InMemoryLeaseStore {
+  writes = [];
+  async compareAndSet(resource) {
+    this.writes.push(`lease.compareAndSet(${resource})`);
+    throw new Error(`write tripwire: lease compare-and-set on ${resource} must not be called by a read-only verb`);
+  }
+}
+
+/**
+ * Every drift a mutating verb would repair, applied to an already-converged
+ * staging — one scenario per group of repairs that can be offered together
+ * (an absent learner blocks the aliases hanging off it, so a single "all
+ * drifts" state would never reach the later branches).
+ */
+const VERIFY_DRIFT_SCENARIOS = {
+  "converged staging": () => {},
+  "every re-armable state drifted": ({ state, alphaId, betaId, setupId }) => {
+    state.notifications.length = 3; // inbox below the scroll minimum (filler top-up)
+    state.entryChecks.set(alphaId, { status: "completed", sessionId: `ec-drift-${alphaId}` }); // entry-check reset
+    state.focusGranted.clear(); // focus-entitlement fixture
+    state.selectedSubjectIds = ["science", "coding"]; // subject re-arm (PUT subjects)
+    state.uiLocaleNative = "ar"; // language heal, both transports
+    state.uiLocaleWeb = "ar";
+    state.readiness.delete(alphaId); // learner-readiness fixture, both directions
+    state.readiness.set(setupId, true);
+    state.pinConfigured.clear(); // guardian PIN route (learner.pin + the baseline hand-off learner)
+    state.lessonShellSessions = []; // completed lesson-shell session (prepare + complete)
+    state.classrooms = []; // teacher classroom fixture
+    // The Beta teacher seat still held by the fixture invite (care-team revoke).
+    state.careTeamMembers = [
+      { id: "ct-drift-1", learnerId: betaId, role: "teacher", status: "accepted", email: "maestro-care-team-invite@example.test", source: "parent_invited" },
+    ];
+    // A stale E2E link on the therapist's caseload (caseload bound: learner-team remove).
+    state.therapistLinks.push({
+      id: "link-drift-stale", learnerId: betaId, email: THERAPIST_EMAIL,
+      userId: state.accounts.get(THERAPIST_EMAIL).userId, status: "ACCEPTED",
+    });
+  },
+  "roster, grants and parent evidence drifted": ({ state, alphaId, betaId }) => {
+    const parent = state.accounts.get(PARENT_EMAIL);
+    // learner.beta gone, an unexpected E2E-managed learner and a duplicate present (create + namespace repair).
+    parent.learners = parent.learners.filter((l) => l.id !== betaId);
+    parent.learners.push(
+      { id: "00000000-0000-4000-8000-00000000d001", firstName: "Stray E2E", gradeBand: "g35", canonical: true },
+      { id: "00000000-0000-4000-8000-00000000d002", firstName: "Alpha E2E", gradeBand: "g35", canonical: true },
+    );
+    // The baseline hand-off learner lost its parent evidence and consent (assessment PATCH/submit + consent grant).
+    state.parentAssessmentSubmitted.clear();
+    state.guardianConsent.clear();
+    // The caregiver's withheld section granted again, plus a duplicate ACCEPTED grant (restrict + revoke).
+    const grant = state.grants.find((g) => g.relationship === "caregiver" && g.learnerId === alphaId && g.status === "ACCEPTED");
+    assert.ok(grant, "the converged staging has the caregiver grant this scenario drifts");
+    grant.permissions = [...new Set([...grant.permissions, "caregiver.reports.view"])];
+    state.grants.push({ ...grant, permissions: [...grant.permissions], id: "grant-drift-duplicate" });
+    // The pending collaboration lease ran out (invite rotation).
+    for (const invite of state.invites) if (invite.status === "PENDING") invite.expiresAt = new Date(0).toISOString();
+  },
+  "entitlements and relationships absent": ({ state }) => {
+    // No plan anywhere (pro-entitlement fixtures, canonical + web-local, for alpha / beta / collaboration).
+    state.planCanonical = null;
+    state.planLocal = null;
+    state.planCanonicalByLearner.clear();
+    state.planLocalByLearner.clear();
+    // No caregiver grant, no therapist link, no invitation (product invite + accept, learner-team invite, mint).
+    state.grants = [];
+    state.therapistLinks = [];
+    state.invites = [];
+    // The transient baseline hand-off learner and the foreign family's learner are gone (create learner).
+    const parent = state.accounts.get(PARENT_EMAIL);
+    parent.learners = parent.learners.filter((l) => !String(l.firstName).includes("baseline-handoff"));
+    state.accounts.get(FOREIGN_EMAIL).learners = [];
+  },
+};
+
+test("a full-contract verify performs ZERO writes — fixture routes, product routes and leases — against converged and drifted staging", async () => {
+  for (const [scenario, drift] of Object.entries(VERIFY_DRIFT_SCENARIOS)) {
+    const { api, state, env } = await convergedFixture();
+    const learnerId = (name) => parentLearners(state).find((l) => l.firstName === name)?.id;
+    drift({ state, alphaId: learnerId("Alpha E2E"), betaId: learnerId("Beta E2E"), setupId: learnerId("Setup E2E") });
+    const before = structuredClone(state);
+    const writes = armWriteTripwire(api);
+    const leaseStore = new WriteTripwireLeaseStore();
+
+    // No --only: the FULL contract, every alias selected.
+    const result = await runController(...opts("verify", api, { env, leaseStore }));
+
+    assert.deepEqual(writes, [], `${scenario}: verify attempted write(s) — each one is a fixture-authority violation`);
+    assert.deepEqual(leaseStore.writes, [], `${scenario}: verify acquires and releases no lease`);
+    assert.deepEqual(result.leases, [], `${scenario}: verify reports no lease it did not take`);
+    assert.deepEqual(state, before, `${scenario}: staging state is exactly what it was before verify`);
+    assert.equal(
+      result.manifest.entries.filter((e) => e.action !== "reused").length,
+      0,
+      `${scenario}: verify claims no created / repaired / reset / renewed alias`,
+    );
+    // Every alias gets an EXPLICIT verdict — verified, or a named reason — never the generic gap.
+    assert.deepEqual(result.manifest.entries.map((e) => e.alias).sort(), [...FIXTURE_ALIASES].sort(), `${scenario}: the full contract is reported`);
+    for (const entry of result.manifest.entries) {
+      assert.doesNotMatch(entry.verification.detail, /internal gap/, `${scenario}: ${entry.alias} has an explicit verdict`);
+    }
+  }
+});
+
+test("the write tripwire is live: the same drifted staging DOES draw fixture and product writes from converge", async () => {
+  // Control for the test above — a tripwire that never fires proves nothing.
+  const { api, state, env } = await convergedFixture();
+  const learnerId = (name) => parentLearners(state).find((l) => l.firstName === name)?.id;
+  VERIFY_DRIFT_SCENARIOS["every re-armable state drifted"]({
+    state, alphaId: learnerId("Alpha E2E"), betaId: learnerId("Beta E2E"), setupId: learnerId("Setup E2E"),
+  });
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  await runController(...opts("converge", api, { env }));
+  for (const expected of [
+    "fixtures.inAppNotification", "fixtures.entryCheckReset", "fixtures.focusEntitlement", "fixtures.learnerReadiness",
+    "fixtures.quizFixture", "fixtures.mintInvite", "fixtures.seedAccount", "fixtures.teacherClassroom",
+    "billing.putSubjects", "language.set", "pin.set", "lessonShell.prepare", "team.revokeCareMember", "team.removeMember",
+  ]) {
+    assert.ok(writes.includes(expected), `converge reaches ${expected} (recorded: ${[...new Set(writes)].join(", ")})`);
+  }
+});
+
+test("the read allow-list names only operations the ControllerApi fake actually has (a stale entry would hide a renamed write)", () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  for (const [group, ops] of Object.entries(CONTROLLER_READ_OPS)) {
+    if (group === "diagnostics") continue; // optional transport hook, absent from the fake
+    for (const op of ops) assert.equal(typeof api[group]?.[op], "function", `${group}.${op} exists on the fake`);
+  }
+  // Every /api/__test__ operation the fixtures group exposes is a tripwired WRITE.
+  const writes = armWriteTripwire(api);
+  assert.deepEqual(writes, []);
+  const tripwired = Object.keys(api.fixtures).filter((op) => !CONTROLLER_READ_OPS.fixtures.includes(op));
+  assert.deepEqual(tripwired.sort(), [
+    "baselineProfile", "brainState", "brainStateLocal", "entryCheckReset", "focusEntitlement", "homeworkAssignment",
+    "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement", "proEntitlementLocal",
+    "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
+  ]);
+});
+
+test("notification rows are created ONLY by a mutating verb that holds parent.notifications.read-state — every other verb creates nothing", async () => {
+  const NOTIFICATION_ONLY = ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"];
+  const LEASE = "parent.notifications.read-state";
+  // Non-mutating verbs: no row, whether or not the lane holds the lease (preflight and reset DO hold it here).
+  for (const verb of ["verify", "renew", "reset", "preflight", "cleanup"]) {
+    const { api, calls, state, env } = await convergedFixture();
+    calls.notification.length = 0;
+    state.notifications.length = 3; // a short inbox must not draw fillers either
+    const result = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `notification-${verb}`, only: NOTIFICATION_ONLY, leaseResources: [LEASE],
+    }));
+    const entry = entryOf(result.manifest, "notification.destination_rows");
+    assert.deepEqual(calls.notification, [], `verb=${verb} creates no notification row`);
+    assert.equal(state.notifications.length, 3, `verb=${verb} leaves the inbox as it found it`);
+    assert.equal(entry.verification.status, "failed", `verb=${verb} cannot claim freshly minted rows`);
+    assert.deepEqual(entry.resolvedIds, {}, `verb=${verb} bridges no row id`);
+    assert.equal(
+      entry.verification.detail,
+      `fresh notification rows require a converge WRITE — verb=${verb} does not create them (run provision or converge)`,
+    );
+  }
+  // Mutating verbs: the lease decides. Held → exactly the linked + legacy rows (plus the one-time depth top-up).
+  for (const verb of ["provision", "converge"]) {
+    const { api, calls, state, env } = await convergedFixture();
+    calls.notification.length = 0;
+    const depth = state.notifications.length;
+    const refused = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `notification-${verb}-unleased`, only: NOTIFICATION_ONLY, leaseResources: ["parent.roster"],
+    }));
+    assert.deepEqual(calls.notification, [], `verb=${verb} without the lease creates nothing`);
+    assert.equal(
+      entryOf(refused.manifest, "notification.destination_rows").verification.detail,
+      "blocked: parent.notifications.read-state exclusive lease is required to create notification rows",
+    );
+    const held = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `notification-${verb}-leased`, only: NOTIFICATION_ONLY, leaseResources: ["parent.roster", LEASE],
+    }));
+    const entry = entryOf(held.manifest, "notification.destination_rows");
+    assert.equal(entry.verification.status, "verified", entry.verification.detail);
+    assert.equal(calls.notification.length, 2, `verb=${verb} holding the lease creates the linked and the legacy row`);
+    assert.equal(state.notifications.length, depth + 2);
+    assert.ok(entry.resolvedIds.sessionId && entry.resolvedIds.legacyId, "both fresh row ids are bridged");
+  }
 });
 
 test("notification.destination_rows: an unmeasurable inbox is reported and the two fresh rows are kept", async () => {
@@ -5300,6 +5785,106 @@ test("session.completed_alpha: a completed session that aged out of the parent S
   assert.equal(again.action, "reused");
   assert.equal(again.resolvedIds.sessionId, converged.resolvedIds.sessionId);
   assert.equal(calls.lessonShellPrepare.length, prepares + 1);
+});
+
+// ── run 43622204165: the reused session sat at row 20 and two newer lesson
+// runs pushed it off before session-review tapped it. Converge now ends with
+// the published completed session as the NEWEST row (NEWEST-ROW invariant).
+
+/** Push `count` newer sessions for learner alpha (lesson flows of this or another lane). */
+const pushNewerSessions = (state, learnerId, count, prefix) => {
+  for (let i = 0; i < count; i++) {
+    state.lessonShellSessions.push({ sessionId: `${prefix}-${i}`, learnerId, tutorSlug: "nova", completed: false });
+  }
+};
+
+test("session.completed_alpha: a reused completed session at row 20 of the parent Sessions list is replaced on converge by the newest row", async () => {
+  const { api, state, calls, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(first.verification.status, "verified");
+  const learnerId = first.resolvedIds.learnerId;
+  pushNewerSessions(state, learnerId, 19, "newer");
+  const listedBefore = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.equal(listedBefore.length, 20);
+  assert.equal(listedBefore.indexOf(first.resolvedIds.sessionId), 19, "precondition: still listed, but as the 20th (bottom) row");
+
+  const prepares = calls.lessonShellPrepare.length;
+  const result = await runController(...opts("converge", api, { env }));
+  const converged = entryOf(result.manifest, "session.completed_alpha");
+  assert.equal(converged.verification.status, "verified", converged.verification.detail);
+  assert.equal(converged.action, "reset");
+  assert.equal(calls.lessonShellPrepare.length, prepares + 1, "exactly one fresh completed session");
+  assert.notEqual(converged.resolvedIds.sessionId, first.resolvedIds.sessionId, "the bottom-row session is NOT reused");
+  const listedAfter = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.equal(listedAfter[0], converged.resolvedIds.sessionId, "the published session heads the list");
+  assert.match(converged.verification.detail, /rank 1 of 20 listed, the newest row/);
+  assert.match(converged.verification.detail, /re-armed: the previous completed session was not the newest row/);
+  // The manifest's published-id contract is unchanged for session-review.yaml.
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_SESSION_ID, converged.resolvedIds.sessionId);
+
+  // Two newer sessions (this run's lesson flow + a concurrent PR lane) can no
+  // longer push it off: the window still holds it with 17 rows to spare.
+  pushNewerSessions(state, learnerId, 2, "racing");
+  const listedLater = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.equal(listedLater.indexOf(converged.resolvedIds.sessionId), 2);
+});
+
+test("session.completed_alpha: a completed session that is already the newest row is reused without a write", async () => {
+  const { api, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(first.verification.status, "verified");
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  const again = entryOf(
+    (await runController(...opts("converge", api, { env, only: ["parent.primary", "learner.alpha", "session.completed_alpha"] }))).manifest,
+    "session.completed_alpha",
+  );
+  assert.equal(again.verification.status, "verified", again.verification.detail);
+  assert.equal(again.action, "reused");
+  assert.equal(again.resolvedIds.sessionId, first.resolvedIds.sessionId);
+  assert.ok(!writes.some((w) => w.startsWith("lessonShell.")), `no lesson-shell write (recorded: ${writes.join(", ")})`);
+  assert.match(again.verification.detail, /rank 1 of \d+ listed, the newest row/);
+});
+
+test("session.completed_alpha: verify never writes and reports NOT ready while the newest completed session sits in the bottom rows", async () => {
+  const { api, state, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  const learnerId = first.resolvedIds.learnerId;
+  // Within the top 10: verify calls it ready (a read-only verb tolerates
+  // newer rows above it) and writes nothing.
+  pushNewerSessions(state, learnerId, 9, "upper");
+  let writes = armWriteTripwire(api);
+  let verify = entryOf((await runController(...opts("verify", api, { env }))).manifest, "session.completed_alpha");
+  assert.deepEqual(writes, [], "verify performs zero writes");
+  assert.equal(verify.verification.status, "verified", verify.verification.detail);
+  assert.equal(verify.resolvedIds.sessionId, first.resolvedIds.sessionId);
+  assert.match(verify.verification.detail, /rank 10 of \d+ listed, within the top 10/);
+
+  // Bottom rows: listed, completed, and still NOT ready — and still no write.
+  const made = await convergedFixture();
+  const firstB = entryOf((await runController(...opts("converge", made.api, { env: made.env }))).manifest, "session.completed_alpha");
+  pushNewerSessions(made.state, firstB.resolvedIds.learnerId, 19, "bottom");
+  const prepares = made.calls.lessonShellPrepare.length;
+  writes = armWriteTripwire(made.api);
+  verify = entryOf((await runController(...opts("verify", made.api, { env: made.env }))).manifest, "session.completed_alpha");
+  assert.deepEqual(writes, [], "verify performs zero writes");
+  assert.equal(made.calls.lessonShellPrepare.length, prepares);
+  assert.equal(verify.verification.status, "failed");
+  assert.match(verify.verification.detail, new RegExp(`\\(${firstB.resolvedIds.sessionId}\\) sits at rank 20 of the 20 session\\(s\\)`));
+  assert.match(verify.verification.detail, /below the top 10 it is 1 newer session\(s\) away from becoming untappable, so it is not ready/);
+  assert.match(verify.verification.detail, /verb=verify does not re-arm it/);
+});
+
+test("session.completed_alpha: a converge that does not hold learner.alpha.progress never re-arms the session", async () => {
+  const { api, state, calls, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  pushNewerSessions(state, first.resolvedIds.learnerId, 12, "newer");
+  const prepares = calls.lessonShellPrepare.length;
+  const result = await runController(...opts("converge", api, { env, leaseResources: ["parent.roster"] }));
+  const entry = entryOf(result.manifest, "session.completed_alpha");
+  assert.equal(calls.lessonShellPrepare.length, prepares, "no lesson-shell write without the alias's lease");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /sits at rank 13 of/);
+  assert.match(entry.verification.detail, /learner\.alpha\.progress lease is not held, so it is not re-armed/);
 });
 
 const WEB_LANE_ALIASES = [

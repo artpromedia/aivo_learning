@@ -169,10 +169,68 @@ create a placeholder in `public` or relax the receipt check to manufacture a
 passing result. Image/script fixes require a new built and staging-certified
 candidate: never replace the backup image behind an older certified manifest.
 
-The audit sequence check follows the table-wide `audit_events.seq` bigserial,
-not a per-tenant counter. Interleaved tenant events are not missing events.
-If the drill reports sequence gaps, compare the same global sequence check on
-the source database; never renumber or delete audit history to make it pass.
+The audit check verifies the restored `audit_events` of the drill database
+(`aivo`, the platform services' schema: one table-wide chain ordered by the
+`seq` bigserial, not a per-tenant counter). What it does is decided by the
+restored schema, never by configuration:
+
+- **Hash chain (`prev_hash` and `hash` present — production).** Every hashed
+  row's hash is recomputed from the row's own content with the platform's
+  canonical event hash, and every link (`prev_hash` equals the previous row's
+  `hash`) is checked, by `infra/backup/verify-audit-chain.mjs`. Interleaved
+  tenant events and numeric `seq` gaps are not failures: a rolled-back insert
+  consumes a `seq` value. Altered content, an altered or removed hash, a
+  removed row and a removed-then-relinked row fail the drill.
+- **Legacy schema (neither column).** Only `seq` contiguity is checked, and the
+  receipt says so: `checks.auditChain.mode` is `legacy-seq` and
+  `contentVerified` is `false`. Production is not expected to take this path.
+  A gate can refuse such a receipt, and any receipt from a drill image without
+  the content verifier, with
+  `verify-restore-receipt.mjs --require-audit-content-verification`. No
+  workflow passes that flag yet: switching it on makes the content-verifying
+  image mandatory for the restore evidence and is a release-owner decision,
+  to be taken after the dry run below.
+- **Anything else fails closed:** a table with only one of the two columns, a
+  hash chain of another shape, a table in which no row carries a hash, a
+  missing verifier or node runtime in the image, and a row export that fails or
+  delivers a different number of rows than the table holds.
+
+The verifier and its node runtime are part of the backup image
+(`docker/Dockerfile.pgbackrest`); a change to either changes the image digest
+and needs the same new built and staging-certified candidate as any other
+image/script fix. The receipt records the verifier's sha256
+(`auditChainVerifierSha256`) beside the script's.
+
+Not covered, by design of an unanchored chain: rows removed from the end of the
+chain, and a rewrite of a row together with every later row's hash. The web
+app's own database (`aivo_web`) keeps a differently shaped per-tenant
+`audit_events`; the drill does not validate that database, and refuses that
+table shape rather than mis-verifying it.
+
+If the drill reports an audit failure, the pod log names the failed check, the
+`seq` and the row id of up to 20 rows (never row content), and the receipt
+carries the counts and the first failure. Run the same verifier read-only
+against the source database before drawing a conclusion: a failure that is also
+present on the source is a defect in the live audit history (or a writer the
+verifier does not model), not in the backup. Never renumber, re-hash, relink or
+delete audit history to make the drill pass.
+
+The same read-only run is the dry run required before a backup image carrying
+a new verifier is allowed to gate promotion (a false mismatch on genuine rows
+would block the P11 certificate). From a trusted terminal, with a read-only
+role, against a restored copy or a quiesced replica of the `aivo` database:
+
+```bash
+# Prints only counts, seq numbers, row ids, check names and hashed key names.
+SQL="$(node infra/backup/verify-audit-chain.mjs export-sql)"
+ROWS="$(psql -X -q -tA -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM audit_events')"
+psql -X -q -tA -v ON_ERROR_STOP=1 -v FETCH_COUNT=2000 <<<"$SQL" \
+  | node infra/backup/verify-audit-chain.mjs verify --expect-rows "$ROWS"
+```
+
+Exit 0 is an intact chain, 1 names corrupt rows, 2 means it refused to judge
+(on a database that is still being written to the row count moves between the
+two statements; use a quiesced copy).
 
 `verify-restore-drill` reads `configmap/backup-restore-receipt` in
 `aivo-system`, which only the `backup-restore-verify` CronJob (daily 04:00 UTC,

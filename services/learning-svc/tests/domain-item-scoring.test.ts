@@ -38,7 +38,7 @@ test("scorer registry covers the §A auto families and returns the closed result
   for (const schema of ["CHR-SEQ@v1", "ATL-MAP@v1", "CAD-BEAT@v1", "CAD-NOTE@v1", "NOVA-RATIO@v1", "SAGE-COMP@v1", "HAR-ID@v1", "ECHO-COMM@v1"]) {
     assert.ok(domainScorerFor(schema), `missing scorer for ${schema}`);
   }
-  assert.equal(domainScorerFor("PIXEL-CODE@v1"), null); // ships with §B
+  assert.ok(domainScorerFor("PIXEL-CODE@v1"), "B10: PIXEL-CODE scores from a verified assessed-code receipt");
 });
 
 test("CHR-SEQ: exact order → correct; wrong order → incorrect; bad shape → malformed; bad key → invalid", () => {
@@ -225,7 +225,9 @@ test("adult_review: response recorded + pending review; confirm feeds mastery vi
   assert.equal((missingScore as { status: number }).status, 400);
 
   const confirm = await decideDomainReview(db, decideInput("confirmed", { score: { correct: true } }));
-  assert.deepEqual(confirm, { ok: true, confirmedResult: true });
+  assert.equal(confirm.ok, true);
+  assert.equal((confirm as { confirmedResult: boolean | null }).confirmedResult, true);
+  assert.equal(typeof (confirm as { reviewId: string }).reviewId, "string");
   const [resp] = await db.select().from(domainItemResponses).where(eq(domainItemResponses.id, r.responseId));
   assert.equal(resp.result, "correct");
 

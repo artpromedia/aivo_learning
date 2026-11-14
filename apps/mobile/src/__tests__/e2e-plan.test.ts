@@ -142,10 +142,24 @@ test("Login source changes select smoke and every directly matching source testI
   assert.equal(p.platform, "both");
   for (const platform of ["android", "ios"] as const) {
     const eligible = new Set(Object.keys(manifest({ suite: "full", platform }).flows));
-    const expected = new Set([
-      ...Object.keys(manifest({ suite: "smoke", platform }).flows),
-      ...directFlows.filter((flow) => eligible.has(flow)),
-    ]);
+    // iOS: the lesson walk measured 1155 s on the simulator (run 43114038194),
+    // so its unit no longer shares one of two shards with nine other flows.
+    // Smoke is the lowest priority, so the planner drops it by name and keeps
+    // every direct match; the post-deploy lane still runs it.
+    const dropped = p.selection.droppedFlows[platform];
+    assert.deepEqual(
+      dropped.map((flow: { flow: string; priority: string }) => [flow.flow, flow.priority]),
+      platform === "ios" ? [["learner-lesson-complete.yaml", "smoke"]] : [],
+      `${platform}: only the smoke lesson may be dropped, and only on iOS`,
+    );
+    for (const flow of dropped) assert.match(flow.reason, /does not fit within 2 shards .*learner-work/);
+    const droppedNames = new Set(dropped.map((flow: { flow: string }) => flow.flow));
+    const expected = new Set(
+      [
+        ...Object.keys(manifest({ suite: "smoke", platform }).flows),
+        ...directFlows.filter((flow) => eligible.has(flow)),
+      ].filter((flow) => !droppedNames.has(flow)),
+    );
     assert.deepEqual(new Set(p.selectedFlows[platform]), expected, `${platform}: only direct source IDs and smoke are selected`);
     for (const flow of directFlows) {
       if (!eligible.has(flow)) continue;
@@ -613,8 +627,8 @@ const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
 // C5: seven Android journeys are included in the full suite.
-test("the nightly keeps its coverage: 65 Android / 36 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 65], ["ios", 36]] as const) {
+test("the nightly keeps its coverage: 68 Android / 38 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 68], ["ios", 38]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     assert.ok(selectedFlows.includes("iep-lifecycle.yaml"), `${platform} full suite must include IEP lifecycle`);
@@ -624,14 +638,15 @@ test("the nightly keeps its coverage: 65 Android / 36 iOS flows, each in exactly
   }
 });
 
-test("IEP lifecycle timing is composed from measured flows on each platform", () => {
-  for (const platform of ["android", "ios"] as const) {
-    assert.equal(
-      planSeconds(platform, "iep-lifecycle"),
-      planSeconds(platform, "teacher-journey") + planSeconds(platform, "login-parent"),
-    );
-    assert.equal(planBasis(platform, "iep-lifecycle"), "composed-from-measured");
-  }
+test("IEP lifecycle timing is composed from measured flows until the flow itself is measured", () => {
+  const composed = (platform: "android" | "ios") =>
+    planSeconds(platform, "teacher-journey") + planSeconds(platform, "login-parent");
+  assert.equal(planSeconds("android", "iep-lifecycle"), composed("android"));
+  assert.equal(planBasis("android", "iep-lifecycle"), "composed-from-measured");
+  // iOS shard 5 of run 43282471920 executed it (278 s): a measurement
+  // replaces the bound, and the bound was an upper one.
+  assert.equal(planBasis("ios", "iep-lifecycle"), "measured");
+  assert.ok(planSeconds("ios", "iep-lifecycle") <= composed("ios"));
 });
 
 test("the iOS nightly no longer fits the old 2 × 3300 s plan — and the new plan stays within MAX_SHARDS", () => {
@@ -850,16 +865,30 @@ test("every device-lane WRITE runs behind the gate, which takes exactly the doma
   }
 });
 
-test("a device lane's gate wait covers every peer lane's MEASURED segment hold (each peer holds once)", () => {
+test("a device lane's gate wait outlasts every peer lane's LONGEST LEGITIMATE segment hold (each peer holds once, to its caps)", () => {
   const byKey = new Map(nightlyLanes.map((l) => [l.profileKey, l]));
   for (const l of nightlyLanes) {
     assert.deepEqual([...l.gatePeers].sort(), nightlyLanes.filter((o) => o !== l).map((o) => o.profileKey).sort(), `${l.label}: all device lanes share learner alpha`);
-    const need = l.gatePeers.reduce((s: number, key: string) => {
+    const measured = l.gatePeers.reduce((s: number, key: string) => {
       const peer = byKey.get(key)!;
       const hold = list(peer.exclusiveFlows).reduce((h: number, f: string) => h + planSeconds(key, stem(f)), 0) + GATE_TRANSITION_SECONDS;
       return s + hold + GATE_POLL_SECONDS;
     }, 0);
-    assert.ok(l.gateWaitSeconds >= need, `${l.label}: gate wait ${l.gateWaitSeconds}s < peers' measured holds ${need}s`);
+    // A peer may hold the gate for its whole planned gate lease: every gated
+    // flow to its hang cap, twice (the runner's one retry), plus the
+    // recover-cmd and the transition. Derived from the peer's own caps.
+    const capped = l.gatePeers.reduce((s: number, key: string) => {
+      const peer = byKey.get(key)!;
+      const platform = key.split("-")[0];
+      const caps = timeoutsOf(peer);
+      const cap = (f: string) => caps.get(stem(f)) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+      const hold = list(peer.exclusiveFlows).reduce((h: number, f: string) => h + 2 * cap(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS;
+      return s + hold + GATE_POLL_SECONDS;
+    }, 0);
+    assert.ok(capped > measured, `${l.label}: the capped bound must exceed the measured holds`);
+    assert.ok(l.gateWaitSeconds > capped, `${l.label}: gate wait ${l.gateWaitSeconds}s does not outlast peers' capped holds ${capped}s`);
+    // Exact-release 43492141321 (tablet-api36): 2735 s expired 12 s before the holder released.
+    assert.ok(l.gateWaitSeconds > 2735 + 12, `${l.label}: gate wait ${l.gateWaitSeconds}s is no longer than the wait that expired`);
   }
 });
 
@@ -1173,10 +1202,13 @@ test("no job that writes a leased domain runs beside a job that holds it: shard 
 // adopts it at entry. P06 made both device jobs wait for every shard lane and
 // derived the shard caps from measured timings, so the device lanes adopt at
 // up to seed-preflight 65 + android-build 50 + android-e2e 176 + ios-e2e
-// 193 = 484 min (+45 queueing = 529 ≤ 540). The android-e2e number moved
+// 213 = 504 min (+45 queueing = 549 ≤ 600). The android-e2e number moved
 // when the entry-check group declared parent.billing and merged into the
 // billing unit (run 39059475167: a shard without the subjects lease lost
-// the [music] selection mid-run to a converging lane).
+// the [music] selection mid-run to a converging lane). The ios-e2e number
+// moved from 193 when the iOS timing baseline was refreshed from run
+// 43282471920 (the lesson walk's cap went from 1200 s to 1600 s), and the
+// lease went from 540 to 600 with it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const SEED_MANIFEST_ADOPTERS = ["android-e2e", "ios-e2e", "android-device-e2e", "ios-device-e2e"];
@@ -1246,7 +1278,7 @@ test("every planned event and platform fits the run lease; the pre-review 300-mi
   // planner names the lane that would have been refused.
   assert.throws(
     () => assertRunLeaseCoversAdoptions(chainOf(scheduled, "schedule"), 300),
-    /run lease 300 min .*device-e2e adopts at up to 484 min .*= 529 min.*34434510318/,
+    /run lease 300 min .*device-e2e adopts at up to 504 min .*= 549 min.*34434510318/,
   );
   // An iOS-only full dispatch outgrew 300 too (ios-build → iOS shard → device lanes).
   const iosOnly = plan({ event: "workflow_dispatch", inputSuite: "full", inputPlatform: "ios" });
@@ -1329,7 +1361,7 @@ test("the planner CLI reports the adoption chain on stderr and exits 0 for the n
   assert.equal(r.status, 0, r.stderr);
   assert.match(
     r.stderr,
-    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 484 min, ios-device-e2e ≤ 484 min; latest \+ 45 min queueing = 529 min ≤ run lease 540 min\./,
+    /Run-lease adoption chain: android-e2e ≤ 115 min, ios-e2e ≤ \d+ min, android-device-e2e ≤ 504 min, ios-device-e2e ≤ 504 min; latest \+ 45 min queueing = 549 min ≤ run lease 600 min\./,
   );
   assert.doesNotMatch(r.stdout, /Run-lease/, "the chain report never reaches $GITHUB_OUTPUT");
 });

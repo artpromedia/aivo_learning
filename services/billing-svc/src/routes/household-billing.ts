@@ -20,6 +20,7 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { adminScopeAllows } from "../lib/tenant-scope.js";
 import {
   verifyJWT,
   type JWTPayload,
@@ -77,21 +78,6 @@ const PRIVILEGED = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
  * declares it is acting for.
  */
 const PROVIDER_TRANSITION_SERVICE_CALLERS = new Set(["family-svc"]);
-
-/**
- * Cross-tenant guard for privileged roles: PLATFORM_ADMIN acts globally;
- * DISTRICT_ADMIN is a customer-org role and may only act on learners/
- * households inside their OWN tenant — a district A admin must never read
- * or mutate an unrelated family's billing (mirror of seats.ts
- * ensureOwnTenant).
- */
-function adminScopeAllows(user: JWTPayload, targetTenantId: string | null | undefined): boolean {
-  if (user.role === "PLATFORM_ADMIN") return true;
-  if (user.role === "DISTRICT_ADMIN") {
-    return Boolean(user.tenantId && targetTenantId && user.tenantId === targetTenantId);
-  }
-  return false;
-}
 
 /**
  * Client-priced fields are forged input by definition. Any of these keys in

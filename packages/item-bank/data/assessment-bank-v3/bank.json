@@ -4,6 +4,11 @@
   "status": "reviewed",
   "provenance": "ai_drafted",
   "reviewer": "owner-attested:2026-11-06",
+  "attestation": {
+    "reviewer": "owner-attested:2026-11-14",
+    "items": 18810,
+    "contentSha256": "8d764a98d813b539d01d2a7f4b37f5e09ff03b516db91b76693e41d5a6f97861"
+  },
   "subjects": [
     "art",
     "coding",

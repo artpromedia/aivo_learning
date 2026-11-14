@@ -37,7 +37,7 @@ function historyChain(
   return chain;
 }
 
-export function PublishedTab() {
+export function PublishedTab({ onOpen }: { onOpen?: (versionId: string) => void }) {
   const t = useTranslations("teacher.curriculum");
   const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
@@ -106,6 +106,11 @@ export function PublishedTab() {
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
                     <Badge tone={chip.tone} dot>{chip.label}</Badge>
+                    {onOpen && (
+                      <Button variant="secondary" size="sm" shape="rounded" onClick={() => onOpen(v.id)}>
+                        {t("published.view")}
+                      </Button>
+                    )}
                     <Button
                       variant="ghost"
                       size="sm"

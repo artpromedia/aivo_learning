@@ -139,6 +139,17 @@ per-item named SME reviewers through the K12-3 promotion pipeline, and
 flipping 18,810 `reviewer: null` fields here would fabricate attribution.
 Promoting that tranche needs the reviewer attribution to stamp.
 
+**Superseded later on 2026-11-06, and confirmed on 2026-11-14.** The paragraph
+above describes this branch when the note was written. The owner then chose
+to record the review as an owner attestation that names no individual
+reviewer (commit `993a95a6e`): the v3 bank is `status: reviewed`, and the
+bank and all 18,810 items carry reviewer `owner-attested:2026-11-06`.
+Provenance stays `ai_drafted`. On 2026-11-14 the owner confirmed that their
+approval covers the bank, and `bank.json` now carries an `attestation`
+(`owner-attested:2026-11-14`) bound to the sha256 of the item content. The
+current record is `docs/curriculum/k12-3/README.md`. Import, calibration and
+runtime delivery of v3 items are still separate decisions.
+
 ## Test evidence
 
 - assessment-svc: full suite green locally on a fresh Postgres with v1+v2
@@ -163,5 +174,7 @@ Promoting that tranche needs the reviewer attribution to stamp.
   keyed to graph skills, per subject).
 - BD-5 play-based PreK discovery (needs the 199 PreK universe entries
   authored and SME-reviewed).
-- v3 item-tranche review promotion (needs named reviewer attribution).
+- ~~v3 item-tranche review promotion (needs named reviewer attribution).~~
+  Done as an owner attestation; see the note under "Graph promotion". An
+  independent subject-specialist review with named reviewers is not recorded.
 - FD-1…FD-4 are the frontend hand-off (Devin).

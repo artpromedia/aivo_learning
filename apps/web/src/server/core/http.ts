@@ -9,6 +9,7 @@ import { type Actor, type Permission, can, isAdmin, DEFAULT_TENANT_ID } from "./
 import { verifyServiceToken } from "@/lib/services/auth";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import { openSession } from "@/lib/auth/cookie-crypto";
+import { impersonationExpired, isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
 import {
   checkRateLimitPolicy,
   DEFAULT_LIMIT,
@@ -49,7 +50,14 @@ export async function getActor(): Promise<Actor | null> {
     role: Role;
     tenantId?: string;
     permissions?: unknown;
+    impersonator?: unknown;
+    impSessionId?: unknown;
+    accessToken?: string;
   }>(raw);
+  // A "View As" session past its hard expiry (red team 4 Nov 2026, S1) acts
+  // for nobody: the request was made as the subject, so it is neither run as
+  // the subject nor silently as the admin. getSession restores the admin.
+  if (parsed && isImpersonationSessionData(parsed) && impersonationExpired(parsed.accessToken)) return null;
   if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
     const tenantId = resolveTenant(parsed.tenantId);
     if (tenantId) {

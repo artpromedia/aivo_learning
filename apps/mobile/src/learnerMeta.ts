@@ -5,6 +5,10 @@
  * cannot reappear on one surface after being fixed on another.
  *
  * Rules: unknown age renders the localized "Age not provided" (never Age 0);
+ * a learner whose placement the roster could not read at all
+ * (`placementUnavailable`, GET /api/parent/learners) renders "Age and grade
+ * not available right now" instead, because "not provided" would be a claim
+ * about a record nobody could read;
  * the grade band is normalized (never double-prefixed) and resolved through
  * the catalog (mobile.components.learnerMeta.grade.*, D9: no hardcoded English
  * from the formatter); an unknown streak renders NO chip (a real 0-day streak
@@ -32,14 +36,19 @@ export function gradeBandText(t: TFn, grade: GradeBandLabel): string {
 
 export function learnerMetaLine(
   t: TFn,
-  l: { age?: number | null; gradeBand?: string | null; streakDays?: number | null },
+  l: { age?: number | null; gradeBand?: string | null; streakDays?: number | null; placementUnavailable?: boolean },
   opts: { streakReadFailed?: boolean } = {},
 ): string {
   const parts: string[] = [];
-  const age = formatAge(l.age);
-  parts.push(age ? t("age", { age }) : t("ageUnknown"));
-  const grade = formatGradeBand(l.gradeBand);
-  if (grade) parts.push(gradeBandText(t, grade));
+  if (l.placementUnavailable) {
+    // `age` and `gradeBand` are placeholders here, never facts.
+    parts.push(t("placementUnavailable"));
+  } else {
+    const age = formatAge(l.age);
+    parts.push(age ? t("age", { age }) : t("ageUnknown"));
+    const grade = formatGradeBand(l.gradeBand);
+    if (grade) parts.push(gradeBandText(t, grade));
+  }
   const streak = formatStreak(l.streakDays, opts.streakReadFailed ?? false);
   if (streak !== null) parts.push(t("streak", { streak }));
   return parts.join(" · ");

@@ -1,4 +1,121 @@
 {
+  "0406_pacing_application_receipts": [
+    {
+      "table": "pacing_application_receipts"
+    }
+  ],
+  "0404_curriculum_link_intents": [
+    {
+      "table": "curriculum_link_intents"
+    }
+  ],
+  "0403_curriculum_ingestion_fidelity": [
+    {
+      "table": "curriculum_documents",
+      "columns": [
+        "id",
+        "extraction_fidelity",
+        "extraction_origin",
+        "extraction_coverage",
+        "extraction_omitted",
+        "extractor_version"
+      ],
+      "where": "extraction_fidelity <> 'unknown' OR extraction_origin IS NOT NULL"
+    },
+    {
+      "table": "curriculum_version_units",
+      "columns": [
+        "id",
+        "version_id",
+        "term_label",
+        "source_start_date",
+        "source_end_date",
+        "teacher_constraints"
+      ],
+      "where": "term_label IS NOT NULL OR source_start_date IS NOT NULL OR source_end_date IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
+    },
+    {
+      "table": "curriculum_unit_objectives",
+      "columns": [
+        "id",
+        "unit_id",
+        "source_anchor",
+        "teacher_constraints"
+      ],
+      "where": "source_anchor IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
+    }
+  ],
+  "0402_curriculum_version_revision": [
+    {
+      "table": "curriculum_versions",
+      "columns": [
+        "id",
+        "revision",
+        "content_hash",
+        "revision_saved_at",
+        "validated_revision"
+      ],
+      "where": "revision > 1 OR content_hash IS NOT NULL OR validated_revision IS NOT NULL"
+    }
+  ],
+  "0401_k_lesson_sessions": [
+    {
+      "table": "tutor_k_step_answers"
+    },
+    {
+      "table": "tutor_k_try_at_home_acks"
+    }
+  ],
+  "0400_k_facilitator_observations": [
+    {
+      "table": "prek_observation_evidence",
+      "where": "grade_band <> 'PRE_K' OR source = 'facilitator_observation'"
+    },
+    {
+      "table": "prek_observation_evidence",
+      "columns": [
+        "id",
+        "tenant_id",
+        "learner_id",
+        "grade_band"
+      ]
+    }
+  ],
+  "0399_baseline_access_preferences_version": [
+    {
+      "table": "learner_accessibility_prefs",
+      "columns": [
+        "learner_id",
+        "version",
+        "baseline_response_mode",
+        "baseline_read_aloud",
+        "baseline_access_updated_by",
+        "baseline_access_updated_at"
+      ],
+      "where": "baseline_response_mode IS NOT NULL OR baseline_read_aloud IS NOT NULL OR version > 1"
+    }
+  ],
+  "0398_math_surface_attempts": [
+    {
+      "table": "math_surface_artifacts"
+    },
+    {
+      "table": "math_surface_attempts"
+    }
+  ],
+  "0397_speech_educational_probes": [
+    {
+      "table": "speech_probe_reviews"
+    },
+    {
+      "table": "speech_educational_probes"
+    }
+  ],
+  "0396_prek_observation_evidence": [
+    {
+      "table": "prek_observation_evidence"
+    }
+  ],
   "0394_baseline_finalization_state": [
     {
       "table": "adaptive_baseline_session_state_reconciliations"

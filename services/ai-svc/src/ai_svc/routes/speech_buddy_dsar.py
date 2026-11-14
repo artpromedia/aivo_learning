@@ -19,6 +19,7 @@ as a confirmed erasure. The fan-out sends its standard body, hence
 """
 from __future__ import annotations
 
+import hmac
 import os
 from typing import Any
 
@@ -89,7 +90,11 @@ def _internal_key() -> str | None:
 
 def _check_internal(x_internal_key: str | None) -> None:
     expected = _internal_key()
-    if not expected or not x_internal_key or x_internal_key != expected:
+    if (
+        not expected
+        or not x_internal_key
+        or not hmac.compare_digest(x_internal_key.encode(), expected.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
 

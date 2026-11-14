@@ -93,6 +93,24 @@
 #     drill. A point-in-time drill is additionally refused in preflight when
 #     RECOVERY_TARGET_TIME itself is older than the bound: an arbitrarily old
 #     target would otherwise yield a fresh passing receipt over stale data.
+#   * Audit history is verified by CONTENT, not only by linkage. When the
+#     restored `audit_events` carries the hash chain (`prev_hash` + `hash`,
+#     the platform services' schema — the one RECOVERY_DB=aivo holds), every
+#     hashed row's hash is RECOMPUTED from the row's own content with the
+#     platform's canonical event hash and every link is checked, by
+#     verify-audit-chain.mjs (baked into the image next to this script; it
+#     needs the image's node runtime). Lawful `seq` gaps (rolled-back inserts)
+#     pass, and so does a row whose writer spelled a uuid in upper case (the
+#     table holds PostgreSQL's lower-case form of it; counted in the receipt);
+#     altered content, an altered or removed hash, a relinked or removed
+#     row fail. A table carrying only ONE of the two hash columns, a hash
+#     chain of any other shape (e.g. the web BFF's per-tenant chain), a chain
+#     in which no row carries a hash, a missing verifier / node runtime and a
+#     truncated row stream all FAIL — none of them falls back to a weaker
+#     check. Only a table with NEITHER hash column takes the legacy
+#     sequence-contiguity check, and the receipt says so
+#     (checks.auditChain.mode = "legacy-seq", contentVerified false).
+#     Diagnostics name counts, seq numbers, row ids and the failed check only.
 #   * Writes a sha256-hashed (and, with RESTORE_RECEIPT_HMAC_KEY, HMAC-SHA256
 #     signed) receipt OUTSIDE the scratch root (RESTORE_RECEIPT_DIR — a
 #     persistent volume in the CronJob) and publishes it to a ConfigMap that
@@ -114,6 +132,14 @@
 set -euo pipefail
 
 SCRIPT_PATH="${BASH_SOURCE[0]}"
+# The audit-chain verifier ships NEXT TO this script (same image layer, same
+# digest). It is deliberately not configurable: an environment variable that
+# could point the drill at another program would be a way to pass a tampered
+# audit history.
+AUDIT_CHAIN_VERIFIER="$(dirname -- "$SCRIPT_PATH")/verify-audit-chain.mjs"
+# Rows fetched per round trip while the audit history is streamed to the
+# verifier (psql cursor): bounds the drill's memory whatever the table size.
+AUDIT_CHAIN_FETCH_COUNT=2000
 # Legacy inputs captured BEFORE the state block below clears them: they are
 # refused in preflight (a configurable PGDATA could name a live cluster).
 LEGACY_RECOVERY_PGDATA="${RECOVERY_PGDATA:-}"
@@ -226,6 +252,9 @@ RECOVERED_WAL_SEGMENT="" ARCHIVE_END_REACHED="null" LSN_STOP_REACHED="null"
 BL_LABEL="" BL_START_WAL="" BL_START_TIME="" BL_CHECKPOINT=""
 RECOVERED_LSN="" RECOVERED_REPLAY_TS="" RECOVERED_TIMELINE="" RECOVERED_AT="" RECOVERY_LAG_SECONDS="" TARGET_REACHED="null" SECONDS_BEFORE_TARGET="null" RECOVERY_STOP_LINE=""
 TABLE_CHECKS_JSON="[]" SENTINEL_CHECKS_JSON="[]" SENTINEL_ABSENT_JSON="[]" MIGRATION_JOURNAL="false" ORPHANS="" GAPS=""
+# How the audit history was judged (null until step 5 runs): mode, whether row
+# content was recomputed, counts, the first failed check. Never row content.
+AUDIT_CHAIN_JSON="null" AUDIT_VERIFIER_SHA256=""
 
 log() { echo "[$(date +'%F %T')] $*" >&2; }
 
@@ -265,6 +294,7 @@ receipt_json() { # outcome detail
     --argjson migrationJournal "$MIGRATION_JOURNAL" --argjson requiredTables "$TABLE_CHECKS_JSON" \
     --argjson sentinels "$SENTINEL_CHECKS_JSON" --argjson sentinelsAbsent "$SENTINEL_ABSENT_JSON" \
     --arg orphans "${ORPHANS:-}" --arg gaps "${GAPS:-}" \
+    --argjson auditChain "${AUDIT_CHAIN_JSON:-null}" --arg auditVerifierSha256 "${AUDIT_VERIFIER_SHA256:-}" \
     --arg imageDigest "$RECOVERY_IMAGE_DIGEST" --arg imageRepository "$RECOVERY_IMAGE_REPOSITORY" \
     --arg scriptSha256 "$(script_sha256)" --arg releaseCommit "$AIVO_RELEASE_COMMIT" \
     --argjson credsPresent "$creds_present" --arg host "$(hostname 2>/dev/null || echo unknown)" \
@@ -311,10 +341,12 @@ receipt_json() { # outcome detail
         migrationJournal: $migrationJournal, requiredTables: $requiredTables,
         sentinels: $sentinels, sentinelsAbsent: $sentinelsAbsent,
         orphanLearners: (if $orphans == "" then null else ($orphans | tonumber) end),
-        auditChainGaps: (if $gaps == "" then null else ($gaps | tonumber) end)
+        auditChainGaps: (if $gaps == "" then null else ($gaps | tonumber) end),
+        auditChain: $auditChain
       },
       image: { digest: $imageDigest, repository: (if $imageRepository == "" then null else $imageRepository end) },
       scriptSha256: $scriptSha256,
+      auditChainVerifierSha256: (if $auditVerifierSha256 == "" then null else $auditVerifierSha256 end),
       releaseCommit: (if $releaseCommit == "" then null else $releaseCommit end),
       credentials: { sourceConnectionCredentialsPresent: $credsPresent, repositoryAccess: "read-only" },
       host: $host,
@@ -1163,6 +1195,78 @@ start_and_wait_recovery() {
 }
 
 # ── verification against the RECOVERED database ─────────────────────────────
+# verify_audit_hash_chain — recompute every hashed audit_events row from its
+# content and check every link (verify-audit-chain.mjs: the platform's
+# canonical event hash). Fails closed on everything it cannot positively
+# verify: no node runtime, no verifier, a table shape it does not understand,
+# a failed or truncated row export, an unreadable verifier summary.
+# Everything written to the log and the receipt is a count, a seq number, a
+# row id, a check name or a hashed key NAME — never row content.
+verify_audit_hash_chain() {
+  AUDIT_CHAIN_JSON='{"mode":"hash-chain","contentVerified":false}'
+  command -v node >/dev/null 2>&1 \
+    || fail "audit_events carries a hash chain but this image has no node runtime — row content cannot be recomputed, and a linkage-only pass is refused"
+  { [ -f "$AUDIT_CHAIN_VERIFIER" ] && [ -r "$AUDIT_CHAIN_VERIFIER" ]; } \
+    || fail "audit_events carries a hash chain but the audit-chain verifier is not installed next to the drill script — row content cannot be recomputed, and a linkage-only pass is refused"
+  AUDIT_VERIFIER_SHA256="$(sha256sum "$AUDIT_CHAIN_VERIFIER" | cut -d' ' -f1)"
+
+  # The verifier understands exactly one table shape. Anything else (the web
+  # BFF's per-tenant chain, a drifted table) is refused, never mis-verified.
+  local shape shape_reason
+  shape="$(psql_r -d "$RECOVERY_DB" <<<"SELECT column_name::text || ':' || data_type::text FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'audit_events' ORDER BY ordinal_position;")" || fail "audit-chain shape query failed (SQL error)"
+  if ! shape_reason="$(printf '%s\n' "$shape" | node "$AUDIT_CHAIN_VERIFIER" check-shape 2>&1 >/dev/null)"; then
+    shape_reason="$(printf '%s' "$shape_reason" | head -n1 | cut -c1-600)"
+    AUDIT_CHAIN_JSON='{"mode":"refused-unsupported-shape","contentVerified":false}'
+    fail "audit_events carries prev_hash/hash but is not a table shape this drill can verify (${shape_reason#audit-chain: }) — refusing to verify, or to pass, an unknown hash chain"
+  fi
+
+  # The recovered instance has no writers, so the table's row count is fixed:
+  # the verifier refuses a stream that delivers any other number of rows.
+  local expected sql summary_file summary total
+  local -a st
+  expected="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) AS audit_chain_rows FROM audit_events;")" || fail "audit-chain row count failed (SQL error)"
+  [[ "$expected" =~ ^[0-9]+$ ]] || fail "audit-chain row count returned an unexpected answer — failing closed"
+  sql="$(node "$AUDIT_CHAIN_VERIFIER" export-sql)" || fail "audit-chain verifier could not state its export query — failing closed"
+  summary_file="$DRILL_DIR/audit-chain-summary.json"
+  set +e
+  PGCLIENTENCODING=UTF8 psql_r -d "$RECOVERY_DB" -v FETCH_COUNT="$AUDIT_CHAIN_FETCH_COUNT" <<<"$sql" \
+    | node "$AUDIT_CHAIN_VERIFIER" verify --expect-rows "$expected" >"$summary_file"
+  st=("${PIPESTATUS[@]}")
+  set -e
+
+  summary="$(jq -c 'select(type == "object" and .kind == "aivo-audit-chain-verification")' "$summary_file" 2>/dev/null || true)"
+  [ -n "$summary" ] || fail "audit-chain verifier produced no readable summary (row export exit ${st[0]}, verifier exit ${st[1]}) — failing closed"
+  AUDIT_CHAIN_JSON="$(jq -c '{mode: "hash-chain", contentVerified: (.ok == true and (has("cannotVerify") | not)),
+      rows: (.rows // null), hashedRows: (.hashedRows // null), preChainUnhashedRows: (.preChainUnhashedRows // null),
+      seqGaps: (.seqGaps // null), upperCaseUuidRows: (.upperCaseUuidRows // null), firstSeq: (.firstSeq // null), lastSeq: (.lastSeq // null),
+      failures: (.failures // null), firstFailure: (.firstFailure // null), truncated: (.truncated // false),
+      keySets: (.keySets // null), cannotVerify: (.cannotVerify // null)}' <<<"$summary")" \
+    || fail "audit-chain verifier summary could not be recorded — failing closed"
+  total="$(jq -r '.failures.total // empty' <<<"$summary")"
+  [[ "$total" =~ ^[0-9]+$ ]] && GAPS="$total"
+
+  # The verifier's verdict first (2 = it refused to judge: a truncated or
+  # malformed stream), then the export's own status.
+  if [ "${st[1]}" -eq 2 ]; then
+    fail "audit chain could not be verified after restore: $(jq -r '.cannotVerify // "verifier error"' <<<"$summary" | cut -c1-300) — failing closed"
+  fi
+  [ "${st[0]}" -eq 0 ] || fail "audit-chain row export failed (SQL error)"
+  case "${st[1]}" in
+    0)
+      jq -e --argjson n "$expected" '.ok == true and .failures.total == 0 and .rows == $n and (has("cannotVerify") | not)' <<<"$summary" >/dev/null \
+        || fail "audit-chain verifier exited 0 without an intact summary — failing closed"
+      log "  audit_events: hash chain verified — $(jq -r '"\(.rows) rows, \(.hashedRows) hashed rows recomputed from content and linked, \(.preChainUnhashedRows) pre-chain rows without a hash, \(.seqGaps) lawful seq gap(s)\(if (.upperCaseUuidRows // 0) > 0 then ", \(.upperCaseUuidRows) row(s) whose writer spelled a uuid in upper case" else "" end)"' <<<"$summary")"
+      ;;
+    1)
+      fail "audit chain FAILED verification after restore: $(jq -r '
+        "\(.failures.total) failed check(s) on \(.failures.rows) row(s) — \(.failures["content-hash"]) content-hash mismatch(es), \(.failures["prev-hash-link"] + .failures["chain-head"]) broken hash-chain link(s), \(.failures["unhashed-after-chain-start"] + .failures["malformed-hash"]) missing or malformed hash(es), \(.failures["duplicate-seq"]) duplicate seq; first at seq \(.firstFailure.seq) (\(.firstFailure.check))\(if .truncated then "; counting stopped at the failure cap" else "" end)"' <<<"$summary")"
+      ;;
+    *)
+      fail "audit-chain verifier exited ${st[1]} — failing closed"
+      ;;
+  esac
+}
+
 verify_integrity() {
   log "Verifying the RESTORED database '$RECOVERY_DB' …"
 
@@ -1243,10 +1347,39 @@ verify_integrity() {
   ORPHANS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM learners l LEFT JOIN tenants t ON t.id = l.tenant_id WHERE t.id IS NULL;")" || fail "referential-integrity query failed (SQL error)"
   [ "$ORPHANS" = "0" ] || fail "referential integrity broken: $ORPHANS learners without a tenant"
 
-  # 5) audit_events.seq is a table-wide bigserial, not a per-tenant counter.
-  #    Interleaved tenants must not create artificial gaps. SQL errors fail closed.
-  GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT seq - lag(seq) OVER (ORDER BY seq) d FROM audit_events) x WHERE d > 1;")" || fail "audit-chain query failed (SQL error)"
-  [ "$GAPS" = "0" ] || fail "audit chain has $GAPS sequence gaps after restore"
+  # 5) Audit chain integrity. The platform services' audit_events (the schema
+  #    of the database this drill restores) carries a table-wide bigserial
+  #    `seq` AND an advisory-locked hash chain (`prev_hash`, `hash`). Which
+  #    check runs is decided by the RESTORED schema, never by configuration:
+  #      both columns  → every hashed row is recomputed from its content and
+  #                      every link is checked (verify_audit_hash_chain);
+  #                      rolled-back inserts leave lawful `seq` gaps
+  #      neither       → the supported LEGACY schema: sequence contiguity
+  #                      only, recorded as such (content is not verified)
+  #      exactly one   → FAIL: a half hash-chain schema is never allowed to
+  #                      take the weaker legacy check
+  #    SQL errors and any unexpected answer fail closed.
+  local hash_cols
+  hash_cols="$(psql_r -d "$RECOVERY_DB" <<<"SELECT coalesce(string_agg(column_name::text, ',' ORDER BY column_name::text COLLATE \"C\"), 'none') FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'audit_events' AND column_name IN ('prev_hash', 'hash');")" || fail "audit-chain schema query failed (SQL error)"
+  case "$hash_cols" in
+    hash,prev_hash)
+      verify_audit_hash_chain
+      ;;
+    none)
+      GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT seq - lag(seq) OVER (ORDER BY seq) d FROM audit_events) x WHERE d > 1;")" || fail "audit-chain query failed (SQL error)"
+      [[ "$GAPS" =~ ^[0-9]+$ ]] || { GAPS=""; fail "audit-chain query returned an unexpected answer — failing closed"; }
+      AUDIT_CHAIN_JSON="$(jq -cn --argjson gaps "$GAPS" '{mode: "legacy-seq", contentVerified: false, sequenceGaps: $gaps}')"
+      log "  audit_events: LEGACY schema (no prev_hash/hash columns) — sequence-contiguity check only; row content is NOT verified"
+      [ "$GAPS" = "0" ] || fail "audit chain has $GAPS sequence gaps after restore"
+      ;;
+    hash|prev_hash)
+      AUDIT_CHAIN_JSON='{"mode":"refused-half-schema","contentVerified":false}'
+      fail "audit_events carries the '$hash_cols' column but not both prev_hash and hash — a half hash-chain schema cannot be verified, and the legacy sequence-only check is refused for it"
+      ;;
+    *)
+      fail "audit-chain schema query returned an unexpected answer — refusing to guess the audit_events shape"
+      ;;
+  esac
   VERIFY_DONE_EPOCH="$(now_ms)"
 }
 

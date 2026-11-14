@@ -4,11 +4,12 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
-import { createDb, drainAdaptiveOutboxOnce, reconcileLeadHandoffMirrors, requeueStaleDeliveries } from "@aivo/db";
+import { createDb, installPlatformAuthority, drainAdaptiveOutboxOnce, reconcileLeadHandoffMirrors, requeueStaleDeliveries } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
   assertBootEnv,
+  corsPluginOptions,
   logAdminEnterpriseFlags,
   registerAdminIpAllowlist,
   registerActiveRoleHook,
@@ -95,6 +96,11 @@ export async function buildApp(
   handles: CronHandles = {},
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
+  // R7: every access-token verification in this process re-reads the
+  // identity store (session liveness, deactivation, role / tenant, active
+  // membership, current extra roles), so an identity-svc session deletion
+  // or deactivation refuses the bearer here on its next request.
+  installPlatformAuthority(db);
   logAdminEnterpriseFlags(logger);
   // Surface (or, with ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1, reject) a
   // production boot where step-up / delegated-admin RBAC are still off — those
@@ -105,7 +111,12 @@ export async function buildApp(
   // Structured request logging + /metrics for Prometheus scrape (Supp A).
   registerObservabilityPlugin(app, "admin-svc");
 
-  await app.register(cors, { origin: true, credentials: true });
+  // Shared CORS posture: explicit allowlist from CORS_ORIGINS/APP_URL,
+  // deny-all when unconfigured in production/staging (CorsConfigError on
+  // wildcard/localhost/non-TLS entries), reflect only in dev. It used to be
+  // `origin: true` with credentials, which let any site make credentialed
+  // calls (red team 2026-11-04, SEC-2).
+  await app.register(cors, corsPluginOptions());
   installAuditing(app, { defaultAllowlist: ["name", "scopes", "tenantId"] });
   await app.register(swagger, {
     openapi: {

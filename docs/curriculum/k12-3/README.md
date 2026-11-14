@@ -3,17 +3,52 @@
 The draft item layer covers all 4,222 K–12 universe entries in all 16
 subjects. Each of the 6,270 evidence statements has an easier, on-level and
 harder draft, which fills all 18,810 slots in the work order.
+"Draft" in this document names where the items came from: an AI drafted
+them. The bank's review status is `reviewed`.
+
+## Origin and review
+
+| | Recorded as | Where |
+|---|---|---|
+| Origin | provenance `ai_drafted` on the bank and on all 18,810 items | `bank.json` and every shard |
+| Review | status `reviewed`, reviewer `owner-attested:2026-11-06` on the bank and on all 18,810 items | `bank.json` and every shard |
+| Content attested | reviewer `owner-attested:2026-11-14`, 18,810 items, sha256 `8d764a98d813b539d01d2a7f4b37f5e09ff03b516db91b76693e41d5a6f97861` | `attestation` in `bank.json` |
+
 All v3 records have provenance `ai_drafted`: it records where the items came
-from. On 2026-11-06 the project owner attested that every v3 item had been
-human reviewed, so the bank status is `reviewed` and the bank and every record
-carry reviewer `owner-attested:2026-11-06`. The attestation names no
-individual reviewers. The validator allows exactly two states: `draft` with
-reviewer `null` everywhere, or `reviewed` with a review record on the bank and
-on every item.
+from, and a review never rewrites it. On 2026-11-06 the project owner
+attested that every v3 item had been human reviewed, so the bank status is
+`reviewed` and the bank and every record carry reviewer
+`owner-attested:2026-11-06`. The attestation names no individual reviewers.
+The validator allows exactly two states: `draft` with reviewer `null`
+everywhere, or `reviewed` with a review record on the bank and on every item.
 The owner's integration confirmation also covers the 63 K-3 prompt and
 response corrections retained from the Homework Helper branch.
+
+On 2026-11-14 the repository owner confirmed in writing that their approval
+of the repository's generated material covers this bank ("My approval covers
+those two sets as well"; the other set is the studio practice lesson copy,
+recorded in `docs/teaching-studios/studio-kind-checklist.json`). No item has
+changed since the bank reached main on 2026-11-06 with those 63 corrections.
+The confirmation is the `attestation` in `bank.json`: who attested, how many
+items, and the sha256 of the item content it covers. Each item keeps its
+2026-11-06 review record; nothing was restamped. Like the first attestation,
+this one names no individual reviewer and is not an independent
+subject-specialist review.
+
+The digest is `bankContentDigest` in
+`scripts/curriculum/k12-3-validate-bank.mjs`: every item without its review
+record, keys sorted, items ordered by item key. The validator fails when the
+bank no longer holds exactly that content, so an item edited or regenerated
+after 2026-11-14 cannot pass as attested. The way out is to remove the stale
+`attestation` or to record a new one from the owner. An attestation is a
+dated human act: a tool never refreshes the digest on its own.
+
 Independent item checks support authoring coverage. Import, calibration and
-runtime delivery require separate decisions; the review does not grant them.
+runtime delivery require separate decisions; neither attestation grants them.
+To the bank importer v3 is still `pending_review`
+(`docs/onboarding/baseline-coverage.md`): that state is computed from
+`reviewedAt` and per-item `review` blocks, which this bank's layout refuses,
+and production and staging serve only `approved` bank versions.
 
 The bank lives in `packages/item-bank/data/assessment-bank-v3/`: `bank.json`
 holds the bank fields and the subject list, and each subject has its own
@@ -312,7 +347,8 @@ everything they need.
 ## Work order
 
 `item-work-order.json` lists the current catalogue evidence and all 18,810
-v3 slots. The draft bank fills all 18,810, with no open slots. All in-scope
+v3 slots. Its `bank` block copies the bank's origin and review record from
+`bank.json`. The draft bank fills all 18,810, with no open slots. All in-scope
 K–12 universe entries have skill-layer and item-layer coverage; the lesson
 layer (K12-4) is the remaining gap.
 PreK and ADULT rows fall outside this K–12 work order.
@@ -341,3 +377,8 @@ node scripts/curriculum/build-skill-crosswalk.mjs --check --ratchet
 node scripts/curriculum/k12-coverage-report.mjs --check --ratchet
 node scripts/curriculum/k12-3-item-work-order.mjs --check
 ```
+
+A change to `bank.json` or a shard also changes the bank hashes and review
+record in the K12-5 objective-depth ledger: run `pnpm k12:depth`, then
+`pnpm k12:depth:check`. `node scripts/curriculum/k12-3-validate-bank.mjs`
+validates the bank alone and prints the attestation it carries.

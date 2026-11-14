@@ -19,6 +19,8 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { getKLessonEligibility } from "@/lib/api/k-lessons";
+import { KStageNative } from "@mobile/components/kindergarten";
 import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
@@ -141,8 +143,13 @@ function newClientEventId(): string {
  *    complete), offline comes from the app's real signals (the hook's online
  *    mirror + network-failed outbox writes), and "resumed" only after a REAL resume;
  *  - system states surface their real gate reason with a real way forward.
+ *
+ * K2: `TutorStage` (bottom of this file) asks tutor-svc whether the learner's
+ * planning band is K and renders `KStageNative` instead of this shell when it
+ * is; otherwise — and in homework mode or on any deep-linked entry — this
+ * lesson shell renders unchanged.
  */
-export function TutorStage() {
+function LessonTutorStage() {
   const { setScreen, currentUser, authRole, stageTutor, navigate } = useApp();
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
@@ -1515,3 +1522,56 @@ const s = StyleSheet.create({
   nudgeDismissBtn: { borderRadius: 999, paddingHorizontal: 10, minHeight: 48, justifyContent: "center" },
   nudgeDismissText: { color: "rgba(255,255,255,0.85)", fontSize: 12.5, fontWeight: "800" },
 });
+
+/**
+ * K2 stage switch (web `KStageSwitch` parity). A plain lesson launch asks
+ * tutor-svc's eligibility route — the same canonical context / planning
+ * band the open resolves, creating nothing — and renders the kindergarten
+ * stage when the learner's planning band is K. Homework mode and every
+ * deep-linked entry (assignment, intake, holiday item) keep the lesson
+ * shell; so does a failed eligibility read (the K path is only ever taken
+ * on a positive server answer).
+ */
+export function TutorStage() {
+  const { setScreen, currentUser, stageTutor } = useApp();
+  const intent = useRouteIntent("stage");
+  const learnerId = currentUser?.userId ?? null;
+  const plainLesson =
+    intent?.mode !== "homework" &&
+    !(intent?.params?.intakeId ?? intent?.query?.intakeId) &&
+    !(intent?.params?.assignmentId ?? intent?.query?.assignmentId) &&
+    !intent?.query?.holidayItem;
+  const [eligible, setEligible] = React.useState<boolean | null>(plainLesson && learnerId ? null : false);
+  React.useEffect(() => {
+    if (!plainLesson || !learnerId) {
+      setEligible(false);
+      return;
+    }
+    let live = true;
+    setEligible(null);
+    void getKLessonEligibility(learnerId, stageTutor).then((res) => {
+      if (!live) return;
+      setEligible(res.status === "success" && res.data?.eligible === true);
+    });
+    return () => {
+      live = false;
+    };
+  }, [plainLesson, learnerId, stageTutor]);
+  if (eligible === null) {
+    return <View accessibilityState={{ busy: true }} testID="k-stage-switch-pending" />;
+  }
+  if (eligible && learnerId) {
+    return (
+      <View style={{ flex: 1 }}>
+        <BackToHome />
+        <KStageNative
+          learnerId={learnerId}
+          tutorKey={stageTutor}
+          learnerName={currentUser?.firstName ?? currentUser?.name ?? undefined}
+          onHome={() => setScreen("home")}
+        />
+      </View>
+    );
+  }
+  return <LessonTutorStage />;
+}

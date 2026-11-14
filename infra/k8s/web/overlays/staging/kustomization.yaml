@@ -112,4 +112,5 @@ configMapGenerator:
   - name: web-env
     literals:
       - NODE_ENV=staging
-      - LOG_LEVEL=debug
+      # info, not debug (SEC-3): staging holds real fixture accounts.
+      - LOG_LEVEL=info

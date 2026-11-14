@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { eq, and, desc, gte } from "drizzle-orm";
+import { eq, and, desc, gte, sql } from "drizzle-orm";
 import { recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
@@ -20,6 +20,7 @@ import {
 } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { gradeBandLabel } from "../lib/grade-display.js";
+import { parseSessionPage } from "../lib/session-page.js";
 import {
   getLearnersByLearnerIdReportsSchema,
   postLearnersByLearnerIdReportsRequestSchema,
@@ -339,17 +340,46 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Sessions — the learner's lesson sessions, shaped as the calendar/session list.
+  //
+  // Cursor paging (lib/session-page.ts): optional `limit` (1..51, default 20)
+  // and the `before` + `beforeId` pair naming the oldest row the client holds.
+  // No parameters → the 20 most recent, exactly as before paging existed. The
+  // read decision runs FIRST and unchanged, so a refused caller is refused the
+  // same way whatever it sends; the cursor only ever narrows the learner-scoped
+  // WHERE clause, it can never reach another learner's rows.
   app.get("/api/family/learners/:learnerId/sessions", { schema: getLearnersByLearnerIdSessionsSchema }, async (request, reply) => {
     const read = await authLearnerRead(request, reply, SESSIONS_READ, {});
     if (!read) return;
     const { learnerId } = read;
-    const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
+    const page = parseSessionPage(request.query);
+    if (!page.ok) return reply.code(400).send({ error: page.code, code: page.code, message: page.message });
+    // Total order at the millisecond precision the client echoes back:
+    // (date_trunc(ms, started_at) desc, id desc). "Strictly older than the
+    // cursor" is the row comparison on that same key, which an index on
+    // (learner_id, date_trunc('milliseconds', started_at) desc, id desc)
+    // serves as an index condition. The learner predicate always stays.
+    const startedMs = sql`date_trunc('milliseconds', ${lessonSessions.startedAt})`;
+    const olderThanCursor = page.cursor
+      ? sql`(${startedMs}, ${lessonSessions.id}) < (${page.cursor.before.toISOString()}::timestamp, ${page.cursor.beforeId}::uuid)`
+      : undefined;
+    const rows = await db
+      .select()
+      .from(lessonSessions)
+      .where(and(eq(lessonSessions.learnerId, learnerId), olderThanCursor))
+      .orderBy(sql`${startedMs} desc`, desc(lessonSessions.id))
+      .limit(page.limit);
     return rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
-      const ended = r.completedAt instanceof Date ? r.completedAt : new Date(started.getTime() + 30 * 60_000);
+      // endsAt is the RECORDED completion or null. Every completion path in
+      // learning-svc (sessions complete, lesson-shell complete, manual
+      // therapy log) stamps completed_at; a row without it never finished
+      // (started / content-ready / in-progress / abandoned), so its end is
+      // unknown — not a fabricated start + 30 minutes. Clients render a null
+      // end as the start time alone (web formatTimeRange, GL-F05).
+      const ended = r.completedAt == null ? null : r.completedAt instanceof Date ? r.completedAt : new Date(r.completedAt as unknown as string);
       return {
         id: r.id, learnerId, title: `${r.subject} session`, kind: "ai_lesson",
-        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended.toISOString(),
+        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended ? ended.toISOString() : null,
         focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(),
       };
     });

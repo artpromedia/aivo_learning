@@ -19,10 +19,12 @@ import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
+import { resolveUserScope } from "../lib/user-scope.js";
 import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
+import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -110,6 +112,26 @@ async function requireAdmin(req: any, reply: any) {
   } catch {
     return reply.status(401).send({ error: "Invalid token" });
   }
+}
+
+/**
+ * Gate for the routes keyed on `:userId` (notification preferences, the
+ * mobile inbox alias): the user themself, a PLATFORM_ADMIN, or a
+ * DISTRICT_ADMIN of the target user's own tenant (lib/user-scope.ts). Every
+ * other caller gets the route's existing 403. An unknown user is answered
+ * exactly like one in another tenant, so the route never tells a district
+ * admin whether an id outside their tenant exists.
+ */
+async function requireSelfOrScopedAdmin(
+  db: any,
+  caller: any,
+  userId: unknown,
+  reply: any,
+  deniedError: string,
+): Promise<boolean> {
+  if ((await resolveUserScope(db, caller, userId, { allowSelf: true })) === "allowed") return true;
+  reply.status(403).send({ error: deniedError });
+  return false;
 }
 
 type RelayCaller =
@@ -576,20 +598,15 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
       // within their own tenant; PLATFORM_ADMIN may target any tenant. A
       // tenantless district admin matches nobody (null === null is not scope).
-      if (caller?.role !== "PLATFORM_ADMIN") {
-        const { users } = await import("@aivo/db");
-        const { eq } = await import("drizzle-orm");
-        const [target] = await db
-          .select({ tenantId: users.tenantId })
-          .from(users)
-          .where(eq(users.id, userId))
-          .limit(1);
-        if (!target) {
-          return reply.code(404).send({ error: "User not found" });
-        }
-        if (!caller?.tenantId || target.tenantId !== caller.tenantId) {
-          return reply.code(403).send({ error: "Cross-tenant push not allowed" });
-        }
+      // Same rule as the :userId routes (lib/user-scope.ts), with this
+      // route's own answers: an unknown user is a 404, and there is no self
+      // exemption (a push is an admin action, never "my own data").
+      const pushScope = await resolveUserScope(db, caller, userId, { allowSelf: false });
+      if (pushScope === "unknown_user") {
+        return reply.code(404).send({ error: "User not found" });
+      }
+      if (pushScope !== "allowed") {
+        return reply.code(403).send({ error: "Cross-tenant push not allowed" });
       }
 
       // Resolve the user's registered devices, fan out via the push-router,
@@ -667,9 +684,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { userId } = request.params as any;
       const user = (request as any).user;
-      if (user.sub !== userId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
+      if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Access denied"))) return reply;
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const [row] = await db
@@ -704,9 +719,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { userId } = request.params as any;
       const user = (request as any).user;
-      if (user.sub !== userId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
-        return reply.status(403).send({ error: "Access denied" });
-      }
+      if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Access denied"))) return reply;
       const prefs = (request.body as any) ?? {};
       if (!validNotificationPreferences(prefs)) return reply.code(400).send({ error: "Invalid notification preferences", code: "notification_preferences_invalid" });
       const { parentNotificationPreferences } = await import("@aivo/db");
@@ -742,7 +755,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         eventType: "NOTIFICATION_PREFERENCE_UPDATED",
         tenantId: user?.tenantId ?? null,
         userId,
-        details: { keys: Object.keys(prefs) },
+        // `userId` is the user whose preferences changed. When an admin made
+        // the change for them, name the admin too, so the row cannot be read
+        // as the user's own action.
+        details: {
+          keys: Object.keys(prefs),
+          ...(user.sub !== userId ? { actorId: user.sub, actorRole: user.role } : {}),
+        },
       });
       return { status: "updated", userId, preferences: prefs };
     },
@@ -1334,8 +1353,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
   // ── Mobile-shaped aliases ───────────────────────────────────────────
   // The mobile app fetches a flat list by userId and marks a single item
   // read by id. Both read/write the same `parent_in_app_notifications`
-  // table as the web in-app routes above; callers may only act on their
-  // own rows (the path userId must equal the token subject).
+  // table as the web in-app routes above. The list is the subject's own
+  // (path userId equals the token subject), or an admin read inside the
+  // scope requireSelfOrScopedAdmin enforces: PLATFORM_ADMIN, or a
+  // DISTRICT_ADMIN of the user's own tenant. Mark-read is always the
+  // caller's own rows.
 
   app.get(
     "/api/comms/notifications/:userId",
@@ -1343,9 +1365,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const user = (request as any).user;
       const { userId } = request.params as { userId: string };
-      if (user.sub !== userId && !["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(user.role)) {
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Forbidden"))) return reply;
       const { parentInAppNotifications } = await import("@aivo/db");
       const { desc, eq } = await import("drizzle-orm");
       const rows = await db
@@ -2749,7 +2769,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
       }
-      const moderatorAddr = process.env.SAFETY_MODERATOR_EMAIL || "safety@aivo.local";
+      // SEC-3: no made-up fallback address (this used to "page"
+      // safety@aivo.local, which cannot receive mail). Production/staging
+      // refuse to boot without SAFETY_MODERATOR_EMAIL (boot-env.ts); dev/test
+      // get a clearly local default; anything else is null and the flag is
+      // tracked in the durable safety queue below instead.
+      const moderatorAddr = safetyModeratorEmail();
       const guardianAddr = typeof to === "string" && to.length > 0 ? to : null;
       const subject = `[AIVO Speech Buddy] ${String(severity || "hard").toUpperCase()} flag: ${category}`;
       const lines = [
@@ -2770,17 +2795,34 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Hard flags always page the on-call safety moderator (self_harm /
       // abuse_disclosure / any escalated soft-on-repeat). This guarantees
       // a human is informed even if the guardian email lookup failed.
-      if (severity === "hard") recipients.push(moderatorAddr);
-      else if (category === "self_harm" || category === "abuse_disclosure")
-        recipients.push(moderatorAddr);
-      if (!isConfigured() || recipients.length === 0) {
+      const pagesModerator =
+        severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+      const moderatorUnpaged = pagesModerator && !moderatorAddr;
+      if (pagesModerator && moderatorAddr) recipients.push(moderatorAddr);
+      else if (moderatorUnpaged) {
+        logger.error(
+          { category, correlationId },
+          "SAFETY_MODERATOR_EMAIL is not configured — hard flag cannot page the moderator",
+        );
+      }
+      const undeliverable = !isConfigured() || recipients.length === 0;
+      // Set when a moderator page that could not be made was written to the
+      // safety queue while the guardian send continues.
+      let moderatorQueued = false;
+      if (undeliverable || moderatorUnpaged) {
         // Never silently drop a hard flag. Persist to the safety-queue
         // file so an out-of-band cron / on-call sweep can pick it up; if
         // SAFETY_HARD_FLAG_FAIL_FATAL=1 we 500 to force the caller to
-        // retry instead of believing delivery succeeded.
-        const isHard =
-          severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+        // retry instead of believing delivery succeeded. A moderator page
+        // that could not be made is queued the same way even when the
+        // guardian can still be emailed (that send continues below).
+        const isHard = pagesModerator;
         if (isHard) {
+          // Whether the flag actually reached the durable queue. The write
+          // can fail (read-only root filesystem, full disk); a flag that
+          // reached neither a moderator nor the queue is never reported as
+          // "queued" below.
+          let queuedOk = false;
           try {
             const fs = await import("node:fs/promises");
             const path = await import("node:path");
@@ -2796,11 +2838,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
                 ageBand,
                 raisedAt,
                 learnerIdHash,
+                moderator_unpaged: moderatorUnpaged,
                 queued_at: new Date().toISOString(),
               }),
             );
+            queuedOk = true;
             logger.error(
-              { file, category, correlationId },
+              { file, category, correlationId, moderatorUnpaged },
               "Speech Buddy hard flag queued — no recipients/comms unconfigured",
             );
           } catch (qErr) {
@@ -2814,13 +2858,25 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
               .code(500)
               .send({ error: "no recipients available for hard flag", category, correlationId });
           }
-          return reply.code(202).send({ status: "queued", recipients, subject, correlationId });
+          if (undeliverable) {
+            if (!queuedOk) {
+              // Neither delivered nor queued: 5xx, so the caller keeps its
+              // own durable copy (ai-svc queues locally on a 5xx) instead of
+              // believing a "queued" that did not happen.
+              return reply
+                .code(500)
+                .send({ error: "hard flag could not be delivered or queued", category, correlationId });
+            }
+            return reply.code(202).send({ status: "queued", recipients, subject, correlationId });
+          }
+          moderatorQueued = queuedOk;
+        } else {
+          logger.warn(
+            { recipientCount: Array.isArray(recipients) ? recipients.length : 0, category, severity, correlationId },
+            "Speech Buddy safety alert (email not configured or no recipients; logged only)",
+          );
+          return { status: "logged_only", recipients, subject };
         }
-        logger.warn(
-          { recipientCount: Array.isArray(recipients) ? recipients.length : 0, category, severity, correlationId },
-          "Speech Buddy safety alert (email not configured or no recipients; logged only)",
-        );
-        return { status: "logged_only", recipients, subject };
       }
       const results: Array<{ to: string; status: string; messageId?: string; error?: string }> = [];
       for (const addr of recipients) {
@@ -2838,6 +2894,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           results.push({ to: addr, status: "failed", error: err.message });
         }
       }
+      // The audit row records a page only when a send to the moderator was
+      // actually accepted — not when none was configured, and not when the
+      // send threw (its result above is "failed").
+      const moderatorSendAccepted =
+        !!moderatorAddr && results.some((r) => r.to === moderatorAddr && r.status !== "failed");
       await emitCommsAudit({
         db,
         request,
@@ -2850,9 +2911,26 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           severity: severity ?? null,
           ageBand: ageBand ?? null,
           recipientCount: recipients.length,
+          moderatorPaged: pagesModerator ? moderatorSendAccepted : null,
+          moderatorQueued: moderatorUnpaged ? moderatorQueued : null,
         },
       });
-      return { status: "ok", results };
+      // moderatorUnpaged here means the guardian was emailed but the on-call
+      // moderator could not be. The flag is in the safety queue unless that
+      // write failed; then nothing tracks the missing page, so the caller
+      // gets a 5xx and keeps its own durable copy (the guardian send above
+      // is not withheld — a human is still told).
+      if (moderatorUnpaged && !moderatorQueued) {
+        return reply.code(500).send({
+          error: "moderator not paged and the safety queue write failed",
+          category,
+          correlationId,
+          moderator: "unconfigured_unqueued",
+        });
+      }
+      return moderatorUnpaged
+        ? { status: "ok", results, moderator: "unconfigured_queued" }
+        : { status: "ok", results };
     },
   );
 

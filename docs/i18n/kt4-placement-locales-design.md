@@ -30,7 +30,11 @@ no locale is certified, so every baseline is still English, and now says so.
   `evidenceStatement` (an index into the skill's statements) and a
   `difficulty` label (`easier`/`harder`), no IRT, so the import guard refuses
   them. Its validator rejects unknown fields (K-T1 design note, "What the code
-  does today").
+  does today"). (Since this note: the bank is on main as
+  `packages/item-bank/data/assessment-bank-v3/`, provenance `ai_drafted`,
+  `status "reviewed"` with reviewer `owner-attested:2026-11-06`, confirmed by
+  the owner on 2026-11-14; see `docs/curriculum/k12-3/README.md`. Its items
+  still have no IRT, so the import guard still refuses them.)
 
 **assessment-svc's item model**
 

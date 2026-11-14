@@ -37,7 +37,20 @@ path (from the design). Math number-line is fully keyboard-operable today.
 - Ink/geometry capture stroke/shape summaries today (count, vertices, area); full vector persistence +
   geometry vertex-drag editing extend the same payload + `surface_submissions.payload` jsonb.
 
+## B12 (Nov 2026) — the math task is learning-svc's
+The canonical surface and this fallback used to disagree: learning-svc served ONE fixed fraction
+task to every grade (and returned its key), while this service resolved a different task per grade
+from a local bank with a local key. Now the task catalogue, the per-subject instructional-level
+resolution, attempts, scoring and the durable ink artifact all live in learning-svc
+(`docs/backend-prek12-adaptive-2026-11-08/contracts-b12-math-surface.md`). `getSurfaces` reaches
+`GET /api/learning/surfaces/math/task` with the BFF's service auth and renders what it serves
+(`state: "ready"`); when learning-svc is unconfigured/unreachable it returns an explicit
+`state: "unavailable"` — no local task, no local key. `captureSurface("math")` is likewise
+`unavailable`; math answers go through `POST /api/learning/surfaces/math/attempts/:attemptId/answer`.
+Ink / geometry / scratchpad capture is unchanged (never scored).
+
 ## Tests
-`__tests__/surfaces.test.ts` (5): `describeSurface` for all four surfaces, `getSurfaces` config,
-number-line/expression grading + submission + audit, ink/scratchpad captured-but-ungraded, and
-learner-self + cross-tenant scope. `tsc` clean · `next lint` clean · full web suite **152 green**.
+`__tests__/surfaces.test.ts`: `describeSurface` for all four surfaces, `getSurfaces` ready / unavailable /
+typed-refusal / key-leak refusal, math capture refused locally, ink/scratchpad captured-but-ungraded,
+and learner-self + cross-tenant scope. `new-learner-lifecycle.test.ts` F-09 asserts the canonical
+per-learner task and the honest `unavailable` state.

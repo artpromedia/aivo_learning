@@ -73,9 +73,12 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { CANONICAL_SHAPE_LINES, WEB_BFF_SHAPE_LINES, cloneRows, ndjson, representativeChain } from "./audit-chain-fixture.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
 const SCRIPT = join(ROOT, "infra", "backup", "verify-restore.sh");
+const AUDIT_VERIFIER = join(ROOT, "infra", "backup", "verify-audit-chain.mjs");
 const RECEIPT_VERIFIER = join(ROOT, "scripts", "ci", "verify-restore-receipt.mjs");
 const GOOD_DIGEST = `sha256:${"a1".repeat(32)}`;
 const ZERO_DIGEST = `sha256:${"0".repeat(64)}`;
@@ -205,7 +208,18 @@ case "$sql" in
   *"to_regclass("*) echo t;;
   *"= :'v'"*) case "$v" in *absent*) echo 0;; *missing*) echo 0;; *) echo 1;; esac;;
   *"LEFT JOIN tenants"*) echo 0;;
-  *"lag(seq)"*) echo 0;;
+  # ── audit chain (step 5) ──────────────────────────────────────────────────
+  # shape query (column:data_type lines) — only asked on the hash-chain path
+  *"data_type"*) if [ -n "\${FAKE_AUDIT_SHAPE_FILE:-}" ]; then cat "$FAKE_AUDIT_SHAPE_FILE"; fi;;
+  # schema probe: which of prev_hash/hash exist ("none" = the legacy shape)
+  *"information_schema.columns"*) echo "\${FAKE_AUDIT_HASH_COLUMNS:-none}";;
+  *"audit_chain_rows"*) echo "\${FAKE_AUDIT_ROW_COUNT:-0}";;
+  # the verifier's row export: one JSON row per line, optionally dying
+  # mid-stream like a lost connection
+  *"json_build_object"*)
+    if [ -n "\${FAKE_AUDIT_ROWS_FILE:-}" ]; then cat "$FAKE_AUDIT_ROWS_FILE"; fi
+    if [ "\${FAKE_AUDIT_EXPORT_DIES:-0}" = "1" ]; then echo "psql: error: connection to server was lost" >&2; exit 2; fi;;
+  *"lag(seq)"*) echo "\${FAKE_AUDIT_SEQ_GAPS:-0}";;
   *"count(*) FROM"*) echo 7;;
   *) echo 1;;
 esac
@@ -1206,3 +1220,345 @@ test("an unsafe RESTORE_RECEIPT_DIR (cluster dir, inside a cluster, symlink, Pos
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+// ── audit chain (step 5): content verification, legacy path, refusals ────────
+// PR #443 review (discussion_r4570222292): linkage alone passes a row whose
+// content was altered while hash/prev_hash were left alone. The drill now
+// pipes every row to infra/backup/verify-audit-chain.mjs (real node, real
+// verifier here; only psql is faked) and fails closed on everything it cannot
+// positively verify.
+function auditFixture(base, rows, { shape = CANONICAL_SHAPE_LINES, count = rows.length } = {}) {
+  const rowsFile = join(base, "audit-rows.ndjson");
+  const shapeFile = join(base, "audit-shape.txt");
+  writeFileSync(rowsFile, ndjson(rows));
+  writeFileSync(shapeFile, `${shape.join("\n")}\n`);
+  return { FAKE_AUDIT_HASH_COLUMNS: "hash,prev_hash", FAKE_AUDIT_SHAPE_FILE: shapeFile, FAKE_AUDIT_ROWS_FILE: rowsFile, FAKE_AUDIT_ROW_COUNT: String(count) };
+}
+
+test("hash-chained audit_events: every row is recomputed from its content; an intact chain with rolled-back seq gaps passes and the receipt says how it was judged", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const r = run(base, auditFixture(base, builder.rows));
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /audit_events: hash chain verified — 10 rows, 8 hashed rows recomputed from content and linked, 2 pre-chain rows without a hash, 2 lawful seq gap\(s\)/);
+    const rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "passed");
+    assert.equal(rec.checks.auditChainGaps, 0);
+    assert.equal(rec.checks.auditChain.mode, "hash-chain");
+    assert.equal(rec.checks.auditChain.contentVerified, true);
+    assert.equal(rec.checks.auditChain.rows, 10);
+    assert.equal(rec.checks.auditChain.hashedRows, 8);
+    assert.equal(rec.checks.auditChain.preChainUnhashedRows, 2);
+    assert.equal(rec.checks.auditChain.seqGaps, 2);
+    assert.equal(rec.checks.auditChain.upperCaseUuidRows, 0, "every row verified in the spelling the table holds");
+    assert.equal(rec.checks.auditChain.failures.total, 0);
+    assert.equal(rec.checks.auditChain.firstFailure, null);
+    assert.equal(rec.checks.auditChain.cannotVerify, null);
+    assert.equal(rec.auditChainVerifierSha256, createHash("sha256").update(readFileSync(AUDIT_VERIFIER)).digest("hex"), "the receipt names the verifier that judged the rows");
+    // rows were streamed (cursor), in the verifier's own export query, never buffered
+    assert.match(r.log, /^psql .*-v FETCH_COUNT=2000/m);
+    assert.match(r.log, /^psql-sql SELECT json_build_object\(.* FROM audit_events e ORDER BY e\.seq, e\.id;$/m);
+    // the hash-chain path never runs the weaker sequence-only query
+    assert.ok(!/lag\(seq\)/.test(r.log), "no lag(seq) fallback on a hash-chained table");
+    // the receipt still verifies at the promotion gate
+    const dir = join(base, "receipts");
+    const v = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(dir, "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
+    assert.equal(v.status, 0, v.stderr);
+    // …including a gate that demands audit CONTENT verification
+    const strict = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(dir, "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1", "--require-audit-content-verification"], { encoding: "utf8" });
+    assert.equal(strict.status, 0, strict.stderr);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("hash-chained audit_events: a row whose writer spelled a uuid in upper case passes and is counted in the receipt; a changed uuid on that row still fails", () => {
+  const base = fresh();
+  try {
+    // The append hashes the value it was given; the uuid column holds
+    // PostgreSQL's lower-case form of it.
+    const tenant = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    const { builder } = representativeChain();
+    builder.append({ tenantId: tenant.toUpperCase(), userId: null, eventType: "tenant.viewed", resourceType: "tenant", resourceId: tenant.toUpperCase(), details: {}, ipAddress: null, userAgent: null });
+    const spelled = builder.rows[builder.rows.length - 1];
+    spelled.tenant_id = tenant;
+    let r = run(base, auditFixture(base, builder.rows));
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /audit_events: hash chain verified — 11 rows, 9 hashed rows recomputed from content and linked, 2 pre-chain rows without a hash, 2 lawful seq gap\(s\), 1 row\(s\) whose writer spelled a uuid in upper case/);
+    let rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "passed");
+    assert.equal(rec.checks.auditChain.contentVerified, true);
+    assert.equal(rec.checks.auditChain.upperCaseUuidRows, 1);
+    assert.equal(rec.checks.auditChain.failures.total, 0);
+
+    // the same row with another tenant written over it
+    const rows = cloneRows(builder.rows);
+    rows[rows.length - 1].tenant_id = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e";
+    r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=content-hash seq=${spelled.seq} id=${spelled.id}`));
+    rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.checks.auditChain.contentVerified, false);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("hash-chained audit_events: altered content with hash/prev_hash untouched FAILS the drill (the #443 review case), redacted", () => {
+  const base = fresh();
+  try {
+    const SECRET = "SENTINEL-AUDIT-PAYLOAD";
+    const { builder, tenantA, user } = representativeChain();
+    const rows = cloneRows(builder.rows);
+    const victim = rows.find((x) => x.event_type === "integration.connected");
+    victim.details = { provider: SECRET };
+    const r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=content-hash seq=${victim.seq} id=${victim.id}`));
+    assert.match(r.stderr, new RegExp(`FAIL: audit chain FAILED verification after restore: 1 failed check\\(s\\) on 1 row\\(s\\) — 1 content-hash mismatch\\(es\\), 0 broken hash-chain link\\(s\\), 0 missing or malformed hash\\(es\\), 0 duplicate seq; first at seq ${victim.seq} \\(content-hash\\)`));
+    const { bytes, json: rec } = latestReceipt(base);
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.checks.auditChainGaps, 1);
+    assert.equal(rec.checks.auditChain.contentVerified, false);
+    assert.deepEqual(rec.checks.auditChain.firstFailure, { seq: victim.seq, id: victim.id, check: "content-hash" });
+    assert.equal(rec.checks.auditChain.failures["content-hash"], 1);
+    // diagnostics and receipt: ids, seq and the failed check — never payload, tenant/user ids or hashes
+    const everything = r.stdout + r.stderr + bytes.toString("utf8");
+    for (const needle of [SECRET, tenantA, user, victim.hash, victim.prev_hash, "203.0.113.7", "synthetic-agent"]) {
+      assert.ok(!everything.includes(needle), `leaked ${needle.slice(0, 16)}`);
+    }
+    // a failed receipt is refused by the promotion gate
+    const v = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(base, "receipts", "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
+    assert.equal(v.status, 1);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("hash-chained audit_events: a removed row, a relinked row and an altered hash each fail the drill", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const hashed = (rows) => rows.filter((x) => x.hash);
+
+    let rows = cloneRows(builder.rows);
+    rows.splice(rows.indexOf(hashed(rows)[3]), 1);
+    let r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /1 failed check\(s\) on 1 row\(s\) — 0 content-hash mismatch\(es\), 1 broken hash-chain link\(s\)/);
+    assert.equal(latestReceipt(base).json.checks.auditChainGaps, 1);
+    assert.equal(latestReceipt(base).json.checks.auditChain.firstFailure.check, "prev-hash-link");
+
+    rows = cloneRows(builder.rows);
+    rows.splice(rows.indexOf(hashed(rows)[3]), 1);
+    hashed(rows)[3].prev_hash = hashed(rows)[2].hash; // hide the removal
+    r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /1 content-hash mismatch\(es\), 0 broken hash-chain link\(s\)/);
+
+    rows = cloneRows(builder.rows);
+    hashed(rows)[1].hash = "e".repeat(64);
+    r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /2 failed check\(s\) on 2 row\(s\) — 1 content-hash mismatch\(es\), 1 broken hash-chain link\(s\)/);
+
+    // a hash removed while its prev_hash was left behind
+    rows = cloneRows(builder.rows);
+    hashed(rows)[4].hash = null;
+    r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /1 missing or malformed hash\(es\)/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    assert.equal(latestReceipt(base).json.checks.auditChain.firstFailure.check, "malformed-hash");
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("hash-chained audit_events: a failed, truncated or dying row export never verifies (fail closed)", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const fx = auditFixture(base, builder.rows);
+
+    // the export query itself errors: nothing reaches the verifier
+    let r = run(base, { ...fx, FAKE_PSQL_FAIL_ON: "json_build_object" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /FAIL: audit chain could not be verified after restore: row stream carried 0 row\(s\) but the table holds 10 — truncated or changed while it was read — failing closed/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    assert.equal(latestReceipt(base).json.checks.auditChain.contentVerified, false);
+    assert.match(latestReceipt(base).json.checks.auditChain.cannotVerify, /truncated or changed/);
+
+    // the stream stops short of the table's row count
+    r = run(base, auditFixture(base, builder.rows.slice(0, 7), { count: 10 }));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /row stream carried 7 row\(s\) but the table holds 10/);
+
+    // psql delivers every row and then dies: the rows verified, the export did not
+    auditFixture(base, builder.rows); // (the truncated case above rewrote the rows file)
+    r = run(base, { ...fx, FAKE_AUDIT_EXPORT_DIES: "1" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /FAIL: audit-chain row export failed \(SQL error\)/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+
+    // the earlier schema / shape / count queries fail closed as well
+    for (const [on, msg] of [
+      ["information_schema.columns", /audit-chain schema query failed \(SQL error\)/],
+      ["data_type", /audit-chain schema query failed \(SQL error\)|audit-chain shape query failed \(SQL error\)/],
+      ["audit_chain_rows", /audit-chain row count failed \(SQL error\)/],
+    ]) {
+      r = run(base, { ...fx, FAKE_PSQL_FAIL_ON: on });
+      assert.equal(r.status, 1, `${on}: ${r.stderr}`);
+      assert.match(r.stderr, msg);
+    }
+    // a count that is not a number, and a schema probe answering garbage
+    r = run(base, { ...fx, FAKE_AUDIT_ROW_COUNT: "many" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /audit-chain row count returned an unexpected answer — failing closed/);
+    r = run(base, { ...fx, FAKE_AUDIT_HASH_COLUMNS: "t" });
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /audit-chain schema query returned an unexpected answer — refusing to guess the audit_events shape/);
+
+    // every row stripped of hash AND prev_hash: not "10 pre-chain rows", a refusal
+    const stripped = cloneRows(builder.rows).map((x) => ({ ...x, hash: null, prev_hash: null }));
+    r = run(base, auditFixture(base, stripped));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /none of its 10 row\(s\) carries a hash — nothing could be verified — failing closed/);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a half hash-chain schema (only one of prev_hash/hash) fails closed — it never takes the legacy sequence check", () => {
+  const base = fresh();
+  try {
+    for (const only of ["hash", "prev_hash"]) {
+      const r = run(base, { FAKE_AUDIT_HASH_COLUMNS: only });
+      assert.equal(r.status, 1, r.stderr);
+      assert.match(r.stderr, new RegExp(`FAIL: audit_events carries the '${only}' column but not both prev_hash and hash — a half hash-chain schema cannot be verified, and the legacy sequence-only check is refused for it`));
+      assert.ok(!/lag\(seq\)/.test(r.log), "the legacy query was never run");
+      assert.ok(!/json_build_object/.test(r.log), "no row was exported");
+      const rec = latestReceipt(base).json;
+      assert.equal(rec.outcome, "failed");
+      assert.equal(rec.checks.auditChain.mode, "refused-half-schema");
+      assert.equal(rec.checks.auditChainGaps, null);
+      writeFileSync(join(base, "fake.log"), "");
+    }
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a hash chain of a shape the drill does not understand (the web BFF's per-tenant audit_events, a drifted column) is refused, not mis-verified", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    let r = run(base, auditFixture(base, builder.rows, { shape: WEB_BFF_SHAPE_LINES }));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /FAIL: audit_events carries prev_hash\/hash but is not a table shape this drill can verify \(unsupported audit_events shape: missing column\(s\): user_id, on_behalf_of_id, event_type, .*unexpected column\(s\): action, actor_id, .*seq is integer \(expected bigint\).*\) — refusing to verify, or to pass, an unknown hash chain/);
+    assert.ok(!/json_build_object/.test(r.log), "no row of an unknown shape was read");
+    assert.ok(!/lag\(seq\)/.test(r.log));
+    let rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.checks.auditChain.mode, "refused-unsupported-shape");
+
+    writeFileSync(join(base, "fake.log"), "");
+    r = run(base, auditFixture(base, builder.rows, { shape: [...CANONICAL_SHAPE_LINES, "actor_role:text"] }));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, /unexpected column\(s\): actor_role/);
+    assert.ok(!/json_build_object/.test(r.log));
+    rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("a hash-chained table without the verifier or without node fails closed — never a linkage-only or sequence-only pass", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const fx = auditFixture(base, builder.rows);
+
+    // the drill script alone, as an image built without the verifier would carry it
+    const lone = join(base, "image-without-verifier");
+    mkdirSync(lone);
+    writeFileSync(join(lone, "verify-restore.sh"), readFileSync(SCRIPT));
+    let res = spawnSync("bash", [join(lone, "verify-restore.sh")], { encoding: "utf8", env: env(base, fx) });
+    assert.equal(res.status, 1, res.stderr);
+    assert.match(res.stderr, /FAIL: audit_events carries a hash chain but the audit-chain verifier is not installed next to the drill script — row content cannot be recomputed, and a linkage-only pass is refused/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    assert.equal(latestReceipt(base).json.checks.auditChain.contentVerified, false);
+
+    // an environment variable cannot point the drill at another "verifier"
+    const decoy = join(base, "always-ok.mjs");
+    writeFileSync(decoy, 'process.stdout.write(JSON.stringify({kind:"aivo-audit-chain-verification",ok:true,rows:10,failures:{total:0}})+"\\n");\n');
+    const tampered = cloneRows(builder.rows);
+    tampered.find((x) => x.event_type === "auth.logout").event_type = "auth.rewritten";
+    const r = run(base, { ...auditFixture(base, tampered), AUDIT_CHAIN_VERIFIER: decoy });
+    assert.equal(r.status, 1, "AUDIT_CHAIN_VERIFIER from the environment must be ignored");
+    assert.match(r.stderr, /1 content-hash mismatch\(es\)/);
+
+    // no node on PATH (only meaningful where node does not share a directory
+    // with the tools the drill needs)
+    const nodeless = (process.env.PATH ?? "").split(":").filter((d) => d && !existsSync(join(d, "node")));
+    const have = (tool) => nodeless.some((d) => existsSync(join(d, tool)));
+    if (["bash", "jq", "sha256sum", "openssl", "realpath", "date"].every(have)) {
+      res = spawnSync("bash", [SCRIPT], { encoding: "utf8", env: { ...env(base, fx), PATH: `${join(base, "fakebin")}:${nodeless.join(":")}` } });
+      assert.equal(res.status, 1, res.stderr);
+      assert.match(res.stderr, /FAIL: audit_events carries a hash chain but this image has no node runtime — row content cannot be recomputed, and a linkage-only pass is refused/);
+      assert.equal(latestReceipt(base).json.outcome, "failed");
+    }
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("legacy audit_events (no hash columns) keeps the sequence-contiguity check and is reported as legacy, content NOT verified", () => {
+  const base = fresh();
+  try {
+    const pass = run(base);
+    assert.equal(pass.status, 0, pass.stderr);
+    assert.match(pass.stderr, /audit_events: LEGACY schema \(no prev_hash\/hash columns\) — sequence-contiguity check only; row content is NOT verified/);
+    let rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "passed");
+    assert.equal(rec.checks.auditChainGaps, 0);
+    assert.deepEqual(rec.checks.auditChain, { mode: "legacy-seq", contentVerified: false, sequenceGaps: 0 });
+    assert.match(pass.log, /lag\(seq\)/);
+    assert.ok(!/json_build_object/.test(pass.log), "the legacy path needs neither node nor the verifier");
+    // The legacy receipt is ordinary evidence for a gate that does not demand
+    // content verification, and is refused by one that does.
+    const receiptPath = join(base, "receipts", "latest.json");
+    const lax = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", receiptPath, "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
+    assert.equal(lax.status, 0, lax.stderr);
+    const strict = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", receiptPath, "--image-digest", GOOD_DIGEST, "--max-age-hours", "1", "--require-audit-content-verification"], { encoding: "utf8" });
+    assert.equal(strict.status, 1, strict.stdout + strict.stderr);
+    assert.match(strict.stderr, /audit content verification is required but the receipt records audit mode "legacy-seq"/);
+
+    const gap = run(base, { FAKE_AUDIT_SEQ_GAPS: "2" });
+    assert.equal(gap.status, 1, gap.stderr);
+    assert.match(gap.stderr, /audit chain has 2 sequence gaps after restore/);
+    rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.checks.auditChainGaps, 2);
+    assert.deepEqual(rec.checks.auditChain, { mode: "legacy-seq", contentVerified: false, sequenceGaps: 2 });
+
+    const sqlErr = run(base, { FAKE_PSQL_FAIL_ON: "lag(seq)" });
+    assert.equal(sqlErr.status, 1, sqlErr.stderr);
+    assert.match(sqlErr.stderr, /audit-chain query failed \(SQL error\)/);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+

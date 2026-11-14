@@ -276,3 +276,22 @@ it("heals both halves of the 0320 index replacement and does not replay it once 
   expect(await client`SELECT oid FROM pg_class WHERE relname='uq_entry_check_sessions_open'`).toEqual(indexes);
   expect((await client`SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations`)[0].count).toBe(2);
 });
+
+it("heals the 0393 constraint replacement instead of trusting the old check's name", async () => {
+  await runSql(`
+    CREATE TABLE learning_content_reviews (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(), content_kind text NOT NULL,
+      CONSTRAINT learning_content_reviews_content_kind_check CHECK (content_kind IN (
+        'project_template','project_rubric','co_learning_followup','co_learning_cue_set',
+        'explanation_extension','cross_domain_relation','cross_domain_no_bridge'))
+    );
+    CREATE TABLE test_evidence(id integer);
+  `);
+  prepareBackfillJournal("0393_studio_practice_review_kinds");
+  const reportPath = path.join(harness!, "report.json");
+  backfill("--apply", "--heal-gaps", "--report", reportPath);
+  const report = JSON.parse(readFileSync(reportPath, "utf8"));
+  expect(report.plan.heal).toEqual(["0393_studio_practice_review_kinds"]);
+  await client`INSERT INTO learning_content_reviews(content_kind) VALUES ('studio_practice_lessons')`;
+  backfill("--gate");
+});

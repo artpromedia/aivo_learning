@@ -6,6 +6,7 @@ import {
   TUTOR_SKU_TO_KEY,
   getIncludedTutorSkusForPlan,
   getSubjectsForTutor,
+  isTutorAddonGranting,
   isTutorSku,
   normalizeSubscriptionStatus,
   resolveLearnerTutorAccess,
@@ -94,8 +95,11 @@ export function projectLearnerEntitlements(args: {
   subscription: SubscriptionRecord | null;
   tutorSubscriptions: readonly TutorSubscriptionRecord[];
   includedTutors?: readonly TutorKey[];
+  /** Clock for add-on grace expiry (`graceEndsAt`); defaults to now. */
+  now?: Date;
 }): LearnerEntitlementPayload {
   const { subscription, tutorSubscriptions } = args;
+  const now = args.now ?? new Date();
   const subscriptionStatus: SubscriptionStatus | "missing" = subscription?.status ?? "missing";
 
   // A tutor with an inactive subscription should NOT receive PAID plan
@@ -127,6 +131,9 @@ export function projectLearnerEntitlements(args: {
   const graceSkus = new Set<TutorSku>();
   for (const t of tutorSubscriptions) {
     if (!isTutorSku(t.tutorSku)) continue;
+    // A grace add-on is listed (and effective) only while it still grants:
+    // the same `isTutorAddonGranting` rule the session gates apply.
+    if (!isTutorAddonGranting(t, now)) continue;
     if (t.status === "active") addonSkus.add(t.tutorSku);
     if (t.status === "grace_period") graceSkus.add(t.tutorSku);
   }
@@ -209,6 +216,7 @@ export async function buildLearnerEntitlementPayload(
     subscription,
     tutorSubscriptions: ctx.tutorSubscriptions,
     includedTutors,
+    now: requestedAt,
   });
 }
 

@@ -511,3 +511,99 @@ test("google notification events table unused by verify (sanity: no cross-writes
   assert.equal(db.rows(googlePlayNotificationEvents).length, 0);
   await app.close();
 });
+
+test("DISTRICT_ADMIN of another tenant is refused verify + restore (403), no write", async () => {
+  const db = makeDb();
+  const { verifier } = stubVerifier();
+  const app = await appWith(db, verifier);
+  const foreignAdmin = await signJWT({ sub: USER, role: "DISTRICT_ADMIN", tenantId: OTHER_TENANT, availableRoles: ["DISTRICT_ADMIN"] });
+  const headers = { authorization: `Bearer ${foreignAdmin}` };
+  const verify = await app.inject({ method: "POST", url: "/api/billing/google/verify", headers, payload: verifyBody() });
+  assert.equal(verify.statusCode, 403);
+  const restore = await app.inject({
+    method: "POST",
+    url: "/api/billing/google/restore",
+    headers,
+    payload: { tenantId: TENANT, purchaseTokens: [TOKEN] },
+  });
+  assert.equal(restore.statusCode, 403);
+  assert.equal(db.rows(googlePlayTransactions).length, 0);
+  assert.equal(db.rows(subscriptions).length, 0);
+  await app.close();
+});
+
+test("DISTRICT_ADMIN of the SAME tenant still passes the tenant check", async () => {
+  const db = makeDb();
+  const { verifier } = stubVerifier();
+  const app = await appWith(db, verifier);
+  const ownAdmin = await signJWT({ sub: USER, role: "DISTRICT_ADMIN", tenantId: TENANT, availableRoles: ["DISTRICT_ADMIN"] });
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/billing/google/restore",
+    headers: { authorization: `Bearer ${ownAdmin}` },
+    payload: { tenantId: TENANT, purchaseTokens: [] },
+  });
+  assert.equal(res.statusCode, 200);
+  await app.close();
+});
+
+test("DISTRICT_ADMIN without a tenant claim is refused verify + restore (403), no write", async () => {
+  const db = makeDb();
+  const { verifier } = stubVerifier();
+  const app = await appWith(db, verifier);
+  const tenantless = await signJWT({ sub: USER, role: "DISTRICT_ADMIN", availableRoles: ["DISTRICT_ADMIN"] } as any);
+  const headers = { authorization: `Bearer ${tenantless}`, "x-support-reason": "ticket 4821" };
+  const verify = await app.inject({ method: "POST", url: "/api/billing/google/verify", headers, payload: verifyBody() });
+  assert.equal(verify.statusCode, 403);
+  assert.equal(verify.json().error, "Access denied");
+  const restore = await app.inject({
+    method: "POST",
+    url: "/api/billing/google/restore",
+    headers,
+    payload: { tenantId: TENANT, purchaseTokens: [TOKEN] },
+  });
+  assert.equal(restore.statusCode, 403);
+  assert.equal(db.rows(googlePlayTransactions).length, 0);
+  assert.equal(db.rows(subscriptions).length, 0);
+  await app.close();
+});
+
+test("a same-tenant care-team member is not a billing manager on the Google rail (403), no write", async () => {
+  const db = makeDb();
+  const { verifier } = stubVerifier();
+  const app = await appWith(db, verifier);
+  for (const role of ["CAREGIVER", "TEACHER"]) {
+    const delegated = await signJWT({ sub: USER, role, tenantId: TENANT, availableRoles: [role] } as any);
+    const headers = { authorization: `Bearer ${delegated}` };
+    const verify = await app.inject({ method: "POST", url: "/api/billing/google/verify", headers, payload: verifyBody() });
+    assert.equal(verify.statusCode, 403, role);
+    assert.equal(verify.json().error, "Billing is only visible to the account owner", role);
+    const restore = await app.inject({
+      method: "POST",
+      url: "/api/billing/google/restore",
+      headers,
+      payload: { tenantId: TENANT, purchaseTokens: [TOKEN] },
+    });
+    assert.equal(restore.statusCode, 403, role);
+  }
+  assert.equal(db.rows(googlePlayTransactions).length, 0);
+  assert.equal(db.rows(subscriptions).length, 0);
+  await app.close();
+});
+
+test("PLATFORM_ADMIN still passes the Google tenant check across tenants, with or without a support reason", async () => {
+  for (const extra of [{}, { "x-support-reason": "ticket 4821" }]) {
+    const db = makeDb();
+    const { verifier } = stubVerifier();
+    const app = await appWith(db, verifier);
+    const platform = await signJWT({ sub: USER, role: "PLATFORM_ADMIN", tenantId: OTHER_TENANT, availableRoles: ["PLATFORM_ADMIN"] });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/billing/google/restore",
+      headers: { authorization: `Bearer ${platform}`, ...extra },
+      payload: { tenantId: TENANT, purchaseTokens: [] },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    await app.close();
+  }
+});

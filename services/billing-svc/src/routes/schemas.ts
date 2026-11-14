@@ -1262,6 +1262,11 @@ export const changePlanSchema = {
   tags: ["Billing", "Plans"],
   operationId: "changeBillingPlan",
   summary: "Change a tenant's plan (platform admin only; step-up MFA required)",
+  description:
+    "Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; " +
+    "409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; " +
+    "503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be " +
+    "confirmed. None of these writes a local row.",
   params: tenantIdParam,
   body: {
     type: "object",
@@ -1273,5 +1278,8 @@ export const changePlanSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
   },
 } as const;

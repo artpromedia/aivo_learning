@@ -206,12 +206,12 @@ export function FamilyLearningProfileView({
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           <HeaderFact
             label={t("enrolledGrade")}
-            value={view.exactEnrolledGrade ?? t("notSet")}
+            value={gradeDisplay(view.exactEnrolledGrade, t)}
             hint={t("fourAreas.enrolledHint", { name: learnerName })}
           />
           <HeaderFact
             label={t("targetCurriculumGrade")}
-            value={view.targetCurriculumGrade ?? t("notSet")}
+            value={gradeDisplay(view.targetCurriculumGrade, t)}
             hint={t("fourAreas.targetHint")}
           />
           <HeaderFact
@@ -359,6 +359,13 @@ export function FamilyLearningProfileView({
       <SubjectEvidenceDrawer areaKey={drawerArea} view={view} open={drawerArea !== null} onClose={() => setDrawerArea(null)} />
     </div>
   );
+}
+
+/** Bare grade codes ("5", "K") read as "Grade 5" — matching the enrolled grade, which arrives already labelled. */
+function gradeDisplay(grade: string | null, t: (key: "notSet" | "gradeValue", values?: { grade: string }) => string): string {
+  const value = grade?.trim();
+  if (!value) return t("notSet");
+  return /^(\d{1,2}|k|pk|tk)$/i.test(value) ? t("gradeValue", { grade: value.toUpperCase() }) : value;
 }
 
 function HeaderFact({ label, value, hint }: { label: string; value: string; hint?: string }) {

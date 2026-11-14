@@ -5,7 +5,7 @@ import { TEACHING_STUDIOS } from "@aivo/lesson-shell/client";
 import { TEACHING_STUDIO_DOMAINS_BY_TUTOR, getTeachingStudioForSegment } from "./registry";
 
 interface Row { tutor: string; model_kind: string; renderer_dispatch: string; authored_prepare: string; web_journey: string; native_journey: string }
-const checklist = JSON.parse(readFileSync(resolve(__dirname, "../../../../../../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as { tutor_kind_count: number; rows: Row[] };
+const checklist = JSON.parse(readFileSync(resolve(__dirname, "../../../../../../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as { tutor_kind_count: number; studio_kind_attestation?: { reviewer: string }; journey_evidence: { web: unknown[]; native: unknown[] }; rows: Row[] };
 const domainsOf = (tutor: string) => Object.entries(TEACHING_STUDIOS).filter(([, studio]) => studio.tutor === tutor).map(([domain]) => domain);
 
 describe("studio kind checklist (web)", () => {
@@ -22,7 +22,16 @@ describe("studio kind checklist (web)", () => {
     for (const domain of domains) expect(getTeachingStudioForSegment({ domain, model: { kind } }), `${domain}/${kind}`).toBe(studio.Studio);
   });
   it("no journey column claims evidence nobody recorded", () => {
-    for (const row of checklist.rows) expect([row.web_journey, row.native_journey]).toEqual(["unverified", "unverified"]);
+    // A journey value is "unverified" or the owner's dated attestation
+    // (studio_kind_attestation.reviewer), a human approval and not a browser
+    // or device run. "journey-tested" needs a run in journey_evidence, and none
+    // is recorded (packages/lesson-shell/tests/studio-kind-checklist.test.ts).
+    const attested = checklist.studio_kind_attestation?.reviewer;
+    expect(attested).toMatch(/^owner-attested:\d{4}-\d{2}-\d{2}$/);
+    expect(checklist.journey_evidence).toEqual({ web: [], native: [] });
+    for (const row of checklist.rows) {
+      for (const value of [row.web_journey, row.native_journey]) expect(["unverified", attested]).toContain(value);
+    }
   });
   it("authored_prepare carries only values the backend suites hold to their evidence", () => {
     // 'compose-tested' is asserted by packages/lesson-shell/tests/studio-kind-checklist.test.ts
@@ -32,6 +41,6 @@ describe("studio kind checklist (web)", () => {
     // each fails if the column claims more or less than it proves.
     for (const row of checklist.rows) expect(["unverified", "compose-tested", "prepare-route-tested", "practice-route-tested"]).toContain(row.authored_prepare);
     // Authored delivery is not a journey: a served studio still has no browser evidence here.
-    expect(checklist.rows.some((row) => row.authored_prepare !== "unverified" && row.web_journey !== "unverified")).toBe(false);
+    expect(checklist.rows.some((row) => row.web_journey === "journey-tested" || row.native_journey === "journey-tested")).toBe(false);
   });
 });

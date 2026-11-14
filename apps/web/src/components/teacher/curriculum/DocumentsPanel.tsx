@@ -11,11 +11,13 @@ import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import { Download, FileText, RotateCcw } from "lucide-react";
 import * as api from "@/lib/api";
+import { parseExtraction } from "@/lib/api/teacher-curriculum";
 import { useResult } from "@/lib/api/useResult";
 import { Badge, Button, Card, useToast } from "@/components/primitives";
 import { ErrorState, Loading } from "@/components/states";
 import { formatDate } from "@/lib/time";
-import { documentStatusChip, humanSize } from "./shared";
+import { ExtractionFacts } from "./SourceReview";
+import { documentStatusChip, extractionStatusChip, humanSize } from "./shared";
 
 export function DocumentsPanel() {
   const t = useTranslations("teacher.curriculum");
@@ -54,8 +56,14 @@ export function DocumentsPanel() {
       {docs.status === "success" && (docs.data ?? []).length > 0 && (
         <ul className="flex flex-col gap-2.5">
           {(docs.data ?? []).map((doc) => {
-            const chip = documentStatusChip(doc, t);
             const infected = doc.malwareScanStatus === "infected";
+            // CONTRACT.md §2: null when this backend does not report extraction.
+            const extraction = parseExtraction((doc as { extraction?: unknown }).extraction);
+            // A file nothing could be read from is never shown as "Parsed".
+            const chip =
+              !infected && extraction?.status === "unreadable"
+                ? extractionStatusChip("unreadable", t)
+                : documentStatusChip(doc, t);
             const failed = !infected && doc.parseStatus === "failed";
             return (
               <li
@@ -79,6 +87,11 @@ export function DocumentsPanel() {
                     {chip.label}
                   </Badge>
                 </div>
+                {!infected && extraction && (
+                  <div className="mt-2">
+                    <ExtractionFacts extraction={extraction} compact />
+                  </div>
+                )}
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {failed && (
                     <Button

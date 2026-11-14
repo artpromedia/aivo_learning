@@ -22,6 +22,10 @@ import { sealAuthoredPack } from "../digest.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
 
 export const PREK_DATE = "2026-11-08T00:00:00Z";
+/** Alias kept for the K12-5 pack authoring contract consumers (world-languages inventory, tests). */
+export const PREK_K12W5_DATE = PREK_DATE;
+/** Tag carried by a pack's orientation probe (first lesson: watch, do not test). */
+export const PREK_ORIENTATION_TAG = "prek:orientation-probe";
 
 export type PreKLevel = NonNullable<NonNullable<Activity["adaptations"]>["functioningLevels"]>[number];
 export const PREK_ALL_LEVELS: readonly PreKLevel[] = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"];

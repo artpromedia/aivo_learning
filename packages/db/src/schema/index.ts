@@ -75,6 +75,7 @@ export * from "./holiday-learning.js";
 export * from "./planning-assistant.js";
 export * from "./speech_buddy.js";
 export * from "./learner-work.js";
+export * from "./math-surface.js";
 export * from "./scratch-pad.js";
 export * from "./messaging.js";
 export * from "./user-roles.js";
@@ -108,6 +109,8 @@ export * from "./reports.js";
 export * from "./status-page.js";
 export * from "./slo.js";
 export * from "./assessment-evidence.js";
+export * from "./prek-observation-evidence.js";
+export * from "./k-lessons.js";
 export * from "./content-variants.js";
 export * from "./baseline-readiness.js";
 export * from "./baseline-generated-items.js";
@@ -162,6 +165,7 @@ export * from "./launch-identity.js";
 export * from "./lesson-readiness.js";
 
 export * from "./speech-eval.js";
+export * from "./speech-educational-probes.js";
 
 // RT-08 sales workflow: deals, versioned quotes, orders, fulfillment steps (0377–0378).
 export * from "./sales.js";

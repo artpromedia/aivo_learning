@@ -398,7 +398,7 @@ Current pass/fail state for any commit is visible in [GitHub Actions](https://gi
 
 ## Security, privacy, and tenancy
 
-- **RBAC** — 18 roles and a wire-stable permission enum in [`packages/security`](packages/security), enforced in three layers: navigation filtering (UX only), per-route JWT authorization, and data-scope checks. A separate per-relationship learner permission catalogue gates sensitive categories.
+- **RBAC** — 19 roles and a wire-stable permission enum in [`packages/security`](packages/security), enforced in three layers: navigation filtering (UX only), per-route JWT authorization, and data-scope checks. A separate per-relationship learner permission catalogue gates sensitive categories.
 - **Tenancy** — the unit of tenancy is the organization or family; learners are federated units with their own brain, credential, and access grants. Isolation combines Postgres **RLS** (`withTenantContext`) with fail-closed per-learner grant resolution. See [docs/enterprise/tenancy-and-rbac.md](docs/enterprise/tenancy-and-rbac.md).
 - **Platform/customer separation** — disjoint role sets for the internal control plane vs. enterprise admin, enforced at the door and per-resource; Platform Admin sits behind Cloudflare Access with its own audience-pinned session, WebAuthn-capable **step-up authentication** for high-risk operations (impersonation, tenant suspension, billing mutation), and independent backend authorization.
 - **Audit** — append-only audit events with hash-chain verification (`packages/db` audit modules, `services/audit-svc`), covering lifecycle transitions, admin operations, and impersonation.
@@ -461,7 +461,7 @@ House rules the gates enforce: implement features **end to end** — no stubs, p
 - **Development** — [wiring report (dev stack + demo accounts)](docs/migration/WIRING-REPORT.md) · [E2E suite](e2e/README.md) · [design-system waves receipt](docs/unified-experience-waves.md)
 - **CI/CD** — [target architecture](docs/devops/target-cicd-architecture.md) · [migration testing](docs/devops/migration-testing.md) · [coverage gate](docs/devops/coverage-gate.md) · [branch protection](docs/devops/branch-protection.md)
 - **Operations** — [staging runbook](docs/devops/staging-deployment-runbook.md) · [production runbook](docs/devops/production-deployment-runbook.md) · [rollback](docs/devops/rollback-runbook.md) · [DB rollback](docs/devops/db-rollback-runbook.md)
-- **Security and compliance** — [security architecture](docs/phase3/SECURITY.md) · [compliance](docs/phase3/COMPLIANCE.md) · [accessibility](docs/phase3/A11Y.md) · [learner relationship authorization](docs/security/learner-relationship-authorization.md)
+- **Security and compliance** — [threat model](SECURITY_MODEL.md) · [security architecture](docs/phase3/SECURITY.md) · [compliance](docs/phase3/COMPLIANCE.md) · [accessibility](docs/phase3/A11Y.md) · [learner relationship authorization](docs/security/learner-relationship-authorization.md)
 
 Documents under `docs/phase*/`, `docs/admin-review/`, and dated audit reports are point-in-time implementation or audit context; when they conflict with code or the generated inventories, current code wins.
 

@@ -24,6 +24,7 @@
  * to first-class columns without changing this shape.
  */
 import type { ValidatorVerdict } from "./grounding-gates.js";
+import { semanticAlignmentOf, type SemanticAlignment } from "./objective-alignment-gate.js";
 
 export const GROUNDING_RECEIPT_VERSION = "grounding-receipt/1";
 
@@ -53,6 +54,14 @@ export interface GroundingReceipt {
   promptVersion: string | null;
   policyVersion: string | null;
   validatorVerdicts: ValidatorVerdict[];
+  /**
+   * SG13: what the objective-alignment gate established about the CONTENT —
+   * `consistent` (lexically the requested concept), `mismatch` (a different
+   * concept; always a hard failure) or `unverified` (the check could not
+   * decide or did not run). Matching ids alone are `unverified`; consumers
+   * must never present `unverified` as verified alignment.
+   */
+  semanticAlignment: SemanticAlignment;
   origin: ContentOrigin;
   operatorReviewRef: string | null;
   /** True when the receipt records at least one HARD-gate failure. A
@@ -121,6 +130,7 @@ export function buildGroundingReceipt(input: BuildGroundingReceiptInput): Ground
     promptVersion: input.promptVersion,
     policyVersion: input.policyVersion,
     validatorVerdicts: input.validatorVerdicts,
+    semanticAlignment: semanticAlignmentOf(input.validatorVerdicts),
     origin: input.origin,
     operatorReviewRef: input.operatorReviewRef ?? null,
     hardFailure: input.hardFailure,

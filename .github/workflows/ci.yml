@@ -413,6 +413,17 @@ jobs:
           node scripts/check-mastery-write-authority.mjs
           node --test scripts/__tests__/check-mastery-write-authority.test.mjs
 
+      # G-051: the Stripe live-mode preflight must model the env billing
+      # actually requires — per-plan monthly + annual prices with no shared
+      # STRIPE_PRICE_FAMILY fallback, household coupons while the ladder is
+      # on, an optional RTDN_PUSH_TOKEN. Self-test first (built-in fixture
+      # envs, incl. "no env value is ever printed"), then the node test, which
+      # pins each severity to the billing-svc / BFF source that justifies it.
+      - name: Billing env preflight models the env billing requires (G-051)
+        run: |
+          node scripts/check-billing-env.mjs --selftest
+          node --test scripts/__tests__/check-billing-env.test.mjs
+
       # CC-10: model weights never enter Git — large binaries outside LFS /
       # the content-addressed artifact store are refused (allowlist entries
       # need a reason). Self-test, repo scan, then the gate's node test.
@@ -1478,8 +1489,10 @@ jobs:
       - name: K-12 content quality checks (placeholders, clones, keys)
         run: node scripts/curriculum/k12-quality-check.mjs
 
-      - name: K-12 coverage report fresh and ratchet holds
-        run: node scripts/curriculum/k12-coverage-report.mjs --check --ratchet
+      # B08: the instruction layer reuses the K12-5 join (real TypeScript
+      # resolver + planner), so the report runs under tutor-svc's tsx.
+      - name: K-12 coverage report fresh and ratchet holds (layered record)
+        run: pnpm k12:coverage:check
 
       - name: Coverage report translation section self-tests (K-T0)
         run: node --test scripts/curriculum/__tests__/k12-translation-coverage.test.mjs
@@ -1511,12 +1524,37 @@ jobs:
 
       - name: K12-5 protocol-derived PreK packs fresh
         run: pnpm k12:prek-packs:check
+      - name: K12-6 generated kindergarten skill-lesson packs fresh
+        run: pnpm k12:k-lessons:check
 
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs
+
+      # Resolver parity invokes identity-svc's TypeScript implementation. The
+      # Python-only matrix has no Node dependencies, so run it here with both
+      # toolchains and require the resolver CLI before collecting the tests.
+      - name: Set up Python 3.11 for curriculum artifact and resolver tests
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            services/curriculum-svc/requirements.txt
+            services/curriculum-svc/requirements-dev.txt
+
+      - name: Curriculum artifacts, grade schemes, grounding, and resolver parity
+        run: |
+          command -v node
+          test -x services/identity-svc/node_modules/.bin/tsx
+          python -m pip install -r services/curriculum-svc/requirements.txt -r services/curriculum-svc/requirements-dev.txt
+          ( cd services/curriculum-svc && python -m pytest -v \
+              tests/test_coverage_matrix_generator.py \
+              tests/test_bx10_state_standards.py \
+              tests/test_grade_schemes.py \
+              tests/test_aivo_owned_grounding.py )
 
   # Model Training Operationalization — the DB-backed governance suites and
   # the reproducible end-to-end pipeline proof: approved manifest → runner

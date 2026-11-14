@@ -750,6 +750,10 @@ journeys:
     requiredPlatforms: [web, android]
     fixtureAliases: [parent.primary, learner.alpha, session.completed_alpha]
     backendReads:
+      # The Sessions list the flow taps a row of (web SessionsView and native
+      # ParentSessions, via the family BFF): family-svc's 20 most recent
+      # sessions, no paging — session.completed_alpha heads it (NEWEST-ROW).
+      - /api/family/learners/[learnerId]/sessions
       - /api/lesson-shell/summaries/[learnerId]
     backendWrites: []
     expectedStates:

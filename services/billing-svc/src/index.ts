@@ -12,7 +12,7 @@ import postgres from "postgres";
 import { createLogger } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
-import { createDb } from "@aivo/db";
+import { createDb, installPlatformAuthority } from "@aivo/db";
 import { bootEnvContract } from "./boot-env.js";
 import { bootstrapOpsAlerts, postgresJsOutboxClient } from "@aivo/ops-alerts";
 import {
@@ -55,6 +55,7 @@ import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
 import { runUtilizationForScheduler } from "./jobs/utilization.js";
 import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
 import { runProviderInboxReplayForScheduler } from "./jobs/provider-inbox-replay.js";
+import { runAddonGraceExpiryForScheduler } from "./jobs/addon-grace-expiry.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -87,6 +88,11 @@ export async function buildApp(
   handles: CronHandles = {},
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
+  // R7: every access-token verification in this process re-reads the
+  // identity store (session liveness, deactivation, role / tenant, active
+  // membership, current extra roles), so an identity-svc session deletion
+  // or deactivation refuses the bearer here on its next request.
+  installPlatformAuthority(db);
   const app = Fastify({ logger: false });
 const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, { service: "billing" });
   app.get("/internal/enrollment-runtime", async (request, reply) => {
@@ -240,6 +246,19 @@ async function start() {
     run: () => runUtilizationForScheduler(db),
   });
   handles["billing.nightly-seat-utilization"] = utilizationHandle;
+
+  // Daily tutor add-on grace expiry (G-049): grace_period rows whose
+  // grace_ends_at has been reached move to `expired`, one audit event per
+  // tenant. The shared readers already stop granting at grace_ends_at, so a
+  // missed run never extends access.
+  const addonGraceHandle = startSafeCron({
+    jobName: "billing.addon-grace-expiry",
+    ledger,
+    lock,
+    log: logger,
+    run: () => runAddonGraceExpiryForScheduler(db),
+  });
+  handles["billing.addon-grace-expiry"] = addonGraceHandle;
 
   // Hourly discount-reservation sweep (RT-01): expire overdue holds and
   // return their slots to the campaign budget even when the provider's

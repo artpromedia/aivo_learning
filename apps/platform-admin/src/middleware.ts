@@ -8,11 +8,18 @@
  *      unrelated origin, or any unknown host, never reaches a route.
  *   2. Route isolation (§4). Only the platform surface is served. /district,
  *      /school, consumer routes, signup, checkout → non-disclosing 404.
- *   3. Cloudflare Access enforcement (§5/§6). When enabled, the signed
+ *   3. Same-origin gate. A state-changing request (anything but GET, HEAD,
+ *      OPTIONS) must come from the console's own origin; a sibling subdomain
+ *      is the same SITE and would otherwise carry the session cookie. Callers
+ *      that send neither Origin nor Sec-Fetch-Site are not browsers and pass.
+ *   4. Cloudflare Access enforcement (§5/§6). When enabled, the signed
  *      Cf-Access-Jwt-Assertion is cryptographically verified at the edge; a
  *      direct-to-origin request (no/invalid assertion) is refused. Health
  *      probes are exempt (they originate inside the cluster).
- *   4. Security headers + a strict CSP + noindex on every response.
+ *   5. Security headers + a strict CSP + noindex on every response.
+ *
+ * Before any of that, every client-sent `x-aivo-cf-*` header is dropped: the
+ * edge identity a route reads is only ever the one step 4 verified.
  *
  * This is defense-in-depth. It does NOT replace app authentication, app RBAC,
  * resource-level policy, or backend authorization — see requirePlatform().
@@ -22,6 +29,7 @@ import { ALLOWED_HOSTS, CF_ACCESS } from "@/lib/env";
 import { isHostAllowed } from "@/lib/host";
 import { isAllowedPath, isHealthPath } from "@/lib/routes";
 import { verifyCfAccess, CF_ACCESS_HEADER } from "@/lib/cf-access";
+import { CF_ACCESS_EMAIL_HEADER, sameOriginVerdict, stripEdgeIdentityHeaders } from "@/lib/security/request-gate";
 
 // Strict CSP for an internal app: no third-party script/connect origins, no
 // framing, no object embedding. 'unsafe-inline' for script/style is the
@@ -65,6 +73,13 @@ function notFound(): NextResponse {
 
 export async function middleware(req: NextRequest): Promise<NextResponse> {
   const { pathname } = req.nextUrl;
+  // Edge identity headers are set ONLY in step 4, from a verified Access
+  // assertion (red team 4 Nov 2026, S5). Drop any the client sent, on every
+  // path, before a route can read them: with enforcement off, or a verified
+  // identity that carries no email, a spoofed `x-aivo-cf-access-email` used
+  // to reach the handlers and their audit records unchanged.
+  const requestHeaders = stripEdgeIdentityHeaders(req.headers);
+  const forward = () => withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
 
   // 0. Health probes originate INSIDE the cluster (kubelet readiness/liveness,
   // in-cluster smoke) with a pod-IP / cluster-DNS Host that is deliberately NOT
@@ -72,7 +87,7 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // from host + route + CF-Access enforcement so the probe reaches the health
   // route (which returns only a non-sensitive status marker). Without this the
   // readiness probe 404s at host validation and the pod never becomes Ready.
-  if (isHealthPath(pathname)) return withSecurityHeaders(NextResponse.next());
+  if (isHealthPath(pathname)) return forward();
 
   const host = req.headers.get("host");
 
@@ -82,7 +97,21 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
   // 2. Route isolation — only the platform surface is permitted on this host.
   if (!isAllowedPath(pathname)) return notFound();
 
-  // 3. Cloudflare Access enforcement (edge identity) — exempt health probes.
+  // 3. Same-origin gate — a state-changing request must come from this
+  // console's own origin (see lib/security/request-gate.ts for the rule and
+  // for which callers pass without an Origin).
+  const sameOrigin = sameOriginVerdict(req.method, req.headers, ALLOWED_HOSTS);
+  if (!sameOrigin.ok) {
+    // Path only: never the query string, body or any header value.
+    console.warn(
+      JSON.stringify({ level: "warn", msg: "cross_origin_request_refused", reason: sameOrigin.reason, method: req.method, path: pathname }),
+    );
+    return withSecurityHeaders(
+      NextResponse.json({ error: "CROSS_ORIGIN_REFUSED" }, { status: 403, headers: { "cache-control": "no-store" } }),
+    );
+  }
+
+  // 4. Cloudflare Access enforcement (edge identity) — exempt health probes.
   if (CF_ACCESS.enforce && !isHealthPath(pathname)) {
     const assertion = req.headers.get(CF_ACCESS_HEADER);
     const result = await verifyCfAccess(assertion);
@@ -91,12 +120,10 @@ export async function middleware(req: NextRequest): Promise<NextResponse> {
       return notFound();
     }
     // Forward the verified edge identity to downstream handlers (read-only hint).
-    const requestHeaders = new Headers(req.headers);
-    if (result.identity.email) requestHeaders.set("x-aivo-cf-access-email", result.identity.email);
-    return withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }));
+    if (result.identity.email) requestHeaders.set(CF_ACCESS_EMAIL_HEADER, result.identity.email);
   }
 
-  return withSecurityHeaders(NextResponse.next());
+  return forward();
 }
 
 /** Apply to everything except Next internals + static assets. */

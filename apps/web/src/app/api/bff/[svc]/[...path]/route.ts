@@ -7,12 +7,18 @@
  * returns 503 — the surface's caller then falls back to the in-process PGlite backend, so nothing
  * breaks until a surface is explicitly flipped over to the real service.
  *
- * NOTE: full service auth mints a signed JWT (identity-svc/sso). Until that's wired, this forwards
- * any incoming `authorization`/cookies and adds `x-aivo-user`/`x-aivo-active-role` hints — enough
- * for unauthenticated/health routes and local dev against a service started with shared secrets.
+ * Client headers: only the allowlist in lib/services/bff-headers.ts is forwarded (no client
+ * x-tenant-id, x-internal-service, x-service-token, x-forwarded-*, x-aivo-user, and no cookies
+ * except identity's refreshToken). `authorization`, `x-aivo-user` / `x-aivo-active-role` and one
+ * edge-attributed `x-forwarded-for` hop are set here from the verified session.
+ *
+ * "View As" sessions are never re-minted, end at their hard expiry (401 IMPERSONATION_EXPIRED)
+ * and are read-only (403 IMPERSONATION_READ_ONLY) — lib/auth/impersonation-policy.ts.
  */
 import { NextResponse } from "next/server";
-import { getSession } from "@/lib/auth/session";
+import { resolveSession } from "@/lib/auth/session";
+import { isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
+import { forwardedRequestHeaders } from "@/lib/services/bff-headers";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { bffRouteDecision, GENERIC_PROXY_EXCLUDED, isFixtureRoute, normalizedPathForLog } from "@/lib/services/bff-allowlist";
 import { fixtureRequestAllowed } from "@/server/core/fixture-gate";
@@ -24,8 +30,6 @@ import { clientIpFromHeaders } from "@/lib/client-ip";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const HOP_BY_HOP = new Set(["host", "connection", "content-length", "transfer-encoding"]);
 
 /** Upstream response headers every relayed response keeps (the caching contract). */
 const CACHE_HEADERS = ["content-type", "cache-control", "etag", "last-modified", "vary", "age", "expires"];
@@ -90,29 +94,42 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
   }
   // B01: only allowlisted (svc, method, path) tuples are forwarded (lib/services/bff-allowlist.ts).
   const decision = bffRouteDecision(svc, req.method, segments);
-  if (!decision.allowed && !(isFixtureRoute(svc, segments) && fixtureRequestAllowed(req))) {
+  const fixturePassThrough = !decision.allowed && isFixtureRoute(svc, segments) && fixtureRequestAllowed(req);
+  if (!decision.allowed && !fixturePassThrough) {
     return routeDenied(svc, req.method, segments, decision.reason);
   }
 
   const search = new URL(req.url).search;
   const target = buildUpstreamUrl(base, segments, search);
 
-  // Forward most headers; drop hop-by-hop. Inject identity hints from the session.
-  const headers = new Headers();
-  req.headers.forEach((v, k) => { if (!HOP_BY_HOP.has(k.toLowerCase())) headers.set(k, v); });
-  if (
-    svc === "identity" && segments[0] === "api" && segments[1] === "auth" &&
-    (segments[2] === "invite" || segments[2] === "accept-invite")
-  ) {
-    // Match the server-rendered invitation page's single, edge-attributed hop.
-    headers.set("x-forwarded-for", clientIpFromHeaders(req.headers));
-  }
+  // Forward an ALLOWLIST of client headers (red team 4 Nov 2026, P1 #4): client-sent
+  // x-tenant-id, x-internal-service, x-service-token, x-forwarded-*, x-aivo-user and cookies
+  // never reach a service. Identity hints are set below from the verified session only.
+  const headers = forwardedRequestHeaders(req.headers, svc);
+  // One edge-attributed hop (the rightmost x-forwarded-for entry, appended by the trusted
+  // ingress) — the same single hop the server-rendered invitation page sends. Earlier,
+  // caller-controlled hops are dropped.
+  const clientIp = clientIpFromHeaders(req.headers);
+  if (clientIp !== "unknown") headers.set("x-forwarded-for", clientIp);
+  // Fixture routes only, and only once fixtureRequestAllowed verified the token (it refuses
+  // production): the service checks it again itself.
+  const fixtureAuth = req.headers.get("x-fixture-auth");
+  if (fixturePassThrough && fixtureAuth) headers.set("x-fixture-auth", fixtureAuth);
   // getSession() now VERIFIES the signed session cookie (F-01) and returns null on
   // any tamper/forgery. So the only way we reach mintServiceToken below is with a
   // cryptographically-verified session — we never mint a service token, nor forward
   // a bearer, derived from an unverified cookie (F-02). A cookieless native client
   // must instead present a Bearer that verifyServiceToken() validates.
-  let session = await getSession();
+  const resolution = await resolveSession();
+  if (resolution.impersonationEnded) {
+    // The "View As" session reached its hard expiry: the admin's own session is restored for
+    // the NEXT request, and nothing is forwarded for the subject (red team 4 Nov 2026, S1).
+    return NextResponse.json(
+      { status: "error", error: { code: "IMPERSONATION_EXPIRED", message: "View As has ended", ref: "AIVO-BFF-IMP-401" } },
+      { status: 401 },
+    );
+  }
+  let session = resolution.session;
   // Cookieless native clients (mobile) present the identity token as a Bearer header instead of the
   // httpOnly session cookie. Verify it with the shared key and treat it as a session, so the same
   // identity injection applies below. An unverified/expired token falls through and is stripped.
@@ -122,6 +139,15 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
       const claims = await verifyServiceToken(presented);
       if (claims) session = { userId: claims.userId, role: claims.role, tenantId: claims.tenantId, accessToken: presented };
     }
+  }
+  const impersonating = isImpersonationSessionData(session);
+  if (impersonating && req.method !== "GET" && req.method !== "HEAD") {
+    // View As is read-only for its whole life. The middleware refuses unsafe /api requests
+    // first; this is the second wall in front of every service.
+    return NextResponse.json(
+      { status: "error", error: { code: "IMPERSONATION_READ_ONLY", message: "View As is read-only", ref: "AIVO-BFF-IMP-403" } },
+      { status: 403 },
+    );
   }
   if (session) {
     headers.set("x-aivo-user", session.userId);
@@ -134,7 +160,9 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     // prod.
     let token = session.accessToken;
     if (!token || isJwtExpired(token)) {
-      token = (await mintServiceToken(session)) ?? undefined;
+      // Never for a View As session: an expired impersonation token is never replaced by an
+      // ordinary one (mintServiceToken refuses it too).
+      token = impersonating ? undefined : ((await mintServiceToken(session)) ?? undefined);
     }
     if (token) headers.set("authorization", `Bearer ${token}`);
     else headers.delete("authorization");

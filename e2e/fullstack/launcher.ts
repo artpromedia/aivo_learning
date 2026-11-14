@@ -359,12 +359,36 @@ async function main() {
   const activeCampuses = (userId: string) =>
     CERT_ASSIGNMENTS.filter((a) => a.userId === userId && !a.revoked).map((a) => a.schoolId);
 
+  // Every principal signs in for real: identity-svc, admin-svc and
+  // billing-svc recheck each access token against the identity store
+  // (docs/security/access-token-authority.md), which refuses a platform-role
+  // token without a live session. Each bearer therefore names a sessions row
+  // owned by its user, exactly like a login. The web cookies stay
+  // session-less customer sessions: the BFF stand-in they produce passes the
+  // account check because each seeded users row carries the claimed role
+  // and tenant.
+  const signInSession = async (userId: string): Promise<string> => {
+    const sid = crypto.randomUUID();
+    await sidecarDb.insert(dbmod.sessions).values({
+      id: sid,
+      userId,
+      refreshToken: crypto.createHash("sha256").update(crypto.randomUUID()).digest("hex"),
+      expiresAt: new Date(Date.now() + 6 * 60 * 60 * 1000),
+      provider: "e2e-fixture",
+      authenticatedAt: new Date(),
+    });
+    return sid;
+  };
+
   const users: Record<string, unknown> = {};
   for (const [key, u] of Object.entries(CERT_USERS)) {
     const available = activeCampuses(u.id);
+    const sid = await signInSession(u.id);
     const bearer = await signJWT(
       {
         sub: u.id,
+        sid,
+        token_use: "access",
         role: u.role,
         email: u.email,
         name: u.name,

@@ -2931,40 +2931,6 @@
      "subject": "coding",
      "level": "K",
      "subDomain": "algorithms-programming",
-     "universeEntry": "u.coding.csta.1a-ap-09",
-     "skillId": "csta.1a-ap-09",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Places a number or picture symbol in a labeled pretend memory box and matches that symbol to the information it stands for.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Follows a toy-game action, replaces the stored card with the new value, and points to the value the pretend program would read next.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "algorithms-programming",
      "universeEntry": "u.coding.csta.1a-ap-11",
      "skillId": "csta.depth.1.ap.11",
      "graphStatus": "reviewed",
@@ -2987,6 +2953,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-k-lessons-fall-2026",
       "coding-prek-fall-2026",
       "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
@@ -3021,6 +2988,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-k-lessons-fall-2026",
       "coding-prek-fall-2026",
       "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
@@ -3055,6 +3023,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-k-lessons-fall-2026",
       "coding-prek-fall-2026",
       "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
@@ -3089,346 +3058,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "computing-systems",
-     "universeEntry": "u.coding.csta.1a-cs-01",
-     "skillId": "csta.1a-cs-01.software",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches a picture goal and a sound goal to suitable practice applications using icons or AAC, then operates each with the available input method to make the requested output.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "From illustrated user needs, tries an available access choice such as larger buttons or switch selection and points to how a different user might prefer a different choice.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "computing-systems",
-     "universeEntry": "u.coding.csta.1a-cs-02",
-     "skillId": "csta.1a-cs-02",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With real components or tactile picture cards, pairs the labels screen, keyboard, switch, and speaker with the matching parts by pointing, signing, or AAC.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "For a classroom activity, selects the part used to enter a choice and the part that shows or plays the result, then demonstrates or matches each job.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "computing-systems",
-     "universeEntry": "u.coding.csta.1a-cs-03",
-     "skillId": "csta.1a-cs-03",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In two simulated problems, points to the affected hardware or application and selects an accurate message such as speaker is silent or drawing program is not responding.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Uses a picture sequence, signs, or AAC to show a helper the action tried and the observed result without guessing an unsupported cause.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.csta.1a-da-05",
-     "skillId": "csta.1a-da-05.file-actions",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a teacher-prepared practice folder, duplicates a supplied picture file and points to the two separate copies without changing the original.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Selects a designated disposable practice file for deletion, checks its name or thumbnail first, and shows that a different file is still available.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.csta.1a-da-05",
-     "skillId": "csta.depth.1.da.05",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Saves a practice drawing with a name or picture label, locates it among look-alike entries by selecting that label, then reopens the match and changes a specified part.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to or selects the saved content as data and distinguishes the reopened saved version from a supplied unsaved change.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.csta.1a-da-06",
-     "skillId": "csta.1a-da-06",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Records each choice in a small classroom survey with one picture or tally, accepting a pointed, signed, or AAC response as a choice.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Rebuilds the recorded counts as a picture display and a block chart, matching each category and checking that both displays preserve every count.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "data-analysis",
-     "universeEntry": "u.coding.csta.1a-da-07",
-     "skillId": "csta.1a-da-07",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Points to a repeated or more common result in a labeled picture chart and identifies the marks supporting that observation.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Selects a plausible next result using the chart and also selects a could be different card, distinguishing a prediction from a guarantee.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "impacts-of-computing",
-     "universeEntry": "u.coding.csta.1a-ic-16",
-     "skillId": "csta.1a-ic-16",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Using paired fictional scenes of a household or workplace, arranges before-and-after pictures around the introduction of a computing tool and marks a changed action.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Matches one convenience and one changed need to the scenes by pointing, drawing, signing, or AAC; recognizes from a supplied scene that older tools may still be used.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "impacts-of-computing",
-     "universeEntry": "u.coding.csta.1a-ic-17",
-     "skillId": "csta.1a-ic-17",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a teacher-controlled message simulation, chooses or builds a respectful response to a peer contribution using symbols, text, signs, or AAC.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "For a scenario involving someone else's picture or an upsetting message, selects the agreed permission or adult-help step instead of reposting it.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
-      "coding-prek-fall-2026",
-      "coding-prek-protocols-fall-2026",
-      "coding-1-fall-2026",
-      "coding-2-fall-2026",
-      "pixel-coding-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "coding",
-     "level": "K",
-     "subDomain": "impacts-of-computing",
-     "universeEntry": "u.coding.csta.1a-ic-18",
-     "skillId": "csta.1a-ic-18.privacy",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With fictional credentials, chooses the designated private place for the sign-in card and declines a simulated peer request to copy it, using a gesture, symbol, or AAC.",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "On a practice sign-in screen, uses the sign-out control and checks for the signed-out view before handing over the device; real credentials are never requested.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "coding-k2-fall-2026",
+      "coding-k-lessons-fall-2026",
       "coding-prek-fall-2026",
       "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",
@@ -3463,6 +3093,7 @@
      "reviewedTeachingPacks": [],
      "boundPackIds": [
       "coding-k2-fall-2026",
+      "coding-k-lessons-fall-2026",
       "coding-prek-fall-2026",
       "coding-prek-protocols-fall-2026",
       "coding-1-fall-2026",

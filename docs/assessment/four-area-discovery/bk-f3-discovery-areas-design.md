@@ -62,6 +62,12 @@ sets; the choices the owner may want to change are under "Open decisions".
   subjects, no world-languages, all `ai_drafted`, reviewer null) exists only
   on `origin/curriculum/k12-3-grade-4-items`. Its import, calibration and
   delivery are separate decisions (`docs/curriculum/k12-3/README.md` there).
+  (Since this note: the bank is on main as
+  `packages/item-bank/data/assessment-bank-v3/`, 18,810 items in 16 subjects,
+  provenance `ai_drafted`, status `reviewed` with reviewer
+  `owner-attested:2026-11-06`, confirmed by the owner on 2026-11-14. Import,
+  calibration and delivery are still separate decisions; see
+  `docs/curriculum/k12-3/README.md`.)
 
 **Consumers**
 

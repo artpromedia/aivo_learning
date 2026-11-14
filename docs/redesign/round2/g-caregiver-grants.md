@@ -156,7 +156,7 @@ Writes keep `verifyLearnerOwnership`: upload, correction, cancel, session start,
 
 Two GETs were left as they were:
 - `GET /api/tutors/homework/capabilities?learnerId=` still checks access, but its body is a static list of supported subjects and page limits. It carries no learner data, so there was nothing to widen.
-- `GET /api/tutors/homework/parent/:parentId` is the parent's own cross-learner list, keyed on the parent id. It is not a single-learner read.
+- `GET /api/tutors/homework/parent/:parentId` is the parent's own cross-learner list, keyed on the parent id. It is not a single-learner read, so a caregiver grant, a co-parent seat or a teacher link on one of the children does not open it. Since the port of PR #429 an admin read of it is the same audited drilldown as on the single-learner routes: `x-support-reason` required, a DISTRICT_ADMIN fenced to the parent's tenant and to its own unreleased learners, and one `TUTOR_SUPPORT_ACCESS_READ` row per child served.
 
 ## integration-svc: classwork feed
 

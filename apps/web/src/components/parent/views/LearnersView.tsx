@@ -8,6 +8,7 @@ import type { Learner } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -72,6 +73,7 @@ export function LearnersView() {
 
 function LearnerCard({ learner }: { learner: Learner }) {
   const t = useTranslations("parent.learners");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const setup = learner.status === "setup_needed";
 
   return (
@@ -93,7 +95,8 @@ function LearnerCard({ learner }: { learner: Learner }) {
             </span>
           </div>
           <div className="mt-0.5 text-sm text-muted">
-            {t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
+            {/* An unknown age or grade is said as unknown, never as "Age 0". */}
+            {unknownPlacementText(tMeta, learner) ?? t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
             {" · "}
             {setup ? t("setupInProgress") : t("streak", { count: learner.streakDays })}
           </div>

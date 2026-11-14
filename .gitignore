@@ -105,6 +105,7 @@ migrations-audit/
 # Local object-storage fallback for syllabus/curriculum uploads (dev/test)
 /data/
 .next-degraded/
+.next-case-study/
 
 # Downloaded CI evidence (JUnit, hierarchies, screenshots, logcat) pulled for
 # failure classification. Screenshots may show seeded learner names/emails —

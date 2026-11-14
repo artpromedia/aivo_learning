@@ -29,7 +29,17 @@
  * CLI (regenerate after a scheduled run; logs via the Actions API):
  *   node scripts/e2e-timing-baseline.mjs \
  *     --log <runId>:<jobId>:<sha>:<path/to/job-log.txt> [--log …] \
+ *     [--base scripts/e2e-timing-baseline.json] \
  *     [--out scripts/e2e-timing-baseline.json]
+ *
+ * --base folds the new logs INTO an existing baseline instead of replacing
+ * it. Job logs expire, so a baseline can only be regenerated from scratch
+ * while every log it rests on still exists; without --base the next refresh
+ * silently drops every older run. The committed baseline went stale that
+ * way: its iOS primary-lane samples stopped at run 35815707186, the lesson
+ * walk they measured at 641 s had grown to 1155 s, and exact-release run
+ * 43282471920 lost learner-lesson-complete to a 1200 s cap that the stale
+ * number produced (the flow was on its completion screen when it was killed).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -283,6 +293,56 @@ export function buildBaseline(jobs) {
   };
 }
 
+/**
+ * The jobs a baseline was folded from, rebuilt from the baseline itself, so
+ * that new job logs can be folded in after the old logs have expired.
+ *
+ * Every per-job fact buildBaseline reads is in the committed file: a source
+ * names the job and its lane, each sample carries its run and job, and the
+ * overhead samples carry setup and teardown seconds. buildBaseline reads
+ * overhead as differences between four instants, so the instants are rebuilt
+ * from those two numbers. Round trip: buildBaseline(jobsOfBaseline(b)) is b
+ * (a unit test holds the committed file to that).
+ */
+export function jobsOfBaseline(baseline) {
+  const at = (seconds) => new Date(seconds * 1000).toISOString();
+  return (baseline.sources ?? []).map((src) => {
+    const flows = [];
+    for (const [flow, rec] of Object.entries(baseline.flows?.[src.profile] ?? {})) {
+      for (const s of rec.samples) {
+        if (s.runId === src.runId && s.jobId === src.jobId) {
+          flows.push({ flow, seconds: s.seconds, status: s.status, source: s.source });
+        }
+      }
+    }
+    const o = (baseline.overhead?.[src.profile]?.samples ?? []).find(
+      (x) => x.runId === src.runId && x.jobId === src.jobId,
+    );
+    return {
+      runId: src.runId,
+      jobId: src.jobId,
+      sha: src.sha,
+      parsed: {
+        lane: src.lane,
+        flows,
+        jobStartedAt: o ? at(0) : null,
+        firstFlowStartedAt: o ? at(o.setupSeconds) : null,
+        lastFlowEndedAt: o ? at(o.setupSeconds) : null,
+        jobEndedAt: o ? at(o.setupSeconds + o.teardownSeconds) : null,
+      },
+    };
+  });
+}
+
+/**
+ * Fold `jobs` into `baseline`. A job already in the baseline is replaced by
+ * its new parse, never counted twice.
+ */
+export function extendBaseline(baseline, jobs) {
+  const added = new Set(jobs.map((j) => Number(j.jobId)));
+  return buildBaseline([...jobsOfBaseline(baseline).filter((j) => !added.has(Number(j.jobId))), ...jobs]);
+}
+
 let cached = null;
 /** The committed baseline (read once per process). */
 export function loadBaseline(path = BASELINE_PATH) {
@@ -353,6 +413,18 @@ export const COMPOSED_FLOW_BOUNDS = {
     of: ["teacher-journey"],
     why: "the measured teacher role journey bounds the teacher weekly freshness card and web handoff",
   },
+  "teacher-curriculum-dirty-publish-blocked": {
+    of: ["teacher-journey", "login-teacher"],
+    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for opening the seeded version, editing one objective and asserting the publish gate",
+  },
+  "teacher-curriculum-revision-publish": {
+    of: ["teacher-journey", "login-teacher"],
+    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for the save, check and publish round trips on the seeded version",
+  },
+  "teacher-curriculum-web-handoff": {
+    of: ["teacher-journey", "login-teacher"],
+    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for the source view and the web handoff open/return",
+  },
 };
 
 /**
@@ -411,11 +483,25 @@ if (isMain) {
     }
   }
   if (logs.length === 0) {
-    console.error("usage: e2e-timing-baseline.mjs --log <runId>:<jobId>:<sha>:<path> [--log …] [--out <json>]");
+    console.error("usage: e2e-timing-baseline.mjs --log <runId>:<jobId>:<sha>:<path> [--log …] [--base <json>] [--out <json>]");
     process.exit(2);
+  }
+  // A log that names no lane, or no flow, would be folded in as nothing and
+  // the refresh would look done. Refuse it.
+  for (const l of logs) {
+    if (!profileOfLane(l.parsed.lane) || l.parsed.flows.length === 0) {
+      console.error(`job ${l.jobId}: no lane or no measured flow in its log (lane=${l.parsed.lane ?? "none"}, flows=${l.parsed.flows.length})`);
+      process.exit(2);
+    }
   }
   const outIdx = process.argv.indexOf("--out");
   const out = outIdx >= 0 ? process.argv[outIdx + 1] : BASELINE_PATH;
-  writeFileSync(out, `${JSON.stringify(buildBaseline(logs), null, 2)}\n`);
-  console.log(`timing baseline: ${logs.length} job log(s) → ${out}`);
+  const baseIdx = process.argv.indexOf("--base");
+  const base = baseIdx >= 0 ? JSON.parse(readFileSync(process.argv[baseIdx + 1], "utf8")) : null;
+  if (base && base.schemaVersion !== 1) {
+    console.error(`--base: unsupported schemaVersion ${base.schemaVersion}`);
+    process.exit(2);
+  }
+  writeFileSync(out, `${JSON.stringify(base ? extendBaseline(base, logs) : buildBaseline(logs), null, 2)}\n`);
+  console.log(`timing baseline: ${logs.length} job log(s)${base ? ` folded into ${base.sources.length} earlier job(s)` : ""} → ${out}`);
 }

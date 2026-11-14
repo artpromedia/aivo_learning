@@ -148,7 +148,13 @@ Export `registerHomeworkRoutes(app, db)`. Routes (Fastify, schemas in
   learning-svc `POST /api/learning/gradebook/update` (skill `homework_{subject}`,
   `xpEarned = min(completed*10, 50)`, internal token headers). Audit
   `TUTOR_HOMEWORK_SESSION_COMPLETED`.
-- `GET /api/tutors/homework/parent/:parentId` — per-child assignment digests.
+- `GET /api/tutors/homework/parent/:parentId` — per-child assignment digests. The parent's own
+  list (`sub === parentId`). A `PLATFORM_ADMIN` / `DISTRICT_ADMIN` read is an audited
+  drilldown: `x-support-reason` is required; a district admin must share the parent's tenant
+  and is served only that district's unreleased learners; one `TUTOR_SUPPORT_ACCESS_READ` row
+  is written per child served before any assignment is read (503 if it cannot be written).
+  Every other caller, including a caregiver grant, co-parent seat or teacher link on one of
+  the children, is refused (403).
 
 Env: `AI_SVC_URL`, `BRAIN_SVC_URL`, `LEARNING_SVC_URL`, `INTERNAL_AI_TOKEN` (prod fail-fast),
 `PROBLEM_SESSION_SVC_URL`, `MATH_RECOGNIZER_SVC_URL`, `SCIENCE_SOLVER_SVC_URL`,

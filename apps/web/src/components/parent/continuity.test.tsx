@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   listContinuityLinks: vi.fn(),
   listContinuityTransitions: vi.fn(),
   getContinuityTransition: vi.fn(),
+  searchContinuityDestinations: vi.fn(),
   createContinuityTransition: vi.fn(),
   previewContinuityTransition: vi.fn(),
   decideContinuityTransition: vi.fn(),
@@ -183,6 +184,79 @@ describe("guardian continuity", () => {
     expect(api.createContinuityTransition).toHaveBeenCalledTimes(2);
     expect(api.createContinuityTransition.mock.calls[0][0].idempotencyKey).toBe(api.createContinuityTransition.mock.calls[1][0].idempotencyKey);
     expect(LINKABLE_CONTINUITY_SCOPES).not.toContain("conversations");
+  });
+
+  // B16 — the school-link / school-change draft searches the destination
+  // directory instead of hard-blocking; every typed state renders honestly.
+  const directory = {
+    destinations: [
+      { tenantId: "tenant-school", name: "Harbor Academy", kind: "school", current: false, schools: [{ id: "school-1", name: "Harbor Primary", city: "Harborview", state: "WA" }] },
+      { tenantId: "tenant-district", name: "Harbor Unified", kind: "district", current: false, schools: [{ id: "school-m", name: "Harbor Middle", city: null, state: null }, { id: "school-h", name: "Harbor High", city: null, state: null }] },
+    ],
+    kind: "family_to_school_link",
+    hasMore: false,
+    nextCursor: null,
+    source: { service: "family-svc", contract: "product-success/v1" },
+    asOf: "2026-11-08T00:00:00.000Z",
+  };
+  const settle = async () => { await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); await Promise.resolve(); }); };
+  const type = async (value: string) => {
+    const input = host!.querySelector("input[type=search]") as HTMLInputElement;
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+    await act(async () => { setter.call(input, value); input.dispatchEvent(new Event("input", { bubbles: true })); });
+    await settle();
+  };
+
+  it("school-link draft is no longer blocked and renders idle → empty without claiming the lookup is down", async () => {
+    api.searchContinuityDestinations.mockResolvedValue(success({ ...directory, destinations: [] }));
+    render(<ParentContinuityDraftView learnerId="learner-1" kind="family_to_school_link" searchDelayMs={0} />);
+    await flush();
+    expect(host!.textContent).toContain("Destination school or district");
+    expect(host!.textContent).toContain("Type at least 2 characters to search the school directory.");
+    expect(host!.textContent).not.toContain("cannot be started here");
+    await type("H");
+    expect(api.searchContinuityDestinations).not.toHaveBeenCalled();
+    await type("Nowhere");
+    expect(api.searchContinuityDestinations).toHaveBeenCalledWith({ learnerId: "learner-1", q: "Nowhere", kind: "family_to_school_link" });
+    expect(host!.textContent).toContain("No linkable school or district matches that search.");
+    expect(host!.textContent).not.toContain("School lookup is unavailable");
+  });
+
+  it("school-link draft renders the honest unavailable state only when the service refuses, and never drafts", async () => {
+    api.searchContinuityDestinations.mockResolvedValue({ status: "error", error: { code: "SVC_503", message: "down" } });
+    render(<ParentContinuityDraftView learnerId="learner-1" kind="family_to_school_link" searchDelayMs={0} />);
+    await flush();
+    await type("Harbor");
+    expect(host!.textContent).toContain("School lookup is unavailable right now");
+    const create = [...host!.querySelectorAll("button")].find((button) => button.textContent === "Create draft")!;
+    expect(create.disabled).toBe(true);
+    expect(api.createContinuityTransition).not.toHaveBeenCalled();
+  });
+
+  it("school-link draft: select a destination, create with its ids, preview so the destination inbox sees it", async () => {
+    api.searchContinuityDestinations.mockResolvedValue(success(directory));
+    api.createContinuityTransition.mockResolvedValue(success({ transition: { id: "transition-9", version: 1 } }));
+    api.previewContinuityTransition.mockResolvedValue(success({ transition: { id: "transition-9", version: 2 }, preview: {}, previewVersion: 1 }));
+    render(<ParentContinuityDraftView learnerId="learner-1" kind="family_to_school_link" searchDelayMs={0} />);
+    await flush();
+    await type("Harbor");
+    expect(host!.textContent).toContain("Harbor Academy");
+    expect(host!.textContent).toContain("Harbor Unified");
+    const option = [...host!.querySelectorAll<HTMLButtonElement>("button[role=option]")].find((button) => button.textContent?.includes("Harbor Academy"))!;
+    await act(async () => { option.click(); });
+    expect(host!.textContent).toContain("Selected destination");
+    expect(host!.textContent).toContain("receive this request in their continuity inbox");
+    const create = [...host!.querySelectorAll("button")].find((button) => button.textContent === "Create draft")!;
+    expect(create.disabled).toBe(false);
+    await act(async () => { create.click(); });
+    await settle();
+    expect(api.createContinuityTransition).toHaveBeenCalledTimes(1);
+    const input = api.createContinuityTransition.mock.calls[0][0];
+    expect(input.kind).toBe("family_to_school_link");
+    expect(input.destinationTenantId).toBe("tenant-school");
+    expect(input.destinationSchoolId).toBe("school-1");
+    expect(input.request.scope).toEqual(["profile_basics", "progress_summary", "mastery_estimates", "accommodations_active"]);
+    expect(api.previewContinuityTransition).toHaveBeenCalledWith("transition-9", 1);
   });
 
   it("maps each requested backend error code to its own message key", () => {

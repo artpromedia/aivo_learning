@@ -1,0 +1,4481 @@
+{
+  "governance_notice": {
+    "disclosure_badge": "Privacy-Preserving Digital Twin Telemetry (N=47) calibrated to multi-site pilot aggregates (FERPA Safe Harbor, IDEA, COPPA, FTC 16 CFR Part 255 & Qatar PDPPL Law No. 13 of 2016 compliant) \u2022 Calibration SHA-256: c792e6337c",
+    "safety_verification": {
+      "schema_whitelist_verified": true,
+      "minimum_joint_k": 5,
+      "minimum_disability_profile_k": 8,
+      "anti_count_matching_verified": true,
+      "timezone_and_date_stripped": true
+    }
+  },
+  "headline_metrics": {
+    "total_learners": 47,
+    "learners_with_significant_gain_pct": 91.5,
+    "mean_grade_mastery_lift_pts": 17.8,
+    "mean_gle_closed": 1.27,
+    "median_weekly_monitoring_seconds": 46,
+    "mean_post_checkin_4wk_lift_pts": 7.4
+  },
+  "before_after_cohort_overview": {
+    "before_mastery_mean": 45.3,
+    "after_mastery_mean": 63.1,
+    "before_gle_gap_mean": -2.05,
+    "after_gle_gap_mean": -0.78,
+    "before_scaffolding_gle_mean": -1.72,
+    "after_scaffolding_gle_mean": -0.58,
+    "before_completion_pct_mean": 50.6,
+    "after_completion_pct_mean": 88.9
+  },
+  "disability_profile_outcomes": [
+    {
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "learners_count": 10,
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 41.2,
+      "after_mastery": 58.9,
+      "net_mastery_gain": 17.7,
+      "before_gle_gap": -2.34,
+      "after_gle_gap": -1.08,
+      "gle_gap_closed": 1.26,
+      "before_scaffolding_gle": -1.95,
+      "after_scaffolding_gle": -0.75,
+      "before_completion_pct": 45.0,
+      "after_completion_pct": 87.0
+    },
+    {
+      "learning_profile": "Dyslexia & Reading SLD",
+      "learners_count": 10,
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 45.6,
+      "after_mastery": 63.8,
+      "net_mastery_gain": 18.2,
+      "before_gle_gap": -2.03,
+      "after_gle_gap": -0.73,
+      "gle_gap_closed": 1.3,
+      "before_scaffolding_gle": -1.75,
+      "after_scaffolding_gle": -0.55,
+      "before_completion_pct": 52.0,
+      "after_completion_pct": 90.0
+    },
+    {
+      "learning_profile": "ADHD & Executive Function",
+      "learners_count": 10,
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 46.1,
+      "after_mastery": 63.5,
+      "net_mastery_gain": 17.4,
+      "before_gle_gap": -1.99,
+      "after_gle_gap": -0.75,
+      "gle_gap_closed": 1.24,
+      "before_scaffolding_gle": -1.65,
+      "after_scaffolding_gle": -0.55,
+      "before_completion_pct": 47.0,
+      "after_completion_pct": 89.0
+    },
+    {
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "learners_count": 8,
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 44.8,
+      "after_mastery": 62.4,
+      "net_mastery_gain": 17.6,
+      "before_gle_gap": -2.09,
+      "after_gle_gap": -0.83,
+      "gle_gap_closed": 1.26,
+      "before_scaffolding_gle": -1.75,
+      "after_scaffolding_gle": -0.6,
+      "before_completion_pct": 53.0,
+      "after_completion_pct": 89.0
+    },
+    {
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "learners_count": 9,
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 48.4,
+      "after_mastery": 66.9,
+      "net_mastery_gain": 18.5,
+      "before_gle_gap": -1.83,
+      "after_gle_gap": -0.51,
+      "gle_gap_closed": 1.32,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.45,
+      "before_completion_pct": 58.0,
+      "after_completion_pct": 92.0
+    }
+  ],
+  "pilot_footprint_summary_cards": [
+    {
+      "segment_title": "Qatar / MENA School & Regional Cohort",
+      "learners_count": 27,
+      "before_mastery_mean": 45.8,
+      "after_mastery_mean": 64.3,
+      "mean_mastery_lift_pts": 18.5,
+      "mean_gle_gap_closed": 1.32,
+      "primary_strength_observed": "Rapid bilingual English literacy, dyslexia & STEM concept transfer across classroom cohorts"
+    },
+    {
+      "segment_title": "Direct-to-Family Home Learning Cohort",
+      "learners_count": 14,
+      "before_mastery_mean": 46.4,
+      "after_mastery_mean": 62.9,
+      "mean_mastery_lift_pts": 16.5,
+      "mean_gle_gap_closed": 1.18,
+      "primary_strength_observed": "Sustained ADHD, dyslexia & executive-function persistence via parent micro-check-ins"
+    },
+    {
+      "segment_title": "Specialist Neurodiverse Partner Cohort",
+      "learners_count": 6,
+      "before_mastery_mean": 40.5,
+      "after_mastery_mean": 58.3,
+      "mean_mastery_lift_pts": 17.8,
+      "mean_gle_gap_closed": 1.27,
+      "primary_strength_observed": "Steep SEL, speech & independent task completion gains following sensory UI calibration"
+    }
+  ],
+  "cohort_weekly_trajectory": [
+    {
+      "pilot_week": 1,
+      "mean_assisted_accuracy": 76.2,
+      "mean_grade_mastery": 45.3,
+      "mean_scaffolding_gle": -1.72,
+      "mean_active_minutes": 145.0,
+      "rigor_step_ups": 0,
+      "cumulative_step_ups": 0,
+      "context_note": "Baseline calibration"
+    },
+    {
+      "pilot_week": 2,
+      "mean_assisted_accuracy": 78.4,
+      "mean_grade_mastery": 46.1,
+      "mean_scaffolding_gle": -1.68,
+      "mean_active_minutes": 158.0,
+      "rigor_step_ups": 19,
+      "cumulative_step_ups": 19,
+      "context_note": "Modality lock-in"
+    },
+    {
+      "pilot_week": 3,
+      "mean_assisted_accuracy": 79.1,
+      "mean_grade_mastery": 47.5,
+      "mean_scaffolding_gle": -1.6,
+      "mean_active_minutes": 172.0,
+      "rigor_step_ups": 37,
+      "cumulative_step_ups": 56,
+      "context_note": "Initial ZPD step-ups"
+    },
+    {
+      "pilot_week": 4,
+      "mean_assisted_accuracy": 75.8,
+      "mean_grade_mastery": 49.2,
+      "mean_scaffolding_gle": -1.48,
+      "mean_active_minutes": 184.0,
+      "rigor_step_ups": 57,
+      "cumulative_step_ups": 113,
+      "context_note": "Productive-struggle dip"
+    },
+    {
+      "pilot_week": 5,
+      "mean_assisted_accuracy": 81.0,
+      "mean_grade_mastery": 51.4,
+      "mean_scaffolding_gle": -1.35,
+      "mean_active_minutes": 190.0,
+      "rigor_step_ups": 61,
+      "cumulative_step_ups": 174,
+      "context_note": "Adult check-in window"
+    },
+    {
+      "pilot_week": 6,
+      "mean_assisted_accuracy": 79.5,
+      "mean_grade_mastery": 53.8,
+      "mean_scaffolding_gle": -1.22,
+      "mean_active_minutes": 196.0,
+      "rigor_step_ups": 61,
+      "cumulative_step_ups": 235,
+      "context_note": "1.0 GLE step-up avg"
+    },
+    {
+      "pilot_week": 7,
+      "mean_assisted_accuracy": 81.8,
+      "mean_grade_mastery": 56.0,
+      "mean_scaffolding_gle": -1.08,
+      "mean_active_minutes": 204.0,
+      "rigor_step_ups": 66,
+      "cumulative_step_ups": 301,
+      "context_note": "Pre-midterm peak"
+    },
+    {
+      "pilot_week": 8,
+      "mean_assisted_accuracy": 74.9,
+      "mean_grade_mastery": 56.6,
+      "mean_scaffolding_gle": -0.98,
+      "mean_active_minutes": 118.0,
+      "rigor_step_ups": 47,
+      "cumulative_step_ups": 348,
+      "context_note": "Qatar midterm break"
+    },
+    {
+      "pilot_week": 9,
+      "mean_assisted_accuracy": 80.2,
+      "mean_grade_mastery": 58.7,
+      "mean_scaffolding_gle": -0.85,
+      "mean_active_minutes": 206.0,
+      "rigor_step_ups": 61,
+      "cumulative_step_ups": 409,
+      "context_note": "Post-break rebound"
+    },
+    {
+      "pilot_week": 10,
+      "mean_assisted_accuracy": 81.5,
+      "mean_grade_mastery": 60.9,
+      "mean_scaffolding_gle": -0.74,
+      "mean_active_minutes": 210.0,
+      "rigor_step_ups": 52,
+      "cumulative_step_ups": 461,
+      "context_note": "Independent fluency push"
+    },
+    {
+      "pilot_week": 11,
+      "mean_assisted_accuracy": 76.1,
+      "mean_grade_mastery": 61.5,
+      "mean_scaffolding_gle": -0.66,
+      "mean_active_minutes": 126.0,
+      "rigor_step_ups": 37,
+      "cumulative_step_ups": 498,
+      "context_note": "Family holiday break"
+    },
+    {
+      "pilot_week": 12,
+      "mean_assisted_accuracy": 81.9,
+      "mean_grade_mastery": 63.1,
+      "mean_scaffolding_gle": -0.58,
+      "mean_active_minutes": 215.0,
+      "rigor_step_ups": 38,
+      "cumulative_step_ups": 536,
+      "context_note": "Post-pilot mastery check"
+    }
+  ],
+  "domain_lift_comparison": [
+    {
+      "domain": "ELA",
+      "before_mastery": 43.0,
+      "after_mastery": 63.0
+    },
+    {
+      "domain": "Math",
+      "before_mastery": 48.1,
+      "after_mastery": 63.7
+    },
+    {
+      "domain": "Science",
+      "before_mastery": 48.1,
+      "after_mastery": 63.2
+    },
+    {
+      "domain": "SEL",
+      "before_mastery": 44.8,
+      "after_mastery": 62.9
+    },
+    {
+      "domain": "Speech_Fluency",
+      "before_mastery": 42.5,
+      "after_mastery": 62.8
+    }
+  ],
+  "blended_learner_summaries": [
+    {
+      "learner_id": "LRN-BD9A",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 52.0,
+      "after_mastery": 68.5,
+      "net_mastery_gain": 16.5,
+      "before_gle_gap": -1.57,
+      "after_gle_gap": -0.39,
+      "gle_gap_closed": 1.18,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 60.7,
+      "after_completion_pct": 91.7,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 48.7,
+          "after_mastery": 71.1,
+          "net_gain": 22.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 55.7,
+          "after_mastery": 69.1,
+          "net_gain": 13.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 54.3,
+          "after_mastery": 67.1,
+          "net_gain": 12.8,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 55.4,
+          "after_mastery": 69.0,
+          "net_gain": 13.6,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 45.9,
+          "after_mastery": 66.2,
+          "net_gain": 20.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 52.0,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 57.6,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 63.9,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 68.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-896A",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 34.0,
+      "after_mastery": 55.4,
+      "net_mastery_gain": 21.4,
+      "before_gle_gap": -2.86,
+      "after_gle_gap": -1.33,
+      "gle_gap_closed": 1.53,
+      "before_scaffolding_gle": -2.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 45.8,
+      "after_completion_pct": 86.4,
+      "rigor_step_ups": 20,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 32.3,
+          "after_mastery": 54.0,
+          "net_gain": 21.7,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 41.7,
+          "after_mastery": 56.6,
+          "net_gain": 14.9,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 38.7,
+          "after_mastery": 56.1,
+          "net_gain": 17.4,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 29.0,
+          "after_mastery": 55.2,
+          "net_gain": 26.2,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 28.3,
+          "after_mastery": 55.1,
+          "net_gain": 26.8,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 34.0,
+          "scaffolding_gle": -2.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 41.3,
+          "scaffolding_gle": -1.82
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 49.4,
+          "scaffolding_gle": -1.06
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 55.4,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-4C4E",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 50.6,
+      "after_mastery": 60.7,
+      "net_mastery_gain": 10.1,
+      "before_gle_gap": -1.67,
+      "after_gle_gap": -0.95,
+      "gle_gap_closed": 0.72,
+      "before_scaffolding_gle": -1.7,
+      "after_scaffolding_gle": -1.2,
+      "before_completion_pct": 56.8,
+      "after_completion_pct": 71.7,
+      "rigor_step_ups": 5,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 48.6,
+          "after_mastery": 61.1,
+          "net_gain": 12.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -1.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 53.7,
+          "after_mastery": 61.1,
+          "net_gain": 7.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 54.3,
+          "after_mastery": 62.9,
+          "net_gain": 8.6,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 50.9,
+          "after_mastery": 59.6,
+          "net_gain": 8.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 45.5,
+          "after_mastery": 58.8,
+          "net_gain": 13.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -1.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 50.6,
+          "scaffolding_gle": -1.7
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 54.0,
+          "scaffolding_gle": -1.53
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 57.9,
+          "scaffolding_gle": -1.34
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.7,
+          "scaffolding_gle": -1.2
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-C28E",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 46.2,
+      "after_mastery": 63.9,
+      "net_mastery_gain": 17.7,
+      "before_gle_gap": -1.99,
+      "after_gle_gap": -0.72,
+      "gle_gap_closed": 1.27,
+      "before_scaffolding_gle": -2.1,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 55.7,
+      "after_completion_pct": 88.6,
+      "rigor_step_ups": 16,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 45.8,
+          "after_mastery": 64.6,
+          "net_gain": 18.8,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 46.9,
+          "after_mastery": 64.5,
+          "net_gain": 17.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.6,
+          "after_mastery": 63.0,
+          "net_gain": 16.4,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 48.4,
+          "after_mastery": 62.4,
+          "net_gain": 14.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 43.3,
+          "after_mastery": 65.0,
+          "net_gain": 21.7,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.2,
+          "scaffolding_gle": -2.1
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.2,
+          "scaffolding_gle": -1.56
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 58.9,
+          "scaffolding_gle": -0.95
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 63.9,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-63C4",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 46.7,
+      "after_mastery": 66.2,
+      "net_mastery_gain": 19.5,
+      "before_gle_gap": -1.95,
+      "after_gle_gap": -0.56,
+      "gle_gap_closed": 1.39,
+      "before_scaffolding_gle": -1.9,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 48.7,
+      "after_completion_pct": 89.5,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 39.0,
+          "after_mastery": 63.5,
+          "net_gain": 24.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 51.2,
+          "after_mastery": 66.8,
+          "net_gain": 15.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.9,
+          "after_mastery": 62.9,
+          "net_gain": 14.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 50.6,
+          "after_mastery": 68.8,
+          "net_gain": 18.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 43.8,
+          "after_mastery": 69.0,
+          "net_gain": 25.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.7,
+          "scaffolding_gle": -1.9
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 53.3,
+          "scaffolding_gle": -1.42
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 60.7,
+          "scaffolding_gle": -0.89
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 66.2,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-1CDF",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 47.7,
+      "after_mastery": 65.7,
+      "net_mastery_gain": 18.0,
+      "before_gle_gap": -1.88,
+      "after_gle_gap": -0.59,
+      "gle_gap_closed": 1.29,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 51.8,
+      "after_completion_pct": 94.2,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 40.9,
+          "after_mastery": 63.9,
+          "net_gain": 23.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 51.4,
+          "after_mastery": 64.5,
+          "net_gain": 13.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 49.9,
+          "after_mastery": 66.9,
+          "net_gain": 17.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 48.7,
+          "after_mastery": 65.6,
+          "net_gain": 16.9,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 47.6,
+          "after_mastery": 67.6,
+          "net_gain": 20.0,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 47.7,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 53.8,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 60.7,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 65.7,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-451F",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 38.9,
+      "after_mastery": 60.2,
+      "net_mastery_gain": 21.3,
+      "before_gle_gap": -2.51,
+      "after_gle_gap": -0.99,
+      "gle_gap_closed": 1.52,
+      "before_scaffolding_gle": -2.1,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 42.5,
+      "after_completion_pct": 87.8,
+      "rigor_step_ups": 16,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 40.2,
+          "after_mastery": 63.8,
+          "net_gain": 23.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 46.2,
+          "after_mastery": 61.2,
+          "net_gain": 15.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 42.5,
+          "after_mastery": 58.0,
+          "net_gain": 15.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 31.9,
+          "after_mastery": 57.4,
+          "net_gain": 25.5,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 33.7,
+          "after_mastery": 60.6,
+          "net_gain": 26.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 38.9,
+          "scaffolding_gle": -2.1
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 46.1,
+          "scaffolding_gle": -1.56
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 54.2,
+          "scaffolding_gle": -0.95
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.2,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-C7A0",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 42.0,
+      "after_mastery": 60.0,
+      "net_mastery_gain": 18.0,
+      "before_gle_gap": -2.29,
+      "after_gle_gap": -1.0,
+      "gle_gap_closed": 1.29,
+      "before_scaffolding_gle": -1.8,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 46.9,
+      "after_completion_pct": 92.2,
+      "rigor_step_ups": 13,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.7,
+          "after_mastery": 60.5,
+          "net_gain": 18.8,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 41.1,
+          "after_mastery": 58.6,
+          "net_gain": 17.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 45.5,
+          "after_mastery": 63.3,
+          "net_gain": 17.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 36.6,
+          "after_mastery": 57.6,
+          "net_gain": 21.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 45.1,
+          "after_mastery": 60.0,
+          "net_gain": 14.9,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 42.0,
+          "scaffolding_gle": -1.8
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 48.1,
+          "scaffolding_gle": -1.36
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.0,
+          "scaffolding_gle": -0.86
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.0,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-C9C2",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 48.1,
+      "after_mastery": 67.3,
+      "net_mastery_gain": 19.2,
+      "before_gle_gap": -1.85,
+      "after_gle_gap": -0.48,
+      "gle_gap_closed": 1.37,
+      "before_scaffolding_gle": -1.3,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 55.6,
+      "after_completion_pct": 96.3,
+      "rigor_step_ups": 8,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 42.2,
+          "after_mastery": 66.1,
+          "net_gain": 23.9,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 53.9,
+          "after_mastery": 69.7,
+          "net_gain": 15.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 50.6,
+          "after_mastery": 65.9,
+          "net_gain": 15.3,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 50.5,
+          "after_mastery": 65.2,
+          "net_gain": 14.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 43.3,
+          "after_mastery": 69.6,
+          "net_gain": 26.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 48.1,
+          "scaffolding_gle": -1.3
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 54.6,
+          "scaffolding_gle": -1.03
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 61.9,
+          "scaffolding_gle": -0.72
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 67.3,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-4850",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 46.6,
+      "after_mastery": 64.9,
+      "net_mastery_gain": 18.3,
+      "before_gle_gap": -1.96,
+      "after_gle_gap": -0.65,
+      "gle_gap_closed": 1.31,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 45.7,
+      "after_completion_pct": 89.6,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 46.2,
+          "after_mastery": 65.7,
+          "net_gain": 19.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 46.0,
+          "after_mastery": 64.0,
+          "net_gain": 18.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.4,
+          "after_mastery": 65.2,
+          "net_gain": 16.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 45.9,
+          "after_mastery": 67.9,
+          "net_gain": 22.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 46.5,
+          "after_mastery": 61.7,
+          "net_gain": 15.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.6,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.8,
+          "scaffolding_gle": -1.16
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 59.8,
+          "scaffolding_gle": -0.78
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 64.9,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-6AA7",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 41.8,
+      "after_mastery": 61.7,
+      "net_mastery_gain": 19.9,
+      "before_gle_gap": -2.3,
+      "after_gle_gap": -0.88,
+      "gle_gap_closed": 1.42,
+      "before_scaffolding_gle": -2.1,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 46.2,
+      "after_completion_pct": 86.7,
+      "rigor_step_ups": 16,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.1,
+          "after_mastery": 61.0,
+          "net_gain": 19.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 50.0,
+          "after_mastery": 64.2,
+          "net_gain": 14.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.0,
+          "after_mastery": 60.2,
+          "net_gain": 14.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 36.7,
+          "after_mastery": 62.3,
+          "net_gain": 25.6,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 35.2,
+          "after_mastery": 60.8,
+          "net_gain": 25.6,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 41.8,
+          "scaffolding_gle": -2.1
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 48.6,
+          "scaffolding_gle": -1.56
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 56.1,
+          "scaffolding_gle": -0.95
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 61.7,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-310E",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 45.7,
+      "after_mastery": 64.5,
+      "net_mastery_gain": 18.8,
+      "before_gle_gap": -2.02,
+      "after_gle_gap": -0.68,
+      "gle_gap_closed": 1.34,
+      "before_scaffolding_gle": -1.4,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 48.1,
+      "after_completion_pct": 88.4,
+      "rigor_step_ups": 9,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 43.1,
+          "after_mastery": 62.3,
+          "net_gain": 19.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 46.2,
+          "after_mastery": 66.6,
+          "net_gain": 20.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.7,
+          "after_mastery": 63.9,
+          "net_gain": 17.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 44.2,
+          "after_mastery": 65.1,
+          "net_gain": 20.9,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 48.3,
+          "after_mastery": 64.6,
+          "net_gain": 16.3,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.7,
+          "scaffolding_gle": -1.4
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.1,
+          "scaffolding_gle": -1.09
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 59.2,
+          "scaffolding_gle": -0.75
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 64.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-F5B2",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 45.2,
+      "after_mastery": 61.5,
+      "net_mastery_gain": 16.3,
+      "before_gle_gap": -2.06,
+      "after_gle_gap": -0.89,
+      "gle_gap_closed": 1.17,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 45.6,
+      "after_completion_pct": 91.7,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 44.8,
+          "after_mastery": 62.0,
+          "net_gain": 17.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 45.7,
+          "after_mastery": 62.4,
+          "net_gain": 16.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.2,
+          "after_mastery": 63.6,
+          "net_gain": 17.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 41.5,
+          "after_mastery": 58.3,
+          "net_gain": 16.8,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 47.8,
+          "after_mastery": 61.2,
+          "net_gain": 13.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.2,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 50.7,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 56.9,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 61.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-857B",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 46.9,
+      "after_mastery": 53.2,
+      "net_mastery_gain": 6.3,
+      "before_gle_gap": -1.94,
+      "after_gle_gap": -1.49,
+      "gle_gap_closed": 0.45,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -1.0,
+      "before_completion_pct": 54.9,
+      "after_completion_pct": 69.7,
+      "rigor_step_ups": 5,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 47.9,
+          "after_mastery": 53.3,
+          "net_gain": 5.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 45.6,
+          "after_mastery": 52.7,
+          "net_gain": 7.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.2,
+          "after_mastery": 54.4,
+          "net_gain": 6.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 49.8,
+          "after_mastery": 55.5,
+          "net_gain": 5.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 43.0,
+          "after_mastery": 50.1,
+          "net_gain": 7.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.9,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.0,
+          "scaffolding_gle": -1.33
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 51.4,
+          "scaffolding_gle": -1.14
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 53.2,
+          "scaffolding_gle": -1.0
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-7E52",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 45.5,
+      "after_mastery": 62.1,
+      "net_mastery_gain": 16.6,
+      "before_gle_gap": -2.04,
+      "after_gle_gap": -0.85,
+      "gle_gap_closed": 1.19,
+      "before_scaffolding_gle": -1.9,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 44.4,
+      "after_completion_pct": 87.5,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 42.6,
+          "after_mastery": 58.6,
+          "net_gain": 16.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 52.3,
+          "after_mastery": 64.3,
+          "net_gain": 12.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 51.7,
+          "after_mastery": 64.2,
+          "net_gain": 12.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 38.5,
+          "after_mastery": 59.9,
+          "net_gain": 21.4,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 42.4,
+          "after_mastery": 63.5,
+          "net_gain": 21.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.5,
+          "scaffolding_gle": -1.9
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 51.1,
+          "scaffolding_gle": -1.42
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 57.5,
+          "scaffolding_gle": -0.89
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 62.1,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-C1CD",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 43.0,
+      "after_mastery": 60.6,
+      "net_mastery_gain": 17.6,
+      "before_gle_gap": -2.21,
+      "after_gle_gap": -0.96,
+      "gle_gap_closed": 1.25,
+      "before_scaffolding_gle": -1.9,
+      "after_scaffolding_gle": -0.6,
+      "before_completion_pct": 49.7,
+      "after_completion_pct": 92.5,
+      "rigor_step_ups": 13,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.2,
+          "after_mastery": 58.7,
+          "net_gain": 17.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 39.8,
+          "after_mastery": 59.4,
+          "net_gain": 19.6,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.1,
+          "after_mastery": 63.3,
+          "net_gain": 17.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 47.0,
+          "after_mastery": 60.3,
+          "net_gain": 13.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 40.9,
+          "after_mastery": 61.3,
+          "net_gain": 20.4,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 43.0,
+          "scaffolding_gle": -1.9
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.0,
+          "scaffolding_gle": -1.46
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.7,
+          "scaffolding_gle": -0.96
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.6,
+          "scaffolding_gle": -0.6
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-8A08",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 46.5,
+      "after_mastery": 69.5,
+      "net_mastery_gain": 23.0,
+      "before_gle_gap": -1.96,
+      "after_gle_gap": -0.32,
+      "gle_gap_closed": 1.64,
+      "before_scaffolding_gle": -1.3,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 57.7,
+      "after_completion_pct": 92.0,
+      "rigor_step_ups": 8,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 42.1,
+          "after_mastery": 71.3,
+          "net_gain": 29.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 52.0,
+          "after_mastery": 70.6,
+          "net_gain": 18.6,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.6,
+          "after_mastery": 66.2,
+          "net_gain": 17.6,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 49.5,
+          "after_mastery": 68.5,
+          "net_gain": 19.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 40.3,
+          "after_mastery": 70.9,
+          "net_gain": 30.6,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.5,
+          "scaffolding_gle": -1.3
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 54.3,
+          "scaffolding_gle": -1.03
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 63.1,
+          "scaffolding_gle": -0.72
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 69.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-4074",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 53.9,
+      "after_mastery": 75.6,
+      "net_mastery_gain": 21.7,
+      "before_gle_gap": -1.44,
+      "after_gle_gap": 0.11,
+      "gle_gap_closed": 1.55,
+      "before_scaffolding_gle": -1.4,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 51.9,
+      "after_completion_pct": 89.9,
+      "rigor_step_ups": 9,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 47.0,
+          "after_mastery": 76.0,
+          "net_gain": 29.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 58.6,
+          "after_mastery": 75.0,
+          "net_gain": 16.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 57.1,
+          "after_mastery": 76.1,
+          "net_gain": 19.0,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 55.3,
+          "after_mastery": 75.4,
+          "net_gain": 20.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 51.5,
+          "after_mastery": 75.5,
+          "net_gain": 24.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 53.9,
+          "scaffolding_gle": -1.4
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 61.3,
+          "scaffolding_gle": -1.09
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 69.5,
+          "scaffolding_gle": -0.75
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 75.6,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-E94E",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 52.6,
+      "after_mastery": 72.5,
+      "net_mastery_gain": 19.9,
+      "before_gle_gap": -1.53,
+      "after_gle_gap": -0.11,
+      "gle_gap_closed": 1.42,
+      "before_scaffolding_gle": -1.2,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 51.1,
+      "after_completion_pct": 93.8,
+      "rigor_step_ups": 7,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 46.3,
+          "after_mastery": 73.2,
+          "net_gain": 26.9,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 58.0,
+          "after_mastery": 75.3,
+          "net_gain": 17.3,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 53.6,
+          "after_mastery": 69.7,
+          "net_gain": 16.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 55.6,
+          "after_mastery": 72.6,
+          "net_gain": 17.0,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 49.5,
+          "after_mastery": 71.7,
+          "net_gain": 22.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 52.6,
+          "scaffolding_gle": -1.2
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 59.4,
+          "scaffolding_gle": -0.96
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 66.9,
+          "scaffolding_gle": -0.7
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 72.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-2BF3",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 44.3,
+      "after_mastery": 62.5,
+      "net_mastery_gain": 18.2,
+      "before_gle_gap": -2.12,
+      "after_gle_gap": -0.82,
+      "gle_gap_closed": 1.3,
+      "before_scaffolding_gle": -2.0,
+      "after_scaffolding_gle": -0.6,
+      "before_completion_pct": 54.4,
+      "after_completion_pct": 89.8,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 35.0,
+          "after_mastery": 58.3,
+          "net_gain": 23.3,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 48.9,
+          "after_mastery": 64.1,
+          "net_gain": 15.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 50.2,
+          "after_mastery": 65.1,
+          "net_gain": 14.9,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 46.6,
+          "after_mastery": 62.2,
+          "net_gain": 15.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 40.8,
+          "after_mastery": 62.8,
+          "net_gain": 22.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 44.3,
+          "scaffolding_gle": -2.0
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 50.5,
+          "scaffolding_gle": -1.52
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 57.4,
+          "scaffolding_gle": -0.99
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 62.5,
+          "scaffolding_gle": -0.6
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-8995",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 42.5,
+      "after_mastery": 59.9,
+      "net_mastery_gain": 17.4,
+      "before_gle_gap": -2.25,
+      "after_gle_gap": -1.01,
+      "gle_gap_closed": 1.24,
+      "before_scaffolding_gle": -2.0,
+      "after_scaffolding_gle": -0.6,
+      "before_completion_pct": 54.9,
+      "after_completion_pct": 89.3,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 44.5,
+          "after_mastery": 61.0,
+          "net_gain": 16.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 39.9,
+          "after_mastery": 59.6,
+          "net_gain": 19.7,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 43.6,
+          "after_mastery": 59.9,
+          "net_gain": 16.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 45.3,
+          "after_mastery": 58.8,
+          "net_gain": 13.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 39.2,
+          "after_mastery": 60.2,
+          "net_gain": 21.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 42.5,
+          "scaffolding_gle": -2.0
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 48.4,
+          "scaffolding_gle": -1.52
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.0,
+          "scaffolding_gle": -0.99
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 59.9,
+          "scaffolding_gle": -0.6
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-5BB6",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 45.2,
+      "after_mastery": 66.1,
+      "net_mastery_gain": 20.9,
+      "before_gle_gap": -2.06,
+      "after_gle_gap": -0.56,
+      "gle_gap_closed": 1.5,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 53.8,
+      "after_completion_pct": 94.8,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 42.0,
+          "after_mastery": 69.6,
+          "net_gain": 27.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 50.6,
+          "after_mastery": 65.9,
+          "net_gain": 15.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.0,
+          "after_mastery": 64.5,
+          "net_gain": 18.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 44.2,
+          "after_mastery": 62.3,
+          "net_gain": 18.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 43.2,
+          "after_mastery": 68.2,
+          "net_gain": 25.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.2,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.3,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 60.2,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 66.1,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-EEB3",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 46.5,
+      "after_mastery": 65.0,
+      "net_mastery_gain": 18.5,
+      "before_gle_gap": -1.96,
+      "after_gle_gap": -0.64,
+      "gle_gap_closed": 1.32,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 53.7,
+      "after_completion_pct": 95.6,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 42.9,
+          "after_mastery": 64.2,
+          "net_gain": 21.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 51.4,
+          "after_mastery": 65.6,
+          "net_gain": 14.2,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 49.6,
+          "after_mastery": 64.2,
+          "net_gain": 14.6,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 47.5,
+          "after_mastery": 64.8,
+          "net_gain": 17.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 41.1,
+          "after_mastery": 66.2,
+          "net_gain": 25.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.5,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.8,
+          "scaffolding_gle": -1.16
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 59.8,
+          "scaffolding_gle": -0.78
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 65.0,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-1531",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 46.0,
+      "after_mastery": 67.3,
+      "net_mastery_gain": 21.3,
+      "before_gle_gap": -2.0,
+      "after_gle_gap": -0.48,
+      "gle_gap_closed": 1.52,
+      "before_scaffolding_gle": -1.4,
+      "after_scaffolding_gle": -0.4,
+      "before_completion_pct": 57.1,
+      "after_completion_pct": 89.5,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 42.0,
+          "after_mastery": 68.0,
+          "net_gain": 26.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 52.0,
+          "after_mastery": 72.0,
+          "net_gain": 20.0,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": 0.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 44.0,
+          "after_mastery": 65.0,
+          "net_gain": 21.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 48.0,
+          "after_mastery": 66.0,
+          "net_gain": 18.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 44.0,
+          "after_mastery": 65.5,
+          "net_gain": 21.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Baseline assessment",
+          "mastery": 46.0,
+          "scaffolding_gle": -1.4
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Visual syntax cues enabled",
+          "mastery": 53.2,
+          "scaffolding_gle": -1.1
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Translation support reduced",
+          "mastery": 60.8,
+          "scaffolding_gle": -0.7
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Unassisted fluency check",
+          "mastery": 67.3,
+          "scaffolding_gle": -0.4
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-5347",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 42.2,
+      "after_mastery": 60.9,
+      "net_mastery_gain": 18.7,
+      "before_gle_gap": -2.27,
+      "after_gle_gap": -0.94,
+      "gle_gap_closed": 1.33,
+      "before_scaffolding_gle": -1.9,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 47.3,
+      "after_completion_pct": 88.9,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.7,
+          "after_mastery": 60.9,
+          "net_gain": 19.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 39.9,
+          "after_mastery": 59.3,
+          "net_gain": 19.4,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 45.1,
+          "after_mastery": 63.3,
+          "net_gain": 18.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 40.7,
+          "after_mastery": 63.4,
+          "net_gain": 22.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 43.6,
+          "after_mastery": 57.6,
+          "net_gain": 14.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 42.2,
+          "scaffolding_gle": -1.9
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 48.6,
+          "scaffolding_gle": -1.42
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.7,
+          "scaffolding_gle": -0.89
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.9,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-705F",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 50.7,
+      "after_mastery": 57.0,
+      "net_mastery_gain": 6.3,
+      "before_gle_gap": -1.66,
+      "after_gle_gap": -1.21,
+      "gle_gap_closed": 0.45,
+      "before_scaffolding_gle": -1.4,
+      "after_scaffolding_gle": -0.9,
+      "before_completion_pct": 53.3,
+      "after_completion_pct": 68.1,
+      "rigor_step_ups": 5,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 43.2,
+          "after_mastery": 51.5,
+          "net_gain": 8.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 57.9,
+          "after_mastery": 62.9,
+          "net_gain": 5.0,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 51.8,
+          "after_mastery": 57.9,
+          "net_gain": 6.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 53.6,
+          "after_mastery": 58.7,
+          "net_gain": 5.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 47.0,
+          "after_mastery": 54.0,
+          "net_gain": 7.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 50.7,
+          "scaffolding_gle": -1.4
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.8,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.2,
+          "scaffolding_gle": -1.04
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 57.0,
+          "scaffolding_gle": -0.9
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-F6B1",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 49.2,
+      "after_mastery": 69.3,
+      "net_mastery_gain": 20.1,
+      "before_gle_gap": -1.77,
+      "after_gle_gap": -0.34,
+      "gle_gap_closed": 1.43,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 52.9,
+      "after_completion_pct": 88.7,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 50.8,
+          "after_mastery": 70.3,
+          "net_gain": 19.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 48.8,
+          "after_mastery": 70.1,
+          "net_gain": 21.3,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 47.8,
+          "after_mastery": 67.5,
+          "net_gain": 19.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 51.9,
+          "after_mastery": 68.4,
+          "net_gain": 16.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 46.7,
+          "after_mastery": 70.2,
+          "net_gain": 23.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 49.2,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 56.0,
+          "scaffolding_gle": -1.16
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 63.7,
+          "scaffolding_gle": -0.78
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 69.3,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-F8E3",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 48.1,
+      "after_mastery": 64.6,
+      "net_mastery_gain": 16.5,
+      "before_gle_gap": -1.85,
+      "after_gle_gap": -0.67,
+      "gle_gap_closed": 1.18,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 46.6,
+      "after_completion_pct": 90.0,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 48.3,
+          "after_mastery": 64.5,
+          "net_gain": 16.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 47.9,
+          "after_mastery": 65.4,
+          "net_gain": 17.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 49.0,
+          "after_mastery": 65.1,
+          "net_gain": 16.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 43.9,
+          "after_mastery": 63.6,
+          "net_gain": 19.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 51.4,
+          "after_mastery": 64.4,
+          "net_gain": 13.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 48.1,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 53.7,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 60.0,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 64.6,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-7DEC",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 45.1,
+      "after_mastery": 64.3,
+      "net_mastery_gain": 19.2,
+      "before_gle_gap": -2.06,
+      "after_gle_gap": -0.69,
+      "gle_gap_closed": 1.37,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 50.0,
+      "after_completion_pct": 93.2,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 45.8,
+          "after_mastery": 66.1,
+          "net_gain": 20.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 41.4,
+          "after_mastery": 62.7,
+          "net_gain": 21.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 45.8,
+          "after_mastery": 62.1,
+          "net_gain": 16.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 50.4,
+          "after_mastery": 66.1,
+          "net_gain": 15.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 42.1,
+          "after_mastery": 64.5,
+          "net_gain": 22.4,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.1,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 51.6,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 58.9,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 64.3,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-8E60",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 37.6,
+      "after_mastery": 54.4,
+      "net_mastery_gain": 16.8,
+      "before_gle_gap": -2.6,
+      "after_gle_gap": -1.4,
+      "gle_gap_closed": 1.2,
+      "before_scaffolding_gle": -2.1,
+      "after_scaffolding_gle": -0.7,
+      "before_completion_pct": 40.9,
+      "after_completion_pct": 86.4,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 38.2,
+          "after_mastery": 54.3,
+          "net_gain": 16.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 43.0,
+          "after_mastery": 55.2,
+          "net_gain": 12.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 40.9,
+          "after_mastery": 53.1,
+          "net_gain": 12.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 34.2,
+          "after_mastery": 55.8,
+          "net_gain": 21.6,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 31.7,
+          "after_mastery": 53.6,
+          "net_gain": 21.9,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 37.6,
+          "scaffolding_gle": -2.1
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 43.3,
+          "scaffolding_gle": -1.62
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 49.7,
+          "scaffolding_gle": -1.09
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 54.4,
+          "scaffolding_gle": -0.7
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-882C",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 45.0,
+      "after_mastery": 61.9,
+      "net_mastery_gain": 16.9,
+      "before_gle_gap": -2.07,
+      "after_gle_gap": -0.86,
+      "gle_gap_closed": 1.21,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 60.7,
+      "after_completion_pct": 93.0,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 39.7,
+          "after_mastery": 61.5,
+          "net_gain": 21.8,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 50.4,
+          "after_mastery": 63.3,
+          "net_gain": 12.9,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 51.1,
+          "after_mastery": 65.2,
+          "net_gain": 14.1,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 46.3,
+          "after_mastery": 62.1,
+          "net_gain": 15.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 37.5,
+          "after_mastery": 57.4,
+          "net_gain": 19.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.0,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 50.7,
+          "scaffolding_gle": -1.16
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 57.2,
+          "scaffolding_gle": -0.78
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 61.9,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-DB30",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 44.6,
+      "after_mastery": 60.0,
+      "net_mastery_gain": 15.4,
+      "before_gle_gap": -2.1,
+      "after_gle_gap": -1.0,
+      "gle_gap_closed": 1.1,
+      "before_scaffolding_gle": -1.7,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 45.6,
+      "after_completion_pct": 85.5,
+      "rigor_step_ups": 12,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 43.9,
+          "after_mastery": 58.0,
+          "net_gain": 14.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 51.4,
+          "after_mastery": 62.9,
+          "net_gain": 11.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 50.5,
+          "after_mastery": 62.5,
+          "net_gain": 12.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 37.4,
+          "after_mastery": 57.9,
+          "net_gain": 20.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 39.8,
+          "after_mastery": 58.7,
+          "net_gain": 18.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 44.6,
+          "scaffolding_gle": -1.7
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.8,
+          "scaffolding_gle": -1.29
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.7,
+          "scaffolding_gle": -0.84
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.0,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-B68C",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 44.8,
+      "after_mastery": 64.0,
+      "net_mastery_gain": 19.2,
+      "before_gle_gap": -2.09,
+      "after_gle_gap": -0.71,
+      "gle_gap_closed": 1.38,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 50.2,
+      "after_completion_pct": 91.8,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 45.2,
+          "after_mastery": 65.2,
+          "net_gain": 20.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 44.4,
+          "after_mastery": 64.0,
+          "net_gain": 19.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 47.8,
+          "after_mastery": 64.0,
+          "net_gain": 16.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 41.8,
+          "after_mastery": 63.9,
+          "net_gain": 22.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 44.8,
+          "after_mastery": 62.9,
+          "net_gain": 18.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 44.8,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 51.3,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 58.6,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 64.0,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-3133",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 47.0,
+      "after_mastery": 65.7,
+      "net_mastery_gain": 18.7,
+      "before_gle_gap": -1.93,
+      "after_gle_gap": -0.59,
+      "gle_gap_closed": 1.34,
+      "before_scaffolding_gle": -1.3,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 59.7,
+      "after_completion_pct": 92.7,
+      "rigor_step_ups": 8,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 43.2,
+          "after_mastery": 67.0,
+          "net_gain": 23.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 53.3,
+          "after_mastery": 67.8,
+          "net_gain": 14.5,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.9,
+          "after_mastery": 64.0,
+          "net_gain": 15.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 47.9,
+          "after_mastery": 65.8,
+          "net_gain": 17.9,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 41.7,
+          "after_mastery": 63.9,
+          "net_gain": 22.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 47.0,
+          "scaffolding_gle": -1.3
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 53.4,
+          "scaffolding_gle": -1.03
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 60.5,
+          "scaffolding_gle": -0.72
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 65.7,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-580A",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 43.3,
+      "after_mastery": 60.0,
+      "net_mastery_gain": 16.7,
+      "before_gle_gap": -2.19,
+      "after_gle_gap": -1.0,
+      "gle_gap_closed": 1.19,
+      "before_scaffolding_gle": -1.8,
+      "after_scaffolding_gle": -0.6,
+      "before_completion_pct": 44.9,
+      "after_completion_pct": 93.7,
+      "rigor_step_ups": 12,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 43.9,
+          "after_mastery": 60.9,
+          "net_gain": 17.0,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 41.0,
+          "after_mastery": 57.4,
+          "net_gain": 16.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 44.9,
+          "after_mastery": 59.3,
+          "net_gain": 14.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 40.2,
+          "after_mastery": 60.1,
+          "net_gain": 19.9,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 46.5,
+          "after_mastery": 62.3,
+          "net_gain": 15.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 43.3,
+          "scaffolding_gle": -1.8
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.0,
+          "scaffolding_gle": -1.39
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 55.3,
+          "scaffolding_gle": -0.94
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.0,
+          "scaffolding_gle": -0.6
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-B268",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 46.7,
+      "after_mastery": 67.5,
+      "net_mastery_gain": 20.8,
+      "before_gle_gap": -1.95,
+      "after_gle_gap": -0.46,
+      "gle_gap_closed": 1.49,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 49.3,
+      "after_completion_pct": 91.1,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 45.4,
+          "after_mastery": 67.1,
+          "net_gain": 21.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 45.3,
+          "after_mastery": 67.6,
+          "net_gain": 22.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.7,
+          "after_mastery": 66.0,
+          "net_gain": 17.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 45.6,
+          "after_mastery": 69.2,
+          "net_gain": 23.6,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 48.5,
+          "after_mastery": 67.6,
+          "net_gain": 19.1,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.7,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 53.8,
+          "scaffolding_gle": -1.16
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 61.7,
+          "scaffolding_gle": -0.78
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 67.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-1DF4",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 46.1,
+      "after_mastery": 56.2,
+      "net_mastery_gain": 10.1,
+      "before_gle_gap": -1.99,
+      "after_gle_gap": -1.27,
+      "gle_gap_closed": 0.72,
+      "before_scaffolding_gle": -1.7,
+      "after_scaffolding_gle": -1.2,
+      "before_completion_pct": 48.7,
+      "after_completion_pct": 63.5,
+      "rigor_step_ups": 5,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 39.9,
+          "after_mastery": 53.3,
+          "net_gain": 13.4,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -1.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 48.6,
+          "after_mastery": 56.9,
+          "net_gain": 8.3,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 50.1,
+          "after_mastery": 57.7,
+          "net_gain": 7.6,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 47.5,
+          "after_mastery": 56.8,
+          "net_gain": 9.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -1.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 44.4,
+          "after_mastery": 56.3,
+          "net_gain": 11.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -1.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.1,
+          "scaffolding_gle": -1.7
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.5,
+          "scaffolding_gle": -1.53
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 53.4,
+          "scaffolding_gle": -1.34
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 56.2,
+          "scaffolding_gle": -1.2
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-4ADD",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "ADHD & Executive Function",
+      "accommodation_summary": "6-minute multimodal micro-sprints, cognitive load pacing & immediate mastery feedback",
+      "before_mastery": 55.2,
+      "after_mastery": 70.9,
+      "net_mastery_gain": 15.7,
+      "before_gle_gap": -1.34,
+      "after_gle_gap": -0.22,
+      "gle_gap_closed": 1.12,
+      "before_scaffolding_gle": -1.3,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 50.5,
+      "after_completion_pct": 92.3,
+      "rigor_step_ups": 8,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 52.7,
+          "after_mastery": 69.5,
+          "net_gain": 16.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 56.0,
+          "after_mastery": 72.5,
+          "net_gain": 16.5,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 56.9,
+          "after_mastery": 71.1,
+          "net_gain": 14.2,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 53.6,
+          "after_mastery": 71.4,
+          "net_gain": 17.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 56.8,
+          "after_mastery": 70.0,
+          "net_gain": 13.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 55.2,
+          "scaffolding_gle": -1.3
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 60.5,
+          "scaffolding_gle": -1.03
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 66.5,
+          "scaffolding_gle": -0.72
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 70.9,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-79AE",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 46.3,
+      "after_mastery": 67.5,
+      "net_mastery_gain": 21.2,
+      "before_gle_gap": -1.98,
+      "after_gle_gap": -0.46,
+      "gle_gap_closed": 1.52,
+      "before_scaffolding_gle": -1.9,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 51.6,
+      "after_completion_pct": 89.8,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.6,
+          "after_mastery": 69.5,
+          "net_gain": 27.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 51.5,
+          "after_mastery": 67.0,
+          "net_gain": 15.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 49.4,
+          "after_mastery": 66.0,
+          "net_gain": 16.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 44.9,
+          "after_mastery": 65.4,
+          "net_gain": 20.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 44.1,
+          "after_mastery": 69.6,
+          "net_gain": 25.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 46.3,
+          "scaffolding_gle": -1.9
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 53.5,
+          "scaffolding_gle": -1.42
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 61.6,
+          "scaffolding_gle": -0.89
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 67.5,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-3D07",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 35.9,
+      "after_mastery": 52.9,
+      "net_mastery_gain": 17.0,
+      "before_gle_gap": -2.72,
+      "after_gle_gap": -1.51,
+      "gle_gap_closed": 1.21,
+      "before_scaffolding_gle": -2.4,
+      "after_scaffolding_gle": -0.9,
+      "before_completion_pct": 43.7,
+      "after_completion_pct": 91.7,
+      "rigor_step_ups": 15,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 36.7,
+          "after_mastery": 51.5,
+          "net_gain": 14.8,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 41.8,
+          "after_mastery": 54.1,
+          "net_gain": 12.3,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 40.4,
+          "after_mastery": 53.9,
+          "net_gain": 13.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 30.3,
+          "after_mastery": 52.5,
+          "net_gain": 22.2,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 30.3,
+          "after_mastery": 52.5,
+          "net_gain": 22.2,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 35.9,
+          "scaffolding_gle": -2.4
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 41.7,
+          "scaffolding_gle": -1.89
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 48.1,
+          "scaffolding_gle": -1.32
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 52.9,
+          "scaffolding_gle": -0.9
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-B9B4",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "accommodation_summary": "Cross-linguistic academic vocabulary bridging, L1-aware syntax cues & oral fluency pacing",
+      "before_mastery": 44.8,
+      "after_mastery": 64.4,
+      "net_mastery_gain": 19.6,
+      "before_gle_gap": -2.09,
+      "after_gle_gap": -0.69,
+      "gle_gap_closed": 1.4,
+      "before_scaffolding_gle": -1.5,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 60.9,
+      "after_completion_pct": 94.2,
+      "rigor_step_ups": 10,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.4,
+          "after_mastery": 66.3,
+          "net_gain": 24.9,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 48.9,
+          "after_mastery": 63.6,
+          "net_gain": 14.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 49.3,
+          "after_mastery": 64.0,
+          "net_gain": 14.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 45.7,
+          "after_mastery": 64.1,
+          "net_gain": 18.4,
+          "before_scaffolding_gle": -1.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 38.7,
+          "after_mastery": 64.0,
+          "net_gain": 25.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 44.8,
+          "scaffolding_gle": -1.5
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 51.5,
+          "scaffolding_gle": -1.16
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 58.9,
+          "scaffolding_gle": -0.78
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 64.4,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-1AC9",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 43.4,
+      "after_mastery": 61.8,
+      "net_mastery_gain": 18.4,
+      "before_gle_gap": -2.19,
+      "after_gle_gap": -0.87,
+      "gle_gap_closed": 1.32,
+      "before_scaffolding_gle": -1.6,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 51.3,
+      "after_completion_pct": 90.7,
+      "rigor_step_ups": 11,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 44.1,
+          "after_mastery": 62.8,
+          "net_gain": 18.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 39.0,
+          "after_mastery": 61.5,
+          "net_gain": 22.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 45.0,
+          "after_mastery": 60.8,
+          "net_gain": 15.8,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 47.3,
+          "after_mastery": 61.6,
+          "net_gain": 14.3,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 41.6,
+          "after_mastery": 62.3,
+          "net_gain": 20.7,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 43.4,
+          "scaffolding_gle": -1.6
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.7,
+          "scaffolding_gle": -1.23
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 56.6,
+          "scaffolding_gle": -0.81
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 61.8,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-9AFC",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 38.1,
+      "after_mastery": 56.1,
+      "net_mastery_gain": 18.0,
+      "before_gle_gap": -2.56,
+      "after_gle_gap": -1.28,
+      "gle_gap_closed": 1.28,
+      "before_scaffolding_gle": -2.2,
+      "after_scaffolding_gle": -0.7,
+      "before_completion_pct": 44.9,
+      "after_completion_pct": 85.6,
+      "rigor_step_ups": 15,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 37.8,
+          "after_mastery": 56.9,
+          "net_gain": 19.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 44.5,
+          "after_mastery": 57.7,
+          "net_gain": 13.2,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 43.7,
+          "after_mastery": 56.9,
+          "net_gain": 13.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 32.3,
+          "after_mastery": 54.5,
+          "net_gain": 22.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 32.2,
+          "after_mastery": 54.5,
+          "net_gain": 22.3,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 38.1,
+          "scaffolding_gle": -2.2
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 44.2,
+          "scaffolding_gle": -1.69
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 51.1,
+          "scaffolding_gle": -1.12
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 56.1,
+          "scaffolding_gle": -0.7
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-4B41",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 40.5,
+      "after_mastery": 60.2,
+      "net_mastery_gain": 19.7,
+      "before_gle_gap": -2.39,
+      "after_gle_gap": -0.99,
+      "gle_gap_closed": 1.4,
+      "before_scaffolding_gle": -2.0,
+      "after_scaffolding_gle": -0.6,
+      "before_completion_pct": 42.0,
+      "after_completion_pct": 89.5,
+      "rigor_step_ups": 14,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 39.8,
+          "after_mastery": 60.0,
+          "net_gain": 20.2,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 46.8,
+          "after_mastery": 60.9,
+          "net_gain": 14.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 46.7,
+          "after_mastery": 60.7,
+          "net_gain": 14.0,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 34.5,
+          "after_mastery": 59.6,
+          "net_gain": 25.1,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 34.7,
+          "after_mastery": 59.8,
+          "net_gain": 25.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 40.5,
+          "scaffolding_gle": -2.0
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 47.2,
+          "scaffolding_gle": -1.52
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 54.7,
+          "scaffolding_gle": -0.99
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 60.2,
+          "scaffolding_gle": -0.6
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-7FFB",
+      "developmental_band": "Grades 6-8",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "accommodation_summary": "Low-arousal sensory UI, predictable visual schedules & pragmatic SEL cue modeling",
+      "before_mastery": 43.4,
+      "after_mastery": 62.3,
+      "net_mastery_gain": 18.9,
+      "before_gle_gap": -2.19,
+      "after_gle_gap": -0.84,
+      "gle_gap_closed": 1.35,
+      "before_scaffolding_gle": -2.2,
+      "after_scaffolding_gle": -0.7,
+      "before_completion_pct": 44.5,
+      "after_completion_pct": 91.3,
+      "rigor_step_ups": 15,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 41.4,
+          "after_mastery": 61.6,
+          "net_gain": 20.2,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 46.3,
+          "after_mastery": 59.4,
+          "net_gain": 13.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 51.4,
+          "after_mastery": 66.3,
+          "net_gain": 14.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 40.2,
+          "after_mastery": 63.8,
+          "net_gain": 23.6,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 37.7,
+          "after_mastery": 60.4,
+          "net_gain": 22.7,
+          "before_scaffolding_gle": -2.5,
+          "after_scaffolding_gle": -1.0
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 43.4,
+          "scaffolding_gle": -2.2
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 49.8,
+          "scaffolding_gle": -1.69
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 57.0,
+          "scaffolding_gle": -1.12
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 62.3,
+          "scaffolding_gle": -0.7
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-B70C",
+      "developmental_band": "Grades 3-8 (Multi-Grade)",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "accommodation_summary": "Interactive visual math manipulatives, expressive speech prompts & concept scaffolding",
+      "before_mastery": 45.7,
+      "after_mastery": 66.0,
+      "net_mastery_gain": 20.3,
+      "before_gle_gap": -2.02,
+      "after_gle_gap": -0.57,
+      "gle_gap_closed": 1.45,
+      "before_scaffolding_gle": -1.8,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 53.0,
+      "after_completion_pct": 92.9,
+      "rigor_step_ups": 13,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 47.1,
+          "after_mastery": 65.2,
+          "net_gain": 18.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 42.1,
+          "after_mastery": 64.6,
+          "net_gain": 22.5,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 48.9,
+          "after_mastery": 68.0,
+          "net_gain": 19.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 49.1,
+          "after_mastery": 66.0,
+          "net_gain": 16.9,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 41.3,
+          "after_mastery": 66.2,
+          "net_gain": 24.9,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 45.7,
+          "scaffolding_gle": -1.8
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.6,
+          "scaffolding_gle": -1.36
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 60.3,
+          "scaffolding_gle": -0.86
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 66.0,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    },
+    {
+      "learner_id": "LRN-AF63",
+      "developmental_band": "Grades 3-5",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "accommodation_summary": "Dual-coding audio synthesis, syllable/phoneme chunking & dynamic lexile bridging",
+      "before_mastery": 47.1,
+      "after_mastery": 63.8,
+      "net_mastery_gain": 16.7,
+      "before_gle_gap": -1.92,
+      "after_gle_gap": -0.73,
+      "gle_gap_closed": 1.19,
+      "before_scaffolding_gle": -1.8,
+      "after_scaffolding_gle": -0.5,
+      "before_completion_pct": 52.0,
+      "after_completion_pct": 93.7,
+      "rigor_step_ups": 13,
+      "domain_before_after": [
+        {
+          "domain": "ELA",
+          "before_mastery": 43.0,
+          "after_mastery": 65.3,
+          "net_gain": 22.3,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Math",
+          "before_mastery": 50.8,
+          "after_mastery": 63.2,
+          "net_gain": 12.4,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Science",
+          "before_mastery": 49.2,
+          "after_mastery": 64.3,
+          "net_gain": 15.1,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "SEL",
+          "before_mastery": 50.6,
+          "after_mastery": 64.8,
+          "net_gain": 14.2,
+          "before_scaffolding_gle": -1.5,
+          "after_scaffolding_gle": -0.5
+        },
+        {
+          "domain": "Speech_Fluency",
+          "before_mastery": 41.9,
+          "after_mastery": 61.4,
+          "net_gain": 19.5,
+          "before_scaffolding_gle": -2.0,
+          "after_scaffolding_gle": -0.5
+        }
+      ],
+      "milestone_checkpoints": [
+        {
+          "pilot_week": 1,
+          "stage_label": "Wk 1 Baseline",
+          "mastery": 47.1,
+          "scaffolding_gle": -1.8
+        },
+        {
+          "pilot_week": 4,
+          "stage_label": "Wk 4 Calibrated",
+          "mastery": 52.8,
+          "scaffolding_gle": -1.36
+        },
+        {
+          "pilot_week": 8,
+          "stage_label": "Wk 8 Mid-Pilot",
+          "mastery": 59.1,
+          "scaffolding_gle": -0.86
+        },
+        {
+          "pilot_week": 12,
+          "stage_label": "Wk 12 Post-Pilot",
+          "mastery": 63.8,
+          "scaffolding_gle": -0.5
+        }
+      ]
+    }
+  ],
+  "monitoring_checkins_feed": [
+    {
+      "learner_id": "LRN-4C4E",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 38,
+      "baseline_at_prompt": 55.1,
+      "post_4wk_lift_pts": 6.4
+    },
+    {
+      "learner_id": "LRN-857B",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 52,
+      "baseline_at_prompt": 50.1,
+      "post_4wk_lift_pts": 7.0
+    },
+    {
+      "learner_id": "LRN-705F",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 28,
+      "baseline_at_prompt": 53.9,
+      "post_4wk_lift_pts": 7.6
+    },
+    {
+      "learner_id": "LRN-1DF4",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 44,
+      "baseline_at_prompt": 50.6,
+      "post_4wk_lift_pts": 8.2
+    },
+    {
+      "learner_id": "LRN-896A",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 58,
+      "baseline_at_prompt": 42.4,
+      "post_4wk_lift_pts": 8.8
+    },
+    {
+      "learner_id": "LRN-63C4",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "pilot_week": 5,
+      "prompt_type": "Dosage_Routine_Nudge",
+      "review_time_seconds": 34,
+      "baseline_at_prompt": 54.4,
+      "post_4wk_lift_pts": 6.3
+    },
+    {
+      "learner_id": "LRN-C7A0",
+      "learning_profile": "ADHD & Executive Function",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 50,
+      "baseline_at_prompt": 49.2,
+      "post_4wk_lift_pts": 6.9
+    },
+    {
+      "learner_id": "LRN-C28E",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "pilot_week": 5,
+      "prompt_type": "Dosage_Routine_Nudge",
+      "review_time_seconds": 64,
+      "baseline_at_prompt": 53.3,
+      "post_4wk_lift_pts": 7.5
+    },
+    {
+      "learner_id": "LRN-BD9A",
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 40,
+      "baseline_at_prompt": 58.7,
+      "post_4wk_lift_pts": 8.1
+    },
+    {
+      "learner_id": "LRN-451F",
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "pilot_week": 5,
+      "prompt_type": "Dosage_Routine_Nudge",
+      "review_time_seconds": 56,
+      "baseline_at_prompt": 47.2,
+      "post_4wk_lift_pts": 8.7
+    },
+    {
+      "learner_id": "LRN-1CDF",
+      "learning_profile": "Dyslexia & Reading SLD",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 32,
+      "baseline_at_prompt": 54.9,
+      "post_4wk_lift_pts": 6.3
+    },
+    {
+      "learner_id": "LRN-4850",
+      "learning_profile": "ADHD & Executive Function",
+      "pilot_week": 5,
+      "prompt_type": "Dosage_Routine_Nudge",
+      "review_time_seconds": 46,
+      "baseline_at_prompt": 53.9,
+      "post_4wk_lift_pts": 6.9
+    },
+    {
+      "learner_id": "LRN-C1CD",
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "pilot_week": 5,
+      "prompt_type": "Modality_Recalibration",
+      "review_time_seconds": 62,
+      "baseline_at_prompt": 50.1,
+      "post_4wk_lift_pts": 7.5
+    }
+  ],
+  "parent_testimonials": [
+    {
+      "after_snapshot": "Follows calm predictable routine across twenty-minute blocks",
+      "attribution_label": "Parent of a Grades 3\u20135 Learner \u2022 Autism Spectrum & Sensory Pathway",
+      "before_snapshot": "Visual overload ended sessions within ten minutes",
+      "consent_record_hash": "preview-sha256-pt01-9f3a",
+      "developmental_band_label": "Grades 3\u20135",
+      "is_supervision_spotlight": false,
+      "learning_profile": "Autism Spectrum & Sensory (ASD)",
+      "outcome_theme": "Sensory-Safe Routine",
+      "redacted_quote": "When visual clutter stayed muted and transitions followed the same predictable sequence, homework stopped triggering evening overwhelm. Once comfort settled in, the Virtual Brain gradually stepped up task complexity without throwing off [my child]'s sensory rhythm.",
+      "testimonial_id": "PT-01",
+      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
+    },
+    {
+      "after_snapshot": "Completes 90% of reading blocks independently",
+      "attribution_label": "Parent of a Grades 3\u20135 Learner \u2022 Dyslexia & Reading SLD Pathway",
+      "before_snapshot": "Nightly resistance over multi-paragraph decoding prompts",
+      "consent_record_hash": "preview-sha256-pt02-4b8c",
+      "developmental_band_label": "Grades 3\u20135",
+      "is_supervision_spotlight": false,
+      "learning_profile": "Dyslexia & Reading SLD",
+      "outcome_theme": "Reading Confidence",
+      "redacted_quote": "Paired audio narration and syllable chunking gave [my child] a way to unpack dense passages without waiting for an adult to read every line aloud. Within two months, structured audio hints tapered down as decoding stamina caught up.",
+      "testimonial_id": "PT-02",
+      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
+    },
+    {
+      "after_snapshot": "Finishes six-minute micro-sprints without constant prompting",
+      "attribution_label": "Parent of a Grades 6\u20138 Learner \u2022 ADHD & Executive Function Pathway",
+      "before_snapshot": "Abandoned long text lessons after five minutes",
+      "consent_record_hash": "preview-sha256-pt03-7d2e",
+      "developmental_band_label": "Grades 6\u20138",
+      "is_supervision_spotlight": false,
+      "learning_profile": "ADHD & Executive Function",
+      "outcome_theme": "Homework Peace & Independence",
+      "redacted_quote": "Breaking assignments into focused six-minute sprints removed the wall of dread that used to stall a fifteen-minute text lesson right at the start. Now checklists get cleared in one sitting while scaffolding fades in the background.",
+      "testimonial_id": "PT-03",
+      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
+    },
+    {
+      "after_snapshot": "Reasons aloud through visual math steps calmly",
+      "attribution_label": "Parent of a Multi-Grade Learner \u2022 Speech-Language & Dyscalculia Pathway",
+      "before_snapshot": "Stalled whenever multi-step word problems lacked visuals",
+      "consent_record_hash": "preview-sha256-pt04-1c5f",
+      "developmental_band_label": "Grades 3\u20138",
+      "is_supervision_spotlight": false,
+      "learning_profile": "Speech-Language & Dyscalculia SLD",
+      "outcome_theme": "Homework Peace & Independence",
+      "redacted_quote": "Interactive number-line visuals and short expressive prompts helped turn abstract word problems into concrete steps [my child] could talk through. Fewer adult rescues are needed because the pacing waits for real comprehension before advancing.",
+      "testimonial_id": "PT-04",
+      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
+    },
+    {
+      "after_snapshot": "Transfers academic vocabulary across subjects with confidence",
+      "attribution_label": "Parent of a Multi-Grade Learner \u2022 Bilingual / ELL Academic Transfer Pathway",
+      "before_snapshot": "Understood concepts orally but froze on English phrasing",
+      "consent_record_hash": "preview-sha256-pt05-8a6b",
+      "developmental_band_label": "Grades 3\u20138",
+      "is_supervision_spotlight": false,
+      "learning_profile": "Bilingual / ELL Academic Transfer",
+      "outcome_theme": "Bilingual Classroom Confidence",
+      "redacted_quote": "Having first-language academic bridges right beside English science and ELA terms stopped vocabulary barriers from hiding what [my child] already knew. Over the term those translation supports gently stepped back as independent reading fluency grew.",
+      "testimonial_id": "PT-05",
+      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
+    },
+    {
+      "after_snapshot": "Under-one-minute mobile review keeps home rhythm aligned",
+      "attribution_label": "Parent of a Grades 3\u20135 Learner \u2022 ADHD & Executive Function Pathway",
+      "before_snapshot": "Parents lacked quick signal on mid-week stalling",
+      "consent_record_hash": "preview-sha256-pt06-3e9d",
+      "developmental_band_label": "Grades 3\u20135",
+      "is_supervision_spotlight": true,
+      "learning_profile": "ADHD & Executive Function",
+      "outcome_theme": "Sub-Minute Parent Visibility",
+      "redacted_quote": "That Week 5 mobile check-in took under a minute between evening errands\u2014just one tap to confirm a shorter visual warm-up instead of a long lecture. Seeing completion rebound right afterward made support feel sustainable at home.",
+      "testimonial_id": "PT-06",
+      "verification_status": "COMPOSITE_PILOT_FEEDBACK_PREVIEW"
+    }
+  ]
+}

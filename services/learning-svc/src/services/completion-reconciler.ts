@@ -57,6 +57,7 @@ import {
   type MasteryMovement,
 } from "./mastery-signal-emitter.js";
 import { applyScaffoldEvidence, type ScaffoldLevels, type SessionSkillEvidence } from "./scaffold-fading.js";
+import { resolveGraphEvidenceKeying } from "./graph-evidence.js";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -115,13 +116,16 @@ interface ShellSessionRow {
 }
 
 interface ShellData {
-  lesson: { title: string; skillCode: string; nextUp?: unknown; homeworkTie?: unknown };
+  lesson: { title: string; skillCode: string; nextUp?: unknown; homeworkTie?: unknown; steps: unknown[] };
   state: LessonShellState;
   renderProfile: unknown;
   adaptation?: { masteryBySkill?: Record<string, number>; difficultyBand?: string };
   tutorSlug: string;
   mode: "lesson" | "homework";
   templateId?: string;
+  /** BX01 graph annotation persisted at prepare (absent on pre-BX01 sessions). */
+  graphSkillIds?: string[] | null;
+  evidenceRole?: "graph" | "practice_only" | null;
 }
 
 function shellOf(row: { sessionData: unknown }): ShellData | null {
@@ -142,13 +146,59 @@ function gradedOf(state: LessonShellState) {
   return { graded, independent, correct, guided };
 }
 
-/** Expected outbox keys for one completed shell session, honoring the same
- *  env gates the completion-path emitters honor. */
-export function expectedOutboxKeys(row: { id: string; learnerId: string; subject: string }, gradedCount: number): string[] {
+/**
+ * The evidence facts that decide WHICH durable effects a completion leaves
+ * behind — derived identically by the completion route, this reconciler and
+ * the completion receipt, so the three can never disagree about what
+ * "complete" means for one session (B11).
+ */
+export interface CompletionEvidenceCounts {
+  /** Graded outcomes (correct / incorrect / support), guided included. */
+  graded: number;
+  /** Graded minus guided practice — the only evidence a mastery claim may use. */
+  independent: number;
+  /** A practice_only template (homework frame) emits no graph-skill evidence. */
+  practiceOnly: boolean;
+}
+
+/** Derive the evidence counts from a stored shell exactly as the route does. */
+export function completionEvidenceCounts(shell: {
+  state: LessonShellState;
+  lesson: { skillCode: string; steps: unknown[] };
+  templateId?: string;
+  graphSkillIds?: string[] | null;
+  evidenceRole?: "graph" | "practice_only" | null;
+}): CompletionEvidenceCounts {
+  const { graded, independent } = splitIndependentEvidence(shell.state.outcomes);
+  const keying = resolveGraphEvidenceKeying({
+    lesson: shell.lesson as never,
+    templateId: shell.templateId ?? "",
+    graphSkillIds: shell.graphSkillIds ?? null,
+    evidenceRole: shell.evidenceRole ?? null,
+  });
+  return { graded: graded.length, independent: independent.length, practiceOnly: keying.practiceOnly };
+}
+
+/**
+ * Expected outbox keys for one completed shell session, honoring the same
+ * env gates AND the same evidence gates the completion-path emitters honor:
+ *   - mastery-signals   only with INDEPENDENT evidence on a graph-keyed
+ *                        session (a reflection-only, all-guided or
+ *                        practice_only completion moves no level);
+ *   - mastery-observations only with GRADED steps on a graph-keyed session
+ *                        (guided steps ride as `supported`, never as the
+ *                        subject-movement proxy a zero-step batch degraded
+ *                        to before B11);
+ *   - brain fold + scaffold commands only with independent evidence.
+ */
+export function expectedOutboxKeys(
+  row: { id: string; learnerId: string; subject: string },
+  evidence: CompletionEvidenceCounts,
+): string[] {
   const keys: string[] = [];
-  if (profileRecommendationsV2Enabled()) keys.push(`mastery-signals:${row.id}`);
-  if (masteryModelEnabled()) keys.push(`mastery-observations:${row.id}:${row.learnerId}`);
-  if (gradedCount > 0) {
+  if (profileRecommendationsV2Enabled() && !evidence.practiceOnly && evidence.independent > 0) keys.push(`mastery-signals:${row.id}`);
+  if (masteryModelEnabled() && !evidence.practiceOnly && evidence.graded > 0) keys.push(`mastery-observations:${row.id}:${row.learnerId}`);
+  if (evidence.independent > 0) {
     keys.push(masteryFoldCommandKey(row.id, projectionSubjectKeys(row.subject).projectionKey));
     keys.push(scaffoldCommandKey(row.id));
   }
@@ -200,8 +250,7 @@ async function scanGaps(
     const shell = shellOf(row);
     if (!shell?.state?.outcomes) continue;
     shells.set(row.id, shell);
-    const { independent } = gradedOf(shell.state);
-    const keys = expectedOutboxKeys(row, independent.length);
+    const keys = expectedOutboxKeys(row, completionEvidenceCounts(shell));
     expectedBySession.set(row.id, keys);
     allKeys.push(...keys);
   }
@@ -319,10 +368,12 @@ async function backfillSession(
 
   // Same fallback fold the completion route applies when the owner's
   // projection is unavailable: durable INDEPENDENT evidence only, never
-  // invented, never a guided pass (C03).
+  // invented, never a guided pass (C03). B11: with NO independent evidence
+  // the subject stays where it started — a reflection-only or all-guided
+  // completion is not a half-right one.
   const masteryUpdates: Record<string, number> = {
     // Percent in, percent out (same scale as the owner's subjectAfter).
-    [familyKey]: foldSubjectMastery(state.masteryStart, independent.length ? correct / independent.length : 0.5),
+    [familyKey]: independent.length ? foldSubjectMastery(state.masteryStart, correct / independent.length) : state.masteryStart,
   };
   const movements: MasteryMovement[] = Object.entries(masteryUpdates).map(([skill, after]) => ({
     skillId: skill,
@@ -331,10 +382,20 @@ async function backfillSession(
     after: (after as number) / 100,
   }));
 
+  // BX01/B11: the SAME graph-skill keying the completion route applies, so
+  // a back-filled observation or scaffold row carries the evidence identity
+  // the sequencer and the model read — never a display code the route would
+  // not have written.
+  const keying = resolveGraphEvidenceKeying({
+    lesson: shell.lesson as never,
+    templateId: shell.templateId ?? "",
+    graphSkillIds: shell.graphSkillIds ?? null,
+    evidenceRole: shell.evidenceRole ?? null,
+  });
   const savedMastery = (shell.adaptation?.masteryBySkill ?? {}) as Record<string, number>;
   const perSkill = new Map<string, { correct: number; n: number; guided: number }>();
   for (const o of graded) {
-    const key = o.skillCode || shell.lesson.skillCode;
+    const key = keying.keyOf(o);
     const cur = perSkill.get(key) ?? { correct: 0, n: 0, guided: 0 };
     if (o.practice === "guided") {
       cur.guided += 1; // scaffolded work: counted, never credited
@@ -427,7 +488,7 @@ async function backfillSession(
       subject: subjectKey ?? row.subject,
       steps: graded.map((o) => ({
         stepId: o.stepId,
-        skillId: o.skillCode || shell.lesson.skillCode,
+        skillId: keying.keyOf(o),
         correct: o.result === "correct",
         // C03: guided practice (the explainer narrated this step's answer)
         // is emitted as supported, never as fresh independent mastery.
@@ -465,7 +526,7 @@ async function backfillSession(
         attempted: s.n,
         correct: s.correct,
         supports: independent.filter(
-          (o) => (o.skillCode || shell.lesson.skillCode) === skillCode && o.result === "support",
+          (o) => keying.keyOf(o) === skillCode && o.result === "support",
         ).length,
         guided: s.guided,
       }));

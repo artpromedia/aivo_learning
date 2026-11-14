@@ -1,7 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { verifyJWT } from "@aivo/security";
 import { learnerAccessibilityPrefs, learnerSettings, learners } from "@aivo/db";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import {
   ACCESSIBILITY_DEFAULTS,
   ACCESSIBILITY_FIELDS,
@@ -240,9 +240,12 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
     });
 
     if (existing) {
+      // B14: the row carries ONE optimistic-concurrency version shared with
+      // the baseline access-preferences PUT; every writer bumps it so a
+      // concurrent baseline write sees this change as a stale_version.
       await db
         .update(learnerAccessibilityPrefs)
-        .set({ prefs: next, updatedAt: new Date() })
+        .set({ prefs: next, updatedAt: new Date(), version: sql`${learnerAccessibilityPrefs.version} + 1` })
         .where(eq(learnerAccessibilityPrefs.learnerId, canonicalLearnerId));
       await emitAssessmentAudit({
         db,
@@ -254,7 +257,7 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
         resourceType: "accessibility_preferences",
         details: { action: "updated", fields: Object.keys(patch) },
       });
-      return { status: "updated", learnerId: canonicalLearnerId, prefs: next };
+      return { status: "updated", learnerId: canonicalLearnerId, prefs: next, version: Number(existing.version ?? 1) + 1 };
     }
 
     await db
@@ -270,7 +273,7 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
       resourceType: "accessibility_preferences",
       details: { action: "created", fields: Object.keys(patch) },
     });
-    return { status: "created", learnerId: canonicalLearnerId, prefs: next };
+    return { status: "created", learnerId: canonicalLearnerId, prefs: next, version: 1 };
   });
 
   // Read. Returns { prefs: null } when nothing has been stored (client applies
@@ -298,7 +301,7 @@ export async function registerAccessibilityPreferencesRoutes(app: FastifyInstanc
       .where(eq(learnerAccessibilityPrefs.learnerId, access.learner.id))
       .limit(1);
 
-    if (!row) return reply.status(200).send({ prefs: null });
-    return reply.status(200).send({ prefs: row.prefs as AccessibilityProfile });
+    if (!row) return reply.status(200).send({ prefs: null, version: 0 });
+    return reply.status(200).send({ prefs: row.prefs as AccessibilityProfile, version: Number(row.version ?? 1) });
   });
 }

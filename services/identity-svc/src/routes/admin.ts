@@ -11,7 +11,7 @@ import {
   districtAdminInvites,
   loadSchoolAssignments,
 } from "@aivo/db";
-import { signJWT, verifyJWT } from "@aivo/security";
+import { isPlatformRole, signJWT, verifyJWT } from "@aivo/security";
 import {
   getAdminStatsSchema,
   getAdminUsersSchema,
@@ -49,6 +49,11 @@ import {
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
 import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import {
+  LegacyUserMutationError,
+  mutateLegacyCustomerUser,
+  type LegacyUserMutationInput,
+} from "../lib/legacy-user-mutation.js";
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -136,6 +141,38 @@ async function requireAdmin(req: any, reply: any) {
   }
 }
 
+/**
+ * Run one legacy `/api/admin/users/:id` mutation. Returns the updated safe
+ * projection, or `null` after sending the refusal (`{ error, code }`) — the
+ * refusal is answered here so it reads the same under any error handler.
+ */
+async function runLegacyUserMutation(
+  db: any,
+  req: any,
+  reply: any,
+  input: Pick<LegacyUserMutationInput, "id" | "action" | "patch">,
+) {
+  try {
+    return await mutateLegacyCustomerUser(
+      db,
+      {
+        ...input,
+        actor: req.user,
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+      },
+      // Runs inside the mutation's transaction: the hash-chained audit row
+      // commits with the change, or the change does not happen.
+      (tx, row) => appendAudit(tx, "admin_audit_log", adminAuditLog, row),
+    );
+  } catch (err) {
+    if (err instanceof LegacyUserMutationError) {
+      reply.status(err.statusCode).send({ error: err.message, code: err.code });
+      return null;
+    }
+    throw err;
+  }
+}
 
 export async function registerAdminRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -323,47 +360,16 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
-      const body = req.body as any;
+      const body = (req.body ?? {}) as Record<string, unknown>;
 
-      const [existing] = await db
-        .select({ id: users.id })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-
-      const allowedFields: Record<string, any> = {};
-      if (body.name !== undefined) allowedFields.name = body.name;
-      if (body.email !== undefined) allowedFields.email = body.email;
-      if (body.role !== undefined) allowedFields.role = body.role;
-      if (body.tenantId !== undefined) allowedFields.tenantId = body.tenantId || null;
-      if (body.avatarUrl !== undefined) allowedFields.avatarUrl = body.avatarUrl;
-
-      if (Object.keys(allowedFields).length === 0) {
-        return reply.status(400).send({ error: "No valid fields to update" });
-      }
-
-      allowedFields.updatedAt = new Date();
-
-      const [updated] = await db
-        .update(users)
-        .set(allowedFields)
-        .where(eq(users.id, id))
-        .returning();
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.updated",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: { changed: Object.keys(allowedFields).filter((k) => k !== "updatedAt") },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: updated.tenantId || null,
+      // Customer-account alias only: no role / tenant moves, no platform-staff
+      // targets; row lock, session revocation and audit in one transaction.
+      const updated = await runLegacyUserMutation(db, req, reply, {
+        id,
+        action: "update",
+        patch: body,
       });
+      if (!updated) return reply;
 
       return { user: updated };
     },
@@ -377,45 +383,9 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     },
     async (req, reply) => {
       const { id } = req.params as { id: string };
-      const adminUser = (req as any).user;
 
-      if (id === adminUser.sub) {
-        return reply.status(400).send({ error: "Cannot deactivate yourself" });
-      }
-
-      const [existing] = await db
-        .select({ id: users.id, deactivatedAt: users.deactivatedAt })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-
-      if (existing.deactivatedAt) {
-        return reply.status(400).send({ error: "User is already deactivated" });
-      }
-
-      const [updated] = await db
-        .update(users)
-        .set({
-          deactivatedAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id))
-        .returning();
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.deactivated",
-        actorId: adminUser.sub,
-        actorEmail: adminUser.email || "",
-        actorRole: adminUser.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: { deactivatedAt: updated.deactivatedAt },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: updated.tenantId || null,
-      });
+      const updated = await runLegacyUserMutation(db, req, reply, { id, action: "deactivate" });
+      if (!updated) return reply;
 
       return { user: { id: updated.id, deactivatedAt: updated.deactivatedAt } };
     },
@@ -423,41 +393,17 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
   app.post(
     "/api/admin/users/:id/reactivate",
-    { schema: adminUsersByIdReactivateSchema, preHandler: platformCapabilityPreHandler("users.manage") },
+    {
+      schema: adminUsersByIdReactivateSchema,
+      // Restoring an account restores its authority: same fresh step-up the
+      // managed staff reactivation requires.
+      preHandler: [platformCapabilityPreHandler("users.manage"), requireStepUp("role:change")],
+    },
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
-      const [existing] = await db
-        .select({ id: users.id, deactivatedAt: users.deactivatedAt })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-      if (!existing.deactivatedAt)
-        return reply.status(400).send({ error: "User is not deactivated" });
-
-      const [updated] = await db
-        .update(users)
-        .set({
-          deactivatedAt: null,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id))
-        .returning();
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.reactivated",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: {},
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: updated.tenantId || null,
-      });
+      const updated = await runLegacyUserMutation(db, req, reply, { id, action: "reactivate" });
+      if (!updated) return reply;
 
       return { user: { id: updated.id, deactivatedAt: updated.deactivatedAt } };
     },
@@ -472,38 +418,17 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     async (req: any, reply) => {
       const { id } = req.params as { id: string };
 
-      const [existing] = await db
-        .select({ id: users.id, email: users.email, tenantId: users.tenantId })
-        .from(users)
-        .where(eq(users.id, id))
-        .limit(1);
-      if (!existing) return reply.status(404).send({ error: "User not found" });
-
       const tempPassword = crypto.randomBytes(8).toString("base64url");
-
-      await db
-        .update(users)
-        .set({
-          passwordHash: await argon2.hash(tempPassword),
-          updatedAt: new Date(),
-        })
-        .where(eq(users.id, id));
-
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.password_reset_by_admin",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: id,
-        details: { email: existing.email },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: existing.tenantId || null,
+      // The temporary password is single-purpose: every existing session is
+      // revoked and the account must choose a new password at next sign-in.
+      const updated = await runLegacyUserMutation(db, req, reply, {
+        id,
+        action: "reset-password",
+        patch: { passwordHash: await argon2.hash(tempPassword) },
       });
+      if (!updated) return reply;
 
-      return { temporaryPassword: tempPassword, email: existing.email };
+      return { temporaryPassword: tempPassword, email: updated.email };
     },
   );
 
@@ -860,6 +785,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           : {}),
         impersonatedBy: adminUser.sub,
         impersonationStartedAt: startedAt,
+        // The operator's own login session (R7): /impersonate/end hands the
+        // operator a token for THIS session again, and only while it is
+        // still live — ending an impersonation never resurrects a revoked
+        // operator session.
+        ...(typeof adminUser.sid === "string" ? { impersonatorSid: adminUser.sid } : {}),
       });
 
       // Sprint 4: write IMPERSONATION_STARTED into the hash-chained admin
@@ -931,6 +861,34 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       if (!admin) {
         return reply.status(404).send({ error: "Original admin not found" });
       }
+      // R7: the returned operator token must belong to a live operator
+      // login session, or the per-request authority check refuses it on
+      // first use. Bind it to the session that started the impersonation
+      // and refuse (sign in again) when that session is gone, the account is
+      // deactivated, or it no longer holds a platform role.
+      const impersonatorSid =
+        typeof payload.impersonatorSid === "string" ? payload.impersonatorSid : null;
+      const [liveOperatorSession] = impersonatorSid
+        ? await db
+            .select({ id: sessions.id })
+            .from(sessions)
+            .innerJoin(users, eq(users.id, sessions.userId))
+            .where(
+              and(
+                sql`${sessions.id}::text = ${impersonatorSid}`,
+                eq(sessions.userId, admin.id),
+                gt(sessions.expiresAt, new Date()),
+                isNull(users.deactivatedAt),
+              ),
+            )
+            .limit(1)
+        : [];
+      if (!liveOperatorSession || !isPlatformRole(admin.role)) {
+        return reply.status(401).send({
+          error: "The operator session that started this impersonation is no longer active; sign in again.",
+          code: "operator_session_inactive",
+        });
+      }
 
       const durationMs = payload.impersonationStartedAt
         ? Date.now() - payload.impersonationStartedAt
@@ -956,6 +914,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         role: admin.role,
         email: admin.email || "",
         name: admin.name,
+        token_use: "access",
+        sid: impersonatorSid,
       });
 
       return {
@@ -1009,35 +969,33 @@ export async function registerAdminRoutes(app: FastifyInstance) {
     async (req: any, reply) => {
       const { name, email, role, tenantId } = req.body as any;
 
+      // Platform staff are never minted here: this alias creates a row with a
+      // temporary password and nothing else, while the staff lifecycle
+      // (/api/admin/staff) owns invitation, MFA policy and session
+      // governance. Refused before anything is read or written.
+      if (isPlatformRole(role)) {
+        return reply.status(409).send({
+          error: "Platform staff accounts are created through the staff lifecycle",
+          code: "managed_operator_lifecycle_required",
+        });
+      }
+
       const existing = await db.select().from(users).where(eq(users.email, email)).limit(1);
       if (existing.length > 0) {
         return reply.status(409).send({ error: "A user with this email already exists" });
       }
 
-      const INTERNAL_ROLES = [
-        "SALES",
-        "MARKETING",
-        "CUSTOMER_CARE",
-        "SUPPORT",
-        "FINANCE",
-        "DEVOPS",
-        "PLATFORM_ADMIN",
-      ];
-      const needsTenant = !INTERNAL_ROLES.includes(role);
-
-      if (needsTenant && !tenantId) {
+      // Every role this alias still creates is a customer role: tenant-bound.
+      if (!tenantId) {
         return reply.status(400).send({ error: "tenantId is required for non-internal roles" });
       }
-
-      if (needsTenant && tenantId) {
-        const [tenant] = await db
-          .select({ id: tenants.id })
-          .from(tenants)
-          .where(eq(tenants.id, tenantId))
-          .limit(1);
-        if (!tenant) {
-          return reply.status(400).send({ error: "Invalid tenantId — tenant not found" });
-        }
+      const [tenant] = await db
+        .select({ id: tenants.id })
+        .from(tenants)
+        .where(eq(tenants.id, tenantId))
+        .limit(1);
+      if (!tenant) {
+        return reply.status(400).send({ error: "Invalid tenantId — tenant not found" });
       }
 
       const tempPassword = crypto.randomBytes(6).toString("base64url");
@@ -1049,7 +1007,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           passwordHash: await argon2.hash(tempPassword),
           name,
           role: role as any,
-          ...(needsTenant && tenantId ? { tenantId } : {}),
+          tenantId,
         })
         .returning();
 

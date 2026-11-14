@@ -183,6 +183,14 @@ env:
   FROM_NAME: "AIVO Learning"
   SALES_EMAIL: "sales@aivolearning.com"
   SUPPORT_EMAIL: "support@aivolearning.com"
+  # SEC-3 (red team 2026-11-04) — on-call safety moderator inbox. comms-svc
+  # pages it on every hard Speech Buddy flag (self-harm, abuse disclosure) and
+  # REFUSES TO BOOT without a deliverable address (services/comms-svc/src/
+  # boot-env.ts; the old safety@aivo.local fallback is gone). ai-svc reads the
+  # same variable for its high-severity moderation alerts. OPERATOR STEP
+  # before this release deploys: the inbox must exist and be monitored
+  # (15-minute SLA).
+  SAFETY_MODERATOR_EMAIL: "safety@aivolearning.com"
   # COMM-009 — first-choice transactional-email sender; the other configured
   # provider (Postmark <-> SendGrid) is automatic failover. Flip to "sendgrid"
   # to make SendGrid primary once its key is in Vault and the domain is

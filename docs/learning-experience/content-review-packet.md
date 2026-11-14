@@ -4,7 +4,7 @@
 
 **For:** qualified educators reviewing new AIVO learning content before it can be presented as reviewed.
 
-**Items:** 34 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
+**Items:** 35 · **Content fingerprints:** each item below carries a fingerprint (sha256 digest) of its exact wording. Your approval applies to that wording only; if the content is edited later, it returns to draft and needs a new review.
 
 ## How this works
 
@@ -60,6 +60,7 @@ Until every listed group has approved an item, the product keeps showing it as *
 32. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Forge (Engineering): 3 lessons** (`studio-practice-lessons.forge` v1)
 33. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Compass (Executive Function & Life Skills): 4 lessons** (`studio-practice-lessons.compass` v1)
 34. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Muse (Art): 12 lessons** (`studio-practice-lessons.muse` v1)
+35. Studio practice lessons: one tutor's lesson list (shown to learners): **Studio practice lessons for Nova (Math) with a pinned studio: 2 lessons** (`studio-practice-lessons.nova.pinned-studio` v1)
 
 ---
 
@@ -2909,6 +2910,85 @@ After any choice: "Thanks. {tutor} will use that to plan what comes next."
   "contentKey": "studio-practice-lessons.muse",
   "contentVersion": 1,
   "contentDigest": "2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889",
+  "reviewer": {
+    "id": "<reviewer email or SSO id>",
+    "name": "<name>",
+    "qualification": "<certified_teacher | curriculum_specialist>",
+    "qualificationDetail": "<subject, grade band, licence>"
+  },
+  "decision": "<approved | changes_requested>",
+  "notes": "<required for changes_requested>",
+  "reviewedAt": "<YYYY-MM-DD from the signature>"
+}
+```
+
+</details>
+
+---
+
+## 35. Studio practice lessons: one tutor's lesson list (shown to learners): Studio practice lessons for Nova (Math) with a pinned studio: 2 lessons
+
+`studio_practice_lessons` · key `studio-practice-lessons.nova.pinned-studio` · version 1 · fingerprint `c9a24f6e6c7ad87ff09116c0970acc1dd2064bfdcaf0814e58c4053fed90b353`
+
+**Where it is used:** Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts the Nova studio listed with it, built from the fixed example shown (not the studio the skill's own topic row gives it elsewhere), for the skill listed, and is unscored practice.
+
+### Content
+
+**Tutor:** Nova · **Subject:** Math · **Lessons:** 2
+
+| Title | Description | Skill | Grade band | Studio |
+|---|---|---|---|---|
+| Multistep percent problems | I can chain proportional steps to solve problems about tax, tips, discounts, interest, and percent change. | `ccss-math.7.RP.A.3` | 7 | finance ledger |
+| Connect sequence rules with repeated change | I can switch between finding a term directly and finding it from the term before it. | `ccss-math.HSF.BF.A.2` | 9 | logic graph |
+
+**Pinned studio for "Multistep percent problems"** (finance ledger, values from NOVA_PROPOSED_TOPICS M20:discount_tax): `{"kind":"finance_ledger","focus":"discount_tax","priceCents":4000,"discountBasisPoints":2500,"taxBasisPoints":800}`
+
+- "What is the total after 25% off $40.00, then 8% tax?" (why: "Take the discount first, then calculate tax on the reduced price.")
+- "25% of $40.00 is $10.00; the reduced price is $30.00. Tax is $2.40, so the total is $32.40." (why: "Track each amount in cents and apply each rate to the balance named by the situation.")
+- "For any money decision, identify the starting amount, each change, and the order in which changes apply."
+- Guided try: "What is the total after 10% off $60.00, then 5% tax?" · Choices: "$53.70" · "$56.70" · "$57.00"
+
+**Pinned studio for "Connect sequence rules with repeated change"** (logic graph, values from NOVA_PROPOSED_TOPICS M19:recursion_trace): `{"kind":"logic_graph","focus":"recursion_trace","a1":3,"add":4,"n":5}`
+
+- "If a₁ = 3 and each term adds 4, what is a5?" (why: "From a₁ to aₙ there are n − 1 additions, not n.")
+- "a5 = 3 + (5 − 1) × 4 = 19." (why: "A valid conclusion follows from the rule and all relevant cases, not from a convenient example.")
+- "For a new logic problem, state the rule, test its cases, and distinguish evidence from proof."
+- Guided try: "If a₁ = 4 and each term adds 3, what is a4?" · Choices: "13" · "16" · "10"
+
+### Checklist
+
+- [ ] Each title and description is accurate for the subject and matches the skill named beside it.
+- [ ] Each lesson suits the grade band it is listed under.
+- [ ] The studio named for each lesson is a sensible way to model that skill.
+- [ ] Wording is short, concrete and child-facing; no jargon the learner has not met.
+- [ ] Nothing names a grade, a level, a diagnosis or a deficit.
+- [ ] The studio pinned in each lesson (its example, numbers, captions and guided choices) is correct and is a sensible model of the skill named beside it, although it is not the studio the skill gets in other lessons.
+- [ ] The worked example's answer is right, and the guided try's choices include exactly one right answer.
+
+### Sign-off
+
+**Certified Math teacher for the stated grade band** (qualification: `certified_teacher` or `curriculum_specialist`) — Checks accuracy of the content and that it fits the age/grade it is offered to.
+
+| Field | Entry |
+|---|---|
+| Reviewer name | |
+| Reviewer id (work email or SSO id) | |
+| Qualification (one of the codes above) | |
+| Qualification detail (e.g. subject, grade band, licence/registration) | |
+| Decision | ☐ Approve ☐ Changes requested |
+| Notes (required for changes requested) | |
+| Date | |
+| Signature | |
+
+<details><summary>Operator: recording payload (POST /api/learning/content-reviews, platform admin)</summary>
+
+```json
+{
+  "clientRequestId": "review-studio-practice-lessons.nova.pinned-studio-v1-<reviewer>",
+  "contentKind": "studio_practice_lessons",
+  "contentKey": "studio-practice-lessons.nova.pinned-studio",
+  "contentVersion": 1,
+  "contentDigest": "c9a24f6e6c7ad87ff09116c0970acc1dd2064bfdcaf0814e58c4053fed90b353",
   "reviewer": {
     "id": "<reviewer email or SSO id>",
     "name": "<name>",

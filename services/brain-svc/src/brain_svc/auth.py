@@ -1,3 +1,4 @@
+import hmac
 import logging
 import os
 import time
@@ -58,7 +59,11 @@ def require_auth(
     # Trusted inter-service caller: a valid shared service token stands in for a
     # user. The calling service is responsible for its own authz (web-v2's BFF
     # runs requireSession + requireRole + requireLearnerScope before proxying).
-    if INTERNAL_SERVICE_TOKEN and x_service_token == INTERNAL_SERVICE_TOKEN:
+    if (
+        INTERNAL_SERVICE_TOKEN
+        and x_service_token is not None
+        and hmac.compare_digest(x_service_token.encode(), INTERNAL_SERVICE_TOKEN.encode())
+    ):
         return AuthClaims(sub="service", email="", role="service")
 
     if credentials is None:

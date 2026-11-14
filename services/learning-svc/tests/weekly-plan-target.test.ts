@@ -232,9 +232,28 @@ test("fetchCompletedWeeklyObjectiveIndexes reads only COMPLETED sessions pinned 
   await boot();
   const { fetchCompletedWeeklyObjectiveIndexes } = await import("../src/services/weekly-plan-target.js");
   const dbmod = await import("@aivo/db");
-  const { lessonSessions } = dbmod as any;
-  const planId = randomUUID();
-  const otherPlanId = randomUUID();
+  const { lessonSessions, weeklyPlans } = dbmod as any;
+  const texts = ["Evidence zero", "Evidence one", "Evidence two"];
+  const mkPlan = async () => {
+    const [row] = await db
+      .insert(weeklyPlans)
+      .values({
+        tenantId: ids.tenantId,
+        createdBy: ids.teacherId,
+        scopeType: "LEARNER",
+        scopeId: ids.learnerId,
+        subject: "evidence",
+        weekStart: isoDay(-40),
+        weekEnd: isoDay(-34),
+        objectives: texts.map((text, orderIndex) => ({ id: randomUUID(), orderIndex, text })),
+        state: "READY",
+      })
+      .returning();
+    return row.id as string;
+  };
+  const planId = await mkPlan();
+  const otherPlanId = await mkPlan();
+  // The block the lesson shell persists at launch (plan, revision, position, wording).
   const mkSession = async (status: string, objectiveIndex: number | null, pinnedPlanId: string | null) => {
     await db.insert(lessonSessions).values({
       tenantId: ids.tenantId,
@@ -243,7 +262,14 @@ test("fetchCompletedWeeklyObjectiveIndexes reads only COMPLETED sessions pinned 
       subject: "math",
       status,
       curriculumProvenance: pinnedPlanId
-        ? { weeklyPlan: { id: pinnedPlanId, objectiveIndex } }
+        ? {
+            weeklyPlan: {
+              id: pinnedPlanId,
+              revision: 1,
+              objectiveIndex,
+              objectiveText: objectiveIndex === null ? null : texts[objectiveIndex],
+            },
+          }
         : {},
     });
   };
@@ -255,6 +281,8 @@ test("fetchCompletedWeeklyObjectiveIndexes reads only COMPLETED sessions pinned 
 
   const completed = await fetchCompletedWeeklyObjectiveIndexes(db, ids.learnerId, planId);
   assert.deepEqual([...completed].sort(), [0, 2]);
+  // A plan that does not exist has no evidence (never a guess from positions).
+  assert.deepEqual([...(await fetchCompletedWeeklyObjectiveIndexes(db, ids.learnerId, randomUUID()))], []);
 });
 
 // ── B08: complete objective enrichment ──────────────────────────────────────

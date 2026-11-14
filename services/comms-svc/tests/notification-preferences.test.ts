@@ -151,3 +151,97 @@ test(
     }
   },
 );
+
+async function seedTenantAdmin(db: any, label: string) {
+  const { tenants, users } = await import("@aivo/db");
+  const stamp = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const [t] = await db
+    .insert(tenants)
+    .values({ name: `prefs-${label}-${stamp}`, type: "B2B_DISTRICT" } as any)
+    .returning();
+  const [u] = await db
+    .insert(users)
+    .values({
+      tenantId: t.id,
+      name: `prefs-${label}-admin`,
+      role: "DISTRICT_ADMIN",
+      email: `prefs-${label}-admin-${stamp}@test.local`,
+    } as any)
+    .returning();
+  return { tenantId: t.id as string, adminId: u.id as string };
+}
+
+async function cleanupTenant(db: any, tenantId: string) {
+  const { eq } = await import("drizzle-orm");
+  const { tenants, users } = await import("@aivo/db");
+  await db.delete(users).where(eq(users.tenantId, tenantId));
+  await db.delete(tenants).where(eq(tenants.id, tenantId));
+}
+
+function scopedRequests(userId: string) {
+  return [
+    { method: "GET" as const, url: `/api/comms/preferences/${userId}` },
+    { method: "PUT" as const, url: `/api/comms/preferences/${userId}`, payload: { email: { enabled: false } } },
+    { method: "GET" as const, url: `/api/comms/notifications/${userId}` },
+  ];
+}
+
+test(
+  "DISTRICT_ADMIN from another tenant cannot read/write a user's preferences or notifications",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const fix = await seed(db);
+    const other = await seedTenantAdmin(db, "other");
+    try {
+      const token = await tokenFor(other.adminId, "DISTRICT_ADMIN", other.tenantId);
+      for (const req of scopedRequests(fix.parentId)) {
+        const res = await app.inject({
+          ...req,
+          headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
+        });
+        assert.equal(res.statusCode, 403, `${req.method} ${req.url}`);
+      }
+      const { eq } = await import("drizzle-orm");
+      const { parentNotificationPreferences } = await import("@aivo/db");
+      const rows = await db
+        .select()
+        .from(parentNotificationPreferences)
+        .where(eq(parentNotificationPreferences.parentId, fix.parentId));
+      assert.equal(rows.length, 0, "cross-tenant PUT must not write");
+    } finally {
+      await cleanup(db, fix);
+      await cleanupTenant(db, other.tenantId);
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "tenantless DISTRICT_ADMIN is denied and same-tenant DISTRICT_ADMIN is allowed",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const fix = await seed(db);
+    try {
+      const { signJWT } = await import("@aivo/security");
+      const tenantless = await signJWT({ sub: "tenantless-admin", role: "DISTRICT_ADMIN" }, "5m");
+      const sameTenant = await tokenFor("same-tenant-admin", "DISTRICT_ADMIN", fix.tenantId);
+      for (const req of scopedRequests(fix.parentId)) {
+        const denied = await app.inject({
+          ...req,
+          headers: { Authorization: `Bearer ${tenantless}`, "content-type": "application/json" },
+        });
+        assert.equal(denied.statusCode, 403, `tenantless ${req.method} ${req.url}`);
+        const allowed = await app.inject({
+          ...req,
+          headers: { Authorization: `Bearer ${sameTenant}`, "content-type": "application/json" },
+        });
+        assert.equal(allowed.statusCode, 200, `same-tenant ${req.method} ${req.url}`);
+      }
+    } finally {
+      await cleanup(db, fix);
+      await teardown(app, db);
+    }
+  },
+);

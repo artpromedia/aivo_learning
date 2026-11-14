@@ -56,6 +56,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
+import { bankContentDigest } from "./k12-3-validate-bank.mjs";
 import { readPreKBank } from "./k12-5-validate-prek-bank.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -114,11 +115,26 @@ function hashTree(dir, filter) {
   return out;
 }
 
-async function main() {
-  const check = process.argv.includes("--check");
-  const snapIdx = process.argv.indexOf("--snapshot");
-  const snapshotDir = snapIdx >= 0 ? resolve(process.argv[snapIdx + 1]) : null;
+/**
+ * The ledger records content hashes only (no git ref). Ledgers written before
+ * that carried a provenance-only `gitHead`; mask it so `--check` compares
+ * sources, not branches, against either shape.
+ */
+export function maskGitHead(text) {
+  return text
+    .replace(/"gitHead": (null|"[^"]*")/g, '"gitHead": "<masked>"')
+    .replace(/git HEAD: `[^`]*`/g, "git HEAD: `<masked>`");
+}
 
+/**
+ * Build the whole objective-depth ledger in memory (every join the file
+ * header lists, nothing read from a committed report). Shared with
+ * k12-coverage-report.mjs, whose instructional-content layer credits the
+ * SAME runtime-bound planner loops this ledger classifies — one join, two
+ * reports, no re-implementation. Requires a TS-capable loader (tutor-svc's
+ * tsx) because the real resolver and planner are TypeScript sources.
+ */
+export async function buildObjectiveDepthLedger() {
   const sg = await importDist("packages/skill-graphs/dist/index.js");
   const cp = await importDist("packages/content-pack/dist/index.js");
   const ls = await importDist("packages/lesson-shell/dist/index.js");
@@ -154,6 +170,11 @@ async function main() {
   // the PreK observation bank (adult-run protocols on the four-state ladder),
   // which carries the same skillId / evidenceStatement / difficulty keys.
   const bank = readBankV3(REPO_ROOT);
+  // The ledger copies the bank's attestation into its sources, so it must
+  // cover the content read here (k12-3-validate-bank.mjs is the full check).
+  if (bank?.attestation && bank.attestation.contentSha256 !== bankContentDigest(bank.items)) {
+    throw new Error("the v3 bank's attestation does not cover its current item content: run node scripts/curriculum/k12-3-validate-bank.mjs");
+  }
   const prekBank = readPreKBank(REPO_ROOT);
   const itemsBySkill = new Map();
   for (const item of [...(bank?.items ?? []), ...(prekBank?.items ?? [])]) {
@@ -172,6 +193,32 @@ async function main() {
 
   // phases per (packId, normalized skill) across reviewed packs
   const packSkillPhases = new Map(); // packId -> Map<skillId, Set<phase>>
+  // per (packId, normalized skill): the renderer/access modes and the
+  // scorer kinds the skill's own activities carry — the coverage report's
+  // renderer and scoring layers read these per bound loop, never a
+  // pack-wide total that another skill's activities could satisfy.
+  const packSkillFacets = new Map(); // packId -> Map<skillId, facets>
+  function skillFacetsOf(pack) {
+    const m = new Map();
+    const packModes = new Map(LEVELS.map((l) => [l, pack.levelAdaptations?.[l]?.responseModes ?? []]));
+    for (const a of pack.activities) {
+      const id = norm(a.skillId);
+      const f = m.get(id) ?? { activityTypes: new Set(), responseModes: new Set(), levels: new Set(), choiceKeyed: 0, voiceKeyed: 0, rubric: 0, freeForm: 0, activities: 0 };
+      f.activities += 1;
+      f.activityTypes.add(a.type);
+      for (const l of a.adaptations?.functioningLevels ?? []) {
+        f.levels.add(l);
+        for (const mode of packModes.get(l) ?? []) f.responseModes.add(mode);
+      }
+      for (const v of Object.values(a.adaptations?.variants ?? {})) if (v?.responseMode) f.responseModes.add(v.responseMode);
+      if (Array.isArray(a.choices) && a.choices.some((c) => c.correct)) f.choiceKeyed += 1;
+      if (a.type === "voice" && a.expectedAnswer) f.voiceKeyed += 1;
+      if (a.rubric) f.rubric += 1;
+      if (a.freeForm) f.freeForm += 1;
+      m.set(id, f);
+    }
+    return m;
+  }
   const anywherePhases = new Map(); // skillId -> Set<phase> (reviewed only)
   const anywherePacks = new Map(); // skillId -> Set<packId>
   for (const { pack } of reviewedPacks) {
@@ -186,6 +233,7 @@ async function main() {
       anywherePacks.get(id).add(pack.id);
     }
     packSkillPhases.set(pack.id, m);
+    packSkillFacets.set(pack.id, skillFacetsOf(pack));
   }
   const draftSkillPhases = new Map(); // skillId -> Set<phase> from drafts only
   for (const sup of draftSupplements) {
@@ -314,9 +362,22 @@ async function main() {
         const original = originalIdByNorm.get(skill.id) ?? skill.id;
         const levels = LEVELS.filter((level) => planLoop(tutor, bp.id, original, level).ok);
         const standard = planLoop(tutor, bp.id, original, "STANDARD");
+        const facets = packSkillFacets.get(bp.id)?.get(skill.id);
+        const pack = packById.get(bp.id);
         row.teaching.boundPackLoops.push({
           packId: bp.id, source: bp.source, skillId: skill.id, phases: PHASES.filter((p) => phases.has(p)),
           sevenPhases: PHASES.every((p) => phases.has(p)), plannerLoopLevels: levels, plannerStandard: standard.reason,
+          // Exact-grade binding (the pack is labelled for THIS grade) vs the
+          // band-group fallback the resolver serves; PreK credit needs exact.
+          packGradeBand: bp.gradeBand, exactGrade: bp.exact,
+          // The pack's review attestation (sealed reviewer + timestamp), or null.
+          review: pack?.review?.reviewerId ? { reviewerId: pack.review.reviewerId, reviewedAt: pack.review.reviewedAt ?? null } : null,
+          // Renderer/access modes and scorer kinds of THIS skill's activities.
+          responseModes: [...(facets?.responseModes ?? [])].sort(),
+          activityTypes: [...(facets?.activityTypes ?? [])].sort(),
+          scorers: facets
+            ? { choiceKeyed: facets.choiceKeyed, voiceKeyed: facets.voiceKeyed, rubric: facets.rubric, freeForm: facets.freeForm, activities: facets.activities }
+            : null,
         });
       }
     }
@@ -446,7 +507,7 @@ async function main() {
     catalogue: sha256(readFileSync(CATALOGUE)),
     universe: hashTree(UNIVERSE_DIR, (p) => p.endsWith(".json")),
     bank: hashTree(join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v3"), (p) => p.endsWith(".json")),
-    bankStatus: bank ? { status: bank.status, reviewer: bank.reviewer, items: bank.items.length } : null,
+    bankStatus: bank ? { status: bank.status, provenance: bank.provenance, reviewer: bank.reviewer, items: bank.items.length, attestation: bank.attestation ?? null } : null,
     contentPackSeeds: hashTree(join(REPO_ROOT, "packages/content-pack/src/seeds"), (p) => p.endsWith(".ts")),
     starterPacks: hashTree(join(REPO_ROOT, "services/tutor-svc/src/content-packs"), (p) => p.endsWith(".ts")),
     skillGraphSeeds: hashTree(join(REPO_ROOT, "packages/skill-graphs/src/seeds"), (p) => p.endsWith(".ts")),
@@ -472,6 +533,18 @@ async function main() {
     runtime, tutorLedger, packInventory, workOrders: Object.values(workOrders).sort((a, b) => a.shard.localeCompare(b.shard)),
     entries: ledger, adultEntries: adultLedger, sources,
   };
+  return report;
+}
+
+async function main() {
+  const check = process.argv.includes("--check");
+  const snapIdx = process.argv.indexOf("--snapshot");
+  const snapshotDir = snapIdx >= 0 ? resolve(process.argv[snapIdx + 1]) : null;
+
+  const report = await buildObjectiveDepthLedger();
+  const { totals, denominators } = report;
+  const ledger = { length: denominators.universeEntriesPreK12 };
+  const adultLedger = { length: denominators.universeEntriesAdult };
 
   const files = layoutReport(report);
   const outDir = snapshotDir ?? OUT_DIR;
@@ -479,7 +552,7 @@ async function main() {
     const stale = [];
     for (const [rel, body] of Object.entries(files)) {
       const path = join(outDir, rel);
-      if (!existsSync(path) || readFileSync(path, "utf8") !== body) stale.push(rel);
+      if (!existsSync(path) || maskGitHead(readFileSync(path, "utf8")) !== maskGitHead(body)) stale.push(rel);
     }
     if (stale.length) { console.error(`✗ stale: ${stale.join(", ")} — regenerate with k12-5-objective-depth.mjs`); process.exit(1); }
     console.log(`✓ k12-5 objective-depth ledger fresh (${totals.complete}/${ledger.length} complete, ${totals.loop_bound} loop-bound, ${totals.partial_loop} partial, ${totals.mapping_only} mapping-only, ${totals.full_gap} gaps)`);
@@ -605,7 +678,7 @@ function renderMarkdown(r) {
   L.push("");
   L.push("## Sources");
   L.push("");
-  L.push(`Catalogue sha256 \`${r.sources.catalogue}\` · bank ${r.sources.bankStatus ? `${r.sources.bankStatus.status} (${r.sources.bankStatus.reviewer}, ${r.sources.bankStatus.items} items)` : "absent"}. Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.`);
+  L.push(`Catalogue sha256 \`${r.sources.catalogue}\` · bank ${r.sources.bankStatus ? `${r.sources.bankStatus.status} (${r.sources.bankStatus.reviewer}, ${r.sources.bankStatus.items} items; provenance ${r.sources.bankStatus.provenance}${r.sources.bankStatus.attestation ? `; content attested by ${r.sources.bankStatus.attestation.reviewer}, sha256 ${r.sources.bankStatus.attestation.contentSha256}` : ""})` : "absent"}. Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.`);
   return L.join("\n") + "\n";
 }
 

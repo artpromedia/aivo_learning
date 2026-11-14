@@ -1,8 +1,20 @@
 /**
  * Learner work surfaces (S5) — ink / geometry / number-line+math / scratchpad. Captures what a learner
- * produced, a screen-reader description (`describeSurface`), and optional correctness; emits telemetry.
- * Ports the concept of `learner-surfaces` (AIVO-LMS) — InkCanvas/geometry/math/scratchpad + describeSurface
- * — onto the in-app backend. Scratchpad is never scored. Tenant-scoped + audited; learner-self gated.
+ * produced, a screen-reader description (`describeSurface`), and emits telemetry.
+ *
+ * B12: the math task is OWNED by learning-svc. Before this change the web-local fallback resolved a
+ * different number-line task per grade from a local bank and graded it against a local key (the
+ * Grade-3 "2/3 − 1/6 = 1/2" among them), so the two surfaces disagreed and a key lived in the web
+ * tier. Now:
+ *   - `getSurfaces` reaches the canonical API (`GET /api/learning/surfaces/math/task`) when
+ *     learning-svc is configured, through the same service auth the BFF uses, and returns the task
+ *     + attempt it serves (state `ready`);
+ *   - when learning-svc is unconfigured or unreachable it returns an EXPLICIT `unavailable` state —
+ *     it never resolves a task of its own and holds no key;
+ *   - `captureSurface` still records ink / geometry / scratchpad (never scored). A `math` capture is
+ *     not scored here: it answers `state: "unavailable"` so no second scoring path exists; math
+ *     answers go to `POST /api/learning/surfaces/math/attempts/:attemptId/answer`.
+ * Tenant-scoped + audited; learner-self gated.
  */
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
@@ -12,58 +24,16 @@ import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { EVENTS } from "../../events/types";
 import { canParticipate } from "../special-needs/service";
-import type { LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind } from "@/lib/contracts/types";
+import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import type { LearnerSurfacesData, MathSurfaceInstructionalLevel, MathSurfaceTaskPublic, SurfaceCaptureResult, WorkSurfaceKind } from "@/lib/contracts/types";
 
 const INPUT_METHODS = [
   { icon: "👆", label: "Touch" }, { icon: "⌨️", label: "Keyboard" }, { icon: "🔘", label: "Switch-scan" },
   { icon: "👁️", label: "Eye-gaze" }, { icon: "🗣️", label: "Voice / AAC" },
 ];
 
-const norm = (v: string) => v.replace(/\s+/g, "").toLowerCase();
-
 export interface SurfacePayload {
   strokes?: number; vertices?: number; area?: number; tickLabel?: string; expr?: string; chars?: number;
-  taskId?: string; taskVersion?: number;
-}
-
-/**
- * A grade-differentiated math problem for the number-line surface (F-09). Instead of ONE global
- * hardcoded problem for every learner, we resolve a real problem to the learner's grade band and
- * (when available) their math functioning level from the Brain Clone — so a Grade-2 learner and a
- * Grade-4 learner see appropriately different work. Each entry carries the number-line ticks + the
- * scored answer so grading stays server-side and correct per problem.
- */
-export interface MathProblem { taskId: string; version: number; problem: string; ticks: string[]; answer: string }
-
-/** Task identity mismatch: the learner answered a task the server no longer serves them. */
-export class SurfaceTaskChangedError extends Error {
-  constructor(readonly current: { taskId: string; taskVersion: number }) { super("surface_task_changed"); }
-}
-
-/** Parse a "Grade N" / "K" / bare number string into an ordinal grade (K = 0). */
-function gradeOrdinal(grade: string): number {
-  if (/k|kinder/i.test(grade)) return 0;
-  const n = Number(/\d+/.exec(grade)?.[0] ?? NaN);
-  return Number.isFinite(n) ? n : 3; // default to Grade 3 when unknown
-}
-
-/** Grade-band → number-line problem bank. Bands mirror the K-2 / 3-5 / 6-8 / 9-12 progression. */
-const PROBLEM_BANK: { maxGrade: number; problem: MathProblem }[] = [
-  // K–2: whole-number addition within 10 on a 0–10 number line.
-  { maxGrade: 2, problem: { taskId: "math-nl-k2-add-within-10", version: 1, problem: "What is 3 + 4?", ticks: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], answer: "7" } },
-  // 3–5: fraction subtraction on a 0–1 number line (the original problem — keeps Grade-3 behavior).
-  { maxGrade: 5, problem: { taskId: "math-nl-g35-fraction-subtract", version: 1, problem: "What is 2/3 − 1/6?", ticks: ["0", "1/6", "1/3", "1/2", "2/3", "5/6", "1"], answer: "1/2" } },
-  // 6–8: integer arithmetic on a signed number line.
-  { maxGrade: 8, problem: { taskId: "math-nl-g68-integer-add", version: 1, problem: "What is −3 + 5?", ticks: ["-5", "-4", "-3", "-2", "-1", "0", "1", "2", "3", "4", "5"], answer: "2" } },
-];
-// 9–12 fallback: solving a one-step linear equation, placed on an integer line.
-const HS_PROBLEM: MathProblem = { taskId: "math-nl-g912-one-step-linear", version: 1, problem: "Solve for x: 2x = 6", ticks: ["0", "1", "2", "3", "4", "5", "6"], answer: "3" };
-
-/** Resolve the learner's number-line problem from their grade (self-contained, deterministic). */
-export function resolveMathProblem(grade: string): MathProblem {
-  const g = gradeOrdinal(grade);
-  const band = PROBLEM_BANK.find((b) => g <= b.maxGrade);
-  return band ? band.problem : HS_PROBLEM;
 }
 
 /** Pure, testable screen-reader description of what was produced on a surface. */
@@ -76,28 +46,81 @@ export function describeSurface(surface: WorkSurfaceKind, p: SurfacePayload): st
   }
 }
 
-function gradeMath(p: SurfacePayload, answer: string): number {
-  const got = p.tickLabel ?? p.expr;
-  if (!got) return -1;
-  return norm(got) === norm(answer) ? 1 : 0;
+/** The canonical-task fetch, injectable for tests. Returns the wire body or a typed failure. */
+export type CanonicalTaskFetch = (learnerId: string) => Promise<
+  | { kind: "ok"; body: Record<string, unknown> }
+  | { kind: "unconfigured" }
+  | { kind: "unreachable" }
+  | { kind: "refused"; status: number; code: string | null }
+>;
+
+/** Reuse the BFF's session-bound service auth; no supplied learner id widens scope. */
+export const fetchCanonicalMathTask: CanonicalTaskFetch = async (learnerId) => {
+  const base = serviceBaseUrl("learning");
+  if (!base) return { kind: "unconfigured" };
+  try {
+    const { getSession } = await import("@/lib/auth/session");
+    const { mintServiceToken } = await import("@/lib/services/auth");
+    const session = await getSession();
+    if (!session) return { kind: "unreachable" };
+    const token = session.accessToken ?? (await mintServiceToken(session));
+    if (!token) return { kind: "unreachable" };
+    const url = buildUpstreamUrl(base, ["api", "learning", "surfaces", "math", "task"], `?learnerId=${encodeURIComponent(learnerId)}&subject=math`);
+    const response = await fetch(url, { headers: { authorization: `Bearer ${token}`, accept: "application/json" }, signal: AbortSignal.timeout(5000), cache: "no-store" });
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    if (!response.ok) {
+      return { kind: "refused", status: response.status, code: typeof body?.code === "string" ? body.code : null };
+    }
+    if (!body || typeof body !== "object") return { kind: "unreachable" };
+    return { kind: "ok", body };
+  } catch {
+    return { kind: "unreachable" };
+  }
+};
+
+const UNAVAILABLE_BY_CODE: Record<string, LearnerSurfacesData & { state: "unavailable" }> = {
+  instructional_level_unresolved: { state: "unavailable", reason: "instructional_level_unresolved", retryable: false, inputMethods: INPUT_METHODS },
+  profile_authority_withdrawn: { state: "unavailable", reason: "profile_authority_withdrawn", retryable: false, inputMethods: INPUT_METHODS },
+  profile_temporarily_unavailable: { state: "unavailable", reason: "profile_temporarily_unavailable", retryable: true, inputMethods: INPUT_METHODS },
+};
+
+/** Validate the canonical body's shape (a task with no key) before trusting it. */
+function readyFromWire(body: Record<string, unknown>): LearnerSurfacesData | null {
+  const task = body.task as Partial<MathSurfaceTaskPublic> | undefined;
+  const level = body.instructionalLevel as Partial<MathSurfaceInstructionalLevel> | undefined;
+  if (!task || typeof task.taskId !== "string" || typeof task.problem !== "string" || !Array.isArray(task.ticks)) return null;
+  if (typeof body.attemptId !== "string" || typeof body.taskVersion !== "number" || !level || typeof level.source !== "string") return null;
+  if ("answerLabel" in body || "key" in task || "answer" in task) return null; // never render a payload that carries a key
+  return {
+    state: "ready",
+    problem: task.problem,
+    ticks: task.ticks as string[],
+    inputMethods: INPUT_METHODS,
+    task: task as MathSurfaceTaskPublic,
+    taskVersion: body.taskVersion,
+    attemptId: body.attemptId,
+    instructionalLevel: level as MathSurfaceInstructionalLevel,
+  };
 }
 
-/** Load the learner's grade so surface content resolves to the right problem (F-09). */
-async function learnerGrade(db: Db, tenantId: string, learnerId: string): Promise<string> {
-  const [row] = await db
-    .select({ grade: s.learners.grade })
-    .from(s.learners)
-    .where(and(eq(s.learners.tenantId, tenantId), eq(s.learners.id, learnerId)))
-    .limit(1);
-  return row?.grade ?? "Grade 3";
-}
-
-export async function getSurfaces(db: Db, actor: Actor, learnerId: string): Promise<LearnerSurfacesData | null> {
+export async function getSurfaces(
+  db: Db,
+  actor: Actor,
+  learnerId: string,
+  deps: { fetchTask?: CanonicalTaskFetch } = {},
+): Promise<LearnerSurfacesData | null> {
   if (!(await canParticipate(db, actor, learnerId))) return null;
   await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "view_surfaces", resource: "learn/surfaces", subjectId: learnerId });
-  const mp = resolveMathProblem(await learnerGrade(db, actor.tenantId, learnerId));
-  // Public projection only: the answer key stays server-side and is never sent to the learner.
-  return { taskId: mp.taskId, taskVersion: mp.version, problem: mp.problem, ticks: mp.ticks, interaction: "number_line_or_expression", inputMethods: INPUT_METHODS };
+  const fetchTask = deps.fetchTask ?? fetchCanonicalMathTask;
+  const result = await fetchTask(learnerId);
+  if (result.kind === "ok") {
+    const ready = readyFromWire(result.body);
+    if (ready) return ready;
+    return { state: "unavailable", reason: "learning_svc_unavailable", retryable: true, inputMethods: INPUT_METHODS };
+  }
+  if (result.kind === "refused" && result.code && UNAVAILABLE_BY_CODE[result.code]) return UNAVAILABLE_BY_CODE[result.code];
+  if (result.kind === "unconfigured") return { state: "unavailable", reason: "learning_svc_unconfigured", retryable: false, inputMethods: INPUT_METHODS };
+  return { state: "unavailable", reason: "learning_svc_unavailable", retryable: true, inputMethods: INPUT_METHODS };
 }
 
 export async function captureSurface(
@@ -105,23 +128,15 @@ export async function captureSurface(
 ): Promise<SurfaceCaptureResult | null> {
   if (!(await canParticipate(db, actor, learnerId))) return null;
   const description = describeSurface(input.surface, input.payload);
-  // Grade the number-line/expression answer against the learner's OWN resolved problem, so a Grade-2
-  // learner isn't graded against a Grade-3 fraction key.
-  // The key always comes from the server-resolved task; a client-declared task identity only has
-  // to MATCH it, so no payload field can change which answer is correct.
-  let correct = -1;
   if (input.surface === "math") {
-    const task = resolveMathProblem(await learnerGrade(db, actor.tenantId, learnerId));
-    if ((input.payload.taskId !== undefined && input.payload.taskId !== task.taskId)
-      || (input.payload.taskVersion !== undefined && input.payload.taskVersion !== task.version)) {
-      throw new SurfaceTaskChangedError({ taskId: task.taskId, taskVersion: task.version });
-    }
-    correct = gradeMath(input.payload, task.answer);
+    // No local key, no local verdict: the canonical attempt API scores math.
+    await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "surface_math_unavailable", resource: "learn/surfaces/math", subjectId: learnerId, details: { reason: "learning_svc_unavailable" } });
+    return { surface: "math", description, correct: -1, state: "unavailable", reason: "learning_svc_unavailable" };
   }
-  await db.insert(s.surfaceSubmissions).values({ tenantId: actor.tenantId, learnerId, surface: input.surface, payload: input.payload, description, correct });
-  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "surface_submission", resource: `learn/surfaces/${input.surface}`, subjectId: learnerId, details: { surface: input.surface, correct } });
-  await publish(db, { type: EVENTS.SURFACE_SUBMITTED, tenantId: actor.tenantId, subjectId: learnerId, source: "surfaces", payload: { learnerId, surface: input.surface, correct } });
-  return { surface: input.surface, description, correct, ...(input.payload.taskId ? { taskId: input.payload.taskId } : {}) };
+  await db.insert(s.surfaceSubmissions).values({ tenantId: actor.tenantId, learnerId, surface: input.surface, payload: input.payload, description, correct: -1 });
+  await appendAudit(db, { tenantId: actor.tenantId, actorId: actor.id, actorRole: actor.role, action: "surface_submission", resource: `learn/surfaces/${input.surface}`, subjectId: learnerId, details: { surface: input.surface, correct: -1 } });
+  await publish(db, { type: EVENTS.SURFACE_SUBMITTED, tenantId: actor.tenantId, subjectId: learnerId, source: "surfaces", payload: { learnerId, surface: input.surface, correct: -1 } });
+  return { surface: input.surface, description, correct: -1, state: "captured" };
 }
 
 export async function recentSubmissions(db: Db, actor: Actor, learnerId: string) {

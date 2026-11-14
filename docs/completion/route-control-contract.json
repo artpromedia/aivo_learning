@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 375,
+        "routes": 378,
         "apis": 288,
         "controls": 736
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 471,
+      "routes": 474,
       "apis": 315,
       "screens": 108,
       "controls": 1804
@@ -2227,6 +2227,18 @@
           ]
         },
         {
+          "route": "/case-study",
+          "file": "apps/web/src/app/case-study/page.tsx",
+          "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/console/pilot-monitor",
+          "file": "apps/web/src/app/console/pilot-monitor/page.tsx",
+          "persona": "staff",
+          "controls": []
+        },
+        {
           "route": "/contact",
           "file": "apps/web/src/app/(marketing)/contact/page.tsx",
           "persona": "public",
@@ -2609,6 +2621,12 @@
           "route": "/institutions/special-education",
           "file": "apps/web/src/app/(marketing)/institutions/special-education/page.tsx",
           "persona": "public",
+          "controls": []
+        },
+        {
+          "route": "/investor-teaser",
+          "file": "apps/web/src/app/investor-teaser/page.tsx",
+          "persona": "internal",
           "controls": []
         },
         {

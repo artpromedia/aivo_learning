@@ -202,12 +202,17 @@ Now:
   plan's wait records the segment NOT-EXECUTED (a FAIL).
 - **Measured device budgets.** `e2e-plan.mjs deviceLanes` plans every device
   lane from the device profiles in `e2e-timing-baseline.json`: the gate wait
-  is the sum of the peer lanes' measured segment holds (each peer holds once)
-  plus a poll hand-off each; budgets, the one retry reserve, the overshoot,
-  lease windows and the job timeout use the shard arithmetic with the device
-  profile's measured setup/teardown. The worst-case caps (135–171 minutes)
-  are the honest cost of four lanes sharing one learner until the per-run
-  identities of §5 exist.
+  is the sum of the peer lanes' longest legitimate segment holds (each peer
+  holds once, for at most its gate lease: every gated flow to its hang cap
+  twice plus the recover-cmd and the transition) plus a poll hand-off each.
+  The measured holds are not a bound: in exact-release 43492141321 the
+  tablet's wait (2735 s, the measured sum) expired 12 s before a peer that
+  was still inside its caps released. Budgets, the one retry reserve, the
+  overshoot, lease windows and the job timeout use the shard arithmetic with
+  the device profile's measured setup/teardown. The worst-case caps (about
+  240–300 minutes, under the 360-minute hosted-runner cap) are the honest
+  cost of four lanes sharing one learner until the per-run identities of §5
+  exist.
 
 ### Shard plans come from measured timings (P06)
 
@@ -226,12 +231,29 @@ fails planning; not-executed flows remain failures downstream.
 The derived caps also lengthen the path to the **run lease** (the seed
 manifest's `lease.expiresAt`). Every shard and device job adopts that manifest
 at entry and refuses an expired one. The device jobs wait for every shard lane,
-so they adopt at up to seed-preflight 35 + android-build 50 + longest Android
-shard + longest iOS shard minutes after the converge started (403 on the
-current nightly plan). `manifestAdoptionChain` computes this from the plan's
-own matrices. Planning fails when that time plus 45 minutes of runner queueing
-exceeds `leases.ttlMinutes` (480). Tests pin the caps to `mobile-e2e.yml` and
-the TTL to `required-state.yaml`.
+so they adopt at up to seed-preflight 65 + android-build 50 + longest Android
+shard + longest iOS shard minutes after the converge started (504 on the
+current nightly plan: 65 + 50 + 176 + 213). `manifestAdoptionChain` computes
+this from the plan's own matrices. Planning fails when that time plus 45
+minutes of runner queueing exceeds `leases.ttlMinutes` (600). Tests pin the
+caps to `mobile-e2e.yml` and the TTL to `required-state.yaml`.
+
+The per-flow numbers come from `apps/mobile/scripts/e2e-timing-baseline.json`.
+Refresh it after a full run by folding that run's job logs into the committed
+file:
+
+```bash
+node apps/mobile/scripts/e2e-timing-baseline.mjs \
+  --base apps/mobile/scripts/e2e-timing-baseline.json \
+  --log <runId>:<jobId>:<sha>:<path/to/job-log.txt>
+```
+
+Without `--base` the tool rebuilds from the logs it is given alone, and logs
+expire. The iOS numbers went stale that way: exact-release run 43282471920
+killed `learner-lesson-complete` at a 1200 s cap derived from a 641 s sample,
+while the walk needed about 1217 s and was on its completion screen. A flow
+that needed a retry is left out of the fold by design, so its duration has to
+come from a run where it passed first time.
 
 **What generation fencing means here:** the manifest's `generation` +
 `lease.leaseId` + `owner` uniquely identify the producing run; adoption

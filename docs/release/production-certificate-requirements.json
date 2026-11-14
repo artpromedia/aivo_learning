@@ -46,7 +46,7 @@
       "observationKind": "enrollment-runtime",
       "certificationProducer": {
         "workflowPath": ".github/workflows/enrollment-certification-permit.yml",
-        "workflowId": null,
+        "workflowId": 384682700,
         "branches": ["main"],
         "events": ["workflow_dispatch"],
         "candidateBinding": "record-and-title",
@@ -56,7 +56,7 @@
       },
       "routeProducer": {
         "workflowPath": ".github/workflows/enrollment-route-certification.yml",
-        "workflowId": null,
+        "workflowId": 384682702,
         "branches": ["main"],
         "events": ["workflow_dispatch"],
         "candidateBinding": "record-and-title",
@@ -68,10 +68,10 @@
       "waivable": false,
       "requiresRealEnvironment": true,
       "evidenceSource": "Read-only protected serving-process snapshots for the manifest's complete pod inventory, plus actual in-scope/out-of-scope transactional route execution reports. Runtime observation alone is never a route PASS.",
-      "runPackage": "After authorized installation, provision launch-observations-production protected inventory and read-only kubeconfig, register the observed numeric workflow ID, execute enrollment-runtime-evidence.yml; retain HOLD until actual transactional route producer reports are available.",
+      "runPackage": "After authorized installation, provision launch-observations-production protected inventory and read-only kubeconfig, execute enrollment-runtime-evidence.yml; retain HOLD until actual transactional route producer reports are available.",
       "producer": {
         "workflowPath": ".github/workflows/enrollment-runtime-evidence.yml",
-        "workflowId": null,
+        "workflowId": 384682703,
         "branches": ["main"],
         "events": ["workflow_dispatch"],
         "candidateBinding": "record-and-title",
@@ -89,10 +89,10 @@
       "waivable": false,
       "requiresRealEnvironment": true,
       "evidenceSource": "Protected Focus physical verifier invocation with BOTH --sha and --manifest-sha256; physical human evidence must exist before this importer can pass.",
-      "runPackage": "Hardware/Apple/human owners provide genuine reviewed records in launch-human-evidence, register the actual numeric workflow ID and execute focus-physical-certification.yml without rebuilding the frozen candidate.",
+      "runPackage": "Hardware/Apple/human owners provide genuine reviewed records in launch-human-evidence, execute focus-physical-certification.yml without rebuilding the frozen candidate.",
       "producer": {
         "workflowPath": ".github/workflows/focus-physical-certification.yml",
-        "workflowId": null,
+        "workflowId": 384682705,
         "branches": ["main"],
         "events": ["workflow_dispatch"],
         "candidateBinding": "record-and-title",
@@ -161,12 +161,12 @@
         "signed_mobile_artifacts"
       ],
       "recordSchema": "aivo.launch-ledger/v1",
-      "producerGap": "Reviewed block producers are declared but not registered yet; their numeric workflow IDs remain pending. P11 therefore cannot accept their records until each workflow is registered and its numeric ID is added here. Missing proof remains HOLD.",
+      "producerGap": "No aggregate launch-ledger producer workflow is declared; machine blocks come from current P01 artifacts and human-reviewed blocks come from .github/workflows/launch-ledger-blocks.yml (384682706) via blockProducers.",
       "blockProducers": {
         "learnerDefects": {
           "producer": {
             "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
-            "workflowId": null,
+            "workflowId": 384682706,
             "branches": ["main"],
             "events": ["workflow_dispatch"],
             "candidateBinding": "record-and-title",
@@ -178,7 +178,7 @@
         "accessibilityMatrix": {
           "producer": {
             "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
-            "workflowId": null,
+            "workflowId": 384682706,
             "branches": ["main"],
             "events": ["workflow_dispatch"],
             "candidateBinding": "record-and-title",
@@ -190,7 +190,7 @@
         "focus": {
           "producer": {
             "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
-            "workflowId": null,
+            "workflowId": 384682706,
             "branches": ["main"],
             "events": ["workflow_dispatch"],
             "candidateBinding": "record-and-title",
@@ -202,7 +202,7 @@
         "analytics": {
           "producer": {
             "workflowPath": ".github/workflows/launch-ledger-blocks.yml",
-            "workflowId": null,
+            "workflowId": 384682706,
             "branches": ["main"],
             "events": ["workflow_dispatch"],
             "candidateBinding": "record-and-title",
@@ -761,7 +761,7 @@
               "requiresRealEnvironment": true,
               "producer": {
                 "workflowPath": ".github/workflows/p07-live-classroom.yml",
-                "workflowId": null,
+                "workflowId": 384682715,
                 "branches": ["main"],
                 "events": ["workflow_dispatch"],
                 "bindAttempt": true,

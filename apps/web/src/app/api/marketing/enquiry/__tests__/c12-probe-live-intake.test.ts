@@ -325,6 +325,29 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
       .setExpirationTime("30m")
       .sign(privateKey)}`;
 
+  // admin-svc installs the per-request access-token authority check
+  // (docs/security/access-token-authority.md), so every bearer below names a
+  // real account: a platform operator signed in with a live sessions row
+  // (platform tokens without a session are refused), and a customer admin
+  // whose users row carries the role and tenant the token claims.
+  const seeded = { users: [] as string[], tenants: [] as string[] };
+  async function seedAccount(role: string, email: string, tenantId: string | null) {
+    const { users, sessions } = dbMod;
+    const id = crypto.randomUUID();
+    await db.insert(users).values({ id, tenantId, name: `P11 ${role}`, role, email, emailVerified: true });
+    seeded.users.push(id);
+    const sid = crypto.randomUUID();
+    await db.insert(sessions).values({
+      id: sid,
+      userId: id,
+      refreshToken: crypto.createHash("sha256").update(crypto.randomUUID()).digest("hex"),
+      expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      provider: "e2e-fixture",
+      authenticatedAt: new Date(),
+    });
+    return { id, sid };
+  }
+
   beforeAll(async () => {
     dbMod = await load("packages/db/dist/index.js");
     db = dbMod.createDb(DB_URL);
@@ -379,6 +402,13 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
         await db.delete(leadSubmissions).where(inArray(leadSubmissions.id, leadIds));
       }
       await db.delete(contactSubmissions).where(inArray(contactSubmissions.id, contactIds));
+    }
+    if (db && seeded.users.length > 0) {
+      const { users, sessions, tenants } = dbMod;
+      const { inArray } = await load("packages/db/node_modules/drizzle-orm/index.js");
+      await db.delete(sessions).where(inArray(sessions.userId, seeded.users));
+      await db.delete(users).where(inArray(users.id, seeded.users));
+      if (seeded.tenants.length > 0) await db.delete(tenants).where(inArray(tenants.id, seeded.tenants));
     }
     if (db) await dbMod.closeDb(db);
   }, 60_000);
@@ -445,7 +475,8 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
       COMMS_SVC_URL: comms!.baseUrl,
     });
     const adminUrl = admin.baseUrl;
-    const platformAdmin = await bearer({ sub: crypto.randomUUID(), role: "PLATFORM_ADMIN", email: `ops-${run}@aivo.test` });
+    const operator = await seedAccount("PLATFORM_ADMIN", `ops-${run}@aivo.test`, null);
+    const platformAdmin = await bearer({ sub: operator.id, sid: operator.sid, role: "PLATFORM_ADMIN", email: `ops-${run}@aivo.test` });
     const queue = async () => {
       const res = await fetch(`${adminUrl}/api/admin-svc/leads?reference=${reference}`, { headers: { authorization: platformAdmin } });
       expect(res.status).toBe(200);
@@ -483,7 +514,10 @@ describe.skipIf(!DB_URL)("P11 one real-service run: public enquiry → canonical
     expect(deliveries.filter((d) => d.body?.lead?.id === leadId)).toHaveLength(1);
 
     // 6. The queue is platform-only: a customer admin is refused.
-    const customer = await bearer({ sub: crypto.randomUUID(), role: "DISTRICT_ADMIN", email: `da-${run}@district.example`, tenantId: crypto.randomUUID() });
+    const [district] = await db.insert(dbMod.tenants).values({ name: `P11 District ${run}`, type: "B2B_DISTRICT" }).returning({ id: dbMod.tenants.id });
+    seeded.tenants.push(district.id);
+    const districtAdmin = await seedAccount("DISTRICT_ADMIN", `da-${run}@district.example`, district.id);
+    const customer = await bearer({ sub: districtAdmin.id, sid: districtAdmin.sid, role: "DISTRICT_ADMIN", email: `da-${run}@district.example`, tenantId: district.id });
     const denied = await fetch(`${adminUrl}/api/admin-svc/leads?reference=${reference}`, { headers: { authorization: customer } });
     expect(denied.status).toBe(403);
     expect(await denied.text()).not.toContain(enquiry.email);

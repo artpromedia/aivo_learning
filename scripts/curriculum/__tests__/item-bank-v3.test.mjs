@@ -46,6 +46,18 @@ test("round-trips bank fields and every item, grouped by sorted subject", (t) =>
   assert.deepEqual(JSON.parse(readFileSync(shard(root, "bank.json"), "utf8")).subjects, ["art", "math"]);
 });
 
+test("an attestation is the one optional manifest field and round-trips unchanged", (t) => {
+  const root = tempRoot(t);
+  const attestation = { reviewer: "owner-attested:2026-11-14", items: 4, contentSha256: "0".repeat(64) };
+  writeBankV3(root, { ...bank(), status: "reviewed", reviewer: "owner-attested:2026-11-06", attestation });
+  const manifest = JSON.parse(readFileSync(shard(root, "bank.json"), "utf8"));
+  assert.deepEqual(Object.keys(manifest), ["bankId", "version", "status", "provenance", "reviewer", "attestation", "subjects"]);
+  assert.deepEqual(readBankV3(root).attestation, attestation);
+  // No other field is let in beside it: approval and calibration metadata stay refused.
+  editJson(shard(root, "bank.json"), (m) => { m.reviewedAt = "2026-11-14"; });
+  assert.throws(() => readBankV3(root), /unexpected reviewedAt/);
+});
+
 test("serialization is deterministic", () => {
   assert.deepEqual(bankV3Files(bank()), bankV3Files(bank()));
 });

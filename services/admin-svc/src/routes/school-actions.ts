@@ -176,12 +176,20 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
       if (!learner.parentId) return reply.code(422).send({ error: "no_parent_on_record" });
 
       // The gap must still be REAL: an active (unrevoked) consent record for
-      // the learner's user closes it, and a reminder then has no basis.
+      // the learner's user closes it, and a reminder then has no basis. Only
+      // a row filed by the learner's parent of record counts — a row anyone
+      // else put on the ledger for this child is not the family's consent.
       if (learner.userId) {
         const [active] = await db
           .select({ id: consentRecords.id })
           .from(consentRecords)
-          .where(and(eq(consentRecords.childId, learner.userId), isNull(consentRecords.revokedAt)))
+          .where(
+            and(
+              eq(consentRecords.childId, learner.userId),
+              eq(consentRecords.parentId, learner.parentId),
+              isNull(consentRecords.revokedAt),
+            ),
+          )
           .limit(1);
         if (active) return reply.code(409).send({ error: "consent_already_active" });
       }

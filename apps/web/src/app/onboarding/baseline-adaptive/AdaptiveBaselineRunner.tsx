@@ -50,6 +50,7 @@ import {
   pauseAdaptiveBaseline,
   isBaselineItemUnavailable,
   provenanceChip,
+  BASELINE_MODE_NOT_AVAILABLE,
   type BaselineExitTicket,
   type RenderItem,
   type RespondBaselineResult,
@@ -306,6 +307,35 @@ export default function AdaptiveBaselineRunner({
   const [assentInfo, setAssentInfo] = React.useState(false);
   const [responseMode, setResponseMode] = React.useState<string | null>(null);
   const [readAloud, setReadAloud] = React.useState<"always" | "onRequest" | "off">("onRequest");
+  // B14: the device microphone grant, attested on start when speech is the
+  // chosen mode (the server admits speech only with it); a denial is shown
+  // and speech stays unselected — never typing dressed as speech.
+  const [micPermission, setMicPermission] = React.useState<"granted" | "denied" | "undetermined" | null>(null);
+  const [accessNotice, setAccessNotice] = React.useState<string | null>(null);
+  const chooseResponseMode = React.useCallback(async (id: string) => {
+    setAccessNotice(null);
+    if (id !== "speech") {
+      setResponseMode(id);
+      return;
+    }
+    let granted: "granted" | "denied" | "undetermined" = "undetermined";
+    try {
+      if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+        granted = "granted";
+      }
+    } catch {
+      granted = "denied";
+    }
+    setMicPermission(granted);
+    if (granted === "granted") {
+      setResponseMode("speech");
+    } else {
+      setResponseMode((current) => (current === "speech" ? null : current));
+      setAccessNotice(t("accessStates.permissionDenied"));
+    }
+  }, [t]);
   // Confirm-before-commit: a choice is SELECTED first, then committed with
   // "That's my answer ✓" — no accidental submits, no correctness reveal.
   const [pendingChoice, setPendingChoice] = React.useState<string | null>(null);
@@ -338,7 +368,9 @@ export default function AdaptiveBaselineRunner({
   const inRetest = React.useRef(false);
 
   const isDecodingItem = React.useCallback((candidate: RenderItem | null | undefined): boolean => {
-    return Boolean(candidate?.area === "letter_sounds");
+    // Local letter-sound rule (main) OR the server's B14 construct_restricted
+    // marker on the frozen serving — either one keeps read-aloud off.
+    return Boolean(candidate?.area === "letter_sounds" || candidate?.readAloudSuppressed);
   }, []);
 
   const resetItemTelemetry = React.useCallback(() => {
@@ -483,6 +515,7 @@ export default function AdaptiveBaselineRunner({
       accessPreferences: {
         ...(responseMode ? { responseMode: responseMode as "touch" | "keyboard" | "speech" | "partner" } : {}),
         readAloud,
+        ...(responseMode === "speech" && micPermission ? { microphonePermission: micPermission } : {}),
       },
     });
     if (r.status === "success" && r.data) {
@@ -508,6 +541,15 @@ export default function AdaptiveBaselineRunner({
         return;
       }
       if (handleSchoolProctorWriteFailure(code, start, null)) {
+        return;
+      }
+      // B14: the chosen way to answer is not available by server truth (an
+      // adult must confirm it, the speech service is down, the microphone
+      // was not granted). No session opened; back to the access check with
+      // the typed reason — never a run labelled with a mode it did not have.
+      if (code === BASELINE_MODE_NOT_AVAILABLE) {
+        setAccessNotice(t("accessStates.modeNotAvailable"));
+        setPhase("access");
         return;
       }
       const failure = classifyBaselineStartError(code);
@@ -617,9 +659,13 @@ export default function AdaptiveBaselineRunner({
     if (data.discovery) setDiscovery(data.discovery);
     setItem(data.item);
     resetItemTelemetry();
+    // B14: an item the server marked construct_restricted is never read aloud
+    // (isDecodingItem folds the server's readAloudSuppressed in).
     if (readAloud === "always" && !isDecodingItem(data.item) && data.item.prompt) {
       speak(data.item.prompt, data.item);
     }
+    // Offer a calm break at a SECTION boundary (four-area Discovery) OR every
+    // BREAK_EVERY scored answers (the existing cadence) — whichever comes first.
     const atSectionBoundary = data.offerBreak === true;
     const atEveryFive =
       data.itemsAnswered > 0 &&
@@ -1158,7 +1204,7 @@ export default function AdaptiveBaselineRunner({
               key={m.id}
               type="button"
               aria-pressed={responseMode === m.id}
-              onClick={() => setResponseMode(m.id)}
+              onClick={() => void chooseResponseMode(m.id)}
               className={cn(
                 "flex min-h-[76px] items-center gap-4 rounded-lg border p-4 text-left text-xl font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                 responseMode === m.id
@@ -1170,6 +1216,9 @@ export default function AdaptiveBaselineRunner({
             </button>
           ))}
         </div>
+        {accessNotice ? (
+          <p role="alert" className="mt-4 text-base font-semibold text-danger" data-testid="baseline-access-notice">{accessNotice}</p>
+        ) : null}
         <p className="mt-7 font-heading text-xl font-semibold text-ink">{t("readAloudTitle")}</p>
         <div className="mt-3 flex flex-wrap justify-center gap-3">
           {([
@@ -1618,14 +1667,18 @@ export default function AdaptiveBaselineRunner({
             <div className="font-heading text-[clamp(23px,3.4vw,38px)] font-semibold leading-snug text-ink">
               {item?.prompt}
             </div>
-            {readAloud !== "off" && readAloudBlocked && (
+            {item?.readAloudSuppressed === "construct_restricted" && readAloud !== "off" ? (
+              // B14: the server marked this item's construct as refusing
+              // read-aloud — say so instead of silently reading or silently not.
+              <p className="mt-3 text-base text-muted" data-testid="baseline-read-aloud-suppressed">{t("accessStates.readAloudSuppressed")}</p>
+            ) : readAloud !== "off" && readAloudBlocked ? (
               <p
                 data-testid="baseline-read-aloud-construct"
                 className="mt-2 rounded-sm bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900"
               >
                 Read-aloud is paused on letter-sound items so we can see how you read the letters on your own.
               </p>
-            )}
+            ) : null}
             {inRetest.current && item?.support && (
               <div
                 data-testid="baseline-support-scaffold"

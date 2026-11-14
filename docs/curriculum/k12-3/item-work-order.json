@@ -1,6 +1,18 @@
 {
   "kind": "aivo.k12-3-item-work-order/1",
-  "note": "Generated from the skill-complete K–12 entries and the v3 item bank. A null slot still needs an item.",
+  "note": "Generated from the skill-complete K–12 entries and the v3 item bank. A null slot still needs an item. bank copies the bank's own origin and review record (packages/item-bank/data/assessment-bank-v3/bank.json); it grants no import, calibration or runtime delivery.",
+  "bank": {
+    "bankId": "assessment-bank-v3",
+    "version": 3,
+    "status": "reviewed",
+    "provenance": "ai_drafted",
+    "reviewer": "owner-attested:2026-11-06",
+    "attestation": {
+      "reviewer": "owner-attested:2026-11-14",
+      "items": 18810,
+      "contentSha256": "8d764a98d813b539d01d2a7f4b37f5e09ff03b516db91b76693e41d5a6f97861"
+    }
+  },
   "summary": {
     "skills": 4235,
     "statements": 6270,

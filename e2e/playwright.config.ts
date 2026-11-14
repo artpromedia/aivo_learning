@@ -108,6 +108,12 @@ export default defineConfig({
         // reads DISCOVERY_UI_RUNTIME_JSON at load, so collecting it here fails
         // the whole api run before any test starts.
         /tests[\\/]discovery-ui[\\/]/,
+        // Investor case study screens: a browser suite with its own config
+        // (playwright.investor-case-study.config.ts, `pnpm test:case-study-e2e`),
+        // which starts the web app and launches Chromium. This project installs
+        // no browser, so collecting the spec here failed all three of its tests
+        // at launch (E2E run 43328756041, api-lanes).
+        /tests[\\/]investor-case-study[\\/]/,
         /public-enquiry-platform-lead\.e2e\.spec\.ts$/,
         /iep-canonical\.e2e\.spec\.ts/,
       ],

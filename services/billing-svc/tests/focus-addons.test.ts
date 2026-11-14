@@ -443,14 +443,77 @@ test("Stripe webhook projects add-on subscriptions onto the add-on domain, never
   );
   assert.equal(db.rows(focusAddonSubscriptions)[0].status, "billing_retry");
 
-  // invoice.paid → back to active.
+  // Finalizing the retry invoice is not a payment: the add-on stays in
+  // billing_retry until money actually arrives.
+  await dispatchStripeEvent(
+    db,
+    {
+      id: "evt_2b",
+      type: "invoice.finalized",
+      created: Math.floor(Date.now() / 1000) + 12,
+      data: {
+        object: {
+          id: "in_1",
+          subscription: STRIPE_SUB,
+          customer: "cus_1",
+          status: "open",
+          paid: false,
+          // Resolvable tenant: without the add-on return, this invoice would
+          // go on into the PLAN invoice mirror.
+          metadata: { aivo_tenant_id: TENANT },
+        },
+      },
+    } as any,
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "billing_retry");
+  // An add-on invoice stays on the add-on domain for every outcome,
+  // finalization included: it never becomes a plan invoice row.
+  assert.equal(db.rows(invoicesTable).length, 0);
+
+  // Nor is an event that is only NAMED invoice.paid: its invoice is still open.
+  await dispatchStripeEvent(
+    db,
+    {
+      id: "evt_2c",
+      type: "invoice.paid",
+      created: Math.floor(Date.now() / 1000) + 14,
+      data: {
+        object: { id: "in_1", subscription: STRIPE_SUB, customer: "cus_1", status: "open", paid: false },
+      },
+    } as any,
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "billing_retry");
+
+  // invoice.paid for a PAID invoice → back to active. The fixture carries the
+  // invoice state Stripe sends with this event (status + paid): the event
+  // name alone no longer counts as settlement.
   await dispatchStripeEvent(
     db,
     {
       id: "evt_3",
       type: "invoice.paid",
       created: Math.floor(Date.now() / 1000) + 20,
-      data: { object: { id: "in_1", subscription: STRIPE_SUB, customer: "cus_1" } },
+      data: {
+        object: { id: "in_1", subscription: STRIPE_SUB, customer: "cus_1", status: "paid", paid: true },
+      },
+    } as any,
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+
+  // A failure notice whose invoice has been paid by now is not a failure:
+  // it must not push a paid-up add-on back into billing_retry.
+  await dispatchStripeEvent(
+    db,
+    {
+      id: "evt_3b",
+      type: "invoice.payment_failed",
+      created: Math.floor(Date.now() / 1000) + 25,
+      data: {
+        object: { id: "in_1", subscription: STRIPE_SUB, customer: "cus_1", status: "paid", paid: true },
+      },
     } as any,
     silentLog,
   );

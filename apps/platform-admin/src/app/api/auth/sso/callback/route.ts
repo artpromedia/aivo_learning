@@ -5,6 +5,7 @@ import { ALLOWED_HOSTS, SESSION } from "@/lib/env";
 import { isHostAllowed, normaliseHost } from "@/lib/host";
 import { writePlatformSession } from "@/lib/auth/session";
 import { TX_COOKIE_NAME, verifyTxCookie } from "@/lib/auth/sso";
+import { safeNextPath } from "@/lib/auth/safe-next";
 import type { PlatformSession } from "@/lib/auth/claims";
 import { isPlatformRole } from "@aivo/security/platform";
 
@@ -186,8 +187,10 @@ export async function GET(req: NextRequest) {
   };
   await writePlatformSession(session);
 
-  // Strip the transaction cookie — single-use only.
-  const res = NextResponse.redirect(new URL(tx.next, origin(req)));
+  // Strip the transaction cookie — single-use only. `next` is checked again
+  // here: a transaction cookie signed before the start route applied the
+  // shared rule may still carry a path that resolves to another host.
+  const res = NextResponse.redirect(new URL(safeNextPath(tx.next), origin(req)));
   res.cookies.delete(TX_COOKIE_NAME);
   return res;
 }

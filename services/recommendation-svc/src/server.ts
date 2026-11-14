@@ -1,7 +1,7 @@
 import { subjectFor, type EventName } from "@aivo/events";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { corsPluginOptions, resolveServiceIdentity } from "@aivo/security";
+import { corsPluginOptions, matchesLegacyInternalSecret, resolveServiceIdentity } from "@aivo/security";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { adaptiveOutboxBacklog, createDb, drainAdaptiveOutboxOnce } from "@aivo/db";
@@ -71,7 +71,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       ...(internalToken
         ? {
             verify: async (token: string) => {
-              if (token === internalToken) {
+              if (matchesLegacyInternalSecret(token, internalToken)) {
                 return { sub: "service:internal", role: "service" };
               }
               try {

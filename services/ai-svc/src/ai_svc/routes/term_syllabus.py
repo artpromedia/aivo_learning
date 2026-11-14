@@ -17,6 +17,7 @@ deployment serves it answers a typed, retryable 503
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 from typing import Literal
@@ -52,6 +53,29 @@ class ParseTermRequest(BaseModel):
     tenant_id: str | None = Field(default=None, max_length=128)
 
 
+class SourceSpan(BaseModel):
+    """Code-point offsets into the request ``text`` (line endings normalised)."""
+
+    char_start: int
+    char_end: int
+
+
+class OmittedRegion(BaseModel):
+    label: str
+    reason: str
+
+
+class ParseCoverage(BaseModel):
+    """What the parse did not carry into the units. ``omitted`` empty = every
+    list fit its bound and every chunk / source unit is represented."""
+
+    chars_total: int | None = None
+    chunks_total: int | None = None
+    chunks_model: int | None = None
+    chunks_heuristic: int | None = None
+    omitted: list[OmittedRegion] = []
+
+
 class TermUnit(BaseModel):
     title: str
     duration_weeks: int = 1
@@ -63,11 +87,29 @@ class TermUnit(BaseModel):
     objective_standards: list[list[str]] = []
     standards_addressed: list[str] = []
     key_vocabulary: list[str] = []
+    # Source fidelity (SG02/SG03). Index-aligned with learning_objectives;
+    # null = the objective could not be placed in the text (never guessed).
+    objective_anchors: list[SourceSpan | None] = []
+    # The teacher's method / material lines for the unit, verbatim.
+    teacher_constraints: list[str] = []
+    source_span: SourceSpan | None = None
+    # The unit's heading line as written; null when it has no heading.
+    heading: str | None = None
+    # Dates the document states for the unit (ISO), and the words it used.
+    start_date: str | None = None
+    end_date: str | None = None
+    dates_text: str | None = None
 
 
 class TermBlock(BaseModel):
     term_number: int
     title: str | None = None
+    # The document's own term heading; null when the term is inferred.
+    label: str | None = None
+    explicit: bool = False
+    start_date: str | None = None
+    end_date: str | None = None
+    dates_text: str | None = None
     units: list[TermUnit] = []
 
 
@@ -88,6 +130,13 @@ class ParseTermResponse(BaseModel):
     # that served in model mode.
     parse_mode: Literal["model", "heuristic"] = "heuristic"
     parse_model: str | None = None
+    # "explicit" = the terms are the ones the document states (never
+    # re-balanced); "inferred" = it states none and the units were split
+    # evenly across term_count; "single" = one term.
+    term_boundaries: Literal["explicit", "inferred", "single"] = "single"
+    document_constraints: list[str] = []
+    coverage: ParseCoverage = ParseCoverage()
+    parser_version: str | None = None
 
 
 @router.post("/parse-term", response_model=ParseTermResponse)
@@ -95,7 +144,11 @@ async def parse_term(
     request: ParseTermRequest,
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> ParseTermResponse:
-    if x_internal_auth != _INTERNAL_TOKEN:
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth.encode(), _INTERNAL_TOKEN.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     scope = await parse_term_syllabus(
@@ -119,6 +172,10 @@ async def parse_term(
         llm_skipped_reason=scope.get("llm_skipped_reason"),
         parse_mode="model" if scope.get("parse_mode") == "model" else "heuristic",
         parse_model=scope.get("parse_model"),
+        term_boundaries=scope.get("term_boundaries") or "single",
+        document_constraints=scope.get("document_constraints") or [],
+        coverage=ParseCoverage(**(scope.get("coverage") or {})),
+        parser_version=scope.get("parser_version"),
     )
 
 
@@ -198,7 +255,11 @@ async def map_objectives(
     request: MapObjectivesRequest,
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ):
-    if x_internal_auth != _INTERNAL_TOKEN:
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth.encode(), _INTERNAL_TOKEN.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     objectives = [

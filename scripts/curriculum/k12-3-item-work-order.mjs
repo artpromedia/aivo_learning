@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
+import { loadCoverageReport } from "./k12-coverage-report.mjs";
 import { validateDraftBank } from "./k12-3-validate-bank.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -68,7 +69,9 @@ export function buildItemWorkOrder(catalogue, coverage, crosswalk, bank) {
   const slots = statements * SLOTS.length;
   return {
     kind: "aivo.k12-3-item-work-order/1",
-    note: "Generated from the skill-complete K–12 entries and the v3 item bank. A null slot still needs an item.",
+    note: "Generated from the skill-complete K–12 entries and the v3 item bank. A null slot still needs an item. bank copies the bank's own origin and review record (packages/item-bank/data/assessment-bank-v3/bank.json); it grants no import, calibration or runtime delivery.",
+    bank: { bankId: bank.bankId, version: bank.version, status: bank.status, provenance: bank.provenance,
+      reviewer: bank.reviewer, attestation: bank.attestation ?? null },
     summary: { skills: rows.length, statements, slots, drafted: items.size, missing: slots - items.size,
       skillLayerBlockedEntries: blocked.length,
       unmappedLegacyIds: crosswalk.entries.filter((entry) => entry.graphId === "unmapped").length },
@@ -87,7 +90,8 @@ function requireBankV3(root) {
 export function generateItemWorkOrder({ root = ROOT, check = false } = {}) {
   const order = buildItemWorkOrder(
     readJson(join(root, "packages/skill-graphs/data/catalogue.generated.json")),
-    readJson(join(root, "docs/curriculum/k12-coverage-report.json")),
+    // B08: the report is sharded per subject; the loader merges the rows back.
+    loadCoverageReport(root),
     readJson(join(root, "packages/skill-graphs/data/skill-id-crosswalk.json")),
     requireBankV3(root),
   );

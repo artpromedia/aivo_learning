@@ -9420,793 +9420,6 @@
    "rows": [
     {
      "subject": "writing",
-     "level": "K",
-     "subDomain": "handwriting-transcription",
-     "universeEntry": "u.writing.aivo.handwriting-transcription.k.copy-letters-top-down",
-     "skillId": "aivo.writing.k.copy-letters-top-down",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Copies familiar uppercase and lowercase letters from a model closely enough that an adult can name each one",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Starts most letter strokes at the top and pulls downward, on paper or a tablet",
-       "slotsMissing": []
-      },
-      {
-       "index": 2,
-       "text": "Where handwriting is not accessible, selects or assembles the matching letter form, then traces its stroke path with a finger or stylus",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "handwriting-transcription",
-     "universeEntry": "u.writing.aivo.handwriting-transcription.k.print-first-name",
-     "skillId": "aivo.writing.k.print-first-name",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Prints their first name without a model, readable to an adult, with a capital first letter and lowercase letters after it",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Where unaided printing is not yet accessible, builds the name in order with letter tiles or stamps and then writes or traces it",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "handwriting-transcription",
-     "universeEntry": "u.writing.aivo.handwriting-transcription.k.three-finger-grip",
-     "skillId": "aivo.writing.k.three-finger-grip",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Picks up a pencil, crayon, or stylus with a three-finger (tripod) grip and keeps the grip while making marks or tracing a line",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Steadies the paper or tablet with the helping hand while the writing hand moves",
-       "slotsMissing": []
-      },
-      {
-       "index": 2,
-       "text": "Where a tripod grip is not accessible, uses an adapted grip aid or tool position that keeps strokes controlled",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "handwriting-transcription",
-     "universeEntry": "u.writing.aivo.handwriting-transcription.k.type-own-name",
-     "skillId": "aivo.writing.k.type-own-name",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Finds and presses or selects the letters of their first name in order on a keyboard or AAC letter board",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Checks the screen and tells or shows whether the typed name matches their own name",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "informative",
-     "universeEntry": "u.writing.ccss.w-k-2",
-     "skillId": "ccss.writing.k.w.2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Produces a piece about a familiar topic by drawing, dictating, writing, or assembling picture-and-word cards, and names the topic",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Includes at least one true piece of information about the topic and shares the piece with someone",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "research",
-     "universeEntry": "u.writing.ccss.w-k-7",
-     "skillId": "ccss.writing.k.w.7",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During a shared project, contributes an idea, drawing, dictated sentence, or assembled caption about the group's topic",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Tells or shows one thing the group learned from the books or sources explored together",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "research",
-     "universeEntry": "u.writing.ccss.w-k-8",
-     "skillId": "ccss.writing.k.w.8",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Answers a question by drawing, dictating, writing, or selecting, from what they remember doing or seeing",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "With support, finds the answer in a provided book, picture, or chart and shows where it was found",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "revision",
-     "universeEntry": "u.writing.ccss.w-k-5",
-     "skillId": "ccss.writing.k.w.5",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a peer or adult asks a question about their piece, adds a detail by drawing, dictating, writing, or selecting",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Tells, signs, or shows which part of the piece the new detail made clearer",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "revision",
-     "universeEntry": "u.writing.ccss.w-k-6",
-     "skillId": "ccss.writing.k.w.6",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With adult support, adds letters, words, or pictures to a piece using a keyboard, touchscreen, or speech-to-text",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Helps publish the piece, such as printing it or adding it to a class collection, and shows it to someone",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1",
-     "skillId": "ccss.writing.k.l.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "While telling or dictating about a picture, uses plurals, question words, or position words correctly inside complete sentences",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Picks the version of a short sentence that sounds right, such as 'the dogs run' over 'the dogs runs'",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1a",
-     "skillId": "ccss.writing.k.l.1a",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Prints many uppercase and lowercase letters legibly, with a model nearby if needed",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Where printing is not accessible, forms letters another way, such as arranging magnetic letters and tracing each shape",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1b",
-     "skillId": "ccss.writing.k.l.1b",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Names people, places, or things in a picture with everyday nouns, by speech, sign, or AAC",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Says or selects the action word that tells what someone in a picture is doing",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1c",
-     "skillId": "ccss.writing.k.l.1c",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shown one object and then several, says, signs, or selects the singular and plural forms, adding /s/ or /es/",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Sorts picture cards into one and more-than-one groups and gives each group's word form",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1d",
-     "skillId": "ccss.writing.k.l.1d",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Asks or assembles a question using who, what, where, when, why, or how about a picture or story",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Responds to another person's question word with the right kind of answer, such as a person for who and a place for where",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1e",
-     "skillId": "ccss.writing.k.l.1e",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Follows and gives directions that use common prepositions, such as putting a block in, on, or under a cup",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Says or selects the preposition that matches a shown position or movement",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-1f",
-     "skillId": "ccss.writing.k.l.1f",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Produces a complete sentence about a shared activity by speech, sign, or AAC, or assembles one from word cards",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Expands their own sentence when asked to tell more, adding where, when, or what kind",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-2",
-     "skillId": "ccss.writing.k.l.2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a dictated, assembled, or handwritten sentence of their own, starts with a capital, spells simple words by sound, and adds an end mark chosen from a set",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to one place in a shared sentence where a writing rule was followed",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-2a",
-     "skillId": "ccss.writing.k.l.2a",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "When writing or assembling a sentence, uses a capital letter for the first word and for the word I",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to the letter that should be a capital in a sentence shown in all lowercase",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-2b",
-     "skillId": "ccss.writing.k.l.2b",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Points to or selects the period, the question mark, and the exclamation point when each is named",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Names or signs the end mark found at the end of a sentence in a familiar book",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-2c",
-     "skillId": "ccss.writing.k.l.2c",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Writes or selects the letter for most consonant sounds when the sound is said aloud",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Writes or selects a letter for the short vowel sound heard in the middle of a spoken word such as 'cat'",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
-     "level": "K",
-     "subDomain": "sentence-construction",
-     "universeEntry": "u.writing.ccss.l-k-2d",
-     "skillId": "ccss.writing.k.l.2d",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Breaks a spoken consonant-vowel-consonant word into sounds and writes or assembles a letter for each sound in order",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Reads back their own sound spelling so a listener can tell what word was meant",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "ela-k-fall-2026",
-      "writing-k-fall-2026",
-      "ela-prek-fall-2026",
-      "ela-prek-protocols-fall-2026",
-      "writing-prek-fall-2026",
-      "writing-prek-protocols-fall-2026",
-      "ela-1-fall-2026",
-      "ela-2-fall-2026",
-      "sage-ela-k-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "writing",
      "level": "1",
      "subDomain": "handwriting-transcription",
      "universeEntry": "u.writing.aivo.handwriting-transcription.1.fix-wrong-letter",
@@ -10236,8 +9449,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10278,8 +9493,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10315,8 +9532,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10352,8 +9571,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10389,8 +9610,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10426,8 +9649,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10463,8 +9688,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10500,8 +9727,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10537,8 +9766,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10574,8 +9805,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10611,8 +9844,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10648,8 +9883,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10687,8 +9924,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10726,8 +9965,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10763,8 +10004,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10800,8 +10043,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10837,8 +10082,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10874,8 +10121,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10911,8 +10160,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10948,8 +10199,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -10985,8 +10238,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11022,8 +10277,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11059,8 +10316,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11096,8 +10355,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11133,8 +10394,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11170,8 +10433,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11207,8 +10472,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11244,8 +10511,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11281,8 +10550,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11318,8 +10589,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-2-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11355,8 +10628,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11392,8 +10667,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11429,8 +10706,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11471,8 +10750,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11508,8 +10789,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11545,8 +10828,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11582,8 +10867,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11619,8 +10906,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11656,8 +10945,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11693,8 +10984,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11730,8 +11023,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11767,8 +11062,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11804,8 +11101,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11841,8 +11140,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11878,8 +11179,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11915,8 +11218,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11952,8 +11257,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -11994,8 +11301,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12031,8 +11340,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12068,8 +11379,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12105,8 +11418,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12142,8 +11457,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12179,8 +11496,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12216,8 +11535,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12253,8 +11574,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []
@@ -12290,8 +11613,10 @@
       "writing-prek-fall-2026",
       "writing-prek-protocols-fall-2026",
       "ela-k-fall-2026",
+      "ela-k-lessons-fall-2026",
       "ela-1-fall-2026",
       "writing-k-fall-2026",
+      "writing-k-lessons-fall-2026",
       "sage-ela-k-starter"
      ],
      "templates": []

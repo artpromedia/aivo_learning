@@ -9,6 +9,11 @@
  * responses feed the existing mastery evidence path upstream; rejected
  * ones stay recorded. AI suggestions render as context only — never
  * applied.
+ *
+ * K3: a `kind === "k_summative"` row (a Kindergarten summative checked
+ * against the pack rubric) renders `KRubricReview` — every criterion scored,
+ * confirm | needs another look — and a concurrent decision shows read-only
+ * who checked it first.
  */
 import * as React from "react";
 import { TeacherPage, TeacherPageHeader, TeacherSection, TeacherStatePanel, TeacherSkeleton, TEACHER_SECONDARY_BUTTON, TEACHER_TEXT_LINK, TEACHER_ROW } from "@/components/teacher/ui/TeacherPage";
@@ -16,6 +21,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
 import { listDomainReviews, decideDomainReview, type DomainReviewQueueItem } from "@/lib/api";
+import { decideKReview, toKRubricReviewItem } from "@/lib/api/k-review";
+import { KRubricReview } from "@/components/learner/kindergarten/KRubricReview";
 
 export default function TeacherReviewQueuePage() {
   const t = useTranslations("teacher.reviewQueue");
@@ -110,7 +117,31 @@ export default function TeacherReviewQueuePage() {
       {[...byLearner.entries()].map(([learnerName, group]) => (
         <TeacherSection key={learnerName} title={learnerName}>
           <ul className="grid gap-3">
-            {group.map((it) => (
+            {group.map((it) => {
+              const kItem = toKRubricReviewItem(it);
+              if (kItem) {
+                return (
+                  <li key={it.reviewId} className={TEACHER_ROW} data-review-kind="k_summative">
+                    <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-2">
+                      <span>{t("pending")}</span>
+                      <span>·</span>
+                      <span>{new Date(it.createdAt).toLocaleString()}</span>
+                    </div>
+                    <KRubricReview
+                      review={kItem}
+                      onDecide={async (scores, decision) => {
+                        const r = await decideKReview(it.responseId, scores, decision);
+                        if (r.ok) {
+                          setNotice(t("decided"));
+                          await load();
+                        }
+                        return r;
+                      }}
+                    />
+                  </li>
+                );
+              }
+              return (
               <li key={it.reviewId} className={TEACHER_ROW}>
                 <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-ink-2">
                   <span>{t("pending")}</span>
@@ -155,7 +186,8 @@ export default function TeacherReviewQueuePage() {
                   </button>
                 </div>}
               </li>
-            ))}
+              );
+            })}
           </ul>
         </TeacherSection>
       ))}
