@@ -7904,7 +7904,7 @@
         "tooLarge": "Esse arquivo tem mais de 20 MB. Escolha um menor.",
         "badDate": "Essa não é uma data do calendário. Confira o dia e o mês.",
         "stale": "Este plano mudou enquanto você estava com ele aberto, então nada foi salvo. A versão mais recente está na tela — confira e tente de novo.",
-        "readAgainUnavailable": "Ler o arquivo de novo ainda não está disponível. Você pode digitar os objetivos.",
+        "readAgainUnavailable": "O arquivo não pode ser lido de novo neste ambiente porque o serviço de planejamento não está conectado. Você pode digitar os objetivos.",
         "failed": "Não deu certo. Nada foi alterado — tente de novo.",
         "showGoals": "Mostrar objetivos ({count})",
         "hideGoals": "Ocultar objetivos",

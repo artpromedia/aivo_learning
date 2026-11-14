@@ -4524,7 +4524,7 @@
         "tooLarge": "That file is larger than 20 MB. Choose a smaller one.",
         "badDate": "That isn't a calendar date. Check the day and month.",
         "stale": "This plan changed while you had it open, so nothing was saved. The latest version is shown — check it and try again.",
-        "readAgainUnavailable": "Reading the file again isn't available yet. You can type the goals instead.",
+        "readAgainUnavailable": "The file can't be read again in this environment because the planning service isn't connected. You can type the goals instead.",
         "failed": "That didn't go through. Nothing was changed — try again.",
         "showGoals": "Show goals ({count})",
         "hideGoals": "Hide goals",

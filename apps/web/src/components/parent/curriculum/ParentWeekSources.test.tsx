@@ -496,7 +496,7 @@ describe("recovery for a plan that cannot be used yet (SW-01, SC04, SC05)", () =
     retryWeeklyPlanRead.mockResolvedValue(fail("SVC_404"));
     await click(q("weekly-plan-retry"));
     expect(q("sources-cant-read")!.querySelector('[role="alert"]')!.textContent).toContain(
-      "Reading the file again isn't available yet.",
+      "The file can't be read again in this environment because the planning service isn't connected.",
     );
   });
 
