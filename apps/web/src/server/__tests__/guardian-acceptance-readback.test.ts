@@ -145,7 +145,10 @@ describe("assessment readback after a guardian accepts an invitation", () => {
     const parentId = "readback-parent-accepts";
     const acceptedId = "readback-accepted-learner";
     await signIn(parentId, "parent");
-    let roster: { id: string; name: string }[] = [];
+    // The parent already has a learner, so family-svc answers the earlier miss
+    // with a roster and that miss is cached (an empty roster never is).
+    const own = { id: "readback-parent-own-learner", name: "Own Learner" };
+    let roster: { id: string; name: string }[] = [own];
     const calls = stubFamily(() => rosterOf(roster));
     const clock = freezeClock();
 
@@ -160,7 +163,7 @@ describe("assessment readback after a guardian accepts an invitation", () => {
     expect(calls).toHaveLength(1);
 
     // The guardian accepts the invitation in family-svc.
-    roster = [{ id: acceptedId, name: "Accepted Learner" }];
+    roster = [own, { id: acceptedId, name: "Accepted Learner" }];
 
     // 1ms under the per-parent floor: family-svc is not asked again yet.
     clock.at(FLOOR_MS - 1);
@@ -186,9 +189,16 @@ describe("assessment readback after a guardian accepts an invitation", () => {
     expect((await json(again)).data?.id).toBe(body.data?.id);
     expect(calls).toHaveLength(2);
 
-    // The learner that was never theirs stays refused.
+    // The earlier miss was cached for ITS learner only: past the floor and
+    // inside its 60s window it is refused without asking family-svc again.
+    clock.at(2 * FLOOR_MS);
+    expect((await readAssessment("readback-someone-elses-learner")).status).toBe(403);
+    expect(calls).toHaveLength(2);
+
+    // The learner that was never theirs stays refused once that window ends.
     clock.at(60_000);
     expect((await readAssessment("readback-someone-elses-learner")).status).toBe(403);
+    expect(calls).toHaveLength(3);
     expect(await localLearner("readback-someone-elses-learner")).toBeUndefined();
   });
 
@@ -235,7 +245,10 @@ describe("consent decision after a co-parent accepts an invitation", () => {
       guardianIds: ["readback-first-parent"],
     });
     await signIn(coParentId, "parent");
-    let roster: { id: string; name: string }[] = [];
+    // The co-parent already has a learner of their own, so the earlier consent
+    // miss is answered with a roster and cached for that learner.
+    const own = { id: "readback-coparent-own-learner", name: "Own Learner" };
+    let roster: { id: string; name: string }[] = [own];
     const calls = stubFamily(() => rosterOf(roster));
     const clock = freezeClock();
 
@@ -250,7 +263,7 @@ describe("consent decision after a co-parent accepts an invitation", () => {
     expect(calls).toHaveLength(1);
 
     // The co-parent accepts; the first decision at the floor is recorded as theirs.
-    roster = [{ id: acceptedId, name: "Consent Learner" }];
+    roster = [own, { id: acceptedId, name: "Consent Learner" }];
     clock.at(FLOOR_MS);
     const after = await grantConsent(acceptedId);
     expect(after.status).toBe(200);

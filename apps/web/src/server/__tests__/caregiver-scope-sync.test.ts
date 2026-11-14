@@ -26,6 +26,7 @@ import {
 import { resetGuardianScopeSyncTtl } from "../services/family/guardian-scope-sync";
 import { resolveConsentDecisionAuthority } from "../services/compliance/consent";
 import { getSession } from "@/lib/auth/session";
+import { mintServiceToken } from "@/lib/services/auth";
 
 const ENV_KEY = "FAMILY_SVC_URL";
 const FAMILY_URL = "http://family.internal:3010";
@@ -352,11 +353,13 @@ describe("caregiverHasAcceptedGrant", () => {
  * `assertCanReadLearner` and `resolveConsentDecisionAuthority`.
  *
  * Two limits are pinned here, each at its edge:
- *  - an ANSWERED roster read stands for the learner it was asked about for
- *    60s (per parent AND learner, so a miss on one learner never hides a
- *    learner accepted moments later);
+ *  - an ANSWERED roster read (family-svc sent a roster with at least one
+ *    learner) stands for the learner it was asked about for 60s (per parent
+ *    AND learner, so a miss on one learner never hides a learner accepted
+ *    moments later); an error or an empty roster is never remembered;
  *  - roster fetch attempts are floored at one per parent per 5s, whatever
- *    their outcome (so a burst of misses, or an outage, costs one fetch).
+ *    their outcome (so a burst of misses, an outage, or an empty roster
+ *    costs one fetch).
  * family-svc is stubbed at the fetch boundary; the local roster is the real
  * PGlite web schema. Every id below is synthetic.
  */
@@ -388,25 +391,38 @@ describe("guardian roster sync: learner-keyed refresh after invitation acceptanc
     process.env[ENV_KEY] = FAMILY_URL;
     const parent = parentActor("parent-scope-ttl-per-learner");
     const newLearnerId = "parent-scope-ttl-new-learner";
-    let roster: { id: string; name: string }[] = [];
+    const otherLearnerId = "parent-scope-ttl-other-learner";
+    // The parent already has a learner, so family-svc ANSWERS the earlier miss
+    // with a roster and that miss is remembered (an empty roster would not be).
+    const own = { id: "parent-scope-ttl-own-learner", name: "Own Learner" };
+    let roster: { id: string; name: string }[] = [own];
     const fetchSpy = stubFamily(() => rosterOf(roster));
     const clock = freezeClock();
 
-    expect(await assertCanReadLearner(db, parent, "parent-scope-ttl-other-learner")).toBe(false);
+    expect(await assertCanReadLearner(db, parent, otherLearnerId)).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     // The guardian accepts the invite and opens the assessment a few seconds later.
     clock.at(6_000);
-    roster = [{ id: newLearnerId, name: "New Learner" }];
+    roster = [own, { id: newLearnerId, name: "New Learner" }];
     expect(await assertCanReadLearner(db, parent, newLearnerId)).toBe(true);
     expect((await localLearner(newLearnerId))?.guardianIds).toEqual([parent.id]);
     expect(fetchSpy).toHaveBeenCalledTimes(2);
     expect(rosterCalls(fetchSpy, parent.id)).toBe(2);
+
+    // The earlier miss really was remembered: past the floor, inside its 60s
+    // window, the other learner is answered without asking family-svc again.
+    clock.at(6_000 + FLOOR_MS);
+    expect(await assertCanReadLearner(db, parent, otherLearnerId)).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 
   it("a burst of misses across many unrelated learners costs one roster fetch", async () => {
     process.env[ENV_KEY] = FAMILY_URL;
     const parent = parentActor("parent-scope-ttl-burst");
     const fetchSpy = stubFamily(() => rosterOf([]));
+    // Frozen, so the burst sits inside the floor however slow the machine is.
+    freezeClock();
 
     for (let i = 0; i < 5; i++) {
       expect(await assertCanReadLearner(db, parent, `parent-scope-ttl-burst-learner-${i}`)).toBe(false);
@@ -418,7 +434,9 @@ describe("guardian roster sync: learner-keyed refresh after invitation acceptanc
     process.env[ENV_KEY] = FAMILY_URL;
     const parent = parentActor("parent-scope-ttl-repeat");
     const learnerId = "parent-scope-ttl-repeat-learner";
-    const fetchSpy = stubFamily(() => rosterOf([]));
+    // A roster that lists the parent's own learner but not the one asked about:
+    // family-svc answered, and the answer is "not this learner".
+    const fetchSpy = stubFamily(() => rosterOf([{ id: "parent-scope-ttl-repeat-own", name: "Own Learner" }]));
     const clock = freezeClock();
 
     expect(await assertCanReadLearner(db, parent, learnerId)).toBe(false);
@@ -658,6 +676,99 @@ describe("guardian roster sync: learner-keyed refresh after invitation acceptanc
     expect(fetchSpy).toHaveBeenCalledTimes(3);
   });
 
+  it("an empty roster is not an answer about the learner: family-svc sends one when its own roster read fails", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent = parentActor("parent-scope-empty-roster");
+    const acceptedId = "parent-scope-empty-roster-accepted";
+    // GET /api/family/activity-feed/:parentId answers HTTP 200 with this exact
+    // body when its roster query throws (family-svc routes/parent-dashboard.ts),
+    // so an empty roster cannot be told apart from an upstream database outage.
+    let recovered = false;
+    const fetchSpy = stubFamily(() =>
+      recovered
+        ? rosterOf([{ id: acceptedId, name: "Accepted Learner" }])
+        : new Response(JSON.stringify({ activities: [], learners: [] }), { status: 200 }),
+    );
+    const clock = freezeClock();
+
+    // The guardian has just accepted; family-svc's roster read fails behind a 200.
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(false);
+    expect(await resolveConsentDecisionAuthority(db, parent, acceptedId)).toBeNull();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(await localLearner(acceptedId)).toBeUndefined();
+
+    // Inside the floor the empty answer costs no further fetch.
+    clock.at(FLOOR_MS - 1);
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    // family-svc recovers. The empty roster did not close the learner's window for 60s.
+    recovered = true;
+    clock.at(FLOOR_MS);
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect((await localLearner(acceptedId))?.guardianIds).toEqual([parent.id]);
+    expect(await resolveConsentDecisionAuthority(db, parent, acceptedId)).toEqual({
+      authority: "guardian",
+      guardianIds: [parent.id],
+    });
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("a parent whose roster stays empty costs one fetch per floor, however often one learner is checked", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent = parentActor("parent-scope-empty-volume");
+    const fetchSpy = stubFamily(() => rosterOf([]));
+    const clock = freezeClock();
+
+    for (let second = 0; second < 15; second++) {
+      clock.at(second * 1_000);
+      for (let i = 0; i < 4; i++) {
+        expect(await assertCanReadLearner(db, parent, "parent-scope-empty-volume-learner")).toBe(false);
+      }
+    }
+    // 60 denied checks over 15s: fetches at 0s, 5s and 10s only.
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it("just over the floor (5,001ms) the check asks family-svc and mirrors", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent = parentActor("parent-scope-floor-over");
+    const acceptedId = "parent-scope-floor-over-accepted";
+    let roster: { id: string; name: string }[] = [];
+    const fetchSpy = stubFamily(() => rosterOf(roster));
+    const clock = freezeClock();
+
+    expect(await assertCanReadLearner(db, parent, "parent-scope-floor-over-other")).toBe(false);
+    roster = [{ id: acceptedId, name: "Accepted Learner" }];
+    clock.at(FLOOR_MS - 1);
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(false);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    clock.at(FLOOR_MS + 1);
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("without a token it fails closed with no fetch, and is retriable at the floor", async () => {
+    process.env[ENV_KEY] = FAMILY_URL;
+    const parent = parentActor("parent-scope-no-token");
+    const acceptedId = "parent-scope-no-token-accepted";
+    const fetchSpy = stubFamily(() => rosterOf([{ id: acceptedId, name: "Accepted Learner" }]));
+    const clock = freezeClock();
+
+    // A session that carries no access token, and no stand-in can be minted.
+    vi.mocked(getSession).mockResolvedValueOnce({ userId: parent.id, role: "parent", tenantId: T } as never);
+    vi.mocked(mintServiceToken).mockResolvedValueOnce(null as never);
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(false);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await localLearner(acceptedId)).toBeUndefined();
+
+    clock.at(FLOOR_MS);
+    expect(await assertCanReadLearner(db, parent, acceptedId)).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   it("without a session it fails closed with no fetch, and is retriable at the floor", async () => {
     process.env[ENV_KEY] = FAMILY_URL;
     const parent = parentActor("parent-scope-no-session");
@@ -703,7 +814,10 @@ describe("guardian roster sync: learner-keyed refresh after invitation acceptanc
       lastName: "Learner",
       guardianIds: ["parent-scope-consent-first"],
     });
-    let roster: { id: string; name: string }[] = [];
+    // The co-parent already has a learner of their own, so family-svc ANSWERS
+    // the earlier miss with a roster and it is remembered for that learner.
+    const own = { id: "parent-scope-consent-own", name: "Own Learner" };
+    let roster: { id: string; name: string }[] = [own];
     const fetchSpy = stubFamily(() => rosterOf(roster));
     const clock = freezeClock();
 
@@ -712,7 +826,7 @@ describe("guardian roster sync: learner-keyed refresh after invitation acceptanc
     expect(fetchSpy).toHaveBeenCalledTimes(1);
 
     // The co-parent accepts the invitation, then decides consent for that learner.
-    roster = [{ id: acceptedId, name: "Consent Learner" }];
+    roster = [own, { id: acceptedId, name: "Consent Learner" }];
     clock.at(FLOOR_MS - 1);
     expect(await resolveConsentDecisionAuthority(db, coParent, acceptedId)).toBeNull();
     expect(fetchSpy).toHaveBeenCalledTimes(1);
@@ -726,6 +840,12 @@ describe("guardian roster sync: learner-keyed refresh after invitation acceptanc
 
     // The read scope and the consent authority share one memory: no third fetch.
     expect(await assertCanReadLearner(db, coParent, acceptedId)).toBe(true);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    // The earlier consent miss is still remembered for ITS learner: past the
+    // floor, inside its 60s window, it is answered without a third fetch.
+    clock.at(2 * FLOOR_MS);
+    expect(await resolveConsentDecisionAuthority(db, coParent, "parent-scope-consent-other")).toBeNull();
     expect(fetchSpy).toHaveBeenCalledTimes(2);
   });
 

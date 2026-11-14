@@ -17,8 +17,9 @@
  *    answered for this (parent, learner) within the TTL, or when this parent's
  *    roster was asked for less than the per-parent floor ago.
  *  - Fail-closed: any error leaves local state untouched and returns false.
- *    A read family-svc did not answer is not remembered, so the next scope
- *    check at or after the per-parent floor asks again.
+ *    A read family-svc did not answer with a roster (an error, or an empty
+ *    roster) is not remembered, so the next scope check at or after the
+ *    per-parent floor asks again.
  *  - Additive only: guardianship removal is a rare manual operation handled
  *    by support tooling, never inferred from a roster read.
  */
@@ -37,10 +38,17 @@ interface FamilyLearner {
  * Keyed by (parent, learner), not by the parent alone: a guardian who accepts
  * an invitation seconds after any other scope miss must still get the new
  * learner mirrored, instead of a 403 for the rest of a per-parent window.
- * Only a read family-svc actually answered (HTTP 2xx with a roster array,
- * empty included) is remembered. An outage, a missing session or token, a
+ * Only a read family-svc answered with a roster (HTTP 2xx carrying at least
+ * one learner) is remembered. An outage, a missing session or token, a
  * non-2xx or a malformed body is not an answer about the learner, so it must
  * not close the learner's window: it stays retriable after the floor below.
+ *
+ * An EMPTY roster is not remembered either. family-svc's roster endpoint
+ * (GET /api/family/activity-feed/:parentId) answers HTTP 200 with
+ * `learners: []` when its own roster query throws, so an empty roster cannot
+ * be told apart from an upstream database failure; remembering it would lock
+ * a just-accepted guardian out for the whole TTL after such a failure. The
+ * per-parent floor below still bounds what a truly empty roster costs.
  */
 const SYNC_TTL_MS = 60_000;
 /** parent id -> learner id -> when family-svc last answered a read made for that learner. */
@@ -54,8 +62,8 @@ const lastAnsweredAt = new Map<string, Map<string, number>>();
  * (`listRecommendations` walks the tenant-wide recommendation inbox). Without
  * a floor a single inbox read would cost one roster fetch per unrelated
  * learner; with it the whole burst costs one. It is also the only limiter
- * while family-svc is down, because unanswered reads are not remembered: an
- * outage costs one probe per parent per floor, the same bound
+ * while family-svc is down or the roster is empty, because those reads are
+ * not remembered: either costs one fetch per parent per floor, the same bound
  * teacher-scope-sync keeps with its FAILURE_BACKOFF_MS.
  *
  * What it costs: a scope check that arrives less than the floor after this
@@ -136,9 +144,10 @@ export async function applyGuardianRoster(
  * Fetch this parent's canonical learner roster from family-svc and mirror it
  * locally, on behalf of a scope check that missed on `learnerId`. Returns true
  * only when a sync actually ran and mirrored a roster: callers re-query local
- * state afterwards. Returns false, leaving local state untouched, when
- * family-svc is unconfigured, throttled (see SYNC_TTL_MS and
- * ACTOR_MIN_INTERVAL_MS), unavailable, or answered with an empty roster.
+ * state afterwards, and only that outcome is remembered for the learner.
+ * Returns false, leaving local state untouched, when family-svc is
+ * unconfigured, throttled (see SYNC_TTL_MS and ACTOR_MIN_INTERVAL_MS),
+ * unavailable, or answered with an empty roster.
  * Caregivers resolve to an empty roster here (their access is grant-based,
  * not parent-owned) and simply stay fail-closed.
  *
@@ -179,13 +188,15 @@ export async function syncGuardianLearnersFromFamilySvc(
     );
     if (!res.ok) return false;
     const body = (await res.json()) as { learners?: FamilyLearner[] } | null;
-    if (!Array.isArray(body?.learners)) return false;
+    // An empty roster is what family-svc also sends when its own roster read
+    // failed: not an answer about this learner, so nothing is remembered.
+    if (!Array.isArray(body?.learners) || body.learners.length === 0) return false;
 
-    if (body.learners.length > 0) await applyGuardianRoster(db, actor, body.learners);
-    // family-svc answered and any mirror landed: only now does the learner's
-    // window close. Every earlier return leaves it open.
+    await applyGuardianRoster(db, actor, body.learners);
+    // family-svc answered with a roster and the mirror landed: only now does
+    // the learner's window close. Every earlier return leaves it open.
     rememberAnswer(actor.id, learnerId, now);
-    return body.learners.length > 0;
+    return true;
   } catch {
     return false; // fail-closed: the local answer stands
   }
