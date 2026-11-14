@@ -450,6 +450,10 @@
           "minCases": 16
         },
         {
+          "file": "test/sessions-cursor-paging.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "test/syllabus-link.test.ts",
           "minCases": 5
         },

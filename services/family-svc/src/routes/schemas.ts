@@ -1123,12 +1123,35 @@ export const postLearnersByLearnerIdReportsRequestSchema = {
   },
 } as const;
 
+/**
+ * Cursor-paged session list (services/family-svc/src/lib/session-page.ts).
+ * The query values carry no JSON-Schema `type` on purpose: Fastify would
+ * otherwise reject a malformed or repeated value BEFORE the handler, i.e.
+ * before the learner-read decision and with its own body. The handler
+ * validates them AFTER that decision (a refused caller is refused exactly as
+ * before) and answers malformed values with the service's typed 400
+ * `{ error, code, message }` (code invalid_session_page_limit /
+ * invalid_session_page_cursor).
+ */
 export const getLearnersByLearnerIdSessionsSchema = {
   tags: ["Family"],
   operationId: "getLearnersByLearnerIdSessions",
   summary: "GET /api/family/learners/:learnerId/sessions",
+  description:
+    "The learner's lesson sessions, newest first in the total order (startsAt desc, id desc) at millisecond precision. " +
+    "With no query parameters: the 20 most recent. To page, send the startsAt and id of the oldest row held as before + beforeId " +
+    "(both or neither); rows strictly older than that cursor come back. Ask for limit = pageSize + 1: more rows exist iff the extra row is returned.",
   params: learnerIdParam,
-  response: { 200: passthroughArray, 403: errorResponse },
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      limit: { description: "Integer 1..51 (default 20)." },
+      before: { description: "ISO-8601 timestamp with offset: startsAt of the oldest row the client holds. Requires beforeId." },
+      beforeId: { description: "uuid: id of that row. Requires before." },
+    },
+  },
+  response: { 200: passthroughArray, 400: errorResponse, 403: errorResponse },
 } as const;
 
 export const getLearnersByLearnerIdDetailSchema = {

@@ -18337,7 +18337,29 @@
         "tags": [
           "Family"
         ],
+        "description": "The learner's lesson sessions, newest first in the total order (startsAt desc, id desc) at millisecond precision. With no query parameters: the 20 most recent. To page, send the startsAt and id of the oldest row held as before + beforeId (both or neither); rows strictly older than that cursor come back. Ask for limit = pageSize + 1: more rows exist iff the extra row is returned.",
         "parameters": [
+          {
+            "schema": {},
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "description": "Integer 1..51 (default 20)."
+          },
+          {
+            "schema": {},
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "description": "ISO-8601 timestamp with offset: startsAt of the oldest row the client holds. Requires beforeId."
+          },
+          {
+            "schema": {},
+            "in": "query",
+            "name": "beforeId",
+            "required": false,
+            "description": "uuid: id of that row. Requires before."
+          },
           {
             "schema": {
               "type": "string"
@@ -18357,6 +18379,25 @@
                   "items": {
                     "type": "object",
                     "additionalProperties": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
                   }
                 }
               }
