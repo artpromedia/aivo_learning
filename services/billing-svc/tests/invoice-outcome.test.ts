@@ -361,6 +361,87 @@ test("a paid invoice is never un-paid by a late or out-of-order event", { skip: 
   }
 });
 
+test("a paid invoice is not rewritten by a payload that contradicts itself (status paid, paid false)", { skip: SKIP }, async () => {
+  const { db, dispatchStripeEvent } = await ctx();
+  try {
+    const { subId } = await seedTrialingSubscription(db, dispatchStripeEvent);
+    const invoiceId = `in_${subId}`;
+    await dispatchStripeEvent(db, paidInvoice({ invoiceId, subId, createdOffsetSec: 30 }), silentLog);
+    const paid = await facts(db, subId, invoiceId);
+    assert.deepEqual(paid.mirror, { status: "paid", paidAt: PAID_AT_ISO, amountPaid: 3999 });
+
+    // The settlement rule refuses `status: "paid", paid: false`. The un-pay
+    // guard has to refuse it too: a bare status compare let it through, and
+    // the row kept its "paid" status while losing paid_at and amount_paid —
+    // the two facts revenue reporting reads.
+    for (const type of ["invoice.paid", "invoice.payment_succeeded", "invoice.finalized", "invoice.payment_failed"]) {
+      await dispatchStripeEvent(
+        db,
+        invoiceEvent({ type, invoiceId, subId, createdOffsetSec: 40, status: "paid", paid: false, amountPaid: 0 }),
+        silentLog,
+      );
+      assert.deepEqual(
+        await facts(db, subId, invoiceId),
+        paid,
+        `${type} with status paid / paid false must change nothing on a paid invoice`,
+      );
+    }
+  } finally {
+    await teardown(db);
+  }
+});
+
+test("a receiver-clock paid_at left on an OPEN invoice by the old handler is never kept as the payment time", { skip: SKIP }, async () => {
+  const { db, dispatchStripeEvent } = await ctx();
+  try {
+    const { invoices } = await import("@aivo/db");
+    const { tenantId, subId } = await seedTrialingSubscription(db, dispatchStripeEvent);
+    const invoiceId = `in_${subId}`;
+    // What the pre-rule handler wrote for `invoice.finalized`: an open
+    // invoice stamped with the time the webhook happened to arrive.
+    const receiverClock = new Date((NOW_SEC + 30 * 86400 + 61) * 1000);
+    await db.insert(invoices).values({
+      tenantId,
+      stripeInvoiceId: invoiceId,
+      stripeCustomerId: "cus_invoice_outcome",
+      stripeSubscriptionId: subId,
+      status: "open",
+      amountDue: 3999,
+      amountPaid: 0,
+      currency: "usd",
+      paidAt: receiverClock,
+      lastStripeEventAt: new Date((NOW_SEC + 30 * 86400 + 60) * 1000),
+    } as any);
+
+    // The payment arrives without status_transitions.paid_at: the payment
+    // counts, and paid_at is nothing rather than the receiver's old stamp.
+    await dispatchStripeEvent(
+      db,
+      paidInvoice({ invoiceId, subId, createdOffsetSec: 30, paidAtSec: undefined }),
+      silentLog,
+    );
+    const noTimestamp = await facts(db, subId, invoiceId);
+    assert.deepEqual(noTimestamp.mirror, { status: "paid", paidAt: null, amountPaid: 3999 });
+    assert.equal(noTimestamp.paymentStatus, "paid");
+
+    // Stripe's own timestamp is recorded when an event carries it, and from
+    // then on it is kept.
+    await dispatchStripeEvent(
+      db,
+      paidInvoice({ type: "invoice.payment_succeeded", invoiceId, subId, createdOffsetSec: 31 }),
+      silentLog,
+    );
+    await dispatchStripeEvent(
+      db,
+      paidInvoice({ invoiceId, subId, createdOffsetSec: 32, paidAtSec: undefined }),
+      silentLog,
+    );
+    assert.equal((await facts(db, subId, invoiceId)).mirror?.paidAt, PAID_AT_ISO);
+  } finally {
+    await teardown(db);
+  }
+});
+
 test("paid_at is Stripe's payment time, never the receiver's clock, and is not erased", { skip: SKIP }, async () => {
   const { db, dispatchStripeEvent } = await ctx();
   try {

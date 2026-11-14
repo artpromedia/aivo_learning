@@ -452,12 +452,24 @@ test("Stripe webhook projects add-on subscriptions onto the add-on domain, never
       type: "invoice.finalized",
       created: Math.floor(Date.now() / 1000) + 12,
       data: {
-        object: { id: "in_1", subscription: STRIPE_SUB, customer: "cus_1", status: "open", paid: false },
+        object: {
+          id: "in_1",
+          subscription: STRIPE_SUB,
+          customer: "cus_1",
+          status: "open",
+          paid: false,
+          // Resolvable tenant: without the add-on return, this invoice would
+          // go on into the PLAN invoice mirror.
+          metadata: { aivo_tenant_id: TENANT },
+        },
       },
     } as any,
     silentLog,
   );
   assert.equal(db.rows(focusAddonSubscriptions)[0].status, "billing_retry");
+  // An add-on invoice stays on the add-on domain for every outcome,
+  // finalization included: it never becomes a plan invoice row.
+  assert.equal(db.rows(invoicesTable).length, 0);
 
   // Nor is an event that is only NAMED invoice.paid: its invoice is still open.
   await dispatchStripeEvent(

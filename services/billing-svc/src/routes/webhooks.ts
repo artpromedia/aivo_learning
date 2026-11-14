@@ -1360,7 +1360,13 @@ async function handleInvoiceUpsert(
     // timestamp check above cannot order. Applying it would un-pay the
     // mirror, flip the subscription to `failed` and send a dunning email for
     // money that has been collected, so nothing below runs for it.
-    if (existing[0].status === "paid" && invoice.status !== "paid") {
+    //
+    // "Not paid" is the settlement rule (`invoiceIsSettled`), not a bare
+    // status compare: a payload that says `status: "paid", paid: false` is
+    // refused by that rule, so it must not be let through here either — it
+    // would keep the row's status and still erase its `paid_at` and
+    // `amount_paid`.
+    if (existing[0].status === "paid" && !settled) {
       webhookEventsStale.increment(1, { type: eventType });
       log.info("invoice event ignored: the invoice is already paid", {
         eventType,
@@ -1380,8 +1386,15 @@ async function handleInvoiceUpsert(
         periodStart,
         periodEnd,
         // A recorded payment time is not erased by a later snapshot of the
-        // same paid invoice that happens to omit it.
-        paidAt: paidAt ?? (settled ? ((existing[0].paidAt as Date | null) ?? null) : null),
+        // same paid invoice that happens to omit it. Only a row that was
+        // already PAID has one worth keeping: before the outcome rule, an
+        // `invoice.finalized` stamped open invoices with the receiver's
+        // clock, and that value must not be carried onto the paid row.
+        paidAt:
+          paidAt ??
+          (settled && existing[0].status === "paid"
+            ? ((existing[0].paidAt as Date | null) ?? null)
+            : null),
         lastStripeEventAt: eventCreated,
         updatedAt: new Date(),
       })
