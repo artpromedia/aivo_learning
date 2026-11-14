@@ -3186,6 +3186,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
     "parent.roster",
     "parent.school-affiliation",
     "subjects:learner.alpha",
+    "teacher.curriculum.version",
     "tenant.entitlements",
   ]);
   assert.equal(
