@@ -9,6 +9,7 @@ parser routes — shared with tutor-svc).
 """
 from __future__ import annotations
 
+import hmac
 import os
 
 from fastapi import APIRouter, Header, HTTPException
@@ -34,7 +35,11 @@ router = APIRouter(prefix="/api/ai/tutor-agent", tags=["Tutor Agent"])
 
 
 def _require_internal(x_internal_auth: str | None) -> None:
-    if x_internal_auth != _INTERNAL_TOKEN:
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth.encode(), _INTERNAL_TOKEN.encode())
+    ):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 
 

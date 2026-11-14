@@ -17,6 +17,7 @@ deployment serves it answers a typed, retryable 503
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 from typing import Literal
@@ -95,7 +96,11 @@ async def parse_term(
     request: ParseTermRequest,
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> ParseTermResponse:
-    if x_internal_auth != _INTERNAL_TOKEN:
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth.encode(), _INTERNAL_TOKEN.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     scope = await parse_term_syllabus(
@@ -198,7 +203,11 @@ async def map_objectives(
     request: MapObjectivesRequest,
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ):
-    if x_internal_auth != _INTERNAL_TOKEN:
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth.encode(), _INTERNAL_TOKEN.encode())
+    ):
         raise HTTPException(status_code=401, detail="Unauthorized")
 
     objectives = [
