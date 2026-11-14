@@ -467,6 +467,10 @@
           "minCases": 16
         },
         {
+          "file": "test/sessions-cursor-paging.test.ts",
+          "minCases": 7
+        },
+        {
           "file": "test/sg11-curriculum-application-status.test.ts",
           "minCases": 6
         },

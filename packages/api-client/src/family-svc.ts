@@ -5142,7 +5142,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** GET /api/family/learners/:learnerId/sessions */
+        /**
+         * GET /api/family/learners/:learnerId/sessions
+         * @description The learner's lesson sessions, newest first in the total order (startsAt desc, id desc) at millisecond precision. With no query parameters: the 20 most recent. To page, send the startsAt and id of the oldest row held as before + beforeId (both or neither); rows strictly older than that cursor come back. Ask for limit = pageSize + 1: more rows exist iff the extra row is returned.
+         */
         get: operations["getLearnersByLearnerIdSessions"];
         put?: never;
         post?: never;
@@ -19297,7 +19300,14 @@ export interface operations {
     };
     getLearnersByLearnerIdSessions: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Integer 1..51 (default 20). */
+                limit?: unknown;
+                /** @description ISO-8601 timestamp with offset: startsAt of the oldest row the client holds. Requires beforeId. */
+                before?: unknown;
+                /** @description uuid: id of that row. Requires before. */
+                beforeId?: unknown;
+            };
             header?: never;
             path: {
                 learnerId: string;
@@ -19315,6 +19325,19 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     }[];
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Default Response */
