@@ -8,6 +8,7 @@ import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync"
 import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
 import { KStageClient } from "@/components/learner/kindergarten/KStageClient";
 import { KStageSwitch } from "@/components/learner/kindergarten/KStageSwitch";
+import { isPlainLessonEntry } from "@/components/learner/kindergarten/stageRouting";
 
 /**
  * The learner tutor stage — the Adaptive Lesson Shell (design handoff
@@ -55,6 +56,7 @@ export default async function TutorStagePage({
     role: user.role,
     impersonatorRole: session?.impersonator?.role ?? null,
   });
+  const resumeSessionId = typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined;
   const lessonShell = (
     <LessonShellClient
       learnerId={user.id}
@@ -81,12 +83,13 @@ export default async function TutorStagePage({
       graphSkillId={typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined}
       // The launcher's "keep going" deep link. Shape-checked here; the SERVER
       // decides whether it is this learner's resumable session for this tutor.
-      resumeSessionId={typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined}
+      resumeSessionId={resumeSessionId}
     />
   );
-  // K2: only a plain lesson launch asks the K switch; homework mode and any
-  // deep-linked assignment / intake / holiday item stay on the lesson shell.
-  const plainLesson = mode !== "homework" && !holidayItem && !intakeId && !assignmentId;
+  // K2: only a plain lesson launch asks the K switch; homework mode, any
+  // deep-linked assignment / intake / holiday item, and an exact resume of a
+  // saved lesson-shell session stay on the lesson shell.
+  const plainLesson = isPlainLessonEntry({ mode, holidayItem, intakeId, assignmentId, resumeSessionId });
   return (
     <div className={styles.page}>
       {plainLesson ? (
