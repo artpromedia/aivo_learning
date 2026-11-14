@@ -626,6 +626,36 @@ function simulateGuard(s: Shard, platform: string, inflateSeconds = 0): number {
 const scheduled = plan({ event: "schedule" });
 const shardsOf = (p: unknown, platform: string): Shard[] => shardMatrix(p, platform);
 
+// The teacher-curriculum flows run in whatever order orderFlows (guard slack)
+// produces, on BOTH platforms, under one shared manifest. They are
+// order-independent only because each reads its own adopted draft, per
+// platform (curriculum.version_publishable) — never a pinned order.
+test("teacher-curriculum: in the order the nightly plan runs them, on each platform, every flow opens a draft no earlier flow touched", () => {
+  const curriculumEnv = (flow: string) => {
+    const text = readFileSync(join(MOBILE_ROOT, ".maestro", "flows", flow), "utf8");
+    return [...new Set([...text.matchAll(/\$\{(MAESTRO_CURRICULUM_[A-Z_]+)\}/g)].map((m) => m[1]))];
+  };
+  const platformsRunning: string[] = [];
+  for (const platform of ["android", "ios"] as const) {
+    const shards = shardsOf(scheduled, platform).filter((s) => list(s.flows).some((f) => f.startsWith("teacher-curriculum-")));
+    assert.equal(shards.length, 1, `${platform}: the dedicated curriculum group keeps one shard`);
+    const ordered = list(shards[0].flows).filter((f) => f.startsWith("teacher-curriculum-"));
+    assert.ok(ordered.includes("teacher-curriculum-revision-publish.yaml"), `${platform} runs the publishing flow`);
+    assert.ok(list(shards[0].preflightAliases).includes("curriculum.version_publishable"), `${platform}: the preflight proves the adopted drafts`);
+    const seen = new Set<string>();
+    for (const flow of ordered) {
+      const names = curriculumEnv(flow);
+      assert.equal(names.length, 1, `${flow} opens exactly one adopted draft`);
+      assert.ok(!seen.has(names[0]), `${platform}: ${flow} would open a draft an earlier flow (${[...seen].join(", ")}) already consumed`);
+      seen.add(names[0]);
+    }
+    platformsRunning.push(platform);
+  }
+  // Both platforms run the publishing flow: its draft must differ per
+  // platform, which the bridge declares and manifest adoption enforces.
+  assert.deepEqual(platformsRunning, ["android", "ios"]);
+});
+
 // C5: seven Android journeys are included in the full suite.
 test("the nightly keeps its coverage: 68 Android / 38 iOS flows, each in exactly one shard", () => {
   for (const [platform, expected] of [["android", 68], ["ios", 38]] as const) {

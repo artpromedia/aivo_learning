@@ -24,12 +24,12 @@ tags:
     id: "syllabus-section-mine"
 - scrollUntilVisible:
     element:
-      id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+      id: "curriculum-version-${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID}"
     direction: DOWN
     timeout: 20000
     centerElement: true
 - tapOn:
-    id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+    id: "curriculum-version-${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID}"
 - scrollUntilVisible:
     element:
       id: "objective-text-1-1"
@@ -102,7 +102,7 @@ tags:
     optional: true
 - extendedWaitUntil:
     visible:
-      text: '.*web.aivo-handoff.test/teacher/syllabus\?versionId=${MAESTRO_CURRICULUM_VERSION_ID}.*'
+      text: '.*web.aivo-handoff.test/teacher/syllabus\?versionId=${MAESTRO_CURRICULUM_HANDOFF_VERSION_ID}.*'
     timeout: 20000
 - extendedWaitUntil:
     visible:

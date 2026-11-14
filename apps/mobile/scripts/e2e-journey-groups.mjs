@@ -220,6 +220,12 @@ export const JOURNEY_GROUPS = {
     readOnlyFlows: ["classroom-sync"],
   },
   "teacher-curriculum": {
+    // Each flow opens its OWN controller-armed draft (curriculum.version_
+    // publishable: one per flow and platform). They conflicted on a shared one
+    // in every order — revision-publish publishes, web-handoff saves the text
+    // the others type — and orderFlows sorts by guard slack, never by a pinned
+    // order, so per-flow drafts are what make the group order-independent
+    // (e2e-flow-contracts: no two flows of a group read one consumed id).
     mutates: ["teacher.curriculum.version"],
     reads: [],
     dedicatedShard: true,
@@ -419,9 +425,10 @@ export function preflightAliasesForFlows(flowNames) {
   // re-arm learner.alpha's music entry check (a completed check hides the
   // offer forever, an abandoned open one resumes instead of offering).
   if (exclusive.includes("learner.alpha.entry_check")) aliases.push("learner.alpha.entry_check");
-  // The curriculum lane proves the draft its flows adopted
-  // (MAESTRO_CURRICULUM_VERSION_ID) is still publishable before a device
-  // spends its window on it — a published draft cannot be published again.
+  // The curriculum lane proves the drafts its flows adopted — one per flow,
+  // this platform's (MAESTRO_CURRICULUM_{DIRTY,PUBLISH,HANDOFF}_VERSION_ID) —
+  // are still publishable before a device spends its window on them: a
+  // published draft cannot be published again, a saved one never turns dirty.
   if (exclusive.includes("teacher.curriculum.version")) aliases.push("curriculum.version_publishable");
   const names = flowNames.map(stem);
   if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");

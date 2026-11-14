@@ -23,12 +23,12 @@ tags:
     id: "syllabus-section-mine"
 - scrollUntilVisible:
     element:
-      id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+      id: "curriculum-version-${MAESTRO_CURRICULUM_PUBLISH_VERSION_ID}"
     direction: DOWN
     timeout: 20000
     centerElement: true
 - tapOn:
-    id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+    id: "curriculum-version-${MAESTRO_CURRICULUM_PUBLISH_VERSION_ID}"
 - scrollUntilVisible:
     element:
       id: "objective-text-1-1"
@@ -112,10 +112,10 @@ tags:
     timeout: 20000
 - scrollUntilVisible:
     element:
-      id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+      id: "curriculum-version-${MAESTRO_CURRICULUM_PUBLISH_VERSION_ID}"
     direction: DOWN
     timeout: 20000
     centerElement: true
 - assertVisible:
-    id: "curriculum-version-${MAESTRO_CURRICULUM_VERSION_ID}"
+    id: "curriculum-version-${MAESTRO_CURRICULUM_PUBLISH_VERSION_ID}"
 - takeScreenshot: teacher-curriculum-revision-publish-outcome

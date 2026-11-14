@@ -277,6 +277,16 @@ test("the curriculum lane's preflight proves its adopted draft is still publisha
   assert.ok(!preflightAliasesForFlows(["login-teacher.yaml"]).includes("curriculum.version_publishable"));
 });
 
+test("every teacher-curriculum flow, alone or with its siblings, selects the per-flow curriculum drafts in its lane preflight", () => {
+  const flows = JOURNEY_GROUPS["teacher-curriculum"].flows.map((f: string) => `${f}.yaml`);
+  for (const subset of [...flows.map((f: string) => [f]), flows]) {
+    const aliases = preflightAliasesForFlows(subset);
+    assert.ok(aliases.includes("curriculum.version_publishable"), subset.join(" "));
+    assert.ok(aliases.includes("teacher.primary"), subset.join(" "));
+    assert.deepEqual(leaseDomainsForFlows(subset).exclusive, ["teacher.curriculum.version"]);
+  }
+});
+
 test("CLI lease helpers print the derived scopes for the workflow (comma-joined, empty = none)", () => {
   const cli = (flag: string, flows: string) =>
     spawnSync(process.execPath, [join(MOBILE, "scripts", "e2e-journey-groups.mjs"), flag, flows], { encoding: "utf8" });

@@ -23,6 +23,11 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NAV_REGISTRY } from "../../../../packages/nav-registry/src/registry.ts";
+// eslint-disable-next-line import/no-relative-packages -- repo-root contract modules
+import { ALIAS_ENV_BRIDGE, BRIDGE_PLATFORMS, type FixtureAlias } from "../../../../e2e/fixtures/schema.ts";
+import { parseYamlSubset } from "../../../../scripts/ops/staging-fixture-controller-core.mts";
+import { JOURNEY_GROUPS } from "../../scripts/e2e-journey-groups.mjs";
+import { IOS_EXCLUDED_TAGS } from "../../scripts/e2e-plan.mjs";
 import { SUPPORTED_LOCALES } from "../../../../packages/i18n-contract/src/index.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -600,4 +605,86 @@ test("therapist-journey proves the file-note button sits below the fixed shell h
   assert.ok(scroll >= 0 && guard > scroll, "the header guard must follow the reveal scroll");
   assert.ok(assertBelow > guard, "the below-header assertion must follow the guard");
   assert.ok(tap > assertBelow, "the tap must only happen once the button is below the header");
+});
+
+// ── Consumed fixtures: one flow per adopted id ───────────────────────────────
+// The classroom-alignment stack shipped three teacher-curriculum flows that
+// all opened ONE adopted draft (MAESTRO_CURRICULUM_VERSION_ID) while the
+// group mutated it: revision-publish PUBLISHED it (web-handoff could no longer
+// open it from Mine) and web-handoff SAVED the text the others type
+// (revision-publish never saw a dirty draft). They conflicted in every order,
+// and the plan orders a group's flows by guard slack (orderFlows) with no
+// supported way to pin one of them last — so no ordering rule can cover two
+// flows on one consumed id. Both device platforms also run a group against
+// the SAME shared manifest, one after the other under its lease.
+
+const REQUIRED_STATE = parseYamlSubset(
+  readFileSync(resolve(MOBILE, "..", "..", "e2e", "fixtures", "required-state.yaml"), "utf8"),
+) as { aliases?: Record<string, { writes?: unknown }> };
+
+/** The non-secret env names of every alias that WRITES one of `resources`. */
+function consumedFixtureEnvNames(resources: readonly string[]): Array<{ alias: FixtureAlias; env: string; perPlatform: boolean }> {
+  const out: Array<{ alias: FixtureAlias; env: string; perPlatform: boolean }> = [];
+  for (const [alias, spec] of Object.entries(REQUIRED_STATE.aliases ?? {})) {
+    const writes = Array.isArray(spec?.writes) ? spec.writes.map(String) : [];
+    if (!writes.some((w) => resources.includes(w))) continue;
+    for (const bridge of ALIAS_ENV_BRIDGE[alias as FixtureAlias] ?? []) {
+      if (!bridge.secret) out.push({ alias: alias as FixtureAlias, env: bridge.env, perPlatform: bridge.perPlatform === true });
+    }
+  }
+  return out;
+}
+
+const readsEnv = (flow: string, env: string) => readFlow(`${flow}.yaml`).includes(`\${${env}}`);
+const flowTags = (flow: string): string[] => {
+  const header = readFlow(`${flow}.yaml`).split(/^---$/m)[0] ?? "";
+  const block = /^tags:\s*\n((?:\s+- .+\n?)+)/m.exec(header)?.[1] ?? "";
+  return [...block.matchAll(/- (\S+)/g)].map((m) => m[1]);
+};
+const runsOnIos = (flow: string) => !flowTags(flow).some((tag) => IOS_EXCLUDED_TAGS.includes(tag));
+
+test("no two flows in one journey group read the same adopted id of a fixture that group mutates", () => {
+  const conflicts: string[] = [];
+  for (const [group, def] of Object.entries(JOURNEY_GROUPS) as Array<[string, { mutates?: string[]; flows: string[] }]>) {
+    for (const { alias, env } of consumedFixtureEnvNames(def.mutates ?? [])) {
+      const readers = def.flows.filter((flow) => readsEnv(flow, env));
+      if (readers.length > 1) conflicts.push(`${group}: ${readers.join(" + ")} share ${env} (${alias})`);
+    }
+  }
+  assert.deepEqual(
+    conflicts,
+    [],
+    "flows that mutate one adopted fixture conflict in some order — the plan cannot pin order, so give each flow its own id",
+  );
+});
+
+test("an adopted id a flow mutates on BOTH platforms is resolved per platform", () => {
+  const shared: string[] = [];
+  for (const [group, def] of Object.entries(JOURNEY_GROUPS) as Array<[string, { mutates?: string[]; flows: string[] }]>) {
+    for (const { alias, env, perPlatform } of consumedFixtureEnvNames(def.mutates ?? [])) {
+      const crossPlatform = def.flows.filter((flow) => readsEnv(flow, env) && runsOnIos(flow));
+      if (crossPlatform.length > 0 && !perPlatform) shared.push(`${group}: ${crossPlatform.join(", ")} read ${env} (${alias}) on android AND ios`);
+    }
+  }
+  assert.deepEqual(shared, [], "the second platform's flow would find the fixture the first platform already consumed");
+  assert.deepEqual([...BRIDGE_PLATFORMS], ["android", "ios"]);
+});
+
+test("each teacher-curriculum flow opens only its own adopted draft", () => {
+  const expected: Record<string, string> = {
+    "teacher-curriculum-dirty-publish-blocked": "MAESTRO_CURRICULUM_DIRTY_VERSION_ID",
+    "teacher-curriculum-revision-publish": "MAESTRO_CURRICULUM_PUBLISH_VERSION_ID",
+    "teacher-curriculum-web-handoff": "MAESTRO_CURRICULUM_HANDOFF_VERSION_ID",
+  };
+  assert.deepEqual([...JOURNEY_GROUPS["teacher-curriculum"].flows].sort(), Object.keys(expected).sort());
+  const bridged = ALIAS_ENV_BRIDGE["curriculum.version_publishable"];
+  for (const [flow, env] of Object.entries(expected)) {
+    const text = readFlow(`${flow}.yaml`);
+    const names = [...new Set([...text.matchAll(/\$\{(MAESTRO_CURRICULUM_[A-Z_]+)\}/g)].map((m) => m[1]))];
+    assert.deepEqual(names, [env], `${flow} reads exactly its own draft`);
+    // Every curriculum-version-<id> it opens or asserts is that draft.
+    for (const m of text.matchAll(/curriculum-version-\$\{([A-Z_]+)\}/g)) assert.equal(m[1], env, flow);
+    assert.ok(bridged.some((b) => b.env === env && b.perPlatform === true && !b.secret), `${env} is bridged per platform`);
+  }
+  assert.ok(!readdirSync(FLOWS).some((f) => readFlow(f).includes("${MAESTRO_CURRICULUM_VERSION_ID}")), "the shared draft name is retired");
 });
