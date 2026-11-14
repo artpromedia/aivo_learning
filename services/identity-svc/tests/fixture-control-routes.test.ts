@@ -3,7 +3,8 @@
  *
  *   POST /api/__test__/mint-invite    — mint a district_admin_invites row the
  *                                       public preview + accept flow honors
- *   POST /api/__test__/seed-account   — idempotent CAREGIVER/THERAPIST seed
+ *   POST /api/__test__/seed-account   — idempotent CAREGIVER/THERAPIST/TEACHER
+ *                                       seed (optionally with a verified address)
  *
  * These sit behind a STRICTER guard than the other __test__ helpers: on top
  * of IDENTITY_TEST_MODE=1 they require FIXTURE_AUTH_TOKEN to be configured
@@ -346,7 +347,8 @@ test("seed-account: invalid body → 400", { skip: SKIP }, async () => {
       { email: "not-an-email", password: "x", role: "CAREGIVER" },
       { email: randomEmail("no-pass"), role: "CAREGIVER" },
       { email: randomEmail("bad-role"), password: "x", role: "PARENT" },
-      { email: randomEmail("bad-role"), password: "x", role: "TEACHER" },
+      { email: randomEmail("bad-role"), password: "x", role: "DISTRICT_ADMIN" },
+      { email: randomEmail("bad-verify"), password: "x", role: "TEACHER", verifyEmail: "yes" },
     ]) {
       const res = await seedAccount(app, payload);
       assert.equal(res.statusCode, 400, `payload ${JSON.stringify(payload)} → ${res.body}`);
@@ -355,6 +357,67 @@ test("seed-account: invalid body → 400", { skip: SKIP }, async () => {
     await teardown(app, db, restoreEnv);
   }
 });
+
+test(
+  "seed-account: TEACHER seeds signed-in, UNVERIFIED by default; verifyEmail marks the address verified and survives a plain re-seed",
+  { skip: SKIP },
+  async () => {
+    const { app, db, restoreEnv } = await bootstrap();
+    const email = randomEmail("teacher");
+    const password = "Str0ng-Passw0rd!42xz";
+    try {
+      const { users, userContactMethods } = await import("@aivo/db");
+      const { and, eq } = await import("drizzle-orm");
+      const stateOf = async (userId: string) => {
+        const [u] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+        const contacts = await db
+          .select()
+          .from(userContactMethods)
+          .where(and(eq(userContactMethods.userId, userId), eq(userContactMethods.type, "email")));
+        return { emailVerified: u.emailVerified === true, verifiedContacts: contacts.filter((c: any) => c.verifiedAt).length };
+      };
+
+      // Default: a real TEACHER account that signs in, but whose address is
+      // NOT verified — family-svc would mail it a link instead of seating it.
+      const plain = await seedAccount(app, { email, password, role: "TEACHER" });
+      assert.equal(plain.statusCode, 201, plain.body);
+      const plainBody = plain.json() as any;
+      assert.equal(plainBody.emailVerified, false);
+      assert.deepEqual(await stateOf(plainBody.userId), { emailVerified: false, verifiedContacts: 0 });
+      const login = await app.inject({ method: "POST", url: "/api/auth/login", payload: { email, password } });
+      assert.equal(login.statusCode, 200, login.body);
+      assert.equal((login.json() as any).user.role, "TEACHER");
+
+      // verifyEmail on an existing same-role account upgrades it in place.
+      const verified = await seedAccount(app, { email, password, role: "TEACHER", verifyEmail: true });
+      assert.equal(verified.statusCode, 200, verified.body);
+      const verifiedBody = verified.json() as any;
+      assert.equal(verifiedBody.userId, plainBody.userId);
+      assert.equal(verifiedBody.emailVerified, true);
+      assert.deepEqual(await stateOf(plainBody.userId), { emailVerified: true, verifiedContacts: 1 });
+
+      // A later re-seed that does not ask for verification never revokes it,
+      // and re-verifying stays idempotent (one contact row).
+      const again = await seedAccount(app, { email, password, role: "TEACHER" });
+      assert.equal(again.statusCode, 200, again.body);
+      assert.equal((again.json() as any).emailVerified, true);
+      await seedAccount(app, { email, password, role: "TEACHER", verifyEmail: true });
+      assert.deepEqual(await stateOf(plainBody.userId), { emailVerified: true, verifiedContacts: 1 });
+
+      // Created verified in one call, and the role guard still holds.
+      const freshEmail = randomEmail("teacher-fresh");
+      const fresh = await seedAccount(app, { email: freshEmail, password, role: "TEACHER", verifyEmail: true });
+      assert.equal(fresh.statusCode, 201, fresh.body);
+      assert.deepEqual(await stateOf((fresh.json() as any).userId), { emailVerified: true, verifiedContacts: 1 });
+      const clash = await seedAccount(app, { email: freshEmail, password, role: "THERAPIST", verifyEmail: true });
+      assert.equal(clash.statusCode, 409, clash.body);
+      await cleanupFixtureRows(db, [freshEmail]);
+    } finally {
+      await cleanupFixtureRows(db, [email]);
+      await teardown(app, db, restoreEnv);
+    }
+  },
+);
 
 test(
   "clerk-cohort platform_prelink: re-seed restores platform role and district-door refusal",
