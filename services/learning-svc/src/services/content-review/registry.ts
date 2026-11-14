@@ -40,6 +40,10 @@ export const CONTENT_REVIEW_KINDS = [
   // Studio practice lessons (migration 0393): the shared lesson frame, and
   // each tutor's lesson titles and descriptions. Compiled from a manifest;
   // served without a review gate, registered so the wording can be signed off.
+  // The owner's approval of 2026-11-14 is recorded as an owner attestation
+  // against these digests in docs/teaching-studios/studio-kind-checklist.json
+  // (practice_copy_review). It is not a review row: these items stay
+  // draft_pending_review here until qualified reviewers' decisions are recorded.
   "studio_practice_wrapper",
   "studio_practice_lessons",
 ] as const;

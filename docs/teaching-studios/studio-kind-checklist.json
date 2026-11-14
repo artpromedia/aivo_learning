@@ -1,9 +1,108 @@
 {
   "source_commit": "8907560b900ba286ffe6763bd353af018011b16c",
-  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test in both directions. 'prepare-route-tested': the real prepare route served this studio from the AUTHORED catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts). 'compose-tested': a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts). 'practice-route-tested': no authored lesson reaches this studio; the real prepare route served it through a compiled studio-practice/v1 lesson (unscored, practice-only, no skill-graph evidence) with AIVO_FEATURE_STUDIO_PRACTICE_LESSONS on, in authored_only serving. For 114 of them the tutor has authored lessons at that grade and the practice lesson takes the place of an off-target authored pick; for 12 the tutor has no authored lesson in that grade range and the practice lessons are what the tutor serves there (the tutor list shows the grade as practice only). That gate is ON by default (product decision 2026-11-11) and can be turned off per tenant; the wrapper copy of these lessons is generated and has not had content review (services/learning-svc/tests/studio-practice-prepare.integration.test.ts). 'unverified': no serving skill maps to this studio, so no lesson of either kind reaches it. web_journey and native_journey stay 'unverified' until real browser and device journeys are run.",
+  "note": "renderer_dispatch is asserted on web and native by the studio-kind checklist tests (owner domain + kind -> that tutor's studio). authored_prepare records backend evidence only, and each value is held to its test in both directions. 'prepare-route-tested': the real prepare route served this studio from the AUTHORED catalogue in authored_only with generation unavailable (services/learning-svc/tests/studio-authored-only-prepare.integration.test.ts). 'compose-tested': a registered authored template composes this studio for a declared target or bridge skill, without the route having served it (packages/lesson-shell/tests/studio-kind-checklist.test.ts). 'practice-route-tested': no authored lesson reaches this studio; the real prepare route served it through a compiled studio-practice/v1 lesson (unscored, practice-only, no skill-graph evidence) with AIVO_FEATURE_STUDIO_PRACTICE_LESSONS on, in authored_only serving. For 114 of them the tutor has authored lessons at that grade and the practice lesson takes the place of an off-target authored pick; for 12 the tutor has no authored lesson in that grade range and the practice lessons are what the tutor serves there (the tutor list shows the grade as practice only). That gate is ON by default (product decision 2026-11-11) and can be turned off per tenant (services/learning-svc/tests/studio-practice-prepare.integration.test.ts). The wrapper copy of these lessons is generated. Its review state is practice_copy_review: on 2026-11-14 the repository owner confirmed that their approval covers this copy, which is recorded as an owner attestation at the content digests listed there; services/learning-svc/tests/studio-practice-copy-attestation.test.ts holds those digests to the copy that is served. The attestation names no individual reviewer, is not a qualified-educator content review (learning_content_reviews) and changes no authored_prepare, web_journey or native_journey value. 'unverified': no serving skill maps to this studio, so no lesson of either kind reaches it. web_journey and native_journey stay 'unverified' until real browser and device journeys are run.",
   "tutor_count": 14,
   "tutor_kind_count": 168,
   "distinct_bare_kind_count": 167,
+  "practice_copy_review": {
+    "scope": "The wrapper copy of the 126 studio-practice/v1 lessons (the rows marked practice-route-tested): the shared lesson frame, and each tutor's lesson titles and descriptions that fill it.",
+    "provenance": "generated",
+    "reviewer": "owner-attested:2026-11-14",
+    "copy_version": 1,
+    "lesson_count": 126,
+    "frame": {
+      "content_kind": "studio_practice_wrapper",
+      "key": "studio-practice-frame",
+      "digest": "b70548ec5bed19897035fd7578d7e9622351058c187abd72c93798c5ff4badda"
+    },
+    "lessons": [
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.nova",
+        "lessons": 24,
+        "digest": "6ea82151346a99499b366e5668e981d62f5340d02f7fc56ebf39bf34555db717"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.sage",
+        "lessons": 7,
+        "digest": "98d658c14b5a70a750b07961dfa87739ebe01a19e68dd7e30189bff2117d80dd"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.spark",
+        "lessons": 10,
+        "digest": "052ebf54f2ef99213359daf2ed73f0d0a95bcc5cb488c3b588d96c004370141f"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.chrono",
+        "lessons": 4,
+        "digest": "af69018ed377abd3efda7bcd48c29f4353d72addb0d705b0ff3012b72877fc89"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.pixel",
+        "lessons": 11,
+        "digest": "4908105f191e089050881245223b5cd83c3abb150dcfb083b56ea6072c1c700f"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.echo",
+        "lessons": 8,
+        "digest": "a1615e52e58d389bb9398aafdbb529093287d96ac41c4187cb28ad33758e405b"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.harmony",
+        "lessons": 10,
+        "digest": "30446b27b67146d48d91874d3d7a29db12084f75a280f46d75c2a17a242e8243"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.atlas",
+        "lessons": 8,
+        "digest": "e64dbf204d3bdf39d91bab34c9fed287a04a1142102d0e937a77a3ec7f9e61b5"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.cadence",
+        "lessons": 12,
+        "digest": "ca06d338c5158c92e59b39feb9448c501d17b4cc5a6d536f876a2c60e48323df"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.vigor",
+        "lessons": 5,
+        "digest": "d8bc59c74db17bb8292c8965d751d79ea7e39dc356a359af78ce04cc99044db1"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.lingua",
+        "lessons": 8,
+        "digest": "634b24c57d5fb9a0ea391e9c5a829ba7d0ae9870b45fc70f83f8c84f96e38459"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.forge",
+        "lessons": 3,
+        "digest": "a852f8e6608f232fb245f9281dbf8db14001da9e2e230de9ad64876dffc04b3d"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.compass",
+        "lessons": 4,
+        "digest": "f3f0e914abd4d1480158a3b46224f6e38c39675f3fb370d5b525afdecb5ba37f"
+      },
+      {
+        "content_kind": "studio_practice_lessons",
+        "key": "studio-practice-lessons.muse",
+        "lessons": 12,
+        "digest": "2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889"
+      }
+    ],
+    "limits": "Owner attestation only: it names no individual reviewer, and no qualified-educator review (learning_content_reviews) is recorded. Serving, scoring and evidence are unchanged: the lessons stay unscored practice that records no skill-graph evidence."
+  },
   "rows": [
     {
       "tutor": "atlas",

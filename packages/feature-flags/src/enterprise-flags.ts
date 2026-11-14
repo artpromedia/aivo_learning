@@ -148,9 +148,11 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // tutor has no authored lesson for a grade range, its practice lessons
   // for that range are served there (tutor list: practice only). Default ON (product
   // decision 2026-11-11, so the studios can be reached and seen working).
-  // The wrapper copy around
-  // each studio is generated and has not had content review. Turn off per
-  // tenant with "false": OFF serves the authored rotation exactly as before.
+  // The wrapper copy around each studio is generated. The repository owner
+  // approved it on 2026-11-14 (owner attestation: practice_copy_review in
+  // docs/teaching-studios/studio-kind-checklist.json); no qualified-educator
+  // review is recorded. Turn off per tenant with "false": OFF serves the
+  // authored rotation exactly as before.
   studioPracticeLessons: "AIVO_FEATURE_STUDIO_PRACTICE_LESSONS",
   // Cross-domain learning transfer (cross-domain-support-plan/v1): this
   // learner's qualified evidence in OTHER subjects may shape presentation
@@ -1120,7 +1122,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.studioPracticeLessons,
     label: "Studio practice lessons (studio-practice/v1)",
     description:
-      "learning-svc lesson-shell prepare. ON: when the learner's objective names a skill that no authored lesson teaches as a target or a bridge, the compiled studio practice lesson for that exact skill is served (the tutor's studio for the skill, wrapped in an unscored six-stage practice lesson) instead of an unbound band pick. It is practice-only: a completion records no skill-graph evidence and moves no level, and it is offered once before selection falls back to the authored rotation. It is served only in authored_only serving (under an llm mode the skill gets a generated, scored lesson instead), and it yields to an authored lesson that carries an approved task-support item. At a grade where the tutor has no authored lesson at all, the tutor's practice lessons for that grade range are what it serves, and the tutor list shows the grade as practice only instead of unavailable. ON by default (product decision 2026-11-11). OFF: these lessons are not eligible and selection is exactly the authored rotation. The lesson wrapper copy is generated and has not had content review; turn the flag off for a tenant that must not see unreviewed copy.",
+      "learning-svc lesson-shell prepare. ON: when the learner's objective names a skill that no authored lesson teaches as a target or a bridge, the compiled studio practice lesson for that exact skill is served (the tutor's studio for the skill, wrapped in an unscored six-stage practice lesson) instead of an unbound band pick. It is practice-only: a completion records no skill-graph evidence and moves no level, and it is offered once before selection falls back to the authored rotation. It is served only in authored_only serving (under an llm mode the skill gets a generated, scored lesson instead), and it yields to an authored lesson that carries an approved task-support item. At a grade where the tutor has no authored lesson at all, the tutor's practice lessons for that grade range are what it serves, and the tutor list shows the grade as practice only instead of unavailable. ON by default (product decision 2026-11-11). OFF: these lessons are not eligible and selection is exactly the authored rotation. The lesson wrapper copy is generated; the repository owner approved it on 2026-11-14 (recorded as owner-attested:2026-11-14, with its content digests, in docs/teaching-studios/studio-kind-checklist.json). The attestation names no individual reviewer and no qualified-educator content review is recorded; turn the flag off for a tenant that requires one.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: true,
