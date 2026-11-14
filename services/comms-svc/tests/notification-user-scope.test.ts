@@ -44,20 +44,22 @@ async function tokenFor(role: string, tenant: string | null, sub: string = crypt
   return signJWT({ sub, role, ...(tenant ? { tenantId: tenant } : {}) }, "5m");
 }
 
+interface UserRequest {
+  method: "GET" | "PUT";
+  url: string;
+  payload?: Record<string, unknown>;
+}
+
 /** The three :userId requests, in a fixed order. */
-function userRequests(userId: string) {
+function userRequests(userId: string): UserRequest[] {
   return [
-    { method: "GET" as const, url: `/api/comms/preferences/${userId}` },
-    {
-      method: "PUT" as const,
-      url: `/api/comms/preferences/${userId}`,
-      payload: { email: { enabled: false } },
-    },
-    { method: "GET" as const, url: `/api/comms/notifications/${userId}` },
+    { method: "GET", url: `/api/comms/preferences/${userId}` },
+    { method: "PUT", url: `/api/comms/preferences/${userId}`, payload: { email: { enabled: false } } },
+    { method: "GET", url: `/api/comms/notifications/${userId}` },
   ];
 }
 
-async function call(req: ReturnType<typeof userRequests>[number], token: string, extra: Record<string, string> = {}) {
+async function call(req: UserRequest, token: string, extra: Record<string, string> = {}) {
   return app.inject({
     ...req,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...extra },
@@ -221,7 +223,7 @@ test("same-tenant non-admins and a caregiver with a grant on the parent's child 
 
 test("PLATFORM_ADMIN reads across tenants, with or without a support reason (comms-svc models none)", { skip: SKIP }, async () => {
   for (const tenant of [tenantB, null]) {
-    for (const extra of [{}, { "x-support-reason": "ticket 4821" }]) {
+    for (const extra of [{}, { "x-support-reason": "ticket 4821" }] as Record<string, string>[]) {
       const token = await tokenFor("PLATFORM_ADMIN", tenant);
       const [getPrefs, , getInbox] = userRequests(parentId);
       const prefs = await call(getPrefs, token, extra);
