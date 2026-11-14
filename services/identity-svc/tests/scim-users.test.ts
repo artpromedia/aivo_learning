@@ -482,6 +482,17 @@ test("SCIM Users: deactivation, role change and email change revoke sessions and
     assert.equal(noop.statusCode, 200, noop.body);
     assert.equal(await sessionCount(teacher.id), 1, "re-asserting active on an active account is not a change");
 
+    // An address stored in mixed case being normalized is not an email change.
+    const { users: usersTable } = await import("@aivo/db");
+    const { eq: eqOp } = await import("drizzle-orm");
+    const mixed = `Mixed-${crypto.randomBytes(3).toString("hex")}@Scim.Test`;
+    await db.update(usersTable).set({ email: mixed }).where(eqOp(usersTable.id, teacher.id));
+    const normalize = await patch(teacher.id, [{ op: "replace", path: "userName", value: mixed }]);
+    assert.equal(normalize.statusCode, 200, normalize.body);
+    assert.equal((await readUser(teacher.id)).email, mixed.toLowerCase());
+    assert.equal((await readUser(teacher.id)).emailVerified, true);
+    assert.equal(await sessionCount(teacher.id), 1, "case normalization logs nobody out");
+
     // Role change.
     const promote = await patch(teacher.id, [{ op: "replace", path: "aivoRole", value: "DISTRICT_ADMIN" }]);
     assert.equal(promote.statusCode, 200, promote.body);
@@ -523,7 +534,7 @@ test("SCIM Users: deactivation, role change and email change revoke sessions and
     assert.ok((await readUser(therapist.id)).deactivatedAt);
     assert.equal(await sessionCount(therapist.id), 0);
 
-    assert.equal(await auditCount(teacher.id, "SCIM_USER_PATCHED"), 4);
+    assert.equal(await auditCount(teacher.id, "SCIM_USER_PATCHED"), 5);
     assert.equal(await auditCount(teacher.id, "SCIM_USER_REPLACED"), 1);
     assert.equal(await auditCount(therapist.id, "SCIM_USER_DEACTIVATED"), 1);
   } finally {

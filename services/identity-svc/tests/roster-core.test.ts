@@ -384,6 +384,16 @@ test("applyUserUpsert: role / email change and reactivation revoke sessions; an 
     assert.equal(await sessionCount(id), 1, "an unchanged re-sync logs nobody out");
     assert.equal((await readUser(id)).emailVerified, true);
 
+    // An address stored in mixed case being normalized is not an email change.
+    const { users: usersTable } = await import("@aivo/db");
+    const { eq: eqOp } = await import("drizzle-orm");
+    await db.update(usersTable).set({ email: email.toUpperCase() }).where(eqOp(usersTable.id, id));
+    const normalized = await applyUserUpsert(db, { ...base, email, role: "TEACHER" });
+    assert.ok(normalized.ok);
+    assert.equal((await readUser(id)).email, email);
+    assert.equal((await readUser(id)).emailVerified, true);
+    assert.equal(await sessionCount(id), 1, "case normalization logs nobody out");
+
     // Role change.
     const promoted = await applyUserUpsert(db, { ...base, email, role: "DISTRICT_ADMIN" });
     assert.ok(promoted.ok);

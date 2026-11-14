@@ -128,6 +128,22 @@ test(
       assert.equal(rename.json().user.name, "Renamed Teacher");
       assert.equal(await sessionCount(teacher.id), 1, "a rename is not an authority change");
 
+      // Re-submitting an address stored in mixed case only normalizes it:
+      // not a new sign-in address, so nothing is unverified or signed out.
+      const drizzle = await import("drizzle-orm");
+      const mixed = `Mixed-${crypto.randomBytes(4).toString("hex")}@Aivo.Test`;
+      await db.update(ctx.dbm.users).set({ email: mixed }).where(drizzle.eq(ctx.dbm.users.id, teacher.id));
+      const normalize = await app.inject({
+        method: "PUT",
+        url: `/api/admin/users/${teacher.id}`,
+        headers: await headers(),
+        payload: { email: mixed },
+      });
+      assert.equal(normalize.statusCode, 200, normalize.body);
+      assert.equal(normalize.json().user.email, mixed.toLowerCase());
+      assert.equal(normalize.json().user.emailVerified, true);
+      assert.equal(await sessionCount(teacher.id), 1, "case normalization is not an email change");
+
       const newEmail = `Moved-${crypto.randomBytes(4).toString("hex")}@Aivo.Test`;
       const reEmail = await app.inject({
         method: "PUT",
@@ -152,9 +168,9 @@ test(
       assert.equal(await sessionCount(teacher.id), 0, "sessions under the old address are revoked");
 
       const audits = await auditFor(teacher.id, "user.updated");
-      assert.equal(audits.length, 2);
-      const emailAudit = audits.find((a: any) => a.details?.changed?.includes("email"));
-      assert.equal(emailAudit.details.sessionsRevoked, 1);
+      assert.equal(audits.length, 3);
+      const emailAudit = audits.find((a: any) => a.details?.sessionsRevoked === 1);
+      assert.deepEqual(emailAudit.details.changed, ["email", "emailVerified"]);
       assert.equal(emailAudit.actorId, ctx.operator.id);
     } finally {
       await teardown(app, db);

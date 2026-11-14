@@ -132,7 +132,9 @@ function compileUpdate(
     }
     const email = body.email.trim().toLowerCase();
     patch.email = email;
-    if (email !== current.email) {
+    // Case-insensitive: re-submitting an address stored in mixed case is
+    // normalization, not a new sign-in address.
+    if (email !== (current.email ?? "").toLowerCase()) {
       // The new address has not been proven; nothing signed in under the old
       // one keeps a session.
       patch.emailVerified = false;

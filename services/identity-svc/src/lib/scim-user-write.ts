@@ -57,7 +57,10 @@ export async function commitScimUserPatch(
     if (roleChanged && CHILD_ACCOUNT_ROLES.has(current.role)) {
       throw new ScimUserWriteRefusal(400, "This account's role cannot be changed via SCIM", "mutability");
     }
-    const emailChanged = patch.email !== undefined && patch.email !== current.email;
+    // Case-insensitive: the routes lowercase the IdP's value, and an address
+    // stored in mixed case being normalized is not a new sign-in address.
+    const emailChanged =
+      patch.email !== undefined && patch.email.toLowerCase() !== (current.email ?? "").toLowerCase();
     const activeChanged =
       patch.deactivatedAt !== undefined && (patch.deactivatedAt === null) !== (current.deactivatedAt === null);
 

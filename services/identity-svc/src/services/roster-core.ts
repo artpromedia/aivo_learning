@@ -162,7 +162,9 @@ export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<
       // DISTRICT_ADMIN.
       if (!PROVISIONABLE_ROLES.has(existing.role)) return roleConflict();
 
-      const emailChanged = email !== existing.email;
+      // Case-insensitive: `email` is already lowercased, and normalizing an
+      // address stored in mixed case is not a new sign-in address.
+      const emailChanged = email !== (existing.email ?? "").toLowerCase();
       const [updated] = await tx
         .update(users)
         .set({
