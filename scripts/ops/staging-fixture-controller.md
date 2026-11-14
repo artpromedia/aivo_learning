@@ -39,6 +39,11 @@ E2E runs and retain the workflow concurrency and fixture-lease guards.
 `MAESTRO_CARE_TEAM_INVITE_EMAIL` must reach the controller from the repository
 secret: it identifies the specific Beta fixture invitation, never arbitrary
 care-team members. The manual workflow forwards it just like the mobile lane.
+The match is exact (`required-state.yaml`), so store the secret exactly as
+staging stores the address. A teacher whose address differs from it only in
+letter case or spacing is not revoked; it is reported as a seat conflict by row
+id, never by address, so the secret cannot reach the manifest or the step
+summary in its stored spelling.
 
 Do not use a full-contract `verify` as a substitute for convergence: write-only
 content fixtures, fresh notification rows, and per-suite invite tokens cannot

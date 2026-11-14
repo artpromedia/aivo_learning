@@ -4353,8 +4353,18 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         );
       });
       const teacherConflict = otherTeacher ?? unclassifiedTeacher;
+      // The label is printed into the manifest and the workflow step summary.
+      // A member whose address IS the invite secret in everything but letter
+      // case or surrounding whitespace is still a conflict — the contract
+      // revokes exact matches only — but its address must not be the label:
+      // the manifest's secret scan and GitHub's log masking both compare exact
+      // values, so they would let the secret through in its stored spelling.
+      // Name the row by id and the cause by the secret's NAME instead.
       const otherTeacherLabel = teacherConflict
-        ? teacherConflict.email || teacherConflict.userId || teacherConflict.id
+        ? sameAddress(teacherConflict.email, configuredEmail)
+          ? `member ${teacherConflict.id}, whose address equals MAESTRO_CARE_TEAM_INVITE_EMAIL except for letter case or spacing ` +
+            "(only an exact match is revoked: store the secret exactly as staging stores the address)"
+          : teacherConflict.email || teacherConflict.userId || teacherConflict.id
         : "";
       const teacherConflictDetail = teacherConflict
         ? unclassifiedTeacher === teacherConflict

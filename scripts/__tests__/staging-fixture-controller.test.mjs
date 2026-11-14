@@ -1520,6 +1520,52 @@ test("Beta seat verification fails closed on an unrecognized other-teacher statu
   assert.equal(state.careTeamMembers[0].status, "FUTURE_STATUS");
 });
 
+test("a Beta seat held by the invite address in ANOTHER letter case is refused by row id — the invite secret never reaches the manifest", async () => {
+  // The contract revokes EXACT matches of MAESTRO_CARE_TEAM_INVITE_EMAIL only,
+  // so a secret typed with capitals does not match the normalized address
+  // staging stores and the member is reported as a seat conflict. That report
+  // names the conflicting teacher — which here is the secret in everything but
+  // letter case. The manifest's secret scan and GitHub's log masking compare
+  // exact values, so neither would stop it reaching the uploaded manifest and
+  // the workflow's step summary (the manual fixture workflow prints `detail`).
+  const stored = "maestro-care-team-invite@example.test";
+  const secret = " Maestro-Care-Team-Invite@Example.test";
+  const { api, calls, state, env } = await convergedFixture();
+  assert.equal(env.MAESTRO_CARE_TEAM_INVITE_EMAIL, stored, "the fixture's own secret is the stored, normalized address");
+  const betaId = parentLearners(state).find((l) => l.firstName === "Beta E2E").id;
+  const SEAT_ONLY = ["parent.primary", "learner.beta", "care-team.beta.teacher-seat"];
+  for (const { verb, status, lane } of [
+    { verb: "verify", status: "ACCEPTED", lane: {} },
+    // A lane that HOLDS the care-team lease still revokes nothing: the match is not exact.
+    { verb: "converge", status: "ACCEPTED", lane: { leaseStore: new InMemoryLeaseStore(), lane: "care-team-case", leaseResources: ["learner.beta.care-team", "tenant.entitlements"] } },
+    { verb: "verify", status: "FUTURE_STATUS", lane: {} },
+  ]) {
+    state.careTeamMembers = [
+      { id: "fixture-other-case", learnerId: betaId, role: "teacher", email: stored, status, source: "parent_invited" },
+    ];
+    const seat = await runController(...opts(verb, api, {
+      env: { ...env, MAESTRO_CARE_TEAM_INVITE_EMAIL: secret }, only: SEAT_ONLY, ...lane,
+    }));
+    const where = `verb=${verb} status=${status}`;
+    const entry = entryOf(seat.manifest, "care-team.beta.teacher-seat");
+    assert.equal(entry.verification.status, "failed", where);
+    assert.deepEqual(calls.teamRemove, [], `${where}: only an exact match is revoked`);
+    assert.equal(state.careTeamMembers[0].status, status, `${where}: the member is left as it was`);
+    assert.equal(
+      seat.serializedManifest.toLowerCase().includes(stored),
+      false,
+      `${where}: the manifest carries the invite address in no letter case`,
+    );
+    for (const pc of seat.postconditions) {
+      assert.equal(pc.detail.toLowerCase().includes(stored), false, `${where}: postcondition ${pc.name} does not print it either`);
+    }
+    // Still diagnosable: the row is named by id and the cause by the secret's NAME.
+    assert.match(entry.verification.detail, /member fixture-other-case/, where);
+    assert.match(entry.verification.detail, /MAESTRO_CARE_TEAM_INVITE_EMAIL/, where);
+    assert.match(pcOf(seat, "care-team.beta.teacher-seat.free").detail, /member fixture-other-case/, where);
+  }
+});
+
 test("converge is idempotent over durable state and ALWAYS rotates the invite leases", async () => {
   const { api, calls } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
