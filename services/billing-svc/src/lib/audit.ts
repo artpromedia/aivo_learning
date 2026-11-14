@@ -30,6 +30,10 @@ export type BillingAuditEventType =
   | "billing.payment.failed"
   | "billing.payment.recovered"
   | "billing.invoice.paid"
+  // The invoice mirror was updated by an event that is not a payment or a
+  // payment failure (invoice.finalized, or an event whose invoice state
+  // contradicts its name). No payment or entitlement state changed.
+  | "billing.invoice.finalized"
   | "billing.invoice.failed"
   | "billing.entitlement.granted"
   | "billing.entitlement.revoked"

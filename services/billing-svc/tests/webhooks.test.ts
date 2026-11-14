@@ -180,6 +180,11 @@ test("dispatchStripeEvent on invoice.paid is a no-op when tenant cannot be resol
     // Returning empty array from the lookup below short-circuits the
     // tenant resolution branch.
     subscription: "sub_unknown",
+    // A PAID invoice, as Stripe sends with invoice.paid. Without the state
+    // the event is not a payment at all (see the invoice-outcome tests
+    // below), and this case would stop exercising the paid path it names.
+    status: "paid",
+    paid: true,
   };
   await dispatchStripeEvent(
     db as any,
@@ -288,6 +293,11 @@ test("invoice.payment_succeeded routes through the paid handler", async () => {
     amount_paid: 2499,
     currency: "usd",
     status: "paid",
+    // The settlement fields Stripe sends on a paid invoice under the pinned
+    // API version. "Paid" is now decided from the invoice, not the event
+    // name, so the fixture states them instead of leaving them implied.
+    paid: true,
+    status_transitions: { paid_at: Math.floor(Date.now() / 1000) } as Stripe.Invoice.StatusTransitions,
     period_start: Math.floor(Date.now() / 1000),
     period_end: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
   };
@@ -302,6 +312,86 @@ test("invoice.payment_succeeded routes through the paid handler", async () => {
   );
   // Insert into invoices + the district-rollup invoices_cache (Sprint 4),
   // and update subscription payment_status.
+  assert.equal(calls.filter((c) => c.op === "insert").length, 2);
+  assert.equal(calls.filter((c) => c.op === "update").length, 1);
+});
+
+// ── Invoice outcome: the event name alone is not a payment ─────────────────
+// (state-level proof against real Postgres: tests/invoice-outcome.test.ts)
+
+function openInvoice(id: string): Partial<Stripe.Invoice> {
+  return {
+    id,
+    metadata: { aivo_tenant_id: "tenant-open" },
+    subscription: "sub_open",
+    amount_due: 2499,
+    amount_paid: 0,
+    currency: "usd",
+    status: "open",
+    paid: false,
+    period_start: Math.floor(Date.now() / 1000),
+    period_end: Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60,
+  };
+}
+
+test("invoice.finalized mirrors the invoice and never touches subscription payment_status", async () => {
+  const { db, calls } = makeRecordingDb();
+  await dispatchStripeEvent(
+    db as any,
+    {
+      id: "evt_in_final",
+      type: "invoice.finalized",
+      data: { object: openInvoice("in_final") },
+    } as unknown as Stripe.Event,
+    silentLog,
+  );
+  // The mirror + the rollup cache are written …
+  assert.equal(calls.filter((c) => c.op === "insert").length, 2);
+  // … and nothing else: no subscription update means no "paid" claim.
+  assert.equal(calls.filter((c) => c.op === "update").length, 0);
+});
+
+test("invoice.paid / invoice.payment_succeeded for an invoice that is not paid is not a payment", async () => {
+  for (const type of ["invoice.paid", "invoice.payment_succeeded"]) {
+    for (const state of [
+      { status: "open", paid: false },
+      // Contradictory payload: refused rather than believed.
+      { status: "paid", paid: false },
+      { status: "open", paid: true },
+      { status: undefined, paid: undefined },
+    ]) {
+      const { db, calls } = makeRecordingDb();
+      await dispatchStripeEvent(
+        db as any,
+        {
+          id: "evt_in_notpaid",
+          type,
+          data: { object: { ...openInvoice("in_notpaid"), ...state } },
+        } as unknown as Stripe.Event,
+        silentLog,
+      );
+      assert.equal(
+        calls.filter((c) => c.op === "update").length,
+        0,
+        `${type} with ${JSON.stringify(state)} must not mark the subscription paid`,
+      );
+    }
+  }
+});
+
+test("a paid invoice without the legacy `paid` boolean still counts (newer Stripe API versions)", async () => {
+  const { db, calls } = makeRecordingDb();
+  const invoice = { ...openInvoice("in_basil"), status: "paid", amount_paid: 2499 } as Partial<Stripe.Invoice>;
+  delete (invoice as { paid?: boolean }).paid;
+  await dispatchStripeEvent(
+    db as any,
+    {
+      id: "evt_in_basil",
+      type: "invoice.paid",
+      data: { object: invoice },
+    } as unknown as Stripe.Event,
+    silentLog,
+  );
   assert.equal(calls.filter((c) => c.op === "insert").length, 2);
   assert.equal(calls.filter((c) => c.op === "update").length, 1);
 });

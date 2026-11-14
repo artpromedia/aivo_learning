@@ -1,4 +1,10 @@
 import { reconcileBillingAdjustment } from "../lib/adjustment-policy.js";
+import {
+  actualPaidAt,
+  invoiceIsSettled,
+  invoiceOutcome,
+  type InvoiceOutcome,
+} from "../domain/invoice-outcome.js";
 import { FastifyInstance } from "fastify";
 import Stripe from "stripe";
 import { eq, and } from "drizzle-orm";
@@ -342,17 +348,21 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
     case "invoice.paid":
     case "invoice.payment_succeeded":
     case "invoice.finalized":
-      await handleInvoiceUpsert(db, event.data.object as Stripe.Invoice, "paid", eventCreated, log);
-      return;
-    case "invoice.payment_failed":
+    case "invoice.payment_failed": {
+      // The outcome is decided from the event type AND the invoice's own
+      // state (domain/invoice-outcome): `invoice.finalized` is not a
+      // payment, and a "paid" event only counts when the invoice is settled.
+      const invoice = event.data.object as Stripe.Invoice;
       await handleInvoiceUpsert(
         db,
-        event.data.object as Stripe.Invoice,
-        "payment_failed",
+        invoice,
+        invoiceOutcome(event.type, invoice),
         eventCreated,
         log,
+        event.type,
       );
       return;
+    }
     case "customer.subscription.trial_will_end":
       await handleTrialWillEnd(db, event.data.object as Stripe.Subscription, log, eventCreated);
       return;
@@ -1214,9 +1224,10 @@ async function handleSubscriptionDeleted(
 async function handleInvoiceUpsert(
   db: any,
   invoice: Stripe.Invoice,
-  paymentStatus: "paid" | "payment_failed",
+  paymentStatus: InvoiceOutcome,
   eventCreated: Date,
   log: any,
+  eventType: string,
 ) {
   const stripeCustomerId =
     typeof invoice.customer === "string" ? invoice.customer : (invoice.customer?.id ?? null);
@@ -1225,9 +1236,21 @@ async function handleInvoiceUpsert(
       ? invoice.subscription
       : (invoice.subscription?.id ?? null);
 
+  // An event named like a payment (or a failure) whose invoice says
+  // otherwise is applied as a mirror update only. Say so: it is either an
+  // out-of-order snapshot or a payload shape this handler does not know.
+  if (paymentStatus === "finalized" && eventType !== "invoice.finalized") {
+    log.warn("invoice event does not match the invoice state — no payment transition applied", {
+      eventType,
+      invoiceId: invoice.id,
+      invoiceStatus: invoice.status ?? null,
+    });
+  }
+
   // ADD-ON invoices (AIVO Focus): payment failure moves the add-on into the
   // access-keeping billing_retry window; a later successful payment restores
-  // active. The plan invoice mirror/dunning below is for PLAN subscriptions.
+  // active. Finalization alone is neither, so it moves nothing. The plan
+  // invoice mirror/dunning below is for PLAN subscriptions.
   if (stripeSubscriptionId) {
     const focusRow = await loadFocusAddonRowByIdentity(
       db,
@@ -1238,7 +1261,8 @@ async function handleInvoiceUpsert(
       const nextStatus =
         paymentStatus === "payment_failed"
           ? "billing_retry"
-          : isGrantingAddOnStatus(focusRow.status) || focusRow.status === "billing_retry"
+          : paymentStatus === "paid" &&
+              (isGrantingAddOnStatus(focusRow.status) || focusRow.status === "billing_retry")
             ? "active"
             : null;
       if (nextStatus && focusRow.status !== nextStatus) {
@@ -1287,10 +1311,17 @@ async function handleInvoiceUpsert(
 
   const periodStart = unixToDate(invoice.period_start);
   const periodEnd = unixToDate(invoice.period_end);
-  const paidAt =
-    paymentStatus === "paid"
-      ? (unixToDate(invoice.status_transitions?.paid_at ?? undefined) ?? new Date())
-      : null;
+  // `paid_at` is Stripe's own payment time for a settled invoice, or
+  // nothing. It is never this process's clock: a replayed event would book
+  // the payment to the day of the replay.
+  const settled = invoiceIsSettled(invoice);
+  const paidAt = settled ? actualPaidAt(invoice) : null;
+  if (paymentStatus === "paid" && !paidAt) {
+    log.warn("paid invoice carries no status_transitions.paid_at — paid_at left unset", {
+      eventType,
+      invoiceId: invoice.id,
+    });
+  }
 
   const existing = await db
     .select()
@@ -1319,8 +1350,22 @@ async function handleInvoiceUpsert(
   } else {
     const prevEventAt = existing[0].lastStripeEventAt as Date | null;
     if (prevEventAt && eventCreated.getTime() < prevEventAt.getTime()) {
-      webhookEventsStale.increment(1, {
-        type: paymentStatus === "paid" ? "invoice.paid" : "invoice.payment_failed",
+      webhookEventsStale.increment(1, { type: eventType });
+      return;
+    }
+    // A paid invoice stays paid. Stripe never moves an invoice out of
+    // `paid`, so an event whose invoice is not paid is a snapshot from
+    // BEFORE the payment that arrived after it — `invoice.finalized` and
+    // `invoice.paid` are routinely created in the same second, which the
+    // timestamp check above cannot order. Applying it would un-pay the
+    // mirror, flip the subscription to `failed` and send a dunning email for
+    // money that has been collected, so nothing below runs for it.
+    if (existing[0].status === "paid" && invoice.status !== "paid") {
+      webhookEventsStale.increment(1, { type: eventType });
+      log.info("invoice event ignored: the invoice is already paid", {
+        eventType,
+        invoiceId: invoice.id,
+        invoiceStatus: invoice.status ?? null,
       });
       return;
     }
@@ -1334,7 +1379,9 @@ async function handleInvoiceUpsert(
         invoicePdf: invoice.invoice_pdf ?? null,
         periodStart,
         periodEnd,
-        paidAt,
+        // A recorded payment time is not erased by a later snapshot of the
+        // same paid invoice that happens to omit it.
+        paidAt: paidAt ?? (settled ? ((existing[0].paidAt as Date | null) ?? null) : null),
         lastStripeEventAt: eventCreated,
         updatedAt: new Date(),
       })
@@ -1348,15 +1395,33 @@ async function handleInvoiceUpsert(
   await upsertInvoiceCache(db, invoice, tenantId);
 
   await emitBillingAudit(db, log, {
-    eventType: paymentStatus === "paid" ? "billing.invoice.paid" : "billing.invoice.failed",
+    eventType:
+      paymentStatus === "paid"
+        ? "billing.invoice.paid"
+        : paymentStatus === "payment_failed"
+          ? "billing.invoice.failed"
+          : "billing.invoice.finalized",
     tenantId,
     userId: subscriptionUserId,
     resourceId: invoice.id,
-    details: {
-      amount: (invoice.amount_paid ?? invoice.amount_due ?? 0) / 100,
-      currency: invoice.currency ?? "usd",
-    },
+    details:
+      paymentStatus === "finalized"
+        ? {
+            amountDue: (invoice.amount_due ?? 0) / 100,
+            currency: invoice.currency ?? "usd",
+            invoiceStatus: invoice.status ?? null,
+            stripeEventType: eventType,
+          }
+        : {
+            amount: (invoice.amount_paid ?? invoice.amount_due ?? 0) / 100,
+            currency: invoice.currency ?? "usd",
+          },
   });
+
+  // Finalization updated the mirror above and stops here: it is not a
+  // payment, so it changes neither the subscription's payment status (the
+  // signal entitlements read) nor anything a parent is told.
+  if (paymentStatus === "finalized") return;
 
   // Subscription `payment_status` mirrors the latest invoice outcome
   // and is the signal entitlements use during the past_due grace window.
