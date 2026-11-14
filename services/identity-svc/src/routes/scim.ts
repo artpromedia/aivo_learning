@@ -6,7 +6,10 @@
  * and bind the request to the owning tenant.
  *
  * Provisioning is restricted to DISTRICT_ADMIN, TEACHER, CAREGIVER, THERAPIST.
- * Attempts to create or modify PLATFORM_ADMIN are rejected with 403.
+ * Attempts to create, assign or modify ANY platform staff role are rejected
+ * with 403. User writes are transactions: the row is locked, an authority
+ * change revokes the account's sessions, and the audit row commits with the
+ * mutation or the mutation does not happen.
  *
  * Implements:
  *   - ServiceProviderConfig, Schemas, ResourceTypes
@@ -35,9 +38,11 @@ import {
   classrooms,
   schools,
 } from "@aivo/db";
+import { isPlatformRole } from "@aivo/security";
 import {
   applyUserUpsert,
   applyUserDeactivate,
+  lockTenantRoster,
   CHILD_ACCOUNT_ROLES,
   applyClassGroupMapping,
   applyClassGroupMembers,
@@ -45,6 +50,11 @@ import {
   recordUnmappedGroup,
   parseClassGroupName,
 } from "../services/roster-core.js";
+import {
+  ScimUserWriteRefusal,
+  commitScimUserPatch,
+  type ScimUserPatch,
+} from "../lib/scim-user-write.js";
 import {
   getScimV2ServiceProviderConfigSchema,
   getScimV2SchemasSchema,
@@ -60,9 +70,40 @@ import {
 } from "./schemas.js";
 
 /**
- * Emit a SCIM audit event into the hash-chained admin audit log. Errors
- * are swallowed so a transient audit-write failure cannot break the
- * SCIM contract — the underlying user mutation has already committed.
+ * Append a SCIM audit event to the hash-chained admin audit log. Throws when
+ * the append fails. USER mutations call this with their transaction handle:
+ * an account change an IdP made must never exist without its audit row, so
+ * the failure rolls the mutation (and the session revocation) back.
+ */
+async function appendScimAudit(
+  db: any,
+  action: string,
+  ctx: ScimContext,
+  resourceType: "user" | "group",
+  resourceId: string,
+  req: any,
+  details: Record<string, any> = {},
+) {
+  await appendAudit(db, "admin_audit_log", adminAuditLog, {
+    action,
+    actorId: ctx.tokenId,
+    actorEmail: "scim-provisioner",
+    actorRole: "SCIM_TOKEN",
+    onBehalfOfId: null,
+    resourceType,
+    resourceId,
+    details: { ...details, provisioner: "scim" },
+    ipAddress:
+      (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || null,
+    userAgent: (req.headers["user-agent"] as string) || null,
+    tenantId: ctx.tenantId,
+  });
+}
+
+/**
+ * Best-effort variant for the GROUP routes: their mutation has already
+ * committed, so a transient audit-write failure is swallowed rather than
+ * reported to the IdP as a failed push.
  */
 async function emitScimAudit(
   db: any,
@@ -74,22 +115,9 @@ async function emitScimAudit(
   details: Record<string, any> = {},
 ) {
   try {
-    await appendAudit(db, "admin_audit_log", adminAuditLog, {
-      action,
-      actorId: ctx.tokenId,
-      actorEmail: "scim-provisioner",
-      actorRole: "SCIM_TOKEN",
-      onBehalfOfId: null,
-      resourceType,
-      resourceId,
-      details: { ...details, provisioner: "scim" },
-      ipAddress:
-        (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || null,
-      userAgent: (req.headers["user-agent"] as string) || null,
-      tenantId: ctx.tenantId,
-    });
+    await appendScimAudit(db, action, ctx, resourceType, resourceId, req, details);
   } catch {
-    // intentionally swallowed — SCIM audit best-effort, see comment above
+    // intentionally swallowed — see comment above
   }
 }
 
@@ -159,6 +187,24 @@ function scimError(reply: any, status: number, detail: string, scimType?: string
       scimType,
       detail,
     });
+}
+
+/**
+ * Answer a failed user write. A refusal decided inside the transaction keeps
+ * its SCIM status; anything else (an audit append that failed, a database
+ * error) is a generic 500 — the transaction rolled back, nothing changed,
+ * and no query text reaches the IdP.
+ */
+function scimUserWriteFailure(reply: any, req: any, err: unknown) {
+  if (err instanceof ScimUserWriteRefusal) {
+    return scimError(reply, err.status, err.message, err.scimType);
+  }
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  req.log?.error?.(
+    { code: e?.cause?.code ?? e?.code ?? null, requestId: req.id },
+    "SCIM user write failed; transaction rolled back",
+  );
+  return scimError(reply, 500, "SCIM operation failed; no change was applied");
 }
 
 function userToScim(u: any): any {
@@ -436,14 +482,48 @@ export async function registerScimRoutes(app: FastifyInstance) {
 
     // Apply through the shared roster core (Sprint B5) — the same write
     // path the SIS pipeline uses, so provisioning semantics can't drift.
-    const result = await applyUserUpsert(db, {
-      tenantId,
-      email,
-      name,
-      role,
-      externalId,
-      provisionedBy: "scim",
-    });
+    let result: Awaited<ReturnType<typeof applyUserUpsert>>;
+    try {
+      result = await db.transaction(async (tx: any) => {
+        // Under the tenant's provisioning lock: POST creates, it never
+        // adopts. An externalId that already belongs to an account under a
+        // DIFFERENT email used to be silently adopted by the upsert — which
+        // re-emailed, re-roled and reactivated that account. It is a
+        // uniqueness conflict, exactly like an existing userName.
+        await lockTenantRoster(tx, tenantId);
+        const [collision] = await tx
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.tenantId, tenantId),
+              externalId
+                ? or(eq(users.email, email), eq(users.externalId, externalId))
+                : eq(users.email, email),
+            ),
+          )
+          .limit(1);
+        if (collision) throw new ScimUserWriteRefusal(409, "User already exists", "uniqueness");
+        const applied = await applyUserUpsert(tx, {
+          tenantId,
+          email,
+          name,
+          role,
+          externalId,
+          provisionedBy: "scim",
+        });
+        if (applied.ok) {
+          await appendScimAudit(tx, "SCIM_USER_CREATED", req.scim as ScimContext, "user", applied.user.id, req, {
+            email,
+            role,
+            externalId,
+          });
+        }
+        return applied;
+      });
+    } catch (err) {
+      return scimUserWriteFailure(reply, req, err);
+    }
     if (!result.ok) {
       // IX04: an externalId collision with a LEARNER / PARENT account is a
       // 409 (SCIM scimType "uniqueness") — the child's account is untouched.
@@ -456,15 +536,6 @@ export async function registerScimRoutes(app: FastifyInstance) {
         result.error.code === "role_conflict" ? "uniqueness" : result.error.code,
       );
     }
-    await emitScimAudit(
-      db,
-      "SCIM_USER_CREATED",
-      req.scim as ScimContext,
-      "user",
-      result.user.id,
-      req,
-      { email, role, externalId },
-    );
     reply.status(201).type("application/scim+json").send(userToScim(result.user));
   });
 
@@ -481,11 +552,11 @@ export async function registerScimRoutes(app: FastifyInstance) {
         .where(and(eq(users.id, id), eq(users.tenantId, tenantId)))
         .limit(1);
       if (!u) return scimError(reply, 404, "User not found");
-      if (u.role === "PLATFORM_ADMIN") {
-        return scimError(reply, 403, "PLATFORM_ADMIN cannot be modified via SCIM", "noTarget");
+      if (isPlatformRole(u.role)) {
+        return scimError(reply, 403, "Platform staff cannot be modified via SCIM", "noTarget");
       }
 
-      const patch: any = {};
+      const patch: ScimUserPatch = {};
       if (typeof body.userName === "string") patch.email = body.userName.toLowerCase();
       if (typeof body.displayName === "string") patch.name = body.displayName;
       if (body.name?.formatted) patch.name = body.name.formatted;
@@ -493,10 +564,10 @@ export async function registerScimRoutes(app: FastifyInstance) {
         patch.deactivatedAt = body.active ? null : new Date();
       }
       if (typeof body.aivoRole === "string") {
-        // Reject role escalation explicitly. PLATFORM_ADMIN must never be
+        // Reject role escalation explicitly. No platform staff role is
         // assignable through any SCIM verb.
-        if (body.aivoRole === "PLATFORM_ADMIN") {
-          return scimError(reply, 403, "PLATFORM_ADMIN cannot be assigned via SCIM", "noTarget");
+        if (isPlatformRole(body.aivoRole)) {
+          return scimError(reply, 403, "Platform roles cannot be assigned via SCIM", "noTarget");
         }
         if (!SCIM_PROVISIONABLE_ROLES.has(body.aivoRole)) {
           return scimError(
@@ -512,12 +583,17 @@ export async function registerScimRoutes(app: FastifyInstance) {
         }
         patch.role = body.aivoRole;
       }
-      patch.updatedAt = new Date();
 
-      const [updated] = await db.update(users).set(patch).where(eq(users.id, id)).returning();
-      await emitScimAudit(db, "SCIM_USER_REPLACED", req.scim as ScimContext, "user", id, req, {
-        changes: Object.keys(patch),
-      });
+      let updated: any;
+      try {
+        updated = await commitScimUserPatch(db, { id, tenantId }, patch, (tx) =>
+          appendScimAudit(tx, "SCIM_USER_REPLACED", req.scim as ScimContext, "user", id, req, {
+            changes: [...Object.keys(patch), "updatedAt"],
+          }),
+        );
+      } catch (err) {
+        return scimUserWriteFailure(reply, req, err);
+      }
       reply.type("application/scim+json").send(userToScim(updated));
     },
   );
@@ -535,11 +611,11 @@ export async function registerScimRoutes(app: FastifyInstance) {
         .where(and(eq(users.id, id), eq(users.tenantId, tenantId)))
         .limit(1);
       if (!u) return scimError(reply, 404, "User not found");
-      if (u.role === "PLATFORM_ADMIN") {
-        return scimError(reply, 403, "PLATFORM_ADMIN cannot be modified via SCIM", "noTarget");
+      if (isPlatformRole(u.role)) {
+        return scimError(reply, 403, "Platform staff cannot be modified via SCIM", "noTarget");
       }
       const ops: any[] = body.Operations || [];
-      const patch: any = { updatedAt: new Date() };
+      const patch: ScimUserPatch = {};
       // Entra sends booleans as the strings "True"/"False" in PatchOps;
       // Okta sends real booleans (and omits `path`, nesting under value).
       const coerceBool = (value: unknown): boolean | undefined => {
@@ -587,8 +663,8 @@ export async function registerScimRoutes(app: FastifyInstance) {
             path === "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department")
         ) {
           const newRole = typeof v === "string" ? v : v?.value;
-          if (newRole === "PLATFORM_ADMIN") {
-            return scimError(reply, 403, "PLATFORM_ADMIN cannot be assigned via SCIM", "noTarget");
+          if (isPlatformRole(newRole)) {
+            return scimError(reply, 403, "Platform roles cannot be assigned via SCIM", "noTarget");
           }
           if (typeof newRole === "string" && !SCIM_PROVISIONABLE_ROLES.has(newRole)) {
             return scimError(
@@ -605,10 +681,16 @@ export async function registerScimRoutes(app: FastifyInstance) {
           if (typeof newRole === "string") patch.role = newRole;
         }
       }
-      const [updated] = await db.update(users).set(patch).where(eq(users.id, id)).returning();
-      await emitScimAudit(db, "SCIM_USER_PATCHED", req.scim as ScimContext, "user", id, req, {
-        operations: ops.map((o) => ({ op: o.op, path: o.path })),
-      });
+      let updated: any;
+      try {
+        updated = await commitScimUserPatch(db, { id, tenantId }, patch, (tx) =>
+          appendScimAudit(tx, "SCIM_USER_PATCHED", req.scim as ScimContext, "user", id, req, {
+            operations: ops.map((o) => ({ op: o.op, path: o.path })),
+          }),
+        );
+      } catch (err) {
+        return scimUserWriteFailure(reply, req, err);
+      }
       reply.type("application/scim+json").send(userToScim(updated));
     },
   );
@@ -620,14 +702,25 @@ export async function registerScimRoutes(app: FastifyInstance) {
       const { tenantId } = req.scim as ScimContext;
       const { id } = req.params as { id: string };
       // Per RFC 7644 §3.6 we soft-delete (deactivate) — through the shared
-      // roster core, which also owns the PLATFORM_ADMIN refusal.
-      const result = await applyUserDeactivate(db, { tenantId, userId: id });
+      // roster core, which also owns the platform-staff refusal and the
+      // session revocation. The audit row commits with it.
+      let result: Awaited<ReturnType<typeof applyUserDeactivate>>;
+      try {
+        result = await db.transaction(async (tx: any) => {
+          const applied = await applyUserDeactivate(tx, { tenantId, userId: id });
+          if (applied.ok) {
+            await appendScimAudit(tx, "SCIM_USER_DEACTIVATED", req.scim as ScimContext, "user", id, req, {
+              email: applied.user.email,
+            });
+          }
+          return applied;
+        });
+      } catch (err) {
+        return scimUserWriteFailure(reply, req, err);
+      }
       if (!result.ok) {
         return scimError(reply, result.error.status, result.error.message, result.error.code);
       }
-      await emitScimAudit(db, "SCIM_USER_DEACTIVATED", req.scim as ScimContext, "user", id, req, {
-        email: result.user.email,
-      });
       reply.status(204).send();
     },
   );

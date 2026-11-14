@@ -313,3 +313,355 @@ test("SCIM door: discovery stays public; an encoded path cannot skip the bearer 
     await teardown(app, db);
   }
 });
+
+// ---------------------------------------------------------------------------
+// User writes: every platform role is refused, an authority change revokes
+// the account's sessions, the audit row commits with the mutation, and POST
+// never adopts an account through its externalId.
+// ---------------------------------------------------------------------------
+
+async function scimFixtures(db: any, tenantId: string) {
+  const { users, sessions, adminAuditLog } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const stamp = `${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
+  const mkUser = async (role: string, extra: Record<string, unknown> = {}) => {
+    const [u] = await db
+      .insert(users)
+      .values({
+        tenantId,
+        email: `${role.toLowerCase()}-${stamp}-${crypto.randomBytes(2).toString("hex")}@scim.test`,
+        name: `${role} ${stamp}`,
+        role,
+        emailVerified: true,
+        ...extra,
+      } as any)
+      .returning();
+    return u;
+  };
+  const mkSession = async (userId: string) => {
+    await db.insert(sessions).values({
+      userId,
+      refreshToken: crypto.randomBytes(24).toString("hex"),
+      expiresAt: new Date(Date.now() + 3_600_000),
+    } as any);
+  };
+  const sessionCount = async (userId: string) =>
+    (await db.select().from(sessions).where(eq(sessions.userId, userId))).length;
+  const readUser = async (id: string) => (await db.select().from(users).where(eq(users.id, id)))[0];
+  const auditCount = async (resourceId: string, action: string) =>
+    (
+      await db
+        .select()
+        .from(adminAuditLog)
+        .where(and(eq(adminAuditLog.resourceId, resourceId), eq(adminAuditLog.action, action)))
+    ).length;
+  return { stamp, mkUser, mkSession, sessionCount, readUser, auditCount };
+}
+
+const scimHeaders = (token: string, extra: Record<string, string> = {}) => ({
+  authorization: `Bearer ${token}`,
+  "content-type": "application/scim+json",
+  ...extra,
+});
+const PATCH_OP = "urn:ietf:params:scim:api:messages:2.0:PatchOp";
+const USER_SCHEMA = "urn:ietf:params:scim:schemas:core:2.0:User";
+const ENTERPRISE = "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User";
+
+test("SCIM Users: every platform role is refused as a PUT / PATCH / DELETE target and as an assigned role", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const tenant = await newTenant(db, "SCIM Staff Refusal");
+    const token = await issueToken(db, tenant.id);
+    const { mkUser, mkSession, sessionCount, readUser } = await scimFixtures(db, tenant.id);
+
+    // A platform account that carries this tenant's id is still not the IdP's.
+    for (const role of ["SUPPORT", "FINANCE", "SECURITY", "CUSTOMER_CARE", "PLATFORM_ADMIN"]) {
+      const staff = await mkUser(role);
+      await mkSession(staff.id);
+      const attempts = [
+        await app.inject({
+          method: "PUT",
+          url: `/scim/v2/Users/${staff.id}`,
+          headers: scimHeaders(token),
+          payload: { schemas: [USER_SCHEMA], userName: `owned-${staff.email}`, active: false, aivoRole: "TEACHER" },
+        }),
+        await app.inject({
+          method: "PATCH",
+          url: `/scim/v2/Users/${staff.id}`,
+          headers: scimHeaders(token),
+          payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", value: { active: false } }] },
+        }),
+        await app.inject({
+          method: "PATCH",
+          url: `/scim/v2/Users/${staff.id}`,
+          headers: scimHeaders(token),
+          payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", path: "userName", value: `owned-${staff.email}` }] },
+        }),
+        await app.inject({
+          method: "DELETE",
+          url: `/scim/v2/Users/${staff.id}`,
+          headers: { authorization: `Bearer ${token}` },
+        }),
+      ];
+      for (const res of attempts) assert.equal(res.statusCode, 403, `${role}: ${res.statusCode} ${res.body}`);
+      const after = await readUser(staff.id);
+      assert.equal(after.role, role);
+      assert.equal(after.email, staff.email, `${role}: never re-emailed`);
+      assert.equal(after.deactivatedAt, null, `${role}: never deactivated`);
+      assert.equal(await sessionCount(staff.id), 1, `${role}: sessions untouched`);
+    }
+
+    // No platform role can be assigned to a provisionable account either.
+    const teacher = await mkUser("TEACHER");
+    for (const role of ["SUPPORT", "SALES", "ENGINEERING", "SECURITY", "PLATFORM_ADMIN"]) {
+      const viaPut = await app.inject({
+        method: "PUT",
+        url: `/scim/v2/Users/${teacher.id}`,
+        headers: scimHeaders(token),
+        payload: { schemas: [USER_SCHEMA], userName: teacher.email, aivoRole: role },
+      });
+      assert.equal(viaPut.statusCode, 403, `PUT ${role}: ${viaPut.body}`);
+      for (const path of ["aivoRole", `${ENTERPRISE}:department`]) {
+        const viaPatch = await app.inject({
+          method: "PATCH",
+          url: `/scim/v2/Users/${teacher.id}`,
+          headers: scimHeaders(token),
+          payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", path, value: role }] },
+        });
+        assert.equal(viaPatch.statusCode, 403, `PATCH ${path} ${role}: ${viaPatch.body}`);
+      }
+      const viaPost = await app.inject({
+        method: "POST",
+        url: "/scim/v2/Users",
+        headers: scimHeaders(token),
+        payload: { schemas: [USER_SCHEMA], userName: `mint-${role.toLowerCase()}-${Date.now()}@scim.test`, aivoRole: role },
+      });
+      assert.equal(viaPost.statusCode, 403, `POST ${role}: ${viaPost.body}`);
+    }
+    assert.equal((await readUser(teacher.id)).role, "TEACHER");
+
+    // IX04 is unchanged: a child's account is never re-roled into staff.
+    const learner = await mkUser("LEARNER", { email: null });
+    const reRole = await app.inject({
+      method: "PATCH",
+      url: `/scim/v2/Users/${learner.id}`,
+      headers: scimHeaders(token),
+      payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", path: "aivoRole", value: "TEACHER" }] },
+    });
+    assert.equal(reRole.statusCode, 400, reRole.body);
+    assert.match(reRole.body, /mutability/);
+    assert.equal((await readUser(learner.id)).role, "LEARNER");
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+test("SCIM Users: deactivation, role change and email change revoke sessions and audit; a rename does not", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const tenant = await newTenant(db, "SCIM Sessions");
+    const token = await issueToken(db, tenant.id);
+    const { mkUser, mkSession, sessionCount, readUser, auditCount } = await scimFixtures(db, tenant.id);
+    const patch = (id: string, Operations: unknown[]) =>
+      app.inject({
+        method: "PATCH",
+        url: `/scim/v2/Users/${id}`,
+        headers: scimHeaders(token),
+        payload: { schemas: [PATCH_OP], Operations } as any,
+      });
+
+    const teacher = await mkUser("TEACHER");
+    await mkSession(teacher.id);
+
+    // Allowed and not an authority change: sessions stay.
+    const rename = await patch(teacher.id, [{ op: "replace", path: "displayName", value: "Renamed By IdP" }]);
+    assert.equal(rename.statusCode, 200, rename.body);
+    assert.equal((rename.json() as any).displayName, "Renamed By IdP");
+    assert.equal(await sessionCount(teacher.id), 1, "a rename logs nobody out");
+    const noop = await patch(teacher.id, [{ op: "replace", value: { active: true } }]);
+    assert.equal(noop.statusCode, 200, noop.body);
+    assert.equal(await sessionCount(teacher.id), 1, "re-asserting active on an active account is not a change");
+
+    // Role change.
+    const promote = await patch(teacher.id, [{ op: "replace", path: "aivoRole", value: "DISTRICT_ADMIN" }]);
+    assert.equal(promote.statusCode, 200, promote.body);
+    assert.equal((await readUser(teacher.id)).role, "DISTRICT_ADMIN");
+    assert.equal(await sessionCount(teacher.id), 0, "a role change revokes sessions");
+
+    // Email change through PUT.
+    await mkSession(teacher.id);
+    const newEmail = `moved-${crypto.randomBytes(3).toString("hex")}@scim.test`;
+    const put = await app.inject({
+      method: "PUT",
+      url: `/scim/v2/Users/${teacher.id}`,
+      headers: scimHeaders(token),
+      payload: { schemas: [USER_SCHEMA], userName: newEmail, active: true },
+    });
+    assert.equal(put.statusCode, 200, put.body);
+    const moved = await readUser(teacher.id);
+    assert.equal(moved.email, newEmail);
+    assert.equal(moved.emailVerified, false, "a new address is unverified");
+    assert.equal(await sessionCount(teacher.id), 0, "an email change revokes sessions");
+
+    // Deactivation through PATCH (Okta shape).
+    await mkSession(teacher.id);
+    const off = await patch(teacher.id, [{ op: "replace", value: { active: false } }]);
+    assert.equal(off.statusCode, 200, off.body);
+    assert.equal((off.json() as any).active, false);
+    assert.equal(await sessionCount(teacher.id), 0, "deactivation revokes sessions");
+
+    // Deactivation through DELETE.
+    const therapist = await mkUser("THERAPIST");
+    await mkSession(therapist.id);
+    await mkSession(therapist.id);
+    const del = await app.inject({
+      method: "DELETE",
+      url: `/scim/v2/Users/${therapist.id}`,
+      headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(del.statusCode, 204, del.body);
+    assert.ok((await readUser(therapist.id)).deactivatedAt);
+    assert.equal(await sessionCount(therapist.id), 0);
+
+    assert.equal(await auditCount(teacher.id, "SCIM_USER_PATCHED"), 4);
+    assert.equal(await auditCount(teacher.id, "SCIM_USER_REPLACED"), 1);
+    assert.equal(await auditCount(therapist.id, "SCIM_USER_DEACTIVATED"), 1);
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+test("SCIM Users: an audit-append failure rolls the user write and the session revocation back", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const tenant = await newTenant(db, "SCIM Audit Atomicity");
+    const token = await issueToken(db, tenant.id);
+    const { mkUser, mkSession, sessionCount, readUser, auditCount } = await scimFixtures(db, tenant.id);
+    const { users } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    // admin_audit_log.ip_address is varchar(45): an over-long forwarded
+    // address makes the append itself fail, with no mocking.
+    const unauditable = { "x-forwarded-for": "f".repeat(80) };
+
+    const teacher = await mkUser("TEACHER");
+    await mkSession(teacher.id);
+
+    const off = await app.inject({
+      method: "PATCH",
+      url: `/scim/v2/Users/${teacher.id}`,
+      headers: scimHeaders(token, unauditable),
+      payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", value: { active: false } }] },
+    });
+    assert.equal(off.statusCode, 500, off.body);
+    assert.match(off.headers["content-type"] as string, /scim\+json/);
+    assert.equal(/insert into|Failed query|admin_audit_log/i.test(off.body), false, "no query text reaches the IdP");
+    assert.equal((await readUser(teacher.id)).deactivatedAt, null, "deactivation rolled back");
+    assert.equal(await sessionCount(teacher.id), 1, "session revocation rolled back");
+
+    const put = await app.inject({
+      method: "PUT",
+      url: `/scim/v2/Users/${teacher.id}`,
+      headers: scimHeaders(token, unauditable),
+      payload: { schemas: [USER_SCHEMA], userName: `rolled-${teacher.email}`, aivoRole: "DISTRICT_ADMIN" },
+    });
+    assert.equal(put.statusCode, 500, put.body);
+    const afterPut = await readUser(teacher.id);
+    assert.equal(afterPut.email, teacher.email);
+    assert.equal(afterPut.role, "TEACHER");
+    assert.equal(afterPut.emailVerified, true);
+
+    const del = await app.inject({
+      method: "DELETE",
+      url: `/scim/v2/Users/${teacher.id}`,
+      headers: { authorization: `Bearer ${token}`, ...unauditable },
+    });
+    assert.equal(del.statusCode, 500, del.body);
+    assert.equal((await readUser(teacher.id)).deactivatedAt, null);
+    assert.equal(await sessionCount(teacher.id), 1);
+
+    const email = `unaudited-${Date.now()}@scim.test`;
+    const post = await app.inject({
+      method: "POST",
+      url: "/scim/v2/Users",
+      headers: scimHeaders(token, unauditable),
+      payload: { schemas: [USER_SCHEMA], userName: email, aivoRole: "TEACHER" },
+    });
+    assert.equal(post.statusCode, 500, post.body);
+    assert.equal((await db.select().from(users).where(eq(users.email, email))).length, 0, "no unaudited account");
+
+    for (const action of ["SCIM_USER_PATCHED", "SCIM_USER_REPLACED", "SCIM_USER_DEACTIVATED"]) {
+      assert.equal(await auditCount(teacher.id, action), 0);
+    }
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+test("SCIM Users: POST never adopts an account through its externalId; concurrent creates yield one account", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const tenant = await newTenant(db, "SCIM Collision");
+    const token = await issueToken(db, tenant.id);
+    const { stamp, mkUser, mkSession, sessionCount, readUser } = await scimFixtures(db, tenant.id);
+    const { users } = await import("@aivo/db");
+    const { and, eq, sql } = await import("drizzle-orm");
+    const post = (payload: Record<string, unknown>) =>
+      app.inject({
+        method: "POST",
+        url: "/scim/v2/Users",
+        headers: scimHeaders(token),
+        payload: { schemas: [USER_SCHEMA], ...payload } as any,
+      });
+
+    // An existing (deactivated) district admin known to the IdP as `ext`.
+    const ext = `ext-${stamp}`;
+    const admin = await mkUser("DISTRICT_ADMIN", { externalId: ext, deactivatedAt: new Date() });
+    await mkSession(admin.id);
+
+    const takeover = await post({ userName: `takeover-${stamp}@scim.test`, externalId: ext, aivoRole: "DISTRICT_ADMIN" });
+    assert.equal(takeover.statusCode, 409, takeover.body);
+    assert.match(takeover.body, /uniqueness/);
+    const after = await readUser(admin.id);
+    assert.equal(after.email, admin.email, "never re-emailed through POST");
+    assert.ok(after.deactivatedAt, "never reactivated through POST");
+    assert.equal(await sessionCount(admin.id), 1);
+    assert.equal(
+      (await db.select().from(users).where(eq(users.email, `takeover-${stamp}@scim.test`))).length,
+      0,
+    );
+
+    // Same email is still a uniqueness conflict (unchanged).
+    const sameEmail = await post({ userName: admin.email, aivoRole: "TEACHER" });
+    assert.equal(sameEmail.statusCode, 409, sameEmail.body);
+
+    // A fresh identity is still created, and another tenant's externalId is
+    // not a collision here.
+    const other = await newTenant(db, "SCIM Collision Other");
+    const otherToken = await issueToken(db, other.id);
+    const elsewhere = await app.inject({
+      method: "POST",
+      url: "/scim/v2/Users",
+      headers: scimHeaders(otherToken),
+      payload: { schemas: [USER_SCHEMA], userName: `elsewhere-${stamp}@scim.test`, externalId: ext, aivoRole: "TEACHER" },
+    });
+    assert.equal(elsewhere.statusCode, 201, elsewhere.body);
+
+    // Concurrent creates of one externalId under different emails.
+    await Promise.all(Array.from({ length: 6 }, () => db.execute(sql`select pg_sleep(0.05)`)));
+    const raceExt = `race-ext-${stamp}`;
+    const results = await Promise.all(
+      Array.from({ length: 6 }, (_, i) =>
+        post({ userName: `race-${i}-${stamp}@scim.test`, externalId: raceExt, aivoRole: "TEACHER" }),
+      ),
+    );
+    const codes = results.map((r) => r.statusCode).sort();
+    assert.deepEqual(codes, [201, 409, 409, 409, 409, 409], JSON.stringify(codes));
+    const rows = await db
+      .select()
+      .from(users)
+      .where(and(eq(users.tenantId, tenant.id), eq(users.externalId, raceExt)));
+    assert.equal(rows.length, 1, "one account per externalId");
+  } finally {
+    await teardown(app, db);
+  }
+});
