@@ -283,6 +283,32 @@ test("an own-tenant DISTRICT_ADMIN is admitted, and their write is audited with 
   assert.deepEqual(row.details.keys, ["push"]);
 });
 
+test("a PLATFORM_ADMIN's write for a user in another tenant is audited with the admin named", { skip: SKIP }, async () => {
+  const adminId = crypto.randomUUID();
+  const token = await tokenFor("PLATFORM_ADMIN", tenantB, adminId);
+  const [, putPrefs] = userRequests(parentId);
+  const before = (await prefAuditRows()).length;
+
+  const put = await call({ ...putPrefs, payload: { email: { enabled: true } } }, token, { "x-support-reason": "ticket 4821" });
+  assert.equal(put.statusCode, 200, put.body);
+  const rows = await prefsRows();
+  assert.equal(rows.length, 1, "updates the parent's single row, never a second one");
+  assert.deepEqual(rows[0].prefs, { email: { enabled: true } });
+
+  const audits = await prefAuditRows();
+  assert.equal(audits.length, before + 1);
+  const row = audits.find((r: any) => r.details?.actorId === adminId);
+  assert.ok(row, "the platform admin's write is attributable to the admin");
+  assert.equal(row.userId, parentId, "userId stays the user whose preferences changed");
+  assert.equal(row.details.actorRole, "PLATFORM_ADMIN");
+  assert.deepEqual(row.details.keys, ["email"]);
+  // Current behaviour, recorded under "Limits" in SECURITY_MODEL.md: the row
+  // is filed under the tenant in the CALLER's token, not the affected user's
+  // tenant. Pinned so that moving it is a deliberate change that also
+  // updates that document.
+  assert.equal(row.tenantId, tenantB);
+});
+
 // ── /api/comms/push keeps its answers ───────────────────────────────────────
 
 test("/api/comms/push: same fence and the same answers through the shared helper", { skip: SKIP }, async () => {
