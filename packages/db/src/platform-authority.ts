@@ -22,7 +22,10 @@
  *    the account check still applies.
  *  - session-less user token: uuid `sub`, no `sid` (pre-round-9 tokens,
  *    the legacy /api/admin/impersonate token, fixture tokens). Customer
- *    roles only; the account check applies.
+ *    roles only; the account check applies. A legacy impersonation token
+ *    (`impersonatedBy`) additionally requires the operator account to be
+ *    active and still hold a platform role, and, when it names the
+ *    operator's login session (`impersonatorSid`), that session to be live.
  *  - support access / View-As: `imp === true`. Validated by its own durable
  *    support-session verifier (verifySupportRead in production) and by the
  *    imp_exp/act/imp_sid shape check in verifyJWT; passed through here for
@@ -105,6 +108,9 @@ interface AuthorityRow {
   membership_role: string | null;
   learner_tenant_id: string | null;
   extra_roles: string[] | null;
+  impersonator_role: string | null;
+  impersonator_deactivated: boolean | null;
+  impersonator_session_live: boolean | null;
 }
 
 function rowsOf(result: unknown): AuthorityRow[] {
@@ -134,6 +140,21 @@ export async function checkAccessTokenAuthority(
   if (tenantId !== null && !UUID.test(tenantId)) throw new AccessTokenRevoked("tenant_invalid");
   const sid = shape === "native-session" ? String(payload.sid) : null;
   const learnerId = role === "LEARNER" ? claimString(payload.learnerId) : null;
+  // Legacy /api/admin/impersonate token: it acts AS the customer, so the
+  // account check reads the subject; the OPERATOR behind it is re-read too,
+  // so deactivating the operator, taking away the platform role or ending
+  // the operator login session that started it ends the impersonation at
+  // once instead of at the token's expiry.
+  const hasImpersonator = payload.impersonatedBy !== undefined && payload.impersonatedBy !== null;
+  const impersonatedBy = hasImpersonator ? claimString(payload.impersonatedBy) : null;
+  if (hasImpersonator && (!impersonatedBy || !UUID.test(impersonatedBy))) {
+    throw new AccessTokenRevoked("unsupported_token_shape");
+  }
+  const hasImpersonatorSid = payload.impersonatorSid !== undefined && payload.impersonatorSid !== null;
+  const impersonatorSid = hasImpersonatorSid ? claimString(payload.impersonatorSid) : null;
+  if (hasImpersonatorSid && (!impersonatedBy || !impersonatorSid || !UUID.test(impersonatorSid))) {
+    throw new AccessTokenRevoked("unsupported_token_shape");
+  }
 
   let rows: AuthorityRow[];
   try {
@@ -167,7 +188,24 @@ export async function checkAccessTokenAuthority(
                    ? sql`ARRAY(SELECT r.role::text FROM user_roles r
                           WHERE r.user_id = u.id AND r.tenant_id = ${tenantId}::uuid)`
                    : sql`ARRAY[]::text[]`
-               } AS extra_roles
+               } AS extra_roles,
+               ${
+                 impersonatedBy
+                   ? sql`(SELECT o.role::text FROM users o WHERE o.id = ${impersonatedBy}::uuid)`
+                   : sql`NULL::text`
+               } AS impersonator_role,
+               ${
+                 impersonatedBy
+                   ? sql`(SELECT (o.deactivated_at IS NOT NULL) FROM users o WHERE o.id = ${impersonatedBy}::uuid)`
+                   : sql`NULL::boolean`
+               } AS impersonator_deactivated,
+               ${
+                 impersonatedBy && impersonatorSid
+                   ? sql`EXISTS (SELECT 1 FROM sessions os
+                          WHERE os.id = ${impersonatorSid}::uuid AND os.user_id = ${impersonatedBy}::uuid
+                            AND os.expires_at > now())`
+                   : sql`NULL::boolean`
+               } AS impersonator_session_live
           FROM users u
          WHERE u.id = ${sub}::uuid
          LIMIT 1
@@ -180,6 +218,14 @@ export async function checkAccessTokenAuthority(
   if (!current) throw new AccessTokenRevoked("account_missing");
   if (current.deactivated) throw new AccessTokenRevoked("account_deactivated");
   if (sid && current.session_live !== true) throw new AccessTokenRevoked("session_revoked");
+  if (impersonatedBy) {
+    if (current.impersonator_deactivated !== false || !isPlatformRole(current.impersonator_role)) {
+      throw new AccessTokenRevoked("impersonator_revoked");
+    }
+    if (impersonatorSid && current.impersonator_session_live !== true) {
+      throw new AccessTokenRevoked("impersonator_revoked");
+    }
+  }
 
   // A learner account created before users.tenant_id was always stamped
   // gets its tenant from the learner row the token names (pin login and

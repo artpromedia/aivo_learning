@@ -93,4 +93,49 @@ describe("checkAccessTokenAuthority without a store round trip", () => {
     await checkAccessTokenAuthority(row, payload);
     expect(payload.availableRoles).toEqual(["PARENT", "TEACHER"]);
   });
+  it("refuses malformed impersonation attribution before any query", async () => {
+    await expect(
+      checkAccessTokenAuthority(explode, { sub: U1, role: "TEACHER", impersonatedBy: "op-1" }),
+    ).rejects.toMatchObject({ reason: "unsupported_token_shape" });
+    await expect(
+      checkAccessTokenAuthority(explode, { sub: U1, role: "TEACHER", impersonatorSid: U2 }),
+    ).rejects.toMatchObject({ reason: "unsupported_token_shape" });
+    await expect(
+      checkAccessTokenAuthority(explode, { sub: U1, role: "TEACHER", impersonatedBy: U2, impersonatorSid: "x" }),
+    ).rejects.toMatchObject({ reason: "unsupported_token_shape" });
+  });
+
+  it("refuses a legacy impersonation token whose operator is inactive, off the platform plane or signed out", async () => {
+    const tenant = "0b1c2d3e-4f50-4a61-8b72-c3d4e5f6a703";
+    const answer = (over: Record<string, unknown>) =>
+      ({
+        execute: async () => [
+          {
+            role: "TEACHER",
+            tenant_id: tenant,
+            deactivated: false,
+            session_live: null,
+            membership_role: null,
+            learner_tenant_id: null,
+            extra_roles: [],
+            impersonator_role: "PLATFORM_ADMIN",
+            impersonator_deactivated: false,
+            impersonator_session_live: true,
+            ...over,
+          },
+        ],
+      }) as never;
+    const token = { sub: U1, role: "TEACHER", tenantId: tenant, impersonatedBy: U2, impersonatorSid: U1 };
+    await checkAccessTokenAuthority(answer({}), { ...token });
+    for (const over of [
+      { impersonator_deactivated: true },
+      { impersonator_deactivated: null, impersonator_role: null },
+      { impersonator_role: "TEACHER" },
+      { impersonator_session_live: false },
+    ]) {
+      await expect(checkAccessTokenAuthority(answer(over), { ...token })).rejects.toMatchObject({
+        reason: "impersonator_revoked",
+      });
+    }
+  });
 });

@@ -30,7 +30,7 @@ next request in those three services, not at its expiry.
 | --- | --- | --- |
 | Native session: `sid` is a `sessions` row id (uuid) | password / MFA login, platform admin-login, SAML / OIDC SSO, OIDC RP, learner PIN login, refresh, platform admin SSO exchange, workspace switch (keeps the login sid), web and platform-admin BFF stand-ins (copy the sid), e2e test helpers | live, unexpired `sessions` row owned by `sub`, plus the account check |
 | Clerk session: `sid` is `clerk:<id>` | Clerk exchange and Clerk invite acceptance (customer roles only) | account check; Clerk owns the session's liveness; platform roles refused |
-| Session-less user token: uuid `sub`, no `sid` | legacy `/api/admin/impersonate`, pre-round-9 tokens, fixtures | account check; customer roles only |
+| Session-less user token: uuid `sub`, no `sid` | legacy `/api/admin/impersonate`, pre-round-9 tokens, fixtures | account check; customer roles only. A legacy impersonation token (`impersonatedBy`) also requires the operator to be active and still hold a platform role and, when it carries `impersonatorSid`, that operator login session to be live; malformed attribution is refused |
 | Support access / View-As: `imp === true` | `/api/impersonation/start` | pass-through: its own durable validator (`verifySupportRead` in production) and the `imp_exp`/`act`/`imp_sid` shape check; platform roles refused |
 | Service token: `sub` is not a uuid | `integration-svc` Ed-Fi export reader (`system:integration-svc:…`, DISTRICT_ADMIN, read by iep-svc) | pass-through (no user session exists); platform roles refused |
 | Anything else (platform role without a uuid `sid`, an unknown `sid` format) | none on main | refused |
@@ -50,7 +50,9 @@ customer). It never gains a role.
   `SELECT` on `users` by primary key with correlated sub-selects on
   `sessions` (primary key), `tenant_memberships`
   (`uq_tenant_memberships_user_tenant`), `user_roles` (`user_roles_user_idx`)
-  and, for learner tokens only, `learners` (primary key). Sub-selects that a
+  and, for learner tokens only, `learners` (primary key); for a legacy
+  impersonation token only, the operator's `users` row (primary key) and
+  `sessions` row (primary key). Sub-selects that a
   token does not need are not issued. Pass-through shapes make no query.
 - No cache: the source specifies none, and a cache would reintroduce the
   window this closes.

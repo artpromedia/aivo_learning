@@ -292,9 +292,16 @@ test("session-less, impersonation and service tokens are handled deliberately", 
   const teacher = await c.mkUser("TEACHER");
   const sign = (p: Record<string, unknown>) => c.security.signJWT(p as any);
 
-  // Session-less user token (legacy /api/admin/impersonate shape): account check.
-  const legacy = await sign({ sub: teacher.id, tenantId: teacher.tenantId, role: "TEACHER", impersonatedBy: crypto.randomUUID() });
+  // Session-less user token (legacy /api/admin/impersonate shape): account
+  // check on the subject, plus the operator behind it.
+  const operator = await c.mkUser("PLATFORM_ADMIN", { tenantId: null });
+  const legacy = await sign({ sub: teacher.id, tenantId: teacher.tenantId, role: "TEACHER", impersonatedBy: operator.id });
   await c.verify(legacy);
+  await assert.rejects(
+    c.verify(await sign({ sub: teacher.id, tenantId: teacher.tenantId, role: "TEACHER", impersonatedBy: crypto.randomUUID() })),
+    (e: any) => e.reason === "impersonator_revoked",
+    "an impersonation token naming no real operator is refused",
+  );
   await assert.rejects(c.verify(await sign({ sub: teacher.id, tenantId: teacher.tenantId, role: "DISTRICT_ADMIN" })), (e: any) => e.reason === "role_changed");
   await assert.rejects(c.verify(await sign({ sub: crypto.randomUUID(), tenantId: teacher.tenantId, role: "TEACHER" })), (e: any) => e.reason === "account_missing");
 
@@ -411,6 +418,50 @@ test("legacy impersonation end hands back a token for the live operator session 
   const revoked = await end(await impersonation(opSession.sid));
   assert.equal(revoked.statusCode, 401);
   assert.equal("accessToken" in revoked.json(), false);
+});
+
+test("legacy impersonation token: refused once the operator's session ends, the operator is deactivated or loses the platform role", { skip: SKIP }, async () => {
+  const c = await ctx();
+  const target = await c.mkUser("DISTRICT_ADMIN");
+  const sign = (p: Record<string, unknown>) => c.security.signJWT(p as any);
+  const impersonating = async (op: any, sid?: string) =>
+    sign({
+      sub: target.id, tenantId: target.tenantId, role: "DISTRICT_ADMIN", impersonatedBy: op.id,
+      impersonationStartedAt: Date.now(), ...(sid ? { impersonatorSid: sid } : {}),
+    });
+
+  // Operator session ended (sign-out, R1-R6 session revocation).
+  const op1 = await c.mkUser("PLATFORM_ADMIN", { tenantId: null });
+  const s1 = await c.nativeToken(op1);
+  const t1 = await impersonating(op1, s1.sid);
+  assert.equal((await c.me(t1)).statusCode, 200, "a live operator session keeps the impersonation usable");
+  await c.db.delete(c.dbm.sessions).where(c.orm.eq(c.dbm.sessions.id, s1.sid));
+  assert.equal((await c.me(t1)).statusCode, 401);
+  await assert.rejects(c.verify(t1), (e: any) => e.reason === "impersonator_revoked");
+
+  // Operator deactivated (also covers a token minted before impersonatorSid existed).
+  const op2 = await c.mkUser("PLATFORM_ADMIN", { tenantId: null });
+  const t2 = await impersonating(op2);
+  await c.verify(t2);
+  await c.setUser(op2.id, { deactivatedAt: new Date() });
+  await assert.rejects(c.verify(t2), (e: any) => e.reason === "impersonator_revoked");
+
+  // Operator moved off the platform plane.
+  const op3 = await c.mkUser("PLATFORM_ADMIN", { tenantId: null });
+  const t3 = await impersonating(op3, (await c.nativeToken(op3)).sid);
+  await c.verify(t3);
+  await c.setUser(op3.id, { role: "TEACHER", tenantId: c.tenant.id });
+  await assert.rejects(c.verify(t3), (e: any) => e.reason === "impersonator_revoked");
+
+  // Malformed attribution is never silently accepted.
+  await assert.rejects(
+    c.verify(await sign({ sub: target.id, tenantId: target.tenantId, role: "DISTRICT_ADMIN", impersonatedBy: "op-1" })),
+    (e: any) => e.reason === "unsupported_token_shape",
+  );
+  await assert.rejects(
+    c.verify(await sign({ sub: target.id, tenantId: target.tenantId, role: "DISTRICT_ADMIN", impersonatorSid: crypto.randomUUID() })),
+    (e: any) => e.reason === "unsupported_token_shape",
+  );
 });
 
 test("store unreachable: user tokens fail closed, service tokens are unaffected", { skip: SKIP }, async () => {
