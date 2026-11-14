@@ -576,6 +576,28 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     assert.equal(foreign.status, 403);
   });
 
+  // Integration regression: on main every learner stage launch goes through
+  // lesson-shell prepare, which enforces the per-learner tutor entitlement.
+  // The K stage replaces that launch for a K learner, so the K open must
+  // enforce the same gate (this Free-plan family has Sage + Nova only).
+  it("refuses a K lesson for a tutor outside the learner's effective plan and creates nothing; eligibility says not entitled", async () => {
+    asKLearner();
+    const before = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+    const r = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "spark" });
+    assert.equal(r.status, 403, JSON.stringify(r.body));
+    assert.equal(r.body.tutorKey, "spark");
+    assert.ok(typeof r.body.reason === "string" && r.body.reason.length > 0, JSON.stringify(r.body));
+    const after = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+    assert.equal(after.length, before.length, "no session row");
+    const elig = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=spark`);
+    assert.equal(elig.status, 200, JSON.stringify(elig.body));
+    assert.equal(elig.body.eligible, false, "a not-entitled tutor keeps the lesson shell (its own locked state)");
+    assert.equal(elig.body.entitled, false);
+    // The entitled tutor is unaffected.
+    const nova = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
+    assert.equal(nova.body.eligible, true, JSON.stringify(nova.body));
+  });
+
   it("K5: adults list the try-at-home task once the transfer step was reached; the ack is idempotent; a LEARNER is refused", async () => {
     asKLearner();
     const denied = await call("GET", `/api/tutor/k-lessons/learners/${h.kLearnerId}/try-at-home`);
