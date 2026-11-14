@@ -263,7 +263,8 @@ async function snapshot(db: any, id: string) {
     .select({ id: adminAuditLog.id })
     .from(adminAuditLog)
     .where(and(eq(adminAuditLog.resourceId, id), eq(adminAuditLog.action, "support_ticket_updated")));
-  return { ticket, events: events.map((e: any) => e.body as string), audits: audits.length };
+  const eventBodies: string[] = events.map((e: any) => String(e.body));
+  return { ticket, events: eventBodies, audits: audits.length as number };
 }
 
 test("PATCH cannot blank the note of a resolved or closed case", async (t) => {
