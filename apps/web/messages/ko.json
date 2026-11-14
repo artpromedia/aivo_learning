@@ -23874,6 +23874,7 @@
       "learnerMeta": {
         "age": "{age}세",
         "ageUnknown": "나이 미입력",
+        "placementUnavailable": "지금은 나이와 학년을 표시할 수 없습니다",
         "streak": "{streak}일 연속",
         "grade": {
           "range": "{from}–{to}학년",

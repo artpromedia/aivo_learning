@@ -23874,6 +23874,7 @@
       "learnerMeta": {
         "age": "العمر {age}",
         "ageUnknown": "العمر غير مُدخل",
+        "placementUnavailable": "العمر والصف غير متاحين حاليًا",
         "streak": "سلسلة {streak} أيام",
         "grade": {
           "range": "الصفوف {from}–{to}",

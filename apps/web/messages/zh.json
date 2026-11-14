@@ -23874,6 +23874,7 @@
       "learnerMeta": {
         "age": "{age}岁",
         "ageUnknown": "未填写年龄",
+        "placementUnavailable": "暂时无法显示年龄和年级",
         "streak": "连续学习{streak}天",
         "grade": {
           "range": "{from}–{to} 年级",

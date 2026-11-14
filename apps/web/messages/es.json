@@ -23874,6 +23874,7 @@
       "learnerMeta": {
         "age": "{age} años",
         "ageUnknown": "Edad no indicada",
+        "placementUnavailable": "Edad y grado no disponibles por ahora",
         "streak": "racha de {streak} días",
         "grade": {
           "range": "Grados {from}–{to}",

@@ -23874,6 +23874,7 @@
       "learnerMeta": {
         "age": "उम्र {age}",
         "ageUnknown": "उम्र दर्ज नहीं है",
+        "placementUnavailable": "उम्र और ग्रेड अभी उपलब्ध नहीं हैं",
         "streak": "{streak} दिन की स्ट्रीक",
         "grade": {
           "range": "ग्रेड {from}–{to}",
