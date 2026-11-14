@@ -144,3 +144,116 @@ describe("checkTutorAccess honours grace_ends_at per tenant (Postgres)", { skip:
     assert.deepEqual([legacyRow.entitled, legacyRow.reason], [true, "grace_period"]);
   });
 });
+
+describe("GET /api/tutors/entitlements/:learnerId honours grace_ends_at (Postgres)", { skip: SKIP }, () => {
+  // The production wiring of the learner catalog (route -> loader ->
+  // buildLearnerEntitlementPayload -> projection with the request clock):
+  // an add-on whose grace already ended is neither a grace tutor nor
+  // effective, even while the row still reads `grace_period` because
+  // billing-svc's daily expiry job has not run.
+  let db: any;
+  let schema: any;
+
+  before(async () => {
+    schema = await import("@aivo/db");
+    db = schema.createDb(process.env.DATABASE_URL!);
+    const { initKeys } = await import("@aivo/security");
+    await initKeys();
+  });
+
+  after(async () => {
+    if (db) await schema.closeDb(db);
+  });
+
+  async function seedFamily(label: string) {
+    const suffix = randomUUID().slice(0, 8);
+    const [tenant] = await db
+      .insert(schema.tenants)
+      .values({ name: `g049-catalog-${label}-${suffix}`, type: "B2C_FAMILY" } as any)
+      .returning();
+    const [parent] = await db
+      .insert(schema.users)
+      .values({
+        tenantId: tenant.id,
+        name: "Grace Parent",
+        email: `g049-catalog-${label}-${suffix}@grace.test.local`,
+        role: "PARENT",
+      } as any)
+      .returning();
+    const [child] = await db
+      .insert(schema.users)
+      .values({
+        tenantId: tenant.id,
+        name: "Grace Learner",
+        email: `g049-catalog-learner-${label}-${suffix}@grace.test.local`,
+        role: "LEARNER",
+      } as any)
+      .returning();
+    const [learner] = await db
+      .insert(schema.learners)
+      .values({ tenantId: tenant.id, userId: child.id, parentId: parent.id, name: "Grace Learner" } as any)
+      .returning();
+    return { tenantId: tenant.id as string, parent, learnerId: learner.id as string };
+  }
+
+  async function catalog(family: Awaited<ReturnType<typeof seedFamily>>) {
+    const Fastify = (await import("fastify")).default;
+    const { signJWT } = await import("@aivo/security");
+    const { registerAuthHook } = await import("../src/lib/tenant.js");
+    const { registerStoreRoutes } = await import("../src/routes/store.js");
+    const app = Fastify({ logger: false });
+    registerAuthHook(app);
+    registerStoreRoutes(app, db);
+    const token = await signJWT(
+      {
+        sub: family.parent.id,
+        tenantId: family.tenantId,
+        role: "PARENT",
+        email: family.parent.email,
+      } as any,
+      "10m",
+    );
+    try {
+      return await app.inject({
+        method: "GET",
+        url: `/api/tutors/entitlements/${family.learnerId}`,
+        headers: { authorization: `Bearer ${token}` },
+      });
+    } finally {
+      await app.close();
+    }
+  }
+
+  it("drops an ended grace add-on; keeps a live grace and a legacy NULL-end grace", async () => {
+    const family = await seedFamily("route");
+    const other = await seedFamily("route-other");
+    const base = { userId: family.parent.id, tenantId: family.tenantId };
+    await db.insert(schema.tutorSubscriptions).values([
+      // Ended a minute ago (the job has not run): not listed.
+      { ...base, tutorSku: "ADDON_TUTOR_CODING", status: "grace_period", graceEndsAt: new Date(Date.now() - 60_000) },
+      // Ends in an hour: still a grace tutor.
+      { ...base, tutorSku: "ADDON_TUTOR_SCIENCE", status: "grace_period", graceEndsAt: new Date(Date.now() + 3_600_000) },
+      // Legacy row with no end: keeps granting.
+      { ...base, tutorSku: "ADDON_TUTOR_ARTS", status: "grace_period", graceEndsAt: null },
+    ]);
+    // The other tenant's live grace on the ended SKU never leaks across.
+    await db.insert(schema.tutorSubscriptions).values({
+      userId: other.parent.id,
+      tenantId: other.tenantId,
+      tutorSku: "ADDON_TUTOR_CODING",
+      status: "grace_period",
+      graceEndsAt: new Date(Date.now() + 3_600_000),
+    });
+
+    const res = await catalog(family);
+    assert.equal(res.statusCode, 200, res.body);
+    const payload = res.json();
+    assert.deepEqual([...payload.graceTutors].sort(), ["cadence", "spark"]);
+    assert.equal(payload.effectiveTutors.includes("pixel"), false);
+    assert.ok(payload.lockedTutors.includes("pixel"));
+
+    const otherRes = await catalog(other);
+    assert.equal(otherRes.statusCode, 200, otherRes.body);
+    assert.ok(otherRes.json().graceTutors.includes("pixel"));
+  });
+});
