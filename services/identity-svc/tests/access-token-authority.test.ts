@@ -285,6 +285,15 @@ test("learner PIN door: accepted; refused once its session is deleted; a legacy 
   await c.verify(token);
   await c.db.delete(dbm.sessions).where(orm.eq(dbm.sessions.userId, lu.id));
   await assert.rejects(c.verify(token), (e: any) => e.reason === "session_revoked");
+
+  // Web BFF stand-in for a PIN session (internal PIN verify, no identity
+  // token): no sid and no learnerId claim. The legacy tenant-less learner
+  // user still resolves through its learner row in the claimed tenant, and
+  // only that tenant.
+  const standIn = (tenantId: string) =>
+    c.security.signJWT({ sub: lu.id, tenantId, role: "LEARNER", availableRoles: ["LEARNER"], token_use: "access" } as any);
+  await c.verify(await standIn(c.tenant.id));
+  await assert.rejects(c.verify(await standIn(c.otherTenant.id)), (e: any) => e.reason === "membership_revoked");
 });
 
 test("session-less, impersonation and service tokens are handled deliberately", { skip: SKIP }, async () => {

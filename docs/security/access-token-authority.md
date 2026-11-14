@@ -38,7 +38,9 @@ next request in those three services, not at its expiry.
 Account check: the user exists and is not deactivated; for a home-tenant or
 platform token `users.role` and `users.tenant_id` equal the claims (a legacy
 learner user with a NULL `tenant_id` resolves through the learner row the
-token names); for a switched-workspace token an `active`
+token names, or, for a learner token with no `learnerId` claim such as the
+web BFF stand-in for a PIN session, through its learner row in the claimed
+tenant); for a switched-workspace token an `active`
 `tenant_memberships` row for `(sub, tenantId)` carries the claimed role.
 `availableRoles` is narrowed in place to the claimed role plus the user's
 current `user_roles` rows in the token's tenant on the same plane (staff vs

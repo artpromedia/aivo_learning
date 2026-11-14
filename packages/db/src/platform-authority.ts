@@ -181,7 +181,16 @@ export async function checkAccessTokenAuthority(
                  learnerId && UUID.test(learnerId)
                    ? sql`(SELECT l.tenant_id::text FROM learners l
                           WHERE l.id = ${learnerId}::uuid AND l.user_id = u.id LIMIT 1)`
-                   : sql`NULL::text`
+                   : role === "LEARNER" && tenantId
+                     ? // A learner token without a learnerId claim (the web
+                       // BFF stand-in for a PIN session): the learner row of
+                       // this user in the claimed tenant, read only for a
+                       // legacy user row with no tenant.
+                       sql`CASE WHEN u.tenant_id IS NULL THEN
+                            (SELECT l.tenant_id::text FROM learners l
+                              WHERE l.user_id = u.id AND l.tenant_id = ${tenantId}::uuid LIMIT 1)
+                          END`
+                     : sql`NULL::text`
                } AS learner_tenant_id,
                ${
                  tenantId && Array.isArray(payload.availableRoles)
