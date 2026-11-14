@@ -413,6 +413,17 @@ jobs:
           node scripts/check-mastery-write-authority.mjs
           node --test scripts/__tests__/check-mastery-write-authority.test.mjs
 
+      # G-051: the Stripe live-mode preflight must model the env billing
+      # actually requires — per-plan monthly + annual prices with no shared
+      # STRIPE_PRICE_FAMILY fallback, household coupons while the ladder is
+      # on, an optional RTDN_PUSH_TOKEN. Self-test first (built-in fixture
+      # envs, incl. "no env value is ever printed"), then the node test, which
+      # pins each severity to the billing-svc / BFF source that justifies it.
+      - name: Billing env preflight models the env billing requires (G-051)
+        run: |
+          node scripts/check-billing-env.mjs --selftest
+          node --test scripts/__tests__/check-billing-env.test.mjs
+
       # CC-10: model weights never enter Git — large binaries outside LFS /
       # the content-addressed artifact store are refused (allowlist entries
       # need a reason). Self-test, repo scan, then the gate's node test.

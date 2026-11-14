@@ -34,7 +34,10 @@ Values are examples of **format only** — never commit real values.
 | `STRIPE_WEBHOOK_SECRET` | `whsec_…` | `apps/web/src/server/services/billing/gateways.ts` (`StripeGateway.verifyWebhook` → `parseWebhook` — verifies the `Stripe-Signature` header; **fail-closed in production when unset**) |
 | `STRIPE_PRICE_PRO` | `price_…` | `priceIdForPlan()` in `apps/web/src/app/api/billing/checkout/session/route.ts` — Price for the "pro" plan |
 | `STRIPE_PRICE_PREMIUM` | `price_…` | same file — Price for the "premium" plan |
-| `STRIPE_PRICE_FAMILY` | `price_…` | same file — shared last-resort Price used when the plan-specific variable is unset |
+| `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL` | `price_…` | billing-svc `getPriceIdForPlanInterval()` in `services/billing-svc/src/lib/stripe.ts` (primary topology) — annual Prices for household checkout; **no fallback to the monthly price** |
+| `STRIPE_COUPON_HOUSEHOLD_15` / `_25` / `_35` / `_40` | Stripe coupon id | billing-svc `getHouseholdCouponIdForPercent()` (same file) — one percent-off-forever coupon per non-zero household discount tier; household checkout **fails closed** without the coupon for the learner's position. Read only while the graduated ladder is on (`AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY`; absent resolves **off** in production) |
+| `RTDN_PUSH_TOKEN` | random, 16+ chars | billing-svc Google Play RTDN push secret (`?token=` on the Pub/Sub push URL, `services/billing-svc/src/routes/google-play.ts`). **Optional** — every notification is re-verified against the Play API before any write |
+| `STRIPE_PRICE_FAMILY` | `price_…` | legacy grandfathered family price only (`services/billing-svc/src/routes/seats.ts`) — **not a fallback** for Pro/Premium; neither checkout path reads it for them |
 | `APP_URL` (or `NEXT_PUBLIC_APP_URL`) | `https://app.example.com` | `appBaseUrl()` in both `checkout/session/route.ts` and `portal/session/route.ts` — base for Stripe success/cancel/return URLs; falls back to the request origin when unset |
 | `BILLING_SVC_URL` | `http://billing-svc:3000` | topology switch (`apps/web/src/lib/services/registry.ts`, `apps/web/src/lib/api/index.ts`). **Leave unset** for the self-contained topology this runbook covers |
 
@@ -47,7 +50,7 @@ Notes:
   `pk_test_` mode consistent with the secret key; the preflight cross-checks it.
 - Price ids (`price_…`) and Product ids (`prod_…`) carry **no** test/live
   prefix. A test-mode Price id does not exist in live mode — you must create
-  live Prices and re-set the three `STRIPE_PRICE_*` variables at cutover.
+  live Prices and re-set every `STRIPE_PRICE_*` variable at cutover.
 
 ## 2. Creating the webhook endpoint
 
@@ -92,8 +95,10 @@ then update the env var within Stripe's overlap window.
    portal configuration). Dashboard work — nothing in the repo changes.
 2. **Keys:** set `STRIPE_SECRET_KEY=sk_live_…` in the production secret store.
    Never place a live key in any non-production environment.
-3. **Prices:** set `STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM` (or
-   `STRIPE_PRICE_FAMILY`) to the **live-mode** `price_…` ids from step 1.
+3. **Prices:** set `STRIPE_PRICE_PRO` / `STRIPE_PRICE_PREMIUM` and
+   `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL` to the
+   **live-mode** `price_…` ids from step 1. There is no shared fallback:
+   `STRIPE_PRICE_FAMILY` is the legacy grandfathered price only.
 4. **Webhook secret rotation:** create (or re-use) the **live-mode** webhook
    endpoint per section 2 — live mode has a *different* `whsec_…` than test
    mode — and set `STRIPE_WEBHOOK_SECRET` to it.
@@ -105,9 +110,12 @@ then update the env var within Stripe's overlap window.
 
    It prints presence/mode/length-class only (never values) and exits non-zero
    on any P0: missing secret key in production, test-mode key in production,
-   or a publishable/secret mode mismatch. Fix every P0, review every P1
-   (missing `whsec_`, unresolvable plan price, malformed ids) before cutover.
-   `--json` is available for CI.
+   a publishable/secret mode mismatch, a missing per-plan monthly or annual
+   price in production, or — while the household discount ladder is on — a
+   missing household coupon. Fix every P0, review every P1 (missing `whsec_`,
+   missing Focus add-on price, missing or weak `RTDN_PUSH_TOKEN`, malformed
+   ids) before cutover. `--json` is available for CI; `--selftest` checks the
+   preflight's own rules against built-in fixtures.
 6. **Deploy / restart** so the new env is picked up.
 7. **First-live-transaction smoke test:**
    - Sign in as a parent, start an upgrade → `POST /api/billing/checkout/session`
@@ -145,7 +153,8 @@ then update the env var within Stripe's overlap window.
 
 ## 5. Quick reference
 
-- Preflight: `node scripts/check-billing-env.mjs` (add `--json` for CI).
+- Preflight: `node scripts/check-billing-env.mjs` (add `--json` for CI;
+  `--selftest` verifies its rules).
 - Webhook URL: `https://<host>/api/billing/webhook/stripe`.
 - Handled events: `checkout.session.completed`,
   `checkout.session.async_payment_succeeded`, `checkout.session.expired`,
