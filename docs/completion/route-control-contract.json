@@ -1550,7 +1550,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -1641,7 +1641,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -1683,7 +1683,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             }
           ]
@@ -1781,7 +1781,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -1858,7 +1858,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -1970,7 +1970,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -2082,7 +2082,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -2172,7 +2172,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -4175,7 +4175,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             }
           ]
@@ -4427,7 +4427,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             }
           ]
@@ -5774,7 +5774,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             },
             {
@@ -5815,7 +5815,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions",
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}",
               "auditWired": null
             }
           ]
@@ -16731,7 +16731,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             }
           ]
         },
@@ -16774,7 +16774,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             },
             {
               "name": "sendMessage",
@@ -17471,7 +17471,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             }
           ]
         },
@@ -17714,7 +17714,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             }
           ]
         },
@@ -17781,7 +17781,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             },
             {
               "name": "markNotificationRead",
@@ -17879,7 +17879,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             }
           ]
         },
@@ -18126,7 +18126,7 @@
               "name": "listSessions",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions"
+              "path": "/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}"
             },
             {
               "name": "listTeacherReports",
