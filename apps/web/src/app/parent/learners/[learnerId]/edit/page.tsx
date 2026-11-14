@@ -52,6 +52,13 @@ export default function EditLearnerPage() {
 
   const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
   const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
+  // What is on file, for the picker: a new date of birth moves the grade to
+  // the one that date suggests, except when the grade on file is the
+  // parent's explicit override, which stays until they ask for the
+  // suggestion. The family-svc detail read carries no grade source, so the
+  // onboarding context (this guardian's own learner row) answers for it.
+  const gradeOnFile = exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand);
+  const gradeSourceOnFile = learner.data.gradeSource ?? row?.gradeSource ?? null;
   const dobState = readDob(dob);
   const dobOk = (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;
   const hasName = name.trim().length > 0;
@@ -121,6 +128,9 @@ export default function EditLearnerPage() {
           touched={touched}
           serverDobProblem={serverDobProblem}
           initialMode="changing"
+          followDobSuggestion
+          gradeOnFile={gradeOnFile}
+          gradeOnFileIsOverride={gradeSourceOnFile === "parent_override"}
         />
 
         <div className="mt-6 flex items-center gap-3">

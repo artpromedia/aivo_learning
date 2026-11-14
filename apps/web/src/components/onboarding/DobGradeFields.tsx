@@ -64,6 +64,9 @@ export function DobGradeFields({
   touched,
   serverDobProblem,
   initialMode = "suggested",
+  followDobSuggestion = false,
+  gradeOnFile = "",
+  gradeOnFileIsOverride = false,
 }: {
   idPrefix: string;
   /** The learner's first name, or a generic fallback, for the suggestion copy. */
@@ -77,6 +80,25 @@ export function DobGradeFields({
   serverDobProblem?: DobProblem | null;
   /** "changing" opens the full grade list straight away (editing an existing learner). */
   initialMode?: "suggested" | "changing";
+  /**
+   * Editing an existing learner: when the parent enters a (new) date of
+   * birth, show the grade that date suggests and select it, instead of
+   * silently keeping the grade that was on file. A date near the cutoff
+   * still asks; "Change grade" still lets the parent keep any grade.
+   *
+   * Two things a suggestion never does here. It never replaces a grade the
+   * parent chose themselves: the override on file (`gradeOnFileIsOverride`)
+   * or a grade picked from the full list in this visit stays selected until
+   * the parent asks for the suggestion. And it never leaves the grade to a
+   * lookup that has not answered: while the suggestion for the entered date
+   * is pending, when it cannot be loaded, or when the date is taken out
+   * again, the selected grade is `gradeOnFile`.
+   */
+  followDobSuggestion?: boolean;
+  /** With `followDobSuggestion`: the grade stored for the learner ("" when none is readable). */
+  gradeOnFile?: ExactGrade | "";
+  /** With `followDobSuggestion`: the stored grade is the parent's explicit override (`parent_override`). */
+  gradeOnFileIsOverride?: boolean;
 }) {
   const ta = useTranslations("onboarding.addLearner");
   const locale = useLocale();
@@ -93,13 +115,37 @@ export function DobGradeFields({
   modeRef.current = mode;
   const onGradeRef = React.useRef(onGrade);
   onGradeRef.current = onGrade;
+  // followDobSuggestion bookkeeping (see the prop). Refs, read when a lookup
+  // starts and again when it answers, so the answer is judged against what
+  // the parent has done in the meantime.
+  const followRef = React.useRef(followDobSuggestion);
+  followRef.current = followDobSuggestion;
+  const gradeOnFileRef = React.useRef(gradeOnFile);
+  gradeOnFileRef.current = gradeOnFile;
+  const overrideOnFileRef = React.useRef(gradeOnFileIsOverride);
+  overrideOnFileRef.current = gradeOnFileIsOverride;
+  /** true: the parent picked a grade from the full list; false: they asked for the suggestion; null: neither yet. */
+  const ownChoiceRef = React.useRef<boolean | null>(null);
+  /** The selected grade was put there by a suggestion (not by the record, not by the parent's own pick). */
+  const fromSuggestionRef = React.useRef(false);
+  const keepsOwnGrade = () => ownChoiceRef.current ?? overrideOnFileRef.current;
 
   React.useEffect(() => {
+    if (followRef.current && fromSuggestionRef.current && !keepsOwnGrade()) {
+      // The date changed or was taken out: what a suggestion selected
+      // belonged to the previous date. The grade on file is selected again
+      // until the suggestion for THIS date arrives, so a pending or failed
+      // lookup never costs the parent their grade, and a withdrawn date
+      // never saves a grade the parent can no longer see.
+      fromSuggestionRef.current = false;
+      setMode("changing");
+      onGradeRef.current(gradeOnFileRef.current);
+    }
     if (!key || !dateOfBirth) {
       setSuggestion({ status: "idle" });
       return;
     }
-    if (modeRef.current === "suggested") onGradeRef.current("");
+    if (!followRef.current && modeRef.current === "suggested") onGradeRef.current("");
     let live = true;
     setSuggestion({ status: "loading", key });
     const timer = setTimeout(() => {
@@ -114,6 +160,14 @@ export function DobGradeFields({
           setSuggestion(
             res.status === "success" && res.data ? { status: "ready", key, data: res.data } : { status: "failed", key },
           );
+          if (followRef.current && !keepsOwnGrade() && res.status === "success" && res.data?.suggestedGrade) {
+            // The grade follows the new date: show the suggestion and select
+            // it. A date near the cutoff has two candidates, so the parent picks.
+            const ambiguous = res.data.confidence === "near_cutoff" && suggestionChoices(res.data).length > 1;
+            fromSuggestionRef.current = true;
+            setMode("suggested");
+            onGradeRef.current(ambiguous ? "" : (res.data.suggestedGrade as ExactGrade));
+          }
         })
         .catch(() => live && setSuggestion({ status: "failed", key }));
     }, 250);
@@ -143,6 +197,16 @@ export function DobGradeFields({
   const choices = ready ? suggestionChoices(ready) : [];
   const showGrid = mode === "changing" || suggestion.status === "failed";
   const far = isFarFromSuggestion(grade, suggested);
+  const nearCutoff = ready?.confidence === "near_cutoff" && choices.length > 1;
+  /** A pick from the full list. When following, it is the parent's own choice: no later suggestion replaces it. */
+  const pickFromGrid = (g: ExactGrade) => {
+    if (followDobSuggestion) {
+      ownChoiceRef.current = true;
+      fromSuggestionRef.current = false;
+      setMode("changing");
+    }
+    onGrade(g);
+  };
   const describedBy = `${idPrefix}-dob-why${dobMessage ? ` ${idPrefix}-dob-error` : ""}`;
 
   const field = (part: "day" | "month" | "year") => {
@@ -230,7 +294,7 @@ export function DobGradeFields({
         {ready && !showGrid && (
           <div data-testid="grade-suggestion" className="rounded-xl border border-default bg-white px-4 py-3.5">
             <p role="status" className="text-sm font-bold leading-relaxed text-ink">
-              {ready.confidence === "near_cutoff" && choices.length > 1
+              {nearCutoff
                 ? ta("gradeNearCutoff", { name: who })
                 : ta("gradeSuggestion", { name: who, grade: gradeLabel(ready.suggestedGrade), schoolYear: ready.schoolYear })}
             </p>
@@ -241,7 +305,7 @@ export function DobGradeFields({
                 {ta("gradeCheckNote")}
               </p>
             )}
-            {ready.confidence === "near_cutoff" && choices.length > 1 ? (
+            {nearCutoff ? (
               <div role="group" aria-labelledby={`${idPrefix}-grade-label`} className="mt-3 grid grid-cols-2 gap-2">
                 {choices.map((g) => (
                   <button
@@ -284,12 +348,12 @@ export function DobGradeFields({
             <div role="group" aria-labelledby={`${idPrefix}-grade-label`} data-testid="exact-grade-grid" className="space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 {EXACT_GRADES.filter((g) => g === "PreK" || g === "K").map((g) => (
-                  <GradeChip key={g} g={g} on={grade === g} onPick={onGrade} label={gradeLabel(g)} />
+                  <GradeChip key={g} g={g} on={grade === g} onPick={pickFromGrid} label={gradeLabel(g)} />
                 ))}
               </div>
               <div className="grid grid-cols-4 gap-2 sm:grid-cols-6">
                 {EXACT_GRADES.filter((g) => g !== "PreK" && g !== "K").map((g) => (
-                  <GradeChip key={g} g={g} on={grade === g} onPick={onGrade} label={gradeLabel(g)} short={g} />
+                  <GradeChip key={g} g={g} on={grade === g} onPick={pickFromGrid} label={gradeLabel(g)} short={g} />
                 ))}
               </div>
             </div>
@@ -301,9 +365,18 @@ export function DobGradeFields({
             {ready && mode === "changing" && (
               <button
                 type="button"
+                data-testid="grade-back-to-suggestion"
                 onClick={() => {
                   setMode("suggested");
-                  onGrade("");
+                  if (followDobSuggestion) {
+                    // The parent asked for the suggestion: it is selected, as
+                    // when it first arrived, and follows the date again.
+                    ownChoiceRef.current = false;
+                    fromSuggestionRef.current = true;
+                    onGrade(nearCutoff ? "" : (ready.suggestedGrade as ExactGrade));
+                  } else {
+                    onGrade("");
+                  }
                 }}
                 className="mt-2 min-h-11 text-xs font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
