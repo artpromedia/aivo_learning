@@ -24,6 +24,7 @@ import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
+import { safetyModeratorEmail } from "../lib/safety-moderator.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -2768,7 +2769,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!category || !correlationId) {
         return reply.code(400).send({ error: "category and correlationId required" });
       }
-      const moderatorAddr = process.env.SAFETY_MODERATOR_EMAIL || "safety@aivo.local";
+      // SEC-3: no made-up fallback address (this used to "page"
+      // safety@aivo.local, which cannot receive mail). Production/staging
+      // refuse to boot without SAFETY_MODERATOR_EMAIL (boot-env.ts); dev/test
+      // get a clearly local default; anything else is null and the flag is
+      // tracked in the durable safety queue below instead.
+      const moderatorAddr = safetyModeratorEmail();
       const guardianAddr = typeof to === "string" && to.length > 0 ? to : null;
       const subject = `[AIVO Speech Buddy] ${String(severity || "hard").toUpperCase()} flag: ${category}`;
       const lines = [
@@ -2789,16 +2795,25 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Hard flags always page the on-call safety moderator (self_harm /
       // abuse_disclosure / any escalated soft-on-repeat). This guarantees
       // a human is informed even if the guardian email lookup failed.
-      if (severity === "hard") recipients.push(moderatorAddr);
-      else if (category === "self_harm" || category === "abuse_disclosure")
-        recipients.push(moderatorAddr);
-      if (!isConfigured() || recipients.length === 0) {
+      const pagesModerator =
+        severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+      const moderatorUnpaged = pagesModerator && !moderatorAddr;
+      if (pagesModerator && moderatorAddr) recipients.push(moderatorAddr);
+      else if (moderatorUnpaged) {
+        logger.error(
+          { category, correlationId },
+          "SAFETY_MODERATOR_EMAIL is not configured — hard flag cannot page the moderator",
+        );
+      }
+      const undeliverable = !isConfigured() || recipients.length === 0;
+      if (undeliverable || moderatorUnpaged) {
         // Never silently drop a hard flag. Persist to the safety-queue
         // file so an out-of-band cron / on-call sweep can pick it up; if
         // SAFETY_HARD_FLAG_FAIL_FATAL=1 we 500 to force the caller to
-        // retry instead of believing delivery succeeded.
-        const isHard =
-          severity === "hard" || category === "self_harm" || category === "abuse_disclosure";
+        // retry instead of believing delivery succeeded. A moderator page
+        // that could not be made is queued the same way even when the
+        // guardian can still be emailed (that send continues below).
+        const isHard = pagesModerator;
         if (isHard) {
           try {
             const fs = await import("node:fs/promises");
@@ -2815,11 +2830,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
                 ageBand,
                 raisedAt,
                 learnerIdHash,
+                moderator_unpaged: moderatorUnpaged,
                 queued_at: new Date().toISOString(),
               }),
             );
             logger.error(
-              { file, category, correlationId },
+              { file, category, correlationId, moderatorUnpaged },
               "Speech Buddy hard flag queued — no recipients/comms unconfigured",
             );
           } catch (qErr) {
@@ -2833,13 +2849,16 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
               .code(500)
               .send({ error: "no recipients available for hard flag", category, correlationId });
           }
-          return reply.code(202).send({ status: "queued", recipients, subject, correlationId });
+          if (undeliverable) {
+            return reply.code(202).send({ status: "queued", recipients, subject, correlationId });
+          }
+        } else {
+          logger.warn(
+            { recipientCount: Array.isArray(recipients) ? recipients.length : 0, category, severity, correlationId },
+            "Speech Buddy safety alert (email not configured or no recipients; logged only)",
+          );
+          return { status: "logged_only", recipients, subject };
         }
-        logger.warn(
-          { recipientCount: Array.isArray(recipients) ? recipients.length : 0, category, severity, correlationId },
-          "Speech Buddy safety alert (email not configured or no recipients; logged only)",
-        );
-        return { status: "logged_only", recipients, subject };
       }
       const results: Array<{ to: string; status: string; messageId?: string; error?: string }> = [];
       for (const addr of recipients) {
@@ -2869,9 +2888,14 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           severity: severity ?? null,
           ageBand: ageBand ?? null,
           recipientCount: recipients.length,
+          moderatorPaged: pagesModerator ? !moderatorUnpaged : null,
         },
       });
-      return { status: "ok", results };
+      // moderatorUnpaged here means the guardian was emailed but the on-call
+      // moderator could not be: the flag is already in the safety queue.
+      return moderatorUnpaged
+        ? { status: "ok", results, moderator: "unconfigured_queued" }
+        : { status: "ok", results };
     },
   );
 
