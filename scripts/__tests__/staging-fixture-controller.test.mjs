@@ -4299,6 +4299,41 @@ test("every lane-mutating verb that selects the entry check WITHOUT its lease is
   }
 });
 
+test("renew and cleanup do not judge the entry check either: no read, no reset, the lease named — and outside their blocking scope", async () => {
+  // Neither verb can hold the lease (renew acquires none, cleanup only
+  // releases), so neither may evaluate a check another lane could be consuming.
+  // On main both left the alias with no entry: the generic "internal gap".
+  const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
+  let reads = 0;
+  const adaptiveDomains = api.learning.adaptiveDomains;
+  api.learning.adaptiveDomains = async (...args) => {
+    reads += 1;
+    return adaptiveDomains(...args);
+  };
+  for (const verb of ["renew", "cleanup"]) {
+    const result = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `entry-check-${verb}`,
+      only: ENTRY_CHECK_ONLY, leaseResources: ["learner.alpha.entry_check"],
+    }));
+    const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+    assert.equal(entry.verification.status, "failed", `verb=${verb}`);
+    assert.equal(
+      entry.verification.detail,
+      "blocked: learner.alpha.entry_check exclusive lease is required to evaluate or re-arm this lane",
+      `verb=${verb} names the lease, not an internal gap`,
+    );
+    assert.equal(reads, 0, `verb=${verb} performs no entry-check read`);
+    assert.deepEqual(calls.entryCheckReset, [], `verb=${verb} resets nothing`);
+    assert.deepEqual(state.entryChecks.get(alphaId), { status: "completed", sessionId: `ec-seeded-${alphaId}` }, `verb=${verb} leaves the session`);
+    assert.equal(pcOf(result, "entry-check.offerable"), undefined, `verb=${verb} evaluates no entry-check postcondition`);
+    assert.equal(
+      result.blockingFailures.some((f) => f.alias === "learner.alpha.entry_check"),
+      false,
+      `verb=${verb}: the alias is reported, never blocking, for a verb that cannot re-arm it`,
+    );
+  }
+});
+
 test("the entry-check holder resets a COMPLETED music session and re-verifies the offer is fresh", async () => {
   const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
   const result = await runController(
