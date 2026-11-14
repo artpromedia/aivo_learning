@@ -19,7 +19,7 @@
  *
  * The pure rules run everywhere; the route cases are DB-backed and skip when
  * DATABASE_URL is unset (they run in CI's admin-svc Postgres job). Every
- * fixture is synthetic and lives under tenants this file creates.
+ * fixture is synthetic and lives under the two fixed tenants this file owns.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -28,6 +28,13 @@ import crypto from "node:crypto";
 const SKIP = !process.env.DATABASE_URL;
 
 const ADMIN_SUB = "00000000-0000-0000-0000-0000000000ad";
+
+// Two fixed synthetic tenants, inserted idempotently (as tests/support.test.ts
+// does). A fresh tenant per case would keep changing the tenant population
+// while files that run in parallel with this one (tests/seats.test.ts) read
+// whole-population totals and page through every tenant.
+const TENANT_A = "5a9c1f0e-7b1d-4c5e-9a41-0f5e5a1f0a01";
+const TENANT_B = "5a9c1f0e-7b1d-4c5e-9a41-0f5e5a1f0b02";
 
 // ── Pure rules (no database) ─────────────────────────────────────────────────
 
@@ -168,21 +175,20 @@ interface Ctx {
   close: () => Promise<void>;
 }
 
-/** Register the routes over `routeDb` (defaults to the real db) and seed two synthetic tenants. */
+/** Register the routes over `wrap(db)` (defaults to the real db) and make sure the two synthetic tenants exist. */
 async function setup(wrap?: (db: any) => any): Promise<Ctx> {
   const { createDb, closeDb, tenants } = await import("@aivo/db");
   const Fastify = (await import("fastify")).default;
   const { signJWT } = await import("@aivo/security");
   const { registerSupportRoutes } = await import("../src/routes/support.js");
   const db = createDb(process.env.DATABASE_URL!);
-  const stamp = crypto.randomUUID().slice(0, 8);
-  const [a, b] = await db
+  await db
     .insert(tenants)
     .values([
-      { name: `support-patch-rules A ${stamp}`, type: "B2B_DISTRICT" },
-      { name: `support-patch-rules B ${stamp}`, type: "B2B_DISTRICT" },
+      { id: TENANT_A, name: "support-patch-rules A", type: "B2B_DISTRICT" },
+      { id: TENANT_B, name: "support-patch-rules B", type: "B2B_DISTRICT" },
     ] as any)
-    .returning();
+    .onConflictDoNothing();
   const app = Fastify();
   registerSupportRoutes(app, wrap ? wrap(db) : db);
   await app.ready();
@@ -191,8 +197,8 @@ async function setup(wrap?: (db: any) => any): Promise<Ctx> {
     db,
     app,
     admin: `Bearer ${admin}`,
-    tenantA: a.id,
-    tenantB: b.id,
+    tenantA: TENANT_A,
+    tenantB: TENANT_B,
     close: async () => {
       await app.close();
       await closeDb(db);
@@ -676,6 +682,95 @@ test("PATCH keeps its authorization and tenant fences", async (t) => {
     const ok = await patchTicket(ctx, ticket.id, change, ownAgent);
     assert.equal(ok.statusCode, 200, ok.body);
     assert.equal(ok.json().ticket.assigneeId, supportA);
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("a case that was closed before notes existed can still be reopened or given its note", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const ctx = await setup();
+  try {
+    const { supportTickets } = await import("@aivo/db");
+    // The resolution column arrived after the table (migration 0168), so a
+    // terminal row with no note can exist. The rule refuses to leave it that
+    // way — and must still offer both ways out, or the case could never be
+    // touched again.
+    const legacy = async (status: string, resolution: string | null) => {
+      const [row] = await ctx.db
+        .insert(supportTickets)
+        .values({ subject: "Synthetic legacy case", tenantId: ctx.tenantA, status, resolution } as any)
+        .returning();
+      return row.id as string;
+    };
+
+    const closed = await legacy("closed", null);
+    const before = await snapshot(ctx.db, closed);
+    for (const payload of [{ priority: "high" }, { assigneeId: null }, {}]) {
+      const res = await patchTicket(ctx, closed, payload);
+      assert.equal(res.statusCode, 400, `${JSON.stringify(payload)} → ${res.body}`);
+      assert.equal(res.json().code, "resolution_required");
+    }
+    assert.deepEqual(await snapshot(ctx.db, closed), before);
+    // Way out 1: say what the outcome was (other fields may ride along).
+    const noted = await patchTicket(ctx, closed, { resolution: "Closed in 2025; note added in review.", priority: "high" });
+    assert.equal(noted.statusCode, 200, noted.body);
+    assert.equal(noted.json().ticket.status, "closed");
+    assert.equal(noted.json().ticket.priority, "high");
+
+    // Way out 2: reopen it. A blank-only note counts as no note.
+    const resolved = await legacy("resolved", "   ");
+    const reopened = await patchTicket(ctx, resolved, { status: "in_progress" });
+    assert.equal(reopened.statusCode, 200, reopened.body);
+    assert.equal(reopened.json().ticket.resolution, null);
+    // Nothing was cleared, so the timeline does not claim a note was.
+    assert.ok(!(await snapshot(ctx.db, resolved)).events.some((b) => /Resolution note cleared/.test(b)));
+  } finally {
+    await ctx.close();
+  }
+});
+
+test("the admin audit hash chain stays intact across applied, refused and rolled-back PATCHes", async (t) => {
+  if (SKIP) return t.skip("DATABASE_URL not set");
+  const { supportTicketComments, verifyAuditChainRange } = await import("@aivo/db");
+  // The audit row is appended inside the PATCH's own transaction. A rollback
+  // after the append must take the chain link with it, or the next row would
+  // be hashed onto a predecessor that no longer exists.
+  let failTimeline = false;
+  const ctx = await setup((db) =>
+    dbWith(db, {
+      transaction: (fn: any) =>
+        db.transaction((tx: any) =>
+          fn(
+            dbWith(tx, {
+              insert: (table: any) => {
+                if (failTimeline && table === supportTicketComments) {
+                  throw new Error("synthetic timeline store failure");
+                }
+                return tx.insert(table);
+              },
+            }),
+          ),
+        ),
+    }),
+  );
+  try {
+    const started = new Date(Date.now() - 1000);
+    const ticket = await createTicket(ctx);
+    assert.equal((await patchTicket(ctx, ticket.id, { priority: "high" })).statusCode, 200);
+    failTimeline = true;
+    assert.equal((await patchTicket(ctx, ticket.id, { priority: "urgent" })).statusCode, 500);
+    failTimeline = false;
+    assert.equal((await patchTicket(ctx, ticket.id, { status: "resolved" })).statusCode, 400);
+    assert.equal((await patchTicket(ctx, ticket.id, { status: "resolved", resolution: "Synthetic fix." })).statusCode, 200);
+    assert.equal((await patchTicket(ctx, ticket.id, { status: "open" })).statusCode, 200);
+
+    const verdict = await verifyAuditChainRange(ctx.db, "admin_audit_log", { from: started });
+    assert.equal(verdict.intact, true, JSON.stringify(verdict));
+    // created + three applied PATCHes; the rolled-back and refused ones left none.
+    assert.ok(verdict.checkedRows >= 4, JSON.stringify(verdict));
+    const after = await snapshot(ctx.db, ticket.id);
+    assert.equal(after.audits, 3);
   } finally {
     await ctx.close();
   }
