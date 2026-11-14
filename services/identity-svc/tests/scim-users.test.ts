@@ -676,3 +676,106 @@ test("SCIM Users: POST never adopts an account through its externalId; concurren
     await teardown(app, db);
   }
 });
+
+/**
+ * Run `request` while another transaction holds the user's row lock, and let
+ * that transaction change the row before it commits. The request has passed
+ * the route's unlocked read of the OLD row and is parked on the row lock
+ * when the change lands: only a refusal re-decided under the lock can stop
+ * it. `pg_blocking_pids` proves the request is waiting on THIS transaction
+ * before the change is written.
+ */
+async function raceAgainstRowChange<T>(
+  db: any,
+  userId: string,
+  change: Record<string, unknown>,
+  request: () => Promise<T>,
+): Promise<T> {
+  const { users } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const { pending } = await db.transaction(async (tx: any) => {
+    const pidRows: any = await tx.execute(sql`select pg_backend_pid() as pid`);
+    const holder = Number((Array.isArray(pidRows) ? pidRows[0] : pidRows.rows[0]).pid);
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
+    const parked = request();
+    for (let attempt = 0; ; attempt += 1) {
+      const rows: any = await db.execute(
+        sql`select count(*)::int as n from pg_stat_activity where ${holder} = any(pg_blocking_pids(pid))`,
+      );
+      if (Number((Array.isArray(rows) ? rows[0] : rows.rows[0]).n) > 0) break;
+      if (attempt > 200) throw new Error("the request never reached the user row lock");
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    await tx.update(users).set(change).where(eq(users.id, userId));
+    // Wrapped so the transaction commits instead of awaiting the request.
+    return { pending: parked };
+  });
+  return pending;
+}
+
+test("SCIM Users: a write parked on the user row lock is re-decided against the changed row", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const tenant = await newTenant(db, "SCIM Locked Recheck");
+    const token = await issueToken(db, tenant.id);
+    const { mkUser, mkSession, sessionCount, readUser, auditCount } = await scimFixtures(db, tenant.id);
+    const patch = (id: string, Operations: unknown[]) =>
+      app.inject({
+        method: "PATCH",
+        url: `/scim/v2/Users/${id}`,
+        headers: scimHeaders(token),
+        payload: { schemas: [PATCH_OP], Operations } as any,
+      });
+
+    // Promoted to platform staff while the IdP's deactivation waits for the
+    // row: the route read a TEACHER, the write must still refuse staff.
+    const promoted = await mkUser("TEACHER");
+    await mkSession(promoted.id);
+    const lateOff = await raceAgainstRowChange(db, promoted.id, { role: "SUPPORT" }, () =>
+      patch(promoted.id, [{ op: "replace", value: { active: false } }]),
+    );
+    assert.equal(lateOff.statusCode, 403, lateOff.body);
+    const staff = await readUser(promoted.id);
+    assert.equal(staff.role, "SUPPORT");
+    assert.equal(staff.deactivatedAt, null, "staff are never deactivated by an IdP");
+    assert.equal(await sessionCount(promoted.id), 1, "staff sessions untouched");
+    assert.equal(await auditCount(promoted.id, "SCIM_USER_PATCHED"), 0);
+
+    // Turned into a child's account while a re-role waits (IX04).
+    const child = await mkUser("TEACHER");
+    const lateRole = await raceAgainstRowChange(db, child.id, { role: "LEARNER" }, () =>
+      patch(child.id, [{ op: "replace", path: "aivoRole", value: "DISTRICT_ADMIN" }]),
+    );
+    assert.equal(lateRole.statusCode, 400, lateRole.body);
+    assert.match(lateRole.body, /mutability/);
+    assert.equal((await readUser(child.id)).role, "LEARNER", "a child's account is never re-roled into staff");
+
+    // Moved out of the token's tenant while a PUT waits: no longer a target.
+    const other = await newTenant(db, "SCIM Locked Recheck Other");
+    const moved = await mkUser("TEACHER");
+    const latePut = await raceAgainstRowChange(db, moved.id, { tenantId: other.id }, () =>
+      app.inject({
+        method: "PUT",
+        url: `/scim/v2/Users/${moved.id}`,
+        headers: scimHeaders(token),
+        payload: { schemas: [USER_SCHEMA], userName: `taken-${moved.email}`, active: false },
+      }),
+    );
+    assert.equal(latePut.statusCode, 404, latePut.body);
+    const elsewhere = await readUser(moved.id);
+    assert.equal(elsewhere.email, moved.email, "another tenant's account is never written");
+    assert.equal(elsewhere.deactivatedAt, null);
+
+    // The same wait with NO authority change goes through.
+    const steady = await mkUser("TEACHER");
+    await mkSession(steady.id);
+    const ok = await raceAgainstRowChange(db, steady.id, { name: "Renamed Meanwhile" }, () =>
+      patch(steady.id, [{ op: "replace", value: { active: false } }]),
+    );
+    assert.equal(ok.statusCode, 200, ok.body);
+    assert.ok((await readUser(steady.id)).deactivatedAt);
+    assert.equal(await sessionCount(steady.id), 0);
+  } finally {
+    await teardown(app, db);
+  }
+});

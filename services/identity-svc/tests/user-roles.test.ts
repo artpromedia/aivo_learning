@@ -14,7 +14,10 @@
  *   - the existing authorization (tenancy, RBAC) answers first and is
  *     unchanged;
  *   - an audit-append failure rolls the user_roles write and the session
- *     revocation back.
+ *     revocation back;
+ *   - a grant or revoke parked on the user row lock is re-decided against the
+ *     row as it is once the lock is granted (a concurrent promotion to
+ *     platform staff or tenant move refuses it, 409 user_changed).
  *
  * The RBAC v2 paths are exercised by flipping
  * ADMIN_ENTERPRISE.DELEGATED_ADMIN_RBAC_V2 (read at call time) and always
@@ -338,6 +341,92 @@ test(
         assert.ok(results.every((r) => r.statusCode === 201), JSON.stringify(results.map((r) => r.body)));
         assert.deepEqual(await extraRoles(other.id), ["CAREGIVER"]);
         assert.equal(await auditCount(other.id, "ROLE_GRANTED"), 1);
+      });
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+/**
+ * Run `request` while another transaction holds the user's row lock, and let
+ * that transaction change the row before it commits. The request has passed
+ * every unlocked pre-check against the OLD row and is parked on the row lock
+ * when the change lands: only a decision re-made under the lock can refuse
+ * it. `pg_blocking_pids` proves the request is waiting on THIS transaction
+ * before the change is written.
+ */
+async function raceAgainstRowChange<T>(
+  ctx: { db: any; dbm: any },
+  userId: string,
+  change: Record<string, unknown>,
+  request: () => Promise<T>,
+): Promise<T> {
+  const { eq, sql } = await import("drizzle-orm");
+  const { db, dbm } = ctx;
+  const { pending } = await db.transaction(async (tx: any) => {
+    const pidRows: any = await tx.execute(sql`select pg_backend_pid() as pid`);
+    const holder = Number((Array.isArray(pidRows) ? pidRows[0] : pidRows.rows[0]).pid);
+    await tx.select({ id: dbm.users.id }).from(dbm.users).where(eq(dbm.users.id, userId)).for("update");
+    const parked = request();
+    for (let attempt = 0; ; attempt += 1) {
+      const rows: any = await db.execute(
+        sql`select count(*)::int as n from pg_stat_activity where ${holder} = any(pg_blocking_pids(pid))`,
+      );
+      if (Number((Array.isArray(rows) ? rows[0] : rows.rows[0]).n) > 0) break;
+      if (attempt > 200) throw new Error("the request never reached the user row lock");
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    await tx.update(dbm.users).set(change).where(eq(dbm.users.id, userId));
+    // Wrapped so the transaction commits instead of awaiting the request.
+    return { pending: parked };
+  });
+  return pending;
+}
+
+test(
+  "a grant or revoke parked on the user row lock is re-decided against the changed row",
+  { skip: SKIP },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, dbm, tenant, otherTenant, districtAdmin } = ctx;
+    const { mkUser, mkSession, sessionCount, extraRoles, auditCount, grant, revoke } = ctx;
+    try {
+      await ctx.withRbacV2(false, async () => {
+        // Promoted to platform staff while the grant waits for the row: the
+        // checks that authorized the request no longer describe the account.
+        const promoted = await mkUser("PARENT");
+        await mkSession(promoted.id);
+        const lateGrant = await raceAgainstRowChange(ctx, promoted.id, { role: "SUPPORT" }, () =>
+          grant(districtAdmin, promoted.id, "THERAPIST"),
+        );
+        assert.equal(lateGrant.statusCode, 409, lateGrant.body);
+        assert.equal(lateGrant.json().code, "user_changed");
+        assert.deepEqual(await extraRoles(promoted.id), [], "no additional role on what is now a staff account");
+        assert.equal(await sessionCount(promoted.id), 1);
+        assert.equal(await auditCount(promoted.id, "ROLE_GRANTED"), 0);
+
+        // Moved to another tenant while a revoke waits: the actor no longer
+        // manages the account.
+        const moved = await mkUser("PARENT");
+        await db.insert(dbm.userRoles).values({ userId: moved.id, tenantId: tenant.id, role: "CAREGIVER" } as any);
+        await mkSession(moved.id);
+        const lateRevoke = await raceAgainstRowChange(ctx, moved.id, { tenantId: otherTenant.id }, () =>
+          revoke(districtAdmin, moved.id, "CAREGIVER"),
+        );
+        assert.equal(lateRevoke.statusCode, 409, lateRevoke.body);
+        assert.equal(lateRevoke.json().code, "user_changed");
+        assert.deepEqual(await extraRoles(moved.id), ["CAREGIVER"], "the role set is untouched");
+        assert.equal(await sessionCount(moved.id), 1);
+        assert.equal(await auditCount(moved.id, "ROLE_REVOKED"), 0);
+
+        // The same wait with NO change to the account goes through.
+        const steady = await mkUser("PARENT");
+        const ok = await raceAgainstRowChange(ctx, steady.id, { name: "Renamed Meanwhile" }, () =>
+          grant(districtAdmin, steady.id, "THERAPIST"),
+        );
+        assert.equal(ok.statusCode, 201, ok.body);
+        assert.deepEqual(await extraRoles(steady.id), ["THERAPIST"]);
       });
     } finally {
       await teardown(app, db);

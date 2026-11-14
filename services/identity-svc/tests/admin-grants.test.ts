@@ -973,3 +973,79 @@ test(
     }
   },
 );
+
+/**
+ * Run `request` while another transaction holds the subject's user row lock,
+ * and let that transaction change the row before it commits. The request has
+ * passed every unlocked pre-check against the OLD row and is parked on the
+ * row lock when the change lands: only a decision re-made under the lock can
+ * refuse it. `pg_blocking_pids` proves the request is waiting on THIS
+ * transaction before the change is written.
+ */
+async function raceAgainstSubjectChange<T>(
+  ctx: Ctx,
+  userId: string,
+  change: Record<string, unknown>,
+  request: () => Promise<T>,
+): Promise<T> {
+  const { eq, sql } = await import("drizzle-orm");
+  const { db, tables } = ctx;
+  const { pending } = await db.transaction(async (tx: any) => {
+    const pidRows: any = await tx.execute(sql`select pg_backend_pid() as pid`);
+    const holder = Number((Array.isArray(pidRows) ? pidRows[0] : pidRows.rows[0]).pid);
+    await tx.select({ id: tables.users.id }).from(tables.users).where(eq(tables.users.id, userId)).for("update");
+    const parked = request();
+    for (let attempt = 0; ; attempt += 1) {
+      const rows: any = await db.execute(
+        sql`select count(*)::int as n from pg_stat_activity where ${holder} = any(pg_blocking_pids(pid))`,
+      );
+      if (Number((Array.isArray(rows) ? rows[0] : rows.rows[0]).n) > 0) break;
+      if (attempt > 200) throw new Error("the request never reached the subject row lock");
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
+    await tx.update(tables.users).set(change).where(eq(tables.users.id, userId));
+    // Wrapped so the transaction commits instead of awaiting the request.
+    return { pending: parked };
+  });
+  return pending;
+}
+
+test(
+  "grant API: a create parked on the subject row lock is re-decided against the changed row",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, districtAdmin, sped, teacher, parent, otherTenant, schoolX } = ctx;
+    try {
+      // Promoted to platform staff while the create waits: never a subject.
+      const promotedBody = { userId: sped.id, permission: "staff:read", scopeType: "school", scopeId: schoolX.id };
+      const promoted = await raceAgainstSubjectChange(ctx, sped.id, { role: "SUPPORT" }, () =>
+        createGrant(ctx, districtAdmin, promotedBody),
+      );
+      assert.equal(promoted.statusCode, 409, promoted.body);
+      assert.equal(JSON.parse(promoted.body).code, "managed_operator_lifecycle_required");
+      assert.equal((await grantRows(ctx, sped.id)).length, 0, "no grant on what is now a staff account");
+
+      // Moved to another tenant while the create waits: the tenancy the
+      // checks authorized is gone.
+      const movedBody = { userId: teacher.id, permission: "staff:read", scopeType: "district" };
+      const moved = await raceAgainstSubjectChange(ctx, teacher.id, { tenantId: otherTenant.id }, () =>
+        createGrant(ctx, districtAdmin, movedBody),
+      );
+      assert.equal(moved.statusCode, 409, moved.body);
+      assert.equal(JSON.parse(moved.body).code, "user_changed");
+      assert.equal((await grantRows(ctx, teacher.id)).length, 0, "no grant minted into the old tenant");
+
+      // The same wait with NO authority change goes through, audited once.
+      const steadyBody = { userId: parent.id, permission: "staff:read", scopeType: "school", scopeId: schoolX.id };
+      const steady = await raceAgainstSubjectChange(ctx, parent.id, { name: "Renamed Meanwhile" }, () =>
+        createGrant(ctx, districtAdmin, steadyBody),
+      );
+      assert.equal(steady.statusCode, 201, steady.body);
+      const [row] = await grantRows(ctx, parent.id);
+      assert.equal((await grantAudit(ctx, row.id, "PERMISSION_GRANTED")).length, 1);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);

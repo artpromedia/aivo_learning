@@ -17,6 +17,9 @@
  *   - an audit-append failure rolls the mutation and the session revocation
  *     back;
  *   - reactivation is step-up gated;
+ *   - the aliases serialize on the user row: concurrent deactivations make
+ *     one change, and a write parked behind a promotion to platform staff is
+ *     decided on the row it finally gets;
  *   - create-team-member never mints platform staff.
  *
  * Skips without DATABASE_URL, like the other identity-svc DB suites.
@@ -543,6 +546,73 @@ test(
         payload: { name: "No Tenant", email: `minted-nt-${suffix}@aivo.test`, role: "TEACHER" },
       });
       assert.equal(noTenant.statusCode, 400, noTenant.body);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "the aliases serialize on the user row: concurrent deactivations make one change; a write parked behind a promotion to staff is refused",
+  { skip: SKIP },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, dbm, mkUser, mkSession, sessionCount, readUser, auditFor, headers } = ctx;
+    const { eq, sql } = await import("drizzle-orm");
+    try {
+      // Open the pool's connections first so the requests really overlap.
+      await Promise.all(Array.from({ length: 6 }, () => db.execute(sql`select pg_sleep(0.05)`)));
+      const teacher = await mkUser("TEACHER");
+      await mkSession(teacher.id);
+      const results = await Promise.all(
+        Array.from({ length: 6 }, async () =>
+          app.inject({ method: "DELETE", url: `/api/admin/users/${teacher.id}`, headers: await headers() }),
+        ),
+      );
+      assert.deepEqual(
+        results.map((r) => r.statusCode).sort(),
+        [200, 400, 400, 400, 400, 400],
+        JSON.stringify(results.map((r) => r.body)),
+      );
+      assert.equal((await auditFor(teacher.id, "user.deactivated")).length, 1, "one deactivation, one audit row");
+      assert.equal(await sessionCount(teacher.id), 0);
+
+      // A customer account is promoted to platform staff by another writer
+      // that holds its row; the alias request is parked on that lock
+      // (pg_blocking_pids proves it) and must decide on the row it finally
+      // gets, not on the one that existed when it arrived.
+      const caregiver = await mkUser("CAREGIVER");
+      await mkSession(caregiver.id);
+      const { pending } = await db.transaction(async (tx: any) => {
+        const pidRows: any = await tx.execute(sql`select pg_backend_pid() as pid`);
+        const holder = Number((Array.isArray(pidRows) ? pidRows[0] : pidRows.rows[0]).pid);
+        await tx.select({ id: dbm.users.id }).from(dbm.users).where(eq(dbm.users.id, caregiver.id)).for("update");
+        const parked = app.inject({
+          method: "POST",
+          url: `/api/admin/users/${caregiver.id}/reset-password`,
+          headers: await headers(),
+        });
+        for (let attempt = 0; ; attempt += 1) {
+          const rows: any = await db.execute(
+            sql`select count(*)::int as n from pg_stat_activity where ${holder} = any(pg_blocking_pids(pid))`,
+          );
+          if (Number((Array.isArray(rows) ? rows[0] : rows.rows[0]).n) > 0) break;
+          if (attempt > 200) throw new Error("the alias never waited for the user row lock");
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        await tx.update(dbm.users).set({ role: "SUPPORT" }).where(eq(dbm.users.id, caregiver.id));
+        // Wrapped so the transaction commits instead of awaiting the request.
+        return { pending: parked };
+      });
+      const late = await pending;
+      assert.equal(late.statusCode, 409, late.body);
+      assert.equal(late.json().code, "managed_operator_lifecycle_required");
+      assert.equal("temporaryPassword" in late.json(), false);
+      const after = await readUser(caregiver.id);
+      assert.equal(after.passwordHash, HASH, "a staff password is never reset through the alias");
+      assert.equal(after.mustChangePassword, false);
+      assert.equal(await sessionCount(caregiver.id), 1);
+      assert.equal((await auditFor(caregiver.id, "user.password_reset_by_admin")).length, 0);
     } finally {
       await teardown(app, db);
     }

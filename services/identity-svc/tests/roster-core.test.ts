@@ -575,3 +575,84 @@ test("internal roster: a staff enabled:false record never switches off an in-app
     await teardown(app, db);
   }
 });
+
+test("internal roster: a SIS student enabled:false record and the generic deactivate still switch a LEARNER off, and sign it out", { skip: SKIP }, async () => {
+  const { app, db, tenant } = await bootstrap();
+  try {
+    const { stamp, mkUser, mkSession, sessionCount, readUser } = await rosterFixtures(db, tenant.id);
+    const post = (url: string, payload: unknown) =>
+      app.inject({ method: "POST", url, headers: { authorization: `Bearer ${SERVICE_TOKEN}` }, payload: payload as any });
+
+    // The student path targets a LEARNER on purpose: the staff-record rule
+    // (a non-provisionable match is a 409) must never reach it.
+    const student = await mkUser("LEARNER", { email: null, externalId: `ir-stu-${stamp}` });
+    await mkSession(student.id);
+    await mkSession(student.id);
+    const off = await post("/internal/roster/users/upsert", {
+      tenantId: tenant.id,
+      provider: "oneroster",
+      record: { sourcedId: student.externalId, enabled: false, primaryRole: "student" },
+    });
+    assert.equal(off.statusCode, 200, off.body);
+    assert.deepEqual(off.json(), { ok: true, userId: student.id, deactivated: true });
+    assert.ok((await readUser(student.id)).deactivatedAt);
+    assert.equal(await sessionCount(student.id), 0, "a deactivated student is signed out");
+
+    // A student removed from the roster arrives on the generic deactivate.
+    const removed = await mkUser("LEARNER", { email: null, externalId: `ir-stu-removed-${stamp}` });
+    await mkSession(removed.id);
+    const gone = await post("/internal/roster/users/deactivate", {
+      tenantId: tenant.id,
+      provider: "oneroster",
+      sourcedId: removed.externalId,
+      effectiveDate: new Date().toISOString(),
+    });
+    assert.equal(gone.statusCode, 200, gone.body);
+    assert.ok((await readUser(removed.id)).deactivatedAt);
+    assert.equal(await sessionCount(removed.id), 0);
+
+    // A STAFF record that collides with a child's account still cannot
+    // switch it off (IX04), and platform staff are refused on every route.
+    const family = await mkUser("PARENT", { externalId: `ir-fam-${stamp}` });
+    await mkSession(family.id);
+    const collide = await post("/internal/roster/users/upsert", {
+      tenantId: tenant.id,
+      provider: "oneroster",
+      record: { sourcedId: family.externalId, enabled: false, email: family.email, primaryRole: "teacher" },
+    });
+    assert.equal(collide.statusCode, 409, collide.body);
+    assert.equal((await readUser(family.id)).deactivatedAt, null);
+    assert.equal(await sessionCount(family.id), 1);
+
+    const staff = await mkUser("SUPPORT", { externalId: `ir-staff-${stamp}` });
+    await mkSession(staff.id);
+    for (const [url, payload] of [
+      ["/internal/roster/users/deactivate", { tenantId: tenant.id, sourcedId: staff.externalId }],
+      [
+        "/internal/roster/users/upsert",
+        {
+          tenantId: tenant.id,
+          provider: "oneroster",
+          record: { sourcedId: staff.externalId, enabled: false, email: staff.email, primaryRole: "teacher" },
+        },
+      ],
+      [
+        "/internal/roster/users/upsert",
+        {
+          tenantId: tenant.id,
+          provider: "oneroster",
+          record: { sourcedId: staff.externalId, enabled: true, email: staff.email, primaryRole: "administrator" },
+        },
+      ],
+    ] as const) {
+      const res = await post(url, payload);
+      assert.equal(res.statusCode, 403, `${url}: ${res.body}`);
+    }
+    const untouched = await readUser(staff.id);
+    assert.equal(untouched.role, "SUPPORT");
+    assert.equal(untouched.deactivatedAt, null);
+    assert.equal(await sessionCount(staff.id), 1);
+  } finally {
+    await teardown(app, db);
+  }
+});
