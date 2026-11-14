@@ -1140,7 +1140,8 @@ export const getLearnersByLearnerIdSessionsSchema = {
   description:
     "The learner's lesson sessions, newest first in the total order (startsAt desc, id desc) at millisecond precision. " +
     "With no query parameters: the 20 most recent. To page, send the startsAt and id of the oldest row held as before + beforeId " +
-    "(both or neither); rows strictly older than that cursor come back. Ask for limit = pageSize + 1: more rows exist iff the extra row is returned.",
+    "(both or neither); rows strictly older than that cursor come back. Ask for limit = pageSize + 1: more rows exist iff the extra row is returned. " +
+    "endsAt is the recorded completion time, or null when the session never completed (its end is unknown).",
   params: learnerIdParam,
   querystring: {
     type: "object",
