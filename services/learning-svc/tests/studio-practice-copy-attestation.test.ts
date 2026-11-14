@@ -45,7 +45,7 @@ interface PracticeCopyReview {
   limits: string;
 }
 interface Row { tutor: string; model_kind: string; authored_prepare: string; web_journey: string; native_journey: string }
-interface Checklist { practice_copy_review?: PracticeCopyReview; rows: Row[] }
+interface Checklist { practice_copy_review?: PracticeCopyReview; studio_kind_attestation?: { reviewer: string }; journey_evidence: { web: unknown[]; native: unknown[] }; rows: Row[] }
 
 const checklist = JSON.parse(
   readFileSync(resolve(import.meta.dirname, "../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8"),
@@ -150,7 +150,7 @@ test("planted defects fail: changed copy, a partial record, a named reviewer, a 
   assert.match(problems((review) => { delete (review as Partial<PracticeCopyReview>).limits; }), /missing field\(s\) limits/);
 });
 
-test("the review record is not evidence: practice stays unscored and the journey columns stay unverified", () => {
+test("the review record is not evidence: practice stays unscored and the journey columns record no automated journey", () => {
   // The lessons the record covers still record no skill-graph evidence.
   const templates = getAllStudioPracticeTemplates();
   assert.equal(templates.length, STUDIO_PRACTICE_MANIFEST.length);
@@ -159,8 +159,14 @@ test("the review record is not evidence: practice stays unscored and the journey
     for (const step of template.lesson.steps) assert.ok(!step.masteryDelta, `${template.id}/${step.id} moves mastery`);
   }
   // A content attestation says nothing about what a browser or a device showed.
+  // The journey columns carry the owner's separate studio-kind attestation (a
+  // human approval, held to the kind list in packages/lesson-shell/tests/
+  // studio-kind-checklist.test.ts), never an automated journey this copy record implies.
+  assert.deepEqual(checklist.journey_evidence, { web: [], native: [] });
   for (const row of checklist.rows) {
-    assert.deepEqual([row.web_journey, row.native_journey], ["unverified", "unverified"], `${row.tutor}:${row.model_kind}`);
+    for (const value of [row.web_journey, row.native_journey]) {
+      assert.ok(["unverified", checklist.studio_kind_attestation?.reviewer].includes(value), `${row.tutor}:${row.model_kind} journey ${value}`);
+    }
   }
   // The two kinds no serving skill reaches have no practice lesson, so no copy to attest.
   const unreached = checklist.rows.filter((row) => row.authored_prepare === "unverified").map((row) => `${row.tutor}:${row.model_kind}`).sort();
