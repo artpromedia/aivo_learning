@@ -11,6 +11,12 @@
  * change revokes the account's sessions, and the audit row commits with the
  * mutation or the mutation does not happen.
  *
+ * PUT / PATCH are compiled strictly (lib/scim-user-command.ts): an
+ * unsupported attribute, path, verb or value is a 400 with a scimType, never
+ * a silent partial apply. A userName / externalId collision is a 409
+ * uniqueness on POST, PUT and PATCH; a row changed between the read and the
+ * lock is a 409 stale write. IdP-facing summary: docs/auth/scim-provisioning.md.
+ *
  * Implements:
  *   - ServiceProviderConfig, Schemas, ResourceTypes
  *   - Users: GET list (filter eq + and/or, startIndex/count), GET one, POST, PUT, PATCH, DELETE (deactivate)
@@ -43,7 +49,6 @@ import {
   applyUserUpsert,
   applyUserDeactivate,
   lockTenantRoster,
-  CHILD_ACCOUNT_ROLES,
   applyClassGroupMapping,
   applyClassGroupMembers,
   removeClassGroupMember,
@@ -57,6 +62,7 @@ import {
   type ScimUserPatch,
   type ScimUserWriteOperation,
 } from "../lib/scim-user-write.js";
+import { compileScimUserPatch, compileScimUserReplacement } from "../lib/scim-user-command.js";
 import {
   getScimV2ServiceProviderConfigSchema,
   getScimV2SchemasSchema,
@@ -568,37 +574,18 @@ export async function registerScimRoutes(app: FastifyInstance) {
         return scimError(reply, 403, "Platform staff cannot be modified via SCIM", "noTarget");
       }
 
-      const patch: ScimUserPatch = {};
-      if (typeof body.userName === "string") patch.email = body.userName.toLowerCase();
-      if (typeof body.displayName === "string") patch.name = body.displayName;
-      if (body.name?.formatted) patch.name = body.name.formatted;
-      if (typeof body.active === "boolean") {
-        patch.deactivatedAt = body.active ? null : new Date();
-      }
-      if (typeof body.aivoRole === "string") {
-        // Reject role escalation explicitly. No platform staff role is
-        // assignable through any SCIM verb.
-        if (isPlatformRole(body.aivoRole)) {
-          return scimError(reply, 403, "Platform roles cannot be assigned via SCIM", "noTarget");
-        }
-        if (!SCIM_PROVISIONABLE_ROLES.has(body.aivoRole)) {
-          return scimError(
-            reply,
-            400,
-            `Role ${body.aivoRole} is not provisionable via SCIM`,
-            "invalidValue",
-          );
-        }
-        // IX04: never re-role a child's / family's account into staff.
-        if (body.aivoRole !== u.role && CHILD_ACCOUNT_ROLES.has(u.role)) {
-          return scimError(reply, 400, "This account's role cannot be changed via SCIM", "mutability");
-        }
-        patch.role = body.aivoRole;
+      // Strict compile (R3): every attribute must be one this service
+      // provisions; nothing the IdP sent is silently dropped.
+      let patch: ScimUserPatch;
+      try {
+        patch = compileScimUserReplacement(body);
+      } catch (err) {
+        return scimUserWriteFailure(reply, req, "replace", err);
       }
 
       let updated: any;
       try {
-        updated = await commitScimUserPatch(db, { id, tenantId }, patch, (tx) =>
+        updated = await commitScimUserPatch(db, { id, tenantId, updatedAt: u.updatedAt }, patch, (tx) =>
           appendScimAudit(tx, "SCIM_USER_REPLACED", req.scim as ScimContext, "user", id, req, {
             changes: [...Object.keys(patch), "updatedAt"],
           }),
@@ -626,76 +613,19 @@ export async function registerScimRoutes(app: FastifyInstance) {
       if (isPlatformRole(u.role)) {
         return scimError(reply, 403, "Platform staff cannot be modified via SCIM", "noTarget");
       }
-      const ops: any[] = body.Operations || [];
-      const patch: ScimUserPatch = {};
-      // Entra sends booleans as the strings "True"/"False" in PatchOps;
-      // Okta sends real booleans (and omits `path`, nesting under value).
-      const coerceBool = (value: unknown): boolean | undefined => {
-        if (typeof value === "boolean") return value;
-        if (typeof value === "string") {
-          const lowered = value.toLowerCase();
-          if (lowered === "true") return true;
-          if (lowered === "false") return false;
-        }
-        return undefined;
-      };
-      for (const op of ops) {
-        const verb = String(op.op || "").toLowerCase();
-        const path = op.path as string | undefined;
-        const v = op.value;
-        if ((verb === "replace" || verb === "add") && (!path || path === "active")) {
-          const direct = coerceBool(v);
-          const nested = v && typeof v === "object" ? coerceBool((v as any).active) : undefined;
-          const active = direct ?? nested;
-          if (active !== undefined) patch.deactivatedAt = active ? null : new Date();
-        }
-        if (
-          (verb === "replace" || verb === "add") &&
-          path === "displayName" &&
-          typeof v === "string"
-        ) {
-          patch.name = v;
-        }
-        if (
-          (verb === "replace" || verb === "add") &&
-          path === "userName" &&
-          typeof v === "string"
-        ) {
-          patch.email = v.toLowerCase();
-        }
-        if ((verb === "replace" || verb === "add") && path?.startsWith("emails")) {
-          const email = typeof v === "string" ? v : Array.isArray(v) ? v[0]?.value : v?.value;
-          if (typeof email === "string") patch.email = email.toLowerCase();
-        }
-        // Block role-escalation attempts through PATCH. Both `aivoRole` and
-        // the enterprise `department` extension can carry the role value.
-        if (
-          (verb === "replace" || verb === "add") &&
-          (path === "aivoRole" ||
-            path === "urn:ietf:params:scim:schemas:extension:enterprise:2.0:User:department")
-        ) {
-          const newRole = typeof v === "string" ? v : v?.value;
-          if (isPlatformRole(newRole)) {
-            return scimError(reply, 403, "Platform roles cannot be assigned via SCIM", "noTarget");
-          }
-          if (typeof newRole === "string" && !SCIM_PROVISIONABLE_ROLES.has(newRole)) {
-            return scimError(
-              reply,
-              400,
-              `Role ${newRole} is not provisionable via SCIM`,
-              "invalidValue",
-            );
-          }
-          // IX04: never re-role a child's / family's account into staff.
-          if (typeof newRole === "string" && newRole !== u.role && CHILD_ACCOUNT_ROLES.has(u.role)) {
-            return scimError(reply, 400, "This account's role cannot be changed via SCIM", "mutability");
-          }
-          if (typeof newRole === "string") patch.role = newRole;
-        }
+      // Strict compile (R3): the whole PatchOp is compiled before the row
+      // is locked; an unknown verb, path or value is a 400, never a 200 for
+      // a change that did not happen.
+      const ops: any[] = Array.isArray(body?.Operations) ? body.Operations : [];
+      let patch: ScimUserPatch;
+      try {
+        patch = compileScimUserPatch(body?.Operations);
+      } catch (err) {
+        return scimUserWriteFailure(reply, req, "patch", err);
       }
       let updated: any;
       try {
-        updated = await commitScimUserPatch(db, { id, tenantId }, patch, (tx) =>
+        updated = await commitScimUserPatch(db, { id, tenantId, updatedAt: u.updatedAt }, patch, (tx) =>
           appendScimAudit(tx, "SCIM_USER_PATCHED", req.scim as ScimContext, "user", id, req, {
             operations: ops.map((o) => ({ op: o.op, path: o.path })),
           }),

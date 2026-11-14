@@ -9,11 +9,11 @@
  * audit row — all in one transaction, so an audit failure leaves nothing
  * behind.
  */
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import { users, sessions } from "@aivo/db";
 import { createCounter, createLogger } from "@aivo/observability";
 import { isPlatformRole } from "@aivo/security";
-import { CHILD_ACCOUNT_ROLES } from "../services/roster-core.js";
+import { CHILD_ACCOUNT_ROLES, lockTenantRoster } from "../services/roster-core.js";
 
 // Fastify runs with `logger: false` in this service, so `req.log` is a
 // silent no-op, and the SCIM user routes answer a failed write themselves
@@ -116,16 +116,30 @@ export interface ScimUserPatch {
   email?: string;
   name?: string;
   role?: string;
+  externalId?: string;
   deactivatedAt?: Date | null;
 }
 
+/**
+ * `target.updatedAt` is the row version the route read and compiled the
+ * command against (R3 stale-write check). If the locked row carries a
+ * different version, another writer changed the account in between and the
+ * IdP's command was decided against a row that no longer exists: 409, and
+ * nothing is written. The IdP re-reads and retries.
+ */
 export async function commitScimUserPatch(
   db: any,
-  target: { id: string; tenantId: string },
+  target: { id: string; tenantId: string; updatedAt?: Date | string | null },
   patch: ScimUserPatch,
   audit: (tx: any, updated: any) => Promise<void>,
 ): Promise<any> {
   return db.transaction(async (tx: any) => {
+    // An address or externalId change is decided under the tenant's
+    // provisioning lock (the lock POST and the roster core take), taken
+    // BEFORE the row lock so it orders the same way they do.
+    if (patch.email !== undefined || patch.externalId !== undefined) {
+      await lockTenantRoster(tx, target.tenantId);
+    }
     const [current] = await tx
       .select()
       .from(users)
@@ -143,10 +157,42 @@ export async function commitScimUserPatch(
     if (roleChanged && CHILD_ACCOUNT_ROLES.has(current.role)) {
       throw new ScimUserWriteRefusal(400, "This account's role cannot be changed via SCIM", "mutability");
     }
+    if (target.updatedAt !== undefined && target.updatedAt !== null) {
+      const expected = new Date(target.updatedAt).getTime();
+      const actual = current.updatedAt ? new Date(current.updatedAt).getTime() : NaN;
+      if (!Number.isFinite(expected) || actual !== expected) {
+        // RFC 7644 §3.12: 409 Conflict; no scimType names a version conflict.
+        throw new ScimUserWriteRefusal(409, "The user changed since it was read; re-read it and retry");
+      }
+    }
     // Case-insensitive: the routes lowercase the IdP's value, and an address
     // stored in mixed case being normalized is not a new sign-in address.
     const emailChanged =
       patch.email !== undefined && patch.email.toLowerCase() !== (current.email ?? "").toLowerCase();
+    const externalIdChanged = patch.externalId !== undefined && patch.externalId !== current.externalId;
+    // Uniqueness inside the tenant, exactly as POST decides it: another
+    // account already holding the address or the externalId is a conflict,
+    // never a silent duplicate.
+    if (emailChanged || externalIdChanged) {
+      const clauses = [
+        ...(emailChanged ? [sql`lower(${users.email}) = ${patch.email!.toLowerCase()}`] : []),
+        ...(externalIdChanged ? [eq(users.externalId, patch.externalId!)] : []),
+      ];
+      const [taken] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.tenantId, target.tenantId),
+            ne(users.id, current.id),
+            clauses.length === 1 ? clauses[0] : sql`(${clauses[0]} OR ${clauses[1]})`,
+          ),
+        )
+        .limit(1);
+      if (taken) {
+        throw new ScimUserWriteRefusal(409, "userName or externalId already belongs to another user", "uniqueness");
+      }
+    }
     const activeChanged =
       patch.deactivatedAt !== undefined && (patch.deactivatedAt === null) !== (current.deactivatedAt === null);
 
