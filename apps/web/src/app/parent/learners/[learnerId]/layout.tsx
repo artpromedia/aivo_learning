@@ -6,6 +6,7 @@ import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { initialsFrom } from "@aivo/identity-display";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
+import { unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Badge } from "@/components/primitives/Badge";
 import { Button } from "@/components/primitives/Button";
@@ -45,6 +46,11 @@ export default async function LearnerProfileLayout({
     );
   }
 
+  // An unknown age or grade is said as unknown, never printed as "Age 0" or
+  // an empty grade; the profile's own sentence is for when both are known.
+  const tMeta = await getTranslations("mobile.components.learnerMeta");
+  const unknownPlacement = unknownPlacementText(tMeta, learner);
+
   return (
     <div data-testid="learner-detail-root" data-record={learnerId}>
       <Link
@@ -73,8 +79,10 @@ export default async function LearnerProfileLayout({
             </h1>
             <Badge tone="success">{t("activeLearning")}</Badge>
           </div>
-          <div className="mt-0.5  text-muted">
-            {t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
+          <div className="mt-0.5  text-muted" data-testid="learner-profile-meta">
+            {unknownPlacement
+              ? `${unknownPlacement} · ${tMeta("streak", { streak: learner.streakDays })}`
+              : t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
           </div>
         </div>
         <Link

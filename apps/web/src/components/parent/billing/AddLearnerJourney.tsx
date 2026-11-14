@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { householdBillingErrorCode } from "@/lib/api/householdBillingErrorCode";
 import { useResult } from "@/lib/api/useResult";
+import { knownAge } from "@/lib/family/learner-placement-text";
 import { Card } from "@/components/primitives/Card";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
@@ -118,7 +119,8 @@ export function AddLearnerJourney({
     return {
       id: l.id,
       name: [l.firstName, l.lastName].filter(Boolean).join(" ") || th("learnerFallback"),
-      age: l.age ?? null,
+      // An age that is not known (0, or a placement the roster could not read) is left out, never printed.
+      age: knownAge(l),
       subscribedPlanId: live?.planId ?? null,
       sponsoredBy: live && live.fundingSource !== "consumer" ? live.fundingSource : null,
     };

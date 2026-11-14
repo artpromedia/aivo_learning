@@ -56,6 +56,7 @@ import { SetupHomeStation } from "@/components/journey";
 import type { BrainTask, MainBrainFinding } from "@/lib/api/main-brain";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
+import { unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Button } from "@/components/primitives/Button";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -515,6 +516,7 @@ function ParentHomeV2Content({
 
 export function ParentLearnerSwitcher() {
   const t = useTranslations("parent.home");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
 
   const options: ContextOption[] = learners.map((l) => {
@@ -525,7 +527,8 @@ export function ParentLearnerSwitcher() {
     return {
       id: l.id,
       label: learnerName || t("aLearner"),
-      meta: t("ageGrade", { age: l.age, grade: l.gradeBand }),
+      // An unknown age or grade is said as unknown, never as "Age 0".
+      meta: unknownPlacementText(tMeta, l) ?? t("ageGrade", { age: l.age, grade: l.gradeBand }),
       avatarUrl: l.avatarUrl,
       initial: initialsFrom(learnerName),
     };
@@ -871,6 +874,7 @@ function MasteryShareBar({
 
 function LearnerContextCard({ learner }: { learner: Learner }) {
   const t = useTranslations("parent.home");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   return (
     <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
       <div className="flex items-center gap-3">
@@ -886,7 +890,7 @@ function LearnerContextCard({ learner }: { learner: Learner }) {
             {learner.firstName} {learner.lastName}
           </div>
           <div className="text-xs text-muted">
-            {t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
+            {unknownPlacementText(tMeta, learner) ?? t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
           </div>
         </div>
       </div>
