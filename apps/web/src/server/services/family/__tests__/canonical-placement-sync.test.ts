@@ -218,7 +218,7 @@ describe("refreshLocalPlacement", () => {
 
   it("writes what differs and returns the rows as they now stand", async () => {
     const local = await seed();
-    const [out] = await refreshLocalPlacement(db, PARENT, [local], placements(mine({ id: local.id })));
+    const [out] = await refreshLocalPlacement(db, PARENT, [local], placements(mine({ id: local.id })), { persist: true });
     expect(out).toMatchObject({ id: local.id, grade: "Grade 2", gradeSource: "suggested_confirmed", dateOfBirth: "2018-06-04" });
     expect(await stored(local.id)).toMatchObject({ grade: "Grade 2", gradeSource: "suggested_confirmed", dateOfBirth: "2018-06-04", lastName: "Okoro" });
   });
@@ -226,30 +226,45 @@ describe("refreshLocalPlacement", () => {
   it("returns the very same rows, unwritten, when there is no canonical answer", async () => {
     const local = await seed();
     const rows = [local];
-    expect(await refreshLocalPlacement(db, PARENT, rows, null)).toBe(rows);
-    expect(await refreshLocalPlacement(db, PARENT, rows, new Map())).toBe(rows);
+    expect(await refreshLocalPlacement(db, PARENT, rows, null, { persist: true })).toBe(rows);
+    expect(await refreshLocalPlacement(db, PARENT, rows, new Map(), { persist: true })).toBe(rows);
     expect(await stored(local.id)).toMatchObject({ grade: "Grade 4", dateOfBirth: "2016-03-01" });
   });
 
   it("leaves a row alone when the canonical answer has no record for it", async () => {
     const local = await seed();
-    const [out] = await refreshLocalPlacement(db, PARENT, [local], placements(mine({ id: "someone-else" })));
+    const [out] = await refreshLocalPlacement(db, PARENT, [local], placements(mine({ id: "someone-else" })), { persist: true });
     expect(out).toBe(local);
     expect(await stored(local.id)).toMatchObject({ grade: "Grade 4" });
   });
 
   it("never writes a row in another tenant, whatever it is handed", async () => {
     const foreign = await seed({ tenantId: "tenant-2" });
-    const [out] = await refreshLocalPlacement(db, PARENT, [foreign], placements(mine({ id: foreign.id })));
+    const [out] = await refreshLocalPlacement(db, PARENT, [foreign], placements(mine({ id: foreign.id })), { persist: true });
     expect(out).toBe(foreign);
     expect(await stored(foreign.id)).toMatchObject({ tenantId: "tenant-2", grade: "Grade 4", dateOfBirth: "2016-03-01" });
   });
 
   it("never writes a row the actor does not guard, whatever it is handed", async () => {
     const theirs = await seed({ guardianIds: ["parent-2"] });
-    const [out] = await refreshLocalPlacement(db, PARENT, [theirs], placements(mine({ id: theirs.id })));
+    const [out] = await refreshLocalPlacement(db, PARENT, [theirs], placements(mine({ id: theirs.id })), { persist: true });
     expect(out).toBe(theirs);
     expect(await stored(theirs.id)).toMatchObject({ grade: "Grade 4", gradeSource: "parent_selected", dateOfBirth: "2016-03-01" });
+  });
+
+  it("persist: false writes nothing and lays the canonical values over the returned rows only", async () => {
+    const local = await seed();
+    const [out] = await refreshLocalPlacement(db, PARENT, [local], placements(mine({ id: local.id })), { persist: false });
+    expect(out).toMatchObject({ id: local.id, grade: "Grade 2", gradeSource: "suggested_confirmed", dateOfBirth: "2018-06-04" });
+    expect(await stored(local.id)).toMatchObject({ grade: "Grade 4", gradeSource: "parent_selected", dateOfBirth: "2016-03-01" });
+  });
+
+  it("persist: false keeps the scope rule: a row in another tenant or of another guardian is returned as it was read", async () => {
+    const foreign = await seed({ tenantId: "tenant-2" });
+    const theirs = await seed({ guardianIds: ["parent-2"] });
+    const out = await refreshLocalPlacement(db, PARENT, [foreign, theirs], placements(mine({ id: foreign.id }), mine({ id: theirs.id })), { persist: false });
+    expect(out[0]).toBe(foreign);
+    expect(out[1]).toBe(theirs);
   });
 
   it("a failed write leaves that row as it was read and does not throw", async () => {
@@ -259,7 +274,7 @@ describe("refreshLocalPlacement", () => {
         throw new Error("write refused, params: 2018-06-04");
       },
     } as unknown as Db;
-    const [out] = await refreshLocalPlacement(broken, PARENT, [local], placements(mine({ id: local.id })));
+    const [out] = await refreshLocalPlacement(broken, PARENT, [local], placements(mine({ id: local.id })), { persist: true });
     expect(out).toBe(local);
   });
 });

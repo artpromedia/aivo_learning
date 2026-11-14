@@ -35,13 +35,21 @@
  * family's child, in any tenant); those never reach either use. The local
  * write is additionally scoped to tenant, row id and guardianship.
  *
+ * Read-only sessions. A "View As" session (platform staff acting as the
+ * parent) is read-only (lib/auth/impersonation-policy.ts): its unsafe
+ * requests are refused, so these GETs must not write for it either. It still
+ * reads the canonical record and is shown it; the local row is left as
+ * stored (mayWriteLocalMirror, `persist`).
+ *
  * Privacy: the date of birth is copied store to store and is never logged
  * here; a failed write is swallowed without its message (Drizzle's error text
  * embeds the query parameters).
  */
 import { and, arrayContains, eq } from "drizzle-orm";
 import { ageBandForAge, parseCalendarDate, parseStoredGradeLevel, toStoredGradeLevel, type GradeSource } from "@aivo/grade-placement";
+import { isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
 import type { Learner } from "@/lib/contracts/types";
+import { getServiceSession } from "@/lib/services/auth";
 import type { Db } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
 import { callIdentity } from "@/server/services/family/identity-upstream";
@@ -71,6 +79,9 @@ export type CanonicalPlacements = ReadonlyMap<string, CanonicalLearner>;
 
 export interface LocalPlacementRow {
   id: string;
+  /** Scope of the row; a row that states neither is never patched without a guarded write. */
+  tenantId?: string;
+  guardianIds?: string[];
   firstName: string;
   lastName: string;
   grade: string;
@@ -203,19 +214,41 @@ export async function readCanonicalPlacements(actor: { id: string; role: string;
 }
 
 /**
- * Apply the canonical placement to the guardian's local rows: writes the
- * changed columns and returns the rows as they now stand. Never throws.
+ * Whether this request may write the local mirror.
  *
- * The write names the row id, the actor's tenant and the actor as a guardian
- * of the row, so a row this actor does not guard is never written whatever
- * the caller passed in. A write that fails or matches no row leaves that row
- * exactly as it was read.
+ * A "View As" session is read-only: every unsafe request it makes is
+ * refused (middleware and BFF), and a GET must not change stored data for
+ * it either. Fail closed: a session that cannot be read may not write.
+ * Never throws.
+ */
+export async function mayWriteLocalMirror(): Promise<boolean> {
+  try {
+    const session = await getServiceSession();
+    return !!session && !isImpersonationSessionData(session);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Apply the canonical placement to the guardian's local rows and return the
+ * rows as they now stand. Never throws.
+ *
+ * `persist: true` writes the changed columns. The write names the row id,
+ * the actor's tenant and the actor as a guardian of the row, so a row this
+ * actor does not guard is never written whatever the caller passed in. A
+ * write that fails or matches no row leaves that row exactly as it was read.
+ *
+ * `persist: false` (a read-only session) writes nothing: the canonical
+ * values are laid over the returned rows only, under the same scope rule,
+ * checked on the row itself.
  */
 export async function refreshLocalPlacement<T extends LocalPlacementRow>(
   db: Db,
   actor: { id: string; tenantId: string },
   rows: T[],
   canonical: CanonicalPlacements | null,
+  opts: { persist: boolean },
 ): Promise<T[]> {
   if (!canonical || canonical.size === 0 || rows.length === 0) return rows;
   const out: T[] = [];
@@ -224,6 +257,11 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
     const patch = match ? placementPatch(row, match) : {};
     if (Object.keys(patch).length === 0) {
       out.push(row);
+      continue;
+    }
+    if (!opts.persist) {
+      const guarded = row.tenantId === actor.tenantId && Array.isArray(row.guardianIds) && row.guardianIds.includes(actor.id);
+      out.push(guarded ? { ...row, ...patch } : row);
       continue;
     }
     try {
@@ -250,7 +288,9 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
  * The same read-back, with the same scope and the same fail-soft rule: with
  * no canonical answer, or if anything here fails, the rows stay as they are.
  * Returns the canonical answer it read (null when there was none), so the
- * caller does not ask identity-svc twice. Never throws.
+ * caller does not ask identity-svc twice. A read-only session (see
+ * mayWriteLocalMirror) gets that answer and the rows are left as stored.
+ * Never throws.
  */
 export async function refreshGuardianPlacement(
   db: Db,
@@ -258,12 +298,13 @@ export async function refreshGuardianPlacement(
 ): Promise<CanonicalPlacements | null> {
   const canonical = await readCanonicalPlacements(actor);
   if (!canonical) return null;
+  if (!(await mayWriteLocalMirror())) return canonical;
   try {
     const rows = await db
       .select()
       .from(learners)
       .where(and(eq(learners.tenantId, actor.tenantId), arrayContains(learners.guardianIds, [actor.id])));
-    await refreshLocalPlacement(db, actor, rows, canonical);
+    await refreshLocalPlacement(db, actor, rows, canonical, { persist: true });
   } catch {
     // Fail-soft: the caller reads the rows as they are.
   }

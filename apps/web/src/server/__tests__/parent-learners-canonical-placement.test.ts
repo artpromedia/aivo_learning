@@ -30,6 +30,8 @@ import type { Actor } from "../core/rbac";
 
 let db: Db;
 let actor: Actor;
+/** A "View As" session: platform staff acting as this parent. Read-only by policy. */
+let viewAs = false;
 
 vi.mock("@/server/core/http", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/server/core/http")>();
@@ -43,7 +45,10 @@ vi.mock("@/lib/services/auth", async (importOriginal) => {
   const real = await importOriginal<typeof import("@/lib/services/auth")>();
   return {
     ...real,
-    getServiceSession: async () => ({ userId: actor.id, role: actor.role, tenantId: actor.tenantId, accessToken: "test-access-token" }),
+    getServiceSession: async () => ({
+      userId: actor.id, role: actor.role, tenantId: actor.tenantId, accessToken: "test-access-token",
+      ...(viewAs ? { impersonator: { userId: "staff-1", role: "platform_admin" }, impSessionId: "imp-session-1" } : {}),
+    }),
   };
 });
 
@@ -117,6 +122,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(TODAY));
   actor = { id: `parent-${crypto.randomUUID()}`, role: "parent", tenantId: `tenant-${crypto.randomUUID()}` };
+  viewAs = false;
   process.env.FAMILY_SVC_URL = FAMILY;
   process.env.IDENTITY_SVC_URL = IDENTITY;
   delete process.env.ASSESSMENT_SVC_URL;
@@ -448,5 +454,59 @@ describe("what stays as it was", () => {
     expect(got.status).toBe(200);
     for (const date of ["2016-03-01", "2018-06-04", "2019-09-09"]) expect(got.text).not.toContain(date);
     expect(got.text).not.toContain("dateOfBirth");
+  });
+});
+
+/*
+ * A "View As" session is read-only (lib/auth/impersonation-policy.ts): every
+ * unsafe request is refused. These two routes are GETs that write the local
+ * mirror, so they must not write for such a session either. The canonical
+ * record is still read and shown: that is what the parent would see.
+ */
+describe("a View As session reads the canonical placement and writes nothing", () => {
+  const untouched = { grade: "Grade 4", gradeSource: "parent_selected", dateOfBirth: "2016-03-01", firstName: "Maya", lastName: "Okoro" };
+
+  it("the roster shows the canonical grade and age, and the local row stays as it was", async () => {
+    viewAs = true;
+    const local = await seedLocal();
+    const got = await getRoster({
+      family: family([{ id: "fam-1", name: "Noor Hill" }]),
+      // identity-svc sends no date of birth to a support session; the age still comes through.
+      identity: identity([
+        canonicalLearner(local.id, { name: "Mia Okoro", dateOfBirth: undefined }),
+        canonicalLearner("fam-1", { name: "Noor Hill", gradeLevel: "Grade 6", dateOfBirth: undefined }),
+      ]),
+    });
+    expect(got.status).toBe(200);
+    expect(got.data[0]).toMatchObject({ id: local.id, firstName: "Mia", gradeLevel: "Grade 2", gradeBand: "K-2", gradeSource: "suggested_confirmed" });
+    expect(got.data[1]).toMatchObject({ id: "fam-1", gradeLevel: "Grade 6", age: 8, ageYears: 8 });
+    expect(await storedRow(local.id)).toMatchObject(untouched);
+  });
+
+  it("the same request from the parent's own session does write the row", async () => {
+    const local = await seedLocal();
+    await getRoster({ family: family([]), identity: identity([canonicalLearner(local.id, { name: "Mia Okoro" })]) });
+    expect(await storedRow(local.id)).toMatchObject({ grade: "Grade 2", gradeSource: "suggested_confirmed", dateOfBirth: "2018-06-04", firstName: "Mia" });
+  });
+
+  it("the onboarding context is read without writing the local row", async () => {
+    viewAs = true;
+    const local = await seedLocal();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === `${IDENTITY}/api/users/learners`) return jsonResponse([canonicalLearner(local.id, { gradeLevel: "Grade 6", gradeSource: "parent_override" })]);
+        if (url.startsWith(IDENTITY)) return jsonResponse({ error: "Not found" }, 404);
+        throw new Error(`unexpected upstream ${url}`);
+      }),
+    );
+    const { GET } = await import("@/app/api/parent/onboarding-context/route");
+    const res = await GET();
+    const body = (await res.json()) as { data?: { learners: Array<Record<string, unknown>>; canonicalGradeSources?: Record<string, string | null> } };
+    expect(res.status).toBe(200);
+    // What identity-svc answered is still stated; the stored row is not rewritten to match.
+    expect(body.data?.canonicalGradeSources).toEqual({ [local.id]: "parent_override" });
+    expect(await storedRow(local.id)).toMatchObject(untouched);
   });
 });

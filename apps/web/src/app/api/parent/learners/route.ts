@@ -13,6 +13,7 @@ import { resolveSetupState, setupComplete } from "@/server/services/family/setup
 import { fetchOnboardingStages } from "@/server/services/family/onboarding-stages";
 import {
   familyOnlyPlacement,
+  mayWriteLocalMirror,
   readCanonicalPlacements,
   refreshLocalPlacement,
 } from "@/server/services/family/canonical-placement-sync";
@@ -267,8 +268,12 @@ export async function GET() {
     // whether or not this guardian has local rows: it refreshes the local
     // rows here and fills in the family-only learners below. Fail-soft: with
     // no canonical answer (null) the local rows are served as they are.
+    // A read-only "View As" session is shown the canonical values and
+    // writes nothing: the local rows stay as stored.
     const canonical = await readCanonicalPlacements(auth.actor);
-    const rows = await refreshLocalPlacement(db, auth.actor, localRows, canonical);
+    const rows = await refreshLocalPlacement(db, auth.actor, localRows, canonical, {
+      persist: canonical ? await mayWriteLocalMirror() : false,
+    });
 
     const learnerIds = rows.map((row) => row.id);
     const ieps = learnerIds.length
