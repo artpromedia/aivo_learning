@@ -74,6 +74,9 @@ const SECTION_IDS: readonly Section[] = ["requests", "mine", "published", "willt
 
 const SUBJECT_OPTIONS = [...SUBJECT_IDS, "other"] as const;
 const EDITABLE_VERSION_STATUSES: ReadonlySet<string> = new Set(["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"]);
+// A test id, not copy: kept out of the nested <Text> so the copy audit does not
+// read it as an untranslated child of the term label.
+const UNIT_SOURCE_ANCHOR_TEST_ID = "unit-source-anchor";
 const POLL_MS = 3000;
 const MAX_POLLS = 20; // ~60s, same budget as the web intake modal
 
@@ -1602,7 +1605,7 @@ function ReviewView({
                       <Text style={[s.metaLabel, { flex: 1, minWidth: 0 }]}>
                         {unit.termLabel ?? t("review.term", { n: unit.termNumber })}
                         {unit.sourceAnchor ? (
-                          <Text style={s.anchorText} testID="unit-source-anchor"> · {unit.sourceAnchor.label}</Text>
+                          <Text style={s.anchorText} testID={UNIT_SOURCE_ANCHOR_TEST_ID}> · {unit.sourceAnchor.label}</Text>
                         ) : null}
                       </Text>
                       <View style={{ flexDirection: "row", gap: 6 }}>
