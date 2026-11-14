@@ -157,15 +157,15 @@ export async function getSession(): Promise<SessionData | null> {
  * running it as the admin. A session that cannot be restored (no snapshot)
  * is cleared and resolves to null.
  *
- * `verifyClerk: false` skips the live Clerk round-trip (getActor's
- * historical behaviour); everything else is identical.
+ * A Clerk-backed cookie is always re-verified live; there is no option to
+ * skip that check.
  */
 export interface SessionResolution {
   session: SessionData | null;
   impersonationEnded: boolean;
 }
 
-export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Promise<SessionResolution> {
+export async function resolveSession(): Promise<SessionResolution> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
   const parsed = await openSession<SessionData>(raw);
@@ -173,7 +173,6 @@ export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Prom
     if (isImpersonationSessionData(parsed) && impersonationExpired(parsed.accessToken)) {
       return { session: await endExpiredImpersonation(store, parsed), impersonationEnded: true };
     }
-    if (opts.verifyClerk === false) return { session: parsed, impersonationEnded: false };
     if (parsed.provider === "clerk") {
       const verified = await verifyClerkBackedSession(parsed);
       // A Clerk-backed cookie that failed verification (Clerk gone, wrong
