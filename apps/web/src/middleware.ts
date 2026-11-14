@@ -27,6 +27,7 @@ import { isPlatformSurfaceRequest, isAdminPath } from "@/lib/admin-isolation";
 import { isUnshippedWholeLearnerRoute } from "@/lib/api/whole-learner-policy-shipped";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { buildCsp, clerkCspOrigins } from "@/lib/auth/clerk-csp";
+import { csrfVerdict, impersonationWriteRefused, isUnsafeMethod, ownOrigins } from "@/lib/security/request-gate";
 import {
   AUTH_STATE_COOKIE,
   AUTH_STATE_TTL_SECONDS,
@@ -354,6 +355,46 @@ async function withCapturedAuthState(req: NextRequest, res: NextResponse): Promi
   return res;
 }
 
+/** Mirrors lib/auth/session.ts SESSION_COOKIE (that module is node-only). */
+const SESSION_COOKIE_NAME = "aivo_session";
+
+/**
+ * Security gate run before every other rule (red team 4 Nov 2026, SEC-1 and
+ * S1): the same-origin check for unsafe methods and the "View As" read-only
+ * rule. Returns a refusal, or null to continue. See lib/security/request-gate.ts
+ * for the rule and for which callers pass without an Origin.
+ */
+export async function requestGate(req: NextRequest): Promise<NextResponse | null> {
+  if (!isUnsafeMethod(req.method)) return null;
+  const { pathname } = req.nextUrl;
+  const hosts = middlewareHosts();
+  const verdict = csrfVerdict(
+    req.method,
+    pathname,
+    req.headers,
+    ownOrigins(req.headers, [hosts.publicHost, hosts.wwwHost, hosts.appHost]),
+  );
+  if (!verdict.ok) {
+    // Path only: never the query string, body, cookies or any header value.
+    console.warn(JSON.stringify({ level: "warn", msg: "csrf_refused", reason: verdict.reason, method: req.method, path: pathname }));
+    return withSecurityHeaders(
+      NextResponse.json(
+        { status: "error", error: { code: "CSRF_REFUSED", message: "Cross-origin request refused", ref: "AIVO-CSRF-403" } },
+        { status: 403, headers: { "cache-control": "no-store" } },
+      ),
+    );
+  }
+  if (await impersonationWriteRefused(req.method, pathname, req.cookies.get(SESSION_COOKIE_NAME)?.value)) {
+    return withSecurityHeaders(
+      NextResponse.json(
+        { status: "error", error: { code: "IMPERSONATION_READ_ONLY", message: "View As is read-only", ref: "AIVO-IMP-403" } },
+        { status: 403, headers: { "cache-control": "no-store" } },
+      ),
+    );
+  }
+  return null;
+}
+
 /**
  * Composition (ADR 0022 Phase 6): with Clerk on, clerkMiddleware wraps the
  * EXACT existing logic — www redirect, platform 404, locale rewrite, and
@@ -365,9 +406,10 @@ async function withCapturedAuthState(req: NextRequest, res: NextResponse): Promi
  */
 export const middleware = CLERK_ENABLED
   ? clerkMiddleware(async (_auth, req) =>
+      (await requestGate(req as NextRequest)) ??
       withCapturedAuthState(req as NextRequest, coreMiddleware(req as NextRequest)),
     )
-  : coreMiddleware;
+  : async (req: NextRequest): Promise<NextResponse> => (await requestGate(req)) ?? coreMiddleware(req);
 
 /**
  * Apply to everything except Next internals, static assets and /.well-known.

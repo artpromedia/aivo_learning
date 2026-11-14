@@ -20,6 +20,7 @@ import { headers } from "next/headers";
 import { getSession, type SessionData } from "@/lib/auth/session";
 import { mapIdentityRoleStrict } from "@/lib/auth/identity";
 import type { Role } from "@/lib/contracts/types";
+import { isImpersonationSessionData } from "@/lib/auth/impersonation-policy";
 
 let cachedKey: jose.CryptoKey | Uint8Array | null | undefined;
 
@@ -64,6 +65,11 @@ function sessionContextClaims(accessToken: string | undefined): Record<string, u
 }
 
 export async function mintServiceToken(session: SessionData): Promise<string | null> {
+  // Never for a "View As" session (red team 4 Nov 2026, S1): a stand-in copies
+  // only sid/amr/acr, so it would turn a time-boxed, read-only impersonation
+  // into an ordinary token for the subject. Impersonation tokens come only
+  // from identity-svc and end at their imp_exp.
+  if (isImpersonationSessionData(session)) return null;
   const key = await loadPrivateKey();
   if (!key) return null;
   const tenantId = session.tenantId;

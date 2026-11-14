@@ -5,7 +5,11 @@ import { acceptIdentityInvite } from "@/lib/auth/identity";
 
 let incoming = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => incoming }));
-vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => null, getSession: async () => null }));
+vi.mock("@/lib/auth/session", () => ({
+  getCurrentUser: async () => null,
+  getSession: async () => null,
+  resolveSession: async () => ({ session: null, impersonationEnded: false }),
+}));
 vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
 vi.mock("@/components/auth/AuthLanguageControl", () => ({ AuthLanguageControl: () => null }));
 vi.mock("@/components/invite/AcceptInviteClient", () => ({ AcceptInviteClient: () => null }));

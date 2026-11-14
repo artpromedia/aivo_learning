@@ -4,6 +4,7 @@ import { displayNameFor, initialsFrom } from "@aivo/identity-display";
 import type { Role, User } from "@/lib/contracts/types";
 import { sealSession, openSession } from "./cookie-crypto";
 import { authProviderMode } from "./provider-mode";
+import { impersonationExpired, isImpersonationSessionData } from "./impersonation-policy";
 
 export const SESSION_COOKIE = "aivo_session";
 
@@ -139,10 +140,40 @@ export async function writeSession(
  * (F-01, fail closed).
  */
 export async function getSession(): Promise<SessionData | null> {
+  return (await resolveSession()).session;
+}
+
+/**
+ * The verified session plus whether a "View As" session reached its hard
+ * expiry on THIS read (red team 4 Nov 2026, S1).
+ *
+ * An impersonation session ends at the earlier of its token's `imp_exp` and
+ * `exp` (lib/auth/impersonation-policy.ts); the BFF never re-mints it. When
+ * it has ended, the admin's own session is restored from the `impersonator`
+ * snapshot (written back to the cookie wherever cookie mutation is allowed,
+ * and audited as impersonate.expired once that write lands) and returned as
+ * `session`, with `impersonationEnded: true` so callers acting for the
+ * SUBJECT (the BFF, getActor) refuse the in-flight request instead of
+ * running it as the admin. A session that cannot be restored (no snapshot)
+ * is cleared and resolves to null.
+ *
+ * `verifyClerk: false` skips the live Clerk round-trip (getActor's
+ * historical behaviour); everything else is identical.
+ */
+export interface SessionResolution {
+  session: SessionData | null;
+  impersonationEnded: boolean;
+}
+
+export async function resolveSession(opts: { verifyClerk?: boolean } = {}): Promise<SessionResolution> {
   const store = await cookies();
   const raw = store.get(SESSION_COOKIE)?.value;
   const parsed = await openSession<SessionData>(raw);
   if (parsed && typeof parsed.userId === "string" && typeof parsed.role === "string") {
+    if (isImpersonationSessionData(parsed) && impersonationExpired(parsed.accessToken)) {
+      return { session: await endExpiredImpersonation(store, parsed), impersonationEnded: true };
+    }
+    if (opts.verifyClerk === false) return { session: parsed, impersonationEnded: false };
     if (parsed.provider === "clerk") {
       const verified = await verifyClerkBackedSession(parsed);
       // A Clerk-backed cookie that failed verification (Clerk gone, wrong
@@ -150,11 +181,59 @@ export async function getSession(): Promise<SessionData | null> {
       // cookie mutation is allowed so it stops riding every request
       // (red-team round 4, gap C). Null already fails closed either way.
       if (!verified) await clearStaleSessionCookie(store);
-      return verified;
+      return { session: verified, impersonationEnded: false };
     }
-    return parsed;
+    return { session: parsed, impersonationEnded: false };
   }
-  return null;
+  return { session: null, impersonationEnded: false };
+}
+
+/** Restore the admin from an ended "View As" session (see resolveSession). */
+async function endExpiredImpersonation(
+  store: Awaited<ReturnType<typeof cookies>>,
+  parsed: SessionData,
+): Promise<SessionData | null> {
+  const admin = parsed.impersonator;
+  if (!admin || typeof admin.userId !== "string" || typeof admin.role !== "string") {
+    await clearStaleSessionCookie(store);
+    return null;
+  }
+  const restored: SessionData = {
+    userId: admin.userId,
+    role: admin.role,
+    ...(admin.accessToken ? { accessToken: admin.accessToken } : {}),
+    ...(admin.tenantId ? { tenantId: admin.tenantId } : {}),
+    ...(admin.permissions != null ? { permissions: admin.permissions } : {}),
+  };
+  let persisted = false;
+  try {
+    await writeSession(restored);
+    persisted = true;
+  } catch {
+    // Server components may not write cookies: THIS request is served as the
+    // admin; the next route-handler call persists the restore.
+  }
+  if (persisted && admin.tenantId) {
+    try {
+      const [{ getDb }, { appendAudit }] = await Promise.all([
+        import("@/server/db/client"),
+        import("@/server/core/audit"),
+      ]);
+      await appendAudit(await getDb(), {
+        tenantId: admin.tenantId,
+        actorId: admin.userId,
+        actorRole: admin.role,
+        action: "impersonate.expired",
+        resource: `user/${parsed.userId}`,
+        subjectId: parsed.userId,
+        outcome: "OK",
+        details: { impSessionId: parsed.impSessionId ?? "" },
+      });
+    } catch {
+      /* audit append must never block restoring the admin */
+    }
+  }
+  return restored;
 }
 
 async function clearStaleSessionCookie(store: Awaited<ReturnType<typeof cookies>>): Promise<void> {
