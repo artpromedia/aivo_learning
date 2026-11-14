@@ -74,7 +74,7 @@ const activities: Activity[] = [
     id: "creative-arts-k-aivo-art-k-add-second-sitting-guided", title: "Continue yesterday's artwork: try it together",
     skillId: S_aivoArtKAddSecondSitting, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-k-add-second-sitting","steps"],
-    prompt: "Here is the keep-working folder with three pictures inside. Yesterday you painted a big orange cat. Which picture is yours to keep working on today? Hint: Think about what you painted yesterday. Which picture has that animal on it?.",
+    prompt: "Here is the keep-working folder with three pictures inside. Yesterday you painted a big orange cat. Which picture is yours to keep working on today? Hint: Think about what you painted yesterday. Which picture has that animal on it?",
     choices: kChoices(["The painting with the big orange cat","The drawing of a blue boat","The blank sheet with no marks"], 0),
   }, [
     "Here is the keep-working folder with three pictures inside. Yesterday you painted a big orange cat. Which picture is yours to keep working on today? One step at a time: I show one, then you try one.",
@@ -276,7 +276,7 @@ const activities: Activity[] = [
     id: "creative-arts-k-aivo-art-k-build-shape-picture-guided", title: "Turn shapes into a picture: try it together",
     skillId: S_aivoArtKBuildShapePicture, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-k-build-shape-picture","steps"],
-    prompt: "We are making a cat. The big circle head is already on the paper. Which shapes go on top of the head to be the pointy ears? Hint: Cat ears are pointy. Which shape has points?.",
+    prompt: "We are making a cat. The big circle head is already on the paper. Which shapes go on top of the head to be the pointy ears? Hint: Cat ears are pointy. Which shape has points?",
     choices: kChoices(["Two long rectangles","Two triangles","Two big circles"], 1),
   }, [
     "We are making a cat. The big circle head is already on the paper. Which shapes go on top of the head to be the pointy ears? One step at a time: I show one, then you try one.",
@@ -780,7 +780,7 @@ const activities: Activity[] = [
     id: "creative-arts-k-aivo-art-k-mix-two-primaries-guided", title: "Discover a new paint color: try it together",
     skillId: S_aivoArtKMixTwoPrimaries, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-k-mix-two-primaries","steps"],
-    prompt: "Red and yellow are stirred together in your tray. Look at the new color. Which swatch on the strip matches it? Hint: Hold the strip right beside the tray. Which swatch looks the same as your puddle?.",
+    prompt: "Red and yellow are stirred together in your tray. Look at the new color. Which swatch on the strip matches it? Hint: Hold the strip right beside the tray. Which swatch looks the same as your puddle?",
     choices: kChoices(["The orange swatch","The green swatch","The purple swatch"], 0),
   }, [
     "Red and yellow are stirred together in your tray. Look at the new color. Which swatch on the strip matches it? One step at a time: I show one, then you try one.",
@@ -1081,7 +1081,7 @@ const activities: Activity[] = [
     id: "creative-arts-k-aivo-art-k-place-main-subject-guided", title: "Give the main picture room: try it together",
     skillId: S_aivoArtKPlaceMainSubject, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-k-place-main-subject","steps"],
-    prompt: "Your main subject is the bear. Here are the tiny, medium and big bear cutouts. Which one fills most of the page? Hint: Lay each bear on the page. Which one leaves the least white space around it?.",
+    prompt: "Your main subject is the bear. Here are the tiny, medium and big bear cutouts. Which one fills most of the page? Hint: Lay each bear on the page. Which one leaves the least white space around it?",
     choices: kChoices(["The medium bear","The big bear","The tiny bear"], 1),
   }, [
     "Your main subject is the bear. Here are the tiny, medium and big bear cutouts. Which one fills most of the page? One step at a time: I show one, then you try one.",
@@ -1181,7 +1181,7 @@ const activities: Activity[] = [
     id: "creative-arts-k-aivo-art-k-rub-paired-textures-guided", title: "Find where a rubbing came from: try it together",
     skillId: S_aivoArtKRubPairedTextures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-k-rub-paired-textures","steps"],
-    prompt: "Here is a rubbing with thin branching lines, like a tiny tree. Which object was under the paper when it was made? Hint: Turn the leaf over and look at its back. Do you see the same branching lines?.",
+    prompt: "Here is a rubbing with thin branching lines, like a tiny tree. Which object was under the paper when it was made? Hint: Turn the leaf over and look at its back. Do you see the same branching lines?",
     choices: kChoices(["The leaf","The ridged cardboard","The smooth table"], 0),
   }, [
     "Here is a rubbing with thin branching lines, like a tiny tree. Which object was under the paper when it was made? One step at a time: I show one, then you try one.",
@@ -1282,7 +1282,7 @@ const activities: Activity[] = [
     id: "creative-arts-k-aivo-art-k-signal-work-done-guided", title: "Mark an artwork finished: try it together",
     skillId: S_aivoArtKSignalWorkDone, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-art-k-signal-work-done","steps"],
-    prompt: "You look at your drawing and sign all done. Which tray does your drawing go into? Hint: All done means finished. Which color tray means finished?.",
+    prompt: "You look at your drawing and sign all done. Which tray does your drawing go into? Hint: All done means finished. Which color tray means finished?",
     choices: kChoices(["The yellow still-working tray","The green finished tray","The recycling bin"], 1),
   }, [
     "You look at your drawing and sign all done. Which tray does your drawing go into? One step at a time: I show one, then you try one.",

@@ -78,7 +78,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-compare-two-pitches-guided", title: "Notice a note moving higher or lower: try it together",
     skillId: S_aivoMusicKCompareTwoPitches, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-compare-two-pitches","steps"],
-    prompt: "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? Hint: Think about the bird up in the tree. Did the second note sound like the bird or the bear?.",
+    prompt: "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? Hint: Think about the bird up in the tree. Did the second note sound like the bird or the bear?",
     choices: kChoices(["The arrow pointing up","The arrow pointing down","The arrow pointing sideways"], 0),
   }, [
     "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? One step at a time: I show one, then you try one.",
@@ -280,7 +280,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-echo-short-patterns-guided", title: "Return a short rhythm: try it together",
     skillId: S_aivoMusicKEchoShortPatterns, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-echo-short-patterns","steps"],
-    prompt: "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? Hint: Count the taps you heard on your fingers, then count how many you tapped back. Did you save a space for the quiet?.",
+    prompt: "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? Hint: Count the taps you heard on your fingers, then count how many you tapped back. Did you save a space for the quiet?",
     choices: kChoices(["Tap, tap, tap, rest","Tap, rest, tap, tap","Tap, tap, tap, tap"], 0),
   }, [
     "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? One step at a time: I show one, then you try one.",
@@ -582,7 +582,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-match-dynamic-cards-guided", title: "Separate loudness from speed: try it together",
     skillId: S_aivoMusicKMatchDynamicCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-match-dynamic-cards","steps"],
-    prompt: "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? Hint: Did your ears hear a bigger sound, or did the shakes just come closer together?.",
+    prompt: "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? Hint: Did your ears hear a bigger sound, or did the shakes just come closer together?",
     choices: kChoices(["The big speaker card","The rabbit card","The turtle card"], 1),
   }, [
     "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? One step at a time: I show one, then you try one.",
@@ -683,7 +683,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-move-to-changes-guided", title: "Respond when a musical feature changes: try it together",
     skillId: S_aivoMusicKMoveToChanges, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-move-to-changes","steps"],
-    prompt: "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? Hint: Listen to the drum. Are the beats still coming the same way as at the start?.",
+    prompt: "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? Hint: Listen to the drum. Are the beats still coming the same way as at the start?",
     choices: kChoices(["Keep marching the same way","Switch to swaying","Sit down and stop"], 1),
   }, [
     "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? One step at a time: I show one, then you try one.",
@@ -883,7 +883,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-point-to-instrument-guided", title: "Recognize a classroom sound source: try it together",
     skillId: S_aivoMusicKPointToInstrument, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-point-to-instrument","steps"],
-    prompt: "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? Hint: Which instrument did you pat with your hand to make a boom?.",
+    prompt: "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? Hint: Which instrument did you pat with your hand to make a boom?",
     choices: kChoices(["The triangle picture","The drum picture","The shaker picture"], 1),
   }, [
     "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? One step at a time: I show one, then you try one.",
@@ -1084,7 +1084,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-same-or-different-guided", title: "Compare two sound patterns: try it together",
     skillId: S_aivoMusicKSameOrDifferent, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-same-or-different","steps"],
-    prompt: "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? Hint: Count the taps in each pattern on your fingers. Same number, same spaces?.",
+    prompt: "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? Hint: Count the taps in each pattern on your fingers. Same number, same spaces?",
     choices: kChoices(["Different, one tap was added","Same, nothing changed","Different, it got slower"], 1),
   }, [
     "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? One step at a time: I show one, then you try one.",
@@ -1185,7 +1185,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-sequence-sound-cards-guided", title: "Keep track of sound order: try it together",
     skillId: S_aivoMusicKSequenceSoundCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-sequence-sound-cards","steps"],
-    prompt: "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? Hint: Listen again. After the shh-shh, what sound came next?.",
+    prompt: "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? Hint: Listen again. After the shh-shh, what sound came next?",
     choices: kChoices(["The drum card","The triangle card","Another shaker card"], 0),
   }, [
     "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? One step at a time: I show one, then you try one.",
@@ -1386,7 +1386,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-show-long-short-guided", title: "Distinguish held and brief sounds: try it together",
     skillId: S_aivoMusicKShowLongShort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-show-long-short","steps"],
-    prompt: "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? Hint: Did the sound stop right away, or did it keep going while you listened?.",
+    prompt: "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? Hint: Did the sound stop right away, or did it keep going while you listened?",
     choices: kChoices(["The short dot card","The long line card","A card with three dots"], 1),
   }, [
     "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? One step at a time: I show one, then you try one.",
@@ -1487,7 +1487,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-sounds-for-story-guided", title: "Give story events their own sounds: try it together",
     skillId: S_aivoMusicKSoundsForStory, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-sounds-for-story","steps"],
-    prompt: "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? Hint: Look at the card. Which instrument did we say belongs to the rain cloud?.",
+    prompt: "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? Hint: Look at the card. Which instrument did we say belongs to the rain cloud?",
     choices: kChoices(["The drum","The shaker","Both at once"], 1),
   }, [
     "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? One step at a time: I show one, then you try one.",
@@ -1587,7 +1587,7 @@ const activities: Activity[] = [
     id: "music-k-aivo-music-k-trace-melodic-contour-guided", title: "Follow a tune's path: try it together",
     skillId: S_aivoMusicKTraceMelodicContour, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-music-k-trace-melodic-contour","steps"],
-    prompt: "I play three notes: low, then higher, then higher again. Which path shows that tune? Hint: Did your hand want to climb up like going upstairs?.",
+    prompt: "I play three notes: low, then higher, then higher again. Which path shows that tune? Hint: Did your hand want to climb up like going upstairs?",
     choices: kChoices(["A line going up like stairs","A line going down","A flat, level line"], 0),
   }, [
     "I play three notes: low, then higher, then higher again. Which path shows that tune? One step at a time: I show one, then you try one.",

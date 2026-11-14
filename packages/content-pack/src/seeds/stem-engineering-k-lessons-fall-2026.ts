@@ -52,7 +52,7 @@ const activities: Activity[] = [
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-guided", title: "Build from a picture: try it together",
     skillId: S_aivoEngineeringKCopyStructureModel, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-k-copy-structure-model","steps"],
-    prompt: "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? Hint: Look at the top of the card. Are those blocks standing up or lying down?.",
+    prompt: "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? Hint: Look at the top of the card. Are those blocks standing up or lying down?",
     choices: kChoices(["Two blocks lying flat across the top of the legs","Two more blocks standing up beside the legs","One block pushed into the opening in the middle"], 0),
   }, [
     "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? One step at a time: I show one, then you try one.",
@@ -253,7 +253,7 @@ const activities: Activity[] = [
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-guided", title: "Pick a base that stays put: try it together",
     skillId: S_aivoEngineeringKPickSteadyBase, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-engineering-k-pick-steady-base","steps"],
-    prompt: "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? Hint: Which tower is still inside its chalk circle?.",
+    prompt: "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? Hint: Which tower is still inside its chalk circle?",
     choices: kChoices(["Next to the wide block that stayed in its circle","Next to the narrow block that slid","In the middle of the tray"], 0),
   }, [
     "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? One step at a time: I show one, then you try one.",

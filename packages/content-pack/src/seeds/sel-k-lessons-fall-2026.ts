@@ -66,7 +66,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-ask-break-with-card-guided", title: "Ask for a break with my card: try it together",
     skillId: S_aivoSelKAskBreakWithCard, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-ask-break-with-card","steps"],
-    prompt: "Milo is trying a puzzle with tiny pieces. His shoulders go up and he pushes the puzzle away. He wants a break. What does Milo do first? Hint: Milo needs to show the grown-up before he goes. What is in his paw?.",
+    prompt: "Milo is trying a puzzle with tiny pieces. His shoulders go up and he pushes the puzzle away. He wants a break. What does Milo do first? Hint: Milo needs to show the grown-up before he goes. What is in his paw?",
     choices: kChoices(["Hands his break card to the teacher","Walks to the cozy corner without showing anyone","Puts the puzzle pieces back in the box"], 0),
   }, [
     "Milo is trying a puzzle with tiny pieces. His shoulders go up and he pushes the puzzle away. He wants a break. What does Milo do first? One step at a time: I show one, then you try one.",
@@ -167,7 +167,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-ask-to-join-play-guided", title: "Ask to join a game: try it together",
     skillId: S_aivoSelKAskToJoinPlay, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-ask-to-join-play","steps"],
-    prompt: "Ruby wants to join two friends who are building a block road for cars. Which thing can Ruby hold out to show she wants to play? Hint: Look at what the friends are playing with. What rolls on a road?.",
+    prompt: "Ruby wants to join two friends who are building a block road for cars. Which thing can Ruby hold out to show she wants to play? Hint: Look at what the friends are playing with. What rolls on a road?",
     choices: kChoices(["A paintbrush","A toy car","A teacup"], 1),
   }, [
     "Ruby wants to join two friends who are building a block road for cars. Which thing can Ruby hold out to show she wants to play? One step at a time: I show one, then you try one.",
@@ -268,7 +268,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-choose-helping-action-guided", title: "Pick a way to help: try it together",
     skillId: S_aivoSelKChooseHelpingAction, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-choose-helping-action","steps"],
-    prompt: "In this picture a boy's crayon box tipped over and crayons rolled all across the floor. Which helping card fits? Hint: Is anyone hurt? No. So what is on the floor that hands can fix?.",
+    prompt: "In this picture a boy's crayon box tipped over and crayons rolled all across the floor. Which helping card fits? Hint: Is anyone hurt? No. So what is on the floor that hands can fix?",
     choices: kChoices(["The bandage card","The pick-it-up card","The get-the-teacher card"], 1),
   }, [
     "In this picture a boy's crayon box tipped over and crayons rolled all across the floor. Which helping card fits? One step at a time: I show one, then you try one.",
@@ -369,7 +369,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-pick-a-pictured-fix-guided", title: "Pick a fix for a small problem: try it together",
     skillId: S_aivoSelKPickAPicturedFix, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-pick-a-pictured-fix","steps"],
-    prompt: "Here is a picture of a marker that will not make any color on the paper. Which fix card fits this problem? Hint: Tape fixes paper. What fixes a marker that is all dried up?.",
+    prompt: "Here is a picture of a marker that will not make any color on the paper. Which fix card fits this problem? Hint: Tape fixes paper. What fixes a marker that is all dried up?",
     choices: kChoices(["The tape card","The marker bin card","The broom card"], 1),
   }, [
     "Here is a picture of a marker that will not make any color on the paper. Which fix card fits this problem? One step at a time: I show one, then you try one.",
@@ -470,7 +470,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-same-different-sort-guided", title: "Find same and different with a partner: try it together",
     skillId: S_aivoSelKSameDifferentSort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-same-different-sort","steps"],
-    prompt: "You and Nia both put the painting card on your thumbs-up sides. Which mat does the painting card go on? Hint: Look at both thumbs. Are they pointing the same way?.",
+    prompt: "You and Nia both put the painting card on your thumbs-up sides. Which mat does the painting card go on? Hint: Look at both thumbs. Are they pointing the same way?",
     choices: kChoices(["The same mat","The different mat","Back in the card box"], 0),
   }, [
     "You and Nia both put the painting card on your thumbs-up sides. Which mat does the painting card go on? One step at a time: I show one, then you try one.",
@@ -571,7 +571,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-show-likes-dislikes-guided", title: "Show what I like: try it together",
     skillId: S_aivoSelKShowLikesDislikes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-show-likes-dislikes","steps"],
-    prompt: "I show Pip the water-table card. Pip flaps her flippers, hops up and down, and says 'Yes, yes!' Which spot does the water-table card go on? Hint: Pip hopped and said yes. Is that a like or a not-like?.",
+    prompt: "I show Pip the water-table card. Pip flaps her flippers, hops up and down, and says 'Yes, yes!' Which spot does the water-table card go on? Hint: Pip hopped and said yes. Is that a like or a not-like?",
     choices: kChoices(["The thumbs-down spot","The thumbs-up spot","The choice board"], 1),
   }, [
     "I show Pip the water-table card. Pip flaps her flippers, hops up and down, and says 'Yes, yes!' Which spot does the water-table card go on? One step at a time: I show one, then you try one.",
@@ -672,7 +672,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-sort-situation-feelings-guided", title: "Match situations to feelings: try it together",
     skillId: S_aivoSelKSortSituationFeelings, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-sort-situation-feelings","steps"],
-    prompt: "Here is the thunder card: a big boom shakes the windows and Gus jumps. Which feeling face does the thunder card usually go under? Hint: Gus jumped at the sudden boom. Which face has wide eyes?.",
+    prompt: "Here is the thunder card: a big boom shakes the windows and Gus jumps. Which feeling face does the thunder card usually go under? Hint: Gus jumped at the sudden boom. Which face has wide eyes?",
     choices: kChoices(["Happy","Sad","Scared"], 2),
   }, [
     "Here is the thunder card: a big boom shakes the windows and Gus jumps. Which feeling face does the thunder card usually go under? One step at a time: I show one, then you try one.",
@@ -874,7 +874,7 @@ const activities: Activity[] = [
     id: "sel-k-aivo-sel-k-switch-on-signal-guided", title: "Switch when the signal comes: try it together",
     skillId: S_aivoSelKSwitchOnSignal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-sel-k-switch-on-signal","steps"],
-    prompt: "Daisy is in the middle of rolling a long play-dough snake. Ding goes the chime and the lamp blinks. What does Daisy do first? Hint: The signal means stop right now, even in the middle. What goes in the tub?.",
+    prompt: "Daisy is in the middle of rolling a long play-dough snake. Ding goes the chime and the lamp blinks. What does Daisy do first? Hint: The signal means stop right now, even in the middle. What goes in the tub?",
     choices: kChoices(["Finishes the snake and then stops","Stops rolling and picks up the dough tub","Walks to the carpet carrying the snake"], 1),
   }, [
     "Daisy is in the middle of rolling a long play-dough snake. Ding goes the chime and the lamp blinks. What does Daisy do first? One step at a time: I show one, then you try one.",
@@ -975,7 +975,7 @@ const activities: Activity[] = [
     id: "sel-k-casel-k2-social-awareness-perspective-guided", title: "Notice how someone else feels: try it together",
     skillId: S_caselK2SocialAwarenessPerspective, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-casel-k2-social-awareness-perspective","steps"],
-    prompt: "Watch this scene: Max's paper kite flies up and gets stuck in a tree. Max's shoulders droop and he looks down at the ground. Which feeling card fits Max? Hint: Look at Max's shoulders and where his eyes are looking. Are they up or down?.",
+    prompt: "Watch this scene: Max's paper kite flies up and gets stuck in a tree. Max's shoulders droop and he looks down at the ground. Which feeling card fits Max? Hint: Look at Max's shoulders and where his eyes are looking. Are they up or down?",
     choices: kChoices(["Sad","Surprised","Happy"], 0),
   }, [
     "Watch this scene: Max's paper kite flies up and gets stuck in a tree. Max's shoulders droop and he looks down at the ground. Which feeling card fits Max? One step at a time: I show one, then you try one.",

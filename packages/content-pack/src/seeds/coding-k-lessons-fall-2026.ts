@@ -167,7 +167,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-cs-01-software-guided", title: "Choose a tool that fits the task: try it together",
     skillId: S_csta1aCs01Software, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-cs-01-software","steps"],
-    prompt: "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? Hint: Is a song something you see or something you hear?.",
+    prompt: "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? Hint: Is a song something you see or something you hear?",
     choices: kChoices(["The paintbrush, because it makes colors","The drum, because it makes sounds","The camera, because it takes photos"], 1),
   }, [
     "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? One step at a time: I show one, then you try one.",
@@ -268,7 +268,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-cs-02-guided", title: "Match a computer part to its job: try it together",
     skillId: S_csta1aCs02, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-cs-02","steps"],
-    prompt: "Pixel the robot says a song is about to play. Point to the part where the music will come out. Hint: Which part is for hearing, not for seeing or pressing?.",
+    prompt: "Pixel the robot says a song is about to play. Point to the part where the music will come out. Hint: Which part is for hearing, not for seeing or pressing?",
     choices: kChoices(["The keyboard with all the buttons","The speaker with the little holes","The flat screen"], 1),
   }, [
     "Pixel the robot says a song is about to play. Point to the part where the music will come out. One step at a time: I show one, then you try one.",
@@ -369,7 +369,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-cs-03-guided", title: "Show a helper what went wrong: try it together",
     skillId: S_csta1aCs03, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-cs-03","steps"],
-    prompt: "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? Hint: Which part did not do its job, and what did it not do?.",
+    prompt: "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? Hint: Which part did not do its job, and what did it not do?",
     choices: kChoices(["The card that says screen is dark","The card that says speaker is silent","The card that says keyboard is sticky"], 1),
   }, [
     "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? One step at a time: I show one, then you try one.",
@@ -470,7 +470,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-da-05-file-actions-guided", title: "Keep a copy and clear a practice file: try it together",
     skillId: S_csta1aDa05FileActions, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-da-05-file-actions","steps"],
-    prompt: "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? Hint: We want more kites, not fewer. Which button makes another one?.",
+    prompt: "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? Hint: We want more kites, not fewer. Which button makes another one?",
     choices: kChoices(["Trash, to clear space","Make a Copy, so a second kite appears","The boat, to open a different file"], 1),
   }, [
     "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? One step at a time: I show one, then you try one.",
@@ -571,7 +571,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-da-06-guided", title: "Show one collection two ways: try it together",
     skillId: S_csta1aDa06, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-da-06","steps"],
-    prompt: "Jamal points to the puppet card. What do we do to record his choice? Hint: One friend chose one toy. How many dots is that, and where do they go?.",
+    prompt: "Jamal points to the puppet card. What do we do to record his choice? Hint: One friend chose one toy. How many dots is that, and where do they go?",
     choices: kChoices(["Stick one dot under the puppet card","Stick one dot under every card","Wait until two friends choose the puppet before sticking a dot"], 0),
   }, [
     "Jamal points to the puppet card. What do we do to record his choice? One step at a time: I show one, then you try one.",
@@ -671,7 +671,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-da-07-guided", title: "Make a guess from a chart: try it together",
     skillId: S_csta1aDa07, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-da-07","steps"],
-    prompt: "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? Hint: Which row of stickers is the longest?.",
+    prompt: "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? Hint: Which row of stickers is the longest?",
     choices: kChoices(["Rain, because it is at the bottom","Cloud, because it is in the middle","Sun, because its row has the most stickers"], 2),
   }, [
     "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? One step at a time: I show one, then you try one.",
@@ -772,7 +772,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-ic-16-guided", title: "Show what changed when a tool arrived: try it together",
     skillId: S_csta1aIc16, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-ic-16","steps"],
-    prompt: "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? Hint: Which card shows the way things were done before the computer tool arrived?.",
+    prompt: "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? Hint: Which card shows the way things were done before the computer tool arrived?",
     choices: kChoices(["The card with the worker sorting by hand","The card with the machine reading addresses","Both cards go on the after side"], 0),
   }, [
     "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? One step at a time: I show one, then you try one.",
@@ -873,7 +873,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-ic-17-guided", title: "Share kindly in a class message space: try it together",
     skillId: S_csta1aIc17, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-ic-17","steps"],
-    prompt: "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? Hint: Which reply would make Omar glad that he shared?.",
+    prompt: "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? Hint: Which reply would make Omar glad that he shared?",
     choices: kChoices(["The thumbs-up card with a message that the tower is tall","No reply, just scroll past","A card that says my tower is better"], 0),
   }, [
     "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? One step at a time: I show one, then you try one.",
@@ -974,7 +974,7 @@ const activities: Activity[] = [
     id: "coding-k-csta-1a-ic-18-privacy-guided", title: "Finish a pretend sign-in safely: try it together",
     skillId: S_csta1aIc18Privacy, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-csta-1a-ic-18-privacy","steps"],
-    prompt: "Your turn on the tablet is over and the next person is waiting. Which button do you press first? Hint: Before we hand it over, our name should be gone from the screen. Which button does that?.",
+    prompt: "Your turn on the tablet is over and the next person is waiting. Which button do you press first? Hint: Before we hand it over, our name should be gone from the screen. Which button does that?",
     choices: kChoices(["The paint app, to finish a picture","The volume button, to turn it up","Sign Out, and then check for the goodbye screen"], 2),
   }, [
     "Your turn on the tablet is over and the next person is waiting. Which button do you press first? One step at a time: I show one, then you try one.",

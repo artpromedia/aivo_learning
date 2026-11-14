@@ -182,7 +182,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-chart-daily-weather-guided", title: "Keep a picture record of weather: try it together",
     skillId: S_aivoGeographyKChartDailyWeather, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-chart-daily-weather","steps"],
-    prompt: "Look out the window with me: the sun is shining and the sky is bright blue. Which symbol card goes into today's pocket with the star clip? Hint: Do you see drops, flakes, or a bright shining sun out there?.",
+    prompt: "Look out the window with me: the sun is shining and the sky is bright blue. Which symbol card goes into today's pocket with the star clip? Hint: Do you see drops, flakes, or a bright shining sun out there?",
     choices: kChoices(["The rain card with falling drops","The snow card with snowflakes","The sun card with the bright yellow sun"], 2),
   }, [
     "Look out the window with me: the sun is shining and the sky is bright blue. Which symbol card goes into today's pocket with the star clip? One step at a time: I show one, then you try one.",
@@ -283,7 +283,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-find-with-class-map-guided", title: "Find a spot from the class map: try it together",
     skillId: S_aivoGeographyKFindWithClassMap, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-find-with-class-map","steps"],
-    prompt: "On the map, the red star is sitting on the rug, right next to the door. Where in the real room should we walk to find the star? Hint: Put your finger on the star. What picture is it touching on the map?.",
+    prompt: "On the map, the red star is sitting on the rug, right next to the door. Where in the real room should we walk to find the star? Hint: Put your finger on the star. What picture is it touching on the map?",
     choices: kChoices(["To the sink by the window","To the rug beside the door","To the round table in the middle"], 1),
   }, [
     "On the map, the red star is sitting on the rug, right next to the door. Where in the real room should we walk to find the star? One step at a time: I show one, then you try one.",
@@ -384,7 +384,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-follow-two-step-route-guided", title: "Take two stops in order: try it together",
     skillId: S_aivoGeographyKFollowTwoStepRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-follow-two-step-route","steps"],
-    prompt: "The duck is standing at the start of the taped path. The route strip shows the tree first and the bridge second. Where should the duck travel first? Hint: Touch the first picture on the strip. Which floor clue looks the same?.",
+    prompt: "The duck is standing at the start of the taped path. The route strip shows the tree first and the bridge second. Where should the duck travel first? Hint: Touch the first picture on the strip. Which floor clue looks the same?",
     choices: kChoices(["Straight to the bridge","To the tree cone","Back to the door"], 1),
   }, [
     "The duck is standing at the start of the taped path. The route strip shows the tree first and the bridge second. Where should the duck travel first? One step at a time: I show one, then you try one.",
@@ -484,7 +484,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-match-food-source-guided", title: "Connect food to a place that makes it: try it together",
     skillId: S_aivoGeographyKMatchFoodSource, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-match-food-source","steps"],
-    prompt: "Here is the apple card. Think about where apples hang before someone picks them. Which place card does the apple go on? Hint: Apples grow on trees. Which card has rows of trees?.",
+    prompt: "Here is the apple card. Think about where apples hang before someone picks them. Which place card does the apple go on? Hint: Apples grow on trees. Which card has rows of trees?",
     choices: kChoices(["The orchard with apple trees","The bakery with the oven","The dairy farm with cows"], 0),
   }, [
     "Here is the apple card. Think about where apples hang before someone picks them. Which place card does the apple go on? One step at a time: I show one, then you try one.",
@@ -584,7 +584,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-move-story-route-guided", title: "Move a story figure along its path: try it together",
     skillId: S_aivoGeographyKMoveStoryRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-move-story-route","steps"],
-    prompt: "Listen again: Rabbit hops to the pond for a drink, then to the carrot patch for a snack. Rabbit is at the burrow. Where does Rabbit go first? Hint: What did Rabbit want first, a drink or a snack? Where is water on the map?.",
+    prompt: "Listen again: Rabbit hops to the pond for a drink, then to the carrot patch for a snack. Rabbit is at the burrow. Where does Rabbit go first? Hint: What did Rabbit want first, a drink or a snack? Where is water on the map?",
     choices: kChoices(["To the carrot patch","To the pond","Rabbit stays home"], 1),
   }, [
     "Listen again: Rabbit hops to the pond for a drink, then to the carrot patch for a snack. Rabbit is at the burrow. Where does Rabbit go first? One step at a time: I show one, then you try one.",
@@ -784,7 +784,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-sequence-daily-places-guided", title: "Arrange the places in my school day: try it together",
     skillId: S_aivoGeographyKSequenceDailyPlaces, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-sequence-daily-places","steps"],
-    prompt: "Today's routine is classroom, then playground, then lunchroom. The classroom card is already in the first box. Which card goes in the next box? Hint: After the rug, where do we go to play on the slide?.",
+    prompt: "Today's routine is classroom, then playground, then lunchroom. The classroom card is already in the first box. Which card goes in the next box? Hint: After the rug, where do we go to play on the slide?",
     choices: kChoices(["The lunchroom card","The playground card","The classroom card again"], 1),
   }, [
     "Today's routine is classroom, then playground, then lunchroom. The classroom card is already in the first box. Which card goes in the next box? One step at a time: I show one, then you try one.",
@@ -884,7 +884,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-show-water-uses-guided", title: "Match water to a job: try it together",
     skillId: S_aivoGeographyKShowWaterUses, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-show-water-uses","steps"],
-    prompt: "Here is the card with hands under running water and soap bubbles. Which spot on the table does that water job belong with? Hint: Where do you put your hands to get them clean before snack?.",
+    prompt: "Here is the card with hands under running water and soap bubbles. Which spot on the table does that water job belong with? Hint: Where do you put your hands to get them clean before snack?",
     choices: kChoices(["The empty cup","The dry plant","The wash basin with soap"], 2),
   }, [
     "Here is the card with hands under running water and soap bubbles. Which spot on the table does that water job belong with? One step at a time: I show one, then you try one.",
@@ -1085,7 +1085,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-sort-hot-cold-places-guided", title: "Find temperature clues in place pictures: try it together",
     skillId: S_aivoGeographyKSortHotColdPlaces, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-sort-hot-cold-places","steps"],
-    prompt: "Look at this card: snow covers the ground, a snowman stands in a yard and the trees have no leaves. Which mat does this scene go on? Hint: Find the white stuff on the ground. Is snow a hot clue or a cold clue?.",
+    prompt: "Look at this card: snow covers the ground, a snowman stands in a yard and the trees have no leaves. Which mat does this scene go on? Hint: Find the white stuff on the ground. Is snow a hot clue or a cold clue?",
     choices: kChoices(["The hot sun mat","The cold snowflake mat","In between the two mats"], 1),
   }, [
     "Look at this card: snow covers the ground, a snowman stands in a yard and the trees have no leaves. Which mat does this scene go on? One step at a time: I show one, then you try one.",
@@ -1186,7 +1186,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-sort-land-water-guided", title: "Sort land scenes from water scenes: try it together",
     skillId: S_aivoGeographyKSortLandWater, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-sort-land-water","steps"],
-    prompt: "Here is a card showing a big rolling hill of green grass with one small pond at the bottom. What covers most of this picture? Hint: Cover the pond with your thumb. What is left in the picture?.",
+    prompt: "Here is a card showing a big rolling hill of green grass with one small pond at the bottom. What covers most of this picture? Hint: Cover the pond with your thumb. What is left in the picture?",
     choices: kChoices(["Water, because of the pond","Land, the grassy hill","Half and half"], 1),
   }, [
     "Here is a card showing a big rolling hill of green grass with one small pond at the bottom. What covers most of this picture? One step at a time: I show one, then you try one.",
@@ -1287,7 +1287,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-sort-landform-water-guided", title: "Sort hills and flowing or standing water: try it together",
     skillId: S_aivoGeographyKSortLandformWater, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-sort-landform-water","steps"],
-    prompt: "In this picture a round pond sits beside a flat green field. I say: pond. Touch the pond and put its marker on it. Which tray does the pond marker go to? Hint: Is a pond something you walk on or something ducks float on?.",
+    prompt: "In this picture a round pond sits beside a flat green field. I say: pond. Touch the pond and put its marker on it. Which tray does the pond marker go to? Hint: Is a pond something you walk on or something ducks float on?",
     choices: kChoices(["The water tray","The ground tray","Leave the marker on the picture"], 0),
   }, [
     "In this picture a round pond sits beside a flat green field. I say: pond. Touch the pond and put its marker on it. Which tray does the pond marker go to? One step at a time: I show one, then you try one.",
@@ -1388,7 +1388,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-sort-reuse-throw-guided", title: "Find things that can have another turn: try it together",
     skillId: S_aivoGeographyKSortReuseThrow, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-sort-reuse-throw","steps"],
-    prompt: "Here is the clean empty jar with its lid. Could it hold something, like buttons or beads? Which tray does it go in? Hint: Look inside. Is it clean and whole? Could you put crayons in it?.",
+    prompt: "Here is the clean empty jar with its lid. Could it hold something, like buttons or beads? Which tray does it go in? Hint: Look inside. Is it clean and whole? Could you put crayons in it?",
     choices: kChoices(["The keep tray","The discard tray","Back on the shelf without sorting"], 0),
   }, [
     "Here is the clean empty jar with its lid. Could it hold something, like buttons or beads? Which tray does it go in? One step at a time: I show one, then you try one.",
@@ -1790,7 +1790,7 @@ const activities: Activity[] = [
     id: "geography-k-aivo-geography-k-touch-globe-land-water-guided", title: "Find land and water on a globe: try it together",
     skillId: S_aivoGeographyKTouchGlobeLandWater, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-geography-k-touch-globe-land-water","steps"],
-    prompt: "Stop the globe with your finger. It landed on a big smooth blue area with no bumps anywhere near it. Which sticker goes on that spot? Hint: Smooth and blue. What covers the Earth where boats sail?.",
+    prompt: "Stop the globe with your finger. It landed on a big smooth blue area with no bumps anywhere near it. Which sticker goes on that spot? Hint: Smooth and blue. What covers the Earth where boats sail?",
     choices: kChoices(["A green land sticker","A blue water sticker","No sticker, spin again"], 1),
   }, [
     "Stop the globe with your finger. It landed on a big smooth blue area with no bumps anywhere near it. Which sticker goes on that spot? One step at a time: I show one, then you try one.",

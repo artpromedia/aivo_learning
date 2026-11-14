@@ -234,7 +234,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-l-4a-guided", title: "Old words with new meanings: try it together",
     skillId: S_ccssElaKL4a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-l-4a","steps"],
-    prompt: "Listen: 'Grandma's phone began to ring, so she ran to answer it.' Which picture shows this kind of ring? Hint: Grandma ran to answer it. Do you answer a finger ring or a phone?.",
+    prompt: "Listen: 'Grandma's phone began to ring, so she ran to answer it.' Which picture shows this kind of ring? Hint: Grandma ran to answer it. Do you answer a finger ring or a phone?",
     choices: kChoices(["A sparkly ring on a finger","A phone making a sound","A circle drawn on paper"], 1),
   }, [
     "Listen: 'Grandma's phone began to ring, so she ran to answer it.' Which picture shows this kind of ring? One step at a time: I show one, then you try one.",
@@ -436,7 +436,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-l-5-guided", title: "Play with how words connect: try it together",
     skillId: S_ccssElaKL5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-l-5","steps"],
-    prompt: "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? Hint: Steam means it could burn your tongue. Is that just warm, or more than warm?.",
+    prompt: "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? Hint: Steam means it could burn your tongue. Is that just warm, or more than warm?",
     choices: kChoices(["Warm, because it is a little bit heated","Hot, because it is steaming and could burn","Cold, because soup is always cold"], 1),
   }, [
     "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? One step at a time: I show one, then you try one.",
@@ -638,7 +638,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-l-5b-guided", title: "Find the opposite: try it together",
     skillId: S_ccssElaKL5b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-l-5b","steps"],
-    prompt: "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? Hint: Wet means dripping. What is the very other way from wet?.",
+    prompt: "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? Hint: Wet means dripping. What is the very other way from wet?",
     choices: kChoices(["A puppy curled up in a fluffy dry towel","A puppy splashing in a pool","A puppy drinking water"], 0),
   }, [
     "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? One step at a time: I show one, then you try one.",
@@ -840,7 +840,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-l-5d-guided", title: "Almost-the-same action words: try it together",
     skillId: S_ccssElaKL5d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-l-5d","steps"],
-    prompt: "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? Hint: Stomping is loud and heavy. Which way would wake a sleeping baby?.",
+    prompt: "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? Hint: Stomping is loud and heavy. Which way would wake a sleeping baby?",
     choices: kChoices(["Quietly on the very tips of its toes","Feet slamming down hard so the floor shakes","Spinning in a circle"], 1),
   }, [
     "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? One step at a time: I show one, then you try one.",
@@ -1042,7 +1042,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-1-guided", title: "Print concepts: try it together",
     skillId: S_ccssElaKRf1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-1","steps"],
-    prompt: "I hand you the book with the pictures upside down. What do you do before we start reading? Hint: Look at the dog on the cover. Should his feet be on the ground or in the sky?.",
+    prompt: "I hand you the book with the pictures upside down. What do you do before we start reading? Hint: Look at the dog on the cover. Should his feet be on the ground or in the sky?",
     choices: kChoices(["Open it right away from the middle","Turn it so the pictures and title are right side up, with the front cover facing you","Flip to the back cover"], 1),
   }, [
     "I hand you the book with the pictures upside down. What do you do before we start reading? One step at a time: I show one, then you try one.",
@@ -1143,7 +1143,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-1b-guided", title: "A written word is a group of letters: try it together",
     skillId: S_ccssElaKRf1b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-1b","steps"],
-    prompt: "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? Hint: Which word did my finger touch when I said bus?.",
+    prompt: "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? Hint: Which word did my finger touch when I said bus?",
     choices: kChoices(["The first word on the line, I","The last word on the line, right before the dot","The middle word, the"], 1),
   }, [
     "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? One step at a time: I show one, then you try one.",
@@ -1446,7 +1446,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-2a-guided", title: "Hear and make rhymes: try it together",
     skillId: S_ccssElaKRf2a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-2a","steps"],
-    prompt: "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. Hint: Say each word slowly and listen to the very end. Which two end with oon?.",
+    prompt: "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. Hint: Say each word slowly and listen to the very end. Which two end with oon?",
     choices: kChoices(["Moon and spoon","Moon and car","Spoon and car"], 0),
   }, [
     "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. One step at a time: I show one, then you try one.",
@@ -2052,7 +2052,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-3a-guided", title: "Say the sound each consonant makes: try it together",
     skillId: S_ccssElaKRf3a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-3a","steps"],
-    prompt: "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? Hint: Say /f/ and then say the name of each picture. Which one starts the same way?.",
+    prompt: "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? Hint: Say /f/ and then say the name of each picture. Which one starts the same way?",
     choices: kChoices(["A fish","A pig","A van"], 0),
   }, [
     "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? One step at a time: I show one, then you try one.",
@@ -2153,7 +2153,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-3b-guided", title: "Long and short vowel sounds: try it together",
     skillId: S_ccssElaKRf3b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-3b","steps"],
-    prompt: "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? Hint: Say each word slowly. In which one do you hear the letter u saying its own name, 'you'?.",
+    prompt: "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? Hint: Say each word slowly. In which one do you hear the letter u saying its own name, 'you'?",
     choices: kChoices(["A cup","A cube","A bug"], 1),
   }, [
     "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? One step at a time: I show one, then you try one.",
@@ -2254,7 +2254,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-3c-guided", title: "Read words we see everywhere: try it together",
     skillId: S_ccssElaKRf3c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-3c","steps"],
-    prompt: "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. Hint: The word and starts with the letter a. Which card starts with a?.",
+    prompt: "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. Hint: The word and starts with the letter a. Which card starts with a?",
     choices: kChoices(["the","and","you"], 1),
   }, [
     "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. One step at a time: I show one, then you try one.",
@@ -2456,7 +2456,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rf-4-guided", title: "Read a first book with a purpose: try it together",
     skillId: S_ccssElaKRf4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rf-4","steps"],
-    prompt: "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? Hint: Look at what the child on the cover is doing. What might the child be looking for?.",
+    prompt: "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? Hint: Look at what the child on the cover is doing. What might the child be looking for?",
     choices: kChoices(["What time lunch is today","Where the bug is hiding","How to tie a shoe"], 1),
   }, [
     "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? One step at a time: I show one, then you try one.",
@@ -2556,7 +2556,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-1-guided", title: "Ask about an information book: try it together",
     skillId: S_ccssElaKRi1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-1","steps"],
-    prompt: "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? Hint: A question is something you want to know. Which one starts with the word what?.",
+    prompt: "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? Hint: A question is something you want to know. Which one starts with the word what?",
     choices: kChoices(["What does a frog catch with its tongue?","I have a green shirt.","My tongue is pink."], 0),
   }, [
     "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? One step at a time: I show one, then you try one.",
@@ -2656,7 +2656,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-10-guided", title: "Join in reading to learn: try it together",
     skillId: S_ccssElaKRi10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-10","steps"],
-    prompt: "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? Hint: Listen to the start of the line again: Buzz, buzz... What words come every time?.",
+    prompt: "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? Hint: Listen to the start of the line again: Buzz, buzz... What words come every time?",
     choices: kChoices(["Busy bee!","Good night!","The end!"], 0),
   }, [
     "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? One step at a time: I show one, then you try one.",
@@ -2756,7 +2756,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-2-guided", title: "What is this book teaching?: try it together",
     skillId: S_ccssElaKRi2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-2","steps"],
-    prompt: "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? Hint: Flip back through the pages. What animal is in every single photo?.",
+    prompt: "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? Hint: Flip back through the pages. What animal is in every single photo?",
     choices: kChoices(["Ice cream","Penguins","Fire trucks"], 1),
   }, [
     "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? One step at a time: I show one, then you try one.",
@@ -2857,7 +2857,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-3-guided", title: "How two things in a book connect: try it together",
     skillId: S_ccssElaKRi3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-3","steps"],
-    prompt: "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? Hint: Ask yourself: what does the seed turn into after it grows?.",
+    prompt: "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? Hint: Ask yourself: what does the seed turn into after it grows?",
     choices: kChoices(["The sunflower card, because the seed grows into it","The bicycle card, because it is yellow too","The spoon card, because you dig with it"], 0),
   }, [
     "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? One step at a time: I show one, then you try one.",
@@ -2958,7 +2958,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-4-guided", title: "New words in true books: try it together",
     skillId: S_ccssElaKRi4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-4","steps"],
-    prompt: "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? Hint: Which choice uses our red card to say, wait, I want to know this word?.",
+    prompt: "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? Hint: Which choice uses our red card to say, wait, I want to know this word?",
     choices: kChoices(["Hold up the stop card and ask what herd means","Close the book and play outside","Skip the page and never find out"], 0),
   }, [
     "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? One step at a time: I show one, then you try one.",
@@ -3059,7 +3059,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-5-guided", title: "Front, back, and title page: try it together",
     skillId: S_ccssElaKRi5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-5","steps"],
-    prompt: "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? Hint: It is the part you see first, before you open anything. Which part is that?.",
+    prompt: "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? Hint: It is the part you see first, before you open anything. Which part is that?",
     choices: kChoices(["The back cover","The front cover","The title page"], 1),
   }, [
     "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? One step at a time: I show one, then you try one.",
@@ -3159,7 +3159,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-6-guided", title: "Who made this information book: try it together",
     skillId: S_ccssElaKRi6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-6","steps"],
-    prompt: "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? Hint: Listen for the word photographs. Whose name comes right after it?.",
+    prompt: "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? Hint: Listen for the word photographs. Whose name comes right after it?",
     choices: kChoices(["Maria Lopez","Ken Ito","The ladybug"], 1),
   }, [
     "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? One step at a time: I show one, then you try one.",
@@ -3361,7 +3361,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-8-guided", title: "Why the author says so: try it together",
     skillId: S_ccssElaKRi8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-8","steps"],
-    prompt: "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? Hint: Hold the because card. Wear a helmet because... which words finish that?.",
+    prompt: "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? Hint: Hold the because card. Wear a helmet because... which words finish that?",
     choices: kChoices(["A helmet keeps your head safe if you fall","Wear a helmet when you ride your bike","Bikes have two wheels"], 0),
   }, [
     "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? One step at a time: I show one, then you try one.",
@@ -3461,7 +3461,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-ri-9-guided", title: "Two books about one topic: try it together",
     skillId: S_ccssElaKRi9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-ri-9","steps"],
-    prompt: "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? Hint: Think back: which fact did I read to you two times, once from each book?.",
+    prompt: "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? Hint: Think back: which fact did I read to you two times, once from each book?",
     choices: kChoices(["Some dogs herd sheep","Dogs need walks every day","Dogs wag their tails when happy"], 1),
   }, [
     "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? One step at a time: I show one, then you try one.",
@@ -3562,7 +3562,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-1-guided", title: "Ask and answer questions about a story: try it together",
     skillId: S_ccssElaKRl1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-1","steps"],
-    prompt: "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? Hint: A question asks something we can find in the story. Which one starts with who?.",
+    prompt: "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? Hint: A question asks something we can find in the story. Which one starts with who?",
     choices: kChoices(["Who went under the porch with Milo?","I have a ball at my house.","Porches are made of wood."], 0),
   }, [
     "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? One step at a time: I show one, then you try one.",
@@ -3763,7 +3763,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-2-guided", title: "Retell a favorite story: try it together",
     skillId: S_ccssElaKRl2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-2","steps"],
-    prompt: "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? Hint: Think about the very beginning of the story. Which house did the first pig build?.",
+    prompt: "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? Hint: Think about the very beginning of the story. Which house did the first pig build?",
     choices: kChoices(["The wolf huffing at the brick house","The first pig building a straw house","The third pig laying bricks"], 1),
   }, [
     "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? One step at a time: I show one, then you try one.",
@@ -3864,7 +3864,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-3-guided", title: "Who, where, and what happens: try it together",
     skillId: S_ccssElaKRl3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-3","steps"],
-    prompt: "In Rosa's Lost Mitten, who are the characters, the ones the story is about? Hint: Hold the who card. Who was walking to the park at the start of the story?.",
+    prompt: "In Rosa's Lost Mitten, who are the characters, the ones the story is about? Hint: Hold the who card. Who was walking to the park at the start of the story?",
     choices: kChoices(["A farmer and a cow","Rosa and her dog Biscuit","A king and a dragon"], 1),
   }, [
     "In Rosa's Lost Mitten, who are the characters, the ones the story is about? One step at a time: I show one, then you try one.",
@@ -3965,7 +3965,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-4-guided", title: "Wonder about new story words: try it together",
     skillId: S_ccssElaKRl4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-4","steps"],
-    prompt: "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? Hint: Look at Bear's feet in the picture. How is he walking so the fox stays asleep?.",
+    prompt: "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? Hint: Look at Bear's feet in the picture. How is he walking so the fox stays asleep?",
     choices: kChoices(["To walk very quietly on your toes","To jump up and down loudly","To lie down and sleep"], 0),
   }, [
     "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? One step at a time: I show one, then you try one.",
@@ -4066,7 +4066,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-5-guided", title: "Storybook or poem?: try it together",
     skillId: S_ccssElaKRl5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-5","steps"],
-    prompt: "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? Hint: Say the last word of each line: wall, fall. Do they sound alike at the end?.",
+    prompt: "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? Hint: Say the last word of each line: wall, fall. Do they sound alike at the end?",
     choices: kChoices(["The poem basket, because wall and fall rhyme","The storybook basket, because it has a wall","The poem basket, because it is about an egg"], 0),
   }, [
     "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? One step at a time: I show one, then you try one.",
@@ -4167,7 +4167,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-6-guided", title: "The writer and the artist of a story: try it together",
     skillId: S_ccssElaKRl6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-6","steps"],
-    prompt: "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? Hint: Listen for the word written. Whose name comes right after it?.",
+    prompt: "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? Hint: Listen for the word written. Whose name comes right after it?",
     choices: kChoices(["Tom Ng","The dragon","Ana Reyes"], 2),
   }, [
     "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? One step at a time: I show one, then you try one.",
@@ -4268,7 +4268,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-7-guided", title: "Match the picture to the story: try it together",
     skillId: S_ccssElaKRl7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-7","steps"],
-    prompt: "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? Hint: What is Benny doing in the picture? When in the story does he pack the basket?.",
+    prompt: "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? Hint: What is Benny doing in the picture? When in the story does he pack the basket?",
     choices: kChoices(["The beginning, when Benny gets ready","The middle, when it rains","The end, when Benny eats in the sun"], 0),
   }, [
     "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? One step at a time: I show one, then you try one.",
@@ -4368,7 +4368,7 @@ const activities: Activity[] = [
     id: "ela-k-ccss-ela-k-rl-9-guided", title: "Compare two story friends: try it together",
     skillId: S_ccssElaKRl9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-rl-9","steps"],
-    prompt: "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? Hint: Picture the start of each story. Where are both girls walking?.",
+    prompt: "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? Hint: Picture the start of each story. Where are both girls walking?",
     choices: kChoices(["Eat porridge from three bowls","Walk through the woods","Carry a basket to Grandma"], 1),
   }, [
     "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? One step at a time: I show one, then you try one.",

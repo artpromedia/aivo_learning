@@ -188,7 +188,7 @@ const activities: Activity[] = [
     id: "writing-k-aivo-writing-k-print-first-name-guided", title: "Write your first name: try it together",
     skillId: S_aivoWritingKPrintFirstName, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-k-print-first-name","steps"],
-    prompt: "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? Hint: Say Leo slowly. What sound comes right after the L?.",
+    prompt: "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? Hint: Say Leo slowly. What sound comes right after the L?",
     choices: kChoices(["A small e","A capital O","A small L again"], 0),
   }, [
     "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? One step at a time: I show one, then you try one.",
@@ -389,7 +389,7 @@ const activities: Activity[] = [
     id: "writing-k-aivo-writing-k-type-own-name-guided", title: "Type your name one letter at a time: try it together",
     skillId: S_aivoWritingKTypeOwnName, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-writing-k-type-own-name","steps"],
-    prompt: "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? Hint: Look at Mia's name card. Which letter comes right after the i?.",
+    prompt: "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? Hint: Look at Mia's name card. Which letter comes right after the i?",
     choices: kChoices(["The letter a","The letter m again","The space bar"], 0),
   }, [
     "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? One step at a time: I show one, then you try one.",
@@ -489,7 +489,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-l-1-guided", title: "Put your words together the right way: try it together",
     skillId: S_ccssWritingKL1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-l-1","steps"],
-    prompt: "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? Hint: Say both out loud slowly. Which one sounds like the way we talk about more than one cow?.",
+    prompt: "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? Hint: Say both out loud slowly. Which one sounds like the way we talk about more than one cow?",
     choices: kChoices(["The cows eats grass","The cows eat grass","Both sound the same"], 1),
   }, [
     "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? One step at a time: I show one, then you try one.",
@@ -993,7 +993,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-l-1e-guided", title: "Use little position words: try it together",
     skillId: S_ccssWritingKL1e, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-l-1e","steps"],
-    prompt: "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? Hint: Is the frog inside the bucket, or sitting on top of it?.",
+    prompt: "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? Hint: Is the frog inside the bucket, or sitting on top of it?",
     choices: kChoices(["On the bucket","In the bucket","Under the bucket"], 1),
   }, [
     "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? One step at a time: I show one, then you try one.",
@@ -1094,7 +1094,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-l-1f-guided", title: "Say whole sentences and stretch them: try it together",
     skillId: S_ccssWritingKL1f, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-l-1f","steps"],
-    prompt: "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? Hint: A whole sentence tells who did it. Which one starts with the people who did it?.",
+    prompt: "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? Hint: A whole sentence tells who did it. Which one starts with the people who did it?",
     choices: kChoices(["Seeds garden","We planted seeds","Planted in the"], 1),
   }, [
     "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? One step at a time: I show one, then you try one.",
@@ -1595,7 +1595,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-l-2d-guided", title: "Spell it the way it sounds: try it together",
     skillId: S_ccssWritingKL2d, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-l-2d","steps"],
-    prompt: "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? Hint: Say bug and stop after the very first sound. Which letter makes that sound?.",
+    prompt: "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? Hint: Say bug and stop after the very first sound. Which letter makes that sound?",
     choices: kChoices(["The g tile","The b tile","The u tile"], 1),
   }, [
     "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? One step at a time: I show one, then you try one.",
@@ -1695,7 +1695,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-w-2-guided", title: "Teach about a topic with pictures and words: try it together",
     skillId: S_ccssWritingKW2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-w-2","steps"],
-    prompt: "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? Hint: A fact is really true. Where do apples really grow?.",
+    prompt: "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? Hint: A fact is really true. Where do apples really grow?",
     choices: kChoices(["An apple hanging on a tree, because apples grow on trees","An apple flying in the sky like a bird","A banana on a plate"], 0),
   }, [
     "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? One step at a time: I show one, then you try one.",
@@ -1895,7 +1895,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-w-6-guided", title: "Explore digital tools for writing: try it together",
     skillId: S_ccssWritingKW6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-w-6","steps"],
-    prompt: "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? Hint: Which tool takes a picture of something?.",
+    prompt: "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? Hint: Which tool takes a picture of something?",
     choices: kChoices(["The camera tool","The eraser tool","The volume button"], 0),
   }, [
     "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? One step at a time: I show one, then you try one.",
@@ -1996,7 +1996,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-w-7-guided", title: "Explore one topic together and write about it: try it together",
     skillId: S_ccssWritingKW7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-w-7","steps"],
-    prompt: "The class book is about butterflies. Which drawing would be a good part for you to add to our book? Hint: Our book is about butterflies. Which picture is part of the butterfly's life?.",
+    prompt: "The class book is about butterflies. Which drawing would be a good part for you to add to our book? Hint: Our book is about butterflies. Which picture is part of the butterfly's life?",
     choices: kChoices(["A caterpillar munching a leaf","A fire truck","A snowman"], 0),
   }, [
     "The class book is about butterflies. Which drawing would be a good part for you to add to our book? One step at a time: I show one, then you try one.",
@@ -2096,7 +2096,7 @@ const activities: Activity[] = [
     id: "writing-k-ccss-writing-k-w-8-guided", title: "Answer a question with what you know or find: try it together",
     skillId: S_ccssWritingKW8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-writing-k-w-8","steps"],
-    prompt: "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? Hint: Close your eyes and remember the morning we left school. What did we climb onto?.",
+    prompt: "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? Hint: Close your eyes and remember the morning we left school. What did we climb onto?",
     choices: kChoices(["A boat","The school bus","A horse"], 1),
   }, [
     "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? One step at a time: I show one, then you try one.",

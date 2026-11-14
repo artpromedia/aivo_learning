@@ -66,7 +66,7 @@ const activities: Activity[] = [
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-guided", title: "Hand over the object a partner asks about: try it together",
     skillId: S_aivoWorldLanguagesKAnswerByShowing, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-k-answer-by-showing","steps"],
-    prompt: "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? Hint: Gato means cat. Which thing on the tray is an animal?.",
+    prompt: "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? Hint: Gato means cat. Which thing on the tray is an animal?",
     choices: kChoices(["The toy cat","The red ball","The blue cup"], 0),
   }, [
     "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? One step at a time: I show one, then you try one.",
@@ -268,7 +268,7 @@ const activities: Activity[] = [
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-guided", title: "Start and end a greeting with a partner: try it together",
     skillId: S_aivoWorldLanguagesKExchangeGreetingsGoodbyes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-k-exchange-greetings-goodbyes","steps"],
-    prompt: "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? Hint: The puppet just arrived. Is this a hello time or a goodbye time?.",
+    prompt: "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? Hint: The puppet just arrived. Is this a hello time or a goodbye time?",
     choices: kChoices(["Wave and say or press hola","Turn around and walk away","Wave and say or press adiós"], 0),
   }, [
     "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? One step at a time: I show one, then you try one.",
@@ -369,7 +369,7 @@ const activities: Activity[] = [
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-guided", title: "Move when you hear a classroom cue: try it together",
     skillId: S_aivoWorldLanguagesKFollowOneStepCommands, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-k-follow-one-step-commands","steps"],
-    prompt: "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? Hint: Look at my hands. What are they doing while I say the word?.",
+    prompt: "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? Hint: Look at my hands. What are they doing while I say the word?",
     choices: kChoices(["The sit-down card, or sitting down","The clap card, or clapping your hands","The stand-up card, or standing up"], 1),
   }, [
     "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? One step at a time: I show one, then you try one.",
@@ -671,7 +671,7 @@ const activities: Activity[] = [
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-guided", title: "Show your part in a class rhyme: try it together",
     skillId: S_aivoWorldLanguagesKPerformSongGestures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-k-perform-song-gestures","steps"],
-    prompt: "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? Hint: Bailar means dance. What does a dancing hand do?.",
+    prompt: "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? Hint: Bailar means dance. What does a dancing hand do?",
     choices: kChoices(["Hide your hand behind your back","Wiggle your hand in the air, or press the dancing-line button","Make a fist and hold it still"], 1),
   }, [
     "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? One step at a time: I show one, then you try one.",
@@ -873,7 +873,7 @@ const activities: Activity[] = [
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-guided", title: "Share a favorite picture with the class: try it together",
     skillId: S_aivoWorldLanguagesKShowNameFavorite, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-k-show-name-favorite","steps"],
-    prompt: "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? Hint: Look at your picture. Is it a cat, a dog or a color?.",
+    prompt: "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? Hint: Look at your picture. Is it a cat, a dog or a color?",
     choices: kChoices(["Gato (cat)","Perro (dog)","Azul (blue)"], 1),
   }, [
     "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? One step at a time: I show one, then you try one.",
@@ -974,7 +974,7 @@ const activities: Activity[] = [
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-guided", title: "Tag a place where you notice the language: try it together",
     skillId: S_aivoWorldLanguagesKSpotLanguageAround, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-world-languages-k-spot-language-around","steps"],
-    prompt: "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? Hint: Look at the shopping carts. Where do we push carts?.",
+    prompt: "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? Hint: Look at the shopping carts. Where do we push carts?",
     choices: kChoices(["The playground card","The grocery store card","The bus stop card"], 1),
   }, [
     "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? One step at a time: I show one, then you try one.",

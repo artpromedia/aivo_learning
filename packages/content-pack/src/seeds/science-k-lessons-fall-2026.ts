@@ -76,7 +76,7 @@ const activities: Activity[] = [
     id: "science-k-aivo-science-k-ask-with-question-card-guided", title: "Ask a question about what you notice: try it together",
     skillId: S_aivoScienceKAskWithQuestionCard, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-k-ask-with-question-card","steps"],
-    prompt: "The grown-up puts a shiny magnet on the table. You want to know its name. Which card do you tap to ask? Hint: You want the name. Which card asks for a name?.",
+    prompt: "The grown-up puts a shiny magnet on the table. You want to know its name. Which card do you tap to ask? Hint: You want the name. Which card asks for a name?",
     choices: kChoices(["The eye card that asks what is it","The hands card that asks what does it do","The sun card from the weather chart"], 0),
   }, [
     "The grown-up puts a shiny magnet on the table. You want to know its name. Which card do you tap to ask? One step at a time: I show one, then you try one.",
@@ -177,7 +177,7 @@ const activities: Activity[] = [
     id: "science-k-aivo-science-k-measure-with-cubes-guided", title: "Measure length with snap cubes: try it together",
     skillId: S_aivoScienceKMeasureWithCubes, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-k-measure-with-cubes","steps"],
-    prompt: "Look at the two cube lines beside the marker. One line has the cubes touching end to end. The other line has big spaces between the cubes. Which line measures the marker the right way? Hint: Touch the cubes. Can you fit a finger in between any of them?.",
+    prompt: "Look at the two cube lines beside the marker. One line has the cubes touching end to end. The other line has big spaces between the cubes. Which line measures the marker the right way? Hint: Touch the cubes. Can you fit a finger in between any of them?",
     choices: kChoices(["The line with big spaces between cubes","The line with cubes touching end to end","Both lines measure it the same"], 1),
   }, [
     "Look at the two cube lines beside the marker. One line has the cubes touching end to end. The other line has big spaces between the cubes. Which line measures the marker the right way? One step at a time: I show one, then you try one.",
@@ -377,7 +377,7 @@ const activities: Activity[] = [
     id: "science-k-aivo-science-k-record-two-features-guided", title: "Look closely and record two things: try it together",
     skillId: S_aivoScienceKRecordTwoFeatures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-science-k-record-two-features","steps"],
-    prompt: "You look at the shell with the hand lens and see bumpy ridges. You already placed the bumpy label. Now you see brown stripes. Which label goes next to the shell? Hint: Look again through the lens. Are those lines or dots on the shell?.",
+    prompt: "You look at the shell with the hand lens and see bumpy ridges. You already placed the bumpy label. Now you see brown stripes. Which label goes next to the shell? Hint: Look again through the lens. Are those lines or dots on the shell?",
     choices: kChoices(["The spots label","The holes label","The stripes label"], 2),
   }, [
     "You look at the shell with the hand lens and see bumpy ridges. You already placed the bumpy label. Now you see brown stripes. Which label goes next to the shell? One step at a time: I show one, then you try one.",
@@ -578,7 +578,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-2-ets1-2-guided", title: "Draw or build a solution shape: try it together",
     skillId: S_ngssK2Ets12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-2","steps"],
-    prompt: "Here is the flag on a straw stuck into a wide flat clay base, and it is standing up. Which part of the model stops the flag from tipping? Hint: Look at the bottom. What is wide and touching the table?.",
+    prompt: "Here is the flag on a straw stuck into a wide flat clay base, and it is standing up. Which part of the model stops the flag from tipping? Hint: Look at the bottom. What is wide and touching the table?",
     choices: kChoices(["The paper flag at the top","The wide flat clay at the bottom","The straw in the middle"], 1),
   }, [
     "Here is the flag on a straw stuck into a wide flat clay base, and it is standing up. Which part of the model stops the flag from tipping? One step at a time: I show one, then you try one.",
@@ -678,7 +678,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-2-ets1-3-guided", title: "Compare two solutions' test results: try it together",
     skillId: S_ngssK2Ets13, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-2-ets1-3","steps"],
-    prompt: "Look at the test chart. The paper-plate umbrella has a star under the raindrop and no star under the wind. Which part of the test did the plate umbrella do better on? Hint: Find the star in the plate row. What picture is above the star?.",
+    prompt: "Look at the test chart. The paper-plate umbrella has a star under the raindrop and no star under the wind. Which part of the test did the plate umbrella do better on? Hint: Find the star in the plate row. What picture is above the star?",
     choices: kChoices(["The rain test","The wind test","It did the same on both"], 0),
   }, [
     "Look at the test chart. The paper-plate umbrella has a star under the raindrop and no star under the wind. Which part of the test did the plate umbrella do better on? One step at a time: I show one, then you try one.",
@@ -779,7 +779,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ess2-1-guided", title: "Watch and chart the weather: try it together",
     skillId: S_ngssKEss21, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ess2-1","steps"],
-    prompt: "Look out the window. The sky is blue and bright, and the sun is shining with no clouds. Which symbol card goes in today's pocket? Hint: Is the sky bright or gray? Is anything falling from it?.",
+    prompt: "Look out the window. The sky is blue and bright, and the sun is shining with no clouds. Which symbol card goes in today's pocket? Hint: Is the sky bright or gray? Is anything falling from it?",
     choices: kChoices(["The snow card","The rain card","The sun card"], 2),
   }, [
     "Look out the window. The sky is blue and bright, and the sun is shining with no clouds. Which symbol card goes in today's pocket? One step at a time: I show one, then you try one.",
@@ -880,7 +880,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ess2-2-guided", title: "Living things change their surroundings: try it together",
     skillId: S_ngssKEss22, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ess2-2","steps"],
-    prompt: "Look at the picture of the beaver piling sticks and mud across the stream until the water makes a pond. What change did the beaver make? Hint: Look at the water before and after the sticks. What is different?.",
+    prompt: "Look at the picture of the beaver piling sticks and mud across the stream until the water makes a pond. What change did the beaver make? Hint: Look at the water before and after the sticks. What is different?",
     choices: kChoices(["It made the stream into a pond for its home","It painted the sticks","It made the sun come out"], 0),
   }, [
     "Look at the picture of the beaver piling sticks and mud across the stream until the water makes a pond. What change did the beaver make? One step at a time: I show one, then you try one.",
@@ -981,7 +981,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ess3-1-guided", title: "Where plants and animals live: try it together",
     skillId: S_ngssKEss31, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ess3-1","steps"],
-    prompt: "Here is the fish card. A fish needs water to breathe and swim. Where on the habitat mat does the fish card go? Hint: Which part of the mat is full of water?.",
+    prompt: "Here is the fish card. A fish needs water to breathe and swim. Where on the habitat mat does the fish card go? Hint: Which part of the mat is full of water?",
     choices: kChoices(["In the sandy desert","In the pond","On the icy land"], 1),
   }, [
     "Here is the fish card. A fish needs water to breathe and swim. Where on the habitat mat does the fish card go? One step at a time: I show one, then you try one.",
@@ -1082,7 +1082,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ess3-2-guided", title: "Ask about weather warnings: try it together",
     skillId: S_ngssKEss32, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ess3-2","steps"],
-    prompt: "Here is a forecast picture with a dark storm cloud and lightning. You want to know when the storm will arrive. How can you ask? Hint: Use your question card. What do you want to know about the storm?.",
+    prompt: "Here is a forecast picture with a dark storm cloud and lightning. You want to know when the storm will arrive. How can you ask? Hint: Use your question card. What do you want to know about the storm?",
     choices: kChoices(["Point to the question card or say, when will the storm come?","Put the picture in the recycling bin","Draw a sun on the picture"], 0),
   }, [
     "Here is a forecast picture with a dark storm cloud and lightning. You want to know when the storm will arrive. How can you ask? One step at a time: I show one, then you try one.",
@@ -1183,7 +1183,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ess3-3-guided", title: "Care for land, water, air, and living things: try it together",
     skillId: S_ngssKEss33, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ess3-3","steps"],
-    prompt: "Here is a card showing a wrapper dropped in the grass by the pond, and here is one showing the wrapper put in the trash can. Which card goes on the helps-nature mat? Hint: Which picture keeps the pond and grass clean for the ducks?.",
+    prompt: "Here is a card showing a wrapper dropped in the grass by the pond, and here is one showing the wrapper put in the trash can. Which card goes on the helps-nature mat? Hint: Which picture keeps the pond and grass clean for the ducks?",
     choices: kChoices(["The wrapper dropped in the grass","The wrapper put in the trash can","Neither one helps"], 1),
   }, [
     "Here is a card showing a wrapper dropped in the grass by the pond, and here is one showing the wrapper put in the trash can. Which card goes on the helps-nature mat? One step at a time: I show one, then you try one.",
@@ -1284,7 +1284,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ls1-1-guided", title: "What living things need: try it together",
     skillId: S_ngssKLs11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ls1-1","steps"],
-    prompt: "Here is the picture card of a rabbit. Which need cards go with the rabbit? Hint: Think about our pet. What do we give an animal every day?.",
+    prompt: "Here is the picture card of a rabbit. Which need cards go with the rabbit? Hint: Think about our pet. What do we give an animal every day?",
     choices: kChoices(["Food and water","Light only","Nothing, rabbits do not need anything"], 0),
   }, [
     "Here is the picture card of a rabbit. Which need cards go with the rabbit? One step at a time: I show one, then you try one.",
@@ -1486,7 +1486,7 @@ const activities: Activity[] = [
     id: "science-k-ngss-k-ps3-2-guided", title: "Reduce sunlight warming with shade: try it together",
     skillId: S_ngssKPs32, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ngss-k-ps3-2","steps"],
-    prompt: "You put the cardboard roof over one bear and left the other bear in the open sun. After a while you touch both. Which bear feels cooler? Hint: Which bear has the sunlight blocked from touching it?.",
+    prompt: "You put the cardboard roof over one bear and left the other bear in the open sun. After a while you touch both. Which bear feels cooler? Hint: Which bear has the sunlight blocked from touching it?",
     choices: kChoices(["The bear under the cardboard roof","The bear in the open sun","They feel the same"], 0),
   }, [
     "You put the cardboard roof over one bear and left the other bear in the open sun. After a while you touch both. Which bear feels cooler? One step at a time: I show one, then you try one.",

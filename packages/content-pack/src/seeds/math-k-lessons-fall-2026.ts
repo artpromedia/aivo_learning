@@ -92,7 +92,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-cc-a-1-guided", title: "Count to 100 by ones and tens: try it together",
     skillId: S_ccssMathKCcA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-cc-a-1","steps"],
-    prompt: "We are counting by ones on the hundred chart and my pointer is on 29. Which number does the pointer land on next? Hint: After nine in a row we hop down to the next row. What comes right after twenty-nine?.",
+    prompt: "We are counting by ones on the hundred chart and my pointer is on 29. Which number does the pointer land on next? Hint: After nine in a row we hop down to the next row. What comes right after twenty-nine?",
     choices: kChoices(["Twenty","Forty","Thirty"], 2),
   }, [
     "We are counting by ones on the hundred chart and my pointer is on 29. Which number does the pointer land on next? One step at a time: I show one, then you try one.",
@@ -193,7 +193,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-cc-a-2-guided", title: "Count forward from any number: try it together",
     skillId: S_ccssMathKCcA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-cc-a-2","steps"],
-    prompt: "The frog is sitting on 14 and the grown-up says, count on from here. Which numbers come next? Hint: The frog does not go back to the start. What is one hop past fourteen?.",
+    prompt: "The frog is sitting on 14 and the grown-up says, count on from here. Which numbers come next? Hint: The frog does not go back to the start. What is one hop past fourteen?",
     choices: kChoices(["One, two, three, four, five","Fifteen, sixteen, seventeen, eighteen, nineteen","Thirteen, twelve, eleven, ten, nine"], 1),
   }, [
     "The frog is sitting on 14 and the grown-up says, count on from here. Which numbers come next? One step at a time: I show one, then you try one.",
@@ -495,7 +495,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-cc-b-4b-guided", title: "The last number counted tells how many: try it together",
     skillId: S_ccssMathKCcB4b, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-cc-b-4b","steps"],
-    prompt: "We counted the crayons on the mat together: one, two, three, four, five. Now I ask you, how many crayons are there? Hint: What was the last number we said when we counted?.",
+    prompt: "We counted the crayons on the mat together: one, two, three, four, five. Now I ask you, how many crayons are there? Hint: What was the last number we said when we counted?",
     choices: kChoices(["One","Five","Six"], 1),
   }, [
     "We counted the crayons on the mat together: one, two, three, four, five. Now I ask you, how many crayons are there? One step at a time: I show one, then you try one.",
@@ -596,7 +596,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-cc-b-4c-guided", title: "The next number means one more: try it together",
     skillId: S_ccssMathKCcB4c, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-cc-b-4c","steps"],
-    prompt: "Our tower has six cubes and we just counted it. I click one more cube on. How many cubes are in the tower now? Hint: Look at the number path. What number comes right after six?.",
+    prompt: "Our tower has six cubes and we just counted it. I click one more cube on. How many cubes are in the tower now? Hint: Look at the number path. What number comes right after six?",
     choices: kChoices(["Six","Seven","Eight"], 1),
   }, [
     "Our tower has six cubes and we just counted it. I click one more cube on. How many cubes are in the tower now? One step at a time: I show one, then you try one.",
@@ -898,7 +898,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-cc-c-7-guided", title: "Compare written numbers 1–10: try it together",
     skillId: S_ccssMathKCcC7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-cc-c-7","steps"],
-    prompt: "Here are the cards 2 and 7. Find them both on the number path. Which card is greater? Hint: Which number do you say later when you count from one?.",
+    prompt: "Here are the cards 2 and 7. Find them both on the number path. Which card is greater? Hint: Which number do you say later when you count from one?",
     choices: kChoices(["The 7 card, it is farther along the path","The 2 card, it comes first","They are the same"], 0),
   }, [
     "Here are the cards 2 and 7. Find them both on the number path. Which card is greater? One step at a time: I show one, then you try one.",
@@ -1201,7 +1201,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-g-a-3-guided", title: "Tell flat shapes from solid shapes: try it together",
     skillId: S_ccssMathKGA3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-g-a-3","steps"],
-    prompt: "Here is a soup can shape, a cylinder. You can wrap your hand all the way around it and it rolls. Which tray does it go on? Hint: Can you hold it in your fist, or does it lie flat like paper?.",
+    prompt: "Here is a soup can shape, a cylinder. You can wrap your hand all the way around it and it rolls. Which tray does it go on? Hint: Can you hold it in your fist, or does it lie flat like paper?",
     choices: kChoices(["The blue tray for flat shapes","The green tray for solid shapes","Either tray"], 1),
   }, [
     "Here is a soup can shape, a cylinder. You can wrap your hand all the way around it and it rolls. Which tray does it go on? One step at a time: I show one, then you try one.",
@@ -1604,7 +1604,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-md-a-1-guided", title: "Describe measurable attributes: try it together",
     skillId: S_ccssMathKMdA1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-md-a-1","steps"],
-    prompt: "Look at this long ribbon. The grown-up asks what we could measure about the ribbon. Which answer names something we can measure? Hint: Which answer could be more or less, like a lot or a little?.",
+    prompt: "Look at this long ribbon. The grown-up asks what we could measure about the ribbon. Which answer names something we can measure? Hint: Which answer could be more or less, like a lot or a little?",
     choices: kChoices(["How long it is","Its name","What color it is"], 0),
   }, [
     "Look at this long ribbon. The grown-up asks what we could measure about the ribbon. Which answer names something we can measure? One step at a time: I show one, then you try one.",
@@ -1705,7 +1705,7 @@ const activities: Activity[] = [
     id: "math-k-ccss-math-k-md-a-2-guided", title: "Compare two objects directly: try it together",
     skillId: S_ccssMathKMdA2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-math-k-md-a-2","steps"],
-    prompt: "We line up the two crayons with their bottoms on the tape line. The blue crayon's top sticks out past the red one. Which crayon is longer? Hint: Look at the tops. Which crayon reaches farther past the other?.",
+    prompt: "We line up the two crayons with their bottoms on the tape line. The blue crayon's top sticks out past the red one. Which crayon is longer? Hint: Look at the tops. Which crayon reaches farther past the other?",
     choices: kChoices(["The red crayon","The blue crayon","They are the same"], 1),
   }, [
     "We line up the two crayons with their bottoms on the tape line. The blue crayon's top sticks out past the red one. Which crayon is longer? One step at a time: I show one, then you try one.",

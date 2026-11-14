@@ -501,7 +501,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-first-next-last-year-guided", title: "First, next, last: try it together",
     skillId: S_aivoSocialStudiesKFirstNextLastYear, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-first-next-last-year","steps"],
-    prompt: "Here are the name-tag photo, the leaf-walk photo and the garden photo. Which photo goes in the first spot on the strip? Hint: Think about the day we met each other and learned where our cubbies were. Which photo shows that day?.",
+    prompt: "Here are the name-tag photo, the leaf-walk photo and the garden photo. Which photo goes in the first spot on the strip? Hint: Think about the day we met each other and learned where our cubbies were. Which photo shows that day?",
     choices: kChoices(["The garden planting photo","The leaf walk photo","The name-tag first-day photo"], 2),
   }, [
     "Here are the name-tag photo, the leaf-walk photo and the garden photo. Which photo goes in the first spot on the strip? One step at a time: I show one, then you try one.",
@@ -601,7 +601,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-land-water-sort-guided", title: "Land or water: try it together",
     skillId: S_aivoSocialStudiesKLandWaterSort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-land-water-sort","steps"],
-    prompt: "Here is the picture of the thick forest with tall trees and a dirt path. Which board does it go on? Hint: Could you walk on it with your shoes, or would you need a boat?.",
+    prompt: "Here is the picture of the thick forest with tall trees and a dirt path. Which board does it go on? Hint: Could you walk on it with your shoes, or would you need a boat?",
     choices: kChoices(["The blue water board","The green land board","Halfway between the two boards"], 1),
   }, [
     "Here is the picture of the thick forest with tall trees and a dirt path. Which board does it go on? One step at a time: I show one, then you try one.",
@@ -702,7 +702,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-long-ago-today-objects-guided", title: "Long ago or today: try it together",
     skillId: S_aivoSocialStudiesKLongAgoTodayObjects, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-long-ago-today-objects","steps"],
-    prompt: "Here is a picture of a wooden washboard that people rubbed clothes on to get them clean. Which board does the washboard go on? Hint: Do we rub our clothes clean on a board today, or do we use a machine?.",
+    prompt: "Here is a picture of a wooden washboard that people rubbed clothes on to get them clean. Which board does the washboard go on? Hint: Do we rub our clothes clean on a board today, or do we use a machine?",
     choices: kChoices(["The long-ago board","The today board","It does not go on either board"], 0),
   }, [
     "Here is a picture of a wooden washboard that people rubbed clothes on to get them clean. Which board does the washboard go on? One step at a time: I show one, then you try one.",
@@ -903,7 +903,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-match-school-helpers-guided", title: "Match school helpers to their jobs: try it together",
     skillId: S_aivoSocialStudiesKMatchSchoolHelpers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-match-school-helpers","steps"],
-    prompt: "Here is the photo of the custodian in work clothes with a ring of keys. Which job card goes with the custodian? Hint: Who cleans up when juice spills on the floor at lunch?.",
+    prompt: "Here is the photo of the custodian in work clothes with a ring of keys. Which job card goes with the custodian? Hint: Who cleans up when juice spills on the floor at lunch?",
     choices: kChoices(["The bandage card","The book cart card","The mop card"], 2),
   }, [
     "Here is the photo of the custodian in work clothes with a ring of keys. Which job card goes with the custodian? One step at a time: I show one, then you try one.",
@@ -1104,7 +1104,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-photo-drawing-sort-guided", title: "Photo or drawing: try it together",
     skillId: S_aivoSocialStudiesKPhotoDrawingSort, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-photo-drawing-sort","steps"],
-    prompt: "Here is a picture of the climbing bars. You can see every bolt, a shadow on the ground and a real cloud. Which board does it go on? Hint: Does it look like what your eyes see when you stand at the climbing bars, or like something made with crayons?.",
+    prompt: "Here is a picture of the climbing bars. You can see every bolt, a shadow on the ground and a real cloud. Which board does it go on? Hint: Does it look like what your eyes see when you stand at the climbing bars, or like something made with crayons?",
     choices: kChoices(["The drawing board with the crayon","The photograph board with the camera","Neither board"], 1),
   }, [
     "Here is a picture of the climbing bars. You can see every bolt, a shadow on the ground and a real cloud. Which board does it go on? One step at a time: I show one, then you try one.",
@@ -1205,7 +1205,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-question-card-pick-guided", title: "Pick a question to ask: try it together",
     skillId: S_aivoSocialStudiesKQuestionCardPick, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-question-card-pick","steps"],
-    prompt: "You are holding the mystery bag and you want to know what the lumpy thing inside is. Which question card do you pick? Hint: You want to know what the thing is. Which card has the word that starts your wondering?.",
+    prompt: "You are holding the mystery bag and you want to know what the lumpy thing inside is. Which question card do you pick? Hint: You want to know what the thing is. Which card has the word that starts your wondering?",
     choices: kChoices(["The who card with the face","The where card with the map pin","The what card with the question-mark box"], 2),
   }, [
     "You are holding the mystery bag and you want to know what the lumpy thing inside is. Which question card do you pick? One step at a time: I show one, then you try one.",
@@ -1305,7 +1305,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-sort-needs-wants-guided", title: "Sort needs and wants: try it together",
     skillId: S_aivoSocialStudiesKSortNeedsWants, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-sort-needs-wants","steps"],
-    prompt: "Here are two cards: a glass of water and a bag of candy. A person must have one of them to stay healthy. Which card is the need? Hint: Which one would make you sick to go without for days and days?.",
+    prompt: "Here are two cards: a glass of water and a bag of candy. A person must have one of them to stay healthy. Which card is the need? Hint: Which one would make you sick to go without for days and days?",
     choices: kChoices(["The glass of water","The bag of candy","Both are needs"], 0),
   }, [
     "Here are two cards: a glass of water and a bag of candy. A person must have one of them to stay healthy. Which card is the need? One step at a time: I show one, then you try one.",
@@ -1406,7 +1406,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-sort-rule-cards-guided", title: "Sort actions that follow our rules: try it together",
     skillId: S_aivoSocialStudiesKSortRuleCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-sort-rule-cards","steps"],
-    prompt: "Here is a picture of a child with one hand up high, waiting for the teacher to call on them. Which board does it go on? Hint: Think about our raise-your-hand rule. Is this child doing it?.",
+    prompt: "Here is a picture of a child with one hand up high, waiting for the teacher to call on them. Which board does it go on? Hint: Think about our raise-your-hand rule. Is this child doing it?",
     choices: kChoices(["The follows-our-rules board","The breaks-our-rules board","In the middle, because it is both"], 0),
   }, [
     "Here is a picture of a child with one hand up high, waiting for the teacher to call on them. Which board does it go on? One step at a time: I show one, then you try one.",
@@ -1507,7 +1507,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-spend-save-jars-guided", title: "Spend jar or save jar: try it together",
     skillId: S_aivoSocialStudiesKSpendSaveJars, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-spend-save-jars","steps"],
-    prompt: "You earned two tokens and you want to buy a sticker from the class store today. Which jar do you put your tokens in? Hint: You want something small right now. Which jar is for right now?.",
+    prompt: "You earned two tokens and you want to buy a sticker from the class store today. Which jar do you put your tokens in? Hint: You want something small right now. Which jar is for right now?",
     choices: kChoices(["The save jar with the teddy bear","The spend jar with the sticker","Keep them in your pocket"], 1),
   }, [
     "You earned two tokens and you want to buy a sticker from the class store today. Which jar do you put your tokens in? One step at a time: I show one, then you try one.",
@@ -1708,7 +1708,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-walk-the-route-guided", title: "Follow a picture map: try it together",
     skillId: S_aivoSocialStudiesKWalkTheRoute, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-walk-the-route","steps"],
-    prompt: "We are standing at our classroom door with the map. Which landmark do you put your finger on before we start walking? Hint: Follow the path on the map from our room. What is the very first picture you touch?.",
+    prompt: "We are standing at our classroom door with the map. Which landmark do you put your finger on before we start walking? Hint: Follow the path on the map from our room. What is the very first picture you touch?",
     choices: kChoices(["The library door, because that is where we end","The water fountain, because it is the first picture on the path","The office door, because it is in the middle"], 1),
   }, [
     "We are standing at our classroom door with the map. Which landmark do you put your finger on before we start walking? One step at a time: I show one, then you try one.",
@@ -1809,7 +1809,7 @@ const activities: Activity[] = [
     id: "social-studies-k-aivo-social-studies-k-where-money-comes-from-guided", title: "Where money comes from: try it together",
     skillId: S_aivoSocialStudiesKWhereMoneyComesFrom, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-social-studies-k-where-money-comes-from","steps"],
-    prompt: "In the story, Sam's uncle mails a birthday card with a shiny coin taped inside. Which space on the board does Sam's money belong in? Hint: Did Sam work for the coin, or did someone give it to him for a special day?.",
+    prompt: "In the story, Sam's uncle mails a birthday card with a shiny coin taped inside. Which space on the board does Sam's money belong in? Hint: Did Sam work for the coin, or did someone give it to him for a special day?",
     choices: kChoices(["The chores space","The gift space","The allowance space"], 1),
   }, [
     "In the story, Sam's uncle mails a birthday card with a shiny coin taped inside. Which space on the board does Sam's money belong in? One step at a time: I show one, then you try one.",
@@ -1909,7 +1909,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-depth-2-geo-2-photographs-guided", title: "Pair a photo with the map: try it together",
     skillId: S_c3Depth2Geo2Photographs, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-depth-2-geo-2-photographs","steps"],
-    prompt: "Here is the photograph of tomato plants growing in wooden boxes next to a fence. Where on the school map does this photo go? Hint: Look at what is in the photo. Where at our school do plants grow in boxes?.",
+    prompt: "Here is the photograph of tomato plants growing in wooden boxes next to a fence. Where on the school map does this photo go? Hint: Look at what is in the photo. Where at our school do plants grow in boxes?",
     choices: kChoices(["On the slide shape at the playground","On the garden rectangles by the fence","On the door shape at the front entrance"], 1),
   }, [
     "Here is the photograph of tomato plants growing in wooden boxes next to a fence. Where on the school map does this photo go? One step at a time: I show one, then you try one.",
@@ -2009,7 +2009,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d1-q1-guided", title: "Ask a compelling question about people or events: try it together",
     skillId: S_c3K2D1Q1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d1-q1","steps"],
-    prompt: "You love playing tag and hopscotch at recess. Which big question would you most want to find out about, because it connects to something you love? Hint: Which card has a picture of children playing?.",
+    prompt: "You love playing tag and hopscotch at recess. Which big question would you most want to find out about, because it connects to something you love? Hint: Which card has a picture of children playing?",
     choices: kChoices(["What games did children play long ago?","Who built our school?","Where did our grandparents live as kids?"], 0),
   }, [
     "You love playing tag and hopscotch at recess. Which big question would you most want to find out about, because it connects to something you love? One step at a time: I show one, then you try one.",
@@ -2210,7 +2210,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d1-q3-guided", title: "Facts that go with a small question: try it together",
     skillId: S_c3K2D1Q3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d1-q3","steps"],
-    prompt: "Our small question is: what does our class fish need every day? Here is a card showing clean water being poured into the tank. Where does this fact card go? Hint: Think about the fish tank. Does clean water matter for the fish every day?.",
+    prompt: "Our small question is: what does our class fish need every day? Here is a card showing clean water being poured into the tank. Where does this fact card go? Hint: Think about the fish tank. Does clean water matter for the fish every day?",
     choices: kChoices(["With the fish question, because fish need clean water","On the does-not-belong tray","In the trash"], 0),
   }, [
     "Our small question is: what does our class fish need every day? Here is a card showing clean water being poured into the tank. Where does this fact card go? One step at a time: I show one, then you try one.",
@@ -2311,7 +2311,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d1-q4-guided", title: "Small questions help big questions: try it together",
     skillId: S_c3K2D1Q4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d1-q4","steps"],
-    prompt: "Our big question is how helpers keep our school safe. Here is a small question card: why does the nurse check our temperature? Which pile does it go on? Hint: Is the nurse a helper? Does checking temperature keep kids healthy and safe?.",
+    prompt: "Our big question is how helpers keep our school safe. Here is a small question card: why does the nurse check our temperature? Which pile does it go on? Hint: Is the nurse a helper? Does checking temperature keep kids healthy and safe?",
     choices: kChoices(["The helps-our-big-question pile","The different-topic pile","Neither pile"], 0),
   }, [
     "Our big question is how helpers keep our school safe. Here is a small question card: why does the nurse check our temperature? Which pile does it go on? One step at a time: I show one, then you try one.",
@@ -2412,7 +2412,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d1-q5-guided", title: "Which clue will help: try it together",
     skillId: S_c3K2D1Q5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d1-q5","steps"],
-    prompt: "Our class question is: where is the nurse's office in our school? Which source card will help us find the answer? Hint: The question starts with where. Which source shows where places are?.",
+    prompt: "Our class question is: where is the nurse's office in our school? Which source card will help us find the answer? Hint: The question starts with where. Which source shows where places are?",
     choices: kChoices(["The old photo card","The map card","The book about bees"], 1),
   }, [
     "Our class question is: where is the nurse's office in our school? Which source card will help us find the answer? One step at a time: I show one, then you try one.",
@@ -2513,7 +2513,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-civ-10-guided", title: "My idea and your idea: try it together",
     skillId: S_c3K2D2Civ10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-civ-10","steps"],
-    prompt: "You clipped your name under the apple slices. Your friend Ana clipped hers under the banana. Are your ideas the same or different? Hint: Look at the two clips. Are they under the same picture?.",
+    prompt: "You clipped your name under the apple slices. Your friend Ana clipped hers under the banana. Are your ideas the same or different? Hint: Look at the two clips. Are they under the same picture?",
     choices: kChoices(["Different, because one is apple and one is banana","The same, because both are fruit","Nobody can tell"], 0),
   }, [
     "You clipped your name under the apple slices. Your friend Ana clipped hers under the banana. Are your ideas the same or different? One step at a time: I show one, then you try one.",
@@ -2613,7 +2613,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-civ-11-guided", title: "Decide something together: try it together",
     skillId: S_c3K2D2Civ11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-civ-11","steps"],
-    prompt: "We are starting our class decision about where to walk. Which step comes first? Hint: Before anyone can vote, what do they need to see on the chart?.",
+    prompt: "We are starting our class decision about where to walk. Which step comes first? Hint: Before anyone can vote, what do they need to see on the chart?",
     choices: kChoices(["Count the votes","List the choices on the chart","Go on the walk"], 1),
   }, [
     "We are starting our class decision about where to walk. Which step comes first? One step at a time: I show one, then you try one.",
@@ -2713,7 +2713,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-civ-12-guided", title: "Rules in different public places: try it together",
     skillId: S_c3K2D2Civ12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-civ-12","steps"],
-    prompt: "Here is the rule card that shows a finger over lips for quiet voices. Which public place board does this rule belong on? Hint: Where do people read and need it to be quiet?.",
+    prompt: "Here is the rule card that shows a finger over lips for quiet voices. Which public place board does this rule belong on? Hint: Where do people read and need it to be quiet?",
     choices: kChoices(["The playground board","The library board","The street crossing board"], 1),
   }, [
     "Here is the rule card that shows a finger over lips for quiet voices. Which public place board does this rule belong on? One step at a time: I show one, then you try one.",
@@ -2814,7 +2814,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-civ-14-guided", title: "People make our community better: try it together",
     skillId: S_c3K2D2Civ14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-civ-14","steps"],
-    prompt: "Here are the before card and the after card of the corner lot, and three helper cards. Which helpers made the corner lot into a garden? Hint: Look at what is in the after picture. Who is holding the things that made it?.",
+    prompt: "Here are the before card and the after card of the corner lot, and three helper cards. Which helpers made the corner lot into a garden? Hint: Look at what is in the after picture. Who is holding the things that made it?",
     choices: kChoices(["The neighbors with shovels and flower pots","A child eating lunch at a table","A bus driver stopping at the corner"], 0),
   }, [
     "Here are the before card and the after card of the corner lot, and three helper cards. Which helpers made the corner lot into a garden? One step at a time: I show one, then you try one.",
@@ -3419,7 +3419,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-civ-8-guided", title: "Fair for everyone: try it together",
     skillId: S_c3K2D2Civ8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-civ-8","steps"],
-    prompt: "Here is a card: every child in the group gets two crackers at snack. Which mat does this card go on? Hint: Did everyone get the same?.",
+    prompt: "Here is a card: every child in the group gets two crackers at snack. Which mat does this card go on? Hint: Did everyone get the same?",
     choices: kChoices(["The unfair mat","The fair mat","The snack basket"], 1),
   }, [
     "Here is a card: every child in the group gets two crackers at snack. Which mat does this card go on? One step at a time: I show one, then you try one.",
@@ -3621,7 +3621,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-10-guided", title: "Saving for later: try it together",
     skillId: S_c3K2D2Eco10, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-10","steps"],
-    prompt: "It is day three. Lena has three tokens in her jar and wants the six-token kite. Why does she keep her tokens instead of buying a sticker today? Hint: Look at the kite price card. Does Lena have enough yet?.",
+    prompt: "It is day three. Lena has three tokens in her jar and wants the six-token kite. Why does she keep her tokens instead of buying a sticker today? Hint: Look at the kite price card. Does Lena have enough yet?",
     choices: kChoices(["Because she does not like stickers","Because she wants to have enough tokens for the kite later","Because the sticker shop is closed"], 1),
   }, [
     "It is day three. Lena has three tokens in her jar and wants the six-token kite. Why does she keep her tokens instead of buying a sticker today? One step at a time: I show one, then you try one.",
@@ -3721,7 +3721,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-12-guided", title: "Things the town gives everyone: try it together",
     skillId: S_c3K2D2Eco12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-12","steps"],
-    prompt: "Here is a card showing a pair of new sneakers. Which mat does it go on? Hint: Who paid for the sneakers at the store?.",
+    prompt: "Here is a card showing a pair of new sneakers. Which mat does it go on? Hint: Who paid for the sneakers at the store?",
     choices: kChoices(["The town-gives-everyone mat","The families-buy mat","Both mats"], 1),
   }, [
     "Here is a card showing a pair of new sneakers. Which mat does it go on? One step at a time: I show one, then you try one.",
@@ -3923,7 +3923,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-14-guided", title: "Trading with faraway places: try it together",
     skillId: S_c3K2D2Eco14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-14","steps"],
-    prompt: "Sunny Island has bananas and wants sweaters. Hill Country has wool sweaters and wants bananas. Which arrow goes from Sunny Island to Hill Country? Hint: What does Sunny Island have a lot of to send away?.",
+    prompt: "Sunny Island has bananas and wants sweaters. Hill Country has wool sweaters and wants bananas. Which arrow goes from Sunny Island to Hill Country? Hint: What does Sunny Island have a lot of to send away?",
     choices: kChoices(["The arrow carrying the banana card","The arrow carrying the sweater card","No arrow is needed"], 0),
   }, [
     "Sunny Island has bananas and wants sweaters. Hill Country has wool sweaters and wants bananas. Which arrow goes from Sunny Island to Hill Country? One step at a time: I show one, then you try one.",
@@ -4125,7 +4125,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-2-guided", title: "Good side and hard side of a choice: try it together",
     skillId: S_c3K2D2Eco2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-2","steps"],
-    prompt: "Yuki traded her crackers for orange slices. Which card goes on the hard-side board? Hint: What does Yuki not have anymore?.",
+    prompt: "Yuki traded her crackers for orange slices. Which card goes on the hard-side board? Hint: What does Yuki not have anymore?",
     choices: kChoices(["Yuki eating juicy oranges","Yuki with no crackers left","Omar smiling"], 1),
   }, [
     "Yuki traded her crackers for orange slices. Which card goes on the hard-side board? One step at a time: I show one, then you try one.",
@@ -4226,7 +4226,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-3-guided", title: "What it takes to make things: try it together",
     skillId: S_c3K2D2Eco3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-3","steps"],
-    prompt: "Here is the baker card. Which two cards belong with the baker? Hint: What is in the baker's hands, and what do bakers make?.",
+    prompt: "Here is the baker card. Which two cards belong with the baker? Hint: What is in the baker's hands, and what do bakers make?",
     choices: kChoices(["An oven and learning to knead dough","A tiny mirror and learning about teeth","A hose and learning when to water plants"], 0),
   }, [
     "Here is the baker card. Which two cards belong with the baker? One step at a time: I show one, then you try one.",
@@ -4528,7 +4528,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-6-guided", title: "Working to earn money: try it together",
     skillId: S_c3K2D2Eco6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-6","steps"],
-    prompt: "Here is a card of someone mowing a neighbor's lawn. Which card goes next to it? Hint: Is the person doing a job for someone else?.",
+    prompt: "Here is a card of someone mowing a neighbor's lawn. Which card goes next to it? Hint: Is the person doing a job for someone else?",
     choices: kChoices(["The no-pay card","The coin card for getting paid","A card of a sleeping cat"], 1),
   }, [
     "Here is a card of someone mowing a neighbor's lawn. Which card goes next to it? One step at a time: I show one, then you try one.",
@@ -4629,7 +4629,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-7-guided", title: "What it costs to make something: try it together",
     skillId: S_c3K2D2Eco7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-7","steps"],
-    prompt: "Here is the lemonade picture recipe. Which card shows something the maker had to buy? Hint: Which thing came from a store?.",
+    prompt: "Here is the lemonade picture recipe. Which card shows something the maker had to buy? Hint: Which thing came from a store?",
     choices: kChoices(["The sunshine","The lemons","The thirsty neighbor"], 1),
   }, [
     "Here is the lemonade picture recipe. Which card shows something the maker had to buy? One step at a time: I show one, then you try one.",
@@ -4730,7 +4730,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-eco-9-guided", title: "What a bank is for: try it together",
     skillId: S_c3K2D2Eco9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-eco-9","steps"],
-    prompt: "Omar wants his five tokens to be safe until next week. Which place should he choose? Hint: Which place keeps the tokens from blowing away or falling out?.",
+    prompt: "Omar wants his five tokens to be safe until next week. Which place should he choose? Hint: Which place keeps the tokens from blowing away or falling out?",
     choices: kChoices(["The playground bench","His pocket with the hole","The bank"], 2),
   }, [
     "Omar wants his five tokens to be safe until next week. Which place should he choose? One step at a time: I show one, then you try one.",
@@ -5032,7 +5032,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-geo-12-guided", title: "When a big storm comes: try it together",
     skillId: S_c3K2D2Geo12, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-geo-12","steps"],
-    prompt: "Here is a card of a street after a flood. Which thing can people not use right now? Hint: What is under the water?.",
+    prompt: "Here is a card of a street after a flood. Which thing can people not use right now? Hint: What is under the water?",
     choices: kChoices(["The road covered in water","The clouds in the sky","A rainbow"], 0),
   }, [
     "Here is a card of a street after a flood. Which thing can people not use right now? One step at a time: I show one, then you try one.",
@@ -5234,7 +5234,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-geo-4-guided", title: "Weather changes what we do: try it together",
     skillId: S_c3K2D2Geo4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-geo-4","steps"],
-    prompt: "Here is the rainy weather card with gray clouds. Which clothing card goes with it? Hint: What keeps you dry when water falls from the sky?.",
+    prompt: "Here is the rainy weather card with gray clouds. Which clothing card goes with it? Hint: What keeps you dry when water falls from the sky?",
     choices: kChoices(["Sunhat and sandals","Raincoat and rubber boots","Swimsuit and goggles"], 1),
   }, [
     "Here is the rainy weather card with gray clouds. Which clothing card goes with it? One step at a time: I show one, then you try one.",
@@ -5335,7 +5335,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-geo-5-guided", title: "People change places: try it together",
     skillId: S_c3K2D2Geo5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-geo-5","steps"],
-    prompt: "Look at the meadow before and after. Which thing did people add? Hint: Which thing was not in the before picture and had to be planted or built?.",
+    prompt: "Look at the meadow before and after. Which thing did people add? Hint: Which thing was not in the before picture and had to be planted or built?",
     choices: kChoices(["The stream","The row of apple trees","The clouds"], 1),
   }, [
     "Look at the meadow before and after. Which thing did people add? One step at a time: I show one, then you try one.",
@@ -5637,7 +5637,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-geo-8-guided", title: "City, town, and country life: try it together",
     skillId: S_c3K2D2Geo8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-geo-8","steps"],
-    prompt: "Here is a picture of a child collecting eggs from a hen house. Which mat does this picture belong on? Hint: Where do hens live, next to a farmhouse or up in an apartment building?.",
+    prompt: "Here is a picture of a child collecting eggs from a hen house. Which mat does this picture belong on? Hint: Where do hens live, next to a farmhouse or up in an apartment building?",
     choices: kChoices(["The countryside mat with the farm","The city mat with the tall buildings","It does not belong on either mat"], 0),
   }, [
     "Here is a picture of a child collecting eggs from a hen house. Which mat does this picture belong on? One step at a time: I show one, then you try one.",
@@ -5738,7 +5738,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-geo-9-guided", title: "Jobs that fit the place: try it together",
     skillId: S_c3K2D2Geo9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-geo-9","steps"],
-    prompt: "Here is the ski guide card: a person on skis showing people the way down a hill. Which scene does this job belong on? Hint: Skis slide on snow. Which scene has snow?.",
+    prompt: "Here is the ski guide card: a person on skis showing people the way down a hill. Which scene does this job belong on? Hint: Skis slide on snow. Which scene has snow?",
     choices: kChoices(["The sea scene","The flat fields scene","The snowy mountain scene"], 2),
   }, [
     "Here is the ski guide card: a person on skis showing people the way down a hill. Which scene does this job belong on? One step at a time: I show one, then you try one.",
@@ -5940,7 +5940,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-his-11-guided", title: "Who made this and when: try it together",
     skillId: S_c3K2D2His11, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-his-11","steps"],
-    prompt: "I am reading the back of the photo: Aunt Mei, 1962, Riverside Farm. Point to the clue that tells us WHERE the photo was taken. Hint: Where is a place. Which of the three is the name of a place?.",
+    prompt: "I am reading the back of the photo: Aunt Mei, 1962, Riverside Farm. Point to the clue that tells us WHERE the photo was taken. Hint: Where is a place. Which of the three is the name of a place?",
     choices: kChoices(["Aunt Mei","1962","Riverside Farm"], 2),
   }, [
     "I am reading the back of the photo: Aunt Mei, 1962, Riverside Farm. Point to the clue that tells us WHERE the photo was taken. One step at a time: I show one, then you try one.",
@@ -6140,7 +6140,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-his-14-guided", title: "Why did it happen?: try it together",
     skillId: S_c3K2D2His14, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-his-14","steps"],
-    prompt: "Listen again: the bean plants were drooping after a hot weekend with nobody to water them. Which card shows a reason the plants drooped? Hint: Think about what plants need to stay strong. What was missing over the weekend?.",
+    prompt: "Listen again: the bean plants were drooping after a hot weekend with nobody to water them. Which card shows a reason the plants drooped? Hint: Think about what plants need to stay strong. What was missing over the weekend?",
     choices: kChoices(["The plants heard loud music","The plants had no water","A new child joined our class"], 1),
   }, [
     "Listen again: the bean plants were drooping after a hot weekend with nobody to water them. Which card shows a reason the plants drooped? One step at a time: I show one, then you try one.",
@@ -6241,7 +6241,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-his-16-guided", title: "Pick the best reason: try it together",
     skillId: S_c3K2D2His16, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-his-16","steps"],
-    prompt: "Story: the playground was empty, the sky was grey, and there were puddles by the slide. Reason one is rain. Reason two is a beach trip. Which clue in the story supports the rain reason? Hint: What does rain leave on the ground after it stops?.",
+    prompt: "Story: the playground was empty, the sky was grey, and there were puddles by the slide. Reason one is rain. Reason two is a beach trip. Which clue in the story supports the rain reason? Hint: What does rain leave on the ground after it stops?",
     choices: kChoices(["The puddles by the slide","The children's lunch boxes","The color of the slide"], 0),
   }, [
     "Story: the playground was empty, the sky was grey, and there were puddles by the slide. Reason one is rain. Reason two is a beach trip. Which clue in the story supports the rain reason? One step at a time: I show one, then you try one.",
@@ -6342,7 +6342,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-his-3-guided", title: "Ask about people from the past: try it together",
     skillId: S_c3K2D2His3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-his-3","steps"],
-    prompt: "Think about Ms. Adaora and her book wagon. Which question card asks about WHAT she did? Hint: A good question is about the person in the story. Which one is about her wagon?.",
+    prompt: "Think about Ms. Adaora and her book wagon. Which question card asks about WHAT she did? Hint: A good question is about the person in the story. Which one is about her wagon?",
     choices: kChoices(["What is your favorite snack?","What did she put in the wagon?","What color is our classroom door?"], 1),
   }, [
     "Think about Ms. Adaora and her book wagon. Which question card asks about WHAT she did? One step at a time: I show one, then you try one.",
@@ -6442,7 +6442,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-his-4-guided", title: "How people long ago saw things: try it together",
     skillId: S_c3K2D2His4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-his-4","steps"],
-    prompt: "Think about the wagon trip long ago that took a whole day. What did the child back then think about the trip? Hint: The wagon went slowly all day long. Does that feel quick or like an adventure?.",
+    prompt: "Think about the wagon trip long ago that took a whole day. What did the child back then think about the trip? Hint: The wagon went slowly all day long. Does that feel quick or like an adventure?",
     choices: kChoices(["It was a quick, boring ride","It was a big, long adventure","It took no time at all"], 1),
   }, [
     "Think about the wagon trip long ago that took a whole day. What did the child back then think about the trip? One step at a time: I show one, then you try one.",
@@ -6643,7 +6643,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d2-his-9-guided", title: "Clues from the past: try it together",
     skillId: S_c3K2D2His9, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d2-his-9","steps"],
-    prompt: "Here is a letter written in curly handwriting to Dear Grandmother, dated long ago. Which tray does it go in? Hint: Did someone take this, hold this, or write this?.",
+    prompt: "Here is a letter written in curly handwriting to Dear Grandmother, dated long ago. Which tray does it go in? Hint: Did someone take this, hold this, or write this?",
     choices: kChoices(["The photos tray","The objects tray","The writings tray"], 2),
   }, [
     "Here is a letter written in curly handwriting to Dear Grandmother, dated long ago. Which tray does it go in? One step at a time: I show one, then you try one.",
@@ -6844,7 +6844,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d3-src-1-pick-the-source-guided", title: "Pick the source that can help: try it together",
     skillId: S_c3K2D3Src1PickTheSource, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d3-src-1-pick-the-source","steps"],
-    prompt: "Our topic is games kids played long ago. Which source could help us: Grandpa's old photo of children shooting marbles, or this week's cereal box? Hint: Which one shows kids playing a game a long time ago?.",
+    prompt: "Our topic is games kids played long ago. Which source could help us: Grandpa's old photo of children shooting marbles, or this week's cereal box? Hint: Which one shows kids playing a game a long time ago?",
     choices: kChoices(["The cereal box from this week","Grandpa's old photo of children with marbles","Neither one is about games"], 1),
   }, [
     "Our topic is games kids played long ago. Which source could help us: Grandpa's old photo of children shooting marbles, or this week's cereal box? One step at a time: I show one, then you try one.",
@@ -6944,7 +6944,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d3-src-2-guided", title: "Fact or feeling: try it together",
     skillId: S_c3K2D3Src2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d3-src-2","steps"],
-    prompt: "Listen to this sentence: it rained at recess today and the slide was wet. Which board does this card go on? Hint: Could everyone go outside and check if the slide is wet?.",
+    prompt: "Listen to this sentence: it rained at recess today and the slide was wet. Which board does this card go on? Hint: Could everyone go outside and check if the slide is wet?",
     choices: kChoices(["The really-happened board","The someone's-feeling board","It goes on neither board"], 0),
   }, [
     "Listen to this sentence: it rained at recess today and the slide was wet. Which board does this card go on? One step at a time: I show one, then you try one.",
@@ -7146,7 +7146,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-act-7-guided", title: "Ways kids can help: try it together",
     skillId: S_c3K2D4Act7, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-act-7","steps"],
-    prompt: "Our problem is paper towels on the bathroom floor. Which action card shows something kids in our class could really do about it? Hint: Which one could you do with crayons and paper right here in our room?.",
+    prompt: "Our problem is paper towels on the bathroom floor. Which action card shows something kids in our class could really do about it? Hint: Which one could you do with crayons and paper right here in our room?",
     choices: kChoices(["Build a brand-new bathroom","Buy a new school","Make a poster showing towels going into the bin"], 2),
   }, [
     "Our problem is paper towels on the bathroom floor. Which action card shows something kids in our class could really do about it? One step at a time: I show one, then you try one.",
@@ -7247,7 +7247,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-act-8-guided", title: "Choose our class action together: try it together",
     skillId: S_c3K2D4Act8, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-act-8","steps"],
-    prompt: "The teacher is showing the three option cards. It is the listening step. What do we do right now? Hint: Before we choose, we need to know what the choices are. What should our ears and eyes do?.",
+    prompt: "The teacher is showing the three option cards. It is the listening step. What do we do right now? Hint: Before we choose, we need to know what the choices are. What should our ears and eyes do?",
     choices: kChoices(["Put our sticker on an option right away","Look at each card and listen to what it is","Shout our favorite option"], 1),
   }, [
     "The teacher is showing the three option cards. It is the listening step. What do we do right now? One step at a time: I show one, then you try one.",
@@ -7348,7 +7348,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-com-1-guided", title: "Share what I learned about the past: try it together",
     skillId: S_c3K2D4Com1, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-com-1","steps"],
-    prompt: "Our claim is kids long ago walked to school. Which reason card goes with this claim? Hint: A reason is a clue from our source that shows the claim is true. Which card is a clue from the photo?.",
+    prompt: "Our claim is kids long ago walked to school. Which reason card goes with this claim? Hint: A reason is a clue from our source that shows the claim is true. Which card is a clue from the photo?",
     choices: kChoices(["The old photo shows a red barn","I like walking","The old photo shows children walking on a dirt road with no bus"], 2),
   }, [
     "Our claim is kids long ago walked to school. Which reason card goes with this claim? One step at a time: I show one, then you try one.",
@@ -7448,7 +7448,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-com-2-guided", title: "Explain it in order: try it together",
     skillId: S_c3K2D4Com2, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-com-2","steps"],
-    prompt: "Here are the snack survey cards. Which card goes in the FIRST spot on the strip? Hint: What did we have to do before we could make any tally marks?.",
+    prompt: "Here are the snack survey cards. Which card goes in the FIRST spot on the strip? Hint: What did we have to do before we could make any tally marks?",
     choices: kChoices(["Making the chart","Asking each child to pick a snack","Counting the tally marks"], 1),
   }, [
     "Here are the snack survey cards. Which card goes in the FIRST spot on the strip? One step at a time: I show one, then you try one.",
@@ -7549,7 +7549,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-com-3-guided", title: "Share our answer: try it together",
     skillId: S_c3K2D4Com3, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-com-3","steps"],
-    prompt: "Here is a poster a classmate drew: children walking at the top, and a dirt road with no bus at the bottom. Which part shows the REASON? Hint: The reason is the clue from the photo. Which part of the poster shows what we saw in the photo?.",
+    prompt: "Here is a poster a classmate drew: children walking at the top, and a dirt road with no bus at the bottom. Which part shows the REASON? Hint: The reason is the clue from the photo. Which part of the poster shows what we saw in the photo?",
     choices: kChoices(["The children walking at the top","The dirt road with no bus at the bottom","The name written in the corner"], 1),
   }, [
     "Here is a poster a classmate drew: children walking at the top, and a dirt road with no bus at the bottom. Which part shows the REASON? One step at a time: I show one, then you try one.",
@@ -7649,7 +7649,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-com-4-guided", title: "Ask about a classmate's claim: try it together",
     skillId: S_c3K2D4Com4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-com-4","steps"],
-    prompt: "Priya just said, kids long ago rode horses to school. Which question card could you ask her about her idea? Hint: A question about her idea asks for her clue. Which card asks for the clue?.",
+    prompt: "Priya just said, kids long ago rode horses to school. Which question card could you ask her about her idea? Hint: A question about her idea asks for her clue. Which card asks for the clue?",
     choices: kChoices(["How do you know?","What is your favorite color?","Can I go to the water fountain?"], 0),
   }, [
     "Priya just said, kids long ago rode horses to school. Which question card could you ask her about her idea? One step at a time: I show one, then you try one.",
@@ -7749,7 +7749,7 @@ const activities: Activity[] = [
     id: "social-studies-k-c3-k2-d4-com-5-guided", title: "Ask about how it happened: try it together",
     skillId: S_c3K2D4Com5, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-c3-k2-d4-com-5","steps"],
-    prompt: "Dev's bean cards go from planting the seed straight to a tall plant. Which question card asks about the missing step? Hint: Something is missing in the middle. Which question asks about the middle?.",
+    prompt: "Dev's bean cards go from planting the seed straight to a tall plant. Which question card asks about the missing step? Hint: Something is missing in the middle. Which question asks about the middle?",
     choices: kChoices(["What is your favorite vegetable?","Where is your lunchbox?","What happened between planting and the tall plant?"], 2),
   }, [
     "Dev's bean cards go from planting the seed straight to a tall plant. Which question card asks about the missing step? One step at a time: I show one, then you try one.",

@@ -84,7 +84,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-act-out-routine-guided", title: "Make a snack routine understandable: try it together",
     skillId: S_aivoLifeKActOutRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-act-out-routine","steps"],
-    prompt: "The napkin and cup are already on the table and you have pretended to eat your cracker. There are crumbs on the table. What happens next in our snack routine? Hint: Look at the crumbs. What do we use to make them go away?.",
+    prompt: "The napkin and cup are already on the table and you have pretended to eat your cracker. There are crumbs on the table. What happens next in our snack routine? Hint: Look at the crumbs. What do we use to make them go away?",
     choices: kChoices(["Get a second napkin and cup for the table","Wipe the crumbs with the napkin, then put the napkin in the wastebasket","Eat the napkin"], 1),
   }, [
     "The napkin and cup are already on the table and you have pretended to eat your cracker. There are crumbs on the table. What happens next in our snack routine? One step at a time: I show one, then you try one.",
@@ -185,7 +185,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-avoid-danger-labels-guided", title: "Use a warning picture to choose distance: try it together",
     skillId: S_aivoLifeKAvoidDangerLabels, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-avoid-danger-labels","steps"],
-    prompt: "Here is the scissors photo with the sharp sticker on the blades. You see the sticker. What do we do first? Hint: Find the pointy triangle sticker. Does it say come close or keep away?.",
+    prompt: "Here is the scissors photo with the sharp sticker on the blades. You see the sticker. What do we do first? Hint: Find the pointy triangle sticker. Does it say come close or keep away?",
     choices: kChoices(["Pick up the scissors to check if they are sharp","Step back and keep our hands away","Hide the sticker under a cup"], 1),
   }, [
     "Here is the scissors photo with the sharp sticker on the blades. You see the sticker. What do we do first? One step at a time: I show one, then you try one.",
@@ -487,7 +487,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-eat-with-utensils-guided", title: "Use a utensil to manage a meal: try it together",
     skillId: S_aivoLifeKEatWithUtensils, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-eat-with-utensils","steps"],
-    prompt: "Here is the bowl of pretend soup. Which tool will scoop the soup so it does not fall through? Hint: Soup is wet. Which tool has a little cup to hold wet things?.",
+    prompt: "Here is the bowl of pretend soup. Which tool will scoop the soup so it does not fall through? Hint: Soup is wet. Which tool has a little cup to hold wet things?",
     choices: kChoices(["The fork with the pointy ends","The spoon with the round bowl","Your fingers"], 1),
   }, [
     "Here is the bowl of pretend soup. Which tool will scoop the soup so it does not fall through? One step at a time: I show one, then you try one.",
@@ -588,7 +588,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-exchange-coin-item-guided", title: "Understand a simple payment exchange: try it together",
     skillId: S_aivoLifeKExchangeCoinItem, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-exchange-coin-item","steps"],
-    prompt: "You pointed to the sticker on the shelf. You have a pretend coin in your hand. What do you do with the coin? Hint: The shopkeeper's hand is open. What goes in it before you get your sticker?.",
+    prompt: "You pointed to the sticker on the shelf. You have a pretend coin in your hand. What do you do with the coin? Hint: The shopkeeper's hand is open. What goes in it before you get your sticker?",
     choices: kChoices(["Put it back in the basket and take the sticker","Hold it out to the shopkeeper","Stick it on the shelf"], 1),
   }, [
     "You pointed to the sticker on the shelf. You have a pretend coin in your hand. What do you do with the coin? One step at a time: I show one, then you try one.",
@@ -689,7 +689,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-fasten-buttons-zippers-guided", title: "Complete an accessible clothing fastening: try it together",
     skillId: S_aivoLifeKFastenButtonsZippers, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-fasten-buttons-zippers","steps"],
-    prompt: "The zipper on the vest is hooked at the bottom, and the pull is sitting halfway up. Which way does the pull go to finish closing the vest? Hint: Closed means all the way together. Is the top of the vest together yet?.",
+    prompt: "The zipper on the vest is hooked at the bottom, and the pull is sitting halfway up. Which way does the pull go to finish closing the vest? Hint: Closed means all the way together. Is the top of the vest together yet?",
     choices: kChoices(["Down to the bottom","Up to the very top until it stops","Sideways across the chest"], 1),
   }, [
     "The zipper on the vest is hooked at the bottom, and the pull is sitting halfway up. Which way does the pull go to finish closing the vest? One step at a time: I show one, then you try one.",
@@ -790,7 +790,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-fire-drill-routine-guided", title: "Follow the planned exit route: try it together",
     skillId: S_aivoLifeKFireDrillRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-fire-drill-routine","steps"],
-    prompt: "The alarm picture lights up while you are painting. What is the very first thing you do? Hint: Our plan says stop first. What are you holding that needs to be put down?.",
+    prompt: "The alarm picture lights up while you are painting. What is the very first thing you do? Hint: Our plan says stop first. What are you holding that needs to be put down?",
     choices: kChoices(["Finish the painting quickly and put it away","Put the brush down and go to the rope","Wash the brush at the sink"], 1),
   }, [
     "The alarm picture lights up while you are painting. What is the very first thing you do? One step at a time: I show one, then you try one.",
@@ -991,7 +991,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-match-helper-place-guided", title: "Connect a community role with a place: try it together",
     skillId: S_aivoLifeKMatchHelperPlace, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-match-helper-place","steps"],
-    prompt: "Here is the photo of our nurse holding a bandage box. Which place photo does she go next to? Hint: Look at what she is holding. Which room has the bandage drawer?.",
+    prompt: "Here is the photo of our nurse holding a bandage box. Which place photo does she go next to? Hint: Look at what she is holding. Which room has the bandage drawer?",
     choices: kChoices(["The library with the shelves","The health room with the cot","The house with the front door"], 1),
   }, [
     "Here is the photo of our nurse holding a bandage box. Which place photo does she go next to? One step at a time: I show one, then you try one.",
@@ -1091,7 +1091,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-money-not-money-guided", title: "Distinguish currency examples from other objects: try it together",
     skillId: S_aivoLifeKMoneyNotMoney, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-money-not-money","steps"],
-    prompt: "Here is a shiny gray button with four holes in the middle. Which mat does it go on? Hint: Look at the middle. Does money have holes, or a face?.",
+    prompt: "Here is a shiny gray button with four holes in the middle. Which mat does it go on? Hint: Look at the middle. Does money have holes, or a face?",
     choices: kChoices(["The money mat","The not-money mat","In between the two mats"], 1),
   }, [
     "Here is a shiny gray button with four holes in the middle. Which mat does it go on? One step at a time: I show one, then you try one.",
@@ -1192,7 +1192,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-order-three-cards-guided", title: "Show what has to happen first: try it together",
     skillId: S_aivoLifeKOrderThreeCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-order-three-cards","steps"],
-    prompt: "Here are the three paint cards mixed up. Which card goes first, at the start of the row? Hint: Can you paint with no brush in your hand? Which card puts the brush in your hand?.",
+    prompt: "Here are the three paint cards mixed up. Which card goes first, at the start of the row? Hint: Can you paint with no brush in your hand? Which card puts the brush in your hand?",
     choices: kChoices(["The child painting","The brush being washed and put away","The child getting the paint and brush from the shelf"], 2),
   }, [
     "Here are the three paint cards mixed up. Which card goes first, at the start of the row? One step at a time: I show one, then you try one.",
@@ -1292,7 +1292,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-pack-unpack-backpack-guided", title: "Return belongings to their planned places: try it together",
     skillId: S_aivoLifeKPackUnpackBackpack, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-pack-unpack-backpack","steps"],
-    prompt: "You put the lunchbox and the folder in the backpack. Touch the third picture on the list. What goes in next? Hint: Point to the third picture. What does it show?.",
+    prompt: "You put the lunchbox and the folder in the backpack. Touch the third picture on the list. What goes in next? Hint: Point to the third picture. What does it show?",
     choices: kChoices(["The water bottle","A second folder","Your shoes"], 0),
   }, [
     "You put the lunchbox and the folder in the backpack. Touch the third picture on the list. What goes in next? One step at a time: I show one, then you try one.",
@@ -1392,7 +1392,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-request-break-card-guided", title: "Communicate a need to pause: try it together",
     skillId: S_aivoLifeKRequestBreakCard, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-request-break-card","steps"],
-    prompt: "You are doing the puzzle and your body feels wiggly. You want to pause. What do you do? Hint: Where is your break card? What do you do with it when you want a pause?.",
+    prompt: "You are doing the puzzle and your body feels wiggly. You want to pause. What do you do? Hint: Where is your break card? What do you do with it when you want a pause?",
     choices: kChoices(["Knock the puzzle off the table","Hand your helper the break card or press break","Keep going and hope it stops"], 1),
   }, [
     "You are doing the puzzle and your body feels wiggly. You want to pause. What do you do? One step at a time: I show one, then you try one.",
@@ -1493,7 +1493,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-sort-coins-tray-guided", title: "Match U.S. coin types to samples: try it together",
     skillId: S_aivoLifeKSortCoinsTray, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-sort-coins-tray","steps"],
-    prompt: "Here is a coin card that is copper-brown with a bearded man on it. Which tray space does it go in? Hint: Look at the color. Which tray picture is brown instead of silver?.",
+    prompt: "Here is a coin card that is copper-brown with a bearded man on it. Which tray space does it go in? Hint: Look at the color. Which tray picture is brown instead of silver?",
     choices: kChoices(["The nickel space","The penny space","The quarter space"], 1),
   }, [
     "Here is a coin card that is copper-brown with a bearded man on it. Which tray space does it go in? One step at a time: I show one, then you try one.",
@@ -1896,7 +1896,7 @@ const activities: Activity[] = [
     id: "life-skills-k-aivo-life-k-wash-dry-hands-routine-guided", title: "Complete a hand-cleaning sequence: try it together",
     skillId: S_aivoLifeKWashDryHandsRoutine, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-life-k-wash-dry-hands-routine","steps"],
-    prompt: "Your hands are wet and you pushed the soap pump once. Point to the picture that shows what comes next. Hint: You have soap on your hands. What do we do with soap to make bubbles?.",
+    prompt: "Your hands are wet and you pushed the soap pump once. Point to the picture that shows what comes next. Hint: You have soap on your hands. What do we do with soap to make bubbles?",
     choices: kChoices(["The drying picture","The scrubbing picture with the song","The water picture again"], 1),
   }, [
     "Your hands are wet and you pushed the soap pump once. Point to the picture that shows what comes next. One step at a time: I show one, then you try one.",

@@ -75,6 +75,8 @@ const firstSentence = (text) => {
 const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const strip = (s) => s.replace(/\.$/, "");
+// A hint that already ends in "?" or "!" keeps its own mark (no "?." pairs).
+const endSentence = (s) => (/[.?!]$/.test(s) ? s : `${s}.`);
 
 // ─────────────────────────── catalogue ───────────────────────────
 function loadCatalogue() {
@@ -319,7 +321,7 @@ export function buildPack(universeSubject, skills, lessons) {
 
     acts.push(activityTs({
       id: `${base}-guided`, title: `${title}: try it together`, skillConst: k, type: "tap", phase: "guided_practice", difficulty: "intro",
-      assetRefs: [board, "steps"], prompt: `${L.guided.prompt.trim()} Hint: ${strip(L.guided.hint.trim())}.`,
+      assetRefs: [board, "steps"], prompt: `${L.guided.prompt.trim()} Hint: ${endSentence(L.guided.hint.trim())}`,
       choices: L.guided.choices, correct: L.guided.correct,
     }, cues(L.guided.prompt, mats, "task"), ctx, variantProblems, L.guided.prompt));
 

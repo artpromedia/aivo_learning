@@ -74,7 +74,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-guided", title: "Keep track of a routine: try it together",
     skillId: S_aivoExecutiveFunctionKCheckOffEachStep, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-check-off-each-step","steps"],
-    prompt: "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. Hint: Which picture has no bear token on it yet?.",
+    prompt: "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. Hint: Which picture has no bear token on it yet?",
     choices: kChoices(["Wash hands","Napkin in the bin","Eat snack"], 1),
   }, [
     "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. One step at a time: I show one, then you try one.",
@@ -377,7 +377,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-guided", title: "Build a short action sequence: try it together",
     skillId: S_aivoExecutiveFunctionKFirstNextLastCards, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-first-next-last-cards","steps"],
-    prompt: "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? Hint: Can we put blocks away before we have built anything?.",
+    prompt: "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? Hint: Can we put blocks away before we have built anything?",
     choices: kChoices(["Blocks back in the basket","Tower on the mat","The mat picture again"], 1),
   }, [
     "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? One step at a time: I show one, then you try one.",
@@ -477,7 +477,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-guided", title: "Find an accessible way into a less preferred job: try it together",
     skillId: S_aivoExecutiveFunctionKFirstThenNonpreferred, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-first-then-nonpreferred","steps"],
-    prompt: "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. Hint: Look at the first space. What is one small move that starts that job?.",
+    prompt: "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. Hint: Look at the first space. What is one small move that starts that job?",
     choices: kChoices(["Blow bubbles now","Pick up one crayon and drop it in the tub","Push all the crayons onto the floor"], 1),
   }, [
     "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. One step at a time: I show one, then you try one.",
@@ -578,7 +578,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-guided", title: "Prepare supplies before making: try it together",
     skillId: S_aivoExecutiveFunctionKGatherPicturedMaterials, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-gather-pictured-materials","steps"],
-    prompt: "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. Hint: Look at the three pictures on the card. Which one is not on the tray yet?.",
+    prompt: "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. Hint: Look at the three pictures on the card. Which one is not on the tray yet?",
     choices: kChoices(["Feathers","Buttons","Scissors"], 0),
   }, [
     "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. One step at a time: I show one, then you try one.",
@@ -679,7 +679,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-guided", title: "Restore a familiar space: try it together",
     skillId: S_aivoExecutiveFunctionKMatchThePhoto, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-match-the-photo","steps"],
-    prompt: "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. Hint: Look at the photo shelf, then the real shelf. Is the same thing there?.",
+    prompt: "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. Hint: Look at the photo shelf, then the real shelf. Is the same thing there?",
     choices: kChoices(["The lunchbox and the boots","The coat and the hook","The boots and the coat"], 0),
   }, [
     "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. One step at a time: I show one, then you try one.",
@@ -881,7 +881,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-guided", title: "Recognize a cue to begin: try it together",
     skillId: S_aivoExecutiveFunctionKStartOnSignal, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-start-on-signal","steps"],
-    prompt: "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. Hint: What is the very first thing that happens before pieces can go together?.",
+    prompt: "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. Hint: What is the very first thing that happens before pieces can go together?",
     choices: kChoices(["Fit the last piece in","Turn the puzzle pieces face up","Put the puzzle in the box"], 1),
   }, [
     "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. One step at a time: I show one, then you try one.",
@@ -982,7 +982,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-guided", title: "Notice a new sorting cue: try it together",
     skillId: S_aivoExecutiveFunctionKSwitchSortRule, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-switch-sort-rule","steps"],
-    prompt: "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. Hint: Look at the card first. Is it asking for color or shape now?.",
+    prompt: "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. Hint: Look at the card first. Is it asking for color or shape now?",
     choices: kChoices(["The circle bowl","The blue bowl","The red bowl"], 0),
   }, [
     "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. One step at a time: I show one, then you try one.",
@@ -1083,7 +1083,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-guided", title: "Find another workable option: try it together",
     skillId: S_aivoExecutiveFunctionKTakeBackupChoice, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-take-backup-choice","steps"],
-    prompt: "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. Hint: Which thing can soak up paint and press it onto the paper?.",
+    prompt: "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. Hint: Which thing can soak up paint and press it onto the paper?",
     choices: kChoices(["The sponge","The empty paint cup","The paper towel"], 0),
   }, [
     "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. One step at a time: I show one, then you try one.",
@@ -1284,7 +1284,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-guided", title: "Remember a pair of actions: try it together",
     skillId: S_aivoExecutiveFunctionKTwoStepDirection, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-two-step-direction","steps"],
-    prompt: "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. Hint: Say the direction again quietly. Where did the bowl go?.",
+    prompt: "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. Hint: Say the direction again quietly. Where did the bowl go?",
     choices: kChoices(["On the low shelf","In the sink basket","Back on the table"], 1),
   }, [
     "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. One step at a time: I show one, then you try one.",
@@ -1385,7 +1385,7 @@ const activities: Activity[] = [
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-guided", title: "Use a timer as a check-in cue: try it together",
     skillId: S_aivoExecutiveFunctionKWorkUntilTimerEnds, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-executive-function-k-work-until-timer-ends","steps"],
-    prompt: "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. Hint: What did we say the empty timer means?.",
+    prompt: "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. Hint: What did we say the empty timer means?",
     choices: kChoices(["Keep stringing without looking up","Stop, mark the beads you did with the sticker, then pick a card","Tip the beads out"], 1),
   }, [
     "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. One step at a time: I show one, then you try one.",

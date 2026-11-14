@@ -78,7 +78,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-guided", title: "Try a breathing picture cue: try it together",
     skillId: S_aivoPhysicalEducationKBellyBreathsCue, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-belly-breaths-cue","steps"],
-    prompt: "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? Hint: Count the circles you have touched. One is done, so how many are left to breathe?.",
+    prompt: "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? Hint: Count the circles you have touched. One is done, so how many are left to breathe?",
     choices: kChoices(["Trace the second circle while breathing in slow and out slow","Trace all three circles at once without breathing","Put the card away, because one breath is enough for three"], 0),
   }, [
     "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? One step at a time: I show one, then you try one.",
@@ -179,7 +179,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-guided", title: "Do a helmet check before rolling: try it together",
     skillId: S_aivoPhysicalEducationKBuckleHelmetFirst, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-buckle-helmet-first","steps"],
-    prompt: "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? Hint: Put two fingers above your eyebrows. Does the front of the helmet touch your fingers?.",
+    prompt: "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? Hint: Put two fingers above your eyebrows. Does the front of the helmet touch your fingers?",
     choices: kChoices(["Leave it, because the back of the head is what matters","Pull it forward so it sits flat, two fingers above the eyebrows","Take it off and ride without it"], 1),
   }, [
     "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? One step at a time: I show one, then you try one.",
@@ -280,7 +280,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-guided", title: "Pick a drink after moving: try it together",
     skillId: S_aivoPhysicalEducationKChooseWaterPlay, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-choose-water-play","steps"],
-    prompt: "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? Hint: Which drink has the clear blue drops and no sugar in it?.",
+    prompt: "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? Hint: Which drink has the clear blue drops and no sugar in it?",
     choices: kChoices(["The soda can","The cup of water","The juice box"], 1),
   }, [
     "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? One step at a time: I show one, then you try one.",
@@ -482,7 +482,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-guided", title: "Use game rule pictures while playing: try it together",
     skillId: S_aivoPhysicalEducationKFollowPictureRules, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-follow-picture-rules","steps"],
-    prompt: "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? Hint: Look at the card with a bag drawn on it. How many bags does it show?.",
+    prompt: "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? Hint: Look at the card with a bag drawn on it. How many bags does it show?",
     choices: kChoices(["The walking feet card","The one bag card: take one bag, plant it, come back","The gentle hands card"], 1),
   }, [
     "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? One step at a time: I show one, then you try one.",
@@ -582,7 +582,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-guided", title: "Match a playground picture to a safe move: try it together",
     skillId: S_aivoPhysicalEducationKFollowPlaygroundPictures, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-follow-playground-pictures","steps"],
-    prompt: "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? Hint: Look at the feet on the card. Which way are they pointing?.",
+    prompt: "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? Hint: Look at the feet on the card. Which way are they pointing?",
     choices: kChoices(["The feet-first card: sit the figure up with feet pointing down the slide","The one-at-a-time card: put a second figure on the slide too","No card is needed, head first is fine on a toy slide"], 0),
   }, [
     "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? One step at a time: I show one, then you try one.",
@@ -683,7 +683,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-guided", title: "Show three movement heights: try it together",
     skillId: S_aivoPhysicalEducationKHighMiddleLow, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-high-middle-low","steps"],
-    prompt: "I hold up the card with the cloud at the top. Where does your scarf go to match this card? Hint: Where do clouds live, up high or down low?.",
+    prompt: "I hold up the card with the cloud at the top. Where does your scarf go to match this card? Hint: Where do clouds live, up high or down low?",
     choices: kChoices(["Down by your toes or footrest","Up high above your head, toward the ceiling","Resting on your lap"], 1),
   }, [
     "I hold up the card with the cloud at the top. Where does your scarf go to match this card? One step at a time: I show one, then you try one.",
@@ -783,7 +783,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-guided", title: "Find where a feeling shows up: try it together",
     skillId: S_aivoPhysicalEducationKPointFeelingBody, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-point-feeling-body","steps"],
-    prompt: "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? Hint: Listen to the story again: which part of Bear flutters?.",
+    prompt: "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? Hint: Listen to the story again: which part of Bear flutters?",
     choices: kChoices(["The tummy","The knees","The ears"], 0),
   }, [
     "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? One step at a time: I show one, then you try one.",
@@ -884,7 +884,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-guided", title: "Find each item's parking spot: try it together",
     skillId: S_aivoPhysicalEducationKReturnEquipmentSpot, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-return-equipment-spot","steps"],
-    prompt: "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? Hint: Look at your bag, then look at each label. Which picture looks the same?.",
+    prompt: "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? Hint: Look at your bag, then look at each label. Which picture looks the same?",
     choices: kChoices(["The hook with the hoop picture","The bin with the bean bag picture","The shelf with the scarf picture"], 1),
   }, [
     "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? One step at a time: I show one, then you try one.",
@@ -985,7 +985,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-guided", title: "Put food pictures with their groups: try it together",
     skillId: S_aivoPhysicalEducationKSortFoodGroups, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-sort-food-groups","steps"],
-    prompt: "Here is the banana card. Look at the three group pictures. Where does the banana go? Hint: Bananas are sweet and grow on a plant like apples do. Which group has the apple?.",
+    prompt: "Here is the banana card. Look at the three group pictures. Where does the banana go? Hint: Bananas are sweet and grow on a plant like apples do. Which group has the apple?",
     choices: kChoices(["Beside the fruit bowl with the apple on it","Beside the vegetable basket with the carrot","Beside the grain basket with the bread"], 0),
   }, [
     "Here is the banana card. Look at the three group pictures. Where does the banana go? One step at a time: I show one, then you try one.",
@@ -1288,7 +1288,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-guided", title: "Send a bag toward a big target: try it together",
     skillId: S_aivoPhysicalEducationKTossBeanbagUnderhand, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-toss-beanbag-underhand","steps"],
-    prompt: "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? Hint: Low swing, like a swing on the playground. Where does a swing hang when it is still?.",
+    prompt: "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? Hint: Low swing, like a swing on the playground. Where does a swing hang when it is still?",
     choices: kChoices(["Up high over your head","Down low by your hip or your lap","Behind your back"], 1),
   }, [
     "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? One step at a time: I show one, then you try one.",
@@ -1489,7 +1489,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-guided", title: "Follow the direction arrows: try it together",
     skillId: S_aivoPhysicalEducationKTravelThreeDirections, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-travel-three-directions","steps"],
-    prompt: "I show you the backward arrow card. What is the first thing to do before you move? Hint: Can your eyes see what is behind you? How can you check?.",
+    prompt: "I show you the backward arrow card. What is the first thing to do before you move? Hint: Can your eyes see what is behind you? How can you check?",
     choices: kChoices(["Move backward right away","Look over your shoulder or ask, is it clear","Jump up and down on your spot"], 1),
   }, [
     "I show you the backward arrow card. What is the first thing to do before you move? One step at a time: I show one, then you try one.",
@@ -1589,7 +1589,7 @@ const activities: Activity[] = [
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-guided", title: "Wait for my turn cue: try it together",
     skillId: S_aivoPhysicalEducationKWaitForTurn, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-physical-education-k-wait-for-turn","steps"],
-    prompt: "The turn card shows Priya's photo and you are on your waiting spot. What do you do? Hint: Whose face is on the card? Is it yours yet?.",
+    prompt: "The turn card shows Priya's photo and you are on your waiting spot. What do you do? Hint: Whose face is on the card? Is it yours yet?",
     choices: kChoices(["Stay on your spot until your photo shows","Go take a turn with Priya","Move to the front of the line"], 0),
   }, [
     "The turn card shows Priya's photo and you are on your waiting spot. What do you do? One step at a time: I show one, then you try one.",

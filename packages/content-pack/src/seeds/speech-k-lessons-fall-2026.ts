@@ -691,7 +691,7 @@ const activities: Activity[] = [
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-guided", title: "Match pictures with the same first sound: try it together",
     skillId: S_aivoSpeechKSortBeginningSounds, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-k-sort-beginning-sounds","steps"],
-    prompt: "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? Hint: Listen to sun and sock one after the other. Do they start the same way?.",
+    prompt: "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? Hint: Listen to sun and sock one after the other. Do they start the same way?",
     choices: kChoices(["The sun hoop, because sock starts with sss","The moon hoop, because sock starts with mmm","Neither hoop, it stays on the carpet"], 0),
   }, [
     "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? One step at a time: I show one, then you try one.",
@@ -893,7 +893,7 @@ const activities: Activity[] = [
     id: "speech-k-aivo-speech-k-spot-own-bumps-guided", title: "Choose a card for how talking felt: try it together",
     skillId: S_aivoSpeechKSpotOwnBumps, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-k-spot-own-bumps","steps"],
-    prompt: "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? Hint: The car did not bump at all. Which road has no rocks?.",
+    prompt: "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? Hint: The car did not bump at all. Which road has no rocks?",
     choices: kChoices(["The rocky road card","The smooth road card","The stop sign card"], 1),
   }, [
     "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? One step at a time: I show one, then you try one.",
@@ -1095,7 +1095,7 @@ const activities: Activity[] = [
     id: "speech-k-aivo-speech-k-use-core-words-guided", title: "Find a word on the home page: try it together",
     skillId: S_aivoSpeechKUseCoreWords, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-k-use-core-words","steps"],
-    prompt: "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? Hint: The bubbles have not started yet. Which word starts things?.",
+    prompt: "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? Hint: The bubbles have not started yet. Which word starts things?",
     choices: kChoices(["Stop, the red hand","More, the plus sign","Go, the green arrow"], 2),
   }, [
     "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? One step at a time: I show one, then you try one.",
@@ -1196,7 +1196,7 @@ const activities: Activity[] = [
     id: "speech-k-aivo-speech-k-voice-level-chart-guided", title: "Match the room to a voice or device setting: try it together",
     skillId: S_aivoSpeechKVoiceLevelChart, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-aivo-speech-k-voice-level-chart","steps"],
-    prompt: "Here is the library picture, with people reading at tables. Which chart level fits the library? Hint: Everyone in the library is reading. Which level is the softest?.",
+    prompt: "Here is the library picture, with people reading at tables. Which chart level fits the library? Hint: Everyone in the library is reading. Which level is the softest?",
     choices: kChoices(["Level three, the outside voice","Level one, the whisper","Level two, the inside voice"], 1),
   }, [
     "Here is the library picture, with people reading at tables. Which chart level fits the library? One step at a time: I show one, then you try one.",
@@ -1398,7 +1398,7 @@ const activities: Activity[] = [
     id: "speech-k-ccss-ela-k-sl-1a-guided", title: "Use the group's turn picture: try it together",
     skillId: S_ccssElaKSl1a, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-sl-1a","steps"],
-    prompt: "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? Hint: Ears are for listening. Whose turn is it right now?.",
+    prompt: "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? Hint: Ears are for listening. Whose turn is it right now?",
     choices: kChoices(["Start talking about the mitten too","Leave room and listen until the friend's turn is finished","Leave the circle"], 1),
   }, [
     "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? One step at a time: I show one, then you try one.",
@@ -1800,7 +1800,7 @@ const activities: Activity[] = [
     id: "speech-k-ccss-ela-k-sl-4-guided", title: "Add one detail to something familiar: try it together",
     skillId: S_ccssElaKSl4, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-sl-4","steps"],
-    prompt: "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? Hint: Look closely at the bus in the photo. What color is it?.",
+    prompt: "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? Hint: Look closely at the bus in the photo. What color is it?",
     choices: kChoices(["It is yellow","It is tiny like a mouse","It flies in the sky"], 0),
   }, [
     "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? One step at a time: I show one, then you try one.",
@@ -2002,7 +2002,7 @@ const activities: Activity[] = [
     id: "speech-k-ccss-ela-k-sl-6-guided", title: "Help a partner get my message: try it together",
     skillId: S_ccssElaKSl6, type: "tap", phase: "guided_practice", difficulty: "intro",
     assetRefs: ["board-ccss-ela-k-sl-6","steps"],
-    prompt: "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? Hint: Think about which card you held up. Is that what Bea said?.",
+    prompt: "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? Hint: Think about which card you held up. Is that what Bea said?",
     choices: kChoices(["Yes, happy and tired are the same","No, so show the tired card again or sign tired","Yes, so put the card away"], 1),
   }, [
     "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? One step at a time: I show one, then you try one.",
