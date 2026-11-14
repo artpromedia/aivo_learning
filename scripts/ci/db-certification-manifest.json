@@ -82,6 +82,11 @@
           "file": "test/curriculum-av-scan.test.ts",
           "gate": "CLAMAV_HOST (live clamd daemon)",
           "reason": "Malware-scanner integration against a live clamd, not Postgres; the scanner contract cases in the same file run everywhere."
+        },
+        {
+          "file": "test/sca-ingestion-extraction.test.ts",
+          "gate": "tesseract + pdftoppm CLIs on PATH",
+          "reason": "Syllabus extraction fidelity with no Postgres. One case reads a five-page scan through the real tesseract and pdftoppm CLIs and skips where they are not installed; the other ten cases run everywhere (OCR goes through an injected driver). The certification leg requires both CLIs as tools of test/teacher-syllabus.test.ts."
         }
       ],
       "suites": [
@@ -223,6 +228,10 @@
         },
         {
           "file": "test/curriculum-exact-revision.test.ts",
+          "minCases": 14
+        },
+        {
+          "file": "test/curriculum-effective-sources.test.ts",
           "minCases": 10
         },
         {
@@ -426,6 +435,10 @@
           "minCases": 21
         },
         {
+          "file": "test/sca-ingestion-parse-jobs.test.ts",
+          "minCases": 10
+        },
+        {
           "file": "test/schema-drift-resilience.test.ts",
           "minCases": 2
         },
@@ -446,8 +459,12 @@
           "minCases": 16
         },
         {
+          "file": "test/sg11-curriculum-application-status.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/syllabus-link.test.ts",
-          "minCases": 5
+          "minCases": 12
         },
         {
           "file": "test/task-requests.test.ts",
@@ -516,6 +533,10 @@
         {
           "file": "test/weekly-plan-parse-bridge.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/weekly-plan-recovery.test.ts",
+          "minCases": 14
         },
         {
           "file": "test/weekly-plans-hardening.test.ts",
@@ -1289,6 +1310,10 @@
           "minCases": 6
         },
         {
+          "file": "tests/sg07-weekly-evidence-identity.test.ts",
+          "minCases": 9
+        },
+        {
           "file": "tests/b13-safe-error-masking.test.ts",
           "minCases": 2
         },
@@ -1322,7 +1347,7 @@
         },
         {
           "file": "tests/bx06-syllabus-steering.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "tests/bx07-show-me-exposure.test.ts",
@@ -1374,7 +1399,7 @@
         },
         {
           "file": "tests/ix03-objective-coverage.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "tests/ix04-homework-producer-db.test.ts",
