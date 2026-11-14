@@ -6082,8 +6082,8 @@
    "grade": "3",
    "excludedApproved": false,
    "excludedProposed": false,
-   "complete": false,
-   "depthClassification": "mapping_only",
+   "complete": true,
+   "depthClassification": "partial_loop",
    "layers": {
     "catalogue": {
      "complete": true
@@ -6101,30 +6101,39 @@
      "complete": true
     },
     "instruction": {
-     "complete": false,
-     "binding": "none",
-     "templateIds": [],
-     "packLoops": [],
-     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+     "complete": true,
+     "binding": "template",
+     "templateIds": [
+      "nova.unit-fractions.v1"
+     ],
+     "packLoops": []
     },
     "renderer": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "modes": [
+      "template:guided",
+      "template:mcq",
+      "template:speak"
+     ]
     },
     "scoring": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
-    },
-    "reviewed": {
      "complete": true
     },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
     "runtime": {
-     "complete": false,
-     "reason": "blocked: no crediting instruction"
+     "complete": true,
+     "templatesInGuardRange": [
+      "nova.unit-fractions.v1"
+     ]
     },
     "lesson": {
-     "complete": false,
-     "reason": "no authored template binds a covering skill"
+     "complete": true,
+     "templateIds": [
+      "nova.unit-fractions.v1"
+     ]
     },
     "quality": {
      "complete": true
