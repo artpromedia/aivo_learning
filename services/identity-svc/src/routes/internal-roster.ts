@@ -249,6 +249,8 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
           externalId: record.sourcedId,
           email,
           refuseRoles: CHILD_ACCOUNT_ROLES,
+          // …nor an account whose role is outside the provisionable set.
+          staffRecord: true,
         });
         if (!result.ok) {
           return reply.status(result.error.status).send({ error: result.error.message });

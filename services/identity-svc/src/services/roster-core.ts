@@ -6,9 +6,15 @@
  * any future importer — converges on identical behavior:
  *
  *   - upsert by (tenantId, externalId) first, then (tenantId, email);
- *   - PLATFORM_ADMIN can never be created, assigned, or modified;
+ *   - platform staff (every platform role, not only PLATFORM_ADMIN) can
+ *     never be created, assigned, modified or deactivated;
+ *   - a staff record never takes over an account whose role is outside the
+ *     provisionable set (409 role_conflict, nothing changes);
  *   - deactivation is a soft-delete (deactivatedAt) — never a hard delete;
- *   - role values are restricted to the provisionable set.
+ *   - role values are restricted to the provisionable set;
+ *   - upsert and deactivate are transactions over the locked user row, and
+ *     an authority change (role, email, deactivation, reactivation) deletes
+ *     the account's sessions in the same transaction.
  *
  * Class-group mapping (IdP push groups → classrooms) lives here too, with
  * the explicit rule that a group which doesn't match the documented
@@ -24,7 +30,9 @@ import {
   staffAssignments,
   scimUnmappedGroups,
   tenantStudentDataConsent,
+  sessions,
 } from "@aivo/db";
+import { isPlatformRole } from "@aivo/security";
 import {
   alignmentAfterGradeChange,
   alignmentWithEnrolledGrade,
@@ -87,72 +95,112 @@ function refuse(status: number, code: string, message: string): RosterUserResult
   return { ok: false, error: { status, code, message } };
 }
 
+/**
+ * Serialize user provisioning for one tenant until the surrounding
+ * transaction ends. `users` has no unique index on (tenant, email) or
+ * (tenant, external_id), and a row lock cannot protect a row that does not
+ * exist yet: without this, two producers creating the same person at the
+ * same moment both pass the "is there an account?" read and both insert.
+ * An advisory lock (not `tenants ... FOR UPDATE`) so tenant updates and the
+ * foreign-key checks of unrelated inserts are never blocked. Re-entrant
+ * within one transaction.
+ */
+export async function lockTenantRoster(tx: any, tenantId: string): Promise<void> {
+  await tx.execute(
+    sql`SELECT pg_advisory_xact_lock(hashtext('identity.roster_users'), hashtext(${tenantId}))`,
+  );
+}
+
 /** Create-or-update a tenant user. The single write path for all producers. */
 export async function applyUserUpsert(db: any, input: RosterUserInput): Promise<RosterUserResult> {
   const email = input.email?.toLowerCase().trim();
   if (!email) return refuse(400, "invalidValue", "email is required");
   const role = input.role;
-  if (role === "PLATFORM_ADMIN") {
-    return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be provisioned via rostering");
+  if (isPlatformRole(role)) {
+    return refuse(403, "noTarget", "Platform staff cannot be provisioned via rostering");
   }
   if (!PROVISIONABLE_ROLES.has(role)) {
     return refuse(400, "invalidValue", `Role ${role} is not provisionable via rostering`);
   }
 
-  // externalId is the IdP/SIS-stable key; email is the fallback so a
-  // re-keyed connection adopts existing accounts instead of duplicating.
-  let existing: any | undefined;
-  if (input.externalId) {
-    [existing] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
-      .limit(1);
-  }
-  if (!existing) {
-    [existing] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.tenantId, input.tenantId), eq(users.email, email)))
-      .limit(1);
-  }
+  // One transaction (a savepoint when the caller already owns one): the
+  // match, the refusals, the write and the session revocation are decided
+  // against locked rows and commit together.
+  return db.transaction(async (tx: any): Promise<RosterUserResult> => {
+    await lockTenantRoster(tx, input.tenantId);
 
-  if (existing) {
-    if (existing.role === "PLATFORM_ADMIN") {
-      return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be modified via rostering");
+    // externalId is the IdP/SIS-stable key; email is the fallback so a
+    // re-keyed connection adopts existing accounts instead of duplicating.
+    let existing: any | undefined;
+    if (input.externalId) {
+      [existing] = await tx
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
+        .limit(1)
+        .for("update");
     }
-    // Never turn a child's (or a family's) account into staff.
-    if (CHILD_ACCOUNT_ROLES.has(existing.role)) return roleConflict();
-    const [updated] = await db
-      .update(users)
-      .set({
-        email,
-        name: input.name || existing.name,
-        role,
-        externalId: input.externalId ?? existing.externalId,
-        // A re-provisioned (previously deactivated) user reactivates —
-        // the IdP asserting the user exists is the source of truth.
-        deactivatedAt: null,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, existing.id))
-      .returning();
-    return { ok: true, user: updated, created: false };
-  }
+    if (!existing) {
+      [existing] = await tx
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, input.tenantId), eq(users.email, email)))
+        .limit(1)
+        .for("update");
+    }
 
-  const [created] = await db
-    .insert(users)
-    .values({
-      tenantId: input.tenantId,
-      email,
-      name: input.name || email.split("@")[0],
-      role,
-      emailVerified: true,
-      provisionedBy: input.provisionedBy,
-      externalId: input.externalId ?? null,
-    } as any)
-    .returning();
-  return { ok: true, user: created, created: true };
+    if (existing) {
+      if (isPlatformRole(existing.role)) {
+        return refuse(403, "noTarget", "Platform staff cannot be modified via rostering");
+      }
+      // Never turn a child's (or a family's) account into staff.
+      if (CHILD_ACCOUNT_ROLES.has(existing.role)) return roleConflict();
+      // Nor take over an account whose role was assigned in-app (school
+      // admin, SPED lead, sponsor-org admin): a staff record matching it by
+      // externalId / email would silently re-role it — a OneRoster
+      // "administrator" record would promote a SCHOOL_ADMIN to
+      // DISTRICT_ADMIN.
+      if (!PROVISIONABLE_ROLES.has(existing.role)) return roleConflict();
+
+      const emailChanged = email !== existing.email;
+      const [updated] = await tx
+        .update(users)
+        .set({
+          email,
+          // The new address has not been proven to AIVO.
+          ...(emailChanged ? { emailVerified: false } : {}),
+          name: input.name || existing.name,
+          role,
+          externalId: input.externalId ?? existing.externalId,
+          // A re-provisioned (previously deactivated) user reactivates —
+          // the IdP asserting the user exists is the source of truth.
+          deactivatedAt: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(users.id, existing.id))
+        .returning();
+      // Authority changed (role, sign-in address, or a reactivation):
+      // nothing minted under the previous authority keeps a session.
+      if (role !== existing.role || emailChanged || existing.deactivatedAt) {
+        await tx.delete(sessions).where(eq(sessions.userId, existing.id));
+      }
+      return { ok: true, user: updated, created: false };
+    }
+
+    const [created] = await tx
+      .insert(users)
+      .values({
+        tenantId: input.tenantId,
+        email,
+        name: input.name || email.split("@")[0],
+        role,
+        emailVerified: true,
+        provisionedBy: input.provisionedBy,
+        externalId: input.externalId ?? null,
+      } as any)
+      .returning();
+    return { ok: true, user: created, created: true };
+  });
 }
 
 export interface RosterDeactivateInput {
@@ -167,45 +215,64 @@ export interface RosterDeactivateInput {
    * collision on externalId/email can never switch off a child's account.
    */
   refuseRoles?: Set<string>;
+  /**
+   * Set by a caller applying a STAFF record that found the account by key
+   * (externalId / email): the match must hold a provisionable role, or the
+   * write is refused 409 role_conflict and nothing changes — the same rule
+   * applyUserUpsert applies to a staff record. NOT set by the student
+   * deactivation path (it targets a LEARNER by design) or by callers that
+   * address an account by its AIVO id.
+   */
+  staffRecord?: boolean;
 }
 
-/** Soft-deactivate (never delete). Idempotent. */
+/** Soft-deactivate (never delete). Idempotent. Revokes the account's sessions. */
 export async function applyUserDeactivate(
   db: any,
   input: RosterDeactivateInput,
 ): Promise<RosterUserResult> {
-  let row: any | undefined;
-  if (input.userId) {
-    [row] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.id, input.userId), eq(users.tenantId, input.tenantId)))
-      .limit(1);
-  } else if (input.externalId) {
-    [row] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
-      .limit(1);
-  } else if (input.email) {
-    [row] = await db
-      .select()
-      .from(users)
-      .where(and(eq(users.tenantId, input.tenantId), eq(users.email, input.email.toLowerCase())))
-      .limit(1);
-  }
-  if (!row) return refuse(404, "noTarget", "User not found");
-  if (row.role === "PLATFORM_ADMIN") {
-    return refuse(403, "noTarget", "PLATFORM_ADMIN cannot be deactivated via rostering");
-  }
-  if (input.refuseRoles?.has(row.role)) return roleConflict();
-  if (row.deactivatedAt) return { ok: true, user: row, created: false };
-  const [updated] = await db
-    .update(users)
-    .set({ deactivatedAt: new Date(), updatedAt: new Date() })
-    .where(eq(users.id, row.id))
-    .returning();
-  return { ok: true, user: updated, created: false };
+  return db.transaction(async (tx: any): Promise<RosterUserResult> => {
+    let row: any | undefined;
+    if (input.userId) {
+      [row] = await tx
+        .select()
+        .from(users)
+        .where(and(eq(users.id, input.userId), eq(users.tenantId, input.tenantId)))
+        .limit(1)
+        .for("update");
+    } else if (input.externalId) {
+      [row] = await tx
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, input.tenantId), eq(users.externalId, input.externalId)))
+        .limit(1)
+        .for("update");
+    } else if (input.email) {
+      [row] = await tx
+        .select()
+        .from(users)
+        .where(and(eq(users.tenantId, input.tenantId), eq(users.email, input.email.toLowerCase())))
+        .limit(1)
+        .for("update");
+    }
+    if (!row) return refuse(404, "noTarget", "User not found");
+    if (isPlatformRole(row.role)) {
+      return refuse(403, "noTarget", "Platform staff cannot be deactivated via rostering");
+    }
+    if (input.refuseRoles?.has(row.role)) return roleConflict();
+    if (input.staffRecord && !PROVISIONABLE_ROLES.has(row.role)) return roleConflict();
+
+    // Always, including the idempotent repeat: an account deactivated before
+    // sessions were revoked here may still hold some.
+    await tx.delete(sessions).where(eq(sessions.userId, row.id));
+    if (row.deactivatedAt) return { ok: true, user: row, created: false };
+    const [updated] = await tx
+      .update(users)
+      .set({ deactivatedAt: new Date(), updatedAt: new Date() })
+      .where(eq(users.id, row.id))
+      .returning();
+    return { ok: true, user: updated, created: false };
+  });
 }
 
 // ── Learners (IX04) ──────────────────────────────────────────────────────
