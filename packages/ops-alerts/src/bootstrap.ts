@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { OpsAlertClient } from "./client.js";
 import { opsAlertOutboxStoreFromEnv } from "./stores/factory.js";
@@ -6,6 +7,18 @@ import { installOpsAlertShutdown } from "./shutdown.js";
 import { installFatalErrorPager } from "./fatal.js";
 import type { OpsAlertOutboxStore, ShutdownDrainOutcome } from "./types.js";
 import type { PgOutboxClient } from "./stores/postgres.js";
+
+/**
+ * The shared internal secret, compared in constant time (SHA-256 digests +
+ * timingSafeEqual). Same contract as @aivo/security's
+ * matchesLegacyInternalSecret, inlined because this package does not depend
+ * on @aivo/security: false for a missing, empty or non-string header.
+ */
+function serviceTokenMatches(presented: unknown, expected: string): boolean {
+  if (typeof presented !== "string" || presented.length === 0 || expected.length === 0) return false;
+  const digest = (v: string) => createHash("sha256").update(v, "utf8").digest();
+  return timingSafeEqual(digest(presented), digest(expected));
+}
 
 export interface OpsAlertBootstrapOptions {
   service: string;
@@ -73,7 +86,7 @@ export async function bootstrapOpsAlerts(
   if (opts.app) {
     const expectedToken = process.env.INTERNAL_SERVICE_TOKEN;
     opts.app.get("/api/internal/ops-alerts-outbox", async (req, reply) => {
-      if (expectedToken && req.headers["x-service-token"] !== expectedToken) {
+      if (expectedToken && !serviceTokenMatches(req.headers["x-service-token"], expectedToken)) {
         return reply.code(401).send({ error: "missing or invalid x-service-token" });
       }
       const stats = await client.stats_();
@@ -84,7 +97,7 @@ export async function bootstrapOpsAlerts(
 
     // Prometheus-format exposition (#209). Same auth as JSON endpoint.
     opts.app.get("/api/internal/metrics/ops-alerts-outbox", async (req, reply) => {
-      if (expectedToken && req.headers["x-service-token"] !== expectedToken) {
+      if (expectedToken && !serviceTokenMatches(req.headers["x-service-token"], expectedToken)) {
         return reply.code(401).send("# unauthorized\n");
       }
       const stats = await client.stats_();
