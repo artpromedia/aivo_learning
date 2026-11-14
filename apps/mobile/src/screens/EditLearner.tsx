@@ -82,10 +82,17 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   // What is on file, for the picker (same rule as the web page): a new date
   // of birth moves the grade to the one that date suggests, except when the
   // grade on file is the parent's explicit override, which stays until they
-  // ask for the suggestion. The grade source comes from the onboarding
-  // context (this guardian's own learner row, read back from identity-svc on
-  // that request); the learner record is used only when the context has none.
-  const gradeSourceOnFile = (row?.gradeSource !== undefined ? row.gradeSource : learner.data?.gradeSource) ?? null;
+  // ask for the suggestion.
+  //
+  // Whether it is an override is taken ONLY from what identity-svc answered
+  // on the onboarding-context request (`canonicalGradeSources`). A context
+  // row and the learner record can hold the source of an earlier save, and
+  // the family-svc detail read carries none. `undefined` is "not known": the
+  // context is still loading, could not be read, or identity-svc did not
+  // answer for this learner. A grade that may be an override is kept like
+  // one, so the suggestion is then offered and never applied.
+  const gradeSourceOnFile = context.status === "success" ? context.data?.canonicalGradeSources?.[learnerId] : undefined;
+  const keepGradeOnFile = gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override";
   useUnsavedChanges("learner-edit", dirty, tActions("discardBody"));
 
   if (!learnerId) {
@@ -174,7 +181,7 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
               initialMode="changing"
               followDobSuggestion
               gradeOnFile={savedGrade || null}
-              gradeOnFileIsOverride={gradeSourceOnFile === "parent_override"}
+              keepGradeOnFile={keepGradeOnFile}
             />
             {failure ? (
               <View accessibilityLiveRegion="assertive" style={s.errorBox} testID="edit-learner-error">

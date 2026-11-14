@@ -21,7 +21,7 @@ export type SuggestionPlace = { zipCode?: string; country?: string } | null;
 type Suggestion =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "ready"; data: LearnerGradeSuggestion }
+  | { status: "ready"; key: string; data: LearnerGradeSuggestion }
   | { status: "failed" };
 
 export const EMPTY_DOB: DobFields = { day: "", month: "", year: "" };
@@ -41,7 +41,7 @@ export function DobGradeNative({
   initialMode = "suggested",
   followDobSuggestion = false,
   gradeOnFile = null,
-  gradeOnFileIsOverride = false,
+  keepGradeOnFile = false,
 }: {
   who: string;
   dob: DobFields;
@@ -59,18 +59,26 @@ export function DobGradeNative({
    * keep any grade.
    *
    * Two things a suggestion never does here. It never replaces a grade the
-   * parent chose themselves: the override on file (`gradeOnFileIsOverride`)
-   * or a grade picked from the full list in this visit stays selected until
-   * the parent asks for the suggestion. And it never leaves the grade to a
-   * lookup that has not answered: while the suggestion for the entered date
-   * is pending, when it cannot be loaded, or when the date is taken out
-   * again, the selected grade is `gradeOnFile`.
+   * parent chose themselves: a grade on file that must be kept
+   * (`keepGradeOnFile`) or a grade picked from the full list in this visit
+   * stays selected until the parent asks for the suggestion. And it never
+   * leaves the grade to a lookup that has not answered: while the suggestion
+   * for the entered date is pending, when it cannot be loaded, or when the
+   * date is taken out again, the selected grade is `gradeOnFile`.
    */
   followDobSuggestion?: boolean;
   /** With `followDobSuggestion`: the grade stored for the learner (null when none is readable). */
   gradeOnFile?: ExactGrade | null;
-  /** With `followDobSuggestion`: the stored grade is the parent's explicit override (`parent_override`). */
-  gradeOnFileIsOverride?: boolean;
+  /**
+   * With `followDobSuggestion`: the stored grade is not to be replaced by a
+   * suggestion unless the parent asks. True when it is the parent's explicit
+   * override (`parent_override`) AND when its source is not known (still
+   * being read, could not be read, or not recorded anywhere this caller can
+   * see): a grade that may be an override is treated as one. When it turns
+   * false while the suggestion for the entered date is already on hand (the
+   * source was read after the lookup answered), that suggestion is followed.
+   */
+  keepGradeOnFile?: boolean;
 }) {
   const tal = useTranslations("onboarding.addLearner");
   const { locale } = useLocale();
@@ -100,13 +108,20 @@ export function DobGradeNative({
   followRef.current = followDobSuggestion;
   const gradeOnFileRef = React.useRef(gradeOnFile);
   gradeOnFileRef.current = gradeOnFile;
-  const overrideOnFileRef = React.useRef(gradeOnFileIsOverride);
-  overrideOnFileRef.current = gradeOnFileIsOverride;
+  const keepOnFileRef = React.useRef(keepGradeOnFile);
+  keepOnFileRef.current = keepGradeOnFile;
   /** true: the parent picked a grade from the full list; false: they asked for the suggestion; null: neither yet. */
   const ownChoiceRef = React.useRef<boolean | null>(null);
   /** The selected grade was put there by a suggestion (not by the record, not by the parent's own pick). */
   const fromSuggestionRef = React.useRef(false);
-  const keepsOwnGrade = () => ownChoiceRef.current ?? overrideOnFileRef.current;
+  const keepsOwnGrade = () => ownChoiceRef.current ?? keepOnFileRef.current;
+  /** The grade follows the date: show the suggestion and select it. A date near the cutoff has two candidates, so the parent picks. */
+  const follow = (data: LearnerGradeSuggestion) => {
+    const ambiguous = data.confidence === "near_cutoff" && suggestionChoices(data).length > 1;
+    fromSuggestionRef.current = true;
+    setMode("suggested");
+    onGradeRef.current(ambiguous ? null : (data.suggestedGrade as ExactGrade));
+  };
 
   React.useEffect(() => {
     if (followRef.current && fromSuggestionRef.current && !keepsOwnGrade()) {
@@ -135,15 +150,8 @@ export function DobGradeNative({
         })
         .then((res) => {
           if (!live) return;
-          setSuggestion(res.status === "success" && res.data ? { status: "ready", data: res.data } : { status: "failed" });
-          if (followRef.current && !keepsOwnGrade() && res.status === "success" && res.data?.suggestedGrade) {
-            // The grade follows the new date: show the suggestion and select
-            // it. A date near the cutoff has two candidates, so the parent picks.
-            const ambiguous = res.data.confidence === "near_cutoff" && suggestionChoices(res.data).length > 1;
-            fromSuggestionRef.current = true;
-            setMode("suggested");
-            onGradeRef.current(ambiguous ? null : (res.data.suggestedGrade as ExactGrade));
-          }
+          setSuggestion(res.status === "success" && res.data ? { status: "ready", key, data: res.data } : { status: "failed" });
+          if (followRef.current && !keepsOwnGrade() && res.status === "success" && res.data?.suggestedGrade) follow(res.data);
         })
         .catch(() => live && setSuggestion({ status: "failed" }));
     }, 250);
@@ -154,6 +162,18 @@ export function DobGradeNative({
     // `place` is folded into `key`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
+
+  React.useEffect(() => {
+    // The caller learned that the grade on file is not one to keep (its
+    // source was still being read when the lookup answered). The suggestion
+    // for the entered date is already on hand and nothing will fetch it
+    // again, so it is followed now. One for another date or place is not:
+    // the effect above has just asked again and follows that answer.
+    if (!followRef.current || keepGradeOnFile || keepsOwnGrade() || fromSuggestionRef.current) return;
+    if (suggestion.status === "ready" && suggestion.key === key && suggestion.data.suggestedGrade) follow(suggestion.data);
+    // Runs only when the caller's answer changes; the rest is read as it stands.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keepGradeOnFile]);
 
   const gradeLabel = (g: string) => (g === "PreK" ? tal("gradePreK") : g === "K" ? tal("gradeK") : tal("gradeNumber", { grade: g }));
   const problem: DobProblem | null = state.kind === "invalid" ? state.detail : (serverDobProblem ?? null);
