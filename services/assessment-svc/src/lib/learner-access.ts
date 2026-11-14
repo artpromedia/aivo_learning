@@ -1,7 +1,10 @@
 /**
  * Learner access check for the baseline-run WRITES (start / respond /
  * finalize), the legacy 410-gated adaptive-baseline routes and the evidence
- * synthesis trigger.
+ * synthesis trigger — and for EVERY route of routes/learner-baseline.ts: the
+ * Discovery status / chapter / complete routes, the legacy batch baseline GET
+ * and the `learner_id` hint of the generate-baseline proxy (there the internal
+ * SERVICE principal is the only caller admitted without this decision).
  *
  * Profile READS do not come here: every adult/raw profile read goes through
  * lib/profile-read-authorization.ts (`authorizeProfileRead`), which refuses
