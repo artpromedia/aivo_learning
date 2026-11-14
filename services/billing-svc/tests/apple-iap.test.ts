@@ -346,3 +346,27 @@ test("notification with an unverifiable signedPayload → 401", async () => {
   assert.equal(res.statusCode, 401);
   await app.close();
 });
+
+test("DISTRICT_ADMIN of another tenant is refused verify + restore (403), no write", async () => {
+  const db = makeDb();
+  const app = await appWith(db, stubVerifier());
+  const foreignAdmin = await signJWT({
+    sub: USER,
+    role: "DISTRICT_ADMIN",
+    tenantId: "99999999-9999-4999-8999-999999999999",
+    availableRoles: ["DISTRICT_ADMIN"],
+  });
+  const headers = { authorization: `Bearer ${foreignAdmin}` };
+  const verify = await app.inject({ method: "POST", url: "/api/billing/apple/verify", headers, payload: verifyBody() });
+  assert.equal(verify.statusCode, 403);
+  const restore = await app.inject({
+    method: "POST",
+    url: "/api/billing/apple/restore",
+    headers,
+    payload: { tenantId: TENANT, signedTransactions: ["JWS"] },
+  });
+  assert.equal(restore.statusCode, 403);
+  assert.equal((db._store.get(appleTransactions) ?? []).length, 0);
+  assert.equal((db._store.get(subscriptions) ?? []).length, 0);
+  await app.close();
+});

@@ -1,6 +1,7 @@
 import { audited } from "@aivo/audit-client";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { desc, eq } from "drizzle-orm";
+import { adminScopeAllows } from "../lib/tenant-scope.js";
 import { authorizeEnrollment, withEnrollmentTransaction, certificationRequestContext, UnsupportedEnrollmentError } from "../lib/enrollment-qualification.js";
 import {
   verifyJWT,
@@ -92,7 +93,6 @@ import {
   activateFreeSchema,
 } from "./schemas.js";
 
-const PRIVILEGED_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN"]);
 const auditLog = createLogger("billing-svc.plans");
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
@@ -127,7 +127,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
 }
 
 function ensureTenantAccess(user: JWTPayload, tenantId: string, reply: FastifyReply): boolean {
-  if (user.tenantId === tenantId || PRIVILEGED_ROLES.has(user.role)) return true;
+  if (user.tenantId === tenantId || adminScopeAllows(user, tenantId)) return true;
   reply.status(403).send({ error: "Access denied" });
   return false;
 }

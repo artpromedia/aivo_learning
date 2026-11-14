@@ -9,6 +9,8 @@
  *     usage, cancel, plan-change, and free-activate (403);
  *   - a care-team member (TEACHER) is likewise denied billing reads;
  *   - a PARENT from ANOTHER tenant is denied (tenant isolation);
+ *   - a DISTRICT_ADMIN from ANOTHER tenant is denied too (customer-org
+ *     admins are scoped to their own tenant; only PLATFORM_ADMIN is global);
  *   - the tenant-open entitlements read still works for a LEARNER (tutor
  *     lock state is not billing-sensitive).
  *
@@ -119,6 +121,36 @@ test("a parent from another tenant is denied (tenant isolation)", { skip: SKIP }
     headers: { authorization: `Bearer ${await token("PARENT", otherTenantId)}` },
   });
   assert.equal(res.statusCode, 403);
+});
+
+test("a DISTRICT_ADMIN from another tenant is denied every billing surface", { skip: SKIP }, async () => {
+  const auth = { authorization: `Bearer ${await token("DISTRICT_ADMIN", otherTenantId)}` };
+  for (const [method, url] of [
+    ["GET", `/api/billing/subscription/${tenantId}`],
+    ["GET", `/api/billing/invoices/${tenantId}`],
+    ["GET", `/api/billing/usage/${tenantId}`],
+    ["GET", `/api/billing/entitlements/${tenantId}`],
+    ["POST", `/api/billing/subscription/${tenantId}/cancel`],
+  ] as const) {
+    const res = await app.inject({ method, url, headers: auth });
+    assert.equal(res.statusCode, 403, `${method} ${url} must be 403 for a foreign DISTRICT_ADMIN`);
+  }
+  const free = await app.inject({
+    method: "POST",
+    url: "/api/billing/free/activate",
+    headers: auth,
+    payload: { tenantId },
+  });
+  assert.equal(free.statusCode, 403);
+});
+
+test("a DISTRICT_ADMIN of the same tenant reads its subscription", { skip: SKIP }, async () => {
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/billing/subscription/${tenantId}`,
+    headers: { authorization: `Bearer ${await token("DISTRICT_ADMIN")}` },
+  });
+  assert.equal(res.statusCode, 200);
 });
 
 test("entitlements stay tenant-readable (learner tutor lock state is not billing)", { skip: SKIP }, async () => {

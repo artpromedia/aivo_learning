@@ -511,3 +511,38 @@ test("google notification events table unused by verify (sanity: no cross-writes
   assert.equal(db.rows(googlePlayNotificationEvents).length, 0);
   await app.close();
 });
+
+test("DISTRICT_ADMIN of another tenant is refused verify + restore (403), no write", async () => {
+  const db = makeDb();
+  const { verifier } = stubVerifier();
+  const app = await appWith(db, verifier);
+  const foreignAdmin = await signJWT({ sub: USER, role: "DISTRICT_ADMIN", tenantId: OTHER_TENANT, availableRoles: ["DISTRICT_ADMIN"] });
+  const headers = { authorization: `Bearer ${foreignAdmin}` };
+  const verify = await app.inject({ method: "POST", url: "/api/billing/google/verify", headers, payload: verifyBody() });
+  assert.equal(verify.statusCode, 403);
+  const restore = await app.inject({
+    method: "POST",
+    url: "/api/billing/google/restore",
+    headers,
+    payload: { tenantId: TENANT, purchaseTokens: [TOKEN] },
+  });
+  assert.equal(restore.statusCode, 403);
+  assert.equal(db.rows(googlePlayTransactions).length, 0);
+  assert.equal(db.rows(subscriptions).length, 0);
+  await app.close();
+});
+
+test("DISTRICT_ADMIN of the SAME tenant still passes the tenant check", async () => {
+  const db = makeDb();
+  const { verifier } = stubVerifier();
+  const app = await appWith(db, verifier);
+  const ownAdmin = await signJWT({ sub: USER, role: "DISTRICT_ADMIN", tenantId: TENANT, availableRoles: ["DISTRICT_ADMIN"] });
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/billing/google/restore",
+    headers: { authorization: `Bearer ${ownAdmin}` },
+    payload: { tenantId: TENANT, purchaseTokens: [] },
+  });
+  assert.equal(res.statusCode, 200);
+  await app.close();
+});
