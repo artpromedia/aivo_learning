@@ -288,6 +288,18 @@ own learners.
   shows as `null` and is never guessed) or `unconfigured` (no identity-svc).
 - **No date of birth.** The context never includes the date, only
   `needsDateOfBirth`.
+- **`canonicalGradeSources`** (optional). The grade source of each of the
+  guardian's own learners exactly as identity-svc answered it on this
+  request, by learner id, from the same one canonical read and with the
+  same tenant and parent scope:
+  `{ "<learnerId>": "parent_override" | … | null }`. It also covers a
+  learner that has no local row (known only to family-svc), which `learners`
+  cannot list. `null` means identity-svc records no source. A record that
+  states no source, or one this build does not know, has no entry. The
+  field is absent when identity-svc gave no canonical answer. No entry means
+  the source is **not known**, whatever a row's `gradeSource` says (a row
+  can hold the source of an earlier save); it never means "not an override"
+  (see "Editing later").
 
 ### `GET /api/parent/learners`: reading the placement back
 
@@ -320,6 +332,7 @@ Rules:
 | identity-svc answers `200 []` (also its answer on an internal error), or its list has no record for a learner | The same: "could not be read", never "has no placement". Nothing local is cleared or overwritten. |
 | A canonical record in another tenant, or whose `parentId` is not the caller (for a parent the list also carries learners they are only connected to as a caregiver, teacher or therapist) | Never used, for a local row or a family-only learner. The local write also names the row id, the tenant and the caller as a guardian of the row. |
 | The caller is not a parent | identity-svc is not asked. |
+| A "View As" session (platform staff acting as the parent; read-only, `lib/auth/impersonation-policy.ts`) | The canonical record is read and shown in the response, and nothing is written: the local row stays as stored. The same holds for the onboarding context, whose rows are then read as stored. A session that cannot be read is treated the same way. |
 | A canonical value that cannot be read (unknown grade spelling, impossible or malformed date, a `null` or absent date of birth) | That value is left as it is locally. |
 | `gradeSource: "parent_override"` (or any other source) | Copied as it is. The grade is never recomputed from the date of birth. |
 | The grade changed and identity-svc sent no source, school year or rule version for it | Those become `null` locally: the old values described the old grade. With an unchanged grade they are kept. |
@@ -549,11 +562,24 @@ the date and the ZIP (or country) are valid, then shows the result:
 - **The parent's own choice is never replaced by a suggestion.** A grade
   picked from the full list in this visit stays through later date edits and
   through a suggestion that answers afterwards. An explicit override on file
-  (`gradeSource: "parent_override"`, taken from the onboarding context, or
-  from the learner record when the context has none) is not replaced
-  either: the suggestion is only offered, through "Use the suggested grade",
-  and is selected when the parent presses it. The app's full list has that
-  link too.
+  (`gradeSource: "parent_override"`) is not replaced either: the suggestion
+  is only offered, through "Use the suggested grade", and is selected when
+  the parent presses it. The app's full list has that link too.
+- **A grade whose source is not known is kept like an override.** Whether
+  the grade on file is an override is taken only from
+  `canonicalGradeSources` of the onboarding context, that is, from what
+  identity-svc answered on that request. A context row's `gradeSource` and
+  the learner record are not used for this: they can hold the source of an
+  earlier save, and family-svc's detail read carries none. So the source is
+  not known while the context is loading, when it could not be read, when
+  identity-svc gave no canonical answer (which includes the
+  identity-unconfigured topology, where no edit can be saved anyway), and
+  for a learner it did not answer for (a co-guardian who is not the
+  learner's `parentId` gets no canonical record). In each case the pickers
+  (`keepGradeOnFile`) leave the grade on file selected and offer the
+  suggestion through "Use the suggested grade"; they do not apply it. When
+  the context arrives after the suggestion and says the grade is not an
+  override, the suggestion already on screen is selected then.
 
 ### One-time cards for existing children
 
