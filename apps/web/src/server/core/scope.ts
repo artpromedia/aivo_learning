@@ -25,10 +25,10 @@ async function syncTeacherLinks(db: Db, actor: Actor): Promise<TeacherScopeSyncO
   return revalidateTeacherLinks(db, actor);
 }
 
-async function syncGuardianLearners(db: Db, actor: Actor): Promise<boolean> {
+async function syncGuardianLearners(db: Db, actor: Actor, learnerId: string): Promise<boolean> {
   if (!isReadScopedRole(actor.role)) return false;
   const { syncGuardianLearnersFromFamilySvc } = await import("../services/family/guardian-scope-sync");
-  return syncGuardianLearnersFromFamilySvc(db, actor);
+  return syncGuardianLearnersFromFamilySvc(db, actor, learnerId);
 }
 
 /**
@@ -76,8 +76,10 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
     // Same topology gap for guardians: a legacy-era learner (or a parent whose
     // sessions never ran the invite-handoff mirror — the Clerk exchange path
     // runs none) may exist only in family-svc; a guardian miss consults the
-    // canonical family roster once, mirrors, and retries.
-    if (!guarded && (await syncGuardianLearners(db, actor))) {
+    // canonical family roster once, mirrors, and retries. The sync is told
+    // which learner missed, so an earlier miss on another learner cannot
+    // suppress the refresh a just-accepted guardian needs.
+    if (!guarded && (await syncGuardianLearners(db, actor, learnerId))) {
       [learner] = await findLearner();
       return (learner?.guardianIds ?? []).includes(actor.id);
     }

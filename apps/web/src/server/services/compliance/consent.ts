@@ -156,7 +156,9 @@ export async function resolveConsentDecisionAuthority(
   if (actor.role === "parent") {
     if (!learner?.guardianIds.includes(actor.id)) {
       const { syncGuardianLearnersFromFamilySvc } = await import("../family/guardian-scope-sync");
-      if (await syncGuardianLearnersFromFamilySvc(db, actor)) learner = await find();
+      // Keyed by this learner, as the read scope is: a miss on another
+      // learner moments earlier must not hide a just-accepted co-parent.
+      if (await syncGuardianLearnersFromFamilySvc(db, actor, learnerId)) learner = await find();
     }
     return learner?.guardianIds.includes(actor.id) ? { authority: "guardian", guardianIds: learner.guardianIds } : null;
   }

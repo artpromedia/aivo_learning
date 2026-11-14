@@ -13,8 +13,12 @@
  * fast path, family-svc stays the authority.
  *
  * Semantics:
- *  - No-op (returns false) when family-svc is unconfigured or within the TTL.
- *  - Fail-closed: any error leaves local state untouched.
+ *  - No-op (returns false) when family-svc is unconfigured, when it already
+ *    answered for this (parent, learner) within the TTL, or when this parent's
+ *    roster was asked for less than the per-parent floor ago.
+ *  - Fail-closed: any error leaves local state untouched and returns false.
+ *    A read family-svc did not answer is not remembered, so the next scope
+ *    check at or after the per-parent floor asks again.
  *  - Additive only: guardianship removal is a rare manual operation handled
  *    by support tooling, never inferred from a roster read.
  */
@@ -27,13 +31,68 @@ interface FamilyLearner {
   name: string | null;
 }
 
-/** Per-parent sync rate limit so scope checks never hammer family-svc. */
+/**
+ * How long an ANSWERED roster read stands for the learner it was asked about.
+ *
+ * Keyed by (parent, learner), not by the parent alone: a guardian who accepts
+ * an invitation seconds after any other scope miss must still get the new
+ * learner mirrored, instead of a 403 for the rest of a per-parent window.
+ * Only a read family-svc actually answered (HTTP 2xx with a roster array,
+ * empty included) is remembered. An outage, a missing session or token, a
+ * non-2xx or a malformed body is not an answer about the learner, so it must
+ * not close the learner's window: it stays retriable after the floor below.
+ */
 const SYNC_TTL_MS = 60_000;
-const lastSyncAt = new Map<string, number>();
+/** parent id -> learner id -> when family-svc last answered a read made for that learner. */
+const lastAnsweredAt = new Map<string, Map<string, number>>();
 
-/** Test hook: clear the TTL memory between cases. */
+/**
+ * Per-parent floor between roster fetch ATTEMPTS, whatever their outcome.
+ *
+ * Why it exists: with the TTL keyed per learner, every learner a parent misses
+ * on is a fresh key, and list surfaces run the scope guard once per row
+ * (`listRecommendations` walks the tenant-wide recommendation inbox). Without
+ * a floor a single inbox read would cost one roster fetch per unrelated
+ * learner; with it the whole burst costs one. It is also the only limiter
+ * while family-svc is down, because unanswered reads are not remembered: an
+ * outage costs one probe per parent per floor, the same bound
+ * teacher-scope-sync keeps with its FAILURE_BACKOFF_MS.
+ *
+ * What it costs: a scope check that arrives less than the floor after this
+ * parent's previous fetch attempt is answered from local state without asking
+ * family-svc, so an invitation accepted inside that window is recognised up
+ * to ACTOR_MIN_INTERVAL_MS late (it was up to SYNC_TTL_MS late before). Such a
+ * check does NOT mark the learner as answered, so the first check at or after
+ * the floor asks family-svc.
+ */
+const ACTOR_MIN_INTERVAL_MS = 5_000;
+/** parent id -> when the last roster fetch for that parent was attempted. */
+const lastActorFetchAt = new Map<string, number>();
+
+/** Test hook: clear the TTL and floor memory between cases. */
 export function resetGuardianScopeSyncTtl(): void {
-  lastSyncAt.clear();
+  lastAnsweredAt.clear();
+  lastActorFetchAt.clear();
+}
+
+function answeredWithinTtl(actorId: string, learnerId: string, now: number): boolean {
+  const at = lastAnsweredAt.get(actorId)?.get(learnerId);
+  return at !== undefined && now - at < SYNC_TTL_MS;
+}
+
+function rememberAnswer(actorId: string, learnerId: string, now: number): void {
+  let perLearner = lastAnsweredAt.get(actorId);
+  if (!perLearner) {
+    perLearner = new Map();
+    lastAnsweredAt.set(actorId, perLearner);
+  }
+  // Drop this parent's expired entries: with the floor, a parent then holds
+  // at most SYNC_TTL_MS / ACTOR_MIN_INTERVAL_MS live entries, however many
+  // learners their list surfaces walk.
+  for (const [id, at] of perLearner) {
+    if (now - at >= SYNC_TTL_MS) perLearner.delete(id);
+  }
+  perLearner.set(learnerId, now);
 }
 
 /**
@@ -75,22 +134,37 @@ export async function applyGuardianRoster(
 
 /**
  * Fetch this parent's canonical learner roster from family-svc and mirror it
- * locally. Returns true only when a sync actually ran — callers re-query
- * local state afterwards. Caregivers resolve to an empty roster here (their
- * access is grant-based, not parent-owned) and simply stay fail-closed.
+ * locally, on behalf of a scope check that missed on `learnerId`. Returns true
+ * only when a sync actually ran and mirrored a roster: callers re-query local
+ * state afterwards. Returns false, leaving local state untouched, when
+ * family-svc is unconfigured, throttled (see SYNC_TTL_MS and
+ * ACTOR_MIN_INTERVAL_MS), unavailable, or answered with an empty roster.
+ * Caregivers resolve to an empty roster here (their access is grant-based,
+ * not parent-owned) and simply stay fail-closed.
+ *
+ * `learnerId` is required: a caller that omitted it would fall back to a
+ * per-parent window and lock a just-accepted guardian out of the new learner.
  */
 export async function syncGuardianLearnersFromFamilySvc(
   db: Db,
   actor: { id: string; tenantId: string },
+  learnerId: string,
 ): Promise<boolean> {
   try {
     const { serviceBaseUrl, buildUpstreamUrl } = await import("@/lib/services/registry");
     const base = serviceBaseUrl("family");
     if (!base) return false;
 
-    const last = lastSyncAt.get(actor.id);
-    if (last && Date.now() - last < SYNC_TTL_MS) return false;
-    lastSyncAt.set(actor.id, Date.now());
+    const now = Date.now();
+    // family-svc already answered for this learner inside the TTL: that answer stands.
+    if (answeredWithinTtl(actor.id, learnerId, now)) return false;
+    // This parent's roster was asked for less than the floor ago: do not ask
+    // again yet. The learner is deliberately not marked as answered here.
+    const lastFetch = lastActorFetchAt.get(actor.id);
+    if (lastFetch !== undefined && now - lastFetch < ACTOR_MIN_INTERVAL_MS) return false;
+    // Stamped before the attempt, so a failing or slow family-svc is probed
+    // at most once per floor per parent.
+    lastActorFetchAt.set(actor.id, now);
 
     const { getSession } = await import("@/lib/auth/session");
     const session = await getSession();
@@ -105,10 +179,13 @@ export async function syncGuardianLearnersFromFamilySvc(
     );
     if (!res.ok) return false;
     const body = (await res.json()) as { learners?: FamilyLearner[] } | null;
-    if (!Array.isArray(body?.learners) || body.learners.length === 0) return false;
+    if (!Array.isArray(body?.learners)) return false;
 
-    await applyGuardianRoster(db, actor, body.learners);
-    return true;
+    if (body.learners.length > 0) await applyGuardianRoster(db, actor, body.learners);
+    // family-svc answered and any mirror landed: only now does the learner's
+    // window close. Every earlier return leaves it open.
+    rememberAnswer(actor.id, learnerId, now);
+    return body.learners.length > 0;
   } catch {
     return false; // fail-closed: the local answer stands
   }
