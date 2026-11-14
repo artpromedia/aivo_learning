@@ -22,12 +22,19 @@
  *     grants. A school-X-scoped holder cannot mint district-wide grants,
  *     and nobody can delegate the `*` wildcard.
  *
- * EVERY mutation appends to admin_audit_log via appendAudit exactly like
- * user-roles.ts — the append is NOT wrapped in a try/catch, so an audit
- * failure fails the mutation.
+ *   - Revocation follows the same rule: the actor must hold the grant's
+ *     permission at the grant's scope — managing the tenant is not enough.
+ *   - Platform staff are never grant subjects: their authority is owned by
+ *     the managed operator lifecycle (/api/admin/staff).
+ *
+ * EVERY mutation appends to admin_audit_log via appendAudit INSIDE the
+ * mutation's transaction — the grant row (or its revocation tombstone) and
+ * its audit row commit together, so an audit failure leaves nothing behind.
+ * Creation locks the subject's user row and revocation locks the grant row,
+ * so concurrent requests are decided one at a time.
  */
 import type { FastifyInstance } from "fastify";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { users, schools, delegatedAdminGrants, adminAuditLog, appendAudit } from "@aivo/db";
 import { isPermission, verifyJWT } from "@aivo/security";
 import {
@@ -92,6 +99,27 @@ async function requireGrantAdmin(req: any, reply: any): Promise<JwtActor | null>
 function adminFromRequest(req: unknown): JwtActor {
   return (req as { user: JwtActor }).user;
 }
+
+/** A refusal decided inside a grant transaction; the route sends `body`. */
+class GrantWriteRefusal extends Error {
+  constructor(
+    public readonly statusCode: number,
+    public readonly body: Record<string, unknown>,
+  ) {
+    super(String(body.error ?? "grant write refused"));
+    this.name = "GrantWriteRefusal";
+  }
+}
+
+function isUniqueViolation(err: unknown): boolean {
+  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
+  return e?.code === "23505" || e?.cause?.code === "23505";
+}
+
+const STAFF_SUBJECT_REFUSAL = {
+  error: "Platform staff authority is managed through the staff lifecycle",
+  code: "managed_operator_lifecycle_required",
+} as const;
 
 function canManage(admin: JwtActor, targetTenantId: string): boolean {
   return isPlatformOperatorRole(admin.role) || admin.tenantId === targetTenantId;
@@ -213,6 +241,11 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
       if (!canManage(admin, target.tenantId)) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+      // A platform operator is never a delegated-grant subject, even when
+      // the account carries a tenant id.
+      if (isPlatformOperatorRole(target.role)) {
+        return reply.code(409).send(STAFF_SUBJECT_REFUSAL);
+      }
       const tenantId: string = target.tenantId;
 
       // Resolve + validate the scope target inside the grant's tenant.
@@ -274,39 +307,99 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         return reply.code(409).send({ error: "An active grant for that capability already exists", grantId: active.id });
       }
 
-      const [grant] = await db
-        .insert(delegatedAdminGrants)
-        .values({
-          tenantId,
-          userId,
-          permission,
-          scopeType,
-          scopeId,
-          grantedBy: admin.sub,
-          expiresAt,
-        })
-        .returning();
-      // Audit append failure MUST fail the mutation (no try/catch) — same
-      // contract as user-roles.ts ROLE_GRANTED.
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "PERMISSION_GRANTED",
-        actorId: admin.sub,
-        actorEmail: admin.email || "",
-        actorRole: admin.role,
-        onBehalfOfId: userId,
-        resourceType: "delegated_admin_grant",
-        resourceId: grant.id,
-        details: {
-          targetUserId: userId,
-          permission,
-          scopeType,
-          scopeId,
-          expiresAt: expiresAt ? expiresAt.toISOString() : null,
-        },
-        ipAddress: null,
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId,
-      });
+      let grant: any;
+      try {
+        grant = await db.transaction(async (tx: any) => {
+          // Serialize grants for this subject and re-verify, against the
+          // locked row, the tenancy and role the checks above authorized.
+          const [subject] = await tx.select().from(users).where(eq(users.id, userId)).for("update");
+          if (!subject || subject.tenantId !== tenantId) {
+            throw new GrantWriteRefusal(409, {
+              error: "User changed; reload before retrying",
+              code: "user_changed",
+            });
+          }
+          if (isPlatformOperatorRole(subject.role)) {
+            throw new GrantWriteRefusal(409, STAFF_SUBJECT_REFUSAL);
+          }
+          // Re-check under the lock. The partial unique index
+          // (uniq_delegated_admin_grants_active) covers every un-revoked
+          // row, expired ones included, so both cases are answered here as
+          // a 409 instead of surfacing as a constraint violation.
+          const open: any[] = await tx
+            .select()
+            .from(delegatedAdminGrants)
+            .where(
+              and(
+                eq(delegatedAdminGrants.tenantId, tenantId),
+                eq(delegatedAdminGrants.userId, userId),
+                eq(delegatedAdminGrants.permission, permission),
+                eq(delegatedAdminGrants.scopeType, scopeType),
+                eq(delegatedAdminGrants.scopeId, scopeId),
+                isNull(delegatedAdminGrants.revokedAt),
+              ),
+            );
+          const stillActive = open.find((row) => grantIsActive(row));
+          if (stillActive) {
+            throw new GrantWriteRefusal(409, {
+              error: "An active grant for that capability already exists",
+              grantId: stillActive.id,
+            });
+          }
+          if (open.length > 0) {
+            throw new GrantWriteRefusal(409, {
+              error: "An expired grant for that capability must be revoked before it is granted again",
+              code: "expired_grant_not_revoked",
+              grantId: open[0].id,
+            });
+          }
+
+          const [created] = await tx
+            .insert(delegatedAdminGrants)
+            .values({
+              tenantId,
+              userId,
+              permission,
+              scopeType,
+              scopeId,
+              grantedBy: admin.sub,
+              expiresAt,
+            })
+            .returning();
+          // Audit append failure MUST fail the mutation (no try/catch, same
+          // transaction) — same contract as user-roles.ts ROLE_GRANTED.
+          await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+            action: "PERMISSION_GRANTED",
+            actorId: admin.sub,
+            actorEmail: admin.email || "",
+            actorRole: admin.role,
+            onBehalfOfId: userId,
+            resourceType: "delegated_admin_grant",
+            resourceId: created.id,
+            details: {
+              targetUserId: userId,
+              permission,
+              scopeType,
+              scopeId,
+              expiresAt: expiresAt ? expiresAt.toISOString() : null,
+            },
+            ipAddress: null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+            tenantId,
+          });
+          return created;
+        });
+      } catch (err) {
+        if (err instanceof GrantWriteRefusal) return reply.code(err.statusCode).send(err.body);
+        // Backstop: a writer that bypassed the subject lock won the index.
+        if (isUniqueViolation(err)) {
+          return reply.code(409).send({
+            error: "An active grant for that capability already exists",
+            code: "grant_already_exists",
+          });
+        }
+        throw err;
+      }
 
       return reply.code(201).send({ grant: serializeGrant(grant) });
     },
@@ -410,6 +503,27 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
       if (!canManage(admin, grant.tenantId)) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+      // Same no-escalation rule as creation, in reverse: only an actor who
+      // holds the permission at the grant's scope may take it away. Managing
+      // the tenant is not enough — an admin whose own authority was narrowed
+      // must not be able to strip grants they could not have issued.
+      const grantScopeType: unknown = grant.scopeType;
+      if (
+        // A stored scope type this service does not know covers nothing.
+        !isGrantScopeType(grantScopeType) ||
+        !(await actorHoldsPermissionAtScope(
+          req,
+          db,
+          admin,
+          grant.permission,
+          { scopeType: grantScopeType, scopeId: grant.scopeId },
+          grant.tenantId,
+        ))
+      ) {
+        return reply
+          .code(403)
+          .send({ error: "You cannot revoke a permission you do not hold at that scope" });
+      }
 
       // Idempotent: re-revoking an already-revoked grant succeeds without
       // rewriting the tombstone or double-logging the audit trail.
@@ -424,33 +538,56 @@ export async function registerAdminGrantRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "reason is required to revoke a grant" });
       }
 
-      const [updated] = await db
-        .update(delegatedAdminGrants)
-        .set({ revokedAt: new Date(), revokedBy: admin.sub, revokeReason: reason })
-        .where(eq(delegatedAdminGrants.id, id))
-        .returning();
-      // Audit append failure MUST fail the mutation (no try/catch).
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "PERMISSION_GRANT_REVOKED",
-        actorId: admin.sub,
-        actorEmail: admin.email || "",
-        actorRole: admin.role,
-        onBehalfOfId: grant.userId,
-        resourceType: "delegated_admin_grant",
-        resourceId: id,
-        details: {
-          targetUserId: grant.userId,
-          permission: grant.permission,
-          scopeType: grant.scopeType,
-          scopeId: grant.scopeId,
-          reason,
-        },
-        ipAddress: null,
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: grant.tenantId,
-      });
+      let result: { grant: any; alreadyRevoked: boolean };
+      try {
+        result = await db.transaction(async (tx: any) => {
+          // Lock the grant: of two concurrent revocations exactly one
+          // writes the tombstone and the audit row; the other sees it.
+          const [current] = await tx
+            .select()
+            .from(delegatedAdminGrants)
+            .where(eq(delegatedAdminGrants.id, id))
+            .for("update");
+          if (!current) throw new GrantWriteRefusal(404, { error: "Grant not found" });
+          if (current.revokedAt) return { grant: current, alreadyRevoked: true };
+          const [updated] = await tx
+            .update(delegatedAdminGrants)
+            .set({ revokedAt: new Date(), revokedBy: admin.sub, revokeReason: reason })
+            .where(eq(delegatedAdminGrants.id, id))
+            .returning();
+          // Audit append failure MUST fail the mutation (no try/catch, same
+          // transaction).
+          await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+            action: "PERMISSION_GRANT_REVOKED",
+            actorId: admin.sub,
+            actorEmail: admin.email || "",
+            actorRole: admin.role,
+            onBehalfOfId: grant.userId,
+            resourceType: "delegated_admin_grant",
+            resourceId: id,
+            details: {
+              targetUserId: grant.userId,
+              permission: grant.permission,
+              scopeType: grant.scopeType,
+              scopeId: grant.scopeId,
+              reason,
+            },
+            ipAddress: null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+            tenantId: grant.tenantId,
+          });
+          return { grant: updated, alreadyRevoked: false };
+        });
+      } catch (err) {
+        if (err instanceof GrantWriteRefusal) return reply.code(err.statusCode).send(err.body);
+        throw err;
+      }
 
-      return { grant: serializeGrant(updated), revoked: true, alreadyRevoked: false };
+      return {
+        grant: serializeGrant(result.grant),
+        revoked: true,
+        alreadyRevoked: result.alreadyRevoked,
+      };
     },
   );
 }

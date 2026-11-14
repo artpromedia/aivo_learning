@@ -734,3 +734,242 @@ test(
     }
   },
 );
+
+// ---------------------------------------------------------------------------
+// Grant authority invariants: platform staff are never grant subjects,
+// revocation needs the permission at the grant's scope, creation and
+// revocation are atomic with their audit row, and concurrent requests are
+// decided one at a time.
+// ---------------------------------------------------------------------------
+
+async function grantRows(ctx: Ctx, userId: string) {
+  const { eq } = await import("drizzle-orm");
+  return ctx.db
+    .select()
+    .from(ctx.tables.delegatedAdminGrants)
+    .where(eq(ctx.tables.delegatedAdminGrants.userId, userId));
+}
+
+async function grantAudit(ctx: Ctx, grantId: string, action: string) {
+  const { and, eq } = await import("drizzle-orm");
+  return ctx.db
+    .select()
+    .from(ctx.tables.adminAuditLog)
+    .where(and(eq(ctx.tables.adminAuditLog.resourceId, grantId), eq(ctx.tables.adminAuditLog.action, action)));
+}
+
+async function revokeGrant(ctx: Ctx, actor: any, grantId: string, reason: string, claims: Record<string, unknown> = {}) {
+  return ctx.app.inject({
+    method: "DELETE",
+    url: `/api/admin/grants/${grantId}`,
+    headers: await ctx.authHeaders(actor, claims),
+    payload: JSON.stringify({ reason }),
+  });
+}
+
+test(
+  "grant API: platform staff are never grant subjects, whoever asks",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, districtAdmin, tenant, tables } = ctx;
+    try {
+      const mkStaff = async (role: string) => {
+        const [u] = await db
+          .insert(tables.users)
+          .values({
+            email: `grants-staff-${role.toLowerCase()}-${crypto.randomBytes(4).toString("hex")}@aivo.test`,
+            name: `Staff ${role}`,
+            role,
+            tenantId: tenant.id,
+            passwordHash: HASH,
+          } as any)
+          .returning();
+        return u;
+      };
+      const platformAdmin = await mkStaff("PLATFORM_ADMIN");
+
+      for (const role of ["SUPPORT", "FINANCE", "SECURITY", "PLATFORM_ADMIN"]) {
+        const staff = await mkStaff(role);
+        for (const actor of [districtAdmin, platformAdmin]) {
+          const res = await createGrant(ctx, actor, {
+            userId: staff.id,
+            permission: "school:read",
+            scopeType: "district",
+          });
+          assert.equal(res.statusCode, 409, `${role} by ${actor.role}: ${res.body}`);
+          assert.equal(JSON.parse(res.body).code, "managed_operator_lifecycle_required");
+        }
+        assert.equal((await grantRows(ctx, staff.id)).length, 0, `${role}: no grant row`);
+      }
+
+      // A customer admin in the same tenant is still grantable.
+      const ok = await createGrant(ctx, platformAdmin, {
+        userId: ctx.sped.id,
+        permission: "school:read",
+        scopeType: "district",
+      });
+      assert.equal(ok.statusCode, 201, ok.body);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "grant API: revoke needs the permission at the grant's scope — a narrower holder or a non-holder is refused and nothing changes",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, districtAdmin, sped, teacher, schoolX, schoolY } = ctx;
+    try {
+      await withFlag(ctx, true, async () => {
+        const mk = async (userId: string, scope: Record<string, unknown>) => {
+          const res = await createGrant(ctx, districtAdmin, { userId, permission: "staff:read", ...scope });
+          assert.equal(res.statusCode, 201, res.body);
+          return JSON.parse(res.body).grant;
+        };
+        // The narrowed actor's ONLY authority over staff:read is a school-X grant.
+        await mk(districtAdmin.id, { scopeType: "school", scopeId: schoolX.id });
+        const atX = await mk(sped.id, { scopeType: "school", scopeId: schoolX.id });
+        const atY = await mk(sped.id, { scopeType: "school", scopeId: schoolY.id });
+        const districtWide = await mk(teacher.id, { scopeType: "district" });
+        const narrow = { permissions: ["school:read"] };
+
+        for (const [grant, label] of [
+          [atY, "another school"],
+          [districtWide, "the whole district"],
+        ] as const) {
+          const refused = await revokeGrant(ctx, districtAdmin, grant.id, "not mine to take", narrow);
+          assert.equal(refused.statusCode, 403, `${label}: ${refused.body}`);
+          const [row] = (await grantRows(ctx, grant.userId)).filter((g: any) => g.id === grant.id);
+          assert.equal(row.revokedAt, null, `${label}: still active`);
+          assert.equal((await grantAudit(ctx, grant.id, "PERMISSION_GRANT_REVOKED")).length, 0);
+        }
+
+        // An actor who does not hold the permission at all: tenant management
+        // alone no longer revokes.
+        const nonHolder = await revokeGrant(ctx, districtAdmin, atY.id, "no authority", {
+          permissions: ["user:read"],
+        });
+        assert.equal(nonHolder.statusCode, 403, nonHolder.body);
+
+        // Equal scope is allowed.
+        const allowed = await revokeGrant(ctx, districtAdmin, atX.id, "school X is mine", narrow);
+        assert.equal(allowed.statusCode, 200, allowed.body);
+        assert.equal(JSON.parse(allowed.body).alreadyRevoked, false);
+
+        // The full static matrix still revokes anything in the tenant.
+        const full = await revokeGrant(ctx, districtAdmin, districtWide.id, "district admin cleanup");
+        assert.equal(full.statusCode, 200, full.body);
+      });
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "grant API: concurrent identical grants yield one 201 and 409s; concurrent revokes write one tombstone and one audit row",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, districtAdmin, sped, schoolY } = ctx;
+    const { sql } = await import("drizzle-orm");
+    try {
+      // Open the pool's connections first so the requests really overlap.
+      await Promise.all(Array.from({ length: 6 }, () => db.execute(sql`select pg_sleep(0.05)`)));
+      const body = { userId: sped.id, permission: "staff:read", scopeType: "school", scopeId: schoolY.id };
+      const created = await Promise.all(Array.from({ length: 6 }, () => createGrant(ctx, districtAdmin, body)));
+      const codes = created.map((r) => r.statusCode).sort();
+      assert.deepEqual(codes, [201, 409, 409, 409, 409, 409], JSON.stringify(created.map((r) => r.body)));
+      const rows = (await grantRows(ctx, sped.id)).filter((g: any) => g.scopeId === schoolY.id);
+      assert.equal(rows.length, 1, "one grant row");
+      assert.equal((await grantAudit(ctx, rows[0].id, "PERMISSION_GRANTED")).length, 1);
+
+      const revoked = await Promise.all(
+        Array.from({ length: 6 }, () => revokeGrant(ctx, districtAdmin, rows[0].id, "concurrent cleanup")),
+      );
+      assert.ok(revoked.every((r) => r.statusCode === 200), JSON.stringify(revoked.map((r) => r.body)));
+      const first = revoked.filter((r) => JSON.parse(r.body).alreadyRevoked === false);
+      assert.equal(first.length, 1, "exactly one request performed the revocation");
+      assert.equal((await grantAudit(ctx, rows[0].id, "PERMISSION_GRANT_REVOKED")).length, 1, "one audit row");
+
+      const repeat = await revokeGrant(ctx, districtAdmin, rows[0].id, "again");
+      assert.equal(repeat.statusCode, 200);
+      assert.equal(JSON.parse(repeat.body).alreadyRevoked, true);
+      assert.equal((await grantAudit(ctx, rows[0].id, "PERMISSION_GRANT_REVOKED")).length, 1);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "grant API: an audit-append failure leaves no grant row and no revocation tombstone",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, districtAdmin, sped, schoolX } = ctx;
+    try {
+      // admin_audit_log.actor_email is varchar(255): an over-long actor email
+      // makes the append itself fail, with no mocking.
+      const unauditable = { email: `${"g".repeat(300)}@aivo.test` };
+      const body = { userId: sped.id, permission: "staff:read", scopeType: "school", scopeId: schoolX.id };
+
+      const failed = await createGrant(ctx, districtAdmin, body, unauditable);
+      assert.equal(failed.statusCode, 500, failed.body);
+      assert.equal((await grantRows(ctx, sped.id)).length, 0, "the grant was rolled back with its audit row");
+
+      const created = await createGrant(ctx, districtAdmin, body);
+      assert.equal(created.statusCode, 201, created.body);
+      const grantId = JSON.parse(created.body).grant.id;
+
+      const failedRevoke = await revokeGrant(ctx, districtAdmin, grantId, "unaudited", unauditable);
+      assert.equal(failedRevoke.statusCode, 500, failedRevoke.body);
+      const [row] = await grantRows(ctx, sped.id);
+      assert.equal(row.revokedAt, null, "the tombstone was rolled back");
+      assert.equal(row.revokeReason, null);
+      assert.equal((await grantAudit(ctx, grantId, "PERMISSION_GRANT_REVOKED")).length, 0);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "grant API: an expired, un-revoked grant is a 409 with its id (not a constraint error); revoking it frees the capability",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, districtAdmin, sped, tenant, schoolX, tables } = ctx;
+    try {
+      const [expired] = await db
+        .insert(tables.delegatedAdminGrants)
+        .values({
+          tenantId: tenant.id,
+          userId: sped.id,
+          permission: "staff:read",
+          scopeType: "school",
+          scopeId: schoolX.id,
+          grantedBy: districtAdmin.id,
+          expiresAt: new Date(Date.now() - 60_000),
+        } as any)
+        .returning();
+      const body = { userId: sped.id, permission: "staff:read", scopeType: "school", scopeId: schoolX.id };
+
+      const blocked = await createGrant(ctx, districtAdmin, body);
+      assert.equal(blocked.statusCode, 409, blocked.body);
+      assert.equal(JSON.parse(blocked.body).code, "expired_grant_not_revoked");
+      assert.equal(JSON.parse(blocked.body).grantId, expired.id);
+      assert.equal((await grantRows(ctx, sped.id)).length, 1);
+
+      const cleared = await revokeGrant(ctx, districtAdmin, expired.id, "expired; clearing for re-grant");
+      assert.equal(cleared.statusCode, 200, cleared.body);
+      const regrant = await createGrant(ctx, districtAdmin, body);
+      assert.equal(regrant.statusCode, 201, regrant.body);
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
