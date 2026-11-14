@@ -779,3 +779,179 @@ test("SCIM Users: a write parked on the user row lock is re-decided against the 
     await teardown(app, db);
   }
 });
+
+// ---------------------------------------------------------------------------
+// A user write that fails for a reason that is not a refusal answers a
+// generic 500 from inside the route, so the service's error handler (the
+// only place such a failure was ever logged) never sees it — and Fastify
+// runs with `logger: false` here, which makes `req.log` a silent no-op. The
+// failure must still reach operators: one counted, PII-free report.
+// ---------------------------------------------------------------------------
+
+/** identity_scim_user_write_failed_total{operation,sqlstate} from the registry export. */
+async function scimWriteFailures(operation: string, sqlstate: string): Promise<number> {
+  const { exportMetrics } = await import("@aivo/observability");
+  const line = exportMetrics()
+    .split("\n")
+    .find(
+      (l) =>
+        l.startsWith("identity_scim_user_write_failed_total{") &&
+        l.includes(`operation="${operation}"`) &&
+        l.includes(`sqlstate="${sqlstate}"`),
+    );
+  return line ? Number(line.slice(line.lastIndexOf(" ") + 1)) : 0;
+}
+
+test("SCIM Users: a failed (non-refused) user write is reported to operators, once per failure, with no statement text", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  try {
+    const tenant = await newTenant(db, "SCIM Failure Report");
+    const token = await issueToken(db, tenant.id);
+    const { mkUser } = await scimFixtures(db, tenant.id);
+    // admin_audit_log.ip_address is varchar(45): the append fails with
+    // SQLSTATE 22001 (string_data_right_truncation), with no mocking.
+    const unauditable = { "x-forwarded-for": "f".repeat(80) };
+    const teacher = await mkUser("TEACHER");
+
+    const attempts: Array<[string, () => Promise<{ statusCode: number; body: string }>]> = [
+      [
+        "patch",
+        () =>
+          app.inject({
+            method: "PATCH",
+            url: `/scim/v2/Users/${teacher.id}`,
+            headers: scimHeaders(token, unauditable),
+            payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", value: { active: false } }] },
+          }),
+      ],
+      [
+        "replace",
+        () =>
+          app.inject({
+            method: "PUT",
+            url: `/scim/v2/Users/${teacher.id}`,
+            headers: scimHeaders(token, unauditable),
+            payload: { schemas: [USER_SCHEMA], userName: teacher.email, displayName: "Unaudited" },
+          }),
+      ],
+      [
+        "deactivate",
+        () =>
+          app.inject({
+            method: "DELETE",
+            url: `/scim/v2/Users/${teacher.id}`,
+            headers: { authorization: `Bearer ${token}`, ...unauditable },
+          }),
+      ],
+      [
+        "create",
+        () =>
+          app.inject({
+            method: "POST",
+            url: "/scim/v2/Users",
+            headers: scimHeaders(token, unauditable),
+            payload: { schemas: [USER_SCHEMA], userName: `unreported-${Date.now()}@scim.test`, aivoRole: "TEACHER" },
+          }),
+      ],
+    ];
+    for (const [operation, send] of attempts) {
+      const before = await scimWriteFailures(operation, "22001");
+      const res = await send();
+      assert.equal(res.statusCode, 500, `${operation}: ${res.body}`);
+      assert.equal(await scimWriteFailures(operation, "22001"), before + 1, `${operation}: one report per failed write`);
+    }
+
+    // A refusal is an answer, not a failure: it is never counted.
+    const staff = await mkUser("SUPPORT");
+    const refusedBefore = (await import("@aivo/observability")).exportMetrics();
+    const refused = await app.inject({
+      method: "PATCH",
+      url: `/scim/v2/Users/${staff.id}`,
+      headers: scimHeaders(token),
+      payload: { schemas: [PATCH_OP], Operations: [{ op: "replace", value: { active: false } }] },
+    });
+    assert.equal(refused.statusCode, 403, refused.body);
+    const conflict = await app.inject({
+      method: "POST",
+      url: "/scim/v2/Users",
+      headers: scimHeaders(token),
+      payload: { schemas: [USER_SCHEMA], userName: teacher.email, aivoRole: "TEACHER" },
+    });
+    assert.equal(conflict.statusCode, 409, conflict.body);
+    const failureLines = (text: string) =>
+      text.split("\n").filter((l) => l.startsWith("identity_scim_user_write_failed_total{")).sort();
+    assert.deepEqual(
+      failureLines((await import("@aivo/observability")).exportMetrics()),
+      failureLines(refusedBefore),
+      "refusals do not move the failure counter",
+    );
+  } finally {
+    await teardown(app, db);
+  }
+});
+
+test("describeScimUserWriteFailure: picked fields only — never the driver's message, detail or parameters", async () => {
+  const { describeScimUserWriteFailure } = await import("../src/lib/scim-user-write");
+  // The shape a failed drizzle query throws: the wrapper's message quotes the
+  // statement and its parameters; the driver error underneath carries the
+  // SQLSTATE plus a `detail` that can quote the offending row.
+  const driver = Object.assign(new Error('duplicate key value violates unique constraint "users_pkey"'), {
+    name: "PostgresError",
+    code: "23505",
+    detail: "Key (email)=(someone.real@district.example) already exists.",
+    table_name: "users",
+    column_name: "email",
+    constraint_name: "users_pkey",
+    routine: "_bt_check_unique",
+  });
+  const wrapped = Object.assign(
+    new Error('Failed query: insert into "users" ("email") values ($1)\nparams: someone.real@district.example'),
+    { name: "DrizzleQueryError", cause: driver },
+  );
+  const fields = describeScimUserWriteFailure(wrapped);
+  assert.deepEqual(fields, {
+    errorName: "DrizzleQueryError",
+    sqlstate: "23505",
+    routine: "_bt_check_unique",
+    table: "users",
+    column: "email",
+    constraint: "users_pkey",
+  });
+  assert.equal(/someone\.real|Failed query|insert into|already exists/.test(JSON.stringify(fields)), false);
+
+  // A bare driver error, a non-database error and junk all stay bounded.
+  assert.equal(describeScimUserWriteFailure(driver).sqlstate, "23505");
+  assert.deepEqual(describeScimUserWriteFailure(new TypeError("x is not a function: secret@district.example")), {
+    errorName: "TypeError",
+    sqlstate: "none",
+    routine: null,
+    table: null,
+    column: null,
+    constraint: null,
+  });
+  for (const junk of [null, undefined, "boom", 7, { code: "not a sqlstate; drop table" }, { cause: "nope" }]) {
+    const described = describeScimUserWriteFailure(junk);
+    assert.equal(described.sqlstate, "none", `junk ${JSON.stringify(junk)}`);
+    assert.equal(described.errorName, "Error");
+  }
+  // A wrapper class that keeps the generic `name` is reported by its class.
+  class QueryWrapperError extends Error {}
+  assert.equal(describeScimUserWriteFailure(new QueryWrapperError("Failed query: select 1")).errorName, "QueryWrapperError");
+  // Identifier fields are schema names only: anything else is dropped.
+  const hostile = describeScimUserWriteFailure({
+    name: "PostgresError; a@b.example",
+    code: "22001",
+    table_name: "users; select",
+    column_name: "e mail",
+    constraint_name: "x".repeat(200),
+    routine: 42,
+  });
+  assert.deepEqual(hostile, {
+    errorName: "Error",
+    sqlstate: "22001",
+    routine: null,
+    table: null,
+    column: null,
+    constraint: null,
+  });
+});

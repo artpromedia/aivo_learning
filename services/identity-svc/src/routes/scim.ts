@@ -53,7 +53,9 @@ import {
 import {
   ScimUserWriteRefusal,
   commitScimUserPatch,
+  recordScimUserWriteFailure,
   type ScimUserPatch,
+  type ScimUserWriteOperation,
 } from "../lib/scim-user-write.js";
 import {
   getScimV2ServiceProviderConfigSchema,
@@ -193,17 +195,27 @@ function scimError(reply: any, status: number, detail: string, scimType?: string
  * Answer a failed user write. A refusal decided inside the transaction keeps
  * its SCIM status; anything else (an audit append that failed, a database
  * error) is a generic 500 — the transaction rolled back, nothing changed,
- * and no query text reaches the IdP.
+ * and no query text reaches the IdP. Because the failure is answered here it
+ * never reaches the service's error handler, so it is reported here too
+ * (`req.log` is a silent no-op in this service).
  */
-function scimUserWriteFailure(reply: any, req: any, err: unknown) {
+function scimUserWriteFailure(
+  reply: any,
+  req: any,
+  operation: ScimUserWriteOperation,
+  err: unknown,
+) {
   if (err instanceof ScimUserWriteRefusal) {
     return scimError(reply, err.status, err.message, err.scimType);
   }
-  const e = err as { code?: unknown; cause?: { code?: unknown } } | null;
-  req.log?.error?.(
-    { code: e?.cause?.code ?? e?.code ?? null, requestId: req.id },
-    "SCIM user write failed; transaction rolled back",
-  );
+  const ctx = req.scim as ScimContext | undefined;
+  recordScimUserWriteFailure({
+    err,
+    operation,
+    requestId: typeof req.id === "string" ? req.id : null,
+    tenantId: ctx?.tenantId ?? null,
+    provisionerId: ctx?.tokenId ?? null,
+  });
   return scimError(reply, 500, "SCIM operation failed; no change was applied");
 }
 
@@ -522,7 +534,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
         return applied;
       });
     } catch (err) {
-      return scimUserWriteFailure(reply, req, err);
+      return scimUserWriteFailure(reply, req, "create", err);
     }
     if (!result.ok) {
       // IX04: an externalId collision with a LEARNER / PARENT account is a
@@ -592,7 +604,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
           }),
         );
       } catch (err) {
-        return scimUserWriteFailure(reply, req, err);
+        return scimUserWriteFailure(reply, req, "replace", err);
       }
       reply.type("application/scim+json").send(userToScim(updated));
     },
@@ -689,7 +701,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
           }),
         );
       } catch (err) {
-        return scimUserWriteFailure(reply, req, err);
+        return scimUserWriteFailure(reply, req, "patch", err);
       }
       reply.type("application/scim+json").send(userToScim(updated));
     },
@@ -716,7 +728,7 @@ export async function registerScimRoutes(app: FastifyInstance) {
           return applied;
         });
       } catch (err) {
-        return scimUserWriteFailure(reply, req, err);
+        return scimUserWriteFailure(reply, req, "deactivate", err);
       }
       if (!result.ok) {
         return scimError(reply, result.error.status, result.error.message, result.error.code);

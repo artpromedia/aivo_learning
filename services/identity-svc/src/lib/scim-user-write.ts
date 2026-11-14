@@ -11,8 +11,94 @@
  */
 import { and, eq } from "drizzle-orm";
 import { users, sessions } from "@aivo/db";
+import { createCounter, createLogger } from "@aivo/observability";
 import { isPlatformRole } from "@aivo/security";
 import { CHILD_ACCOUNT_ROLES } from "../services/roster-core.js";
+
+// Fastify runs with `logger: false` in this service, so `req.log` is a
+// silent no-op, and the SCIM user routes answer a failed write themselves
+// (a generic SCIM 500), so the service's error handler never sees it either.
+// This logger and counter are therefore the only place such a failure is
+// visible to operators.
+const logger = createLogger("identity-svc.scim");
+const userWriteFailed = createCounter("identity_scim_user_write_failed_total", [
+  "operation",
+  "sqlstate",
+]);
+
+export type ScimUserWriteOperation = "create" | "replace" | "patch" | "deactivate";
+
+/** PostgreSQL SQLSTATE: exactly five upper-case alphanumerics. */
+const SQLSTATE_RE = /^[0-9A-Z]{5}$/;
+/** An unquoted schema identifier (table / column / constraint / routine). */
+const IDENTIFIER_RE = /^[A-Za-z_][A-Za-z0-9_]{0,62}$/;
+/** An error class name. */
+const ERROR_NAME_RE = /^[A-Za-z][A-Za-z0-9]{0,63}$/;
+
+export interface ScimUserWriteFailureFields {
+  /** The thrown error's class — never its message. */
+  errorName: string;
+  sqlstate: string;
+  routine: string | null;
+  table: string | null;
+  column: string | null;
+  constraint: string | null;
+}
+
+/**
+ * What may be said about a failed user write. Picked and shape-checked
+ * fields only: a database error's `message` quotes the statement and its
+ * parameters, and its `detail` can quote the offending row (emails, names),
+ * so neither is ever read. The SQLSTATE comes from the driver error — the
+ * `cause` of a query wrapper, or the error itself.
+ */
+export function describeScimUserWriteFailure(err: unknown): ScimUserWriteFailureFields {
+  const outer = (err && typeof err === "object" ? err : {}) as Record<string, unknown>;
+  const driver = (
+    outer.cause && typeof outer.cause === "object" ? outer.cause : outer
+  ) as Record<string, unknown>;
+  const pick = (value: unknown, shape: RegExp): string | null =>
+    typeof value === "string" && shape.test(value) ? value : null;
+  // Query wrappers often keep the generic `name` "Error"; their class name
+  // says more. Only for real Error instances, so a thrown plain object
+  // cannot choose what is logged.
+  const named = pick(outer.name, ERROR_NAME_RE);
+  const className = err instanceof Error ? pick(err.constructor?.name, ERROR_NAME_RE) : null;
+  return {
+    errorName: (named && named !== "Error" ? named : className) ?? "Error",
+    sqlstate: pick(driver.code, SQLSTATE_RE) ?? "none",
+    routine: pick(driver.routine, IDENTIFIER_RE),
+    table: pick(driver.table_name, IDENTIFIER_RE),
+    column: pick(driver.column_name, IDENTIFIER_RE),
+    constraint: pick(driver.constraint_name, IDENTIFIER_RE),
+  };
+}
+
+/**
+ * Report a user write that failed for a reason that is NOT a refusal (the
+ * audit append failed, a database error, a deadlock): the transaction rolled
+ * back and the IdP got a generic 500. One counted error line through the
+ * real logger, carrying AIVO ids and the picked fields above — nothing the
+ * IdP sent and nothing the database echoed.
+ */
+export function recordScimUserWriteFailure(input: {
+  err: unknown;
+  operation: ScimUserWriteOperation;
+  requestId: string | null;
+  tenantId: string | null;
+  /** The scim_tokens row id (the audit log's actorId), never the bearer. */
+  provisionerId: string | null;
+}): void {
+  const fields = describeScimUserWriteFailure(input.err);
+  userWriteFailed.increment(1, { operation: input.operation, sqlstate: fields.sqlstate });
+  logger.error("SCIM user write failed; transaction rolled back", {
+    operation: input.operation,
+    ...fields,
+    request_id: input.requestId,
+    tenantId: input.tenantId,
+    provisionerId: input.provisionerId,
+  });
+}
 
 /** A refusal the SCIM route answers with a SCIM error body. */
 export class ScimUserWriteRefusal extends Error {
