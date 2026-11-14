@@ -13,6 +13,7 @@ import {
   ACTIVE_ROLE_HEADER,
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
+  matchesLegacyInternalSecret,
 } from "@aivo/security";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
@@ -106,11 +107,8 @@ export function registerAuthHook(app: FastifyInstance): void {
     }
 
     const serviceToken = req.headers["x-service-token"];
-    if (
-      expectedServiceToken &&
-      typeof serviceToken === "string" &&
-      serviceToken === expectedServiceToken
-    ) {
+    // Constant-time compare; an unset token never matches (SEC-2).
+    if (matchesLegacyInternalSecret(serviceToken, expectedServiceToken)) {
       req.auth = { sub: "service", role: "service", tenantId: "" };
       return;
     }
