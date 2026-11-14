@@ -10,7 +10,8 @@ const LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOL
  * pack is labelled K, teaches only K skills of the graphs it declares, carries
  * the whole seven-phase loop for EVERY skill at all five functioning levels,
  * keys every scored step, puts a rubric on every summative check, never
- * times anything, and states honestly that the human read-through is pending.
+ * times anything, and records the owner's review attestation of 2026-11-14
+ * together with the variant regeneration that followed it.
  */
 describe("K12-6 kindergarten skill-lesson packs", () => {
   const packs = Object.values(SEEDED_PACKS).filter((pack) => /-k-lessons-fall-2026$/.test(pack.id));
@@ -76,8 +77,10 @@ describe("K12-6 kindergarten skill-lesson packs", () => {
         }
       });
 
-      it("states that the human read-through of the generated content is pending", () => {
-        expect(pack.review.releaseNotes).toMatch(/read-through[^.]*PENDING/i);
+      it("records the owner's review attestation and the variant regeneration that followed it", () => {
+        expect(pack.review.releaseNotes).toMatch(/owner attestation owner-attested:2026-11-14/);
+        expect(pack.review.releaseNotes).toMatch(/level-variant prompts were regenerated after that statement/);
+        expect(pack.review.releaseNotes).not.toMatch(/PENDING/i);
       });
     });
   }

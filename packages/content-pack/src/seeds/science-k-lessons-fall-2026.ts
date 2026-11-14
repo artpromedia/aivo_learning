@@ -14,10 +14,15 @@
  * every summative check carries an accuracy + independence rubric. Every
  * prompt is read to the child; nothing requires reading; nothing is timed.
  *
- * Human review: PENDING. The lesson sources were authored per skill against
- * the catalogue evidence statements and pass the generator's validator; the
- * project owner has not yet read through this generated content. Record the
- * read-through here and in the release notes before any serving claim.
+ * Human review: the project owner stated on 2026-11-14 that they had reviewed
+ * this generated kindergarten content and approved it. The release lead
+ * recorded that statement as an owner attestation (owner-attested:2026-11-14).
+ * The level-variant prompts were regenerated the same day, after that
+ * statement, so that every variant restates the whole base prompt; the owner
+ * directed that the content land as reviewed with that fix
+ * (docs/backend-prek12-adaptive-2026-11-08/k-lessons-k12-6-variant-delta.md).
+ * A regeneration after a lesson-source edit produces new content that needs
+ * its own read-through.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import { K_LESSONS_DATE, kChoices, kLevelAdaptations, kRubric, labeledCards, lesson, sceneBoard, sealKLessonPack, sequenceStrip } from "./k-shared.js";
@@ -1591,4 +1596,4 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 export const scienceKLessonsFall2026: ContentPack = sealKLessonPack(draft, [S_aivoScienceKAskWithQuestionCard, S_aivoScienceKMeasureWithCubes, S_aivoScienceKPointToEvidence, S_aivoScienceKRecordTwoFeatures, S_ngssK2Ets11, S_ngssK2Ets12, S_ngssK2Ets13, S_ngssKEss21, S_ngssKEss22, S_ngssKEss31, S_ngssKEss32, S_ngssKEss33, S_ngssKLs11, S_ngssKPs31, S_ngssKPs32],
-  "K12-6: Spark kindergarten skill-lesson pack generated from the authored K lesson sources for the 15 science K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human read-through of the generated content: PENDING (not yet reviewed by the project owner); the sealed attestation records that the sources pass the generator's validator, not a human read-through.");
+  "K12-6: Spark kindergarten skill-lesson pack generated from the authored K lesson sources for the 15 science K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human review: the project owner stated on 2026-11-14 that they had reviewed and approved the generated content (owner attestation owner-attested:2026-11-14, recorded by the release lead). The level-variant prompts were regenerated after that statement to restate the whole base prompt; the owner directed that the content land as reviewed with that fix.");

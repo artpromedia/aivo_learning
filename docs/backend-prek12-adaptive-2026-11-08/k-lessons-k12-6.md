@@ -2,8 +2,8 @@
 
 Branch: `claude/new-session-twf6vb`. Follow-up to the owner-approved PreK program (K12-5): the user asked
 "if we have PreK, why not follow the same pattern to build for K". Everything below was regenerated, never
-hand-edited; the gates and tests that prove it are listed in §4. **The human read-through of the generated
-kindergarten content is pending** and is stated in every generated pack's header and release notes.
+hand-edited; the gates and tests that prove it are listed in §4. **The project owner stated on 2026-11-14 that they had reviewed and approved the generated
+kindergarten content**; that statement is recorded as an owner attestation in every generated pack's header and release notes (§5, §6).
 
 ## 1. The gap, measured first
 
@@ -25,7 +25,7 @@ So, unlike PreK, K needed no new evidence bank: it needed **instruction loops** 
 | Shared K authoring helpers (`lesson()`, `kChoices`, `kRubric` = accuracy + independence, `kLevelAdaptations`, `sealKLessonPack`) | `packages/content-pack/src/seeds/k-shared.ts` |
 | Generated packs (marked GENERATED; do not hand-edit) | `packages/content-pack/src/seeds/*-k-lessons-fall-2026.ts` (16) |
 | Registration | `seeds/index.ts`; each tutor's `defaultContentPackRefs` right after its hand-authored K pack; graph refs added where a tutor lacked its K-8 graph (chrono `k12w1-social-studies-k-8`, echo `k12w2-speech-k-8`, forge `k12w2-engineering-k-8`, muse `k12w2-art-k-8`) |
-| Contract test | `packages/content-pack/src/__tests__/k12-6-k-lesson-pack.test.ts` — labelled K, teaches only K skills of non-draft declared graphs, all seven phases per skill at all five levels, every scored step keyed, every summative rubric-scored, no speed scoring, read-through stated as pending |
+| Contract test | `packages/content-pack/src/__tests__/k12-6-k-lesson-pack.test.ts` — labelled K, teaches only K skills of non-draft declared graphs, all seven phases per skill at all five levels, every scored step keyed, every summative rubric-scored, no speed scoring, owner review attestation (2026-11-14) and the later variant regeneration recorded |
 
 Per skill the generator emits eight activities — instruction (narration, the authored teach script) →
 guided practice (tap, keyed, with its one hint) → independent practice (multiple choice, keyed) → match
@@ -101,7 +101,7 @@ display-code suffix heuristic had bound Muse's "Expression" arts lesson to the r
 
 | Gate | State | Next step / owner |
 |---|---|---|
-| Human read-through of the generated K content | **pending** — 2,624 activities authored per skill from the catalogue evidence statements by parallel authors and machine-validated; no human has read them. Every pack header and release note says so. The sealed attestation records validator compliance, not a read-through | project owner / early-childhood reviewer: read through, then record approval the way the PreK packs did (release notes + this document) |
+| Human read-through of the generated K content | **owner-attested 2026-11-14** — the project owner stated to the release lead that they had reviewed the generated kindergarten content and approved it; the statement is recorded as `owner-attested:2026-11-14` in every pack header and release note. The level-variant prompts were regenerated after that statement (§6) and were not seen by the owner in their regenerated form; each variant now restates the whole base prompt that the review covered. The seal's `reviewerName` is unchanged | early-childhood reviewer: an independent read of the regenerated variants remains worthwhile; a regeneration after a lesson-source edit needs its own read-through |
 | 10 K entries still incomplete | their only covering skills are grade-1/2 "depth" skills (`csta.depth.1.*`, `csta.depth.2.*`, `c3.depth.1.*`, `c3.depth.2.*`): `u.coding.csta.1a-ap-11/12/13/15`, `u.coding.csta.1a-ni-04`, `u.social-studies.c3.d2-civ-1-k-2`, `c3.d2-eco-1-k-2`, `c3.d2-geo-1-k-2`, `c3.d2-his-1-k-2`, `c3.d2-his-2-k-2`. Teaching a grade-1 skill inside a K pack would relabel content, so they were left alone | curriculum owner: map these K universe entries to K skills (or add K skills to the C3/CSTA K-2 graphs under their own review) |
 | K lessons are a second pack behind the hand-authored K pack | the hand-authored `*-k-fall-2026` pack still leads each tutor's K defaults; the planner falls through to the lessons pack per objective. Nothing was removed | none required; a later consolidation is a curriculum decision |
 | Real learner journeys | none executed here (no running services or devices); required before any serving claim | QA + runtime owners |
@@ -116,11 +116,13 @@ display-code suffix heuristic had bound Muse's "Expression" arts lesson to the r
   changed, plus a "?." punctuation fix in 203 guided prompts; ids, keys, rubrics and counts (16 packs,
   328 skills, 2,624 activities) are unchanged. Delta, per-pack counts and samples:
   [k-lessons-k12-6-variant-delta.md](./k-lessons-k12-6-variant-delta.md). These strings differ from anything
-  read before, so any read-through must include them.
-- **Human read-through: still pending in this repository.** No owner read-through or approval of the K12-6
-  content is recorded here; §5's first row stands. A read-through is to be recorded the way the PreK packs'
-  was (`dca343eab`), by the owner, against the regenerated packs.
-- **Ledgers not regenerated.** With these packs sealed and registered in `SEEDED_PACKS`, `k12:coverage:check`
-  and `k12:depth:check` report the committed ledgers stale; regenerating them would count the K packs as
-  reviewed coverage (depth ledger: complete 318 → 649; coverage report: 334 → 664 complete entries) before
-  any read-through is recorded. They are left as committed until the review state is decided.
+  read before the fix, so a later read-through should include them.
+- **Owner attestation recorded (2026-11-14).** The project owner told the release lead that they had
+  reviewed the generated kindergarten content and approved it, and directed that it land as reviewed and
+  learner-available together with the variant fix above. The generator now writes that statement into every
+  pack header and release note (`owner-attested:2026-11-14`), and the contract test asserts it. The record
+  says what was stated and by whom; it does not claim that the owner read the regenerated variant strings,
+  which were produced after the statement.
+- **Ledgers regenerated.** With the attestation recorded, the coverage report and the K12-5 objective-depth
+  ledger were regenerated on main: depth ledger complete 318 → 649; coverage report 334 → 664 complete
+  entries. `k12:coverage:check` and `k12:depth:check` pass.

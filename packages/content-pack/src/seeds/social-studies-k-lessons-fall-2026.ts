@@ -16,10 +16,15 @@
  * every summative check carries an accuracy + independence rubric. Every
  * prompt is read to the child; nothing requires reading; nothing is timed.
  *
- * Human review: PENDING. The lesson sources were authored per skill against
- * the catalogue evidence statements and pass the generator's validator; the
- * project owner has not yet read through this generated content. Record the
- * read-through here and in the release notes before any serving claim.
+ * Human review: the project owner stated on 2026-11-14 that they had reviewed
+ * this generated kindergarten content and approved it. The release lead
+ * recorded that statement as an owner attestation (owner-attested:2026-11-14).
+ * The level-variant prompts were regenerated the same day, after that
+ * statement, so that every variant restates the whole base prompt; the owner
+ * directed that the content land as reviewed with that fix
+ * (docs/backend-prek12-adaptive-2026-11-08/k-lessons-k12-6-variant-delta.md).
+ * A regeneration after a lesson-source edit produces new content that needs
+ * its own read-through.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import { K_LESSONS_DATE, kChoices, kLevelAdaptations, kRubric, labeledCards, lesson, sceneBoard, sealKLessonPack, sequenceStrip } from "./k-shared.js";
@@ -7854,4 +7859,4 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 export const socialStudiesKLessonsFall2026: ContentPack = sealKLessonPack(draft, [S_aivoSocialStudiesKCelebrationMatch, S_aivoSocialStudiesKClassroomMapCards, S_aivoSocialStudiesKCountTokensToBuy, S_aivoSocialStudiesKFirstNextLastYear, S_aivoSocialStudiesKLandWaterSort, S_aivoSocialStudiesKLongAgoTodayObjects, S_aivoSocialStudiesKLookAndTally, S_aivoSocialStudiesKMatchSchoolHelpers, S_aivoSocialStudiesKOneChoiceAtATime, S_aivoSocialStudiesKPhotoDrawingSort, S_aivoSocialStudiesKQuestionCardPick, S_aivoSocialStudiesKSortNeedsWants, S_aivoSocialStudiesKSortRuleCards, S_aivoSocialStudiesKSpendSaveJars, S_aivoSocialStudiesKTokenClassVote, S_aivoSocialStudiesKWalkTheRoute, S_aivoSocialStudiesKWhereMoneyComesFrom, S_c3Depth2Geo2Photographs, S_c3K2D1Q1, S_c3K2D1Q2, S_c3K2D1Q3, S_c3K2D1Q4, S_c3K2D1Q5, S_c3K2D2Civ10, S_c3K2D2Civ11, S_c3K2D2Civ12, S_c3K2D2Civ14, S_c3K2D2Civ2, S_c3K2D2Civ3, S_c3K2D2Civ5, S_c3K2D2Civ6, S_c3K2D2Civ7, S_c3K2D2Civ8, S_c3K2D2Civ9, S_c3K2D2Eco10, S_c3K2D2Eco12, S_c3K2D2Eco13, S_c3K2D2Eco14, S_c3K2D2Eco15, S_c3K2D2Eco2, S_c3K2D2Eco3, S_c3K2D2Eco4, S_c3K2D2Eco5, S_c3K2D2Eco6, S_c3K2D2Eco7, S_c3K2D2Eco9, S_c3K2D2Geo10, S_c3K2D2Geo11, S_c3K2D2Geo12, S_c3K2D2Geo3, S_c3K2D2Geo4, S_c3K2D2Geo5, S_c3K2D2Geo6, S_c3K2D2Geo7, S_c3K2D2Geo8, S_c3K2D2Geo9, S_c3K2D2His10, S_c3K2D2His11, S_c3K2D2His12, S_c3K2D2His14, S_c3K2D2His16, S_c3K2D2His3, S_c3K2D2His4, S_c3K2D2His6, S_c3K2D2His9, S_c3K2D3Src1, S_c3K2D3Src1PickTheSource, S_c3K2D3Src2, S_c3K2D4Act6, S_c3K2D4Act7, S_c3K2D4Act8, S_c3K2D4Com1, S_c3K2D4Com2, S_c3K2D4Com3, S_c3K2D4Com4, S_c3K2D4Com5],
-  "K12-6: Chrono kindergarten skill-lesson pack generated from the authored K lesson sources for the 76 social studies K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human read-through of the generated content: PENDING (not yet reviewed by the project owner); the sealed attestation records that the sources pass the generator's validator, not a human read-through.");
+  "K12-6: Chrono kindergarten skill-lesson pack generated from the authored K lesson sources for the 76 social studies K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human review: the project owner stated on 2026-11-14 that they had reviewed and approved the generated content (owner attestation owner-attested:2026-11-14, recorded by the release lead). The level-variant prompts were regenerated after that statement to restate the whole base prompt; the owner directed that the content land as reviewed with that fix.");

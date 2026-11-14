@@ -15,10 +15,15 @@
  * every summative check carries an accuracy + independence rubric. Every
  * prompt is read to the child; nothing requires reading; nothing is timed.
  *
- * Human review: PENDING. The lesson sources were authored per skill against
- * the catalogue evidence statements and pass the generator's validator; the
- * project owner has not yet read through this generated content. Record the
- * read-through here and in the release notes before any serving claim.
+ * Human review: the project owner stated on 2026-11-14 that they had reviewed
+ * this generated kindergarten content and approved it. The release lead
+ * recorded that statement as an owner attestation (owner-attested:2026-11-14).
+ * The level-variant prompts were regenerated the same day, after that
+ * statement, so that every variant restates the whole base prompt; the owner
+ * directed that the content land as reviewed with that fix
+ * (docs/backend-prek12-adaptive-2026-11-08/k-lessons-k12-6-variant-delta.md).
+ * A regeneration after a lesson-source edit produces new content that needs
+ * its own read-through.
  */
 import type { Activity, Asset, ContentPack } from "../types.js";
 import { K_LESSONS_DATE, kChoices, kLevelAdaptations, kRubric, labeledCards, lesson, sceneBoard, sealKLessonPack, sequenceStrip } from "./k-shared.js";
@@ -4474,4 +4479,4 @@ const draft: Omit<ContentPack, "review"> = {
 };
 
 export const elaKLessonsFall2026: ContentPack = sealKLessonPack(draft, [S_ccssElaKL4, S_ccssElaKL4a, S_ccssElaKL4b, S_ccssElaKL5, S_ccssElaKL5a, S_ccssElaKL5b, S_ccssElaKL5c, S_ccssElaKL5d, S_ccssElaKL6, S_ccssElaKRf1, S_ccssElaKRf1b, S_ccssElaKRf1c, S_ccssElaKRf1d, S_ccssElaKRf2a, S_ccssElaKRf2b, S_ccssElaKRf2c, S_ccssElaKRf2d, S_ccssElaKRf2e, S_ccssElaKRf3, S_ccssElaKRf3a, S_ccssElaKRf3b, S_ccssElaKRf3c, S_ccssElaKRf3d, S_ccssElaKRf4, S_ccssElaKRi1, S_ccssElaKRi10, S_ccssElaKRi2, S_ccssElaKRi3, S_ccssElaKRi4, S_ccssElaKRi5, S_ccssElaKRi6, S_ccssElaKRi7, S_ccssElaKRi8, S_ccssElaKRi9, S_ccssElaKRl1, S_ccssElaKRl10, S_ccssElaKRl2, S_ccssElaKRl3, S_ccssElaKRl4, S_ccssElaKRl5, S_ccssElaKRl6, S_ccssElaKRl7, S_ccssElaKRl9],
-  "K12-6: Sage kindergarten skill-lesson pack generated from the authored K lesson sources for the 43 reading K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human read-through of the generated content: PENDING (not yet reviewed by the project owner); the sealed attestation records that the sources pass the generator's validator, not a human read-through.");
+  "K12-6: Sage kindergarten skill-lesson pack generated from the authored K lesson sources for the 43 reading K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human review: the project owner stated on 2026-11-14 that they had reviewed and approved the generated content (owner attestation owner-attested:2026-11-14, recorded by the release lead). The level-variant prompts were regenerated after that statement to restate the whole base prompt; the owner directed that the content land as reviewed with that fix.");
