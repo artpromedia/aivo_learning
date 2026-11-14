@@ -23389,7 +23389,16 @@
         "reportsSummary": "{count} reports",
         "pushOn": "push on",
         "queuedWith": "Queued with {tutor}",
-        "ready": "Ready"
+        "ready": "Ready",
+        "olderShow": "Show older sessions",
+        "olderLoading": "Loading older sessions…",
+        "olderLoaded": "{count, plural, one {# older session loaded} other {# older sessions loaded}}",
+        "olderError": "We couldn’t load older sessions.",
+        "olderRetry": "Try loading older sessions again",
+        "olderEnd": "That’s every session on record.",
+        "seekSearching": "Looking for this session…",
+        "seekMissing": "We couldn’t find this session among the sessions on record.",
+        "seekBounded": "{count, plural, one {This session isn’t among the # most recent session. Tap “Show older sessions” to keep looking.} other {This session isn’t among the # most recent sessions. Tap “Show older sessions” to keep looking.}}"
       },
       "therapistHome": {
         "caseloadTitle": "My caseload",

@@ -22266,7 +22266,16 @@
         "reportsSummary": "{count} rapports",
         "pushOn": "notifications activées",
         "queuedWith": "En file avec {tutor}",
-        "ready": "Prêt"
+        "ready": "Prêt",
+        "olderShow": "Afficher les séances précédentes",
+        "olderLoading": "Chargement des séances précédentes…",
+        "olderLoaded": "{count, plural, one {# séance précédente chargée} other {# séances précédentes chargées}}",
+        "olderError": "Impossible de charger les séances précédentes.",
+        "olderRetry": "Réessayer de charger les séances précédentes",
+        "olderEnd": "Ce sont toutes les séances enregistrées.",
+        "seekSearching": "Recherche de cette séance…",
+        "seekMissing": "Cette séance ne figure pas parmi les séances enregistrées.",
+        "seekBounded": "{count, plural, one {Cette séance ne figure pas parmi la # séance la plus récente. Appuyez sur « Afficher les séances précédentes » pour continuer à chercher.} other {Cette séance ne figure pas parmi les # séances les plus récentes. Appuyez sur « Afficher les séances précédentes » pour continuer à chercher.}}"
       },
       "therapistHome": {
         "caseloadTitle": "Ma liste de cas",

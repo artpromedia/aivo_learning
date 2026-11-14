@@ -22266,7 +22266,16 @@
         "reportsSummary": "보고서 {count}개",
         "pushOn": "푸시 켜짐",
         "queuedWith": "{tutor}와(과) 대기 중",
-        "ready": "준비됨"
+        "ready": "준비됨",
+        "olderShow": "이전 세션 보기",
+        "olderLoading": "이전 세션을 불러오는 중…",
+        "olderLoaded": "{count, plural, other {이전 세션 #개를 불러왔습니다}}",
+        "olderError": "이전 세션을 불러오지 못했습니다.",
+        "olderRetry": "이전 세션 다시 불러오기",
+        "olderEnd": "기록된 세션은 여기까지입니다.",
+        "seekSearching": "이 세션을 찾는 중…",
+        "seekMissing": "기록된 세션 중에서 이 세션을 찾지 못했습니다.",
+        "seekBounded": "{count, plural, other {이 세션은 최근 세션 #개 중에 없습니다. 계속 찾으려면 ‘이전 세션 보기’를 탭하세요.}}"
       },
       "therapistHome": {
         "caseloadTitle": "내 사례 목록",

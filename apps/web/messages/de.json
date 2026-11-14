@@ -22266,7 +22266,16 @@
         "reportsSummary": "{count} Berichte",
         "pushOn": "Push aktiv",
         "queuedWith": "In Warteschlange mit {tutor}",
-        "ready": "Bereit"
+        "ready": "Bereit",
+        "olderShow": "Ältere Sitzungen anzeigen",
+        "olderLoading": "Ältere Sitzungen werden geladen…",
+        "olderLoaded": "{count, plural, one {# ältere Sitzung geladen} other {# ältere Sitzungen geladen}}",
+        "olderError": "Ältere Sitzungen konnten nicht geladen werden.",
+        "olderRetry": "Ältere Sitzungen erneut laden",
+        "olderEnd": "Das sind alle erfassten Sitzungen.",
+        "seekSearching": "Diese Sitzung wird gesucht…",
+        "seekMissing": "Diese Sitzung ist nicht unter den erfassten Sitzungen.",
+        "seekBounded": "{count, plural, one {Diese Sitzung ist nicht unter der # neuesten Sitzung. Tippe auf „Ältere Sitzungen anzeigen“, um weiterzusuchen.} other {Diese Sitzung ist nicht unter den # neuesten Sitzungen. Tippe auf „Ältere Sitzungen anzeigen“, um weiterzusuchen.}}"
       },
       "therapistHome": {
         "caseloadTitle": "Meine Fallliste",

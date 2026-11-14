@@ -22266,7 +22266,16 @@
         "reportsSummary": "{count} relatórios",
         "pushOn": "push ativado",
         "queuedWith": "Na fila com {tutor}",
-        "ready": "Pronto"
+        "ready": "Pronto",
+        "olderShow": "Mostrar sessões anteriores",
+        "olderLoading": "Carregando sessões anteriores…",
+        "olderLoaded": "{count, plural, one {# sessão anterior carregada} other {# sessões anteriores carregadas}}",
+        "olderError": "Não foi possível carregar as sessões anteriores.",
+        "olderRetry": "Tentar carregar as sessões anteriores novamente",
+        "olderEnd": "Essas são todas as sessões registradas.",
+        "seekSearching": "Procurando esta sessão…",
+        "seekMissing": "Não encontramos esta sessão entre as sessões registradas.",
+        "seekBounded": "{count, plural, one {Esta sessão não está entre a # sessão mais recente. Toque em “Mostrar sessões anteriores” para continuar procurando.} other {Esta sessão não está entre as # sessões mais recentes. Toque em “Mostrar sessões anteriores” para continuar procurando.}}"
       },
       "therapistHome": {
         "caseloadTitle": "Minha lista de casos",

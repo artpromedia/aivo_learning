@@ -22266,7 +22266,16 @@
         "reportsSummary": "{count} 份报告",
         "pushOn": "推送已开启",
         "queuedWith": "已与 {tutor} 排队",
-        "ready": "就绪"
+        "ready": "就绪",
+        "olderShow": "显示更早的课程",
+        "olderLoading": "正在加载更早的课程…",
+        "olderLoaded": "{count, plural, other {已加载 # 节更早的课程}}",
+        "olderError": "我们无法加载更早的课程。",
+        "olderRetry": "重新加载更早的课程",
+        "olderEnd": "这就是全部已记录的课程。",
+        "seekSearching": "正在查找这节课程…",
+        "seekMissing": "在已记录的课程中找不到这节课程。",
+        "seekBounded": "{count, plural, other {这节课程不在最近的 # 节课程中。点按“显示更早的课程”继续查找。}}"
       },
       "therapistHome": {
         "caseloadTitle": "我的个案列表",

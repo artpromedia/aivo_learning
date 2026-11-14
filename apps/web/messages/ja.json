@@ -22266,7 +22266,16 @@
         "reportsSummary": "レポート {count} 件",
         "pushOn": "プッシュ通知オン",
         "queuedWith": "{tutor} と待機中",
-        "ready": "準備完了"
+        "ready": "準備完了",
+        "olderShow": "過去のセッションを表示",
+        "olderLoading": "過去のセッションを読み込んでいます…",
+        "olderLoaded": "{count, plural, other {過去のセッションを # 件読み込みました}}",
+        "olderError": "過去のセッションを読み込めませんでした。",
+        "olderRetry": "過去のセッションをもう一度読み込む",
+        "olderEnd": "記録されているセッションはこれですべてです。",
+        "seekSearching": "このセッションを探しています…",
+        "seekMissing": "記録されているセッションの中に、このセッションは見つかりませんでした。",
+        "seekBounded": "{count, plural, other {このセッションは直近 # 件のセッションの中にありません。「過去のセッションを表示」をタップして引き続き探してください。}}"
       },
       "therapistHome": {
         "caseloadTitle": "担当ケース一覧",
