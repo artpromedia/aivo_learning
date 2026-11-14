@@ -162,7 +162,10 @@ test("learner quiz list: linked/classroom scope, drafts hidden, strangers empty,
       headers: await learnerToken(learnerStranger),
       payload: { answers: [{ questionId: q1.question.id, response: "true" }] },
     });
-    assert.equal(unlinked.statusCode, 403, unlinked.body);
+    // Unassigned answers exactly like an unknown quiz (owner decision
+    // 2026-11-14): existence of a published but unassigned quiz stays hidden.
+    assert.equal(unlinked.statusCode, 404, unlinked.body);
+    assert.deepEqual(unlinked.json(), { error: "Quiz not available" });
 
     // 10. A classroom learner cannot submit to a linked-only teacher's quiz.
     const crossQuiz = await app.inject({
@@ -171,7 +174,8 @@ test("learner quiz list: linked/classroom scope, drafts hidden, strangers empty,
       headers: await learnerToken(learnerClass),
       payload: { answers: [{ questionId: q1.question.id, response: "true" }] },
     });
-    assert.equal(crossQuiz.statusCode, 403, crossQuiz.body);
+    assert.equal(crossQuiz.statusCode, 404, crossQuiz.body);
+    assert.deepEqual(crossQuiz.json(), { error: "Quiz not available" });
     assert.equal(await submissionCount(), before, "denied submissions write nothing");
 
     // 11. Naming your own learner id explicitly is still accepted.

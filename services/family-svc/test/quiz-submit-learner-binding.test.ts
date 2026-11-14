@@ -38,6 +38,12 @@
  * learner of another tenant may answer 403 (no relationship) or 404 (not
  * visible in the caller's tenant) — never a 2xx, and never a write.
  *
+ * Existence stays hidden (owner decision 2026-11-14, "return 404 for both"):
+ * a published quiz that is not ASSIGNED to the acting learner answers the
+ * exact response of an unknown quiz (404 `Quiz not available`, byte for
+ * byte), and every refusal about WHO is acting is decided before the quiz is
+ * read, so it is identical for an existing and a non-existent quiz id.
+ *
  * Skipped without DATABASE_URL (repo pattern); FAILS instead of skipping
  * under AIVO_REQUIRE_DB_CERTIFICATION=1. The runtime-role case uses
  * AIVO_RLS_RUNTIME_DATABASE_URL (else DATABASE_URL as a passwordless
@@ -305,6 +311,20 @@ function assertForbidden(res: any, label: string) {
   assert.equal(res.statusCode, 403, `${label}: ${res.body}`);
 }
 
+/** The ONE quiz-dependent refusal: unknown, draft, other tenant, unassigned. */
+const NOT_AVAILABLE_BODY = JSON.stringify({ error: "Quiz not available" });
+function assertNotAvailable(res: any, label: string) {
+  assert.equal(res.statusCode, 404, `${label}: ${res.body}`);
+  assert.equal(res.body, NOT_AVAILABLE_BODY, `${label}: body is byte-identical to an unknown quiz`);
+}
+
+/** Two responses a caller cannot tell apart: status, content type and raw body. */
+function assertIndistinguishable(a: any, b: any, label: string) {
+  assert.equal(a.statusCode, b.statusCode, `${label}: status ${a.statusCode} vs ${b.statusCode} (${a.body} | ${b.body})`);
+  assert.equal(a.headers["content-type"], b.headers["content-type"], `${label}: content-type`);
+  assert.equal(a.body, b.body, `${label}: body`);
+}
+
 /** A refusal that never confirms success: the stated statuses only. */
 function assertRefused(res: any, statuses: number[], label: string) {
   assert.ok(statuses.includes(res.statusCode), `${label}: expected one of ${statuses.join("/")}, got ${res.statusCode} ${res.body}`);
@@ -390,12 +410,13 @@ test("the relationship guard applies to a learner's own submission: only quizzes
     ["a removed enrollment is not a relationship", F.removedKid, F.quizC],
     ["one classroom's learner and another classroom teacher's quiz", F.classKid, F.quizC],
   ];
+  // Unassigned answers exactly like an unknown quiz: existence stays hidden.
   for (const [label, kid, quiz] of refused) {
-    assertForbidden(await submit(await F.learner(kid), quiz), label);
+    assertNotAvailable(await submit(await F.learner(kid), quiz), label);
   }
   // A draft and an unknown quiz are simply not available.
-  assert.equal((await submit(await F.learner(F.linked), F.quizDraft)).statusCode, 404);
-  assert.equal((await submit(await F.learner(F.linked), { id: randomUUID() })).statusCode, 404);
+  assertNotAvailable(await submit(await F.learner(F.linked), F.quizDraft), "a draft");
+  assertNotAvailable(await submit(await F.learner(F.linked), { id: randomUUID() }), "an unknown quiz");
   assert.deepEqual(await writes(...everyone), before, "nothing written for a refused submission");
 
   // An active classroom enrollment IS the relationship — with or without a
@@ -421,13 +442,19 @@ test("on a learner's behalf: the owning parent and a linked teacher submit; ever
     ["TEACHER with no link to the learner", F.t.teacherUnlinked, F.quizA, F.linked],
     ["TEACHER linked to a different learner", F.t.teacherB, F.quizA, F.linked],
     ["TEACHER of the classroom holding only the enrollment (no teacher link)", F.t.teacherC, F.quizC, F.roomOnlyKid],
-    // The caller's relationship is fine but the QUIZ is not the learner's:
+  ];
+  for (const [label, token, quiz, kid] of refused) {
+    assertForbidden(await submit(token, quiz, { learnerId: kid.id }), label);
+  }
+  // The caller's relationship is fine but the QUIZ is not the learner's: that
+  // is a quiz-dependent outcome, so it answers the one 404.
+  const unassigned: Array<[string, string, Quiz, Kid]> = [
     ["linked teacher, a quiz whose author has no link to the learner", F.t.teacherA, F.quizB, F.linked],
     ["owning parent, a quiz whose author has no link to the learner", F.t.parent, F.quizB, F.linked],
     ["owning parent of an unlinked learner", F.t.otherFamilyParent, F.quizA, F.stranger],
   ];
-  for (const [label, token, quiz, kid] of refused) {
-    assertForbidden(await submit(token, quiz, { learnerId: kid.id }), label);
+  for (const [label, token, quiz, kid] of unassigned) {
+    assertNotAvailable(await submit(token, quiz, { learnerId: kid.id }), label);
   }
   // An adult must name the learner; there is no "self" for them.
   for (const token of [F.t.parent, F.t.teacherA]) {
@@ -537,7 +564,12 @@ test("on the non-bypassing app_runtime role (learners under RLS) a learner still
     // Forged ids are refused on this role exactly as on the owner role.
     assertForbidden(await submit(await F.learner(F.stranger), F.quizA, { learnerId: F.linked.id }, runtimeApp), "another family's learner names the linked learner");
     assertForbidden(await submit(session, F.quizA, { learnerId: F.pending.id }, runtimeApp), "the linked learner names a sibling");
-    assertForbidden(await submit(await F.learner(F.stranger), F.quizA, {}, runtimeApp), "no relationship to the quiz author");
+    assertNotAvailable(await submit(await F.learner(F.stranger), F.quizA, {}, runtimeApp), "no relationship to the quiz author");
+    assertIndistinguishable(
+      await submit(await F.learner(F.stranger), F.quizA, {}, runtimeApp),
+      await submit(await F.learner(F.stranger), { id: randomUUID(), questionIds: F.quizA.questionIds }, {}, runtimeApp),
+      "runtime role: unassigned vs unknown",
+    );
     assert.deepEqual(await writes(F.linked, F.stranger, F.pending), before, "nothing written for a refusal");
 
     // The learner's own submission — bare, and echoing either of their own ids.
@@ -571,12 +603,96 @@ test("on the non-bypassing app_runtime role (learners under RLS) a learner still
     // enrollment, another classroom's learner and a learner of another tenant
     // are refused on this role exactly as on the owner role.
     const guardBefore = await writes(F.removedKid, F.classKid, F.foreignKid);
-    assertForbidden(await submit(await F.learner(F.removedKid), F.quizC, {}, runtimeApp), "a removed enrollment is not a relationship");
-    assertForbidden(await submit(await F.learner(F.classKid), F.quizC, {}, runtimeApp), "another classroom's learner");
+    assertNotAvailable(await submit(await F.learner(F.removedKid), F.quizC, {}, runtimeApp), "a removed enrollment is not a relationship");
+    assertNotAvailable(await submit(await F.learner(F.classKid), F.quizC, {}, runtimeApp), "another classroom's learner");
     assertRefused(await submit(await F.learner(F.foreignKid, F.foreignTenantId), F.quizC, {}, runtimeApp), [403, 404], "a learner of another tenant");
     assert.deepEqual(await writes(F.removedKid, F.classKid, F.foreignKid), guardBefore, "nothing written for a refusal");
   } finally {
     await runtimeApp.close();
     await closeDb(runtimeDb);
   }
+});
+
+function take(token: string, quizId: string, query = "", target: any = app) {
+  return target.inject({ method: "GET", url: `/api/family/quizzes/${quizId}${query}`, headers: { authorization: `Bearer ${token}` } });
+}
+
+function ownRead(token: string, quizId: string, submissionId: string, query = "", target: any = app) {
+  return target.inject({ method: "GET", url: `/api/family/quizzes/${quizId}/submissions/${submissionId}${query}`, headers: { authorization: `Bearer ${token}` } });
+}
+
+test("existence stays hidden: unassigned, unknown, draft and another tenant's quiz are one 404, and a refused actor is refused the same for any quiz id", { skip: SKIP }, async () => {
+  const everyone = [F.linked, F.pending, F.stranger, F.classKid, F.foreignKid];
+  const before = await writes(...everyone);
+  const unknownId = randomUUID();
+  const sub = randomUUID();
+  // Every call shape for one quiz id: take, submit, own-submission read. The
+  // submit body is the same for every id (quizB's question ids), so only the
+  // quiz differs.
+  const calls = (token: string, quizId: string, learnerId?: string) => {
+    const q = learnerId ? `?learnerId=${learnerId}` : "";
+    return Promise.all([
+      take(token, quizId, q),
+      submit(token, { id: quizId, questionIds: F.quizB.questionIds }, learnerId ? { learnerId } : {}),
+      ownRead(token, quizId, sub, q),
+    ]);
+  };
+  const SHAPES = ["take", "submit", "own submission read"];
+
+  // 1. A learner: unassigned (quizB's author has no link to them), unknown,
+  //    draft and another tenant's quiz — identical 404 on every call shape.
+  const learnerToken = await F.learner(F.linked);
+  const unknown = await calls(learnerToken, unknownId);
+  for (const [label, quizId] of [["unassigned", F.quizB.id], ["draft", F.quizDraft.id], ["another tenant's", F.foreignQuiz.id]] as const) {
+    const res = await calls(learnerToken, quizId);
+    res.forEach((r, i) => {
+      assertNotAvailable(r, `${label} quiz, ${SHAPES[i]}`);
+      assertIndistinguishable(r, unknown[i], `${label} vs unknown quiz, ${SHAPES[i]}`);
+    });
+  }
+  unknown.forEach((r, i) => assertNotAvailable(r, `unknown quiz, ${SHAPES[i]}`));
+
+  // 2. An adult with a live relationship naming the learner: the quiz not
+  //    being the learner's is the same 404 as no quiz at all.
+  const parentUnknown = await calls(F.t.parent, unknownId, F.linked.id);
+  const parentUnassigned = await calls(F.t.parent, F.quizB.id, F.linked.id);
+  parentUnassigned.forEach((r, i) => {
+    assertNotAvailable(r, `owning parent, unassigned quiz, ${SHAPES[i]}`);
+    assertIndistinguishable(r, parentUnknown[i], `owning parent, unassigned vs unknown, ${SHAPES[i]}`);
+  });
+
+  // 3. Refused actors: the refusal is decided before the quiz is read, so an
+  //    existing (even assigned-to-the-victim) quiz and a non-existent id
+  //    answer identically.
+  const refusedActors: Array<[string, string, string | undefined, number, string]> = [
+    ["a learner naming another learner", await F.learner(F.stranger), F.linked.id, 403, "learner_identity_mismatch"],
+    ["a learner naming a learner of another tenant", learnerToken, F.foreignKid.id, 403, "learner_identity_mismatch"],
+    ["an unlinked teacher naming the learner", F.t.teacherUnlinked, F.linked.id, 403, "no_relationship"],
+    ["a parent of another family naming the learner", F.t.otherFamilyParent, F.linked.id, 403, "no_relationship"],
+    ["a foreign teacher naming the learner", F.t.foreignTeacher, F.linked.id, 403, "no_relationship"],
+    ["PLATFORM_ADMIN", await F.token({ sub: randomUUID(), role: "PLATFORM_ADMIN", tenantId: F.tenantId }), F.linked.id, 403, "learner_or_linked_adult_required"],
+    ["THERAPIST", F.t.therapist, F.linked.id, 403, "learner_or_linked_adult_required"],
+    ["an adult that names no learner", F.t.teacherUnlinked, undefined, 400, "learnerId required"],
+  ];
+  for (const [label, token, learnerId, status, marker] of refusedActors) {
+    const existing = await calls(token, F.quizA.id, learnerId);
+    const missing = await calls(token, unknownId, learnerId);
+    existing.forEach((r, i) => {
+      assert.equal(r.statusCode, status, `${label}, existing quiz, ${SHAPES[i]}: ${r.body}`);
+      assert.ok(r.body.includes(marker), `${label}, ${SHAPES[i]}: ${r.body}`);
+      assertIndistinguishable(r, missing[i], `${label}: existing vs non-existent quiz, ${SHAPES[i]}`);
+    });
+  }
+  assert.deepEqual(await writes(...everyone), before, "no refused call wrote a submission or audit row");
+
+  // 4. The assigned learner and their owning parent still take, submit and
+  //    read their own result.
+  const taken = await take(learnerToken, F.quizA.id);
+  assert.equal(taken.statusCode, 200, taken.body);
+  assert.deepEqual(taken.json().questions.map((q: any) => q.id).sort(), [...F.quizA.questionIds].sort());
+  assert.equal((await take(F.t.parent, F.quizA.id, `?learnerId=${F.linked.id}`)).statusCode, 200);
+  const own = assertAccepted(await submit(learnerToken, F.quizA), "assigned learner submits");
+  const read = await ownRead(learnerToken, F.quizA.id, own.submissionId);
+  assert.equal(read.statusCode, 200, read.body);
+  assert.equal(read.json().submission.learnerId, F.linked.id);
 });

@@ -35,8 +35,13 @@ Never contains `correctAnswer`.
 Non-success: `400 learnerId_invalid`, `400 learnerId required` (adult without learnerId),
 `403 tenant_scoped_user_required`, `403 learner_or_linked_adult_required`,
 `403 learner_identity_unresolved`, `403 learner_identity_mismatch`,
-`403 Learner access denied` (`code: no_relationship`), `403 quiz_not_assigned`,
-`404 Quiz not available` (unknown, unpublished, other tenant, learner not in tenant).
+`403 Learner access denied` (`code: no_relationship`),
+`404 Quiz not available` (malformed id, unknown, unpublished, other tenant, not
+assigned to the learner, learner not in tenant — one byte-identical body).
+Every actor check (tenant, role, learner identity, body learnerId echo, adult
+relationship, learner in tenant) answers before the quiz is read, so a refused
+actor gets the same refusal whether or not the quiz exists (owner decision
+2026-11-14: an unassigned quiz answers 404, not 403).
 
 ### POST `/api/family/quizzes/:id/submit`
 Headers: optional `Idempotency-Key`. Body:

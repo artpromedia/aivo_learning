@@ -126,6 +126,14 @@ const submissionReviewSchema = {
 } as const;
 
 /**
+ * The ONE refusal for every learner-facing quiz outcome that depends on the
+ * quiz itself (malformed id, unknown, another tenant's, unpublished, or not
+ * assigned to the acting learner).
+ * Kept module-private and frozen; resolveQuizActor copies it per refusal.
+ */
+const QUIZ_NOT_AVAILABLE = Object.freeze({ status: 404 as const, body: Object.freeze({ error: "Quiz not available" }) });
+
+/**
  * Teachers whose published quizzes a learner may take: an ACCEPTED
  * learner_teachers link, or an active enrollment in a classroom they run.
  * The ONE scope for both the learner quiz list and quiz submission, so a
@@ -793,8 +801,6 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   // ── Learner-facing: take a published quiz (no answer key) + submit ─
   //
   // B01 — who may READ or SUBMIT quiz `quizId` for learner `learnerId`:
-  //   - the quiz must be `published` AND live in the caller's tenant (a quiz
-  //     id from another tenant 404s, never 403s — existence stays hidden);
   //   - the acting learner is bound to the AUTHENTICATED identity: a LEARNER
   //     token always acts as the learner row it resolves to, and a supplied
   //     `learnerId` that names anyone else is refused (403
@@ -802,11 +808,20 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   //   - an adult (teacher / parent / caregiver) must NAME the learner and hold
   //     a live relationship to them (ACCEPTED teacher link honouring the
   //     canonical grant tombstones, or parent ownership);
-  //   - the quiz must be ASSIGNED to the learner: its author holds an ACCEPTED
-  //     learner_teachers link to the learner or runs a classroom the learner
-  //     is actively enrolled in — the exact scope the learner list route
-  //     discovers by. A tenant-scoped user alone is never authorization for a
-  //     published quiz.
+  //   - the quiz must be `published`, live in the caller's tenant, AND be
+  //     ASSIGNED to the learner: its author holds an ACCEPTED learner_teachers
+  //     link to the learner or runs a classroom the learner is actively
+  //     enrolled in — the exact scope the learner list route discovers by. A
+  //     tenant-scoped user alone is never authorization for a published quiz.
+  //
+  // Existence stays hidden (owner decision 2026-11-14, "return 404 for
+  // both"). Two rules make that hold:
+  //   1. every check about WHO is acting runs and answers BEFORE the quiz is
+  //      read, so a refused actor gets the same refusal whether or not the
+  //      quiz id exists;
+  //   2. every outcome that depends on the quiz — malformed id, unknown,
+  //      another tenant's, not published, not assigned to this learner —
+  //      answers the ONE `QUIZ_NOT_AVAILABLE` response, byte for byte.
   // The same resolver guards GET (take), POST (submit) and the learner's own
   // submission read, so the three can never disagree.
 
@@ -825,6 +840,11 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     quizId: string,
     suppliedLearnerId: unknown,
   ): Promise<{ ok: true; actor: QuizActor } | { ok: false; denied: QuizActorDenied }> {
+    // A fresh object per refusal (callers may not mutate a shared one), built
+    // from the one frozen constant: unknown and unassigned cannot drift.
+    const notAvailable = (): { ok: false; denied: QuizActorDenied } => ({ ok: false, denied: { status: QUIZ_NOT_AVAILABLE.status, body: { ...QUIZ_NOT_AVAILABLE.body } } });
+
+    // ── WHO is acting — nothing here reads the quiz. ──
     if (!isUuid(claims.tenantId)) return { ok: false, denied: { status: 403, body: { error: "tenant_scoped_user_required" } } };
     // learners, classrooms and classroom_enrollments are row-level-secured: on
     // the non-bypassing runtime role an unscoped read returns none of them, so
@@ -832,16 +852,9 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     // seam the learner quiz list uses). A failed read is a refusal.
     const scopedClaims = claims as unknown as Pick<AuthUser, "tenantId" | "sub" | "role">;
     if (!LEARNER_SUBMIT_ROLES.has(claims.role)) return { ok: false, denied: { status: 403, body: { error: "learner_or_linked_adult_required" } } };
-    if (!isUuid(quizId)) return { ok: false, denied: { status: 404, body: { error: "Quiz not available" } } };
     if (suppliedLearnerId !== undefined && suppliedLearnerId !== null && !isUuid(suppliedLearnerId)) {
       return { ok: false, denied: { status: 400, body: { error: "learnerId_invalid" } } };
     }
-    const [quiz] = await dbx
-      .select()
-      .from(teacherQuizzes)
-      .where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.tenantId, claims.tenantId)))
-      .limit(1);
-    if (!quiz || quiz.status !== "published") return { ok: false, denied: { status: 404, body: { error: "Quiz not available" } } };
 
     let learnerId: string | null;
     if (claims.role === "LEARNER") {
@@ -866,7 +879,9 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
         (await verifyParentOwnership(dbx, claims.tenantId, claims.sub, learnerId));
       if (!allowed) return { ok: false, denied: { status: 403, body: { error: "Learner access denied", code: "no_relationship" } } };
     }
-    // The learner must exist in the caller's tenant (RLS-scoped read).
+    // The learner must exist in the caller's tenant (RLS-scoped read). This
+    // answers the same 404 as an unavailable quiz, but it is decided before
+    // the quiz is read, so it says nothing about whether the quiz exists.
     const actingLearnerId = learnerId;
     const [learnerRow] = await runScoped(dbx, scopedClaims, (tx) =>
       tx
@@ -875,14 +890,22 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
         .where(and(eq(learners.id, actingLearnerId), eq(learners.tenantId, claims.tenantId)))
         .limit(1),
     ).catch(() => []);
-    if (!learnerRow) return { ok: false, denied: { status: 404, body: { error: "Quiz not available" } } };
+    if (!learnerRow) return notAvailable();
+
+    // ── The QUIZ — every outcome from here on is the one 404. ──
+    if (!isUuid(quizId)) return notAvailable();
+    const [quiz] = await dbx
+      .select()
+      .from(teacherQuizzes)
+      .where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.tenantId, claims.tenantId)))
+      .limit(1);
+    if (!quiz || quiz.status !== "published") return notAvailable();
     // The ONE scope shared with the learner quiz list: the quiz author holds
     // an ACCEPTED link to this learner or runs a classroom they are enrolled
-    // in. A published quiz id alone is never authorization to take it.
+    // in. A published quiz id alone is never authorization to take it, and an
+    // unassigned quiz is indistinguishable from one that does not exist.
     const assignedTeacherIds = await learnerQuizTeacherIds(dbx, scopedClaims, learnerId);
-    if (!assignedTeacherIds.has(quiz.teacherUserId)) {
-      return { ok: false, denied: { status: 403, body: { error: "quiz_not_assigned", code: "quiz_not_assigned" } } };
-    }
+    if (!assignedTeacherIds.has(quiz.teacherUserId)) return notAvailable();
     return { ok: true, actor: { learnerId, quiz } };
   }
 
@@ -1015,6 +1038,12 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const outcome = await db.transaction(async (tx: any): Promise<{ status: 200 | 201 | 400 | 409; body: Record<string, unknown> }> => {
       // Lock the quiz row: a concurrent question edit/publish change cannot
       // slide under a submission that is being graded.
+      // The 409s below (quiz_not_published, quiz_has_no_questions,
+      // quiz_version_changed) are not existence oracles: they are reachable
+      // only after resolveQuizActor proved this actor is ASSIGNED to this
+      // published quiz, so they tell the caller nothing a successful GET
+      // (take) would not. quiz_not_published here is only the race where the
+      // author archives between the resolver's read and this lock.
       const [lockedQuiz] = await tx.select().from(teacherQuizzes).where(and(eq(teacherQuizzes.id, id), eq(teacherQuizzes.tenantId, claims.tenantId))).limit(1).for("share");
       if (!lockedQuiz || lockedQuiz.status !== "published") return { status: 409, body: { error: "quiz_not_published" } };
       const questions = await tx.select().from(quizQuestions).where(and(eq(quizQuestions.quizId, id), eq(quizQuestions.tenantId, claims.tenantId))).orderBy(quizQuestions.sortOrder, quizQuestions.id);

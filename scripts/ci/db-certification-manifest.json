@@ -404,7 +404,7 @@
         },
         {
           "file": "test/quiz-submit-learner-binding.test.ts",
-          "minCases": 5
+          "minCases": 6
         },
         {
           "file": "test/recommendations-honest.test.ts",

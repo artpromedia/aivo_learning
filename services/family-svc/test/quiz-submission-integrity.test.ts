@@ -90,8 +90,8 @@ test("quiz submission integrity: identity, tenant, assignment, validation, uniqu
       assert.match(body.quizVersion, /^quiz-take-v1:/);
       assert.equal((await take(await learnerAuth(classroomKid))).statusCode, 200, "classroom enrollment is an assignment");
       const unassigned = await take(await learnerAuth(unlinked));
-      assert.equal(unassigned.statusCode, 403, "same tenant, no relationship to the author → refused");
-      assert.equal(unassigned.json().error, "quiz_not_assigned");
+      assert.equal(unassigned.statusCode, 404, "same tenant, no relationship to the author → refused as not available");
+      assert.deepEqual(unassigned.json(), { error: "Quiz not available" }, "unassigned is indistinguishable from unknown");
       assert.equal((await take(await learnerAuth(foreignKid, foreign.id))).statusCode, 404, "cross-tenant read is hidden");
       assert.equal((await take(await learnerAuth(linked), draft.id)).statusCode, 404, "drafts are not takeable");
       assert.equal((await take(await roleAuth(strangerTeacher.id, "TEACHER"), quiz.id, `?learnerId=${linked.learner.id}`)).statusCode, 403, "an unlinked adult cannot read on the learner's behalf");
@@ -118,7 +118,7 @@ test("quiz submission integrity: identity, tenant, assignment, validation, uniqu
     await t.test("cross-tenant and unassigned submits are refused before any write", async () => {
       const before = (await db.select().from(quizSubmissions).where(eq(quizSubmissions.quizId, quiz.id))).length;
       assert.equal((await submit(await learnerAuth(foreignKid, foreign.id), { answers: correct })).statusCode, 404);
-      assert.equal((await submit(await learnerAuth(unlinked), { answers: correct })).statusCode, 403);
+      assert.equal((await submit(await learnerAuth(unlinked), { answers: correct })).statusCode, 404, "unassigned submit answers like an unknown quiz");
       const stranger = await submit(await roleAuth(strangerTeacher.id, "TEACHER"), { learnerId: linked.learner.id, answers: correct });
       assert.equal(stranger.statusCode, 403);
       const platform = await submit(await roleAuth(randomUUID(), "PLATFORM_ADMIN"), { learnerId: linked.learner.id, answers: correct });
