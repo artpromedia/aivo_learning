@@ -2,8 +2,6 @@ import Fastify from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
 import rateLimit from "@fastify/rate-limit";
-import swagger from "@fastify/swagger";
-import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
@@ -38,6 +36,7 @@ import { registerRaiGateway } from "./lib/rai-gateway.js";
 import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from "./lib/outbox-drain.js";
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 import { assertTutorBootEnv } from "./boot-env.js";
+import { registerTutorApiDocs } from "./lib/api-docs.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
@@ -79,20 +78,9 @@ export async function buildApp() {
     timeWindow: "1 minute",
   });
 
-  await app.register(swagger, {
-    openapi: {
-      info: { title: "AIVO Tutor Service", version: "1.0.0" },
-      servers: process.env.SWAGGER_SERVER_URL
-        ? [{ url: process.env.SWAGGER_SERVER_URL }]
-        : process.env.NODE_ENV === "production"
-          ? []
-          : [{ url: `http://localhost:${PORT}` }],
-      components: {
-        securitySchemes: { bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" } },
-      },
-    },
-  });
-  await app.register(swaggerUI, { routePrefix: "/docs" });
+  // OpenAPI + Swagger UI at /docs: development/test only, staging only with
+  // TUTOR_SVC_DOCS_ENABLED=1, never in production (red team 2026-11-04).
+  await registerTutorApiDocs(app, { port: PORT });
 
   // WebSocket support is REQUIRED for the Speech Buddy stream endpoint.
   // We register it eagerly so a missing dependency or registration

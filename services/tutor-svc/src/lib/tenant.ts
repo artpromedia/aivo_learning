@@ -10,6 +10,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
 import { testHelpersEnabled } from "../routes/test-helpers.js";
+import { isServedTutorApiDocsUrl } from "./api-docs.js";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
 if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
@@ -39,10 +40,17 @@ export function registerAuthHook(app: FastifyInstance): void {
       req.method === "OPTIONS" ||
       url === "/" ||
       url.startsWith("/health") ||
-      url === "/api/tutors/version" ||
-      url.startsWith("/docs") ||
-      url.startsWith("/json")
+      url === "/api/tutors/version"
     ) {
+      return;
+    }
+
+    // API docs (lib/api-docs.ts): exempt only while they are actually served
+    // (development/test, or staging with the explicit opt-in) and only for
+    // /docs and paths under it. In production nothing is registered there and
+    // the old "/docs" / "/json" prefix bypass is gone, so a future route that
+    // happens to start with either prefix can never skip authentication.
+    if (isServedTutorApiDocsUrl(url)) {
       return;
     }
 
