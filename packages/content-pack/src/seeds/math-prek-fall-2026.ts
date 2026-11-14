@@ -133,7 +133,7 @@ function choices(labels: readonly string[], correctIndex: number): Activity["cho
 const draft: Omit<ContentPack, "review"> = {
   id: "math-prek-fall-2026",
   title: "Math · PreK · Fall 2026",
-  version: "1.0.0",
+  version: "1.0.1",
   schemaVersion: 1,
   subject: "math",
   gradeBand: "PRE_K",
@@ -517,5 +517,5 @@ export const mathPreKFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: date,
   standards: [subitize, oneEach, touchCount],
   releaseNotes:
-    "K12-5: first PRE_K-labelled Nova pack. Teaches subitizing to three, one-to-one cup giving and touch-counting to three through the Toy Picnic play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring. Anchored on the draft k12w5-prek-math graph; early-childhood specialist review pending.",
+    "K12-5: first PRE_K-labelled Nova pack. Teaches subitizing to three, one-to-one cup giving and touch-counting to three through the Toy Picnic play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring. Anchored on the draft k12w5-prek-math graph; early-childhood specialist review pending. 1.0.1: tags the orientation activity math-prek-orient with prek:orientation-probe (and its context tag) so the PreK observation-probe producers can find it; no learner-facing text, key or rubric changed. This changes the sealed digest; owner acknowledgement of the 1.0.1 digest is pending.",
 });
