@@ -15,7 +15,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
-import { createDb } from "@aivo/db";
+import { createDb, installPlatformAuthority } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   initKeys,
@@ -27,6 +27,7 @@ import {
 } from "@aivo/security";
 import { bootEnvContract } from "./boot-env.js";
 import { registerAuthRoutes } from "./routes/auth.js";
+import { registerPlatformSessionRoute } from "./routes/platform-session.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerUserRoutes } from "./routes/users.js";
 import { registerLanguagePreferenceRoutes } from "./routes/language-preferences.js";
@@ -222,6 +223,11 @@ export async function buildApp() {
   }
 
   const db = createDb(dbUrl);
+  // R7: every access-token verification in this process re-reads session,
+  // account and membership state (packages/db platform-authority.ts), so a
+  // session deletion, deactivation, role change or membership revocation
+  // takes effect on the next request instead of at the next refresh.
+  installPlatformAuthority(db);
 
   // Clerk schema gate, boot edition (workstream 3): when the Clerk door is
   // open, name any missing 0228_clerk_adult_authentication object in the
@@ -448,6 +454,7 @@ export async function buildApp() {
 
   await registerHealthRoutes(app);
   await registerAuthRoutes(app);
+  registerPlatformSessionRoute(app);
   // ADR 0022: Clerk → AIVO identity exchange + lifecycle webhooks. Inert
   // (503) while AUTH_PROVIDER=legacy; learner PIN and every legacy route
   // above are untouched by these registrations.

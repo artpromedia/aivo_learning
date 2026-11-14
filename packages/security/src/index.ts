@@ -351,6 +351,45 @@ export interface StepUpJWT {
 let privateKey: jose.CryptoKey | Uint8Array;
 let publicKey: jose.CryptoKey | Uint8Array;
 
+/**
+ * Current-state authority check for ACCESS tokens (owner-approved R7).
+ *
+ * A valid signature proves only what was true when the token was minted. A
+ * service that owns the identity store installs a check at boot
+ * (`installPlatformAuthority(db)` in `@aivo/db`); `verifyJWT` then awaits it
+ * for every access-token verification, after the signature, issuer,
+ * impersonation and token-family checks. The check may throw (the token is
+ * refused: every bearer validator maps a verifyJWT throw to 401) and may
+ * narrow mutable claims in place (it filters `availableRoles`). Exchange
+ * verifications (`tokenUse: "exchange"`) never consult it.
+ *
+ * Process-global by design: every validator in a service (fastify-auth,
+ * capability guards, route-local `verifyJWT` calls) goes through this one
+ * chokepoint. Services that install nothing keep signature-only behavior.
+ */
+export type AccessTokenAuthorityCheck = (payload: Record<string, unknown>) => Promise<void>;
+let accessTokenAuthority: AccessTokenAuthorityCheck | undefined;
+
+/**
+ * Install (or, with `undefined`, remove) the access-token authority check.
+ * Returns a function that restores the previously installed check, so a test
+ * can scope an installation to itself.
+ */
+export function installAccessTokenAuthority(
+  check: AccessTokenAuthorityCheck | undefined,
+): () => void {
+  const previous = accessTokenAuthority;
+  accessTokenAuthority = check;
+  return () => {
+    accessTokenAuthority = previous;
+  };
+}
+
+/** True when a service has installed an access-token authority check. */
+export function accessTokenAuthorityInstalled(): boolean {
+  return accessTokenAuthority !== undefined;
+}
+
 export async function initKeys() {
   const privPem = process.env.JWT_PRIVATE_KEY;
   const pubPem = process.env.JWT_PUBLIC_KEY;
@@ -474,6 +513,10 @@ export async function verifyJWT<T = JWTPayload>(
         `verifyJWT: token_use "${String(p.token_use)}" is not an access token`,
       );
     }
+    // Current-state authority (R7): installed by services that own the
+    // identity store. A throw refuses the token; a store outage throws too,
+    // so user tokens fail closed.
+    if (accessTokenAuthority) await accessTokenAuthority(p);
   }
   return payload as unknown as T;
 }

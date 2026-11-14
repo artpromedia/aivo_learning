@@ -12,7 +12,7 @@ import postgres from "postgres";
 import { createLogger } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
-import { createDb } from "@aivo/db";
+import { createDb, installPlatformAuthority } from "@aivo/db";
 import { bootEnvContract } from "./boot-env.js";
 import { bootstrapOpsAlerts, postgresJsOutboxClient } from "@aivo/ops-alerts";
 import {
@@ -87,6 +87,11 @@ export async function buildApp(
   handles: CronHandles = {},
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
+  // R7: every access-token verification in this process re-reads the
+  // identity store (session liveness, deactivation, role / tenant, active
+  // membership, current extra roles), so an identity-svc session deletion
+  // or deactivation refuses the bearer here on its next request.
+  installPlatformAuthority(db);
   const app = Fastify({ logger: false });
 const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, { service: "billing" });
   app.get("/internal/enrollment-runtime", async (request, reply) => {

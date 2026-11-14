@@ -4,7 +4,7 @@ import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
-import { createDb, drainAdaptiveOutboxOnce, reconcileLeadHandoffMirrors, requeueStaleDeliveries } from "@aivo/db";
+import { createDb, installPlatformAuthority, drainAdaptiveOutboxOnce, reconcileLeadHandoffMirrors, requeueStaleDeliveries } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import {
   assertAdminEnterpriseProdGuards,
@@ -96,6 +96,11 @@ export async function buildApp(
   handles: CronHandles = {},
   db = createDb(process.env.DATABASE_URL ?? ""),
 ) {
+  // R7: every access-token verification in this process re-reads the
+  // identity store (session liveness, deactivation, role / tenant, active
+  // membership, current extra roles), so an identity-svc session deletion
+  // or deactivation refuses the bearer here on its next request.
+  installPlatformAuthority(db);
   logAdminEnterpriseFlags(logger);
   // Surface (or, with ADMIN_ENTERPRISE_ENFORCE_PROD_GUARDS=1, reject) a
   // production boot where step-up / delegated-admin RBAC are still off — those

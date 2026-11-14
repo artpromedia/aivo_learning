@@ -785,6 +785,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           : {}),
         impersonatedBy: adminUser.sub,
         impersonationStartedAt: startedAt,
+        // The operator's own login session (R7): /impersonate/end hands the
+        // operator a token for THIS session again, and only while it is
+        // still live — ending an impersonation never resurrects a revoked
+        // operator session.
+        ...(typeof adminUser.sid === "string" ? { impersonatorSid: adminUser.sid } : {}),
       });
 
       // Sprint 4: write IMPERSONATION_STARTED into the hash-chained admin
@@ -856,6 +861,34 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       if (!admin) {
         return reply.status(404).send({ error: "Original admin not found" });
       }
+      // R7: the returned operator token must belong to a live operator
+      // login session, or the per-request authority check refuses it on
+      // first use. Bind it to the session that started the impersonation
+      // and refuse (sign in again) when that session is gone, the account is
+      // deactivated, or it no longer holds a platform role.
+      const impersonatorSid =
+        typeof payload.impersonatorSid === "string" ? payload.impersonatorSid : null;
+      const [liveOperatorSession] = impersonatorSid
+        ? await db
+            .select({ id: sessions.id })
+            .from(sessions)
+            .innerJoin(users, eq(users.id, sessions.userId))
+            .where(
+              and(
+                sql`${sessions.id}::text = ${impersonatorSid}`,
+                eq(sessions.userId, admin.id),
+                gt(sessions.expiresAt, new Date()),
+                isNull(users.deactivatedAt),
+              ),
+            )
+            .limit(1)
+        : [];
+      if (!liveOperatorSession || !isPlatformRole(admin.role)) {
+        return reply.status(401).send({
+          error: "The operator session that started this impersonation is no longer active; sign in again.",
+          code: "operator_session_inactive",
+        });
+      }
 
       const durationMs = payload.impersonationStartedAt
         ? Date.now() - payload.impersonationStartedAt
@@ -881,6 +914,8 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         role: admin.role,
         email: admin.email || "",
         name: admin.name,
+        token_use: "access",
+        sid: impersonatorSid,
       });
 
       return {

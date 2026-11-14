@@ -94,3 +94,7 @@ export * from "./learner-lifecycle-inventory.js";
 // Whole-learner (health & SEL) district policy: vocabulary, floor resolver,
 // proposal and consent rules, readers, and the draft legal packs (0384).
 export * from "./whole-learner-policy/index.js";
+
+// Per-request access-token authority (R7): installPlatformAuthority(db)
+// makes verifyJWT re-read session, account and membership state.
+export * from "./platform-authority.js";

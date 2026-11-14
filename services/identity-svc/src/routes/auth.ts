@@ -1461,11 +1461,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         req.log.warn({ err }, "admin-sso-exchange: failed to record admin login");
       }
 
-      // No sessions row on this exchange door: each exchange is its own
-      // login session, so it gets a fresh stable sid (round 9).
+      // Each exchange is its own login session with a fresh stable sid
+      // (round 9). It is backed by a sessions row so the per-request
+      // authority check (R7) can see it and so revoking the operator's
+      // sessions ends it. The row's refresh token is a hash of a value that
+      // is never disclosed: this door issues no refresh token.
+      const sessionId = crypto.randomUUID();
+      const authTime = new Date();
+      await db.insert(sessions).values({
+        id: sessionId,
+        userId: user.id,
+        refreshToken: hashRefreshToken(crypto.randomUUID()),
+        expiresAt: new Date(authTime.getTime() + refreshTtlMs(user.role)),
+        provider: "admin-sso",
+        authenticatedAt: authTime,
+      });
       const accessToken = await mintAccessToken(db, user, "15m", {
-        sid: crypto.randomUUID(),
-        authTime: new Date(),
+        sid: sessionId,
+        authTime,
       });
       return {
         user: {
