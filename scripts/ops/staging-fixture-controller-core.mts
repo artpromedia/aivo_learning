@@ -33,8 +33,11 @@ import { createHash, randomUUID } from "node:crypto";
 import {
   FIXTURE_ALIASES,
   ALIAS_ENV_BRIDGE,
+  BRIDGE_PLATFORMS,
   FIXTURE_SCHEMA_VERSION,
   isSecretEnvName,
+  platformEnvName,
+  type BridgePlatform,
   assertValidManifest,
   contentChecksum,
   resolvedEnvChecksum,
@@ -1443,9 +1446,33 @@ export const CURRICULUM_PUBLISHABLE_STATUSES: readonly string[] = ["NEEDS_REVIEW
 export const CURRICULUM_PARSE_WAIT_MS = 180_000;
 const CURRICULUM_PARSE_POLL_MS = 3_000;
 
-/** The namespace-scoped title that marks the fixture draft in the teacher's own list. */
-export function curriculumFixtureTitle(namespace: string): string {
-  return `E2E ${namespace} curriculum`;
+/**
+ * ONE fixture draft PER teacher-curriculum flow, per device platform. The
+ * flows conflict on a shared draft in every order: revision-publish
+ * PUBLISHES its draft (it leaves Mine and can never be edited again) and
+ * web-handoff SAVES the authored text into its draft (typing that text again
+ * never turns it dirty, so a later revision-publish or dirty-publish-blocked
+ * on it fails). The plan orders a group's flows by guard slack, never by a
+ * pinned order, and both platforms run the group against the same shared
+ * manifest — so each flow reads its OWN draft (`env`, resolved per platform)
+ * and no flow can consume another flow's precondition. dirty-publish-blocked
+ * discards its edit (no write), but it still gets its own draft: it then
+ * cannot depend on whether a sibling ran first.
+ */
+export const CURRICULUM_DRAFT_SLOTS: ReadonlyArray<{ slot: string; env: string; flow: string }> = Object.freeze([
+  { slot: "dirty", env: "MAESTRO_CURRICULUM_DIRTY_VERSION_ID", flow: "teacher-curriculum-dirty-publish-blocked" },
+  { slot: "publish", env: "MAESTRO_CURRICULUM_PUBLISH_VERSION_ID", flow: "teacher-curriculum-revision-publish" },
+  { slot: "handoff", env: "MAESTRO_CURRICULUM_HANDOFF_VERSION_ID", flow: "teacher-curriculum-web-handoff" },
+]);
+
+/** The namespace-scoped title that marks ONE flow's fixture draft (per platform) in the teacher's own list. */
+export function curriculumFixtureTitle(namespace: string, slot: string, platform: BridgePlatform): string {
+  return `E2E ${namespace} curriculum ${slot} ${platform}`;
+}
+
+/** The manifest resolvedIds key of one slot's draft (`publishAndroidVersionId`). */
+export function curriculumResolvedIdKey(slot: string, platform: BridgePlatform): string {
+  return `${slot}${platform === "ios" ? "Ios" : "Android"}VersionId`;
 }
 
 /**
@@ -1469,44 +1496,59 @@ export function curriculumFixtureSource(title: string): string {
 }
 
 /**
- * Upload the fixture syllabus as the teacher and wait (bounded) for the
- * ordinary parse job to produce its NEEDS_REVIEW draft. Returns the new
- * version id; throws with the pipeline's own reason when it fails or never
- * finishes. Never touches a version row itself.
+ * Upload one fixture syllabus per title as the teacher, then wait (ONE
+ * bounded window for the whole batch — the parse jobs run concurrently) for
+ * the ordinary parse jobs to produce their NEEDS_REVIEW drafts. Returns
+ * title → new version id; throws with the pipeline's own reason when any
+ * parse fails or never finishes. Never touches a version row itself.
  */
-async function prepareFixtureCurriculumDraft(
+async function prepareFixtureCurriculumDrafts(
   curriculum: NonNullable<ControllerApi["teacherCurriculum"]>,
   session: Session,
-  title: string,
+  titles: readonly string[],
   deps: ControllerDeps,
-): Promise<string> {
-  const uploaded = await curriculum.uploadDocument(session, {
-    filename: "e2e-fixture-curriculum.txt",
-    contentType: "text/plain",
-    contentBase64: Buffer.from(curriculumFixtureSource(title), "utf8").toString("base64"),
-    title,
-    subject: "math",
-    gradeLevel: "3",
-    termCount: 1,
-  });
+): Promise<Map<string, string>> {
+  const pending = new Map<string, string>(); // documentId → title
+  for (const title of titles) {
+    const uploaded = await curriculum.uploadDocument(session, {
+      filename: "e2e-fixture-curriculum.txt",
+      contentType: "text/plain",
+      contentBase64: Buffer.from(curriculumFixtureSource(title), "utf8").toString("base64"),
+      title,
+      subject: "math",
+      gradeLevel: "3",
+      termCount: 1,
+    });
+    pending.set(uploaded.documentId, title);
+  }
   const wait = deps.sleep ?? ((milliseconds: number, signal?: AbortSignal) =>
     new Promise<void>((resolve) => {
       const timer = setTimeout(resolve, milliseconds);
       signal?.addEventListener("abort", () => { clearTimeout(timer); resolve(); }, { once: true });
     }));
+  const prepared = new Map<string, string>();
   for (let waited = 0; ; waited += CURRICULUM_PARSE_POLL_MS) {
-    const doc = (await curriculum.documents(session)).find((d) => d.id === uploaded.documentId);
-    if (!doc) throw new Error(`uploaded curriculum document ${uploaded.documentId} is missing from the teacher's documents`);
-    const job = doc.parseJob;
-    if (job?.status === "succeeded" && job.resultVersionId) return job.resultVersionId;
-    if (job?.status === "dead_letter" || job?.status === "failed" || doc.parseStatus === "failed") {
-      const ended = job?.status ?? `document parseStatus ${doc.parseStatus}`;
-      throw new Error(`the parse of curriculum document ${uploaded.documentId} ended ${ended}${job?.lastError ? ` (${job.lastError})` : ""}`);
+    const docs = await curriculum.documents(session);
+    const stillPending: string[] = [];
+    for (const [documentId, title] of pending) {
+      const doc = docs.find((d) => d.id === documentId);
+      if (!doc) throw new Error(`uploaded curriculum document ${documentId} is missing from the teacher's documents`);
+      const job = doc.parseJob;
+      if (job?.status === "succeeded" && job.resultVersionId) {
+        prepared.set(title, job.resultVersionId);
+        pending.delete(documentId);
+        continue;
+      }
+      if (job?.status === "dead_letter" || job?.status === "failed" || doc.parseStatus === "failed") {
+        const ended = job?.status ?? `document parseStatus ${doc.parseStatus}`;
+        throw new Error(`the parse of curriculum document ${documentId} ended ${ended}${job?.lastError ? ` (${job.lastError})` : ""}`);
+      }
+      stillPending.push(`${documentId} (parse ${job?.status ?? doc.parseStatus ?? "not queued"})`);
     }
+    if (pending.size === 0) return prepared;
     if (waited >= CURRICULUM_PARSE_WAIT_MS || deps.signal?.aborted) {
       throw new Error(
-        `curriculum document ${uploaded.documentId} was not parsed into a draft within ${CURRICULUM_PARSE_WAIT_MS / 1000}s ` +
-          `(parse ${job?.status ?? doc.parseStatus ?? "not queued"})`,
+        `curriculum document(s) ${stillPending.join(", ")} were not parsed into a draft within ${CURRICULUM_PARSE_WAIT_MS / 1000}s`,
       );
     }
     await wait(CURRICULUM_PARSE_POLL_MS, deps.signal);
@@ -5095,25 +5137,31 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     }
   }
 
-  // ── curriculum.version_publishable — a fresh, unpublished fixture draft ────
-  // The teacher-curriculum flows open MAESTRO_CURRICULUM_VERSION_ID from the
-  // teacher's Mine list, edit objective 1-1, and teacher-curriculum-revision-
-  // publish PUBLISHES it. A published version is immutable (family-svc answers
-  // 409 "Version is already published"), so a fixed seeded id could satisfy
-  // that flow exactly once. Un-publishing it would have to undo assignments,
-  // supersessions, outbox events and the tamper-evident publication audit —
-  // writing around the publish authority — so the re-arm is a NEW draft made
-  // the way a teacher makes one: the ordinary pasted-text upload, parsed by
-  // the ordinary parse pipeline, owned by the fixture teacher, titled for this
-  // namespace and bridged as MAESTRO_CURRICULUM_VERSION_ID.
+  // ── curriculum.version_publishable — fresh, unpublished fixture drafts ────
+  // Each teacher-curriculum flow opens ITS OWN draft from the teacher's Mine
+  // list (CURRICULUM_DRAFT_SLOTS: dirty-publish-blocked, revision-publish,
+  // web-handoff) and edits objective 1-1; revision-publish PUBLISHES its
+  // draft and web-handoff SAVES into its draft. A published version is
+  // immutable (family-svc answers 409 "Version is already published"), so a
+  // fixed seeded id could satisfy the publish flow exactly once. Un-publishing
+  // it would have to undo assignments, supersessions, outbox events and the
+  // tamper-evident publication audit — writing around the publish authority —
+  // so the re-arm is a NEW draft made the way a teacher makes one: the
+  // ordinary pasted-text upload, parsed by the ordinary parse pipeline, owned
+  // by the fixture teacher, titled for this namespace, flow slot and platform,
+  // and bridged per platform as <slot env>_ANDROID / <slot env>_IOS (manifest
+  // adoption exports the lane's own value under the plain name its flow reads).
   //
-  // Publishable (the postcondition, every verb): the teacher reads the version
-  // as an editable NEEDS_REVIEW/APPROVED draft whose objective 1-1 exists,
-  // still differs from the text the flows type (a draft a previous run saved
-  // that text into would never turn dirty), and resolves its source excerpt
-  // (teacher-curriculum-web-handoff opens it). A mutating verb holding the
-  // teacher.curriculum.version lease re-arms anything else; every other verb
-  // writes nothing and reports the version honestly.
+  // Publishable (the postcondition, every verb, every draft): the teacher
+  // reads the version as an editable NEEDS_REVIEW/APPROVED draft whose
+  // objective 1-1 exists, still differs from the text the flows type (a draft
+  // a previous run saved that text into would never turn dirty), and resolves
+  // its source excerpt (web-handoff opens it). One draft per flow
+  // (curriculum-version.one-draft-per-flow): no two slots may resolve to the
+  // same version, or one flow could consume another's precondition again. A
+  // mutating verb holding the teacher.curriculum.version lease re-arms every
+  // draft that is not ready (and only those); every other verb writes nothing
+  // and reports each draft honestly.
   diagAlias("curriculum.version_publishable");
   if (!sel("curriculum.version_publishable")) {
     /* excluded by --only */
@@ -5129,13 +5177,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     try {
       const curriculum = api.teacherCurriculum;
       const teacherSession = await api.family.tokenSession(teacherEmail, teacherPassword);
-      const title = curriculumFixtureTitle(opts.namespace);
       /** Why `versionId` is NOT a publishable fixture draft, or null when it is. */
       const notPublishable = async (versionId: string): Promise<string | null> => {
         const detail = await curriculum.version(teacherSession, versionId);
         if (!detail) return `version ${versionId} is not readable by the fixture teacher (404)`;
         if (detail.readOnly || !CURRICULUM_PUBLISHABLE_STATUSES.includes(detail.status)) {
-          return `version ${versionId} is ${detail.status}${detail.readOnly ? " (read-only)" : ""} — the publish flow can only publish an editable NEEDS_REVIEW/APPROVED draft`;
+          return `version ${versionId} is ${detail.status}${detail.readOnly ? " (read-only)" : ""} — the flows can only edit and publish an editable NEEDS_REVIEW/APPROVED draft`;
         }
         const objective = detail.units[0]?.objectives[0];
         if (!objective) return `version ${versionId} has no objective 1-1 for the flows to edit`;
@@ -5147,44 +5194,120 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         if (!source.ok) return `version ${versionId}'s objective 1-1 source excerpt does not resolve (HTTP ${source.status})`;
         return null;
       };
-      const pinned = nonBlank(env.MAESTRO_CURRICULUM_VERSION_ID)?.trim();
-      let versionId = pinned ?? (await curriculum.versions(teacherSession)).find((v) => v.title === title)?.id ?? null;
-      let reason = versionId ? await notPublishable(versionId) : `no fixture curriculum draft titled "${title}" exists`;
-      const mayRearm = mutating && holdsResource(CURRICULUM_LEASE_RESOURCE);
-      let action: FixtureEntry["action"] = "reused";
-      if (reason !== null && mayRearm) {
-        const previous = versionId;
-        versionId = await prepareFixtureCurriculumDraft(curriculum, teacherSession, title, deps);
-        reason = await notPublishable(versionId);
-        action = previous ? "reset" : "created";
+      // A platform lane (preflight --platform android|ios) judges only its
+      // own platform's drafts; the shared converge arms both platforms'.
+      const platforms: readonly BridgePlatform[] =
+        opts.platform === "android" || opts.platform === "ios" ? [opts.platform] : BRIDGE_PLATFORMS;
+      type Draft = {
+        slot: string;
+        platform: BridgePlatform;
+        envKey: string;
+        idKey: string;
+        title: string;
+        versionId: string | null;
+        reason: string | null;
+        rearmed: boolean;
+        previous: string | null;
+      };
+      let listed: Array<{ id: string; title: string }> | null = null;
+      const drafts: Draft[] = [];
+      for (const platform of platforms) {
+        for (const { slot, env: envName } of CURRICULUM_DRAFT_SLOTS) {
+          const envKey = platformEnvName(envName, platform);
+          const title = curriculumFixtureTitle(opts.namespace, slot, platform);
+          // The id this lane's flows ADOPTED is judged as-is: the
+          // platform-qualified manifest name, or (in that platform's lane,
+          // after adoption) the plain name the flow reads.
+          const pinned =
+            nonBlank(env[envKey])?.trim() ?? (opts.platform === platform ? nonBlank(env[envName])?.trim() : undefined);
+          let versionId: string | null = pinned ?? null;
+          if (!versionId) {
+            listed ??= await curriculum.versions(teacherSession);
+            versionId = listed.find((v) => v.title === title)?.id ?? null;
+          }
+          drafts.push({
+            slot,
+            platform,
+            envKey,
+            idKey: curriculumResolvedIdKey(slot, platform),
+            title,
+            versionId,
+            reason: versionId ? await notPublishable(versionId) : `no fixture curriculum draft titled "${title}" exists`,
+            rearmed: false,
+            previous: versionId,
+          });
+        }
       }
-      const explained =
-        reason === null
-          ? null
-          : reason +
-            (mayRearm
-              ? ""
-              : mutating
-                ? "; the teacher.curriculum.version lease is not held, so it is not re-armed"
-                : `; verb=${verb} does not re-arm it (run converge or provision)`);
+      /** A version two slots share is not ready for the later slot: one flow would consume the other's precondition. */
+      const shareReasons = (): number => {
+        const owner = new Map<string, Draft>();
+        let shared = 0;
+        for (const d of drafts) {
+          if (!d.versionId) continue;
+          const first = owner.get(d.versionId);
+          if (!first) {
+            owner.set(d.versionId, d);
+            continue;
+          }
+          shared += 1;
+          d.reason ??= `version ${d.versionId} is also the ${first.slot} ${first.platform} draft — every teacher-curriculum flow needs its own draft`;
+        }
+        return shared;
+      };
+      shareReasons();
+      const mayRearm = mutating && holdsResource(CURRICULUM_LEASE_RESOURCE);
+      const stale = drafts.filter((d) => d.reason !== null);
+      if (stale.length > 0 && mayRearm) {
+        const fresh = await prepareFixtureCurriculumDrafts(curriculum, teacherSession, stale.map((d) => d.title), deps);
+        for (const d of stale) {
+          d.versionId = fresh.get(d.title) ?? null;
+          d.rearmed = true;
+          d.reason = d.versionId ? await notPublishable(d.versionId) : `the re-arm produced no draft for "${d.title}"`;
+        }
+      }
+      const shared = shareReasons();
+      postcondition(
+        "curriculum-version.one-draft-per-flow",
+        shared === 0,
+        shared === 0
+          ? `${drafts.length} teacher-curriculum flow draft(s) resolve to ${drafts.length} distinct versions`
+          : `${shared} teacher-curriculum flow draft(s) share a version with another flow`,
+      );
+      const notReady = drafts.filter((d) => d.reason !== null);
+      const suffix = mayRearm
+        ? ""
+        : mutating
+          ? "; the teacher.curriculum.version lease is not held, so it is not re-armed"
+          : `; verb=${verb} does not re-arm it (run converge or provision)`;
+      const explained = notReady.map((d) => `${d.slot} ${d.platform}: ${d.reason}${suffix}`).join("; ");
       postcondition(
         "curriculum-version.publishable",
-        explained === null,
-        explained ?? `curriculum version ${versionId} is an editable, unpublished fixture draft the publish flow can publish`,
+        notReady.length === 0,
+        notReady.length === 0
+          ? `curriculum versions ${drafts.map((d) => d.versionId).join(", ")} are editable, unpublished fixture drafts, one per flow and platform`
+          : explained,
       );
-      if (reason === null && versionId) {
+      const resolvedIds: Record<string, string> = {};
+      for (const d of drafts) if (d.versionId) resolvedIds[d.idKey] = d.versionId;
+      const rearmed = drafts.filter((d) => d.rearmed);
+      const action: FixtureEntry["action"] =
+        rearmed.length === 0 ? "reused" : rearmed.some((d) => d.previous) ? "reset" : "created";
+      if (notReady.length === 0) {
         put(
           "curriculum.version_publishable",
           action,
           verified(
-            `fixture curriculum draft ${versionId} is publishable (teacher detail + source excerpt re-read)` +
-              (action === "reset" ? " — re-armed: the previous fixture version was no longer a publishable draft" : ""),
+            `${drafts.length} fixture curriculum draft(s) are publishable, one per flow and platform (teacher detail + source excerpt re-read)` +
+              (rearmed.length > 0
+                ? ` — re-armed ${rearmed.map((d) => `${d.slot} ${d.platform}`).join(", ")}` +
+                  (rearmed.some((d) => d.previous) ? ": the previous fixture version was no longer a publishable draft" : "")
+                : ""),
           ),
-          { versionId },
-          { publishable: true },
+          resolvedIds,
+          { publishable: true, draftsPerFlow: 1 },
         );
       } else {
-        put("curriculum.version_publishable", action, failedV(`curriculum version not publishable: ${explained}`), versionId ? { versionId } : {});
+        put("curriculum.version_publishable", action, failedV(`curriculum version not publishable: ${explained}`), resolvedIds);
       }
     } catch (err) {
       put("curriculum.version_publishable", "reused", failedV(`curriculum fixture convergence errored: ${err instanceof Error ? err.message : String(err)}`));
@@ -5468,9 +5591,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   putResolvedEnv("session.completed_alpha", {
     MAESTRO_SESSION_ID: rid("session.completed_alpha", "sessionId"),
   });
-  putResolvedEnv("curriculum.version_publishable", {
-    MAESTRO_CURRICULUM_VERSION_ID: rid("curriculum.version_publishable", "versionId"),
-  });
+  // One draft per flow AND platform, under the platform-qualified manifest
+  // name; adoption exports the lane's own value as the plain name.
+  putResolvedEnv(
+    "curriculum.version_publishable",
+    Object.fromEntries(
+      BRIDGE_PLATFORMS.flatMap((platform) =>
+        CURRICULUM_DRAFT_SLOTS.map(({ slot, env: envName }) => [
+          platformEnvName(envName, platform),
+          rid("curriculum.version_publishable", curriculumResolvedIdKey(slot, platform)),
+        ]),
+      ),
+    ),
+  );
   putResolvedEnv("focus.entitlement", {
     MAESTRO_FOCUS_ENTITLEMENT_LEARNER_ID: rid("focus.entitlement", "learnerId"),
   });

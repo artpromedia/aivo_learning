@@ -56,7 +56,7 @@ function baseManifest(overrides = {}) {
   };
 }
 
-function runAdopt(manifest, extraArgs = []) {
+function runAdopt(manifest, extraArgs = [], platform = "android") {
   const dir = mkdtempSync(path.join(tmpdir(), "adopt-"));
   const manifestPath = path.join(dir, "journey-fixture-manifest.json");
   const githubEnv = path.join(dir, "github-env");
@@ -64,7 +64,7 @@ function runAdopt(manifest, extraArgs = []) {
   writeFileSync(githubEnv, "");
   const r = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", ADOPT, "--manifest", manifestPath, "--suite", "smoke", "--platform", "android",
+    ["--experimental-strip-types", ADOPT, "--manifest", manifestPath, "--suite", "smoke", "--platform", platform,
       "--expect-release-sha", SHA, "--expect-owner", OWNER, ...extraArgs],
     { encoding: "utf8", cwd: ROOT, env: { ...process.env, GITHUB_ENV: githubEnv } },
   );
@@ -142,4 +142,52 @@ test("adoption verifies only aliases used by the explicitly selected flows", () 
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.exported, /^MANIFEST_DIGEST=sha256:/m);
   assert.match(r.exported, /^MANIFEST_GENERATION=/m);
+});
+
+test("a per-platform bridge name exports ONLY the adopting lane's own value under the plain name its flow reads", () => {
+  // One teacher-curriculum draft per flow AND platform: both platforms adopt
+  // the SAME shared manifest, so the android lane must never open the iOS
+  // draft (or the other way round) — and the manifest cannot supply the plain
+  // name itself.
+  const flowsByPlatform = {
+    android: ["teacher-curriculum-dirty-publish-blocked.yaml", "teacher-curriculum-revision-publish.yaml", "teacher-curriculum-web-handoff.yaml"],
+    ios: ["teacher-curriculum-dirty-publish-blocked.yaml", "teacher-curriculum-revision-publish.yaml"],
+  };
+  const slots = ["DIRTY", "PUBLISH", "HANDOFF"];
+  const id = (slot, platform) => `00000000-0000-4000-8000-${(slots.indexOf(slot) + (platform === "ios" ? 3 : 0)).toString().padStart(12, "0")}`;
+  const resolvedEnv = { MAESTRO_LEARNER_ID: "5e4b6fd1-b51d-4462-b2c3-ac5f97964142", MAESTRO_CURRICULUM_PUBLISH_VERSION_ID: "manifest-supplied-plain-value" };
+  for (const slot of slots) {
+    for (const platform of ["android", "ios"]) resolvedEnv[`MAESTRO_CURRICULUM_${slot}_VERSION_ID_${platform.toUpperCase()}`] = id(slot, platform);
+  }
+  for (const platform of ["android", "ios"]) {
+    const flows = flowsByPlatform[platform];
+    const aliases = selectedAliases({ suite: "smoke", platforms: [platform], flowsByPlatform: { [platform]: flows } });
+    assert.ok(aliases.includes("curriculum.version_publishable"), `${platform}: the curriculum flows select the per-flow drafts`);
+    const manifest = baseManifest({
+      entries: aliases.map((alias) => ({ alias, verification: { status: "verified" } })),
+      resolvedEnv,
+      checksums: { requiredState: contentChecksum("irrelevant-for-adoption"), resolvedEnv: resolvedEnvChecksum(resolvedEnv) },
+    });
+    const r = runAdopt(manifest, ["--flows", flows.join(" ")], platform);
+    assert.equal(r.status, 0, r.stderr);
+    for (const slot of slots) {
+      assert.match(r.exported, new RegExp(`^MAESTRO_CURRICULUM_${slot}_VERSION_ID=${id(slot, platform)}$`, "m"), `${platform} ${slot}: its own draft`);
+      const other = platform === "ios" ? "android" : "ios";
+      assert.doesNotMatch(r.exported, new RegExp(`^MAESTRO_CURRICULUM_${slot}_VERSION_ID=${id(slot, other)}$`, "m"));
+    }
+    assert.doesNotMatch(r.exported, /manifest-supplied-plain-value/, "a plain value in the manifest never shadows the lane's own");
+  }
+
+  // A lane whose flows read a per-platform name the manifest does not carry for ITS platform is refused.
+  const androidOnly = Object.fromEntries(Object.entries(resolvedEnv).filter(([k]) => !k.endsWith("_IOS")));
+  const flows = flowsByPlatform.ios;
+  const aliases = selectedAliases({ suite: "smoke", platforms: ["ios"], flowsByPlatform: { ios: flows } });
+  const r = runAdopt(baseManifest({
+    entries: aliases.map((alias) => ({ alias, verification: { status: "verified" } })),
+    resolvedEnv: androidOnly,
+    checksums: { requiredState: contentChecksum("irrelevant-for-adoption"), resolvedEnv: resolvedEnvChecksum(androidOnly) },
+  }), ["--flows", flows.join(" ")], "ios");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /Manifest resolvedEnv incomplete.*MAESTRO_CURRICULUM_DIRTY_VERSION_ID/);
+  assert.equal(r.exported, "");
 });

@@ -41,8 +41,11 @@ import { fileURLToPath } from "node:url";
 import {
   ALIAS_ENV_BRIDGE,
   FIXTURE_SCHEMA_VERSION,
+  BRIDGE_PLATFORMS,
   isSecretEnvName,
+  platformEnvName,
   resolvedEnvChecksum,
+  type BridgePlatform,
   type FixtureAlias,
 } from "../../e2e/fixtures/schema.ts";
 import { selectedAliases } from "../../apps/mobile/scripts/e2e-fixture-aliases.mts";
@@ -180,6 +183,20 @@ for (const [k, v] of Object.entries(doc.resolvedEnv ?? {})) {
   if (isSecretEnvName(k)) continue;
   if (typeof v !== "string" || !v || /[\r\n]/.test(v)) continue;
   out[k] = v;
+}
+// A perPlatform bridge name (a fixture the flows CONSUME, one per device
+// platform — e.g. each teacher-curriculum flow's own draft) travels as
+// <env>_ANDROID / <env>_IOS; THIS lane's flows read the plain <env>, which is
+// only ever this platform's value — never the other platform's, never a
+// manifest-supplied plain value that could shadow it.
+const lanePlatform = (BRIDGE_PLATFORMS as readonly string[]).includes(platform) ? (platform as BridgePlatform) : null;
+for (const alias of selected) {
+  for (const bridge of ALIAS_ENV_BRIDGE[alias as FixtureAlias] ?? []) {
+    if (!bridge.perPlatform || bridge.secret) continue;
+    delete out[bridge.env];
+    const value = lanePlatform ? out[platformEnvName(bridge.env, lanePlatform)] : undefined;
+    if (value) out[bridge.env] = value;
+  }
 }
 
 // Names the suite's flows read AND the controller can resolve must be

@@ -67,7 +67,7 @@ export const FIXTURE_ALIASES = [
   "billing.catalog", // plan catalog present (tolerates the staging "AIVO " prefix)
   "teacher.primary", // seeded teacher with the required role relationships
   "classroom.teacher_primary", // teacher-owned classroom context for classroom sync
-  "curriculum.version_publishable", // fresh, unpublished teacher-owned curriculum draft the publish flow can publish (writes teacher.curriculum.version)
+  "curriculum.version_publishable", // one fresh, unpublished teacher-owned curriculum draft PER teacher-curriculum flow and platform (writes teacher.curriculum.version)
   "therapist.primary", // seeded therapist with authorized learner access
   "caregiver.primary", // seeded caregiver with the granted scope
   "learner.pin", // server-verified learner PIN, provisioned in the same trusted transaction
@@ -76,15 +76,36 @@ export const FIXTURE_ALIASES = [
 export type FixtureAlias = (typeof FIXTURE_ALIASES)[number];
 
 /**
+ * One env-bridge entry. `perPlatform: true` marks a name whose value differs
+ * per device platform because the flows that read it CONSUME the fixture
+ * (Android and iOS lanes of one run adopt the SAME shared manifest, so a
+ * single value would let the first platform's flow consume what the second
+ * platform's flow needs). The manifest carries it once per platform as
+ * `<env>_ANDROID` / `<env>_IOS` (platformEnvName); manifest adoption exports
+ * the adopting lane's own value under the plain `<env>` the flows read.
+ */
+export interface AliasEnvBridge {
+  env: string;
+  secret: boolean;
+  perPlatform?: true;
+}
+
+/** The device platforms a per-platform bridge name is resolved for. */
+export const BRIDGE_PLATFORMS = ["android", "ios"] as const;
+export type BridgePlatform = (typeof BRIDGE_PLATFORMS)[number];
+
+/** `<env>_ANDROID` / `<env>_IOS` — the manifest key of a perPlatform bridge name. */
+export function platformEnvName(env: string, platform: BridgePlatform): string {
+  return `${env}_${platform.toUpperCase()}`;
+}
+
+/**
  * Alias → the CI variable/secret names historic Maestro flows read. The bridge
  * lets the manifest drive the existing `${MAESTRO_*}` placeholders without a
  * second hand-maintained list. `secret: true` names never appear resolved in a
  * manifest — only as fingerprints.
  */
-export const ALIAS_ENV_BRIDGE: Record<
-  FixtureAlias,
-  Array<{ env: string; secret: boolean }>
-> = {
+export const ALIAS_ENV_BRIDGE: Record<FixtureAlias, AliasEnvBridge[]> = {
   "parent.primary": [
     { env: "MAESTRO_PARENT_EMAIL", secret: true },
     { env: "MAESTRO_PARENT_PASSWORD", secret: true },
@@ -156,10 +177,18 @@ export const ALIAS_ENV_BRIDGE: Record<
   "classroom.teacher_primary": [
     { env: "MAESTRO_CLASSROOM_ID", secret: false },
   ],
-  // The EXACT draft this manifest generation converged: a published version is
-  // immutable, so the id changes whenever the re-arm prepares a fresh draft —
-  // it can never be a repository variable.
-  "curriculum.version_publishable": [{ env: "MAESTRO_CURRICULUM_VERSION_ID", secret: false }],
+  // The EXACT drafts this manifest generation converged: a published version is
+  // immutable, so an id changes whenever the re-arm prepares a fresh draft —
+  // it can never be a repository variable. ONE draft per teacher-curriculum
+  // flow (each flow reads only its own name; revision-publish publishes its
+  // draft and web-handoff saves into its draft, so a shared draft made every
+  // order of the group fail) and per platform (both device platforms run the
+  // group against the same shared manifest).
+  "curriculum.version_publishable": [
+    { env: "MAESTRO_CURRICULUM_DIRTY_VERSION_ID", secret: false, perPlatform: true },
+    { env: "MAESTRO_CURRICULUM_PUBLISH_VERSION_ID", secret: false, perPlatform: true },
+    { env: "MAESTRO_CURRICULUM_HANDOFF_VERSION_ID", secret: false, perPlatform: true },
+  ],
   "therapist.primary": [
     { env: "MAESTRO_THERAPIST_EMAIL", secret: true },
     { env: "MAESTRO_THERAPIST_PASSWORD", secret: true },

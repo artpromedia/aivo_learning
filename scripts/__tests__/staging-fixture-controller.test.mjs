@@ -4557,92 +4557,132 @@ test("every lease resource a journey group mutates is re-armed OR repeatable —
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// curriculum.version_publishable — the teacher.curriculum.version re-arm.
-// teacher-curriculum-revision-publish PUBLISHES the version it opens and a
-// published version is immutable (family-svc 409 "Version is already
-// published"), so the controller converges a FRESH draft through the
-// teacher's own upload + parse routes whenever the fixture draft is no longer
-// publishable — never by writing around the publish authority.
+// curriculum.version_publishable — the teacher.curriculum.version re-arm, ONE
+// draft PER teacher-curriculum flow and platform. The flows conflicted on a
+// shared draft in every order (revision-publish PUBLISHES its draft — a
+// published version is immutable, family-svc 409 "Version is already
+// published" — and web-handoff SAVES the text the others type), and both
+// device platforms run the group against the same shared manifest. The
+// controller converges fresh drafts through the teacher's own upload + parse
+// routes whenever a draft is no longer publishable — never by writing around
+// the publish authority — and only for the drafts that need it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CURRICULUM_ALIAS = "curriculum.version_publishable";
 const CURRICULUM_LEASE = "teacher.curriculum.version";
 const CURRICULUM_ONLY = ["parent.primary", "teacher.primary", CURRICULUM_ALIAS];
-const CURRICULUM_TITLE = "E2E shared-424242-1 curriculum"; // opts()' default namespace
-const teacherVersions = (state) => state.curriculumVersions.filter((v) => v.title === CURRICULUM_TITLE);
+const CURRICULUM_SLOTS = [
+  { slot: "dirty", env: "MAESTRO_CURRICULUM_DIRTY_VERSION_ID" },
+  { slot: "publish", env: "MAESTRO_CURRICULUM_PUBLISH_VERSION_ID" },
+  { slot: "handoff", env: "MAESTRO_CURRICULUM_HANDOFF_VERSION_ID" },
+];
+const CURRICULUM_PLATFORMS = ["android", "ios"];
+/** Every (slot, platform) draft the shared converge arms, with its manifest names and title. */
+const CURRICULUM_DRAFTS = CURRICULUM_PLATFORMS.flatMap((platform) =>
+  CURRICULUM_SLOTS.map(({ slot, env }) => ({
+    slot,
+    platform,
+    plainEnv: env,
+    env: `${env}_${platform.toUpperCase()}`,
+    idKey: `${slot}${platform === "ios" ? "Ios" : "Android"}VersionId`,
+    title: `E2E shared-424242-1 curriculum ${slot} ${platform}`, // opts()' default namespace
+  })),
+);
+const draftOf = (slot, platform) => CURRICULUM_DRAFTS.find((d) => d.slot === slot && d.platform === platform);
+const fixtureVersions = (state) => state.curriculumVersions.filter((v) => v.title.startsWith("E2E shared-424242-1 curriculum "));
+const curriculumIds = (manifest) => Object.fromEntries(CURRICULUM_DRAFTS.map((d) => [d.idKey, entryOf(manifest, CURRICULUM_ALIAS).resolvedIds[d.idKey]]));
+const curriculumEnvOf = (manifest) =>
+  Object.fromEntries(Object.entries(manifest.resolvedEnv ?? {}).filter(([k]) => k.startsWith("MAESTRO_CURRICULUM_")));
 
-test("curriculum: converge on a teacher with no fixture draft uploads ONE through the teacher's own route and bridges its id", async () => {
-  const { api, calls, state, first } = await convergedFixture();
+test("curriculum: converge on a teacher with no fixture drafts uploads ONE per flow and platform through the teacher's own route and bridges each id", async () => {
+  const { calls, state, first } = await convergedFixture();
   const entry = entryOf(first.manifest, CURRICULUM_ALIAS);
   assert.equal(entry.verification.status, "verified", entry.verification.detail);
   assert.equal(entry.action, "created");
-  assert.equal(calls.curriculumUpload.length, 1, "exactly one pasted-text upload");
-  const [upload] = calls.curriculumUpload;
-  assert.equal(upload.title, CURRICULUM_TITLE);
-  assert.equal(upload.contentType, "text/plain");
-  const source = Buffer.from(upload.contentBase64, "base64").toString("utf8");
-  assert.doesNotMatch(source, /Compare fractions using fraction strips\./, "objective 1-1 must differ from the text the flows type");
-  // The uploaded document became the draft through the parse pipeline; the controller wrote no version itself.
-  const [draft] = teacherVersions(state);
-  assert.equal(draft.status, "NEEDS_REVIEW");
-  assert.equal(draft.ownerUserId, state.accounts.get(TEACHER_EMAIL).userId, "owned by the fixture teacher");
-  assert.equal(entry.resolvedIds.versionId, draft.id);
-  assert.equal(first.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, draft.id);
+  assert.equal(calls.curriculumUpload.length, CURRICULUM_DRAFTS.length, "exactly one pasted-text upload per draft");
+  assert.deepEqual(calls.curriculumUpload.map((u) => u.title).sort(), CURRICULUM_DRAFTS.map((d) => d.title).sort());
+  for (const upload of calls.curriculumUpload) {
+    assert.equal(upload.contentType, "text/plain");
+    const source = Buffer.from(upload.contentBase64, "base64").toString("utf8");
+    assert.doesNotMatch(source, /Compare fractions using fraction strips\./, "objective 1-1 must differ from the text the flows type");
+  }
+  // Each uploaded document became its own draft through the parse pipeline; the controller wrote no version itself.
+  const ids = curriculumIds(first.manifest);
+  assert.equal(new Set(Object.values(ids)).size, CURRICULUM_DRAFTS.length, "every flow and platform has a DISTINCT draft");
+  for (const d of CURRICULUM_DRAFTS) {
+    const version = state.curriculumVersions.find((v) => v.id === ids[d.idKey]);
+    assert.equal(version.title, d.title);
+    assert.equal(version.status, "NEEDS_REVIEW");
+    assert.equal(version.ownerUserId, state.accounts.get(TEACHER_EMAIL).userId, "owned by the fixture teacher");
+    assert.equal(first.manifest.resolvedEnv[d.env], ids[d.idKey], `${d.env} bridges the ${d.slot} ${d.platform} draft`);
+    assert.equal(first.manifest.resolvedEnv[d.plainEnv], undefined, "the plain name is the adopting lane's, never the manifest's");
+  }
+  assert.equal(first.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, undefined, "the shared draft name is retired");
   assert.equal(pcOf(first, "curriculum-version.publishable").status, "pass");
+  assert.equal(pcOf(first, "curriculum-version.one-draft-per-flow").status, "pass");
 });
 
-test("curriculum: an already-publishable fixture draft is reused by converge with NO write", async () => {
+test("curriculum: already-publishable fixture drafts are reused by converge with NO write", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
-  const versionId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  const ids = curriculumIds(first.manifest);
   calls.curriculumUpload.length = 0;
   const writes = armWriteTripwire(api, { recordOnly: true });
   const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
   const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
   assert.equal(entry.verification.status, "verified", entry.verification.detail);
   assert.equal(entry.action, "reused");
-  assert.equal(entry.resolvedIds.versionId, versionId);
-  assert.equal(result.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, versionId);
-  assert.deepEqual(calls.curriculumUpload, [], "no upload for a draft that is already publishable");
+  assert.deepEqual(curriculumIds(result.manifest), ids);
+  assert.deepEqual(curriculumEnvOf(result.manifest), curriculumEnvOf(first.manifest));
+  assert.deepEqual(calls.curriculumUpload, [], "no upload for drafts that are already publishable");
   assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), [], "no curriculum write at all");
-  assert.equal(teacherVersions(state).length, 1);
+  assert.equal(fixtureVersions(state).length, CURRICULUM_DRAFTS.length);
 });
 
-test("curriculum: a PUBLISHED fixture version is re-armed by converge with a fresh draft — the published one is left exactly as it was", async () => {
+test("curriculum: the draft revision-publish PUBLISHED is re-armed by converge with a fresh draft — only that one, the published one left exactly as it was", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
-  const publishedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  const ids = curriculumIds(first.manifest);
+  const target = draftOf("publish", "android");
+  const publishedId = ids[target.idKey];
   const published = state.curriculumVersions.find((v) => v.id === publishedId);
-  published.status = "PUBLISHED"; // teacher-curriculum-revision-publish ran
+  published.status = "PUBLISHED"; // teacher-curriculum-revision-publish ran on android
   const before = structuredClone(published);
   calls.curriculumUpload.length = 0;
   const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
   const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
   assert.equal(entry.verification.status, "verified", entry.verification.detail);
   assert.equal(entry.action, "reset");
-  assert.match(entry.verification.detail, /re-armed: the previous fixture version was no longer a publishable draft/);
-  assert.equal(calls.curriculumUpload.length, 1);
-  assert.notEqual(entry.resolvedIds.versionId, publishedId, "a NEW version id — the published one can never be published again");
-  assert.equal(result.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, entry.resolvedIds.versionId);
+  assert.match(entry.verification.detail, /re-armed publish android: the previous fixture version was no longer a publishable draft/);
+  assert.deepEqual(calls.curriculumUpload.map((u) => u.title), [target.title], "ONE upload, for the consumed draft only");
+  const after = curriculumIds(result.manifest);
+  assert.notEqual(after[target.idKey], publishedId, "a NEW version id — the published one can never be published again");
+  for (const d of CURRICULUM_DRAFTS) {
+    if (d !== target) assert.equal(after[d.idKey], ids[d.idKey], `${d.slot} ${d.platform} is reused untouched`);
+  }
+  assert.equal(result.manifest.resolvedEnv[target.env], after[target.idKey]);
   assert.deepEqual(state.curriculumVersions.find((v) => v.id === publishedId), before, "the publication evidence is untouched");
-  assert.equal(state.curriculumVersions.find((v) => v.id === entry.resolvedIds.versionId).status, "NEEDS_REVIEW");
+  assert.equal(state.curriculumVersions.find((v) => v.id === after[target.idKey]).status, "NEEDS_REVIEW");
 });
 
-test("curriculum: a draft a previous run SAVED the flows' text into is re-armed (typing it again would never make the draft dirty)", async () => {
+test("curriculum: the draft web-handoff SAVED the flows' text into is re-armed (typing it again would never make it dirty) — the others are reused", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
-  const savedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
-  state.curriculumVersions.find((v) => v.id === savedId).units[0].objectives[0].text = "Compare fractions using fraction strips.";
+  const ids = curriculumIds(first.manifest);
+  const target = draftOf("handoff", "android");
+  state.curriculumVersions.find((v) => v.id === ids[target.idKey]).units[0].objectives[0].text = "Compare fractions using fraction strips.";
   calls.curriculumUpload.length = 0;
   const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
   const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
   assert.equal(entry.verification.status, "verified", entry.verification.detail);
   assert.equal(entry.action, "reset");
-  assert.equal(calls.curriculumUpload.length, 1);
-  assert.notEqual(entry.resolvedIds.versionId, savedId);
+  assert.deepEqual(calls.curriculumUpload.map((u) => u.title), [target.title]);
+  const after = curriculumIds(result.manifest);
+  assert.notEqual(after[target.idKey], ids[target.idKey]);
+  assert.equal(after[draftOf("publish", "android").idKey], ids[draftOf("publish", "android").idKey]);
 });
 
-test("curriculum: read-only verbs never write and report a PUBLISHED fixture version as not ready", async () => {
+test("curriculum: read-only verbs never write and report a PUBLISHED fixture draft as not ready", async () => {
   for (const verb of ["verify", "preflight", "reset", "renew", "cleanup"]) {
     const { api, calls, state, env, first } = await convergedFixture();
-    const publishedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+    const publishedId = curriculumIds(first.manifest)[draftOf("publish", "ios").idKey];
     state.curriculumVersions.find((v) => v.id === publishedId).status = "PUBLISHED";
     const before = structuredClone(state.curriculumVersions);
     calls.curriculumUpload.length = 0;
@@ -4661,66 +4701,114 @@ test("curriculum: read-only verbs never write and report a PUBLISHED fixture ver
     assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), [], `verb=${verb} makes no curriculum write`);
     assert.deepEqual(state.curriculumVersions, before, `verb=${verb} leaves every version as it found it`);
     assert.equal(entry.verification.status, "failed", `verb=${verb} cannot call a published version publishable`);
-    assert.match(entry.verification.detail, new RegExp(`version ${publishedId} is PUBLISHED \\(read-only\\)`));
+    assert.match(entry.verification.detail, new RegExp(`publish ios: version ${publishedId} is PUBLISHED \\(read-only\\)`));
     assert.match(entry.verification.detail, new RegExp(`verb=${verb} does not re-arm it`));
-    assert.equal(result.manifest.resolvedEnv?.MAESTRO_CURRICULUM_VERSION_ID, undefined, `verb=${verb} bridges no unpublishable id`);
+    assert.deepEqual(curriculumEnvOf(result.manifest), {}, `verb=${verb} bridges no curriculum id while any draft is unpublishable`);
     assert.equal(pcOf(result, "curriculum-version.publishable").status, "fail");
   }
 });
 
-test("curriculum: verify reports a publishable fixture draft ready, with zero writes", async () => {
+test("curriculum: verify reports publishable fixture drafts ready, with zero writes", async () => {
   const { api, env, first } = await convergedFixture();
-  const versionId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
   const writes = armWriteTripwire(api);
   const result = await runController(...opts("verify", api, { env, only: CURRICULUM_ONLY }));
   const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
   assert.deepEqual(writes, []);
   assert.equal(entry.verification.status, "verified", entry.verification.detail);
-  assert.equal(result.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, versionId);
+  assert.deepEqual(curriculumEnvOf(result.manifest), curriculumEnvOf(first.manifest));
 });
 
-test("curriculum: a converge that does not hold teacher.curriculum.version never re-arms the draft", async () => {
+test("curriculum: a converge that does not hold teacher.curriculum.version never re-arms a draft", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
-  const publishedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  const publishedId = curriculumIds(first.manifest)[draftOf("publish", "android").idKey];
   state.curriculumVersions.find((v) => v.id === publishedId).status = "PUBLISHED";
   calls.curriculumUpload.length = 0;
+  const writes = armWriteTripwire(api, { recordOnly: true });
   const result = await runController(...opts("converge", api, {
     env, only: CURRICULUM_ONLY, leaseStore: new InMemoryLeaseStore(), lane: "curriculum-unleased", leaseResources: ["parent.roster"],
   }));
   const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
   assert.deepEqual(calls.curriculumUpload, [], "no upload without the alias's lease");
-  assert.equal(teacherVersions(state).length, 1);
+  assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), []);
+  assert.equal(fixtureVersions(state).length, CURRICULUM_DRAFTS.length);
   assert.equal(entry.verification.status, "failed");
-  assert.match(entry.verification.detail, /teacher\.curriculum\.version lease is not held, so it is not re-armed/);
+  assert.match(entry.verification.detail, /publish android: .*teacher\.curriculum\.version lease is not held, so it is not re-armed/);
   assert.ok(result.blockingFailures.some((f) => f.alias === CURRICULUM_ALIAS));
 });
 
-test("curriculum: a pinned MAESTRO_CURRICULUM_VERSION_ID (the id a shard's flows adopted) is judged as-is by preflight — never swapped for another draft", async () => {
+test("curriculum: a platform preflight judges the PINNED drafts its flows adopted (the plain names), only its own platform's — never swapped for another draft", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
-  const adoptedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
-  const pinned = { ...env, MAESTRO_CURRICULUM_VERSION_ID: adoptedId };
-  const lane = { leaseStore: new InMemoryLeaseStore(), lane: "android-shard9", leaseResources: [CURRICULUM_LEASE], only: CURRICULUM_ONLY };
-  const ready = await runController(...opts("preflight", api, { env: pinned, ...lane }));
-  assert.equal(entryOf(ready.manifest, CURRICULUM_ALIAS).verification.status, "verified");
-  assert.equal(entryOf(ready.manifest, CURRICULUM_ALIAS).resolvedIds.versionId, adoptedId);
+  const ids = curriculumIds(first.manifest);
+  // What adopt-fixture-manifest.mts --platform android exports: the platform
+  // names AND the plain names the android flows read (android values).
+  const adopted = { ...env, ...curriculumEnvOf(first.manifest) };
+  for (const { slot, env: plain } of CURRICULUM_SLOTS) adopted[plain] = ids[draftOf(slot, "android").idKey];
+  const lane = { leaseStore: new InMemoryLeaseStore(), lane: "android-shard9", platform: "android", leaseResources: [CURRICULUM_LEASE], only: CURRICULUM_ONLY };
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  const ready = await runController(...opts("preflight", api, { env: adopted, ...lane }));
+  const readyEntry = entryOf(ready.manifest, CURRICULUM_ALIAS);
+  assert.equal(readyEntry.verification.status, "verified", readyEntry.verification.detail);
+  assert.deepEqual(
+    Object.keys(readyEntry.resolvedIds).sort(),
+    CURRICULUM_DRAFTS.filter((d) => d.platform === "android").map((d) => d.idKey).sort(),
+    "an android lane judges the android drafts only",
+  );
+  for (const d of CURRICULUM_DRAFTS.filter((x) => x.platform === "android")) assert.equal(readyEntry.resolvedIds[d.idKey], ids[d.idKey]);
 
-  // Another lane published the adopted draft; a newer publishable fixture draft exists too.
-  state.curriculumVersions.find((v) => v.id === adoptedId).status = "PUBLISHED";
+  // The iOS lane judges ITS drafts: the android publish flow consumed nothing of theirs.
+  state.curriculumVersions.find((v) => v.id === ids[draftOf("publish", "android").idKey]).status = "PUBLISHED";
+  const iosAdopted = { ...env, ...curriculumEnvOf(first.manifest) };
+  for (const { slot, env: plain } of CURRICULUM_SLOTS) iosAdopted[plain] = ids[draftOf(slot, "ios").idKey];
+  const ios = await runController(...opts("preflight", api, {
+    env: iosAdopted, ...lane, leaseStore: new InMemoryLeaseStore(), lane: "ios-shard1", platform: "ios",
+  }));
+  assert.equal(entryOf(ios.manifest, CURRICULUM_ALIAS).verification.status, "verified", "android's publish never consumes the iOS draft");
+
+  // The adopted android publish draft is published; a newer publishable draft with its title exists too.
   state.curriculumVersions.push({
-    id: "00000000-0000-4000-8000-0000000c0ffe", ownerUserId: state.accounts.get(TEACHER_EMAIL).userId, title: CURRICULUM_TITLE,
+    id: "00000000-0000-4000-8000-0000000c0ffe", ownerUserId: state.accounts.get(TEACHER_EMAIL).userId, title: draftOf("publish", "android").title,
     status: "NEEDS_REVIEW", units: [{ objectives: [{ id: "obj-newer", text: "Order fractions.", sourceAnchor: { label: "l1", page: null } }] }],
   });
-  calls.curriculumUpload.length = 0;
-  const blocked = await runController(...opts("preflight", api, { env: pinned, ...lane, leaseStore: new InMemoryLeaseStore() }));
+  const blocked = await runController(...opts("preflight", api, { env: adopted, ...lane, leaseStore: new InMemoryLeaseStore() }));
   const entry = entryOf(blocked.manifest, CURRICULUM_ALIAS);
   assert.equal(entry.verification.status, "failed", "the flows open the PINNED id — a different draft would not reach them");
-  assert.equal(entry.resolvedIds.versionId, adoptedId);
-  assert.deepEqual(calls.curriculumUpload, []);
+  assert.equal(entry.resolvedIds[draftOf("publish", "android").idKey], ids[draftOf("publish", "android").idKey]);
+  assert.deepEqual(calls.curriculumUpload.slice(CURRICULUM_DRAFTS.length), []);
+  assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), [], "preflight writes nothing");
   assert.ok(blocked.blockingFailures.some((f) => f.alias === CURRICULUM_ALIAS), "the curriculum shard's preflight blocks on it");
 });
 
-test("curriculum: converge waits for the ordinary parse job (bounded) and fails with the pipeline's reason when it dead-letters", async () => {
-  // Parse lands after two documents reads: converge polls through the injected sleep.
+test("curriculum: two flows pinned to ONE draft is not ready — preflight reports it with zero writes, converge gives the second flow its own", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const ids = curriculumIds(first.manifest);
+  const shared = ids[draftOf("dirty", "android").idKey];
+  const pinned = { ...env, ...curriculumEnvOf(first.manifest), [draftOf("publish", "android").env]: shared };
+  calls.curriculumUpload.length = 0;
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  const lane = { leaseResources: [CURRICULUM_LEASE], only: CURRICULUM_ONLY };
+  const preflight = await runController(...opts("preflight", api, {
+    env: pinned, ...lane, leaseStore: new InMemoryLeaseStore(), lane: "curriculum-shared-pin",
+  }));
+  const pre = entryOf(preflight.manifest, CURRICULUM_ALIAS);
+  assert.equal(pre.verification.status, "failed");
+  assert.match(pre.verification.detail, new RegExp(`publish android: version ${shared} is also the dirty android draft`));
+  assert.equal(pcOf(preflight, "curriculum-version.one-draft-per-flow").status, "fail");
+  assert.deepEqual(calls.curriculumUpload, []);
+  assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), [], "preflight writes nothing");
+
+  const converge = await runController(...opts("converge", api, { env: pinned, only: CURRICULUM_ONLY }));
+  const entry = entryOf(converge.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.deepEqual(calls.curriculumUpload.map((u) => u.title), [draftOf("publish", "android").title], "only the second flow gets a fresh draft");
+  const after = curriculumIds(converge.manifest);
+  assert.equal(after[draftOf("dirty", "android").idKey], shared);
+  assert.notEqual(after[draftOf("publish", "android").idKey], shared);
+  assert.equal(pcOf(converge, "curriculum-version.one-draft-per-flow").status, "pass");
+  assert.equal(fixtureVersions(state).length, CURRICULUM_DRAFTS.length + 1);
+});
+
+test("curriculum: converge waits for the ordinary parse jobs (one bounded window for the batch) and fails with the pipeline's reason when one dead-letters", async () => {
+  // Parse lands after two documents reads: converge polls through the injected sleep, once per interval for ALL drafts.
   {
     const made = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { curriculumParsePolls: 2 } } });
     const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
@@ -4729,7 +4817,8 @@ test("curriculum: converge waits for the ordinary parse job (bounded) and fails 
     const result = await runController(o, { api: made.api, sleep: async (ms) => { sleeps.push(ms); } });
     const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
     assert.equal(entry.verification.status, "verified", entry.verification.detail);
-    assert.equal(sleeps.length, 2, "one poll interval per pending read");
+    assert.equal(made.calls.curriculumUpload.length, CURRICULUM_DRAFTS.length);
+    assert.equal(sleeps.length, 2, "one poll interval per pending read — not one window per draft");
     assert.equal(made.calls.curriculumDocumentsRead, 3);
   }
   // A parse that dead-letters names the failure; nothing is bridged.
@@ -4738,7 +4827,8 @@ test("curriculum: converge waits for the ordinary parse job (bounded) and fails 
     const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
     const documents = made.api.teacherCurriculum.documents;
     made.api.teacherCurriculum.documents = async (session) => {
-      for (const doc of made.state.curriculumDocuments) doc.parseJob = { status: "dead_letter", resultVersionId: null, lastError: "parse_no_units" };
+      const [doc] = made.state.curriculumDocuments;
+      doc.parseJob = { status: "dead_letter", resultVersionId: null, lastError: "parse_no_units" };
       return documents(session);
     };
     const [o] = opts("converge", made.api, { env, only: CURRICULUM_ONLY });
@@ -4746,7 +4836,7 @@ test("curriculum: converge waits for the ordinary parse job (bounded) and fails 
     const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
     assert.equal(entry.verification.status, "failed");
     assert.match(entry.verification.detail, /ended dead_letter \(parse_no_units\)/);
-    assert.equal(result.manifest.resolvedEnv?.MAESTRO_CURRICULUM_VERSION_ID, undefined);
+    assert.deepEqual(curriculumEnvOf(result.manifest), {});
   }
 });
 
