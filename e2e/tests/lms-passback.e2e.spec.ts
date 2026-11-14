@@ -133,6 +133,16 @@ test.describe("IX04 — district connects once, any teacher assigns, work lands 
       [j.tenantId, `E2E Middle School ${r}`],
     );
     j.schoolId = school.id;
+    // The district admin is a real account. identity-svc runs in this
+    // process and installs the per-request access-token authority check
+    // (docs/security/access-token-authority.md), which is process-global, so
+    // every verifyJWT here, integration-svc's included, refuses a
+    // session-less token whose subject has no users row with the claimed
+    // role and tenant.
+    await stack.sql(
+      "INSERT INTO users (id, tenant_id, name, role, email, email_verified) VALUES ($1, $2, $3, 'DISTRICT_ADMIN', $4, true)",
+      [j.adminId, j.tenantId, `IX04 E2E District Admin ${r}`, `ix04-district-admin-${r}@e2e.aivo.test`],
+    );
   });
 
   test.afterAll(async () => {
