@@ -2118,8 +2118,32 @@ export const compensateContinuityTransition = (transitionId: string, expectedVer
 
 // ---------- sessions / calendar ----------
 // Flipped → family-svc (learner sessions from lesson_sessions).
-export const listSessions = (id: ID) =>
-  degradeSetupToEmpty(viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions`, (w) => w, () => resolve<Session[]>([], [])), () => []);
+/**
+ * Optional cursor page of GET /api/family/learners/:id/sessions. No page →
+ * the 20 most recent (the pre-paging answer). `limit` is 1..51; `before` +
+ * `beforeId` are the startsAt and id of the oldest row already held and go
+ * together. Rows come back newest first; ask for pageSize + 1 to learn
+ * whether older rows exist. An older family-svc ignores all three and
+ * answers its 20 most recent.
+ */
+export interface SessionsPage {
+  limit?: number;
+  before?: string;
+  beforeId?: string;
+}
+const sessionsPageQuery = (page?: SessionsPage): string => {
+  if (!page) return "";
+  const qs = new URLSearchParams();
+  if (page.limit !== undefined) qs.set("limit", String(page.limit));
+  if (page.before !== undefined && page.beforeId !== undefined) {
+    qs.set("before", page.before);
+    qs.set("beforeId", page.beforeId);
+  }
+  const out = qs.toString();
+  return out ? `?${out}` : "";
+};
+export const listSessions = (id: ID, page?: SessionsPage) =>
+  degradeSetupToEmpty(viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}`, (w) => w, () => resolve<Session[]>([], [])), () => []);
 // Flipped → family-svc (learner sessions as calendar events).
 export const listCalendarEvents = (id: ID, _month: string) =>
   degradeSetupToEmpty(viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], [])), () => []);
