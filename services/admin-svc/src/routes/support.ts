@@ -28,15 +28,22 @@
  *   priority ∈ low | normal | high | urgent
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, asc, count, desc, eq, ilike, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, getTableColumns, ilike, sql } from "drizzle-orm";
 import {
   supportTickets,
   supportTicketComments,
   adminAuditLog,
   appendAudit,
+  users,
 } from "@aivo/db";
+import { hasPlatformCapability } from "@aivo/security";
 import { requireCapability } from "../lib/auth.js";
 import { encodeCursor, decodeCursor } from "./audit.js";
+import {
+  SupportResolutionError,
+  isTerminalSupportStatus,
+  resolveSupportResolution,
+} from "../lib/support-resolution.js";
 
 const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
 
@@ -51,8 +58,6 @@ export function tabToStatus(tab: unknown): string | null {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
-/** Terminal states carry a resolution note. */
-const RESOLVED_STATES = new Set(["resolved", "closed"]);
 
 /**
  * Tenant visibility: PLATFORM_ADMIN is cross-tenant; a SUPPORT agent that is
@@ -69,6 +74,60 @@ function canAccessTicket(actor: any, ticketTenantId: string | null): boolean {
   const scope = tenantScope(actor);
   if (scope === null) return true; // cross-tenant (platform admin, or unbound support)
   return ticketTenantId === scope;
+}
+
+/** The capability that lets an operator work a case; an assignee must hold it. */
+const ASSIGNEE_CAPABILITY = "support.manage" as const;
+
+/**
+ * True when `user` may be made the assignee of a case owned by
+ * `ticketTenantId`: an ACTIVE account whose role carries `support.manage`
+ * under the canonical capability policy (the same policy that gates this
+ * route family, so the list of roles is never restated here), and who could
+ * open the case themselves under `canAccessTicket`. A learner, a deactivated
+ * operator, or an agent bound to another tenant can therefore never be the
+ * person a case is waiting on.
+ */
+export function isEligibleAssignee(
+  user:
+    | { role: string; tenantId: string | null; deactivatedAt: Date | string | null }
+    | null
+    | undefined,
+  ticketTenantId: string | null,
+): boolean {
+  if (!user || user.deactivatedAt) return false;
+  if (!hasPlatformCapability({ role: user.role }, ASSIGNEE_CAPABILITY)) return false;
+  return canAccessTicket({ role: user.role, tenantId: user.tenantId }, ticketTenantId);
+}
+
+type AssigneeRefusal = "invalid_assignee" | "assignee_not_eligible";
+
+/**
+ * Resolve a requested assignee. `null` and `""` mean "unassigned"; anything
+ * else must be the UUID of an eligible operator. Returns the id to store, or
+ * the refusal code for a 400.
+ */
+async function resolveAssignee(
+  db: any,
+  requested: unknown,
+  ticketTenantId: string | null,
+): Promise<{ assigneeId: string | null } | { refused: AssigneeRefusal }> {
+  if (requested === null || requested === "") return { assigneeId: null };
+  if (typeof requested !== "string" || !UUID_RE.test(requested)) {
+    return { refused: "invalid_assignee" };
+  }
+  const [candidate] = await db
+    .select({
+      id: users.id,
+      role: users.role,
+      tenantId: users.tenantId,
+      deactivatedAt: users.deactivatedAt,
+    })
+    .from(users)
+    .where(eq(users.id, requested))
+    .limit(1);
+  if (!isEligibleAssignee(candidate, ticketTenantId)) return { refused: "assignee_not_eligible" };
+  return { assigneeId: candidate.id };
 }
 
 const UNAVAILABLE = {
@@ -318,6 +377,17 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       }
       const tenantId = scope !== null ? scope : requestedTenant;
 
+      // Same assignee rule as PATCH, so the rule cannot be bypassed by
+      // opening the case already assigned.
+      let assigneeId: string | null = null;
+      if (body.assigneeId !== undefined) {
+        const assignee = await resolveAssignee(db, body.assigneeId, tenantId);
+        if ("refused" in assignee) {
+          return reply.code(400).send({ error: assignee.refused, code: assignee.refused });
+        }
+        assigneeId = assignee.assigneeId;
+      }
+
       const [created] = await db
         .insert(supportTickets)
         .values({
@@ -326,7 +396,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           tenantId,
           userId: body.userId ? String(body.userId) : null,
           priority,
-          assigneeId: body.assigneeId ? String(body.assigneeId) : null,
+          assigneeId,
           status: "open",
         })
         .returning();
@@ -396,6 +466,16 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   );
 
   // ── Update: status / priority / assignee / resolution ───────────────────────
+  // Typed refusals (all leave the ticket, the audit chain and the timeline
+  // untouched):
+  //   400 { code: "resolution_required" }   — the result would be a resolved
+  //       or closed case with no note
+  //   400 { code: "invalid_resolution" }    — `resolution` is not a string
+  //   400 { code: "invalid_assignee" }      — `assigneeId` is not a UUID
+  //   400 { code: "assignee_not_eligible" } — unknown, deactivated, without
+  //       support.manage, or bound to another tenant
+  //   409 { code: "ticket_changed", retryable: true } — the case changed
+  //       between this request's read and its write; re-read and retry
   app.patch<{
     Params: { id: string };
     Body: { status?: string; priority?: string; assigneeId?: string | null; resolution?: string };
@@ -408,8 +488,14 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       const { id } = req.params;
       const body = req.body ?? {};
 
+      // `rowVersion` is updated_at exactly as Postgres stores it
+      // (microseconds). The Date in `updatedAt` is cut to milliseconds, so it
+      // cannot tell apart two writes that land in the same millisecond.
       const [current] = await db
-        .select()
+        .select({
+          ...getTableColumns(supportTickets),
+          rowVersion: sql<string>`${supportTickets.updatedAt}::text`,
+        })
         .from(supportTickets)
         .where(eq(supportTickets.id, id))
         .limit(1);
@@ -417,25 +503,21 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         return reply.code(404).send({ error: "ticket_not_found" });
       }
 
-      const patch: Record<string, unknown> = { updatedAt: new Date() };
+      // updated_at is the version the conditional write below compares, so
+      // every PATCH moves it to a value the row did not have when it was read.
+      const patch: Record<string, unknown> = {
+        updatedAt: new Date(Math.max(Date.now(), new Date(current.updatedAt).getTime() + 1)),
+      };
       const events: string[] = [];
 
+      let nextStatus: string | undefined;
       if (body.status !== undefined) {
-        const status = String(body.status);
-        if (!STATUSES.has(status)) {
+        nextStatus = String(body.status);
+        if (!STATUSES.has(nextStatus)) {
           return reply.code(400).send({ error: "status must be open|in_progress|escalated|resolved|closed" });
         }
-        // A terminal transition requires a resolution note (from the body or an
-        // already-present one) so "resolved" is never an empty claim.
-        if (RESOLVED_STATES.has(status)) {
-          const note = body.resolution !== undefined ? String(body.resolution).trim() : (current.resolution ?? "").trim();
-          if (!note) {
-            return reply.code(400).send({ error: "a resolution note is required to resolve or close a case" });
-          }
-          patch.resolution = note;
-        }
-        patch.status = status;
-        if (status !== current.status) events.push(`Status → ${status}.`);
+        patch.status = nextStatus;
+        if (nextStatus !== current.status) events.push(`Status → ${nextStatus}.`);
       }
 
       if (body.priority !== undefined) {
@@ -448,27 +530,72 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       }
 
       if (body.assigneeId !== undefined) {
-        patch.assigneeId = body.assigneeId ? String(body.assigneeId) : null;
+        const assignee = await resolveAssignee(db, body.assigneeId, current.tenantId ?? null);
+        if ("refused" in assignee) {
+          return reply.code(400).send({ error: assignee.refused, code: assignee.refused });
+        }
+        patch.assigneeId = assignee.assigneeId;
         events.push(patch.assigneeId ? `Assigned to ${patch.assigneeId}.` : "Unassigned.");
       }
 
-      if (body.resolution !== undefined && patch.resolution === undefined) {
-        patch.resolution = String(body.resolution).trim() || null;
+      // The resolution note of the RESULTING ticket, decided by the one rule
+      // in lib/support-resolution: a terminal case always carries a note
+      // (from the body or the one already present), a reopened case carries
+      // none, and a note is a string — so "resolved" is never an empty claim.
+      try {
+        patch.resolution = resolveSupportResolution(
+          { status: current.status, resolution: current.resolution ?? null },
+          { status: nextStatus, resolution: body.resolution },
+        );
+      } catch (err) {
+        if (err instanceof SupportResolutionError) {
+          return reply.code(400).send({ error: err.message, code: err.code });
+        }
+        throw err;
+      }
+      // Reopening clears the note from the ticket; the timeline keeps what it
+      // said, so the earlier outcome is not lost from the case history.
+      const clearedNote =
+        isTerminalSupportStatus(current.status) &&
+        !isTerminalSupportStatus(nextStatus ?? current.status)
+          ? (current.resolution ?? "").trim()
+          : "";
+      if (clearedNote) {
+        events.push(`Resolution note cleared on reopen. Previous note: ${clearedNote}`);
       }
 
-      const [updated] = await db
-        .update(supportTickets)
-        .set(patch)
-        .where(eq(supportTickets.id, id))
-        .returning();
-      if (!updated) return reply.code(404).send({ error: "ticket_not_found" });
+      // The write is conditional on the row still being the one validated
+      // above, and it commits together with its audit row and timeline
+      // events: a concurrent edit loses with a 409 instead of being
+      // overwritten, and a change is never stored without its audit record
+      // (or the other way round).
+      const updated = await db.transaction(async (tx: any) => {
+        const [changed] = await tx
+          .update(supportTickets)
+          .set(patch)
+          .where(
+            and(
+              eq(supportTickets.id, id),
+              sql`${supportTickets.updatedAt} = ${current.rowVersion}::timestamp`,
+            ),
+          )
+          .returning();
+        if (!changed) return null;
 
-      await audit(db, "support_ticket_updated", actor, updated, {
-        status: updated.status,
-        priority: updated.priority,
-        ...(patch.assigneeId !== undefined ? { assigneeId: updated.assigneeId } : {}),
+        await audit(tx, "support_ticket_updated", actor, changed, {
+          status: changed.status,
+          priority: changed.priority,
+          ...(patch.assigneeId !== undefined ? { assigneeId: changed.assigneeId } : {}),
+          ...(clearedNote ? { resolutionCleared: true } : {}),
+        });
+        for (const e of events) await timelineEvent(tx, id, actor, e);
+        return changed;
       });
-      for (const e of events) await timelineEvent(db, id, actor, e);
+      if (!updated) {
+        return reply
+          .code(409)
+          .send({ error: "ticket_changed", code: "ticket_changed", retryable: true });
+      }
       return { ticket: mapTicket(updated) };
     },
   );
