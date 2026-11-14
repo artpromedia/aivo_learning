@@ -47,6 +47,8 @@ export type TutorAuditEventType =
   | "TUTOR_K_TRY_AT_HOME_ACK"
   // D02 item 3: an adult confirmed a needs_confirmation scoring receipt.
   | "TUTOR_RECEIPT_CONFIRMED"
+  // B10: an assessed-code receipt issued for learning-svc (routes/internalCodeRuns.ts).
+  | "TUTOR_CODE_RECEIPT_ISSUED"
   | "TUTOR_EF_SESSION_OUTCOME_RECORDED"
   | "TUTOR_SUBSCRIPTION_ACTIVATED"
   | "TUTOR_SUBSCRIPTION_CANCELLED"

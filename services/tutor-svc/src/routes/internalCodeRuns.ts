@@ -24,6 +24,11 @@
  * fabricates a run. Named internal service callers only (the global auth
  * hook maps a valid x-service-token to role "service"); a human bearer token
  * is refused 403 — learners never reach the runner directly.
+ *
+ * Every issued receipt is audited (TUTOR_CODE_RECEIPT_ISSUED, hash-chained
+ * audit_events): the receipt id, digest, binding and pass counts — never the
+ * learner's source or the program output — so a score learning-svc derives
+ * from a receipt traces back to the run that produced it.
  */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
@@ -39,6 +44,7 @@ import {
 } from "@aivo/security";
 import { CODE_RUNNER_VERSION, codeRunnerAvailability, runCode } from "../agent/domain/code-runner.js";
 import type { DomainToolContext } from "../agent/tools.js";
+import { emitTutorAudit } from "../lib/audit.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -58,10 +64,13 @@ interface RunnerResult {
 export type CodeRunsRouteDeps = {
   /** Injectable executor (tests); default: the real sandboxed runner. */
   run?: (args: Record<string, unknown>, ctx: DomainToolContext) => Promise<Record<string, unknown>>;
+  /** Injectable audit emitter (tests); default: the tutor-svc audit_events writer. */
+  audit?: typeof emitTutorAudit;
 };
 
-export function registerInternalCodeRunRoutes(app: FastifyInstance, deps: CodeRunsRouteDeps = {}): void {
+export function registerInternalCodeRunRoutes(app: FastifyInstance, db: unknown, deps: CodeRunsRouteDeps = {}): void {
   const run = deps.run ?? runCode;
+  const audit = deps.audit ?? emitTutorAudit;
   app.post(
     "/api/tutor/internal/code-runs",
     {
@@ -180,6 +189,28 @@ export function registerInternalCodeRunRoutes(app: FastifyInstance, deps: CodeRu
         },
         "assessed code receipt issued (no source or output logged)",
       );
+      await audit({
+        db,
+        request,
+        eventType: "TUTOR_CODE_RECEIPT_ISSUED",
+        tenantId: binding.tenantId,
+        learnerId: binding.learnerId,
+        sessionId: receipt.receiptId,
+        resourceType: "assessed_code_receipt",
+        details: {
+          receiptVersion: receipt.receiptVersion,
+          runnerVersion: receipt.runnerVersion,
+          digest: receipt.digest,
+          language,
+          caseCount: results.length,
+          passed: results.filter((r) => r.passed).length,
+          timedOut: results.filter((r) => r.timedOut).length,
+          tutorSessionId: binding.sessionId,
+          stepId: binding.stepId,
+          itemKey: binding.itemKey,
+          itemVersion: binding.itemVersion,
+        },
+      });
       return reply.code(200).send(receipt);
     },
   );

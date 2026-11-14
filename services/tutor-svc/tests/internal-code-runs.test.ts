@@ -12,7 +12,12 @@
  *   - the receipt judged against the declared cases yields the closed
  *     correct / incorrect / inconclusive / malformed vocabulary.
  *
- * No DB needed. Python cases skip when python3 is not on PATH.
+ *   - every issued receipt emits ONE TUTOR_CODE_RECEIPT_ISSUED audit event
+ *     (receipt id, digest, binding, pass counts; never source or output);
+ *     a refused or unavailable run emits none.
+ *
+ * No DB needed (the audit emitter is injected). Python cases skip when
+ * python3 is not on PATH.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -43,12 +48,16 @@ const BINDING = {
   itemVersion: 1,
 };
 
-async function appFor(auth: Record<string, unknown>) {
+async function appFor(auth: Record<string, unknown>, audits: any[] = []) {
   const app = Fastify({ logger: false });
   app.addHook("onRequest", async (req) => {
     (req as any).auth = auth;
   });
-  registerInternalCodeRunRoutes(app);
+  registerInternalCodeRunRoutes(app, null, {
+    audit: async (input) => {
+      audits.push(input);
+    },
+  });
   await app.ready();
   return app;
 }
@@ -85,7 +94,11 @@ test("B10: fail-closed — no CODE_RUNNER_MODE means 503 code_runner_unavailable
   app.addHook("onRequest", async (req) => {
     (req as any).auth = { role: "service", sub: "service", tenantId: BINDING.tenantId };
   });
-  registerInternalCodeRunRoutes(app, {
+  const audits: unknown[] = [];
+  registerInternalCodeRunRoutes(app, null, {
+    audit: async (input) => {
+      audits.push(input);
+    },
     run: async () => {
       runs++;
       return { stdout: "1\n", stderr: "", exit_code: 0, timed_out: false };
@@ -101,6 +114,7 @@ test("B10: fail-closed — no CODE_RUNNER_MODE means 503 code_runner_unavailable
       assert.equal(res.body.code, "code_runner_unavailable");
     }
     assert.equal(runs, 0, "no case may run without the isolation backend");
+    assert.equal(audits.length, 0, "no receipt was issued, so nothing is audited");
   } finally {
     await app.close();
   }
@@ -239,6 +253,70 @@ test("B10: real python runs — stdin-driven cases, exit code and stderr excerpt
       assert.equal(crash.body.cases[0].passed, false);
       assert.equal(crash.body.cases[0].timedOut, false);
     });
+  } finally {
+    await app.close();
+  }
+});
+
+test("B10: an issued receipt is audited once — binding, digest and counts, never source or output", async () => {
+  const audits: any[] = [];
+  const app = await appFor({ role: "service", sub: "service", tenantId: BINDING.tenantId }, audits);
+  try {
+    await withMode("subprocess", async () => {
+      // A refused (human) or invalid call issues no receipt and no audit row.
+      const source = "console.log('secret-program-output-' + (40 + 2))";
+      const invalid = await post(app, { language: "ruby", source, binding: BINDING, cases: [{ caseId: "a", expectedStdout: "x" }] });
+      assert.equal(invalid.status, 422);
+      assert.equal(audits.length, 0);
+
+      const res = await post(app, {
+        language: "javascript",
+        source,
+        binding: BINDING,
+        cases: [
+          { caseId: "ok", expectedStdout: "secret-program-output-42" },
+          { caseId: "miss", expectedStdout: "nope" },
+        ],
+      });
+      assert.equal(res.status, 200, JSON.stringify(res.body));
+      assert.equal(audits.length, 1);
+      const [a] = audits;
+      assert.equal(a.eventType, "TUTOR_CODE_RECEIPT_ISSUED");
+      assert.equal(a.resourceType, "assessed_code_receipt");
+      assert.equal(a.sessionId, res.body.receiptId, "the audited resource is the receipt");
+      assert.equal(a.tenantId, BINDING.tenantId);
+      assert.equal(a.learnerId, BINDING.learnerId);
+      assert.equal(a.db, null, "the route hands the audit writer its own db handle");
+      assert.deepEqual(a.details, {
+        receiptVersion: CODE_RUN_RECEIPT_VERSION,
+        runnerVersion: CODE_RUNNER_VERSION,
+        digest: res.body.digest,
+        language: "javascript",
+        caseCount: 2,
+        passed: 1,
+        timedOut: 0,
+        tutorSessionId: BINDING.sessionId,
+        stepId: BINDING.stepId,
+        itemKey: BINDING.itemKey,
+        itemVersion: BINDING.itemVersion,
+      });
+      const serialized = JSON.stringify(a.details);
+      assert.ok(!serialized.includes("secret-program-output"), "neither source nor output reaches the audit row");
+    });
+  } finally {
+    await app.close();
+  }
+});
+
+test("B10: a human principal's refused call is not audited", async () => {
+  const audits: any[] = [];
+  const app = await appFor({ sub: "u1", role: "PARENT", tenantId: BINDING.tenantId }, audits);
+  try {
+    const res = await withMode("subprocess", () =>
+      post(app, { language: "javascript", source: "console.log(1)", binding: BINDING, cases: [{ caseId: "a", expectedStdout: "1" }] }),
+    );
+    assert.equal(res.status, 403);
+    assert.equal(audits.length, 0);
   } finally {
     await app.close();
   }

@@ -127,7 +127,7 @@ export async function buildApp() {
   // B10: assessed-code receipts for Pixel — learning-svc runs an item's
   // declared test cases through the real sandboxed runner here and scores
   // from the versioned receipt (fail-closed without CODE_RUNNER_MODE).
-  registerInternalCodeRunRoutes(app);
+  registerInternalCodeRunRoutes(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
   // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside
