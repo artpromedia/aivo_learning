@@ -4094,566 +4094,6 @@
    "rows": [
     {
      "subject": "speech",
-     "level": "K",
-     "subDomain": "aac",
-     "universeEntry": "u.speech.aivo.aac.k.refuse-with-words",
-     "skillId": "aivo.speech.k.refuse-with-words",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a chosen play routine, uses a stop, no, or all-done symbol, sign, or device message to refuse or end one offered action; the partner honors it.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "aac",
-     "universeEntry": "u.speech.aivo.aac.k.two-symbol-messages",
-     "skillId": "aivo.speech.k.two-symbol-messages",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds one two-symbol AAC request with a general word plus an item or action and checks whether the partner acts on the intended request.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "aac",
-     "universeEntry": "u.speech.aivo.aac.k.use-core-words",
-     "skillId": "aivo.speech.k.use-core-words",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "On a familiar AAC home page or board, selects the symbol for go, more, or stop when the matching action is wanted in play.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "articulation-phonology",
-     "universeEntry": "u.speech.aivo.articulation-phonology.k.keep-both-syllables",
-     "skillId": "aivo.speech.k.keep-both-syllables",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches two counters to the syllables in three familiar two-syllable words and optionally produces both beats in a spoken practice word using an agreed model.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "articulation-phonology",
-     "universeEntry": "u.speech.aivo.articulation-phonology.k.produce-k-g-f",
-     "skillId": "aivo.speech.k.produce-k-g-f",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With an accessible model, identifies /k/, /g/, /f/, and /t/ at the start of familiar picture words by pointing or selecting; an opted-in SLP practice response may produce each selected initial sound.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "articulation-phonology",
-     "universeEntry": "u.speech.aivo.articulation-phonology.k.sort-beginning-sounds",
-     "skillId": "aivo.speech.k.sort-beginning-sounds",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With familiar spoken or accessible sound models, sorts four pictures into two onset groups by pointing, matching, or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "expressive-language",
-     "universeEntry": "u.speech.ccss.sl-k-4",
-     "skillId": "ccss.ela.k.sl.4",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Using pictures, objects, signs, speech, or AAC, identifies a familiar person, place, thing, or event and supplies an accurate feature after a prompt.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "expressive-language",
-     "universeEntry": "u.speech.ccss.sl-k-5",
-     "skillId": "ccss.ela.k.sl.5",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Chooses, draws, or builds a visual feature that adds a new detail to a familiar description and indicates which part of the message it shows.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "expressive-language",
-     "universeEntry": "u.speech.ccss.sl-k-6",
-     "skillId": "ccss.ela.k.sl.6",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shares one thought or feeling by comfortable speech, sign, picture, or AAC and checks whether the partner can identify the message.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "fluency",
-     "universeEntry": "u.speech.aivo.fluency.k.easy-first-sounds",
-     "skillId": "aivo.speech.k.easy-first-sounds",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After an approved model, identifies the gentle start by matching or may try it on a chosen word with the SLP; takes the time needed and may pass.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "fluency",
-     "universeEntry": "u.speech.aivo.fluency.k.pacing-board-phrases",
-     "skillId": "aivo.speech.k.pacing-board-phrases",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Maps each word in an untimed short phrase to a separate place on a visual or tactile board using pointing, speech, or AAC, from memory or an efficient strategy, at the learner's own pace.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "fluency",
-     "universeEntry": "u.speech.aivo.fluency.k.spot-own-bumps",
-     "skillId": "aivo.speech.k.spot-own-bumps",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a voluntary speaking turn or supplied model, selects an easy, bumpy, or unsure card by pointing, signing, or AAC without assigning the card a good or bad score.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "pragmatics-social-communication",
-     "universeEntry": "u.speech.ccss.sl-k-1",
-     "skillId": "ccss.ela.k.sl.1",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In two kindergarten topic activities, takes one relevant turn with a peer in a pair and one with an adult in a larger group by pointing, signing, speaking, or sending a device message.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "pragmatics-social-communication",
-     "universeEntry": "u.speech.ccss.sl-k-1a",
-     "skillId": "ccss.ela.k.sl.1a",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a group reading or picture activity, recognizes two discussion cues, leaves room for another person's turn, and uses their own turn through an accessible signal.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "pragmatics-social-communication",
-     "universeEntry": "u.speech.ccss.sl-k-1b",
-     "skillId": "ccss.ela.k.sl.1b",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Makes two related responses in a back-and-forth exchange using speech, gesture, sign, or AAC after a familiar topic prompt.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "receptive-language",
-     "universeEntry": "u.speech.ccss.sl-k-2",
-     "skillId": "ccss.ela.k.sl.2",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After an accessible read-aloud or clip, selects a pictured detail that occurred and uses speech, sign, or AAC to ask about one unclear part.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "receptive-language",
-     "universeEntry": "u.speech.ccss.sl-k-3",
-     "skillId": "ccss.ela.k.sl.3",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Uses a question card, sign, or AAC to request help or information in a familiar situation and points to or sends an answer to a follow-up question.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "voice",
-     "universeEntry": "u.speech.aivo.voice.k.gentle-voice-start",
-     "skillId": "aivo.speech.k.gentle-voice-start",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Selects the relaxed start in two examples and demonstrates a comfortable breath and short message by speech if chosen, or indicates the sequence on cards or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "voice",
-     "universeEntry": "u.speech.aivo.voice.k.sort-voice-habits",
-     "skillId": "aivo.speech.k.sort-voice-habits",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given illustrated situations, chooses available options like a quiet break or water rather than sustained yelling when appropriate, by pointing, signing, or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
-     "level": "K",
-     "subDomain": "voice",
-     "universeEntry": "u.speech.aivo.voice.k.voice-level-chart",
-     "skillId": "aivo.speech.k.voice-level-chart",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches library, classroom, and playground pictures to suitable chart choices and tries or indicates one fitting voice, AAC setting, or alternative.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "speech-k-fall-2026",
-      "speech-prek-fall-2026",
-      "speech-prek-protocols-fall-2026",
-      "speech-early-fall-2026",
-      "echo-speech-early-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "speech",
      "level": "1",
      "subDomain": "aac",
      "universeEntry": "u.speech.aivo.aac.1.answer-with-device",
@@ -4675,6 +4115,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4703,6 +4144,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4731,6 +4173,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4759,6 +4202,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4787,6 +4231,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4815,6 +4260,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4843,6 +4289,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4871,6 +4318,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4899,6 +4347,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4927,6 +4376,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4955,6 +4405,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -4983,6 +4434,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5011,6 +4463,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5039,6 +4492,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5067,6 +4521,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5095,6 +4550,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5123,6 +4579,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5151,6 +4608,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5179,6 +4637,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5207,6 +4666,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5235,6 +4695,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5263,6 +4724,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5291,6 +4753,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5319,6 +4782,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5347,6 +4811,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5375,6 +4840,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5403,6 +4869,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5431,6 +4898,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5459,6 +4927,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5487,6 +4956,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5515,6 +4985,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5543,6 +5014,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5571,6 +5043,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5599,6 +5072,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5627,6 +5101,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5655,6 +5130,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5683,6 +5159,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5711,6 +5188,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5739,6 +5217,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5767,6 +5246,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5795,6 +5275,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],
@@ -5823,6 +5304,7 @@
       "speech-prek-fall-2026",
       "speech-prek-protocols-fall-2026",
       "speech-k-fall-2026",
+      "speech-k-lessons-fall-2026",
       "speech-early-fall-2026",
       "echo-speech-early-starter"
      ],

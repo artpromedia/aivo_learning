@@ -34,6 +34,8 @@ export interface LearnerVoiceShare {
   preview: Record<string, unknown>;
   status: "active" | "revoked";
   ackStatus: VoiceAckStatus;
+  /** B14: one typed review state (pending_review | acknowledged | routed_for_review | revoked). */
+  reviewState?: "pending_review" | "acknowledged" | "routed_for_review" | "revoked";
   acknowledgedAt: string | null;
   createdByKind: VoiceContributorKind;
   createdAt: string;

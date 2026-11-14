@@ -783,9 +783,16 @@ test("F2-B6 stale preview decision ⇒ STALE_PREVIEW; stale expectedVersion ⇒ 
   // the current one is accepted exactly once
   const ok = await decide(app, w.parent.jwt, d.transition.id, { expectedVersion: p2.transition.version, party: "source_guardian", decision: "approve", previewVersion: 2 });
   assert.equal(ok.transition.status, "awaiting_decisions");
+  // B16: an IDENTICAL re-send by the same actor is an idempotent replay (200,
+  // replayed) — a retried request must not surface as a conflict; a
+  // DIFFERENT decision colliding with the recorded one stays a typed conflict.
   const twice = await call(app, "POST", `${BASE}/transitions/${d.transition.id}/decisions`, w.parent.jwt, { expectedVersion: ok.transition.version, party: "source_guardian", decision: "approve", previewVersion: 2 });
-  assert.equal(twice.statusCode, 409, twice.body);
-  assert.equal(twice.json().error.code, "DECISION_ALREADY_RECORDED");
+  assert.equal(twice.statusCode, 200, twice.body);
+  assert.equal(twice.json().replayed, true);
+  assert.equal(twice.json().decisions.length, 1);
+  const conflicting = await call(app, "POST", `${BASE}/transitions/${d.transition.id}/decisions`, w.parent.jwt, { expectedVersion: ok.transition.version, party: "source_guardian", decision: "reject", previewVersion: 2 });
+  assert.equal(conflicting.statusCode, 409, conflicting.body);
+  assert.equal(conflicting.json().error.code, "DECISION_ALREADY_RECORDED");
   // a newer preview after a decision invalidates it (the admin must see what the guardian approved)
   const p3 = await preview(app, w.schoolAdmin.jwt, d.transition.id, ok.transition.version);
   assert.equal(p3.previewVersion, 3);

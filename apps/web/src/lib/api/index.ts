@@ -24,6 +24,7 @@ import type {
   LivingIEP, GoalBankItem, IepIngestion, MasterBrain, BrainClone, BrainPipeline, BrainImprovement,
   Personalization, LoraTrainResult,
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
+  MathSurfaceTaskPublic, MathSurfaceInstructionalLevel, MathSurfaceAnswerResult, MathSurfaceArtifactWire,
   ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
   ScratchPadRecognizeResult, ScratchPadHistory,
   LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage, CompletionObservationReceipt,
@@ -55,6 +56,8 @@ import type {
   ContinuityPreview,
   ContinuityReceipt,
   ContinuityTransitionsResponse,
+  ContinuityDestinationsQuery,
+  ContinuityDestinationsResponse,
   CreateContinuityTransitionInput,
   LearnerRecordLink,
 } from "../contracts/continuity";
@@ -2024,6 +2027,20 @@ export const listContinuityLinks = (learnerId: string) =>
     (wire) => wire.links,
     () => unavailable<LearnerRecordLink[]>("CONTINUITY_UNAVAILABLE", "Continuity links are unavailable.", "AIVO-FAMILY-503"),
   );
+
+// B16: destination-school lookup for family_to_school_link / school_change
+// drafts (guardian / co-parent / platform only; display fields only).
+export const searchContinuityDestinations = (input: ContinuityDestinationsQuery) => {
+  const params = new URLSearchParams({ learnerId: input.learnerId, q: input.q, kind: input.kind });
+  if (input.cursor) params.set("cursor", input.cursor);
+  if (input.limit) params.set("limit", String(input.limit));
+  return viaService<ContinuityDestinationsResponse, ContinuityDestinationsResponse>(
+    "family",
+    `/api/family/continuity/destinations?${params.toString()}`,
+    (wire) => wire,
+    () => unavailable<ContinuityDestinationsResponse>("CONTINUITY_UNAVAILABLE", "The school directory is unavailable.", "AIVO-FAMILY-503"),
+  );
+};
 
 export const getContinuityTransition = (transitionId: string) =>
   viaService<ContinuityEnvelope, ContinuityEnvelope>(
@@ -6509,17 +6526,71 @@ export const recordSpecialNeeds = (learnerId: ID, payload: SpecialNeedsRecord) =
   call<Partial<SpecialNeedsData>>(`/api/learn/special-needs/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify(payload) });
 
 // ---------- Learner work surfaces (LearnerSurfaces.dc.html) — capture + a11y description ----------
-// Canonical → learning-svc; falls back to the web BFF (aivo_web) when unconfigured/unreachable.
+// B12: the math task is resolved by learning-svc through the learner's per-subject
+// instructional level (GET /api/learning/surfaces/math/task) and comes back with an
+// open attempt; the web BFF fallback (aivo_web) no longer resolves a task of its own —
+// it answers an explicit `unavailable` state when learning-svc is unconfigured/unreachable.
+const INPUT_METHODS_FALLBACK = [
+  { icon: "👆", label: "Touch" }, { icon: "⌨️", label: "Keyboard" }, { icon: "🔘", label: "Switch-scan" },
+  { icon: "👁️", label: "Eye-gaze" }, { icon: "🗣️", label: "Voice / AAC" },
+];
+interface MathSurfaceTaskWire {
+  task: MathSurfaceTaskPublic;
+  taskVersion: number;
+  attemptId: string;
+  instructionalLevel: MathSurfaceInstructionalLevel;
+  presentation?: { inputMethods?: Array<{ icon: string; label: string }> };
+}
 export const getLearnerSurfaces = (learnerId: ID) =>
-  viaService<LearnerSurfacesData, LearnerSurfacesData | null>(
-    "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`,
-    (w) => w,
+  viaService<MathSurfaceTaskWire, LearnerSurfacesData | null>(
+    "learning", `/api/learning/surfaces/math/task?learnerId=${encodeURIComponent(learnerId)}&subject=math`,
+    (w) => ({
+      state: "ready",
+      problem: w.task.problem,
+      ticks: w.task.ticks,
+      inputMethods: w.presentation?.inputMethods ?? INPUT_METHODS_FALLBACK,
+      task: w.task,
+      taskVersion: w.taskVersion,
+      attemptId: w.attemptId,
+      instructionalLevel: w.instructionalLevel,
+    }),
     () => call<LearnerSurfacesData | null>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`));
-export const captureSurface = (learnerId: ID, surface: WorkSurfaceKind, payload: Record<string, unknown>) =>
+/** Ink / geometry / scratchpad capture (never scored). Math answers go through answerMathSurface. */
+export const captureSurface = (learnerId: ID, surface: Exclude<WorkSurfaceKind, "math">, payload: Record<string, unknown>) =>
   viaServiceWrite<SurfaceCaptureResult, SurfaceCaptureResult>(
     "learning", `/api/learning/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: { surface, payload } },
     (w) => w,
     () => call<SurfaceCaptureResult>(`/api/learn/surfaces/${encodeURIComponent(learnerId)}`, { method: "POST", body: JSON.stringify({ surface, payload }) }));
+/**
+ * B12: score a math answer against the attempt the task came with. The server binds it to the
+ * task id/version shown; an `Idempotency-Key` makes a retried send replay the same verdict.
+ * No local fallback: without learning-svc there is no key to score against (SERVICE_UNCONFIGURED /
+ * SERVICE_UNREACHABLE surface as the error envelope).
+ */
+export const answerMathSurface = (
+  attemptId: ID,
+  binding: { taskId: string; taskVersion: number },
+  response: { tickLabel?: string; expr?: string },
+  idempotencyKey: string,
+) =>
+  viaServiceWrite<MathSurfaceAnswerResult, MathSurfaceAnswerResult>(
+    "learning", `/api/learning/surfaces/math/attempts/${encodeURIComponent(attemptId)}/answer`,
+    { method: "POST", body: { ...binding, response }, headers: { "idempotency-key": idempotencyKey }, contractErrors: true },
+    (w) => w,
+    async () => ({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "The math surface needs learning-svc to score answers", ref: "AIVO-B12-MATH-UNAVAILABLE" } }));
+/** B12: durable ink/drawing artifact for an attempt — save with the version you read (0 = none yet). */
+export const saveMathSurfaceArtifact = (attemptId: ID, expectedVersion: number, artifact: Record<string, unknown>) =>
+  viaServiceWrite<{ attemptId: string; artifactVersion: number; state: "complete" | "incomplete"; savedAt: string }, { attemptId: string; artifactVersion: number; state: "complete" | "incomplete"; savedAt: string }>(
+    "learning", `/api/learning/surfaces/artifacts/${encodeURIComponent(attemptId)}`,
+    { method: "PUT", body: { expectedVersion, artifact }, contractErrors: true },
+    (w) => w,
+    async () => ({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "Ink artifacts need learning-svc", ref: "AIVO-B12-ARTIFACT-UNAVAILABLE" } }));
+export const loadMathSurfaceArtifact = (attemptId: ID) =>
+  viaService<MathSurfaceArtifactWire, MathSurfaceArtifactWire>(
+    "learning", `/api/learning/surfaces/artifacts/${encodeURIComponent(attemptId)}`,
+    (w) => w,
+    async () => ({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "Ink artifacts need learning-svc", ref: "AIVO-B12-ARTIFACT-UNAVAILABLE" } }),
+    { contractErrors: true });
 
 // ---------- Scratch pad (durable learner work sessions) ----------
 // Canonical store is learning-svc /api/learning/scratch-pad/*; the BFF
@@ -7645,7 +7716,35 @@ export interface DomainReviewQueueItem {
   createdAt: string;
   rubricVersion: string | null;
   aiSuggestion: unknown | null;
+  // ── K3 (contracts-k1-k6.md): every row carries these; a legacy row reads
+  // `kind: "domain_item"` with nulls for what its item never recorded.
+  /** A K summative checked against the pack rubric, or a legacy banked response. */
+  kind?: "k_summative" | "domain_item";
+  /** The item's rubric (`domain_items.rubric`); criteria empty for a legacy rubric stub. */
+  rubric?: { version: string | null; criteria: DomainReviewRubricCriterion[] } | null;
+  title?: string | null;
+  prompt?: string | null;
+  /** The learner's answer as shown to the adult (the choice label on K rows). */
+  answer?: string | null;
+  /** Touch-trace counts when the K step recorded one. */
+  touches?: number | null;
+  objects?: number | null;
+  subject?: string | null;
+  grade?: string | null;
 }
+
+export interface DomainReviewRubricCriterion {
+  id: string;
+  description: string;
+  levels: { score: number; label: string; descriptor: string }[];
+}
+
+/** Legacy boolean decision (banked lesson-shell responses). */
+export type DomainReviewLegacyDecision = { decision: "confirmed" | "rejected"; score?: { correct: boolean } };
+/** K3 rubric decision for `kind === "k_summative"` rows. */
+export type DomainReviewKDecision = { decision: "confirm" | "needs_another_look"; criteria: { id: string; score: number }[] };
+export type DomainReviewLegacyOutcome = { ok: true; confirmedResult: boolean | null };
+export type DomainReviewKOutcome = { ok: true; decision: "confirm" | "needs_another_look"; reviewId: string; skillId: string; masteryEnqueued: boolean };
 
 export const listDomainReviews = (learnerId?: string): Promise<Result<{ reviews: DomainReviewQueueItem[] }>> =>
   viaService<{ reviews: DomainReviewQueueItem[] }, { reviews: DomainReviewQueueItem[] }>(
@@ -7660,22 +7759,28 @@ export const listDomainReviews = (learnerId?: string): Promise<Result<{ reviews:
       ),
   );
 
-export const decideDomainReview = (
+export function decideDomainReview(responseId: string, input: DomainReviewLegacyDecision): Promise<Result<DomainReviewLegacyOutcome>>;
+export function decideDomainReview(responseId: string, input: DomainReviewKDecision): Promise<Result<DomainReviewKOutcome>>;
+export function decideDomainReview(
   responseId: string,
-  input: { decision: "confirmed" | "rejected"; score?: { correct: boolean } },
-): Promise<Result<{ ok: true; confirmedResult: boolean | null }>> =>
-  viaServiceWrite<{ ok: true; confirmedResult: boolean | null }, { ok: true; confirmedResult: boolean | null }>(
+  input: DomainReviewLegacyDecision | DomainReviewKDecision,
+): Promise<Result<DomainReviewLegacyOutcome | DomainReviewKOutcome>> {
+  // A 409 `review_already_decided` carries `decidedBy` / `decidedAt` in the
+  // error details (viaServiceWrite keeps the body), so the K review screen
+  // can name who checked it first.
+  return viaServiceWrite<DomainReviewLegacyOutcome | DomainReviewKOutcome, DomainReviewLegacyOutcome | DomainReviewKOutcome>(
     "learning",
     `/api/learning/domain-reviews/${encodeURIComponent(responseId)}/decide`,
     { method: "POST", body: input },
     (wire) => wire,
     () =>
-      unavailable<{ ok: true; confirmedResult: boolean | null }>(
+      unavailable<DomainReviewLegacyOutcome | DomainReviewKOutcome>(
         "SERVICE_UNAVAILABLE",
         "The review queue is unavailable.",
         "AIVO-DOMAINREVIEWS-503",
       ),
   );
+}
 
 export * from "./learning-experience/co-learning";
 export * from "./learning-experience/projects";

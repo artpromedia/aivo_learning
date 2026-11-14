@@ -25,7 +25,9 @@ process.env.DATABASE_URL ??= "postgres://placeholder:placeholder@127.0.0.1:5432/
  */
 // 2026-07: teacher syllabus POST gained a schema (+ the new GET shipped with one) → 66.
 // 2026-08: the five learner-language/cascade routes gained response schemas → 65.
-const BASELINE = 65;
+// 2026-11 (PreK-12 adaptive audit B01/B15): the learner take/submit/own-submission routes and
+// the question builder (create/edit/reorder/duplicate/delete) ship with schemas → 61.
+const BASELINE = 61;
 
 const HTTP_METHODS = new Set(["get", "post", "put", "patch", "delete", "head", "options"]);
 

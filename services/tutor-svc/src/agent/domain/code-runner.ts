@@ -70,6 +70,30 @@ export const RUN_CODE_SCHEMA: {
   },
 };
 
+/**
+ * B10: stamped on every assessed-code receipt the internal code-runs route
+ * issues, so a scoring decision is auditable against the runner that
+ * produced its evidence. Bump when the harness, limits or comparison-
+ * relevant output handling change.
+ */
+export const CODE_RUNNER_VERSION = "subprocess-runner@v1";
+
+/**
+ * The fail-closed availability gate, exposed so a caller can refuse up
+ * front (typed `code_runner_unavailable`) instead of learning it from the
+ * first run's error string.
+ */
+export function codeRunnerAvailability(): { available: true } | { available: false; reason: string } {
+  const mode = process.env.CODE_RUNNER_MODE ?? "disabled";
+  if (mode === "" || mode === "disabled") {
+    return { available: false, reason: "no isolation backend configured (CODE_RUNNER_MODE)" };
+  }
+  if (mode !== "subprocess") {
+    return { available: false, reason: `unrecognized CODE_RUNNER_MODE "${clip(mode, 40)}" (expected "subprocess")` };
+  }
+  return { available: true };
+}
+
 const MAX_SOURCE_CHARS = 8_192;
 const MAX_STDIN_CHARS = 2_048;
 const DEFAULT_TIME_LIMIT_MS = 3_000;

@@ -129,6 +129,21 @@ export type AlignmentPatchResult =
   | { ok: true; patch: AlignmentPatch }
   | { ok: false; reason: "grade_band_unresolvable"; rawGradeLevel: string | null };
 
+/** The PreK interim placement's `measured_band_extended` / `delivery_level_source` value. */
+export const PREK_INTERIM_SOURCE = "prek_observational_interim" as const;
+export const PREK_MEASURED_BAND = "PRE_K" as const;
+
+/**
+ * K1: recorded on the alignment when a school-grade finalize replaces the
+ * PreK observational interim. The `prek_observation_*` keys stay beside it
+ * as history; `measured_band_extended` becomes the resolved grade band.
+ */
+export interface PrekTransitionRecord {
+  at: string;
+  from: typeof PREK_INTERIM_SOURCE;
+  prek_observation_statuses: Record<string, string>;
+}
+
 /**
  * Pure placement policy: merge grade_band + θ-derived delivery_level into the
  * learner's existing curriculum_alignment. Grade band comes from the existing
@@ -230,9 +245,25 @@ export function buildBaselineAlignmentPatch(opts: {
   const deliveryLevel = policy === 2 && v2Band !== null ? v2Band : v1Band;
 
   const now = (opts.now ?? new Date()).toISOString();
+  // K1: a learner who came up from the PreK observational interim is now
+  // measured at a school grade — the extended band follows, and the
+  // transition is recorded so `learnerIsPrek` reads false from here on
+  // (adult PreK observations recorded later leave the alignment alone).
+  const prekTransition: PrekTransitionRecord | null =
+    base.measured_band_extended === PREK_MEASURED_BAND
+      ? {
+          at: now,
+          from: PREK_INTERIM_SOURCE,
+          prek_observation_statuses:
+            base.prek_observation_status && typeof base.prek_observation_status === "object"
+              ? { ...(base.prek_observation_status as Record<string, string>) }
+              : {},
+        }
+      : null;
   const alignment: Record<string, unknown> = {
     ...base,
     grade_band: gradeBand,
+    ...(prekTransition ? { measured_band_extended: gradeBand, prek_transition: prekTransition } : {}),
     delivery_level: deliveryLevel,
     // Never `source`: identity-svc keeps a measured placement across a grade
     // change only for this value (the estimator key names the producer).
@@ -379,10 +410,21 @@ interface DbLike {
  * real level in the first lessons, exactly as for any unmeasured subject),
  * and the extended PRE_K band is recorded so nothing pretends the child is a
  * kindergartner. Pure; exported for tests.
+ *
+ * B07: when PreK observation evidence exists (`prek_observation_evidence`,
+ * the K12-5 four-state ladder), the patch ALSO carries the derived
+ * per-subject PreK status under the additive `prek_observation_*` keys —
+ * `not_measured` | `emerging` | `observed_independent`, keyed by the PreK
+ * universe subject token. That status is never a band and never changes
+ * `delivery_levels*` (still `not_measured` everywhere: no θ exists); it is
+ * the honest answer to "what has this child been seen to do". Without
+ * evidence every subject stays `not_measured`.
  */
 export function buildPrekObservationalAlignmentPatch(opts: {
   currentAlignment: unknown;
   now?: Date;
+  /** B07: derived PreK observation statuses (subject token → status) and the evidence count behind them. */
+  prekObservation?: { statuses: Record<string, string>; evidenceCount: number } | null;
 }): AlignmentPatch {
   const base: Record<string, unknown> =
     opts.currentAlignment && typeof opts.currentAlignment === "object"
@@ -419,6 +461,14 @@ export function buildPrekObservationalAlignmentPatch(opts: {
     delivery_levels_source: "prek_observational_interim",
     delivery_levels_updated_at: now,
   };
+  if (opts.prekObservation) {
+    // B07: additive, never a band. Keys mirror
+    // `applyPrekObservationStatusToAlignment` (prek-observation-evidence.ts).
+    alignment.prek_observation_status = { ...opts.prekObservation.statuses };
+    alignment.prek_observation_evidence_count = opts.prekObservation.evidenceCount;
+    alignment.prek_observation_status_source = "prek_observation_evidence_v1";
+    alignment.prek_observation_status_updated_at = now;
+  }
   return { alignment, gradeBand, deliveryLevel: gradeBand, deliveryLevels: levels };
 }
 

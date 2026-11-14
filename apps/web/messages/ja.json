@@ -2544,7 +2544,8 @@
         "entry": "数式の入力",
         "hint": "答えが入る場所をタップするか、下に入力してください。どちらでも使えます。",
         "lineLabel": "0から1までの数直線",
-        "problem": "2/3 − 1/6 はいくつ？"
+        "problem": "2/3 − 1/6 はいくつ？",
+        "unavailable": "算数の課題は現在利用できません。学習サービスが復旧するまで採点は行われません。"
       },
       "pad": {
         "keep": "ノートに保存",
@@ -22536,7 +22537,8 @@
         "scratchOpenFailed": "スクラッチパッドを開けませんでした。",
         "scratchSaved": "スクラッチ作業を保存しました。",
         "openScratchPad": "スクラッチパッドを開く",
-        "openingScratchPad": "スクラッチパッドを開いています…"
+        "openingScratchPad": "スクラッチパッドを開いています…",
+        "mathUnavailable": "算数の課題は現在利用できません。学習サービスが復旧するまで採点は行われません。"
       },
       "teacherCalendar": {
         "title": "カレンダー",
@@ -27864,6 +27866,32 @@
         "notNow": "今はしない——ホームに戻る",
         "error": "許可を保存できませんでした。何も収集されていません——もう一度お試しください。"
       },
+      "accessStates": {
+        "loading": "ここで使える答え方を確認しています…",
+        "unavailableTitle": "答え方を確認できませんでした",
+        "unavailableBody": "タップや入力でこのまま始められます。ほかの答え方を見るには、もう一度確認してください。",
+        "retryCheck": "もう一度確認",
+        "available": "準備OK",
+        "required": "おとなが設定してくれました",
+        "requiresPermission": "マイクが必要です",
+        "requiresPermissionBody": "話して答えるには、この端末でAIVOにマイクの使用を許可する必要があります。",
+        "grantPermission": "マイクを許可",
+        "permissionDenied": "この端末ではAIVOのマイクがオフになっています。別の答え方を選ぶか、設定でオンにしてください。",
+        "permissionGranted": "マイクの準備ができました",
+        "pendingReview": "おとなの確認が必要です",
+        "pendingReviewBody": "この答え方は先におとなと一緒に設定するので、ここではまだ選べません。",
+        "awaitingReview": "おとながすでに確認しています。",
+        "unavailable": "今は使えません",
+        "unavailableRetry": "この答え方は今使えません。少ししてからもう一度試してください。",
+        "unavailableFixed": "この答え方はまだここで設定されていません。",
+        "speechConsent": "あなたの声を使うには、先におとなの「はい」が必要です。",
+        "saveFailed": "答え方を保存できませんでした。そのまま始められます。",
+        "staleVersion": "答え方が別の端末で変更されました。最新の選択を読み込みました。確認してもう一度選んでください。",
+        "modeNotAvailable": "その答え方はまだ準備できていないので、始めませんでした。別の答え方を選んでください。",
+        "readAloudSuppressed": "これは読み上げできません。自分で文字を読む問題だからです。",
+        "constructNote": "文字の音を自分で確かめるために、読み上げできない読みの活動があります。"
+      },
+      "modeAac": "AACで",
       "proctor": {
         "attributionAriaLabel": "セッション実施者の表示",
         "attributionBanner": "進行サポート: {staffName}・回答: {learnerName}",
@@ -31535,7 +31563,6 @@
       "start": "申請を開始",
       "history": "申請履歴",
       "noHistory": "継続性に関する申請はまだありません.",
-      "schoolLookupUnavailable": "移行先の学校を特定する方法がないため、ここからこの申請を開始できません.",
       "noActiveLink": "終了できる有効な学校リンクはありません."
     },
     "kinds": {
@@ -31564,7 +31591,9 @@
       "activeLinkChoice": "有効な学校リンク {number}",
       "householdTarget": "家庭が支払い責任を引き受けます.",
       "householdPayer": "Aivo家庭",
-      "sponsorUnavailable": "学校スポンサーによる支払い変更には,受け入れ先の学校ディレクトリが必要です."
+      "sponsorUnavailable": "学校スポンサーによる支払い変更には,受け入れ先の学校ディレクトリが必要です.",
+      "scopeHeading": "共有する情報",
+      "scopeHelp": "選択した記録のみ共有できます。会話は決して共有されません。"
     },
     "states": {
       "loading": "継続性情報を読み込み中",
@@ -31632,7 +31661,8 @@
       "mastery_estimates": "習得度の推定",
       "accommodations_active": "有効な配慮",
       "assessment_history": "評価履歴",
-      "iep_documents": "学習支援書類"
+      "iep_documents": "学習支援書類",
+      "conversations": "会話"
     },
     "previewSections": {
       "shared": "共有",
@@ -31692,6 +31722,29 @@
       "commitPending": "申請を適用中です.このページで最終的な領収情報を確認します.",
       "commitFailed": "未完了の操作があるため申請を停止しました.再開する前に各領収情報を確認してください.",
       "previewPending": "プレビューはまだ生成されていません。生成すると何が変わるか確認できます。"
+    },
+    "destinations": {
+      "heading": "移行先の学校または学区",
+      "searchLabel": "学校名または学区名で検索",
+      "searchPlaceholder": "2文字以上入力してください",
+      "idle": "学校ディレクトリを検索するには2文字以上入力してください。",
+      "loading": "学校ディレクトリを検索しています…",
+      "empty": "この検索に一致する連携可能な学校や学区はありません。",
+      "error": "学校の検索を完了できませんでした。もう一度お試しください。",
+      "unavailable": "学校の検索は現在利用できないため、この申請はここから開始できません。何も申請されていません。",
+      "forbidden": "この学習者の移行先を検索することはできません。",
+      "kindDistrict": "学区",
+      "kindSchool": "学校",
+      "current": "現在の学校システム",
+      "selected": "選択した移行先",
+      "change": "移行先を変更",
+      "schoolChoice": "学校",
+      "anySchool": "プログラム全体（特定の学校なし）",
+      "schoolRequired": "現在の学校システム内の学校を選択してください。",
+      "more": "さらに結果を表示",
+      "inboxNote": "移行先の管理者は継続性の受信トレイでこの申請を受け取り、何かが共有される前に承認する必要があります。",
+      "required": "下書きを作成する前に移行先を選択してください。",
+      "retry": "もう一度検索する"
     }
   },
   "supportCases": {
@@ -32387,7 +32440,8 @@
         "sent": "共有済み",
         "acknowledged": "確認済み",
         "routed_for_review": "大人が確認します",
-        "revoked": "共有解除済み"
+        "revoked": "共有解除済み",
+        "pending_review": "おとなが見るのを待っています"
       },
       "revoke": "共有を取り消す",
       "backToWork": "自分の作業に戻る",
@@ -32396,7 +32450,12 @@
       "revokeFailed": "共有をまだ停止できませんでした。もう一度試してください。",
       "loadUnavailable": "目標とサポートカードは今は利用できません。",
       "loadDenied": "これらの目標とサポートカードを開く権限がありません。",
-      "loadFailed": "目標とサポートカードを読み込めませんでした。作業内容は保存されたままです。"
+      "loadFailed": "目標とサポートカードを読み込めませんでした。作業内容は保存されたままです。",
+      "cardStale": "サポートカードが別の端末で変更されました。最新版を読み込みました。確認してもう一度保存してください。",
+      "cardSavedVersion": "サポートカードを保存しました（バージョン {version}）。",
+      "goalStale": "この目標は別の端末で変更されました。最新版を読み込みました。もう一度試してください。",
+      "serviceUnavailable": "「わたしの声」に今つながりません。あなたの言葉は残っています。少し待ってからもう一度試してください。",
+      "notAllowed": "ここからは変更できません。"
     },
     "entryPoints": {
       "helpChildLearn": "子どもの学習を手伝う",

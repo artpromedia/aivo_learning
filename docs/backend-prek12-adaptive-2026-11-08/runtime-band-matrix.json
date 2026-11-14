@@ -1,0 +1,2991 @@
+{
+  "generatedAt": "2026-11-08T13:54:27.130Z",
+  "baseline": "0d6c415fefcb36e942820a3bead9b417a45dda72",
+  "layer": "tutor-svc runtime content binding only: coverageMatrix status + the seeded/starter pack the band-tier resolver (exact -> band group -> starter) serves. Not item-bank, scoring, renderer or qualification coverage.",
+  "rows": [
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "math",
+      "activities": 23,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "math",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-1-fall-2026@2.0.0",
+      "servingPackBand": "1",
+      "servingPackSubject": "math",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-2-fall-2026@2.0.0",
+      "servingPackBand": "2",
+      "servingPackSubject": "math",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-3-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "math",
+      "activities": 28,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-4-fall-2026@1.0.0",
+      "servingPackBand": "4",
+      "servingPackSubject": "math",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-5-fall-2026@1.0.0",
+      "servingPackBand": "5",
+      "servingPackSubject": "math",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "math",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "math-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "math",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "math-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "math",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "math-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "math",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "math-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "math",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "math-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "math",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "nova",
+      "subjects": [
+        "math"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "math-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "math",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "ela",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "ela",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-1-fall-2026@2.0.0",
+      "servingPackBand": "1",
+      "servingPackSubject": "ela",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-2-fall-2026@2.0.0",
+      "servingPackBand": "2",
+      "servingPackSubject": "ela",
+      "activities": 23,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "ela",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "ela",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "ela",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "ela",
+      "activities": 28,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "ela",
+      "activities": 28,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "ela",
+      "activities": 28,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "ela-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "ela",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "ela",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "ela",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "sage",
+      "subjects": [
+        "ela",
+        "writing"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "ela-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "ela",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "science-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "science",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "science-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "science",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "science",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "science",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "science-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "science",
+      "activities": 37,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "science",
+      "activities": 37,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "science",
+      "activities": 37,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "science-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "science",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "science",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "science",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "science-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "science",
+      "activities": 34,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "science",
+      "activities": 34,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "science",
+      "activities": 34,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "spark",
+      "subjects": [
+        "science"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "science-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "science",
+      "activities": 34,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "social-studies-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "social_studies",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "social-studies-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "social_studies",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "social_studies",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "social_studies",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "history-3-5-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "social_studies",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "history-3-5-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "social_studies",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "history-3-5-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "social_studies",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "social-studies-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "social_studies",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "social_studies",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "social_studies",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "social-studies-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "social_studies",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "social_studies",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "social_studies",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "chrono",
+      "subjects": [
+        "social_studies"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "social-studies-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "social_studies",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "coding",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-k2-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "coding",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-1-fall-2026@2.0.0",
+      "servingPackBand": "1",
+      "servingPackSubject": "coding",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-2-fall-2026@2.0.0",
+      "servingPackBand": "2",
+      "servingPackSubject": "coding",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "coding",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "coding",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "coding",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "coding",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "coding",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "coding",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "coding-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "coding",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "coding",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "coding",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "pixel",
+      "subjects": [
+        "coding"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "coding-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "coding",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "speech-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "speech",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "speech-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "speech",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "speech",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "speech",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "speech-3-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "speech",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-3-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "speech",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-3-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "speech",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "speech-6-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "speech",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-6-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "speech",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-6-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "speech",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "speech-9-fall-2026@2.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "speech",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-9-fall-2026@2.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "speech",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-9-fall-2026@2.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "speech",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "echo",
+      "subjects": [
+        "speech"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "speech-9-fall-2026@2.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "speech",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "sel-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "sel",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "sel-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "sel",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "sel",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "sel",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "sel-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "sel",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "sel",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "sel",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "sel-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "sel",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "sel",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "sel",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "sel-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "sel",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "sel",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "sel",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "harmony",
+      "subjects": [
+        "sel"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "sel-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "sel",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "geography-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "geography",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "geography-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "geography",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "geography",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "geography",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "geography-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "geography",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "geography",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "geography",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "geography-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "geography",
+      "activities": 27,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "geography",
+      "activities": 27,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "geography",
+      "activities": 27,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "geography-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "geography",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "geography",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "geography",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "atlas",
+      "subjects": [
+        "geography"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "geography-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "geography",
+      "activities": 35,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "music-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "music",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "music-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "music",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "music",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "music",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "music-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "music",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "music",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "music",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "music-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "music",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "music",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "music",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "music-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "music",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "music",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "music",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "cadence",
+      "subjects": [
+        "music"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "music-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "music",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "pe-health-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "pe_health",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "pe-health-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "pe_health",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "pe_health",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "pe_health",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "pe-health-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "pe_health",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "pe_health",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "pe_health",
+      "activities": 29,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "pe-health-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "pe_health",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "pe_health",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "pe_health",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "pe-health-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "pe_health",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "pe_health",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "pe_health",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "vigor",
+      "subjects": [
+        "pe_health"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "pe-health-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "pe_health",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "world-languages-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "world_languages",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "world-languages-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "world_languages",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "world_languages",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "world_languages",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "world-languages-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "world_languages",
+      "activities": 23,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "world_languages",
+      "activities": 23,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "world_languages",
+      "activities": 23,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "world-languages-novice-low-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "world_languages",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-novice-low-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "world_languages",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-novice-low-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "world_languages",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "world-languages-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "world_languages",
+      "activities": 38,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "world_languages",
+      "activities": 38,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "world_languages",
+      "activities": 38,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "lingua",
+      "subjects": [
+        "world_languages"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "world-languages-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "world_languages",
+      "activities": 38,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "stem-engineering-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "stem_engineering",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "stem-engineering-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "stem_engineering",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "stem_engineering",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "stem_engineering",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "stem-engineering-3-5-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "stem_engineering",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-3-5-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "stem_engineering",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-3-5-fall-2026@2.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "stem_engineering",
+      "activities": 21,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "stem-engineering-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "stem_engineering",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "stem_engineering",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "stem_engineering",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "stem-engineering-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "stem_engineering",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "stem_engineering",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "stem_engineering",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "forge",
+      "subjects": [
+        "stem_engineering"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "stem-engineering-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "stem_engineering",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "life-skills-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "life_skills",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "life-skills-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "life_skills",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "life_skills",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "life_skills",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "life-skills-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "life_skills",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "life_skills",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "life_skills",
+      "activities": 24,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "life-skills-6-plus-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "life_skills",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-6-plus-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "life_skills",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-6-plus-fall-2026@2.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "life_skills",
+      "activities": 20,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "life-skills-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "life_skills",
+      "activities": 45,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "life_skills",
+      "activities": 45,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "life_skills",
+      "activities": 45,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "life_skills",
+      "activities": 45,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "compass",
+      "subjects": [
+        "life_skills",
+        "executive_function"
+      ],
+      "grade": "ADULT",
+      "coverageStatus": "scaffold",
+      "runtimeServable": false,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "life-skills-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "life_skills",
+      "activities": 45,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "PRE_K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "creative-arts-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "creative_arts",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "K",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "creative-arts-k-fall-2026@2.0.0",
+      "servingPackBand": "K",
+      "servingPackSubject": "creative_arts",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "1",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "creative_arts",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "2",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-prek-fall-2026@1.0.0",
+      "servingPackBand": "PRE_K",
+      "servingPackSubject": "creative_arts",
+      "activities": 25,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "3",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "creative-arts-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "creative_arts",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "4",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "creative_arts",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "5",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-3-5-fall-2026@1.0.0",
+      "servingPackBand": "3",
+      "servingPackSubject": "creative_arts",
+      "activities": 22,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "6",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "creative-arts-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "creative_arts",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "7",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "creative_arts",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "8",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-6-8-fall-2026@1.0.0",
+      "servingPackBand": "6",
+      "servingPackSubject": "creative_arts",
+      "activities": 26,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "9",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "exact_pack",
+      "servingPackId": "creative-arts-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "creative_arts",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "10",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "creative_arts",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "11",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "creative_arts",
+      "activities": 36,
+      "agentPedagogyPack": true
+    },
+    {
+      "tutor": "muse",
+      "subjects": [
+        "creative_arts"
+      ],
+      "grade": "12",
+      "coverageStatus": "authored",
+      "runtimeServable": true,
+      "contentBinding": "band_group_pack",
+      "servingPackId": "creative-arts-9-12-fall-2026@1.0.0",
+      "servingPackBand": "9",
+      "servingPackSubject": "creative_arts",
+      "activities": 36,
+      "agentPedagogyPack": true
+    }
+  ]
+}

@@ -3990,454 +3990,6 @@
    "rows": [
     {
      "subject": "music",
-     "level": "K",
-     "subDomain": "composition",
-     "universeEntry": "u.music.aivo.composition.k.create-sound-pattern",
-     "skillId": "aivo.music.k.create-sound-pattern",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Selects four sound events with instruments or accessible sound buttons, represents their order with pictures or AAC, and produces the same ordered sequence twice.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "composition",
-     "universeEntry": "u.music.aivo.composition.k.sounds-for-story",
-     "skillId": "aivo.music.k.sounds-for-story",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Assigns two instrument sounds to distinct story events through pointing or AAC, then activates each sound on its agreed picture cue using an instrument, switch, or directed assistance.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "dynamics-expression",
-     "universeEntry": "u.music.aivo.dynamics-expression.k.match-dynamic-cards",
-     "skillId": "aivo.music.k.match-dynamic-cards",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For paired short clips that vary only loudness or only tempo, chooses the matching louder/quieter or faster/slower symbol through pointing, eye gaze, or AAC; listening volume remains comfortable.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "dynamics-expression",
-     "universeEntry": "u.music.aivo.dynamics-expression.k.play-to-dynamic-cues",
-     "skillId": "aivo.music.k.play-to-dynamic-cues",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Responds to large and small cues with two clearly different but comfortable sound levels on a drum, shaker, or accessible digital instrument, keeping the instrument choice constant.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "dynamics-expression",
-     "universeEntry": "u.music.aivo.dynamics-expression.k.show-dynamic-changes",
-     "skillId": "aivo.music.k.show-dynamic-changes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During a gradual loudness change, expands/contracts a gesture, moves a slider, or selects an AAC direction symbol that follows the change; rising pitch alone is not scored as increasing loudness.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "listening",
-     "universeEntry": "u.music.aivo.listening.k.move-to-changes",
-     "skillId": "aivo.music.k.move-to-changes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Chooses two movements or AAC-controlled animations, then switches to the second when a recorded pulse slows or the sound level falls and identifies the changed cue with a symbol.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "listening",
-     "universeEntry": "u.music.aivo.listening.k.point-to-instrument",
-     "skillId": "aivo.music.k.point-to-instrument",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After exploring a drum, shaker, and triangle at comfortable levels, matches each hidden sound to its object or picture through pointing, eye gaze, or AAC without a response deadline.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "listening",
-     "universeEntry": "u.music.aivo.listening.k.same-or-different",
-     "skillId": "aivo.music.k.same-or-different",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After hearing two short patterns with replay available, indicates same or different through cards or AAC; changed examples differ in one clearly audible pitch or rhythm feature.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "notation",
-     "universeEntry": "u.music.aivo.notation.k.read-icon-rhythms",
-     "skillId": "aivo.music.k.read-icon-rhythms",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Follows a four-beat icon strip with a stated one-beat/two-beat key and produces the indicated duration pattern using taps, an adapted pad, or learner-programmed playback at a chosen tempo.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "notation",
-     "universeEntry": "u.music.aivo.notation.k.sequence-sound-cards",
-     "skillId": "aivo.music.k.sequence-sound-cards",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Builds a picture path by matching a card to each sound in a three- or four-event recording, then checks each position with replay and placement, eye gaze, or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "pitch-melody",
-     "universeEntry": "u.music.aivo.pitch-melody.k.compare-two-pitches",
-     "skillId": "aivo.music.k.compare-two-pitches",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For clearly separated note pairs played at similar loudness, chooses an up/down arrow through pointing or AAC to indicate the second pitch relative to the first, with replay and no speed requirement.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "pitch-melody",
-     "universeEntry": "u.music.aivo.pitch-melody.k.echo-sol-mi",
-     "skillId": "aivo.music.k.echo-sol-mi",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a modeled sol-mi call, reproduces its note order using voice, two labeled bars, accessible pitch pads, or AAC-selected playback; the response begins when the learner is ready.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "pitch-melody",
-     "universeEntry": "u.music.aivo.pitch-melody.k.trace-melodic-contour",
-     "skillId": "aivo.music.k.trace-melodic-contour",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Represents successive changes in a short melody with hand motion, arrows, a drawn path, or AAC selections, correctly distinguishing an upward move, downward move, and repeated pitch.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "rhythm-meter",
-     "universeEntry": "u.music.aivo.rhythm-meter.k.echo-short-patterns",
-     "skillId": "aivo.music.k.echo-short-patterns",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After previewing two-beat and four-beat calls, recreates each sound and rest in order at a comfortable tempo from memory or an efficient strategy, at the learner’s own pace, using an adapted instrument or sequencer.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "rhythm-meter",
-     "universeEntry": "u.music.aivo.rhythm-meter.k.keep-beat-sticks",
-     "skillId": "aivo.music.k.keep-beat-sticks",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Maintains regular beat events through a complete short song using sticks, body percussion, an adapted pad, or a learner-set pulse track aligned to the song; tempo and song length are selected accessibly.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
-     "level": "K",
-     "subDomain": "rhythm-meter",
-     "universeEntry": "u.music.aivo.rhythm-meter.k.show-long-short",
-     "skillId": "aivo.music.k.show-long-short",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches sustained and brief sounds to long/short gestures, line cards, or AAC symbols while preserving their relative durations; can direct an on-screen trace instead of making an arm movement.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "music-k-fall-2026",
-      "music-k2-fall-2026",
-      "music-prek-fall-2026",
-      "music-prek-protocols-fall-2026",
-      "cadence-music-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "music",
      "level": "1",
      "subDomain": "composition",
      "universeEntry": "u.music.aivo.composition.1.answer-pattern-improv",
@@ -4460,6 +4012,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4488,6 +4041,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4516,6 +4070,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4544,6 +4099,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4572,6 +4128,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4600,6 +4157,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4628,6 +4186,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4656,6 +4215,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4684,6 +4244,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4712,6 +4273,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4740,6 +4302,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4768,6 +4331,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4796,6 +4360,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4824,6 +4389,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4852,6 +4418,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4880,6 +4447,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4908,6 +4476,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4936,6 +4505,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4964,6 +4534,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -4992,6 +4563,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5020,6 +4592,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5048,6 +4621,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5076,6 +4650,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5104,6 +4679,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5132,6 +4708,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5160,6 +4737,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5188,6 +4766,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5216,6 +4795,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5244,6 +4824,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5272,6 +4853,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5300,6 +4882,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5328,6 +4911,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5356,6 +4940,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5384,6 +4969,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []
@@ -5412,6 +4998,7 @@
       "music-prek-protocols-fall-2026",
       "music-k-fall-2026",
       "music-k2-fall-2026",
+      "music-k-lessons-fall-2026",
       "cadence-music-k2-starter"
      ],
      "templates": []

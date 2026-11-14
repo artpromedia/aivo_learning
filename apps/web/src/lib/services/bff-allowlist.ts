@@ -84,6 +84,15 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/admin-svc/tenants/:param" },
   ],
   assessment: [
+    // B14: baseline access-mode states + access preferences (optimistic concurrency).
+    { method: "GET", pattern: "/api/assessment/baseline/access-modes" },
+    { method: "PUT", pattern: "/api/assessment/baseline/access-preferences" },
+    // K6: kindergarten facilitator observations + the PreK observation summary (B07).
+    // The GET prek/observations entry also serves the K4 parent screen (PreK statuses beside K progress).
+    { method: "GET", pattern: "/api/assessment/k/observations" },
+    { method: "POST", pattern: "/api/assessment/k/observations" },
+    { method: "GET", pattern: "/api/assessment/prek/observations" },
+    { method: "POST", pattern: "/api/assessment/prek/observations" },
     { method: "POST", pattern: "/api/assessments/accessibility-preferences" },
     { method: "GET", pattern: "/api/assessments/accessibility-preferences/:param" },
     { method: "GET", pattern: "/api/assessments/baseline-policy-exceptions" },
@@ -240,6 +249,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/family/collaboration/invite/:param/respond" },
     { method: "POST", pattern: "/api/family/collaboration/invites/:param/:param/resend" },
     { method: "GET", pattern: "/api/family/collaboration/pending-invites" },
+    { method: "GET", pattern: "/api/family/continuity/destinations" },
     { method: "GET", pattern: "/api/family/continuity/inbox" },
     { method: "GET", pattern: "/api/family/continuity/links" },
     { method: "GET", pattern: "/api/family/continuity/transitions" },
@@ -324,6 +334,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/planning-assistant/availability" },
     { method: "GET", pattern: "/api/family/quizzes/:param" },
     { method: "POST", pattern: "/api/family/quizzes/:param/submit" },
+    // B01: the learner's (or linked adult's) own submission read, bound to the same actor/assignment rule as taking the quiz.
+    { method: "GET", pattern: "/api/family/quizzes/:param/submissions/:param" },
     { method: "GET", pattern: "/api/family/recommendations/:param" },
     { method: "POST", pattern: "/api/family/recommendations/:param/:param/respond" },
     { method: "GET", pattern: "/api/family/task-requests" },
@@ -353,6 +365,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/impact" },
     { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions" },
     { method: "DELETE", pattern: "/api/family/teacher/quizzes/:param/questions/:param" },
+    // B15: the complete question builder — edit, reorder, duplicate (author + tenant scoped, If-Match guarded).
+    { method: "PATCH", pattern: "/api/family/teacher/quizzes/:param/questions/:param" },
+    { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions/reorder" },
+    { method: "POST", pattern: "/api/family/teacher/quizzes/:param/questions/:param/duplicate" },
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/results" },
     // Dashboard task exact-submission review; upstream reauthorizes author, tenant and learner.
     { method: "GET", pattern: "/api/family/teacher/quizzes/:param/submissions/:param" },
@@ -667,6 +683,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "PATCH", pattern: "/api/learning/learners/:param/entry-check/:param/access-check" },
     { method: "POST", pattern: "/api/learning/learners/:param/entry-check/:param/attempts" },
     { method: "GET", pattern: "/api/learning/learners/:param/holiday-today" },
+    { method: "GET", pattern: "/api/learning/learners/:param/k-progress" },
     { method: "GET", pattern: "/api/learning/learners/:param/mastery-evidence" },
     { method: "GET", pattern: "/api/learning/learners/:param/mission" },
     { method: "GET", pattern: "/api/learning/learners/:param/oversight" },
@@ -756,6 +773,13 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/sessions/:param/complete" },
     { method: "POST", pattern: "/api/learning/suggestions/:param/decision" },
     { method: "POST", pattern: "/api/learning/surface-telemetry" },
+    // B12: durable ink/drawing artifact per math attempt (optimistic concurrency).
+    { method: "GET", pattern: "/api/learning/surfaces/artifacts/:param" },
+    { method: "PUT", pattern: "/api/learning/surfaces/artifacts/:param" },
+    // B12: math surface task resolved through the per-subject instructional level, attempt answers, assignment launches.
+    { method: "POST", pattern: "/api/learning/surfaces/math/attempts/:param/answer" },
+    { method: "POST", pattern: "/api/learning/surfaces/math/launch" },
+    { method: "GET", pattern: "/api/learning/surfaces/math/task" },
     { method: "GET", pattern: "/api/learning/surfaces/:param" },
     { method: "POST", pattern: "/api/learning/surfaces/:param" },
     { method: "GET", pattern: "/api/learning/task-support/learners/:param/evidence" },
@@ -810,6 +834,18 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/agent/session/open" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/actions" },
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/evidence" },
+    // K2/K5: kindergarten lesson sessions (tutor-svc routes/kLessons.ts) — server-projected steps,
+    // server-scored answers, completion receipt; try-at-home tasks for adults. The internal
+    // progress feed (/api/tutor/internal/...) is service-token only and is NOT listed here.
+    { method: "GET", pattern: "/api/tutor/k-lessons/eligibility" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/learners/:param/try-at-home/ack" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/open" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/complete" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/:param/receipt" },
+    { method: "GET", pattern: "/api/tutor/k-lessons/:param/steps" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/answer" },
+    { method: "POST", pattern: "/api/tutor/k-lessons/:param/steps/:param/skip" },
     // RT D02 scoring (REAL, tutor-svc routes ebd6ff6e/30a1355e): pinned idempotent submit, recovery read, adult confirmation.
     { method: "GET", pattern: "/api/tutor/surface-submissions/:param" },
     { method: "POST", pattern: "/api/tutor/surface-submit" },

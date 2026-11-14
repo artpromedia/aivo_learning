@@ -2768,6 +2768,55 @@
       "breakpoints": true
     },
     {
+      "idx": 395,
+      "version": "7",
+      "when": 1794585600000,
+      "tag": "0395_quiz_submission_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 396,
+      "version": "7",
+      "when": 1794585601000,
+      "tag": "0396_prek_observation_evidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 397,
+      "version": "7",
+      "when": 1794585602000,
+      "tag": "0397_speech_educational_probes",
+      "breakpoints": true
+    },
+    {
+      "idx": 398,
+      "version": "7",
+      "when": 1794585603000,
+      "tag": "0398_math_surface_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 399,
+      "version": "7",
+      "when": 1794585604000,
+      "tag": "0399_baseline_access_preferences_version",
+      "breakpoints": true
+    },
+    {
+      "idx": 400,
+      "version": "7",
+      "when": 1794585605000,
+      "tag": "0400_k_facilitator_observations",
+      "breakpoints": true
+    },
+    {
+      "idx": 401,
+      "version": "7",
+      "when": 1794585606000,
+      "tag": "0401_k_lesson_sessions",
+      "breakpoints": true
+    },
+    {
       "idx": 402,
       "version": "7",
       "when": 1794672000000,

@@ -6,6 +6,8 @@ import { getDb } from "@/server/db/client";
 import { hasSpeechCaptureConsent } from "@/server/services/compliance/consent";
 import { canSeeInfrastructureDiagnostics } from "@/lib/lesson-shell/attemptSync";
 import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShellClient";
+import { KStageClient } from "@/components/learner/kindergarten/KStageClient";
+import { KStageSwitch } from "@/components/learner/kindergarten/KStageSwitch";
 
 /**
  * The learner tutor stage — the Adaptive Lesson Shell (design handoff
@@ -13,6 +15,12 @@ import { LessonShellClient } from "@/components/learner/lesson-shell/LessonShell
  * prepares a structured six-stage lesson (or an explicit setup state)
  * through the lesson-shell runtime. `?mode=homework` opens the same tutor's
  * shell in homework mode (intake-first, guardrails on).
+ *
+ * K2: a learner whose planning band is K (tutor-svc's eligibility route —
+ * the same canonical context / planning band the open resolves) gets the
+ * kindergarten stage (`KStageClient`: server-projected steps, server-scored
+ * answers, adult-reviewed summatives) instead; everyone else — and homework
+ * mode — keeps the lesson shell unchanged.
  */
 const RESUME_ID = /^[A-Za-z0-9_-]{8,80}$/;
 
@@ -47,8 +55,7 @@ export default async function TutorStagePage({
     role: user.role,
     impersonatorRole: session?.impersonator?.role ?? null,
   });
-  return (
-    <div className={styles.page}>
+  const lessonShell = (
     <LessonShellClient
       learnerId={user.id}
       scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
@@ -76,6 +83,22 @@ export default async function TutorStagePage({
       // decides whether it is this learner's resumable session for this tutor.
       resumeSessionId={typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined}
     />
-      </div>
+  );
+  // K2: only a plain lesson launch asks the K switch; homework mode and any
+  // deep-linked assignment / intake / holiday item stay on the lesson shell.
+  const plainLesson = mode !== "homework" && !holidayItem && !intakeId && !assignmentId;
+  return (
+    <div className={styles.page}>
+      {plainLesson ? (
+        <KStageSwitch
+          learnerId={user.id}
+          tutorKey={tutorId}
+          kStage={<KStageClient learnerId={user.id} tutorKey={tutorId} learnerName={user.name ?? undefined} homeHref="/learner" />}
+          fallback={lessonShell}
+        />
+      ) : (
+        lessonShell
+      )}
+    </div>
   );
 }

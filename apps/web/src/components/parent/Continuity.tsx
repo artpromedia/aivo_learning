@@ -6,20 +6,31 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import {
+  DESTINATION_QUERY_MIN,
+  LINKABLE_CONTINUITY_SCOPES,
+  destinationSearchStateFromResult,
+  destinationSelectionComplete,
+  type ContinuityDestination,
   type ContinuityEnvelope,
   type ContinuityErrorCode,
   type ContinuityReceipt,
+  type DestinationLookupKind,
+  type DestinationSearchState,
+  type DestinationSelection,
   type LearnerContinuityTransitionKind,
   type LearnerRecordLink,
+  type LearnerRecordLinkScope,
 } from "@/lib/contracts/continuity";
 import type { Result } from "@/lib/contracts/types";
 
 const TERMINAL_STATUSES = new Set(["committed", "failed", "cancelled", "compensated"]);
 const IN_FLIGHT_STATUSES = new Set(["drafted", "previewed", "awaiting_decisions", "authorized", "committing", "failed"]);
-const BLOCKED_DESTINATION_KINDS = new Set<LearnerContinuityTransitionKind>([
-  "family_to_school_link",
-  "school_change",
-]);
+/** Kinds whose draft names a destination found through the B16 school lookup. */
+const DESTINATION_KINDS = new Set<LearnerContinuityTransitionKind>(["family_to_school_link", "school_change"]);
+/** The server's default link scope (services/continuity/state.ts DEFAULT_LINK_SCOPE), offered pre-checked. */
+const DEFAULT_LINK_SCOPE: readonly LearnerRecordLinkScope[] = ["profile_basics", "progress_summary", "mastery_estimates", "accommodations_active"];
+/** Debounce between keystrokes and the directory call; tests pass 0. */
+export const DESTINATION_SEARCH_DELAY_MS = 250;
 const GUARDIAN_KINDS = new Set<LearnerContinuityTransitionKind>([
   "family_to_school_link",
   "school_programme_exit",
@@ -242,9 +253,7 @@ export function ParentContinuityOverviewView({ learnerId }: { learnerId: string 
         <h2 className="font-heading text-lg font-bold text-ink">{t("overview.start")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {(["family_to_school_link", "school_programme_exit", "school_change", "payer_change"] as const).map((kind) => {
-            const blocked = BLOCKED_DESTINATION_KINDS.has(kind);
-            const canExit = kind !== "school_programme_exit" || activeLinks.length > 0;
-            const available = !blocked && canExit;
+            const available = kind !== "school_programme_exit" || activeLinks.length > 0;
             return (
               <article key={kind} className="rounded-2xl border border-default bg-card p-4">
                 <h3 className="font-bold text-ink">{kindTitle(t, kind)}</h3>
@@ -254,7 +263,7 @@ export function ParentContinuityOverviewView({ learnerId }: { learnerId: string 
                     {t("actions.start")}
                   </Link>
                 ) : (
-                  <p className="mt-3 text-sm font-semibold text-muted">{blocked ? t("overview.schoolLookupUnavailable") : t("overview.noActiveLink")}</p>
+                  <p className="mt-3 text-sm font-semibold text-muted">{t("overview.noActiveLink")}</p>
                 )}
               </article>
             );
@@ -281,7 +290,173 @@ export function ParentContinuityOverviewView({ learnerId }: { learnerId: string 
   );
 }
 
-export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: string; kind: string | null }) {
+/**
+ * B16 — destination search + selection for family_to_school_link /
+ * school_change. Typed states: idle (query too short), loading, empty, error
+ * (retryable), forbidden, unavailable (the service refused / is unreachable —
+ * the only state that renders the honest "cannot start here" copy), success.
+ */
+export function DestinationPicker({
+  learnerId,
+  kind,
+  selection,
+  onSelect,
+  searchDelayMs = DESTINATION_SEARCH_DELAY_MS,
+}: {
+  learnerId: string;
+  kind: DestinationLookupKind;
+  selection: DestinationSelection | null;
+  onSelect: (selection: DestinationSelection | null) => void;
+  searchDelayMs?: number;
+}) {
+  const t = useTranslations("continuity");
+  const [query, setQuery] = React.useState("");
+  const [state, setState] = React.useState<DestinationSearchState>({ kind: "idle" });
+  const [attempt, setAttempt] = React.useState(0);
+  const seq = React.useRef(0);
+
+  React.useEffect(() => {
+    const q = query.trim();
+    if (q.length < DESTINATION_QUERY_MIN) {
+      setState({ kind: "idle" });
+      return;
+    }
+    const mine = ++seq.current;
+    setState({ kind: "loading" });
+    const timer = setTimeout(() => {
+      void api.searchContinuityDestinations({ learnerId, q, kind }).then((result) => {
+        if (mine !== seq.current) return;
+        setState(destinationSearchStateFromResult(q, result));
+      });
+    }, searchDelayMs);
+    return () => clearTimeout(timer);
+  }, [query, learnerId, kind, attempt, searchDelayMs]);
+
+  const loadMore = async () => {
+    if (state.kind !== "success" || !state.nextCursor) return;
+    const current = state;
+    const result = await api.searchContinuityDestinations({ learnerId, q: current.query, kind, cursor: current.nextCursor });
+    const next = destinationSearchStateFromResult(current.query, result);
+    if (next.kind === "success") {
+      setState({ ...next, destinations: [...current.destinations, ...next.destinations] });
+    } else if (next.kind !== "empty") {
+      setState(next);
+    } else {
+      setState({ ...current, hasMore: false, nextCursor: null });
+    }
+  };
+
+  const choose = (destination: ContinuityDestination) => {
+    const onlySchool = destination.schools.length === 1 ? destination.schools[0] : null;
+    onSelect({
+      tenantId: destination.tenantId,
+      tenantName: destination.name,
+      current: destination.current,
+      schoolId: onlySchool?.id ?? null,
+      schoolName: onlySchool?.name ?? null,
+    });
+  };
+
+  const selectedDestination = selection && state.kind === "success"
+    ? state.destinations.find((d) => d.tenantId === selection.tenantId) ?? null
+    : null;
+
+  if (selection) {
+    const schools = selectedDestination?.schools ?? [];
+    const needsSchool = kind === "school_change" && selection.current && !selection.schoolId;
+    return (
+      <section className="rounded-2xl border border-default bg-card p-4" aria-label={t("destinations.heading")}>
+        <h2 className="font-bold text-ink">{t("destinations.selected")}</h2>
+        <p className="mt-1 text-sm text-ink">
+          {selection.tenantName}
+          {selection.current ? <span className="ml-2 rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-muted">{t("destinations.current")}</span> : null}
+        </p>
+        {schools.length > 0 ? (
+          <label className="mt-3 block text-sm font-bold text-ink">
+            {t("destinations.schoolChoice")}
+            <select
+              value={selection.schoolId ?? ""}
+              onChange={(event) => {
+                const school = schools.find((s) => s.id === event.target.value) ?? null;
+                onSelect({ ...selection, schoolId: school?.id ?? null, schoolName: school?.name ?? null });
+              }}
+              className="mt-2 min-h-11 w-full rounded-xl border border-default bg-card px-3 font-normal"
+            >
+              <option value="">{t("destinations.anySchool")}</option>
+              {schools.map((school) => (
+                <option key={school.id} value={school.id}>
+                  {school.name}{school.city || school.state ? ` — ${[school.city, school.state].filter(Boolean).join(", ")}` : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : selection.schoolName ? <p className="mt-1 text-sm text-muted">{selection.schoolName}</p> : null}
+        {needsSchool ? <p className="mt-2 text-sm font-semibold text-amber-800" role="alert">{t("destinations.schoolRequired")}</p> : null}
+        <p className="mt-3 text-sm text-muted">{t("destinations.inboxNote")}</p>
+        <div className="mt-3">
+          <ActionButton tone="secondary" onClick={() => onSelect(null)}>{t("destinations.change")}</ActionButton>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="rounded-2xl border border-default bg-card p-4" aria-label={t("destinations.heading")}>
+      <h2 className="font-bold text-ink">{t("destinations.heading")}</h2>
+      <label className="mt-2 block text-sm font-bold text-ink">
+        {t("destinations.searchLabel")}
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder={t("destinations.searchPlaceholder")}
+          autoComplete="off"
+          className="mt-2 min-h-11 w-full rounded-xl border border-default bg-card px-3 font-normal"
+        />
+      </label>
+      <div className="mt-3" aria-live="polite">
+        {state.kind === "idle" ? <p className="text-sm text-muted">{t("destinations.idle")}</p> : null}
+        {state.kind === "loading" ? <p className="text-sm text-muted" role="status">{t("destinations.loading")}</p> : null}
+        {state.kind === "empty" ? <p className="text-sm text-muted" role="status">{t("destinations.empty")}</p> : null}
+        {state.kind === "forbidden" ? <p className="text-sm font-semibold text-muted" role="alert">{t("destinations.forbidden")}</p> : null}
+        {state.kind === "error" ? (
+          <div role="alert">
+            <p className="text-sm font-semibold text-red-800">{t("destinations.error")}</p>
+            <div className="mt-2"><ActionButton tone="secondary" onClick={() => setAttempt((n) => n + 1)}>{t("destinations.retry")}</ActionButton></div>
+          </div>
+        ) : null}
+        {state.kind === "unavailable" ? (
+          <StatusCard title={t("states.unavailable")} body={t("destinations.unavailable")} action={<ActionButton tone="secondary" onClick={() => setAttempt((n) => n + 1)}>{t("destinations.retry")}</ActionButton>} />
+        ) : null}
+        {state.kind === "success" ? (
+          <ul className="space-y-2" role="listbox" aria-label={t("destinations.heading")}>
+            {state.destinations.map((destination) => (
+              <li key={destination.tenantId}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={false}
+                  onClick={() => choose(destination)}
+                  className="flex min-h-11 w-full flex-col items-start rounded-xl border border-default bg-surface px-3 py-2 text-left hover:bg-card"
+                >
+                  <span className="font-semibold text-ink">{destination.name}</span>
+                  <span className="text-xs text-muted">
+                    {destination.kind === "district" ? t("destinations.kindDistrict") : t("destinations.kindSchool")}
+                    {destination.current ? ` · ${t("destinations.current")}` : ""}
+                    {destination.schools.length > 0 ? ` · ${destination.schools.map((school) => school.name).join(", ")}` : ""}
+                  </span>
+                </button>
+              </li>
+            ))}
+            {state.hasMore ? <li><ActionButton tone="secondary" onClick={() => void loadMore()}>{t("destinations.more")}</ActionButton></li> : null}
+          </ul>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+export function ParentContinuityDraftView({ learnerId, kind, searchDelayMs }: { learnerId: string; kind: string | null; searchDelayMs?: number }) {
   const t = useTranslations("continuity");
   const router = useRouter();
   const [activeLinks, setActiveLinks] = React.useState<LearnerRecordLink[] | null>(null);
@@ -291,11 +466,13 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
   const [errorCode, setErrorCode] = React.useState<string | null>(null);
   const [inFlightId, setInFlightId] = React.useState<string | null>(null);
   const [loaded, setLoaded] = React.useState(false);
+  const [destination, setDestination] = React.useState<DestinationSelection | null>(null);
+  const [scope, setScope] = React.useState<LearnerRecordLinkScope[]>([...DEFAULT_LINK_SCOPE]);
   const idempotencyKey = React.useRef(
     `continuity-${learnerId}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
   ).current;
-  const supportedKind = kind === "school_programme_exit" || kind === "payer_change";
-  const blockedKind = kind === "family_to_school_link" || kind === "school_change";
+  const destinationKind = kind === "family_to_school_link" || kind === "school_change" ? (kind as DestinationLookupKind) : null;
+  const supportedKind = kind === "school_programme_exit" || kind === "payer_change" || destinationKind !== null;
 
   React.useEffect(() => {
     if (kind !== "school_programme_exit") {
@@ -317,8 +494,16 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
     return () => { current = false; };
   }, [kind, learnerId]);
 
+  const toggleScope = (value: LearnerRecordLinkScope) => {
+    setScope((current) => (current.includes(value) ? current.filter((s) => s !== value) : [...current, value]));
+  };
+
   const create = async () => {
     if (!supportedKind || busy) return;
+    if (destinationKind && !destinationSelectionComplete(destinationKind, destination)) {
+      setErrorCode("DESTINATION_REQUIRED");
+      return;
+    }
     setBusy(true);
     setErrorCode(null);
     setInFlightId(null);
@@ -330,15 +515,33 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
           ...(selectedTenantId ? { destinationTenantId: selectedTenantId } : {}),
           request: {},
         }
-      : {
-          idempotencyKey,
-          kind: "payer_change" as const,
-          learnerId,
-          request: { toProviderOwnership: "aivo:household" },
-        };
+      : kind === "payer_change"
+        ? {
+            idempotencyKey,
+            kind: "payer_change" as const,
+            learnerId,
+            request: { toProviderOwnership: "aivo:household" },
+          }
+        : {
+            idempotencyKey,
+            kind: destinationKind as DestinationLookupKind,
+            learnerId,
+            destinationTenantId: destination!.tenantId,
+            ...(destination!.schoolId ? { destinationSchoolId: destination!.schoolId } : {}),
+            request: destinationKind === "school_change"
+              ? { ...(destination!.schoolId ? { toSchoolId: destination!.schoolId } : {}), scope }
+              : { scope },
+          };
     const result = await api.createContinuityTransition(input);
     if (result.status === "success" && result.data) {
-      router.push(`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(result.data.transition.id)}`);
+      const created = result.data.transition;
+      if (destinationKind) {
+        // The destination's admins see the request in their inbox once it is
+        // previewed, so compute the preview now; a failure here is not a
+        // failure of the draft — the detail page offers the same action.
+        await api.previewContinuityTransition(created.id, created.version);
+      }
+      router.push(`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(created.id)}`);
       setBusy(false);
       return;
     }
@@ -354,13 +557,6 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
     setBusy(false);
   };
 
-  if (blockedKind) {
-    return <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("draft.title")}</h1>
-      <StatusCard title={t("states.unavailable")} body={t("overview.schoolLookupUnavailable")} action={<Link className="font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>} />
-    </main>;
-  }
-
   if (!supportedKind) {
     return <main className="mx-auto max-w-3xl space-y-4 px-4 py-6">
       <StatusCard title={t("states.unavailable")} body={t("draft.unknownKind")} />
@@ -375,13 +571,34 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
     </main>;
   }
 
+  const createDisabled =
+    busy ||
+    (kind === "school_programme_exit" && !selectedTenantId) ||
+    (destinationKind !== null && (!destinationSelectionComplete(destinationKind, destination) || scope.length === 0));
+
   return (
     <main className="mx-auto max-w-3xl space-y-5 px-4 py-6">
       <header>
-        <h1 className="font-heading text-2xl font-bold text-ink">{kindTitle(t, kind)}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted">{kindDescription(t, kind)}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{kindTitle(t, kind as LearnerContinuityTransitionKind)}</h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted">{kindDescription(t, kind as LearnerContinuityTransitionKind)}</p>
       </header>
-      {kind === "school_programme_exit" ? (
+      {destinationKind ? (
+        <>
+          <DestinationPicker learnerId={learnerId} kind={destinationKind} selection={destination} onSelect={setDestination} searchDelayMs={searchDelayMs} />
+          <fieldset className="rounded-2xl border border-default bg-card p-4">
+            <legend className="px-1 font-bold text-ink">{t("draft.scopeHeading")}</legend>
+            <p className="text-sm text-muted">{t("draft.scopeHelp")}</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {LINKABLE_CONTINUITY_SCOPES.map((value) => (
+                <label key={value} className="flex min-h-11 items-center gap-3 rounded-xl border border-default bg-surface px-3 text-sm text-ink">
+                  <input type="checkbox" checked={scope.includes(value)} onChange={() => toggleScope(value)} className="h-4 w-4" />
+                  {t(`scopes.${value}`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </>
+      ) : kind === "school_programme_exit" ? (
         <label className="block text-sm font-bold text-ink">
           {t("draft.activeLink")}
           <select value={selectedTenantId} onChange={(event) => setSelectedTenantId(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-default bg-card px-3 font-normal">
@@ -399,13 +616,13 @@ export function ParentContinuityDraftView({ learnerId, kind }: { learnerId: stri
       )}
       {errorCode ? (
         <StatusCard
-          title={formatError(t, errorCode as ContinuityErrorCode)}
+          title={errorCode === "DESTINATION_REQUIRED" ? t("destinations.required") : formatError(t, errorCode as ContinuityErrorCode)}
           body={errorCode === "STALE_PREVIEW" || errorCode === "STALE_VERSION" ? t("actions.reloadLatest") : undefined}
           action={inFlightId ? <Link className="font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity/${encodeURIComponent(inFlightId)}`}>{t("actions.openTransition")}</Link> : null}
         />
       ) : null}
       <div className="flex flex-wrap gap-3">
-        <ActionButton onClick={() => void create()} disabled={busy || (kind === "school_programme_exit" && !selectedTenantId)}>
+        <ActionButton onClick={() => void create()} disabled={createDisabled}>
           {busy ? t("states.pending") : t("actions.createDraft")}
         </ActionButton>
         <Link className="inline-flex min-h-11 items-center font-bold text-action underline" href={`/parent/learners/${encodeURIComponent(learnerId)}/continuity`}>{t("actions.backToOverview")}</Link>

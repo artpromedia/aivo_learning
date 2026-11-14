@@ -27,6 +27,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -71,7 +72,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -104,6 +134,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -148,7 +179,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -179,6 +239,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -223,7 +284,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -256,6 +346,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -300,7 +391,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -331,6 +451,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -375,7 +496,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -408,6 +558,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -452,7 +603,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -485,6 +665,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -529,7 +710,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -562,6 +772,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -606,7 +817,35 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -639,6 +878,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -683,7 +923,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -716,6 +985,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -760,7 +1030,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -794,6 +1093,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -838,7 +1138,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -871,6 +1200,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -915,7 +1245,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -946,6 +1305,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -990,7 +1350,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1021,6 +1410,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1065,7 +1455,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1098,6 +1517,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1142,7 +1562,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1173,6 +1622,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1217,7 +1667,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -1250,6 +1729,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1294,7 +1774,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1327,6 +1836,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1371,7 +1881,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1405,6 +1944,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1449,7 +1989,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1482,6 +2051,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1526,7 +2096,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1559,6 +2158,7 @@
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "echo-speech-early-starter"
    ],
    "boundExactGrade": true,
@@ -1603,7 +2203,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1633,6 +2262,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1645,16 +2275,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.refuse-with-words",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.aac.k.two-symbol-messages",
@@ -1678,6 +2369,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1690,16 +2382,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.two-symbol-messages",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.aac.k.use-core-words",
@@ -1721,6 +2474,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1733,16 +2487,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.use-core-words",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.articulation-phonology.k.keep-both-syllables",
@@ -1766,6 +2581,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1778,16 +2594,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.keep-both-syllables",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.articulation-phonology.k.produce-k-g-f",
@@ -1811,6 +2688,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1823,16 +2701,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.produce-k-g-f",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.articulation-phonology.k.sort-beginning-sounds",
@@ -1854,6 +2793,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1866,16 +2806,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.sort-beginning-sounds",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-4",
@@ -1897,6 +2898,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1909,16 +2911,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-5",
@@ -1942,6 +3005,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1954,16 +3018,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.5",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-6",
@@ -1987,6 +3112,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -1999,16 +3125,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.6",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.fluency.k.easy-first-sounds",
@@ -2032,6 +3219,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2044,16 +3232,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.easy-first-sounds",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.fluency.k.pacing-board-phrases",
@@ -2077,6 +3326,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2089,16 +3339,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.pacing-board-phrases",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.fluency.k.spot-own-bumps",
@@ -2120,6 +3431,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2132,16 +3444,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.spot-own-bumps",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-1",
@@ -2163,6 +3536,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2175,16 +3549,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-1a",
@@ -2208,6 +3643,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2220,16 +3656,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.1a",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-1b",
@@ -2253,6 +3750,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2265,16 +3763,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.1b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-2",
@@ -2296,6 +3855,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2308,16 +3868,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.ccss.sl-k-3",
@@ -2341,6 +3962,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2353,16 +3975,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.sl.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.voice.k.gentle-voice-start",
@@ -2386,6 +4069,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2398,16 +4082,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.gentle-voice-start",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.voice.k.sort-voice-habits",
@@ -2429,6 +4174,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2441,16 +4187,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.sort-voice-habits",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.voice.k.voice-level-chart",
@@ -2474,6 +4281,7 @@
    "templates": [],
    "boundPackIds": [
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-early-fall-2026",
@@ -2486,16 +4294,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "speech-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "speech-k-lessons-fall-2026",
+      "source": "default:speech-k-lessons-fall-2026",
+      "skillId": "aivo.speech.k.voice-level-chart",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.speech.aivo.aac.1.answer-with-device",
@@ -2521,6 +4390,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2566,6 +4436,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2611,6 +4482,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2656,6 +4528,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2701,6 +4574,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2746,6 +4620,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2791,6 +4666,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2836,6 +4712,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2882,6 +4759,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2927,6 +4805,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -2972,6 +4851,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3017,6 +4897,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3062,6 +4943,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3107,6 +4989,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3152,6 +5035,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3197,6 +5081,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3242,6 +5127,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3287,6 +5173,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3332,6 +5219,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3377,6 +5265,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3422,6 +5311,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3468,6 +5358,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3513,6 +5404,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3558,6 +5450,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3603,6 +5496,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3648,6 +5542,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3693,6 +5588,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3738,6 +5634,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3784,6 +5681,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3829,6 +5727,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3874,6 +5773,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3919,6 +5819,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -3964,6 +5865,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4010,6 +5912,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4055,6 +5958,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4100,6 +6004,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4145,6 +6050,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4190,6 +6096,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4235,6 +6142,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4280,6 +6188,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4325,6 +6234,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],
@@ -4370,6 +6280,7 @@
     "speech-prek-fall-2026",
     "speech-prek-protocols-fall-2026",
     "speech-k-fall-2026",
+    "speech-k-lessons-fall-2026",
     "speech-early-fall-2026",
     "echo-speech-early-starter"
    ],

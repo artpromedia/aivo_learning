@@ -2544,7 +2544,8 @@
         "entry": "entrada de expressão matemática",
         "hint": "Toque onde a resposta cai ou digite-a abaixo. Ambos funcionam.",
         "lineLabel": "Reta numérica de 0 a 1",
-        "problem": "Quanto é 2/3 − 1/6?"
+        "problem": "Quanto é 2/3 − 1/6?",
+        "unavailable": "A tarefa de matemática está indisponível no momento; nada é avaliado até o serviço de aprendizagem voltar."
       },
       "pad": {
         "keep": "Manter nas minhas anotações",
@@ -22536,7 +22537,8 @@
         "scratchOpenFailed": "Não foi possível abrir o rascunho.",
         "scratchSaved": "Trabalho de rascunho salvo.",
         "openScratchPad": "Abrir rascunho",
-        "openingScratchPad": "Abrindo rascunho…"
+        "openingScratchPad": "Abrindo rascunho…",
+        "mathUnavailable": "A tarefa de matemática está indisponível no momento. Nada é avaliado até o serviço de aprendizagem voltar."
       },
       "teacherCalendar": {
         "title": "Calendário",
@@ -27864,6 +27866,32 @@
         "notNow": "Agora não — voltar ao início",
         "error": "Sua permissão não foi salva. Nada foi coletado — tente novamente."
       },
+      "accessStates": {
+        "loading": "Verificando quais formas de responder funcionam aqui…",
+        "unavailableTitle": "Não conseguimos verificar as formas de responder",
+        "unavailableBody": "Você ainda pode começar tocando ou digitando. Verifique de novo para ver as outras formas.",
+        "retryCheck": "Verificar de novo",
+        "available": "Pronto",
+        "required": "Seus adultos prepararam isso para você",
+        "requiresPermission": "Precisa do microfone",
+        "requiresPermissionBody": "Para responder falando, este aparelho precisa deixar a AIVO usar o microfone.",
+        "grantPermission": "Permitir o microfone",
+        "permissionDenied": "O microfone está desligado para a AIVO neste aparelho. Escolha outra forma de responder ou ligue-o nas Configurações.",
+        "permissionGranted": "Microfone pronto",
+        "pendingReview": "Um adulto precisa confirmar",
+        "pendingReviewBody": "Esta forma de responder é preparada primeiro com um adulto, então ainda não é escolhida aqui.",
+        "awaitingReview": "Um adulto já está conferindo isso para você.",
+        "unavailable": "Indisponível agora",
+        "unavailableRetry": "Esta forma não está funcionando agora. Você pode tentar de novo daqui a pouco.",
+        "unavailableFixed": "Esta forma ainda não está preparada aqui.",
+        "speechConsent": "Um adulto precisa dizer sim antes de usar a sua voz.",
+        "saveFailed": "Não conseguimos salvar como você quer responder. Você ainda pode começar.",
+        "staleVersion": "A forma de responder foi mudada em outro aparelho. Carregamos a escolha mais recente: confira e escolha de novo.",
+        "modeNotAvailable": "Essa forma de responder ainda não está pronta, então não começamos. Escolha outra forma.",
+        "readAloudSuppressed": "Esta não pode ser lida em voz alta: é sobre ler as letras por conta própria.",
+        "constructNote": "Algumas atividades de leitura não podem ser lidas em voz alta, para você ver sozinho como as letras soam."
+      },
+      "modeAac": "Com meu AAC",
       "proctor": {
         "attributionAriaLabel": "Atribuição de facilitação da sessão",
         "attributionBanner": "Facilitado por {staffName}, respondido por {learnerName}",
@@ -31535,7 +31563,6 @@
       "start": "Iniciar solicitação",
       "history": "Histórico de solicitações",
       "noHistory": "Ainda não há solicitações de continuidade.",
-      "schoolLookupUnavailable": "Não é possível iniciar esta solicitação aqui porque não há como identificar a escola de destino.",
       "noActiveLink": "Não há vínculo escolar ativo para encerrar."
     },
     "kinds": {
@@ -31564,7 +31591,9 @@
       "activeLinkChoice": "Vínculo escolar ativo {number}",
       "householdTarget": "A família assumirá a responsabilidade pelos pagamentos.",
       "householdPayer": "Família Aivo",
-      "sponsorUnavailable": "Mudanças em pagamentos patrocinados por escolas precisam de um diretório escolar de destino."
+      "sponsorUnavailable": "Mudanças em pagamentos patrocinados por escolas precisam de um diretório escolar de destino.",
+      "scopeHeading": "Informações a compartilhar",
+      "scopeHelp": "Somente os registros selecionados podem ser compartilhados. Conversas nunca são compartilhadas."
     },
     "states": {
       "loading": "Carregando informações de continuidade",
@@ -31632,7 +31661,8 @@
       "mastery_estimates": "Estimativas de domínio",
       "accommodations_active": "Adaptações ativas",
       "assessment_history": "Histórico de avaliações",
-      "iep_documents": "Documentos de apoio à aprendizagem"
+      "iep_documents": "Documentos de apoio à aprendizagem",
+      "conversations": "Conversas"
     },
     "previewSections": {
       "shared": "Compartilhado",
@@ -31692,6 +31722,29 @@
       "commitPending": "A solicitação está sendo aplicada. Esta página verificará os recibos finais.",
       "commitFailed": "A solicitação parou com ações incompletas. Revise cada recibo antes de continuar.",
       "previewPending": "A pré-visualização ainda não foi gerada. Gere-a para ver o que mudaria."
+    },
+    "destinations": {
+      "heading": "Escola ou distrito de destino",
+      "searchLabel": "Pesquisar pelo nome da escola ou do distrito",
+      "searchPlaceholder": "Digite pelo menos 2 caracteres",
+      "idle": "Digite pelo menos 2 caracteres para pesquisar no diretório escolar.",
+      "loading": "Pesquisando no diretório escolar…",
+      "empty": "Nenhuma escola ou distrito vinculável corresponde a essa pesquisa.",
+      "error": "Não foi possível concluir a pesquisa de escolas. Tente novamente.",
+      "unavailable": "A pesquisa de escolas está indisponível no momento, portanto esta solicitação não pode ser iniciada aqui. Nada foi solicitado.",
+      "forbidden": "Você não pode pesquisar destinos para este aluno.",
+      "kindDistrict": "Distrito",
+      "kindSchool": "Escola",
+      "current": "Sistema escolar atual",
+      "selected": "Destino selecionado",
+      "change": "Alterar destino",
+      "schoolChoice": "Escola",
+      "anySchool": "Programa inteiro (sem escola específica)",
+      "schoolRequired": "Escolha uma escola dentro do sistema escolar atual.",
+      "more": "Mostrar mais resultados",
+      "inboxNote": "Os administradores do destino recebem esta solicitação na caixa de continuidade deles e precisam aprová-la antes que algo seja compartilhado.",
+      "required": "Escolha um destino antes de criar o rascunho.",
+      "retry": "Tentar a pesquisa novamente"
     }
   },
   "supportCases": {
@@ -32387,7 +32440,8 @@
         "sent": "Compartilhado",
         "acknowledged": "Visto",
         "routed_for_review": "Um adulto vai analisar",
-        "revoked": "Não é mais compartilhado"
+        "revoked": "Não é mais compartilhado",
+        "pending_review": "Esperando um adulto ver"
       },
       "revoke": "Revogar",
       "backToWork": "Voltar para Meu trabalho",
@@ -32396,7 +32450,12 @@
       "revokeFailed": "Ainda não foi possível parar esse compartilhamento. Tente de novo.",
       "loadUnavailable": "As metas e seu cartão de apoio não estão disponíveis agora.",
       "loadDenied": "Você não tem permissão para abrir essas metas e este cartão de apoio.",
-      "loadFailed": "Não conseguimos carregar suas metas e seu cartão de apoio. Seu trabalho continua salvo."
+      "loadFailed": "Não conseguimos carregar suas metas e seu cartão de apoio. Seu trabalho continua salvo.",
+      "cardStale": "Seu cartão de apoio mudou em outro dispositivo. Carregamos a versão mais recente: confira e salve de novo.",
+      "cardSavedVersion": "Seu cartão de apoio está salvo (versão {version}).",
+      "goalStale": "Esta meta mudou em outro dispositivo. Carregamos a versão mais recente: tente de novo.",
+      "serviceUnavailable": "Minha voz não está acessível agora. Suas palavras continuam aqui: tente de novo em instantes.",
+      "notAllowed": "Você não pode mudar isso daqui."
     },
     "entryPoints": {
       "helpChildLearn": "Ajudar meu filho a aprender",

@@ -48,9 +48,13 @@ export const elaTutor: TutorDefinition = defineTutor({
     "ela-prek-fall-2026", "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026", "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "writing-k-lessons-fall-2026",
     "ela-3-5-fall-2026",
     "writing-3-5-fall-2026",
     "ela-6-8-fall-2026",

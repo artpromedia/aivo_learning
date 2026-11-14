@@ -2544,7 +2544,8 @@
         "entry": "saisie d'expression mathématique",
         "hint": "Appuie là où se place la réponse, ou saisis-la ci-dessous. Les deux fonctionnent.",
         "lineLabel": "Droite numérique de 0 à 1",
-        "problem": "Combien fait 2/3 − 1/6 ?"
+        "problem": "Combien fait 2/3 − 1/6 ?",
+        "unavailable": "La tâche de maths est indisponible pour le moment ; rien n'est noté tant que le service d'apprentissage n'est pas rétabli."
       },
       "pad": {
         "keep": "Conserver dans mes notes",
@@ -22536,7 +22537,8 @@
         "scratchOpenFailed": "Le brouillon n'a pas pu s'ouvrir.",
         "scratchSaved": "Travail au brouillon enregistré.",
         "openScratchPad": "Ouvrir le brouillon",
-        "openingScratchPad": "Ouverture du brouillon…"
+        "openingScratchPad": "Ouverture du brouillon…",
+        "mathUnavailable": "La tâche de maths est indisponible pour le moment. Rien n'est noté tant que le service d'apprentissage n'est pas rétabli."
       },
       "teacherCalendar": {
         "title": "Calendrier",
@@ -27864,6 +27866,32 @@
         "notNow": "Pas maintenant — retour à l'accueil",
         "error": "Votre autorisation n'a pas été enregistrée. Rien n'a été collecté — veuillez réessayer."
       },
+      "accessStates": {
+        "loading": "Nous vérifions quelles façons de répondre fonctionnent ici…",
+        "unavailableTitle": "Nous n’avons pas pu vérifier les façons de répondre",
+        "unavailableBody": "Tu peux quand même commencer en touchant ou en tapant. Relance la vérification pour voir les autres façons.",
+        "retryCheck": "Vérifier à nouveau",
+        "available": "Prêt",
+        "required": "Tes adultes l’ont préparé pour toi",
+        "requiresPermission": "A besoin du micro",
+        "requiresPermissionBody": "Pour répondre en parlant, cet appareil doit laisser AIVO utiliser le micro.",
+        "grantPermission": "Autoriser le micro",
+        "permissionDenied": "Le micro est désactivé pour AIVO sur cet appareil. Choisis une autre façon de répondre, ou active-le dans les Réglages.",
+        "permissionGranted": "Micro prêt",
+        "pendingReview": "Un adulte doit confirmer",
+        "pendingReviewBody": "Cette façon de répondre se prépare d’abord avec un adulte, donc elle n’est pas encore choisie ici.",
+        "awaitingReview": "Un adulte est déjà en train de vérifier pour toi.",
+        "unavailable": "Pas disponible pour le moment",
+        "unavailableRetry": "Cette façon ne marche pas pour le moment. Tu peux réessayer dans un instant.",
+        "unavailableFixed": "Cette façon n’est pas encore prête ici.",
+        "speechConsent": "Un adulte doit d’abord dire oui pour utiliser ta voix.",
+        "saveFailed": "Nous n’avons pas pu enregistrer comment tu veux répondre. Tu peux quand même commencer.",
+        "staleVersion": "Ta façon de répondre a été changée sur un autre appareil. Nous avons chargé le choix le plus récent : vérifie-le et choisis à nouveau.",
+        "modeNotAvailable": "Cette façon de répondre n’est pas encore prête, donc nous n’avons pas commencé. Choisis une autre façon.",
+        "readAloudSuppressed": "Celle-ci ne peut pas être lue à voix haute : il s’agit de lire les lettres toi-même.",
+        "constructNote": "Certaines activités de lecture ne peuvent pas être lues à voix haute, pour que tu découvres toi-même le son des lettres."
+      },
+      "modeAac": "Avec mon AAC",
       "proctor": {
         "attributionAriaLabel": "Attribution de l’accompagnement de session",
         "attributionBanner": "Accompagné par {staffName}, répondu par {learnerName}",
@@ -31535,7 +31563,6 @@
       "start": "Créer une demande",
       "history": "Historique des demandes",
       "noHistory": "Aucune demande de continuité pour le moment.",
-      "schoolLookupUnavailable": "Cette demande ne peut pas être lancée ici, car aucun moyen ne permet d'identifier l'établissement de destination.",
       "noActiveLink": "Aucun lien scolaire actif à terminer."
     },
     "kinds": {
@@ -31564,7 +31591,9 @@
       "activeLinkChoice": "Lien scolaire actif {number}",
       "householdTarget": "Le foyer prendra en charge les paiements.",
       "householdPayer": "Foyer Aivo",
-      "sponsorUnavailable": "Les changements de paiement parrainés par un établissement nécessitent un annuaire scolaire destinataire."
+      "sponsorUnavailable": "Les changements de paiement parrainés par un établissement nécessitent un annuaire scolaire destinataire.",
+      "scopeHeading": "Informations à partager",
+      "scopeHelp": "Seuls les dossiers sélectionnés peuvent être partagés. Les conversations ne sont jamais partagées."
     },
     "states": {
       "loading": "Chargement des informations de continuité",
@@ -31632,7 +31661,8 @@
       "mastery_estimates": "Estimations de maîtrise",
       "accommodations_active": "Aménagements actifs",
       "assessment_history": "Historique des évaluations",
-      "iep_documents": "Documents d'accompagnement scolaire"
+      "iep_documents": "Documents d'accompagnement scolaire",
+      "conversations": "Discussions"
     },
     "previewSections": {
       "shared": "Partagé",
@@ -31692,6 +31722,29 @@
       "commitPending": "La demande est en cours d'application. Cette page vérifiera les reçus finaux.",
       "commitFailed": "La demande s'est arrêtée avec des actions incomplètes. Examinez chaque reçu avant de reprendre.",
       "previewPending": "L’aperçu n’a pas encore été généré. Générez-le pour voir ce qui changerait."
+    },
+    "destinations": {
+      "heading": "Établissement ou district de destination",
+      "searchLabel": "Rechercher par nom d'établissement ou de district",
+      "searchPlaceholder": "Saisissez au moins 2 caractères",
+      "idle": "Saisissez au moins 2 caractères pour rechercher dans l'annuaire scolaire.",
+      "loading": "Recherche dans l'annuaire scolaire…",
+      "empty": "Aucun établissement ni district pouvant être lié ne correspond à cette recherche.",
+      "error": "La recherche d'établissement n'a pas pu aboutir. Réessayez.",
+      "unavailable": "La recherche d'établissement est indisponible pour le moment ; cette demande ne peut donc pas être lancée ici. Rien n'a été demandé.",
+      "forbidden": "Vous ne pouvez pas rechercher de destinations pour cet apprenant.",
+      "kindDistrict": "District scolaire",
+      "kindSchool": "Établissement",
+      "current": "Système scolaire actuel",
+      "selected": "Destination sélectionnée",
+      "change": "Changer de destination",
+      "schoolChoice": "Établissement",
+      "anySchool": "Programme entier (aucun établissement précis)",
+      "schoolRequired": "Choisissez un établissement au sein du système scolaire actuel.",
+      "more": "Afficher plus de résultats",
+      "inboxNote": "Les administrateurs de la destination reçoivent cette demande dans leur boîte de continuité et doivent l'approuver avant tout partage.",
+      "required": "Choisissez une destination avant de créer le brouillon.",
+      "retry": "Relancer la recherche"
     }
   },
   "supportCases": {
@@ -32387,7 +32440,8 @@
         "sent": "Partagée",
         "acknowledged": "Vue",
         "routed_for_review": "Un adulte va examiner ceci",
-        "revoked": "N’est plus partagée"
+        "revoked": "N’est plus partagée",
+        "pending_review": "En attente qu’un adulte le voie"
       },
       "revoke": "Révoquer",
       "backToWork": "Retour à Mon travail",
@@ -32396,7 +32450,12 @@
       "revokeFailed": "Le partage n'a pas encore pu être arrêté. Réessaie.",
       "loadUnavailable": "Les objectifs et ta carte de soutien ne sont pas disponibles pour le moment.",
       "loadDenied": "Tu n'as pas l'autorisation d'ouvrir ces objectifs et cette carte de soutien.",
-      "loadFailed": "Nous n'avons pas pu charger tes objectifs et ta carte de soutien. Ton travail est toujours enregistré."
+      "loadFailed": "Nous n'avons pas pu charger tes objectifs et ta carte de soutien. Ton travail est toujours enregistré.",
+      "cardStale": "Ta carte de soutien a changé sur un autre appareil. Nous avons chargé la version la plus récente : vérifie-la et enregistre à nouveau.",
+      "cardSavedVersion": "Ta carte de soutien est enregistrée (version {version}).",
+      "goalStale": "Cet objectif a changé sur un autre appareil. Nous avons chargé la version la plus récente : réessaie.",
+      "serviceUnavailable": "Ma voix n’est pas joignable pour le moment. Tes mots sont toujours là : réessaie dans un instant.",
+      "notAllowed": "Tu ne peux pas modifier cela d’ici."
     },
     "entryPoints": {
       "helpChildLearn": "Aider mon enfant à apprendre",

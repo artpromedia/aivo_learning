@@ -2,11 +2,10 @@
  * PreK interim observational baseline completion (BD-3 item 5; owner
  * decision H-4 — PreK is accommodated, never floored to K and never skipped).
  *
- * Until the full play-based PreK discovery (BD-5) ships, a PreK learner's
- * /start NEVER opens a scored K-12 bank run — before this route existed,
- * parseGrade("PreK") returned null, the WHOLE bank was "in range" and a
- * 4-year-old drew grade 1–10 items. Instead the start completes immediately
- * as an OBSERVATIONAL session:
+ * A PreK learner's /start NEVER opens a scored K-12 bank run — before this
+ * route existed, parseGrade("PreK") returned null, the WHOLE bank was "in
+ * range" and a 4-year-old drew grade 1–10 items. Instead the start completes
+ * immediately as an OBSERVATIONAL session:
  *
  *   - one adaptive_baseline_sessions row, completed + finalized atomically,
  *     with zero scored items and the observational marker in its state;
@@ -17,11 +16,24 @@
  *   - the readiness snapshot + baseline.started/finalized outbox events, so
  *     projections and notifications move exactly like a measured run's.
  *
- * The child can start lessons straight away instead of being blocked or
- * mis-measured. No θ, no placement score, no fabricated measurement
- * anywhere.
+ * B07 — real PreK evidence: the result and the alignment patch now ALSO
+ * carry the per-subject PreK status DERIVED from `prek_observation_evidence`
+ * (adult-assisted observation, play discovery and first-lesson probes on the
+ * K12-5 four-state ladder): `not_measured` when no evidence exists,
+ * `emerging` or `observed_independent` when it does (pure derivation in
+ * prek-observation-evidence.ts), plus `nextSteps` naming the observation
+ * protocols still unobserved. The delivery placement itself stays the
+ * honest interim: no θ, no placement score, no fabricated measurement.
+ *
+ * Serving gate (documented, NOT flipped here): the PRE_K Nova pack
+ * (`math-prek-fall-2026`) is served through tutor-svc's existing per-band
+ * resolver, PRE_K first then the K-2 fallback. `coverageMatrix.PRE_K` stays
+ * `scaffold` because every `k12w5-prek-*` graph is `status: "draft"`
+ * (early-childhood specialist review pending, K12-5 blocker B1); production
+ * planning of PRE_K content therefore remains env-gated
+ * (`band_not_authored` unless scaffold is allowed). Nothing here relabels
+ * that gate: evidence can be recorded and read regardless.
  */
-import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { adaptiveBaselineSessions, learners, enqueueAdaptiveEvent } from "@aivo/db";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
@@ -31,9 +43,30 @@ import {
   type LoadedBaselineReadiness,
 } from "./baseline-readiness.js";
 import { buildPrekObservationalAlignmentPatch } from "./curriculum-alignment.js";
+import {
+  derivePrekStatuses,
+  loadPrekObservations,
+  prekNextSteps,
+  prekStatusMap,
+  type PrekNextStep,
+  type PrekSubjectStatus,
+} from "./prek-observation-evidence.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 
 export const PREK_OBSERVATIONAL_MODE = "prek_observational_interim_v1";
+
+/** B07: the evidence-derived PreK picture that rides the observational result. */
+export interface PrekObservationSummaryForBaseline {
+  /** Subject token → derived status; `not_measured` wherever evidence is absent. */
+  statuses: Record<string, PrekSubjectStatus>;
+  evidenceCount: number;
+  /** Subjects whose status moved off `not_measured` on evidence. */
+  subjectsWithEvidence: string[];
+  /** Observation protocols (skills) still unobserved — what to watch for next. */
+  nextSteps: PrekNextStep[];
+  unobservedCount: Record<string, number>;
+  thresholds: { minSkills: number; minOccasions: number } | null;
+}
 
 export interface PrekObservationalResult {
   sessionId: string;
@@ -45,6 +78,39 @@ export interface PrekObservationalResult {
     gradeBand: "K";
     measuredBand: "PRE_K";
     status: "not_measured";
+  };
+  prekObservation: PrekObservationSummaryForBaseline;
+}
+
+/** Derive the learner's PreK picture from every evidence row they have (read-only). */
+export async function loadPrekObservationSummary(
+  db: any,
+  learnerId: string,
+): Promise<PrekObservationSummaryForBaseline> {
+  const rows = await loadPrekObservations(db, learnerId);
+  const derivations = derivePrekStatuses(
+    rows.map((r) => ({
+      skillId: r.skillId,
+      subject: r.subject,
+      level: r.level as any,
+      observedAt: r.observedAt,
+      sessionRef: r.sessionRef,
+      source: r.source,
+    })),
+  );
+  const statuses = prekStatusMap(derivations);
+  const next = prekNextSteps(derivations);
+  const first = Object.values(derivations)[0];
+  return {
+    statuses,
+    evidenceCount: rows.length,
+    subjectsWithEvidence: Object.entries(statuses)
+      .filter(([, s]) => s !== "not_measured")
+      .map(([subject]) => subject)
+      .sort(),
+    nextSteps: next.steps,
+    unobservedCount: next.unobservedCount,
+    thresholds: first?.thresholds ?? null,
   };
 }
 
@@ -62,7 +128,9 @@ export async function completePrekObservationalBaseline(
   const { learner, readinessCtx } = input;
 
   // Idempotent replay: an existing finalized observational session answers
-  // again instead of appending a duplicate.
+  // again instead of appending a duplicate. The PreK picture is re-derived
+  // from the evidence as it stands now (observations may have been recorded
+  // since the session completed).
   const [existing] = await db
     .select({ id: adaptiveBaselineSessions.id, state: adaptiveBaselineSessions.state })
     .from(adaptiveBaselineSessions)
@@ -82,83 +150,90 @@ export async function completePrekObservationalBaseline(
       itemsAnswered: 0,
       mode: PREK_OBSERVATIONAL_MODE,
       placement: { gradeBand: "K", measuredBand: "PRE_K", status: "not_measured" },
+      prekObservation: await loadPrekObservationSummary(db, learner.id),
     };
   }
 
   const now = new Date();
-  const sessionId: string = await db.transaction(async (tx: any) => {
-    const [session] = await tx
-      .insert(adaptiveBaselineSessions)
-      .values({
-        tenantId: learner.tenantId,
+  const { sessionId, prekObservation } = await db.transaction(
+    async (tx: any): Promise<{ sessionId: string; prekObservation: PrekObservationSummaryForBaseline }> => {
+      const [session] = await tx
+        .insert(adaptiveBaselineSessions)
+        .values({
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+          status: "completed",
+          startedAt: now,
+          completedAt: now,
+          finalizedAt: now,
+          state: {
+            observational: PREK_OBSERVATIONAL_MODE,
+            bankParams: { gradeBand: learner.gradeLevel ?? "PreK", countPerSubject: 0 },
+            itemsAnswered: 0,
+            ...(input.accessPreferences ? { accessPreferences: input.accessPreferences } : {}),
+            ...(input.accessContext ? { accessContext: input.accessContext } : {}),
+          },
+          requirementSetId: readinessCtx.set.id,
+          requirementSetVersion: readinessCtx.set.version,
+          policyHash: readinessCtx.set.policyHash,
+        })
+        .returning();
+
+      const snap = await persistReadinessSnapshot(tx, {
+        learner,
+        readiness: readinessCtx.readiness,
+        trigger: "baseline_start",
+        sessionId: session.id,
+      });
+      await tx
+        .update(adaptiveBaselineSessions)
+        .set({ readinessSnapshotId: snap.id })
+        .where(eq(adaptiveBaselineSessions.id, session.id));
+
+      // The honest PreK interim placement — nothing measured, nothing faked —
+      // plus the evidence-derived PreK status (B07), still `not_measured`
+      // wherever no observation exists.
+      const summary = await loadPrekObservationSummary(tx, learner.id);
+      const [learnerRow] = await tx
+        .select({ curriculumAlignment: learners.curriculumAlignment })
+        .from(learners)
+        .where(eq(learners.id, learner.id))
+        .limit(1);
+      const patch = buildPrekObservationalAlignmentPatch({
+        currentAlignment: learnerRow?.curriculumAlignment ?? null,
+        now,
+        prekObservation: { statuses: summary.statuses, evidenceCount: summary.evidenceCount },
+      });
+      await tx
+        .update(learners)
+        .set({ curriculumAlignment: patch.alignment })
+        .where(eq(learners.id, learner.id));
+
+      const payload: BaselineLifecyclePayload = {
         learnerId: learner.id,
-        status: "completed",
-        startedAt: now,
-        completedAt: now,
-        finalizedAt: now,
-        state: {
-          observational: PREK_OBSERVATIONAL_MODE,
-          bankParams: { gradeBand: learner.gradeLevel ?? "PreK", countPerSubject: 0 },
-          itemsAnswered: 0,
-          ...(input.accessPreferences ? { accessPreferences: input.accessPreferences } : {}),
-          ...(input.accessContext ? { accessContext: input.accessContext } : {}),
-        },
+        sessionId: session.id,
         requirementSetId: readinessCtx.set.id,
         requirementSetVersion: readinessCtx.set.version,
         policyHash: readinessCtx.set.policyHash,
-      })
-      .returning();
-
-    const snap = await persistReadinessSnapshot(tx, {
-      learner,
-      readiness: readinessCtx.readiness,
-      trigger: "baseline_start",
-      sessionId: session.id,
-    });
-    await tx
-      .update(adaptiveBaselineSessions)
-      .set({ readinessSnapshotId: snap.id })
-      .where(eq(adaptiveBaselineSessions.id, session.id));
-
-    // The honest PreK interim placement — nothing measured, nothing faked.
-    const [learnerRow] = await tx
-      .select({ curriculumAlignment: learners.curriculumAlignment })
-      .from(learners)
-      .where(eq(learners.id, learner.id))
-      .limit(1);
-    const patch = buildPrekObservationalAlignmentPatch({
-      currentAlignment: learnerRow?.curriculumAlignment ?? null,
-      now,
-    });
-    await tx
-      .update(learners)
-      .set({ curriculumAlignment: patch.alignment })
-      .where(eq(learners.id, learner.id));
-
-    const payload: BaselineLifecyclePayload = {
-      learnerId: learner.id,
-      sessionId: session.id,
-      requirementSetId: readinessCtx.set.id,
-      requirementSetVersion: readinessCtx.set.version,
-      policyHash: readinessCtx.set.policyHash,
-      readinessSnapshotId: snap.id,
-    };
-    for (const eventType of [EVENTS.BASELINE_STARTED, EVENTS.BASELINE_FINALIZED]) {
-      await enqueueAdaptiveEvent(tx, {
-        tenantId: learner.tenantId,
-        learnerId: learner.id,
-        eventType,
-        aggregateType: "adaptive_baseline_session",
-        aggregateId: session.id,
-        payload: payload as unknown as Record<string, unknown>,
-        sourceService: "assessment-svc",
-        audience: "brain-svc",
-        targetPath: BRAIN_READINESS_RECHECK_PATH,
-        idempotencyKey: `${eventType}:${session.id}`,
-      });
-    }
-    return session.id;
-  });
+        readinessSnapshotId: snap.id,
+      };
+      for (const eventType of [EVENTS.BASELINE_STARTED, EVENTS.BASELINE_FINALIZED]) {
+        await enqueueAdaptiveEvent(tx, {
+          tenantId: learner.tenantId,
+          learnerId: learner.id,
+          eventType,
+          aggregateType: "adaptive_baseline_session",
+          aggregateId: session.id,
+          payload: payload as unknown as Record<string, unknown>,
+          sourceService: "assessment-svc",
+          audience: "brain-svc",
+          targetPath: BRAIN_READINESS_RECHECK_PATH,
+          idempotencyKey: `${eventType}:${session.id}`,
+        });
+      }
+      return { sessionId: session.id, prekObservation: summary };
+    },
+  );
 
   await emitAssessmentAudit({
     db,
@@ -168,7 +243,12 @@ export async function completePrekObservationalBaseline(
     learnerId: learner.id,
     resourceId: sessionId,
     resourceType: "adaptive_baseline_session",
-    details: { mode: PREK_OBSERVATIONAL_MODE, gradeLevel: learner.gradeLevel ?? null },
+    details: {
+      mode: PREK_OBSERVATIONAL_MODE,
+      gradeLevel: learner.gradeLevel ?? null,
+      prekEvidenceCount: prekObservation.evidenceCount,
+      prekSubjectsWithEvidence: prekObservation.subjectsWithEvidence,
+    },
   });
 
   return {
@@ -178,5 +258,6 @@ export async function completePrekObservationalBaseline(
     itemsAnswered: 0,
     mode: PREK_OBSERVATIONAL_MODE,
     placement: { gradeBand: "K", measuredBand: "PRE_K", status: "not_measured" },
+    prekObservation,
   };
 }

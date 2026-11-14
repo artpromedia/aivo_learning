@@ -2544,7 +2544,8 @@
         "entry": "Eingabe eines mathematischen Ausdrucks",
         "hint": "Tippe dorthin, wo die Antwort hingehört, oder gib sie unten ein. Beides funktioniert.",
         "lineLabel": "Zahlenstrahl von 0 bis 1",
-        "problem": "Was ist 2/3 − 1/6?"
+        "problem": "Was ist 2/3 − 1/6?",
+        "unavailable": "Die Matheaufgabe ist gerade nicht verfügbar – es wird nichts bewertet, bis der Lerndienst wieder erreichbar ist."
       },
       "pad": {
         "keep": "In meinen Notizen behalten",
@@ -22536,7 +22537,8 @@
         "scratchOpenFailed": "Der Notizblock konnte nicht geöffnet werden.",
         "scratchSaved": "Notizblock-Arbeit gespeichert.",
         "openScratchPad": "Notizblock öffnen",
-        "openingScratchPad": "Notizblock wird geöffnet…"
+        "openingScratchPad": "Notizblock wird geöffnet…",
+        "mathUnavailable": "Die Matheaufgabe ist gerade nicht verfügbar. Es wird nichts bewertet, bis der Lerndienst wieder erreichbar ist."
       },
       "teacherCalendar": {
         "title": "Kalender",
@@ -27864,6 +27866,32 @@
         "notNow": "Jetzt nicht – zurück zur Startseite",
         "error": "Ihre Einwilligung wurde nicht gespeichert. Es wurde nichts erhoben – bitte versuchen Sie es erneut."
       },
+      "accessStates": {
+        "loading": "Wir prüfen, welche Antwortwege hier funktionieren …",
+        "unavailableTitle": "Wir konnten die Antwortwege nicht prüfen",
+        "unavailableBody": "Du kannst trotzdem mit Tippen oder Schreiben anfangen. Prüfe noch einmal, um die anderen Wege zu sehen.",
+        "retryCheck": "Noch einmal prüfen",
+        "available": "Bereit",
+        "required": "Deine Erwachsenen haben das für dich eingerichtet",
+        "requiresPermission": "Braucht das Mikrofon",
+        "requiresPermissionBody": "Um durch Sprechen zu antworten, muss dieses Gerät AIVO das Mikrofon erlauben.",
+        "grantPermission": "Mikrofon erlauben",
+        "permissionDenied": "Das Mikrofon ist für AIVO auf diesem Gerät ausgeschaltet. Wähle einen anderen Antwortweg oder schalte es in den Einstellungen ein.",
+        "permissionGranted": "Mikrofon bereit",
+        "pendingReview": "Ein Erwachsener muss das bestätigen",
+        "pendingReviewBody": "Dieser Antwortweg wird zuerst mit einem Erwachsenen eingerichtet, deshalb ist er hier noch nicht wählbar.",
+        "awaitingReview": "Ein Erwachsener prüft das schon für dich.",
+        "unavailable": "Gerade nicht verfügbar",
+        "unavailableRetry": "Dieser Weg funktioniert gerade nicht. Du kannst es gleich noch einmal versuchen.",
+        "unavailableFixed": "Dieser Weg ist hier noch nicht eingerichtet.",
+        "speechConsent": "Ein Erwachsener muss zuerst zustimmen, dass deine Stimme benutzt wird.",
+        "saveFailed": "Wir konnten nicht speichern, wie du antworten möchtest. Du kannst trotzdem anfangen.",
+        "staleVersion": "Dein Antwortweg wurde auf einem anderen Gerät geändert. Wir haben die neueste Wahl geladen – prüfe sie und wähle erneut.",
+        "modeNotAvailable": "Dieser Antwortweg ist noch nicht bereit, deshalb haben wir nicht angefangen. Wähle einen anderen Weg.",
+        "readAloudSuppressed": "Diese Aufgabe kann nicht vorgelesen werden – hier geht es darum, die Buchstaben selbst zu lesen.",
+        "constructNote": "Manche Leseaufgaben können nicht vorgelesen werden, damit du selbst siehst, wie die Buchstaben klingen."
+      },
+      "modeAac": "Mit meinem AAC",
       "proctor": {
         "attributionAriaLabel": "Zuordnung der Sitzungsbegleitung",
         "attributionBanner": "Begleitet von {staffName}, beantwortet von {learnerName}",
@@ -31535,7 +31563,6 @@
       "start": "Anfrage starten",
       "history": "Anfrageverlauf",
       "noHistory": "Es gibt noch keine Kontinuitätsanfragen.",
-      "schoolLookupUnavailable": "Diese Anfrage kann hier nicht gestartet werden, da sich keine Zielschule bestimmen lässt.",
       "noActiveLink": "Es gibt keine aktive Schulverknüpfung zum Beenden."
     },
     "kinds": {
@@ -31564,7 +31591,9 @@
       "activeLinkChoice": "Aktive Schulverknüpfung {number}",
       "householdTarget": "Der Haushalt übernimmt die Zahlungsverantwortung.",
       "householdPayer": "Aivo-Haushalt",
-      "sponsorUnavailable": "Änderungen bei schulfinanzierten Zahlungen benötigen ein Verzeichnis der empfangenden Schule."
+      "sponsorUnavailable": "Änderungen bei schulfinanzierten Zahlungen benötigen ein Verzeichnis der empfangenden Schule.",
+      "scopeHeading": "Zu teilende Informationen",
+      "scopeHelp": "Nur die ausgewählten Datensätze können geteilt werden. Gespräche werden nie geteilt."
     },
     "states": {
       "loading": "Kontinuitätsinformationen werden geladen",
@@ -31632,7 +31661,8 @@
       "mastery_estimates": "Lernstandsschätzungen",
       "accommodations_active": "Aktive Anpassungen",
       "assessment_history": "Bewertungsverlauf",
-      "iep_documents": "Dokumente zur Lernunterstützung"
+      "iep_documents": "Dokumente zur Lernunterstützung",
+      "conversations": "Gespräche"
     },
     "previewSections": {
       "shared": "Geteilt",
@@ -31692,6 +31722,29 @@
       "commitPending": "Die Anfrage wird angewendet. Diese Seite prüft die abschließenden Belege.",
       "commitFailed": "Die Anfrage wurde mit unvollständigen Aktionen angehalten. Prüfen Sie jeden Beleg, bevor Sie fortfahren.",
       "previewPending": "Die Vorschau wurde noch nicht erstellt. Erstellen Sie sie, um zu sehen, was sich ändern würde."
+    },
+    "destinations": {
+      "heading": "Zielschule oder Zielbezirk",
+      "searchLabel": "Nach Schul- oder Bezirksnamen suchen",
+      "searchPlaceholder": "Mindestens 2 Zeichen eingeben",
+      "idle": "Geben Sie mindestens 2 Zeichen ein, um das Schulverzeichnis zu durchsuchen.",
+      "loading": "Schulverzeichnis wird durchsucht…",
+      "empty": "Keine verknüpfbare Schule und kein Bezirk passt zu dieser Suche.",
+      "error": "Die Schulsuche konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+      "unavailable": "Die Schulsuche ist derzeit nicht verfügbar, daher kann diese Anfrage hier nicht gestartet werden. Es wurde nichts angefragt.",
+      "forbidden": "Sie können für diesen Lernenden keine Ziele suchen.",
+      "kindDistrict": "Bezirk",
+      "kindSchool": "Schule",
+      "current": "Aktuelles Schulsystem",
+      "selected": "Ausgewähltes Ziel",
+      "change": "Ziel ändern",
+      "schoolChoice": "Schule",
+      "anySchool": "Gesamtes Programm (keine bestimmte Schule)",
+      "schoolRequired": "Wählen Sie eine Schule innerhalb des aktuellen Schulsystems.",
+      "more": "Weitere Ergebnisse anzeigen",
+      "inboxNote": "Die Verwaltung des Ziels erhält diese Anfrage in ihrem Kontinuitäts-Posteingang und muss sie genehmigen, bevor etwas geteilt wird.",
+      "required": "Wählen Sie ein Ziel, bevor Sie den Entwurf erstellen.",
+      "retry": "Suche erneut versuchen"
     }
   },
   "supportCases": {
@@ -32387,7 +32440,8 @@
         "sent": "Geteilt",
         "acknowledged": "Gesehen",
         "routed_for_review": "Wird von einem Erwachsenen angesehen",
-        "revoked": "Nicht mehr geteilt"
+        "revoked": "Nicht mehr geteilt",
+        "pending_review": "Wartet darauf, dass ein Erwachsener es ansieht"
       },
       "revoke": "Widerrufen",
       "backToWork": "Zurück zu Meine Arbeit",
@@ -32396,7 +32450,12 @@
       "revokeFailed": "Das Teilen konnte noch nicht beendet werden. Versuche es erneut.",
       "loadUnavailable": "Ziele und deine Unterstützungskarte sind gerade nicht verfügbar.",
       "loadDenied": "Du hast keine Berechtigung, diese Ziele und diese Unterstützungskarte zu öffnen.",
-      "loadFailed": "Wir konnten deine Ziele und deine Unterstützungskarte nicht laden. Deine Arbeit ist weiterhin gespeichert."
+      "loadFailed": "Wir konnten deine Ziele und deine Unterstützungskarte nicht laden. Deine Arbeit ist weiterhin gespeichert.",
+      "cardStale": "Deine Unterstützungskarte wurde auf einem anderen Gerät geändert. Wir haben die neueste Version geladen – prüfe sie und speichere erneut.",
+      "cardSavedVersion": "Deine Unterstützungskarte ist gespeichert (Version {version}).",
+      "goalStale": "Dieses Ziel wurde auf einem anderen Gerät geändert. Wir haben die neueste Version geladen – versuche es erneut.",
+      "serviceUnavailable": "Meine Stimme ist gerade nicht erreichbar. Deine Worte sind noch da – versuche es gleich noch einmal.",
+      "notAllowed": "Das kannst du von hier aus nicht ändern."
     },
     "entryPoints": {
       "helpChildLearn": "Mein Kind beim Lernen unterstützen",

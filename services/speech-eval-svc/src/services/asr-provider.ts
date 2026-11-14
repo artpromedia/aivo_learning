@@ -105,6 +105,8 @@ interface AiSvcTranscribeResponse {
   language?: string | null;
   model?: string;
   duration_ms?: number | null;
+  /** B10: the backing ASR's own confidence in [0, 1], when it reports one. */
+  confidence?: number | null;
 }
 
 /**
@@ -173,6 +175,11 @@ export class AiSvcTranscribeProvider implements AsrProvider {
           language: input.language,
           durationMs: typeof json.duration_ms === "number" ? json.duration_ms : undefined,
         },
+        // Only a REAL reported confidence is forwarded (the attempts route
+        // maps a low one to `uncertain`); absent stays absent — never invented.
+        ...(typeof json.confidence === "number" && Number.isFinite(json.confidence) && json.confidence >= 0 && json.confidence <= 1
+          ? { confidence: json.confidence }
+          : {}),
       };
     } catch (err) {
       return {

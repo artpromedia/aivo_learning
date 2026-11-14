@@ -959,6 +959,100 @@ describe("POST /api/tutor/agent/session/open", () => {
     assert.equal(openedAudit(captured)!.details.openBindingState, "conversation_only");
   });
 
+  // ── B05/B06: canonical per-subject level + honest plan readiness ──────
+  it("B05: the open response and audit carry the per-subject planning band, not the brain's general grade", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: {
+        functioning_level_profile: { level: "STANDARD", deliveryLevels: { math: "5" } },
+        grade_band: "7",
+      },
+    });
+    const res = await app.inject({ method: "POST", url: "/api/tutor/agent/session/open", payload: openPayload() });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as { instructionalLevel: Record<string, unknown>; planReadiness: Record<string, unknown> };
+    assert.equal(body.instructionalLevel.planningBand, "5", "math is planned at its own level");
+    assert.notEqual(body.instructionalLevel.planningBandSource, "trusted_service_override");
+    const audit = openedAudit(captured)!;
+    assert.equal(audit.details.planningBand, "5");
+    assert.ok(typeof audit.details.teachingMode === "string");
+  });
+
+  it("B06: an assigned lesson with no valid objective binding is conversation-only with an actionable recovery", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage" }), // lessonRunId "run-1" is no real run
+    });
+    assert.equal(res.statusCode, 200, "the session still opens");
+    const body = res.json() as { rung: string; degradedReason: string | null; planReadiness: Record<string, unknown> };
+    // SG12 owns the open `rung`: with no bound plan the OPEN claim is
+    // "conversation" (the per-turn model ladder rung on agentState stays
+    // "full"); B06's plan readiness rides alongside it.
+    assert.equal(body.rung, "conversation", "no bound plan is never claimed as a full open");
+    assert.equal(body.degradedReason, "lesson_run_not_found");
+    const opened = captured.sessionInserts[0] as { agentState: { ladder: { rung: string } } };
+    assert.equal(opened.agentState.ladder.rung, "full", "the model ladder rung is unchanged");
+    assert.equal(body.planReadiness.teachingMode, "conversation_only");
+    assert.equal(body.planReadiness.assigned, true);
+    assert.equal(body.planReadiness.canCompleteAsTaught, false);
+    assert.equal(body.planReadiness.outcome, "objective_unmapped");
+    assert.equal((body.planReadiness.recovery as { action: string }).action, "reassign_objective");
+    assert.equal(openedAudit(captured)!.details.teachingMode, "conversation_only");
+  });
+
+  it("B06: a bound plan reports target_bound readiness", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+      lessonRunRows,
+      lessonPlanRows: lessonPlanRows("ccss-ela.K.RF.2"),
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage", lessonRunId: LESSON_RUN }),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const body = res.json() as { planReadiness: Record<string, unknown> };
+    assert.equal(body.planReadiness.teachingMode, "target_bound");
+    assert.equal(body.planReadiness.canCompleteAsTaught, true);
+    assert.equal(captured.planInserts.length, 1);
+    const planAudit = captured.auditInserts.find((a) => a.eventType === "TUTOR_LEARNING_PLAN_CREATED") as { details: Record<string, unknown> };
+    assert.equal(planAudit.details.planningBand, "K");
+    assert.equal(planAudit.details.planningBandSource, "trusted_service_override");
+  });
+
+  it("B06: a NON_VERBAL learner is not silently negotiated to a verbal level without a verified response method", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "NON_VERBAL" }, grade_band: "K" },
+    });
+    const res = await app.inject({ method: "POST", url: "/api/tutor/agent/session/open", payload: openPayload({ tutorKey: "sage" }) });
+    const body = res.json() as Record<string, any>;
+    if (res.statusCode === 200) {
+      // The tutor supports the level directly: exact, no negotiation.
+      assert.equal(body.functioningLevelNegotiation.kind, "exact");
+    } else {
+      assert.equal(res.statusCode, 409, res.body);
+      assert.equal(body.code, "functioning_level_unsupported");
+      assert.equal(body.requestedLevel, "NON_VERBAL");
+      assert.equal(captured.sessionInserts.length, 0, "no session row for a refused negotiation");
+    }
+  });
+
   it("open still serves when no reviewed pack matches the pinned band (no plan, no refusal)", async () => {
     const app = makeApp({ sessionRow: null, captured, aiScript: [] });
     const res = await app.inject({

@@ -4310,398 +4310,6 @@
    "rows": [
     {
      "subject": "art",
-     "level": "K",
-     "subDomain": "color",
-     "universeEntry": "u.art.aivo.color.k.mix-two-primaries",
-     "skillId": "aivo.art.k.mix-two-primaries",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With red, yellow, and blue paint available, combines a chosen pair, then points, matches a swatch, or uses AAC to identify the resulting color.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "color",
-     "universeEntry": "u.art.aivo.color.k.pick-colors-purpose",
-     "skillId": "aivo.art.k.pick-colors-purpose",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For a chosen subject, selects two color swatches by pointing or AAC and applies those colors to the intended parts; imaginative colors are accepted when the choice is deliberate.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "color",
-     "universeEntry": "u.art.aivo.color.k.sort-light-dark",
-     "skillId": "aivo.art.k.sort-light-dark",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given six clearly different value cards from one hue family, places or eye-gazes each into a light or dark group; receives high-contrast samples and does not need to name the hue.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "composition",
-     "universeEntry": "u.art.aivo.composition.k.arrange-before-gluing",
-     "skillId": "aivo.art.k.arrange-before-gluing",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With movable picture pieces, demonstrates top and bottom placements and one overlap, then indicates a preferred arrangement by pointing or AAC before attaching it.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "composition",
-     "universeEntry": "u.art.aivo.composition.k.place-main-subject",
-     "skillId": "aivo.art.k.place-main-subject",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From differently sized cutouts of a chosen subject, selects one that occupies most of the page and positions it with room for recognizable features; drawing or directed placement also counts.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "creative-process",
-     "universeEntry": "u.art.aivo.creative-process.k.add-second-sitting",
-     "skillId": "aivo.art.k.add-second-sitting",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a planned break, retrieves or selects the saved piece and adds a chosen mark, part, or color, using direct making or AAC-directed assistance.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "creative-process",
-     "universeEntry": "u.art.aivo.creative-process.k.pick-subject-first",
-     "skillId": "aivo.art.k.pick-subject-first",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Before materials are used, selects a subject from an accessible picture/object menu or supplies an original idea through drawing, gesture, or AAC; first marks or placements relate to that selection.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "creative-process",
-     "universeEntry": "u.art.aivo.creative-process.k.signal-work-done",
-     "skillId": "aivo.art.k.signal-work-done",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Examines the current piece, indicates finished or more-work through pointing, gesture, or AAC, and places or directs the piece into the corresponding tray.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "elements-principles",
-     "universeEntry": "u.art.aivo.elements-principles.k.build-shape-picture",
-     "skillId": "aivo.art.k.build-shape-picture",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Arranges precut or digital shapes into a chosen recognizable subject and identifies the parts by pointing or AAC, such as a circle head and triangle ears.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "elements-principles",
-     "universeEntry": "u.art.aivo.elements-principles.k.draw-named-lines",
-     "skillId": "aivo.art.k.draw-named-lines",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After viewing straight, curved, and zigzag examples, produces each path in one image with a drawing tool or switch-accessible line tool and matches each path to its example.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "elements-principles",
-     "universeEntry": "u.art.aivo.elements-principles.k.rub-paired-textures",
-     "skillId": "aivo.art.k.rub-paired-textures",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Creates rubbings from two safe textured objects using a crayon or adapted holder, then points or matches each rubbing to its source; a helper may stabilize paper without choosing the match.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "media-making",
-     "universeEntry": "u.art.aivo.media-making.k.control-paint-brush",
-     "skillId": "aivo.art.k.control-paint-brush",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Paints or directs one line and one filled shape, cleans the brush with a demonstrated rinse or wipe before changing colors, and checks that the new paint is not unintentionally mixed.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "media-making",
-     "universeEntry": "u.art.aivo.media-making.k.glue-collage-flat",
-     "skillId": "aivo.art.k.glue-collage-flat",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Uses an adapted applicator or directs a helper to spread a thin adhesive layer, presses two pieces flat, and checks for a lifting corner by pointing or touch.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
-     "level": "K",
-     "subDomain": "media-making",
-     "universeEntry": "u.art.aivo.media-making.k.join-clay-pieces",
-     "skillId": "aivo.art.k.join-clay-pieces",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With soft clay, presses a joint and blends across its seam using fingers or an adapted tool; gently lifts the joined form and indicates whether it held.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "creative-arts-k-fall-2026",
-      "creative-arts-k2-fall-2026",
-      "creative-arts-prek-fall-2026",
-      "creative-arts-prek-protocols-fall-2026",
-      "muse-creative-arts-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "art",
      "level": "1",
      "subDomain": "art-history-culture",
      "universeEntry": "u.art.aivo.art-history-culture.1.match-art-purpose",
@@ -4724,6 +4332,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4752,6 +4361,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4780,6 +4390,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4808,6 +4419,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4836,6 +4448,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4864,6 +4477,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4892,6 +4506,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4920,6 +4535,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4948,6 +4564,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -4976,6 +4593,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5004,6 +4622,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5032,6 +4651,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5060,6 +4680,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5088,6 +4709,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5116,6 +4738,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5144,6 +4767,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5172,6 +4796,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5200,6 +4825,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5228,6 +4854,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5256,6 +4883,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5284,6 +4912,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5312,6 +4941,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5340,6 +4970,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5368,6 +4999,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5396,6 +5028,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5424,6 +5057,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5452,6 +5086,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5480,6 +5115,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5508,6 +5144,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5536,6 +5173,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5564,6 +5202,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5592,6 +5231,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []
@@ -5620,6 +5260,7 @@
       "creative-arts-prek-protocols-fall-2026",
       "creative-arts-k-fall-2026",
       "creative-arts-k2-fall-2026",
+      "creative-arts-k-lessons-fall-2026",
       "muse-creative-arts-k2-starter"
      ],
      "templates": []

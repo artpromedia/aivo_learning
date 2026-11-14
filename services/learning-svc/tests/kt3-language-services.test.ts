@@ -40,12 +40,17 @@ test("answer locale: lesson.languages first, then the serve's languageContext, e
   assert.deepEqual(answerNumeralLocale(null, { languageContext: { instructionLanguage: "pt-BR" } }), { answerLocale: "pt" });
 });
 
-test("NOVA-RATIO: English is unchanged — a typed string cell is incorrect", () => {
+test("NOVA-RATIO: English reads a typed cell through the safe rational reader; locale commas and prose stay incorrect", () => {
+  // B12: 1/2, 2/4, 0.5 and .5 are one answer in an English lesson (no eval,
+  // item-defined precision). What is UNCHANGED: a comma decimal is never
+  // read in English, and prose is never a number.
   const s = DOMAIN_SCORERS["NOVA-RATIO@v1"]!;
   const key = { cells: { a: 0.5 }, tolerance: 0 };
   assert.equal(s({ cells: { a: 0.5 } }, key), "correct");
-  assert.equal(s({ cells: { a: "0.5" } }, key), "incorrect");
-  assert.equal(s({ cells: { a: "0.5" } }, key, { answerLocale: "en" }), "incorrect");
+  assert.equal(s({ cells: { a: "0.5" } }, key), "correct");
+  assert.equal(s({ cells: { a: "1/2" } }, key, { answerLocale: "en" }), "correct");
+  assert.equal(s({ cells: { a: "0,5" } }, key, { answerLocale: "en" }), "incorrect");
+  assert.equal(s({ cells: { a: "half" } }, key, { answerLocale: "en" }), "incorrect");
 });
 
 test("NOVA-RATIO: a German, Arabic or Hindi lesson reads the typed cell in its locale", () => {

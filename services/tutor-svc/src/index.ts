@@ -22,6 +22,7 @@ import { registerEfRoutes } from "./routes/ef.js";
 import { registerTutorSessionRoutes } from "./routes/tutorSession.js";
 import { registerAgentSessionRoutes } from "./routes/agentSession.js";
 import { registerLearningPlanRoutes } from "./routes/learningPlan.js";
+import { registerKLessonRoutes } from "./routes/kLessons.js";
 import { registerAgentOpsRoutes } from "./routes/agentOps.js";
 import { registerAgentAvailabilityRoute } from "./routes/agentAvailability.js";
 import { registerTutorSurfaceRoutes } from "./routes/tutorSurface.js";
@@ -31,6 +32,7 @@ import { registerReceiptConfirmationRoute } from "./routes/receiptConfirmation.j
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerInternalRepresentationRoutes } from "./routes/internalRepresentations.js";
 import { registerInternalLessonPersonalizationRoutes } from "./routes/internalLessonPersonalization.js";
+import { registerInternalCodeRunRoutes } from "./routes/internalCodeRuns.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
@@ -116,6 +118,10 @@ export async function buildApp() {
   // 14-Tutor Agentic Completeness: pre-session learning plans, the
   // server-authoritative replan, and post-session outcome records.
   registerLearningPlanRoutes(app, db);
+  // K2/K5: kindergarten lesson sessions — deterministic authored K content
+  // served step by step (server-scored), try-at-home tasks, and the
+  // internal progress feed learning-svc's K projection reads.
+  registerKLessonRoutes(app, db);
   // All-Tutors program: per-tutor ops (readiness matrix, pause/kill,
   // trace review) + the availability probe lesson-shell prepare consults.
   registerAgentOpsRoutes(app, db);
@@ -130,6 +136,10 @@ export async function buildApp() {
   // stop/pause/caution/fatigue are decided in exactly one place.
   registerInternalRepresentationRoutes(app, db);
   registerInternalLessonPersonalizationRoutes(app, db);
+  // B10: assessed-code receipts for Pixel — learning-svc runs an item's
+  // declared test cases through the real sandboxed runner here and scores
+  // from the versioned receipt (fail-closed without CODE_RUNNER_MODE).
+  registerInternalCodeRunRoutes(app);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
   // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside

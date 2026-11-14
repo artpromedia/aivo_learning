@@ -17,6 +17,7 @@ import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 import { OversightPanel } from "@/components/oversight/OversightPanel";
 import { GuardianParticipationCard } from "@/components/measurement/GuardianParticipationCard";
 import { LearnerSupportCasesCard } from "@/components/shared/LearnerSupportCasesCard";
+import { KParentProgressMount } from "@/components/parent/KParentProgressMount";
 
 export default function OverviewTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
@@ -59,6 +60,8 @@ export default function OverviewTab() {
         <p className="mt-2 text-sm leading-relaxed text-muted">{t("purpose")}</p>
       </header>
       <LevelVsGradeStrip learnerId={learnerId} name={name} recommendationsHref="#recommendations" />
+      {/* K4: Kindergarten progress — renders only for a K learner (placement measuredBand === "K"). */}
+      <KParentProgressMount learnerId={learnerId} learnerName={name} />
       <div className="grid grid-cols-2 gap-3.5 xl:grid-cols-4">
         {kpis.map((k) => (
           <div key={k.label} className="rounded-card border border-default bg-card p-4">

@@ -31,8 +31,17 @@ import {
   domainResponseReviews,
   isWholeLearnerSensitiveTopic,
 } from "@aivo/db";
-import { domainScorerFor, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
+import { domainScorerFor, PIXEL_CODE_SCHEMA, SCORER_VERSION, type DomainScoreResult } from "./domain-scorers.js";
 import type { NumeralLocaleContext } from "@aivo/i18n-contract/numerals";
+import {
+  codeRunBindingEquals,
+  codeRunSourceDigest,
+  isCodeRunLanguage,
+  normalizeDeclaredCases,
+  parseCodeRunReceipt,
+  type CodeRunBinding,
+} from "@aivo/security";
+import type { CodeRunnerClient } from "./code-run-client.js";
 
 export interface WholeLearnerItemIssue {
   code: "policy_topic_required" | "policy_topic_mismatch";
@@ -129,7 +138,49 @@ export interface DomainScoreOutcome {
   correct: boolean | null;
   replayed: boolean;
   responseId: string;
+  /**
+   * B10: the persisted `domain_item_responses.evidence` for this attempt —
+   * for PIXEL-CODE the verified assessed-code receipt (or the typed reason
+   * none could be obtained). Undefined for schemas without evidence.
+   */
+  evidence?: unknown;
 }
+
+/** B10: the `evidence` column payload an assessed-code attempt persists. */
+export const ASSESSED_CODE_EVIDENCE_VERSION = "assessed-code-evidence@v1";
+export type AssessedCodeEvidence =
+  | {
+      kind: "code_run_receipt";
+      evidenceVersion: typeof ASSESSED_CODE_EVIDENCE_VERSION;
+      itemId: string;
+      itemKey: string;
+      itemVersion: number;
+      runnerVersion: string;
+      receiptId: string;
+      receiptDigest: string;
+      sourceDigest: string;
+      binding: CodeRunBinding;
+      /** The full verified receipt (inputs + recorded outputs per case). */
+      receipt: unknown;
+    }
+  | {
+      kind: "code_run";
+      evidenceVersion: typeof ASSESSED_CODE_EVIDENCE_VERSION;
+      itemId: string;
+      itemKey: string;
+      itemVersion: number;
+      /**
+       * no_program — the submission carried no program text;
+       * language_undeclared — neither the submission nor the key names a runner language;
+       * runner_unavailable — tutor-svc's fail-closed runner (or topology) refused → inconclusive;
+       * receipt_unverifiable — the returned receipt failed its digest/shape check;
+       * binding_mismatch — the receipt was issued for another task/item/version/session;
+       * source_mismatch — the receipt ran a different program than submitted.
+       */
+      status: "no_program" | "language_undeclared" | "runner_unavailable" | "receipt_unverifiable" | "binding_mismatch" | "source_mismatch";
+      reason?: string;
+      detail?: string;
+    };
 
 const CALIBRATION_MIN_ATTEMPTS = 30;
 const CALIBRATION_LOW = 0.1;
@@ -230,13 +281,19 @@ export async function scoreBankedDomainResponse(
     idempotencyKey: string;
     /** K-T3: the answer locale and the learner's response language (typed numeric cells). */
     numeralLocale?: NumeralLocaleContext;
+    /**
+     * B10: the sandboxed runner a PIXEL-CODE item's declared tests run
+     * through (tutor-svc internal route). Absent → the runner is treated as
+     * unavailable and the attempt is recorded `inconclusive`, never scored.
+     */
+    codeRunner?: CodeRunnerClient;
   },
 ): Promise<DomainScoreOutcome> {
   // Scoped replay: the client-chosen idempotency key (attempt clientEventId)
   // is only authoritative within its (tenant, session, step) — the same key
   // from another learner's session is a different attempt entirely.
   const [prior] = await db
-    .select({ id: domainItemResponses.id, result: domainItemResponses.result, itemId: domainItemResponses.itemId, scorerVersion: domainItemResponses.scorerVersion, itemVersion: domainItemResponses.itemVersion })
+    .select({ id: domainItemResponses.id, result: domainItemResponses.result, itemId: domainItemResponses.itemId, scorerVersion: domainItemResponses.scorerVersion, itemVersion: domainItemResponses.itemVersion, evidence: domainItemResponses.evidence })
     .from(domainItemResponses)
     .where(and(
       eq(domainItemResponses.tenantId, input.tenantId),
@@ -256,11 +313,12 @@ export async function scoreBankedDomainResponse(
       correct: result === "correct" ? true : result === "incorrect" ? false : null,
       replayed: true,
       responseId: prior.id,
+      ...(prior.evidence != null ? { evidence: prior.evidence } : {}),
     };
   }
 
   const item = await loadDomainItem(db, input.itemKey, input.itemVersion);
-  const record = async (result: DomainScoreOutcome["result"], scorerVersion: string | null, scoredAt: Date | null) => {
+  const record = async (result: DomainScoreOutcome["result"], scorerVersion: string | null, scoredAt: Date | null, evidence?: unknown) => {
     const [row] = await db
       .insert(domainItemResponses)
       .values({
@@ -275,6 +333,7 @@ export async function scoreBankedDomainResponse(
         result,
         scoredAt,
         idempotencyKey: input.idempotencyKey,
+        ...(evidence !== undefined ? { evidence } : {}),
       })
       .returning({ id: domainItemResponses.id });
     return row.id as string;
@@ -316,9 +375,33 @@ export async function scoreBankedDomainResponse(
     return { itemId: item.id, itemVersion: item.version, scorerVersion: null, result: "recorded", feedsMastery: false, correct: null, replayed: false, responseId };
   }
 
-  const result = scorer(input.response, item.answerKey as Record<string, unknown>, input.numeralLocale);
+  // B10: a PIXEL-CODE submission is scored from a receipt the RUNNER issued
+  // for this exact program, under this exact task binding — obtained here,
+  // server-side, from the item's server-only declared tests. The client's
+  // own execution output (or any receipt it sends) is never what is scored.
+  let scoredValue: unknown = input.response;
+  let evidence: AssessedCodeEvidence | undefined;
+  if (item.schema === PIXEL_CODE_SCHEMA) {
+    const prepared = await prepareAssessedCodeResponse(
+      input.response,
+      item,
+      {
+        tenantId: input.tenantId,
+        learnerId: input.learnerId,
+        sessionId: input.sessionId,
+        stepId: input.stepId,
+        itemKey: input.itemKey,
+        itemVersion: input.itemVersion,
+      },
+      input.codeRunner ?? null,
+    );
+    scoredValue = prepared.value;
+    evidence = prepared.evidence;
+  }
+
+  const result = scorer(scoredValue, item.answerKey as Record<string, unknown>, input.numeralLocale);
   const feedsMastery = result === "correct" || result === "incorrect";
-  const responseId = await record(result, SCORER_VERSION, new Date());
+  const responseId = await record(result, SCORER_VERSION, new Date(), evidence);
   if (feedsMastery) await updateCalibrationStats(db, item, result === "correct");
   return {
     itemId: item.id,
@@ -329,6 +412,92 @@ export async function scoreBankedDomainResponse(
     correct: feedsMastery ? result === "correct" : null,
     replayed: false,
     responseId,
+    ...(evidence !== undefined ? { evidence } : {}),
+  };
+}
+
+/**
+ * B10 — obtain and verify the assessed-code receipt for one PIXEL-CODE
+ * submission. Returns the value the scorer reads (the submission with the
+ * verified `receipt` attached, or marked `runnerUnavailable`) and the
+ * evidence row payload. Nothing here decides correctness: the scorer judges
+ * the receipt's recorded outputs against the key's declared cases.
+ *
+ *   - no `program` string → the scorer's `malformed` (evidence no_program);
+ *   - no runner language on the submission or the key → malformed;
+ *   - invalid declared tests on the key → the scorer's `invalid` (no run);
+ *   - runner absent/unavailable/unreachable → `inconclusive`;
+ *   - a receipt whose digest, binding or source digest does not match →
+ *     the scorer's `malformed` (the receipt is dropped, its reason kept).
+ */
+async function prepareAssessedCodeResponse(
+  value: unknown,
+  item: DomainItemRow,
+  binding: CodeRunBinding,
+  runner: CodeRunnerClient | null,
+): Promise<{ value: unknown; evidence: AssessedCodeEvidence }> {
+  const base = { evidenceVersion: ASSESSED_CODE_EVIDENCE_VERSION, itemId: item.id, itemKey: item.itemKey, itemVersion: item.version } as const;
+  const submitted = isRecord(value) ? value : {};
+  const program = typeof submitted.program === "string" && submitted.program.trim() !== "" ? submitted.program : null;
+  if (!program) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "no_program" } };
+  }
+  const key = isRecord(item.answerKey) ? item.answerKey : {};
+  const language = isCodeRunLanguage(submitted.language) ? submitted.language : isCodeRunLanguage(key.language) ? key.language : null;
+  if (!language) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "language_undeclared" } };
+  }
+  const declared = normalizeDeclaredCases(key.tests);
+  if (!declared) {
+    // The scorer reports the key defect (`invalid`); nothing is run for it.
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "runner_unavailable", reason: "key_tests_invalid" } };
+  }
+  if (!runner) {
+    return {
+      value: { ...submitted, receipt: null, runnerUnavailable: true },
+      evidence: { kind: "code_run", ...base, status: "runner_unavailable", reason: "no_runner_configured" },
+    };
+  }
+  let outcome: Awaited<ReturnType<CodeRunnerClient["run"]>>;
+  try {
+    outcome = await runner.run({ language, source: program, binding, cases: declared });
+  } catch (err) {
+    outcome = { ok: false, code: "code_runner_unreachable", detail: err instanceof Error ? err.message : String(err) };
+  }
+  if (!outcome.ok) {
+    return {
+      value: { ...submitted, receipt: null, runnerUnavailable: true },
+      evidence: {
+        kind: "code_run",
+        ...base,
+        status: "runner_unavailable",
+        reason: outcome.code,
+        ...(outcome.detail ? { detail: outcome.detail.slice(0, 300) } : {}),
+      },
+    };
+  }
+  const receipt = parseCodeRunReceipt(outcome.receipt);
+  if (!receipt) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "receipt_unverifiable" } };
+  }
+  if (!codeRunBindingEquals(receipt.binding, binding)) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "binding_mismatch" } };
+  }
+  if (receipt.sourceDigest !== codeRunSourceDigest(program) || receipt.language !== language) {
+    return { value: { ...submitted, receipt: null }, evidence: { kind: "code_run", ...base, status: "source_mismatch" } };
+  }
+  return {
+    value: { ...submitted, language, receipt },
+    evidence: {
+      kind: "code_run_receipt",
+      ...base,
+      runnerVersion: receipt.runnerVersion,
+      receiptId: receipt.receiptId,
+      receiptDigest: receipt.digest,
+      sourceDigest: receipt.sourceDigest,
+      binding: receipt.binding,
+      receipt,
+    },
   };
 }
 
@@ -355,11 +524,132 @@ export async function countNotYetResponses(
 }
 
 /**
- * Adult review confirm/reject. A CONFIRMED decision REQUIRES an explicit
- * boolean `score.correct` — a missing score is a 400, never a silent
- * incorrect — and emits one mastery observation through the SAME outbox
- * path the lesson uses (source `adult_review`, reviewer id + rubric version
- * in the evidence). A repeated decide still 409s before any emit.
+ * B03 — the canonical skill binding of a reviewed response, resolved from the
+ * ORIGINAL lesson session the response was recorded in, never from the
+ * response's step id. `domain_item_responses.step_id` is a shell step id
+ * ("s3"); the mastery graph keys on skill ids, so an observation written
+ * under a step id credited a node that does not exist.
+ *
+ * Resolution (the same rule the lesson completion fold uses —
+ * resolveGraphEvidenceKeying): the step's own `constructId` (a bridge/target
+ * construct IS a graph skill) → the served template's primary graph skill →
+ * the legacy display skillCode (pre-BX01 sessions only; flagged, never
+ * silently). Consistency checks before anything is decided:
+ *   - the session exists and belongs to the response's tenant AND learner;
+ *   - the step exists in the served lesson;
+ *   - the step's banked itemRef (key + version) matches the response's
+ *     item id/version — a response cannot be confirmed against a different
+ *     item version than the one it answered;
+ *   - the item's rubric version equals the rubric the review was queued
+ *     under, so a reviewer never scores under a rubric the learner was not
+ *     assessed with.
+ */
+export type ReviewSkillBinding = {
+  skillId: string;
+  /** How the skill was resolved — recorded in the observation meta. */
+  binding: "construct" | "graph_primary" | "legacy_display_code";
+  /** practice_only sessions carry no graph evidence; the review is recorded but never moves mastery. */
+  feedsMastery: boolean;
+  subject: string | null;
+  templateId: string | null;
+  lessonVersion: number | null;
+  sessionId: string;
+  stepId: string;
+};
+
+export type ReviewBindingFailure = { ok: false; status: 404 | 409; error: string; detail?: string };
+
+export async function resolveReviewSkillBinding(
+  db: any,
+  input: { tenantId: string; learnerId: string; sessionId: string; stepId: string; itemId: string | null; itemVersion: number; reviewRubricVersion: string | null },
+): Promise<{ ok: true; binding: ReviewSkillBinding } | ReviewBindingFailure> {
+  const { lessonSessions } = await import("@aivo/db");
+  const [row] = await db
+    .select({ id: lessonSessions.id, tenantId: lessonSessions.tenantId, learnerId: lessonSessions.learnerId, subject: lessonSessions.subject, sessionData: lessonSessions.sessionData })
+    .from(lessonSessions)
+    .where(eq(lessonSessions.id, input.sessionId))
+    .limit(1);
+  if (!row) return { ok: false, status: 404, error: "session_not_found" };
+  if (row.tenantId !== input.tenantId || row.learnerId !== input.learnerId) {
+    return { ok: false, status: 409, error: "response_session_mismatch", detail: "the response's tenant/learner do not match its lesson session" };
+  }
+  const shell = (row.sessionData as { lessonShell?: Record<string, unknown> } | null)?.lessonShell ?? null;
+  const lesson = shell?.lesson as { skillCode?: string; steps?: Array<Record<string, unknown>> } | undefined;
+  if (!shell || !lesson || !Array.isArray(lesson.steps)) return { ok: false, status: 409, error: "session_has_no_lesson" };
+  const step = lesson.steps.find((st) => st.id === input.stepId);
+  if (!step) return { ok: false, status: 409, error: "step_not_in_session", detail: `step ${input.stepId} is not part of session ${input.sessionId}` };
+
+  const itemRef = (step.domainTask as { itemRef?: { itemKey?: string; version?: number } } | undefined)?.itemRef ?? null;
+  if (input.itemId) {
+    const [item] = await db
+      .select({ id: domainItems.id, itemKey: domainItems.itemKey, version: domainItems.version, rubric: domainItems.rubric })
+      .from(domainItems)
+      .where(eq(domainItems.id, input.itemId))
+      .limit(1);
+    if (!item) return { ok: false, status: 409, error: "item_not_found" };
+    if (!itemRef || itemRef.itemKey !== item.itemKey) return { ok: false, status: 409, error: "item_binding_mismatch", detail: "the step's banked item is not the item this response answered" };
+    if (itemRef.version !== item.version || item.version !== input.itemVersion) {
+      return { ok: false, status: 409, error: "item_version_mismatch", detail: `step serves v${itemRef.version}, response recorded v${input.itemVersion}, item row is v${item.version}` };
+    }
+    const rubricVersion = isRecord(item.rubric) && typeof item.rubric.version === "string" ? item.rubric.version : null;
+    if ((rubricVersion ?? null) !== (input.reviewRubricVersion ?? null)) {
+      return { ok: false, status: 409, error: "rubric_version_changed", detail: `review queued under ${input.reviewRubricVersion ?? "no rubric"}, item now carries ${rubricVersion ?? "no rubric"}` };
+    }
+  }
+
+  const { resolveGraphEvidenceKeying } = await import("./graph-evidence.js");
+  const keying = resolveGraphEvidenceKeying({
+    lesson: lesson as never,
+    templateId: String(shell.templateId ?? ""),
+    graphSkillIds: (shell.graphSkillIds as string[] | null | undefined) ?? null,
+    evidenceRole: (shell.evidenceRole as "graph" | "practice_only" | null | undefined) ?? null,
+  });
+  const constructId = typeof step.constructId === "string" && step.constructId.length > 0 ? step.constructId : null;
+  const skillId = keying.keyOf({ stepId: input.stepId });
+  const binding: ReviewSkillBinding["binding"] = keying.practiceOnly
+    ? "legacy_display_code"
+    : constructId
+      ? "construct"
+      : keying.primaryGraphSkillId
+        ? "graph_primary"
+        : "legacy_display_code";
+  if (!skillId || skillId === input.stepId) {
+    return { ok: false, status: 409, error: "skill_binding_unresolved", detail: "no canonical skill could be resolved for this step" };
+  }
+  return {
+    ok: true,
+    binding: {
+      skillId,
+      binding,
+      feedsMastery: !keying.practiceOnly,
+      subject: typeof shell.subjectKey === "string" ? shell.subjectKey : (row.subject ?? null),
+      templateId: typeof shell.templateId === "string" ? shell.templateId : null,
+      lessonVersion: typeof shell.lessonVersion === "number" ? shell.lessonVersion : null,
+      sessionId: input.sessionId,
+      stepId: input.stepId,
+    },
+  };
+}
+
+/**
+ * Adult review confirm/reject (B04: ATOMIC). A CONFIRMED decision REQUIRES
+ * an explicit boolean `score.correct` — a missing score is a 400, never a
+ * silent incorrect.
+ *
+ * One transaction holds: the pending→decided compare-and-set on the review
+ * row (SELECT … FOR UPDATE, then UPDATE … WHERE status = 'pending' — two
+ * concurrent confirm/reject calls get exactly one winner, the loser 409s),
+ * the response result write, and the mastery observation OUTBOX row. A crash
+ * anywhere rolls all three back: there is never a decided review without its
+ * evidence, nor evidence without its decision.
+ *
+ * Evidence identity is REVIEW-scoped: the outbox idempotency key is
+ * `mastery-observations:<session>:<learner>:review:<reviewId>` and the
+ * observation event_id is `<session>:step:<stepId>:review:<reviewId>`, so
+ * two reviewed steps in one session both reach mastery (the old
+ * session-level key let the first review's row suppress the second) and a
+ * replay of one review deduplicates on its own key. `skillId` must be the
+ * CANONICAL skill from `resolveReviewSkillBinding`, never a step id.
  */
 export async function decideDomainReview(
   db: any,
@@ -368,8 +658,13 @@ export async function decideDomainReview(
     reviewerId: string;
     decision: "confirmed" | "rejected";
     score?: { correct?: unknown };
-    /** Skill the original lesson step exercised — the observation's skill_id. */
+    /** Canonical graph skill the reviewed step exercised (B03) — the observation's skill_id. */
     skillId: string;
+    /** How skillId was resolved; recorded in the observation evidence. */
+    skillBinding?: ReviewSkillBinding["binding"];
+    /** False for practice_only sessions: decided and recorded, but no mastery row. */
+    feedsMastery?: boolean;
+    subject?: string | null;
     learnerId: string;
     tenantId: string;
     sessionId: string;
@@ -377,57 +672,86 @@ export async function decideDomainReview(
     itemId: string | null;
     itemVersion: number;
   },
-): Promise<{ ok: true; confirmedResult: boolean | null } | { ok: false; status: number; error: string }> {
-  const [review] = await db
-    .select()
-    .from(domainResponseReviews)
-    .where(eq(domainResponseReviews.responseId, input.responseId))
-    .limit(1);
-  if (!review) return { ok: false, status: 404, error: "review_not_found" };
-  if (review.status !== "pending") return { ok: false, status: 409, error: "review_already_decided" };
-
+): Promise<
+  | { ok: true; confirmedResult: boolean | null; reviewId: string; masteryEnqueued: boolean; outboxIdempotencyKey: string | null }
+  | { ok: false; status: number; error: string }
+> {
+  if (input.skillId === input.stepId) {
+    return { ok: false, status: 409, error: "skill_binding_unresolved" };
+  }
   if (input.decision === "confirmed" && typeof input.score?.correct !== "boolean") {
     return { ok: false, status: 400, error: "score_required" };
   }
+  const { emitMasteryObservations } = await import("./mastery-signal-emitter.js");
 
-  await db
-    .update(domainResponseReviews)
-    .set({ status: input.decision, reviewerId: input.reviewerId, score: input.score ?? null, reviewedAt: new Date() })
-    .where(eq(domainResponseReviews.id, review.id));
+  return db.transaction(async (tx: any) => {
+    const [review] = await tx
+      .select()
+      .from(domainResponseReviews)
+      .where(eq(domainResponseReviews.responseId, input.responseId))
+      .limit(1)
+      .for("update");
+    if (!review) return { ok: false as const, status: 404, error: "review_not_found" };
+    if (review.status !== "pending") return { ok: false as const, status: 409, error: "review_already_decided" };
 
-  if (input.decision === "confirmed") {
+    const decidedAt = new Date();
+    const [won] = await tx
+      .update(domainResponseReviews)
+      .set({ status: input.decision, reviewerId: input.reviewerId, score: input.score ?? null, reviewedAt: decidedAt })
+      .where(and(eq(domainResponseReviews.id, review.id), eq(domainResponseReviews.status, "pending")))
+      .returning({ id: domainResponseReviews.id });
+    if (!won) return { ok: false as const, status: 409, error: "review_already_decided" };
+
+    if (input.decision === "rejected") {
+      await tx
+        .update(domainItemResponses)
+        .set({ result: "recorded" })
+        .where(eq(domainItemResponses.id, input.responseId));
+      return { ok: true as const, confirmedResult: null, reviewId: review.id as string, masteryEnqueued: false, outboxIdempotencyKey: null };
+    }
+
     const correct = input.score!.correct === true;
-    await db
+    await tx
       .update(domainItemResponses)
-      .set({ result: correct ? "correct" : "incorrect", scoredAt: new Date() })
+      .set({ result: correct ? "correct" : "incorrect", scoredAt: decidedAt })
       .where(eq(domainItemResponses.id, input.responseId));
-    // Adult-confirmed scores reach mastery through the existing observation
-    // path — the same learning.mastery_observations outbox event the lesson
-    // completion emits, tagged source=adult_review with reviewer + rubric.
-    // event_id keys off the step so this can never double-count.
-    const { emitMasteryObservations } = await import("./mastery-signal-emitter.js");
-    await emitMasteryObservations({
-      db,
+
+    if (input.feedsMastery === false) {
+      return { ok: true as const, confirmedResult: correct, reviewId: review.id as string, masteryEnqueued: false, outboxIdempotencyKey: null };
+    }
+    const scope = `review:${review.id}`;
+    const enqueued = await emitMasteryObservations({
+      db: tx,
       tenantId: input.tenantId,
       learnerId: input.learnerId,
       sessionId: input.sessionId,
       movements: [],
+      subject: input.subject ?? undefined,
+      idempotencyScope: scope,
       steps: [{
         stepId: input.stepId,
         skillId: input.skillId,
         correct,
         source: "adult_review",
+        eventId: `${input.sessionId}:step:${input.stepId}:${scope}`,
         ...(input.itemId ? { itemId: input.itemId, itemVersion: input.itemVersion } : {}),
-        meta: { reviewerId: input.reviewerId, rubricVersion: review.rubricVersion ?? null },
+        meta: {
+          reviewerId: input.reviewerId,
+          reviewId: review.id,
+          responseId: input.responseId,
+          rubricVersion: review.rubricVersion ?? null,
+          skillBinding: input.skillBinding ?? null,
+        },
       }],
     });
-    return { ok: true, confirmedResult: correct };
-  }
-  await db
-    .update(domainItemResponses)
-    .set({ result: "recorded" })
-    .where(eq(domainItemResponses.id, input.responseId));
-  return { ok: true, confirmedResult: null };
+    return {
+      ok: true as const,
+      confirmedResult: correct,
+      reviewId: review.id as string,
+      masteryEnqueued: enqueued.enqueued,
+      outboxIdempotencyKey: `mastery-observations:${input.sessionId}:${input.learnerId}:${scope}`,
+    };
+  });
 }
 
 /**

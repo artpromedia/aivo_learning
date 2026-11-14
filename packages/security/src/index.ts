@@ -563,3 +563,7 @@ export {
 
 export { supportReadRequestAllowed, SupportReadUnavailable } from "./support-read.js";
 export type { SupportReadRequest } from "./support-read.js";
+
+// B10: the versioned assessed-code receipt tutor-svc issues and learning-svc
+// scores from (digest, binding and the one output-comparison rule).
+export * from "./assessed-code-receipt.js";

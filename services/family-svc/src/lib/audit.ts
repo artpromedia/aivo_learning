@@ -109,6 +109,11 @@ export type FamilyAuditEventType =
   // Teacher-authored instruction records (web parity wave): quiz + gradebook
   // CRUD is audited with field names / counts only — never learner content.
   | "QUIZ_UPDATED"
+  | "QUIZ_QUESTION_CREATED"
+  | "QUIZ_QUESTION_UPDATED"
+  | "QUIZ_QUESTIONS_REORDERED"
+  | "QUIZ_QUESTION_DUPLICATED"
+  | "QUIZ_QUESTION_DELETED"
   | "QUIZ_DELETED"
   | "GRADE_CATEGORY_UPDATED"
   | "GRADE_CATEGORY_DELETED"
