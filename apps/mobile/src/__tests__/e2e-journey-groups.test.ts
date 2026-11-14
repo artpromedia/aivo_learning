@@ -269,6 +269,14 @@ test("dedicated curriculum units keep a shard to themselves", () => {
   assert.equal(curriculum.units.length, 1);
 });
 
+test("the curriculum lane's preflight proves its adopted draft is still publishable (and no other lane's does)", () => {
+  const curriculum = preflightAliasesForFlows(["teacher-curriculum-revision-publish.yaml"]);
+  assert.ok(leaseDomainsForFlows(["teacher-curriculum-revision-publish.yaml"]).exclusive.includes("teacher.curriculum.version"));
+  assert.ok(curriculum.includes("curriculum.version_publishable"));
+  assert.ok(curriculum.includes("teacher.primary"), "the draft is read as the fixture teacher");
+  assert.ok(!preflightAliasesForFlows(["login-teacher.yaml"]).includes("curriculum.version_publishable"));
+});
+
 test("CLI lease helpers print the derived scopes for the workflow (comma-joined, empty = none)", () => {
   const cli = (flag: string, flows: string) =>
     spawnSync(process.execPath, [join(MOBILE, "scripts", "e2e-journey-groups.mjs"), flag, flows], { encoding: "utf8" });

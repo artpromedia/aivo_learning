@@ -419,6 +419,10 @@ export function preflightAliasesForFlows(flowNames) {
   // re-arm learner.alpha's music entry check (a completed check hides the
   // offer forever, an abandoned open one resumes instead of offering).
   if (exclusive.includes("learner.alpha.entry_check")) aliases.push("learner.alpha.entry_check");
+  // The curriculum lane proves the draft its flows adopted
+  // (MAESTRO_CURRICULUM_VERSION_ID) is still publishable before a device
+  // spends its window on it — a published draft cannot be published again.
+  if (exclusive.includes("teacher.curriculum.version")) aliases.push("curriculum.version_publishable");
   const names = flowNames.map(stem);
   if (names.includes("care-team-invitation-access")) aliases.push("care-team.beta.teacher-seat");
   if (names.includes("iep-lifecycle")) aliases.push("teacher.primary", "quiz.assigned_unsubmitted");
