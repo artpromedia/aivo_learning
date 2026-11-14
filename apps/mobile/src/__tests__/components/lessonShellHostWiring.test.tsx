@@ -1,8 +1,28 @@
 import * as React from "react";
-import { render } from "@testing-library/react-native";
+import { render, screen } from "@testing-library/react-native";
 import { TutorStage } from "@mobile/screens/TutorStage";
 
 jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
+// The stage first asks the K2 eligibility route (TutorStage's K stage
+// switch). The lesson-shell tests here need the service to answer "not a K
+// learner" at once: a thenable settles inside render's act(), so the lesson
+// shell is what the first synchronous assertion sees. The K-switch tests at
+// the end of this file change the answer and the route intent.
+let mockKEligibility: unknown = { status: "success", data: { eligible: false } };
+let mockRouteIntent: unknown = null;
+jest.mock("@/lib/api/k-lessons", () => ({
+  getKLessonEligibility: jest.fn(() => ({
+    then: (onSettled: (res: unknown) => void) => onSettled(mockKEligibility),
+  })),
+}));
+jest.mock("@mobile/components/kindergarten", () => {
+  const { Text } = jest.requireActual("react-native");
+  return {
+    KStageNative: ({ learnerId, tutorKey }: { learnerId: string; tutorKey: string }) => (
+      <Text testID="k-stage-native">{`${learnerId}:${tutorKey}`}</Text>
+    ),
+  };
+});
 
 const mockWindow = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const mockStepActivityMounts = { count: 0 };
@@ -22,7 +42,7 @@ jest.mock("@mobile/AppContext", () => ({
     stageTutor: "nova",
     navigate: jest.fn(),
   }),
-  useRouteIntent: () => null,
+  useRouteIntent: () => mockRouteIntent,
 }));
 
 jest.mock("@mobile/i18n", () => ({
@@ -294,6 +314,9 @@ const mockSession = jest.requireMock("@/lib/lesson-shell/useLessonSession").__mo
 };
 
 beforeEach(() => {
+  mockKEligibility = { status: "success", data: { eligible: false } };
+  mockRouteIntent = null;
+  jest.requireMock("@/lib/api/k-lessons").getKLessonEligibility.mockClear();
   mockWindow.width = 390;
   mockStepActivityMounts.count = 0;
   const step = { id: "step-1", kind: "intake", prompt: "Type your answer", responseMethod: "type" };
@@ -348,4 +371,37 @@ test("does not create a domain panel for a non-domain activity", () => {
   delete mockSession.step.domainTask;
   render(<TutorStage />);
   expect(mockPanel).not.toHaveBeenCalled();
+});
+
+describe("K2 stage switch", () => {
+  const eligibility = () => jest.requireMock("@/lib/api/k-lessons").getKLessonEligibility as jest.Mock;
+
+  test("a plain launch asks eligibility for this learner and tutor and mounts the K stage on a positive answer", () => {
+    mockKEligibility = { status: "success", data: { eligible: true } };
+    render(<TutorStage />);
+    expect(eligibility()).toHaveBeenCalledWith("learner-1", "nova");
+    expect(screen.getByTestId("k-stage-native").props.children).toBe("learner-1:nova");
+    expect(screen.queryByTestId("response-control")).toBeNull();
+  });
+
+  test("a failed eligibility read keeps the lesson shell", () => {
+    mockKEligibility = { status: "error", error: { code: "unavailable" } };
+    render(<TutorStage />);
+    expect(screen.queryByTestId("k-stage-native")).toBeNull();
+    expect(screen.getByTestId("response-control")).toBeTruthy();
+  });
+
+  test.each([
+    ["homework mode", { mode: "homework", params: { assignmentId: "a-1" }, query: { mode: "homework" } }],
+    ["a deep-linked assignment", { params: { assignmentId: "a-1" } }],
+    ["a deep-linked intake", { query: { intakeId: "i-1" } }],
+    ["a holiday item", { query: { holidayItem: "h-1" } }],
+  ])("%s never asks eligibility and stays on the lesson shell", (_label, intent) => {
+    mockKEligibility = { status: "success", data: { eligible: true } };
+    mockRouteIntent = intent;
+    render(<TutorStage />);
+    expect(eligibility()).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("k-stage-native")).toBeNull();
+    expect(screen.getByTestId("response-control")).toBeTruthy();
+  });
 });
