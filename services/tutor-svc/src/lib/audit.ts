@@ -59,6 +59,13 @@ export interface EmitTutorAuditInput {
    *  grants (TUTOR_SUPPORT_ACCESS_READ) use "learner_scope". */
   resourceType?: string;
   details?: Record<string, unknown>;
+  /**
+   * Rethrow an append failure after logging it. For callers whose access
+   * decision depends on the row existing (an admin drilldown served only as
+   * an audited read). Learner-facing flows leave it unset: an audit outage
+   * must never break them.
+   */
+  strict?: boolean;
 }
 
 export async function emitTutorAudit(input: EmitTutorAuditInput): Promise<void> {
@@ -91,5 +98,6 @@ export async function emitTutorAudit(input: EmitTutorAuditInput): Promise<void> 
       },
       "tutor-svc audit append failed",
     );
+    if (input.strict) throw err;
   }
 }
