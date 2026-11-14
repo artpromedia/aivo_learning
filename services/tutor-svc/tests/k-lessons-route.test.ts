@@ -51,6 +51,8 @@ interface Harness {
   g3ChildUserId: string;
   parentId: string;
   auth: Record<string, unknown>;
+  /** Per-learner brain fetch state override (default: a usable profile). */
+  brainStates: Record<string, string>;
   teardown: () => Promise<void>;
 }
 
@@ -84,6 +86,7 @@ async function bootstrap(): Promise<Harness> {
     g3ChildUserId: g3Child.id,
     parentId: parent.id,
     auth: {},
+    brainStates: {},
     teardown,
   };
   harness.app.addHook("onRequest", async (req) => {
@@ -93,6 +96,8 @@ async function bootstrap(): Promise<Harness> {
     // The brain profile the agent open would fetch: the learner's enrolled
     // band and a STANDARD functioning level; the grade-3 learner reads as 3.
     async fetchBrainContext(learnerId: string) {
+      const override = harness.brainStates[learnerId];
+      if (override) return { state: override, context: {} } as never;
       const band = learnerId === harness.g3LearnerId ? "3" : "K";
       return { state: "usable", context: { grade_band: band, functioning_level_profile: { level: "STANDARD" } } } as never;
     },
@@ -596,6 +601,27 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
     // The entitled tutor is unaffected.
     const nova = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
     assert.equal(nova.body.eligible, true, JSON.stringify(nova.body));
+  });
+
+  it("offers and opens no K lesson until the learner has an approved learning profile (main's missing_brain gate)", async () => {
+    asKLearner();
+    for (const state of ["not_assessed", "unavailable"]) {
+      h.brainStates[h.kLearnerId] = state;
+      try {
+        const before = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+        const elig = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
+        assert.equal(elig.status, 200, JSON.stringify(elig.body));
+        assert.equal(elig.body.eligible, false, `${state}: the stage keeps the lesson shell's setup state`);
+        assert.equal(elig.body.profileState, state);
+        const r = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "nova" });
+        assert.equal(r.status, 409, JSON.stringify(r.body));
+        assert.equal(r.body.code, "k_setup_required");
+        const after = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+        assert.equal(after.length, before.length, `${state}: no session row`);
+      } finally {
+        delete h.brainStates[h.kLearnerId];
+      }
+    }
   });
 
   it("K5: adults list the try-at-home task once the transfer step was reached; the ack is idempotent; a LEARNER is refused", async () => {

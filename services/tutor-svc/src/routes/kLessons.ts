@@ -482,9 +482,15 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     // A tutor outside the learner's plan is never K-eligible: the stage keeps
     // the lesson shell, which renders its own locked / quota state.
     const entitled = !resolved.access || resolved.access.access.allowed;
+    // Main's lesson-shell prepare answers missing_brain (no approved learning
+    // brain, or one pending parent approval) before it serves anything; the K
+    // stage is only offered once that setup gate is clear, so the shell keeps
+    // rendering the setup state otherwise.
+    const setupReady = resolved.brainFetch.state === "usable";
     return {
-      eligible: entitled && resolved.planningBand.band === K_BAND,
+      eligible: entitled && setupReady && resolved.planningBand.band === K_BAND,
       entitled,
+      profileState: resolved.brainFetch.state,
       planningBand: resolved.planningBand.band,
       planningBandSource: resolved.planningBand.source,
     };
@@ -501,6 +507,15 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const { def, tenantId, brainContext, brainFetch, canonical, planningBand, deliveryLevel, deliveryLevelSource } = resolved;
     if (resolved.access && !resolved.access.access.allowed) {
       return reply.code(403).send(sessionDenialPayload(resolved.access.access));
+    }
+    // The setup gate main's lesson-shell prepare runs first (missing_brain):
+    // no K lesson opens without an approved, readable learning brain.
+    if (brainFetch.state !== "usable") {
+      return reply.code(409).send({
+        error: "the learner's approved learning profile is not available, so no K lesson can be prepared",
+        code: "k_setup_required",
+        profileState: brainFetch.state,
+      });
     }
     if (planningBand.band !== K_BAND) {
       return reply.code(409).send({
