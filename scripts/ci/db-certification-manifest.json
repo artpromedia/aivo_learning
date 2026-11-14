@@ -1314,6 +1314,38 @@
           "minCases": 9
         },
         {
+          "file": "tests/b10-lingua-speech-capture.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/b11-completion-exactly-once.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/domain-review-integrity.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/k-progress.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/k-summative-reviews.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/math-surface-api.test.ts",
+          "minCases": 11
+        },
+        {
+          "file": "tests/pixel-code-receipt-scoring.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "tests/prek-observation-probe.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "tests/b13-safe-error-masking.test.ts",
           "minCases": 2
         },
