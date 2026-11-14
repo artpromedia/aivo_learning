@@ -79,13 +79,16 @@
  *
  * In a dev sandbox with nothing set this reports the honest un-configured state
  * as INFO findings and exits 0 (non-production is allowed to run on the sandbox
- * seam). Exit 1 ONLY when P0 findings exist.
+ * seam). Exit 1 ONLY when P0 findings exist (or a selftest fixture mismatches);
+ * exit 2 on a usage error — an unrecognized argument is refused, not ignored,
+ * so a mistyped flag can never read as a pass.
  *
  * Flags:
  *   --json      machine-readable JSON to stdout instead of the human format
  *   --quiet     omit the leading banner
  *   --selftest  evaluate built-in env fixtures against their expected
- *               findings (no process.env read); exit 1 on any mismatch
+ *               findings (no process.env read); exit 1 on any mismatch.
+ *               `--self-test` is accepted as the same flag.
  */
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -568,9 +571,23 @@ function varLine(v) {
   return `${v.name.padEnd(38)} present${kind}${mode}  len-class=${v.lengthClass}`;
 }
 
+const KNOWN_FLAGS = new Set(["--json", "--quiet", "--selftest", "--self-test"]);
+
 function main(argv) {
+  // An unrecognized argument is a usage error, never ignored: most gates in
+  // scripts/ spell the flag `--self-test`, and ignoring it would evaluate the
+  // caller's env instead and print PASS in a clean shell — a self-test request
+  // that never ran a fixture. The argument itself is NOT echoed (it could be
+  // a pasted credential).
+  const unknown = argv.filter((a) => !KNOWN_FLAGS.has(a));
+  if (unknown.length > 0) {
+    process.stderr.write(
+      `[${SCRIPT_NAME}] ${unknown.length} unrecognized argument(s) — nothing was checked. Usage: node scripts/check-billing-env.mjs [--json] [--quiet] | --selftest\n`,
+    );
+    return 2;
+  }
   const args = new Set(argv);
-  if (args.has("--selftest")) {
+  if (args.has("--selftest") || args.has("--self-test")) {
     const failures = runSelftest();
     for (const f of failures) process.stdout.write(`[${SCRIPT_NAME}] SELFTEST FAIL ${f}\n`);
     process.stdout.write(

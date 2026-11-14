@@ -153,6 +153,29 @@ test("CLI: --selftest exits 0 and an empty environment is an informational pass"
   assert.equal(json.summary.p0, 0);
 });
 
+test("CLI: --self-test (the repo's usual spelling) runs the fixtures, and an unrecognized argument is refused, never ignored", () => {
+  // 30+ gates in scripts/ spell the flag `--self-test`. Ignoring it would
+  // evaluate the caller's env instead and print PASS in a clean shell — a
+  // self-test request that never ran a fixture, reading as a pass.
+  const alias = cli(["--self-test"]);
+  assert.equal(alias.status, 0, alias.stdout + alias.stderr);
+  assert.match(alias.stdout, /selftest PASS/);
+
+  for (const bad of [["--selftests"], ["--json", "--prod"], ["--selftest", "extra"]]) {
+    const run = cli(bad);
+    assert.equal(run.status, 2, `${bad.join(" ")} must be a usage error, got ${run.status}: ${run.stdout}`);
+    assert.equal(run.stdout, "", "a usage error prints no verdict");
+    assert.match(run.stderr, /unrecognized argument/);
+    assert.match(run.stderr, /--selftest/, "the usage line names the accepted flags");
+  }
+
+  // The refusal never echoes the argument: it could be a pasted credential.
+  const pasted = ["sk", "live", "pastedBYmistake0001"].join("_");
+  const run = cli([pasted]);
+  assert.equal(run.status, 2);
+  assert.equal((run.stdout + run.stderr).includes(pasted), false, "the unrecognized argument was printed");
+});
+
 test("CLI: production with only the legacy family price exits 1 naming the per-plan prices", () => {
   const env = { ...without(completeProductionEnv(), ...PLAN_PRICE_ENVS.map((p) => p.name)), STRIPE_PRICE_FAMILY: "price_family_legacy" };
   const run = cli([], env);
