@@ -139,6 +139,49 @@ test("learner quiz list: linked/classroom scope, drafts hidden, strangers empty,
     //    submission rows never widen discovery scope.
     const strangerAfter = await app.inject({ method: "GET", url: "/api/family/learner/quizzes", headers: await learnerToken(learnerStranger) });
     assert.deepEqual((strangerAfter.json() as any).quizzes, []);
+
+    // 8. IDOR: a LEARNER token naming another learner in the body is refused
+    //    and writes nothing — the learner id always comes from the token.
+    const submissionCount = async () =>
+      (await db.select({ id: quizSubmissions.id }).from(quizSubmissions).where(eq(quizSubmissions.quizId, quizPub))).length;
+    const before = await submissionCount();
+    const forged = await app.inject({
+      method: "POST",
+      url: `/api/family/quizzes/${quizPub}/submit`,
+      headers: await learnerToken(learnerStranger),
+      payload: { learnerId: learnerLinked.id, answers: [{ questionId: q1.question.id, response: "true" }] },
+    });
+    assert.equal(forged.statusCode, 403, forged.body);
+    assert.equal(await submissionCount(), before, "a forged submission writes no quiz_submissions row");
+
+    // 9. A learner whose only link to the author is PENDING cannot submit
+    //    to that author's quiz for themselves either.
+    const unlinked = await app.inject({
+      method: "POST",
+      url: `/api/family/quizzes/${quizPub}/submit`,
+      headers: await learnerToken(learnerStranger),
+      payload: { answers: [{ questionId: q1.question.id, response: "true" }] },
+    });
+    assert.equal(unlinked.statusCode, 403, unlinked.body);
+
+    // 10. A classroom learner cannot submit to a linked-only teacher's quiz.
+    const crossQuiz = await app.inject({
+      method: "POST",
+      url: `/api/family/quizzes/${quizPub}/submit`,
+      headers: await learnerToken(learnerClass),
+      payload: { answers: [{ questionId: q1.question.id, response: "true" }] },
+    });
+    assert.equal(crossQuiz.statusCode, 403, crossQuiz.body);
+    assert.equal(await submissionCount(), before, "denied submissions write nothing");
+
+    // 11. Naming your own learner id explicitly is still accepted.
+    const own = await app.inject({
+      method: "POST",
+      url: `/api/family/quizzes/${quizB}/submit`,
+      headers: await learnerToken(learnerClass),
+      payload: { learnerId: learnerClass.id, answers: [] },
+    });
+    assert.equal(own.statusCode, 201, own.body);
   } finally {
     await db.delete(quizResponses).where(eq(quizResponses.tenantId, t.id));
     await db.delete(quizSubmissions).where(eq(quizSubmissions.tenantId, t.id));

@@ -390,6 +390,10 @@
           "minCases": 3
         },
         {
+          "file": "test/quiz-submit-learner-binding.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "test/recommendations-honest.test.ts",
           "minCases": 2
         },

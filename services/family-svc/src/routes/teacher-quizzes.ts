@@ -124,6 +124,32 @@ const submissionReviewSchema = {
   response: { 200: reviewObjectResponse, 400: reviewObjectResponse, 401: reviewObjectResponse, 403: reviewObjectResponse, 404: reviewObjectResponse, 409: reviewObjectResponse, 412: reviewObjectResponse, 428: reviewObjectResponse },
 } as const;
 
+/**
+ * Teachers whose published quizzes a learner may take: an ACCEPTED
+ * learner_teachers link, or an active enrollment in a classroom they run.
+ * The ONE scope for both the learner quiz list and quiz submission, so a
+ * learner can never submit to a quiz the list would not have shown them.
+ */
+async function learnerQuizTeacherIds(db: ReturnType<typeof import("@aivo/db").createDb>, learnerId: string): Promise<Set<string>> {
+  const teacherIds = new Set<string>();
+  for (const r of await db
+    .select({ teacherUserId: learnerTeachers.teacherUserId })
+    .from(learnerTeachers)
+    .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")))) {
+    // teacherUserId is nullable pre-acceptance (email-only invites); an
+    // ACCEPTED row should always carry it, but stay fail-closed.
+    if (r.teacherUserId) teacherIds.add(r.teacherUserId);
+  }
+  for (const r of await db
+    .select({ teacherId: classrooms.teacherId })
+    .from(classroomEnrollments)
+    .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+    .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)))) {
+    if (r.teacherId) teacherIds.add(r.teacherId);
+  }
+  return teacherIds;
+}
+
 /** Teacher-authored quizzes + learner submission with server-side auto-grading. */
 export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
@@ -491,22 +517,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const learnerId = await resolveLearnerRowId(db, claims);
     if (!learnerId || !isUuid(learnerId)) return { quizzes: [] };
 
-    const teacherIds = new Set<string>();
-    for (const r of await db
-      .select({ teacherUserId: learnerTeachers.teacherUserId })
-      .from(learnerTeachers)
-      .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")))) {
-      // teacherUserId is nullable pre-acceptance (email-only invites); an
-      // ACCEPTED row should always carry it, but stay fail-closed.
-      if (r.teacherUserId) teacherIds.add(r.teacherUserId);
-    }
-    for (const r of await db
-      .select({ teacherId: classrooms.teacherId })
-      .from(classroomEnrollments)
-      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
-      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)))) {
-      if (r.teacherId) teacherIds.add(r.teacherId);
-    }
+    const teacherIds = await learnerQuizTeacherIds(db, learnerId);
     if (teacherIds.size === 0) return { quizzes: [] };
 
     const quizzes = await db
@@ -570,18 +581,39 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const [quiz] = await db.select().from(teacherQuizzes).where(eq(teacherQuizzes.id, id)).limit(1);
     if (!quiz || quiz.status !== "published") return reply.code(404).send({ error: "Quiz not available" });
     const body = (request.body || {}) as { learnerId?: string; answers?: { questionId: string; response: string | null }[] };
-    // A LEARNER always submits for themselves; staff/parents must name a
-    // learnerId. We authorize that pairing below — the client-supplied
-    // learnerId is never trusted on its own. The learner's own submission is
-    // keyed by the learners-ROW id (sub may be the users.id — pin-login).
-    const learnerId =
-      body.learnerId && isUuid(body.learnerId)
-        ? body.learnerId
-        : claims.role === "LEARNER"
-          ? await resolveLearnerRowId(db, claims)
-          : null;
-    if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
+    // A LEARNER always submits for themselves: the learner id comes from the
+    // token (learners-ROW id; sub may be the users.id — pin-login), never from
+    // the body. A body learnerId is at most an echo of the learner's own id
+    // (the learners-row id, or their own users.id — the pin-login `sub`);
+    // one naming anyone else is refused outright, and never becomes the
+    // learner the submission is recorded for.
+    // Staff/parents must name a learnerId, authorized below.
+    let learnerId: string | null;
+    if (claims.role === "LEARNER") {
+      learnerId = await resolveLearnerRowId(db, claims);
+      if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
+      if (body.learnerId !== undefined && body.learnerId !== null && body.learnerId !== learnerId) {
+        const [self] = await db.select({ userId: learners.userId }).from(learners).where(eq(learners.id, learnerId)).limit(1);
+        if (typeof body.learnerId !== "string" || !self || self.userId !== body.learnerId) {
+          return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+        }
+      }
+    } else {
+      learnerId = body.learnerId && isUuid(body.learnerId) ? body.learnerId : null;
+      if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
+    }
 
+    // The relationship guard applies to the LEARNER too: the quiz must be one
+    // this learner can actually be assigned — its author holds an ACCEPTED
+    // link to the learner or runs a classroom they are enrolled in (the same
+    // scope as the learner quiz list). A published quiz id alone is never
+    // authorization to submit to it.
+    if (claims.role !== "PLATFORM_ADMIN") {
+      const authors = await learnerQuizTeacherIds(db, learnerId);
+      if (!authors.has(quiz.teacherUserId)) {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
+      }
+    }
     // FERPA: a teacher/caregiver/parent may only record a submission for a
     // learner they are actually linked to (an ACCEPTED learner_teachers row
     // or parent ownership). Without this, any tenant user could write a
