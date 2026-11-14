@@ -9,7 +9,7 @@
 // =============================================================================
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -116,6 +116,80 @@ test("household coupons are P0 only in production with the ladder ON", () => {
 
   // Outside production the ladder is ON by default but nothing is P0.
   assert.deepEqual(p0Names({ ...without(completeProductionEnv(), HOUSEHOLD_DISCOUNT_FLAG_ENV, ...coupons), NODE_ENV: "staging" }), []);
+});
+
+test("billing-svc reads a household coupon only behind the ladder flag (why a missing coupon is INFO while it is off)", () => {
+  // The INFO rating above is only honest while NO billing-svc path can price a
+  // non-zero household position with the ladder off. If any pin below fails,
+  // a coupon can be read in the committed (dark) production state and the
+  // preflight must rate a missing coupon P0 in production unconditionally.
+  const svcRoot = path.join(ROOT, "services", "billing-svc", "src");
+  const files = readdirSync(svcRoot, { recursive: true })
+    .map(String)
+    .filter((f) => f.endsWith(".ts"))
+    .map((f) => ({ rel: f.split(path.sep).join("/"), text: readFileSync(path.join(svcRoot, f), "utf8") }));
+  assert.ok(files.length > 20, "billing-svc sources were found");
+
+  // 1. One reader of the coupon env, and a 0% position never reaches it.
+  assert.deepEqual(
+    files.filter((f) => /process\.env\[\s*`STRIPE_COUPON_HOUSEHOLD_/.test(f.text)).map((f) => f.rel),
+    ["lib/stripe.ts"],
+  );
+  const stripe = files.find((f) => f.rel === "lib/stripe.ts").text;
+  const reader = stripe.slice(stripe.indexOf("export function getHouseholdCouponIdForPercent"));
+  assert.match(reader.slice(0, reader.indexOf("\n}\n")), /^\s*if \(percent === 0\) return "";\n\s*const v = process\.env\[/m);
+
+  // 2. The graduated ladder is resolved in exactly one place, behind the flag;
+  //    the two other policies billing-svc prices under are 0% at every position.
+  const billing = files.find((f) => f.rel === "lib/household-billing.ts").text;
+  assert.ok(
+    billing.includes("return householdDiscountPolicyEnabled() ? getActiveHouseholdDiscountPolicy(now) : ZERO_DISCOUNT_POLICY;"),
+    "resolveHouseholdPolicy gates the active ladder on the rollout flag",
+  );
+  const ladderCalls = files.flatMap((f) => [...f.text.matchAll(/getActiveHouseholdDiscountPolicy\(/g)].map(() => f.rel));
+  assert.deepEqual(ladderCalls, ["lib/household-billing.ts"], "no other billing-svc path resolves the active ladder");
+  for (const name of ["ZERO_DISCOUNT_POLICY", "VERIFICATION_HOLD_POLICY"]) {
+    const decl = billing.slice(billing.indexOf(`const ${name}: HouseholdDiscountPolicyDefinition = {`));
+    const pcts = [...decl.slice(0, decl.indexOf("\n};\n")).matchAll(/percentageOff:\s*(\d+)/g)].map((m) => Number(m[1]));
+    assert.deepEqual(pcts, [0], `${name} prices every position at list`);
+  }
+
+  // 3. The @aivo/billing-entitlements helpers DEFAULT their policy argument to
+  //    the active ladder, so every billing-svc call must pass one explicitly.
+  const arity = { computeHouseholdAllocations: 2, computeHouseholdDiscount: 3, householdDiscountPercentForPosition: 2 };
+  const pkg = source("packages", "billing-entitlements", "src", "household-discount.ts");
+  let calls = 0;
+  for (const [fn, expected] of Object.entries(arity)) {
+    const decl = pkg.slice(pkg.indexOf(`export function ${fn}(`));
+    assert.match(
+      decl.slice(0, decl.indexOf("): ")),
+      /policy: HouseholdDiscountPolicyDefinition = getActiveHouseholdDiscountPolicy\(\),\n$/,
+      `${fn} takes the policy as its last, defaulted parameter`,
+    );
+    for (const f of files) {
+      for (const m of f.text.matchAll(new RegExp(`\\b${fn}\\(`, "g"))) {
+        // Top-level argument count of this call (balanced over (), [] and {}).
+        let depth = 0;
+        let args = 1;
+        let end = -1;
+        for (let i = m.index + m[0].length; i < f.text.length; i += 1) {
+          const ch = f.text[i];
+          if (ch === "(" || ch === "[" || ch === "{") depth += 1;
+          else if (ch === ")" || ch === "]" || ch === "}") {
+            if (depth === 0) {
+              end = i;
+              break;
+            }
+            depth -= 1;
+          } else if (ch === "," && depth === 0 && f.text.slice(i + 1).trimStart()[0] !== ")") args += 1;
+        }
+        assert.notEqual(end, -1, `${f.rel}: unterminated ${fn}( call`);
+        assert.equal(args, expected, `${f.rel}: ${fn}(…) must pass an explicit policy (the default is the active ladder)`);
+        calls += 1;
+      }
+    }
+  }
+  assert.ok(calls >= 5, "the household pricing call sites were found");
 });
 
 test("RTDN_PUSH_TOKEN is optional: missing in production is P1, never P0", () => {
