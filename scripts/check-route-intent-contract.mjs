@@ -214,7 +214,10 @@ const CAPABILITY_EQUIVALENCE = [
     web: ["apps/web/src/components/teacher/curriculum/ReviewEditor.tsx", "api.updateCurriculumVersionMeta("],
     mobile: ["apps/mobile/src/screens/TeacherSyllabus.tsx", "api.updateCurriculumVersionMeta("] },
   { id: "curriculum-publish", route: "teacher/syllabus",
-    web: ["apps/web/src/components/teacher/curriculum/PublishSheet.tsx", "api.publishCurriculumVersion("],
+    // The publish sheet now publishes ONE saved revision (CONTRACT.md §1) via
+    // the revision-bound teacher-curriculum client, same POST …/publish
+    // route; mobile's revision-bound path still falls back to the catalog call.
+    web: ["apps/web/src/components/teacher/curriculum/PublishSheet.tsx", "publishCurriculumRevision(versionId"],
     mobile: ["apps/mobile/src/screens/TeacherSyllabus.tsx", "api.publishCurriculumVersion("] },
   { id: "curriculum-archive", route: "teacher/syllabus",
     web: ["apps/web/src/components/teacher/curriculum/PublishedTab.tsx", "api.archiveCurriculumVersion("],
