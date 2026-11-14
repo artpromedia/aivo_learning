@@ -865,16 +865,30 @@ test("every device-lane WRITE runs behind the gate, which takes exactly the doma
   }
 });
 
-test("a device lane's gate wait covers every peer lane's MEASURED segment hold (each peer holds once)", () => {
+test("a device lane's gate wait outlasts every peer lane's LONGEST LEGITIMATE segment hold (each peer holds once, to its caps)", () => {
   const byKey = new Map(nightlyLanes.map((l) => [l.profileKey, l]));
   for (const l of nightlyLanes) {
     assert.deepEqual([...l.gatePeers].sort(), nightlyLanes.filter((o) => o !== l).map((o) => o.profileKey).sort(), `${l.label}: all device lanes share learner alpha`);
-    const need = l.gatePeers.reduce((s: number, key: string) => {
+    const measured = l.gatePeers.reduce((s: number, key: string) => {
       const peer = byKey.get(key)!;
       const hold = list(peer.exclusiveFlows).reduce((h: number, f: string) => h + planSeconds(key, stem(f)), 0) + GATE_TRANSITION_SECONDS;
       return s + hold + GATE_POLL_SECONDS;
     }, 0);
-    assert.ok(l.gateWaitSeconds >= need, `${l.label}: gate wait ${l.gateWaitSeconds}s < peers' measured holds ${need}s`);
+    // A peer may hold the gate for its whole planned gate lease: every gated
+    // flow to its hang cap, twice (the runner's one retry), plus the
+    // recover-cmd and the transition. Derived from the peer's own caps.
+    const capped = l.gatePeers.reduce((s: number, key: string) => {
+      const peer = byKey.get(key)!;
+      const platform = key.split("-")[0];
+      const caps = timeoutsOf(peer);
+      const cap = (f: string) => caps.get(stem(f)) ?? DEFAULT_PER_FLOW_TIMEOUT_SECONDS;
+      const hold = list(peer.exclusiveFlows).reduce((h: number, f: string) => h + 2 * cap(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS;
+      return s + hold + GATE_POLL_SECONDS;
+    }, 0);
+    assert.ok(capped > measured, `${l.label}: the capped bound must exceed the measured holds`);
+    assert.ok(l.gateWaitSeconds > capped, `${l.label}: gate wait ${l.gateWaitSeconds}s does not outlast peers' capped holds ${capped}s`);
+    // Exact-release 43492141321 (tablet-api36): 2735 s expired 12 s before the holder released.
+    assert.ok(l.gateWaitSeconds > 2735 + 12, `${l.label}: gate wait ${l.gateWaitSeconds}s is no longer than the wait that expired`);
   }
 });
 

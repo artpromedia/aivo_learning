@@ -712,11 +712,14 @@ export function deviceMatrix(p, event) {
  * All device lanes of a run start together (both device jobs need the iOS
  * shards — mobile-e2e.yml), so a lane's gate may wait for every PEER lane
  * whose segment shares a domain to hold it once: each peer takes the gate at
- * most once, so the wait is bounded by the sum of the peers' MEASURED
- * segment holds (e2e-timing-baseline.json device profiles) plus one poll
- * hand-off per peer. A peer that runs to its hang cap can outlast that; the
- * waiting lane then records its segment NOT-EXECUTED (a FAIL) rather than
- * the plan hiding a pathological hold behind a larger timeout.
+ * most once, so the wait is bounded by the sum of the peers' LONGEST
+ * LEGITIMATE holds plus one poll hand-off per peer. A peer's longest
+ * legitimate hold is the window its gate lease is planned for
+ * (segmentHoldCapSeconds): every gated flow run to its hang cap twice (the
+ * runner's one retry) plus the recover-cmd, plus the gate transition. The
+ * measured holds are not a bound: exact-release 43492141321 (tablet-api36)
+ * waited the sum of the peers' measured holds (2735 s), and the refusal
+ * landed 12 s before the iPhone lane — still inside its caps — released.
  * Budgets, lease windows and the job timeout use the SAME arithmetic as the
  * shards (shardBudget / overshootSeconds), with the device profile's
  * measured setup and teardown. FAIL-CLOSED: a smoke flow with no device
@@ -742,6 +745,18 @@ export const DEVICE_PLACEHOLDER_FIELDS = Object.freeze({
   leaseWindowSeconds: 0,
   timeoutMinutes: 10,
 });
+
+/**
+ * The longest a device lane may legitimately hold its gate: each gated flow
+ * run to its hang cap twice (one retry) plus the recover-cmd, plus the gate
+ * transition. It is the window the gate's lease is planned for, and the
+ * bound a peer lane's gate wait is built from.
+ */
+export function segmentHoldCapSeconds(platform, gatedFlows, timeoutOf) {
+  return gatedFlows.length
+    ? gatedFlows.reduce((s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS
+    : 0;
+}
 
 export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
   const matrix = deviceMatrix(p, event);
@@ -769,13 +784,10 @@ export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
       });
     }
   }
-  const holdOf = (d) =>
-    d.gatedFlows.length ? d.gatedFlows.reduce((s, f) => s + d.secondsOf(f), 0) + GATE_TRANSITION_SECONDS : 0;
-
   const lanes = drafts.map((d) => {
     const peers = drafts.filter((o) => o !== d && o.gatedDomains.some((x) => d.gatedDomains.includes(x)));
     const gateWaitSeconds = d.gatedFlows.length
-      ? peers.reduce((s, o) => s + holdOf(o) + GATE_POLL_SECONDS, 0) + GATE_POLL_SECONDS
+      ? peers.reduce((s, o) => s + segmentHoldCapSeconds(o.platform, o.gatedFlows, o.timeoutOf) + GATE_POLL_SECONDS, 0) + GATE_POLL_SECONDS
       : 0;
     const { platform, secondsOf, timeoutOf, mainFlows, gatedFlows } = d;
     const b = shardBudget({ platform, mainFlows, exclusiveFlows: gatedFlows, gateWaitSeconds, secondsOf, timeoutOf });
@@ -801,9 +813,7 @@ export function deviceLanes(p, event, { baseline = loadBaseline() } = {}) {
     const readerWindow = gatedFlows.length
       ? d.overhead.setupSeconds + mainBudgetSeconds + overshootSeconds(platform, mainFlows, timeoutOf)
       : d.overhead.setupSeconds + b.budgetSeconds + overshoot;
-    const segmentWindow = gatedFlows.length
-      ? gatedFlows.reduce((s, f) => s + 2 * timeoutOf(f) + RECOVERY_COMMAND_SECONDS[platform], 0) + GATE_TRANSITION_SECONDS
-      : 0;
+    const segmentWindow = segmentHoldCapSeconds(platform, gatedFlows, timeoutOf);
     const leaseWindowSeconds = Math.max(readerWindow, segmentWindow);
     if (leaseWindowSeconds > MAX_LEASE_WINDOW_SECONDS) {
       throw new Error(

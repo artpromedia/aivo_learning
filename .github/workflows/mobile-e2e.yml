@@ -2686,8 +2686,8 @@ jobs:
     runs-on: ubuntu-latest
     # DERIVED per device by the plan (scripts/e2e-plan.mjs deviceLanes):
     # measured device setup + the bounded reader-lease wait + the lane budget
-    # (main phase, the bounded gate wait for the peer device lanes' measured
-    # segments, the gated segment, one retry reserve) + the one admitted
+    # (main phase, the bounded gate wait for the peer device lanes' capped
+    # segment holds, the gated segment, one retry reserve) + the one admitted
     # overshoot + measured teardown.
     timeout-minutes: ${{ matrix.device.timeoutMinutes }}
     strategy:
@@ -4526,8 +4526,9 @@ jobs:
       needs.device-turn.result == 'success'
     runs-on: macos-15
     # DERIVED per device by the plan (scripts/e2e-plan.mjs deviceLanes) —
-    # see the android-device-e2e note. The gate wait is bounded by the peer
-    # device lanes' MEASURED segments; the macOS minutes it can cost are the
+    # see the android-device-e2e note. The gate wait outlasts the peer
+    # device lanes' longest legitimate segment holds (their flow caps, one
+    # retry each); the macOS minutes it can cost are the
     # honest price of four lanes sharing one learner until per-run
     # identities exist (docs/mobile-app/28-fixture-lease-authority.md §5).
     timeout-minutes: ${{ matrix.device.timeoutMinutes }}

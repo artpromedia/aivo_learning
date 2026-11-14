@@ -202,12 +202,17 @@ Now:
   plan's wait records the segment NOT-EXECUTED (a FAIL).
 - **Measured device budgets.** `e2e-plan.mjs deviceLanes` plans every device
   lane from the device profiles in `e2e-timing-baseline.json`: the gate wait
-  is the sum of the peer lanes' measured segment holds (each peer holds once)
-  plus a poll hand-off each; budgets, the one retry reserve, the overshoot,
-  lease windows and the job timeout use the shard arithmetic with the device
-  profile's measured setup/teardown. The worst-case caps (135–171 minutes)
-  are the honest cost of four lanes sharing one learner until the per-run
-  identities of §5 exist.
+  is the sum of the peer lanes' longest legitimate segment holds (each peer
+  holds once, for at most its gate lease: every gated flow to its hang cap
+  twice plus the recover-cmd and the transition) plus a poll hand-off each.
+  The measured holds are not a bound: in exact-release 43492141321 the
+  tablet's wait (2735 s, the measured sum) expired 12 s before a peer that
+  was still inside its caps released. Budgets, the one retry reserve, the
+  overshoot, lease windows and the job timeout use the shard arithmetic with
+  the device profile's measured setup/teardown. The worst-case caps (about
+  240–300 minutes, under the 360-minute hosted-runner cap) are the honest
+  cost of four lanes sharing one learner until the per-run identities of §5
+  exist.
 
 ### Shard plans come from measured timings (P06)
 
