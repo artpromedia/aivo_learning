@@ -6454,7 +6454,7 @@
         "lineLabel": "Number line from 0 to 1",
         "entry": "math-expression entry",
         "check": "Check",
-        "unavailable": "The math task is unavailable right now — nothing is scored until the learning service is back."
+        "unavailable": "The math task is unavailable right now. Nothing is scored until the learning service is back."
       },
       "pad": {
         "label": "My scratchpad: nothing here is graded",
