@@ -79,6 +79,13 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   const dirty = seeded && !busy && (name.trim() !== savedName || (grade ?? "") !== savedGrade || dobState.kind !== "empty");
   const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
   const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
+  // What is on file, for the picker (same rule as the web page): a new date
+  // of birth moves the grade to the one that date suggests, except when the
+  // grade on file is the parent's explicit override, which stays until they
+  // ask for the suggestion. The grade source comes from the onboarding
+  // context (this guardian's own learner row, read back from identity-svc on
+  // that request); the learner record is used only when the context has none.
+  const gradeSourceOnFile = (row?.gradeSource !== undefined ? row.gradeSource : learner.data?.gradeSource) ?? null;
   useUnsavedChanges("learner-edit", dirty, tActions("discardBody"));
 
   if (!learnerId) {
@@ -165,6 +172,9 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
               place={place}
               serverDobProblem={serverDobProblem}
               initialMode="changing"
+              followDobSuggestion
+              gradeOnFile={savedGrade || null}
+              gradeOnFileIsOverride={gradeSourceOnFile === "parent_override"}
             />
             {failure ? (
               <View accessibilityLiveRegion="assertive" style={s.errorBox} testID="edit-learner-error">

@@ -39,6 +39,9 @@ export function DobGradeNative({
   place,
   serverDobProblem,
   initialMode = "suggested",
+  followDobSuggestion = false,
+  gradeOnFile = null,
+  gradeOnFileIsOverride = false,
 }: {
   who: string;
   dob: DobFields;
@@ -48,6 +51,26 @@ export function DobGradeNative({
   place: SuggestionPlace;
   serverDobProblem?: DobProblem | null;
   initialMode?: "suggested" | "changing";
+  /**
+   * Editing an existing learner (web DobGradeFields parity): when the parent
+   * enters a (new) date of birth, show the grade that date suggests and
+   * select it, instead of silently keeping the grade that was on file. A
+   * date near the cutoff still asks; "Change grade" still lets the parent
+   * keep any grade.
+   *
+   * Two things a suggestion never does here. It never replaces a grade the
+   * parent chose themselves: the override on file (`gradeOnFileIsOverride`)
+   * or a grade picked from the full list in this visit stays selected until
+   * the parent asks for the suggestion. And it never leaves the grade to a
+   * lookup that has not answered: while the suggestion for the entered date
+   * is pending, when it cannot be loaded, or when the date is taken out
+   * again, the selected grade is `gradeOnFile`.
+   */
+  followDobSuggestion?: boolean;
+  /** With `followDobSuggestion`: the grade stored for the learner (null when none is readable). */
+  gradeOnFile?: ExactGrade | null;
+  /** With `followDobSuggestion`: the stored grade is the parent's explicit override (`parent_override`). */
+  gradeOnFileIsOverride?: boolean;
 }) {
   const tal = useTranslations("onboarding.addLearner");
   const { locale } = useLocale();
@@ -70,13 +93,37 @@ export function DobGradeNative({
   modeRef.current = mode;
   const onGradeRef = React.useRef(onGrade);
   onGradeRef.current = onGrade;
+  // followDobSuggestion bookkeeping (see the prop). Refs, read when a lookup
+  // starts and again when it answers, so the answer is judged against what
+  // the parent has done in the meantime.
+  const followRef = React.useRef(followDobSuggestion);
+  followRef.current = followDobSuggestion;
+  const gradeOnFileRef = React.useRef(gradeOnFile);
+  gradeOnFileRef.current = gradeOnFile;
+  const overrideOnFileRef = React.useRef(gradeOnFileIsOverride);
+  overrideOnFileRef.current = gradeOnFileIsOverride;
+  /** true: the parent picked a grade from the full list; false: they asked for the suggestion; null: neither yet. */
+  const ownChoiceRef = React.useRef<boolean | null>(null);
+  /** The selected grade was put there by a suggestion (not by the record, not by the parent's own pick). */
+  const fromSuggestionRef = React.useRef(false);
+  const keepsOwnGrade = () => ownChoiceRef.current ?? overrideOnFileRef.current;
 
   React.useEffect(() => {
+    if (followRef.current && fromSuggestionRef.current && !keepsOwnGrade()) {
+      // The date changed or was taken out: what a suggestion selected
+      // belonged to the previous date. The grade on file is selected again
+      // until the suggestion for THIS date arrives, so a pending or failed
+      // lookup never costs the parent their grade, and a withdrawn date
+      // never saves a grade the parent can no longer see.
+      fromSuggestionRef.current = false;
+      setMode("changing");
+      onGradeRef.current(gradeOnFileRef.current);
+    }
     if (!key || !dateOfBirth) {
       setSuggestion({ status: "idle" });
       return;
     }
-    if (modeRef.current === "suggested") onGradeRef.current(null);
+    if (!followRef.current && modeRef.current === "suggested") onGradeRef.current(null);
     let live = true;
     setSuggestion({ status: "loading" });
     const timer = setTimeout(() => {
@@ -87,7 +134,16 @@ export function DobGradeNative({
           ...(place?.country ? { country: place.country } : {}),
         })
         .then((res) => {
-          if (live) setSuggestion(res.status === "success" && res.data ? { status: "ready", data: res.data } : { status: "failed" });
+          if (!live) return;
+          setSuggestion(res.status === "success" && res.data ? { status: "ready", data: res.data } : { status: "failed" });
+          if (followRef.current && !keepsOwnGrade() && res.status === "success" && res.data?.suggestedGrade) {
+            // The grade follows the new date: show the suggestion and select
+            // it. A date near the cutoff has two candidates, so the parent picks.
+            const ambiguous = res.data.confidence === "near_cutoff" && suggestionChoices(res.data).length > 1;
+            fromSuggestionRef.current = true;
+            setMode("suggested");
+            onGradeRef.current(ambiguous ? null : (res.data.suggestedGrade as ExactGrade));
+          }
         })
         .catch(() => live && setSuggestion({ status: "failed" }));
     }, 250);
@@ -108,6 +164,15 @@ export function DobGradeNative({
   const choices = ready ? suggestionChoices(ready) : [];
   const nearCutoff = ready?.confidence === "near_cutoff" && choices.length > 1;
   const showGrid = mode === "changing" || suggestion.status === "failed";
+  /** A pick from the full list. When following, it is the parent's own choice: no later suggestion replaces it. */
+  const pickFromGrid = (g: ExactGrade) => {
+    if (followDobSuggestion) {
+      ownChoiceRef.current = true;
+      fromSuggestionRef.current = false;
+      setMode("changing");
+    }
+    onGrade(g);
+  };
 
   const field = (part: DobPart) => {
     const label = tal(part === "day" ? "dobDay" : part === "month" ? "dobMonth" : "dobYear");
@@ -163,11 +228,11 @@ export function DobGradeNative({
     );
   };
 
-  const chip = (g: ExactGrade, testID: string, label = gradeLabel(g)) => (
+  const chip = (g: ExactGrade, testID: string, onPick: (g: ExactGrade) => void = onGrade, label = gradeLabel(g)) => (
     <Pressable
       key={g}
       testID={testID}
-      onPress={() => onGrade(g)}
+      onPress={() => onPick(g)}
       accessibilityRole="radio"
       accessibilityState={{ selected: grade === g, checked: grade === g }}
       aria-checked={grade === g}
@@ -249,9 +314,32 @@ export function DobGradeNative({
       {showGrid ? (
         <>
           <Text style={st.sub}>{tal("exactGradeHelp")}</Text>
-          <View style={st.wrap} accessibilityRole="radiogroup">{EXACT_GRADES.map((g) => chip(g, `onboarding-grade-${g}`))}</View>
+          <View style={st.wrap} accessibilityRole="radiogroup">{EXACT_GRADES.map((g) => chip(g, `onboarding-grade-${g}`, pickFromGrid))}</View>
           {isFarFromSuggestion(grade, ready?.suggestedGrade) ? (
             <Text testID="onboarding-grade-far-note" accessibilityLiveRegion="polite" style={st.sub}>{tal("gradeFarNote")}</Text>
+          ) : null}
+          {/* The way back to the suggestion card (web parity): without it a
+              parent in the full list could never reach the suggested grade. */}
+          {ready && mode === "changing" ? (
+            <Pressable
+              testID="onboarding-grade-back-to-suggestion"
+              accessibilityRole="button"
+              onPress={() => {
+                setMode("suggested");
+                if (followDobSuggestion) {
+                  // The parent asked for the suggestion: it is selected, as
+                  // when it first arrived, and follows the date again.
+                  ownChoiceRef.current = false;
+                  fromSuggestionRef.current = true;
+                  onGrade(nearCutoff ? null : (ready.suggestedGrade as ExactGrade));
+                } else {
+                  onGrade(null);
+                }
+              }}
+              style={st.link}
+            >
+              <Text style={st.linkText}>{tal("gradeBackToSuggestion", { grade: gradeLabel(ready.suggestedGrade) })}</Text>
+            </Pressable>
           ) : null}
         </>
       ) : null}
