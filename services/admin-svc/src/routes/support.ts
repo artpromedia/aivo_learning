@@ -487,6 +487,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       if (!actor) return;
       const { id } = req.params;
       const body = req.body ?? {};
+      // A malformed id names no case. Answered here as the same 404 an
+      // unknown id gets: handed to the uuid column it is a driver error, i.e.
+      // a 500 whose default body repeats the failed statement.
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found" });
 
       // `rowVersion` is updated_at exactly as Postgres stores it
       // (microseconds). The Date in `updatedAt` is cut to milliseconds, so it
@@ -610,6 +614,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       const { id } = req.params;
       const text = String(req.body?.body ?? "").trim();
       if (!text) return reply.code(400).send({ error: "comment body is required" });
+      // Same as PATCH: a malformed id is an unknown case, not a driver error.
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found" });
 
       const [ticket] = await db
         .select()

@@ -677,6 +677,32 @@ test("PATCH keeps its authorization and tenant fences", async (t) => {
     }
     assert.deepEqual(await snapshot(ctx.db, ticket.id), before, "no refused caller changed the case");
 
+    // A malformed id is an unknown case (404) for an authorized caller — never
+    // a driver error surfaced as a 500 — and still 401/403 for everyone else.
+    for (const badId of ["not-a-uuid", "123", `${ticket.id}x`, "'; select 1 --"]) {
+      const url = `/api/admin-svc/support/tickets/${encodeURIComponent(badId)}`;
+      const patched = await ctx.app.inject({ method: "PATCH", url, headers: { authorization: ctx.admin }, payload: change });
+      assert.equal(patched.statusCode, 404, `${badId} → ${patched.body}`);
+      assert.deepEqual(patched.json(), { error: "ticket_not_found" });
+      const commented = await ctx.app.inject({
+        method: "POST",
+        url: `${url}/comments`,
+        headers: { authorization: ctx.admin },
+        payload: { body: "Synthetic comment" },
+      });
+      assert.equal(commented.statusCode, 404, `${badId} → ${commented.body}`);
+      assert.deepEqual(commented.json(), { error: "ticket_not_found" });
+      const anonymous = await ctx.app.inject({ method: "PATCH", url, payload: change });
+      assert.equal(anonymous.statusCode, 401, anonymous.body);
+      const outsider = await ctx.app.inject({
+        method: "PATCH",
+        url,
+        headers: { authorization: await bearer({ sub: crypto.randomUUID(), role: "TEACHER", tenantId: ctx.tenantA }) },
+        payload: change,
+      });
+      assert.equal(outsider.statusCode, 403, outsider.body);
+    }
+
     // The case's own tenant-bound agent can still work it.
     const ownAgent = await bearer({ sub: supportA, role: "SUPPORT", tenantId: ctx.tenantA, email: "agent@aivo.test" });
     const ok = await patchTicket(ctx, ticket.id, change, ownAgent);
