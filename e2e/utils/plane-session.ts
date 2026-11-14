@@ -45,12 +45,27 @@ function seal(payload: unknown): string {
 
 export const PLANE_SESSION_COOKIE = "aivo_platform_session";
 
-export function mintPlaneSession(role: PlaneRole = "PLATFORM_ADMIN"): string {
+/**
+ * A real operator account behind the session. Lanes whose BFF calls reach a
+ * service that rechecks access-token authority (admin-svc, identity-svc,
+ * billing-svc; docs/security/access-token-authority.md) must pass one: the
+ * BFF forwards `accessToken` (or re-mints it, keeping its `sid`), and a
+ * platform-role token is accepted only for a users row with that role and
+ * a live sessions row named by `sid`.
+ */
+export interface PlaneAccount {
+  userId: string;
+  email: string;
+  accessToken: string;
+}
+
+export function mintPlaneSession(role: PlaneRole = "PLATFORM_ADMIN", account?: PlaneAccount): string {
   return seal({
-    userId: `plane-e2e-${role.toLowerCase()}`,
+    userId: account?.userId ?? `plane-e2e-${role.toLowerCase()}`,
     role,
     tenantId: null,
-    email: `${role.toLowerCase()}@aivo.internal`,
+    email: account?.email ?? `${role.toLowerCase()}@aivo.internal`,
+    ...(account ? { accessToken: account.accessToken } : {}),
     name: `${role} Journey`,
     audience: process.env.PLATFORM_SESSION_AUDIENCE || "aivo:platform-admin",
     issuer: process.env.PLATFORM_SESSION_ISSUER || "aivo:identity-svc",

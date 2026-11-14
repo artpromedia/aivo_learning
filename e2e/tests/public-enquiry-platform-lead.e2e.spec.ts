@@ -103,7 +103,7 @@ test("public enquiry reaches one canonical platform lead and one signed CRM deli
   const operator = await browser.newContext();
   try {
     await operator.addCookies([{
-      name: PLANE_SESSION_COOKIE, value: mintPlaneSession(), url: stack.platformUrl,
+      name: PLANE_SESSION_COOKIE, value: mintPlaneSession("PLATFORM_ADMIN", await stack.signInOperator("PLATFORM_ADMIN")), url: stack.platformUrl,
       httpOnly: true, sameSite: "Strict",
     }]);
     const queue = await operator.newPage();

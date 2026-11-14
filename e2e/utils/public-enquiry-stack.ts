@@ -1,11 +1,13 @@
 import { spawn, type ChildProcess } from "node:child_process";
-import { generateKeyPairSync, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createPrivateKey, generateKeyPairSync, randomBytes, randomUUID, sign } from "node:crypto";
+import { createRequire } from "node:module";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { allocatePorts } from "./ports";
+import type { PlaneAccount, PlaneRole } from "./plane-session";
 
 const repoRoot = path.resolve(__dirname, "..", "..");
 
@@ -89,8 +91,23 @@ export interface PublicEnquiryStack {
   internalSecret: string;
   deliveries: CrmDelivery[];
   logs(): string;
+  /**
+   * Sign in a platform operator for real: a users row with the role and no
+   * tenant, a live sessions row, and an identity-shaped access token naming
+   * that session, signed with the stack's key. admin-svc rechecks every
+   * access token against the identity store, so a platform token without a
+   * real session is refused.
+   */
+  signInOperator(role?: PlaneRole): Promise<PlaneAccount>;
   stopComms(): Promise<void>;
   stop(): Promise<void>;
+}
+
+function signAccessToken(privateKeyPem: string, claims: Record<string, unknown>): string {
+  const b64 = (v: unknown) => Buffer.from(JSON.stringify(v), "utf8").toString("base64url");
+  const now = Math.floor(Date.now() / 1000);
+  const input = `${b64({ alg: "RS256" })}.${b64({ ...claims, iss: "aivo:identity-svc", iat: now, exp: now + 15 * 60 })}`;
+  return `${input}.${sign("sha256", Buffer.from(input), createPrivateKey(privateKeyPem)).toString("base64url")}`;
 }
 
 export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
@@ -125,6 +142,25 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
   const tsconfigName = `tsconfig.public-enquiry-${randomUUID()}.json`;
   const deliveries: CrmDelivery[] = [];
   const processes: RunningProcess[] = [];
+  // The workspace's postgres driver (the e2e package installs no database client).
+  const postgres = createRequire(path.join(repoRoot, "packages/db/package.json"))("postgres");
+  const sqlClient = postgres(databaseUrl, { max: 1, onnotice: () => {} });
+  const operators: string[] = [];
+  const signInOperator = async (role: PlaneRole = "PLATFORM_ADMIN"): Promise<PlaneAccount> => {
+    const userId = randomUUID();
+    const sid = randomUUID();
+    const email = `operator-${userId}@aivo.internal`;
+    await sqlClient`INSERT INTO users (id, tenant_id, name, role, email, email_verified)
+                    VALUES (${userId}, NULL, ${`${role} Journey`}, ${role}, ${email}, true)`;
+    operators.push(userId);
+    await sqlClient`INSERT INTO sessions (id, user_id, refresh_token, expires_at, provider, authenticated_at)
+                    VALUES (${sid}, ${userId}, ${createHash("sha256").update(randomUUID()).digest("hex")},
+                            now() + interval '1 hour', 'e2e-fixture', now())`;
+    const accessToken = signAccessToken(privateKey, {
+      sub: userId, role, availableRoles: [role], email, token_use: "access", sid, amr: ["pwd", "mfa"], acr: "aal2",
+    });
+    return { userId, email, accessToken };
+  };
   const crm = createServer((req, res) => {
     if (req.method !== "POST" || req.url !== "/crm/leads") {
       res.writeHead(404).end();
@@ -145,7 +181,16 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
     });
   });
   const stop = async () => {
-    const outcomes = await Promise.allSettled(processes.map((p) => p.stop()));
+    const outcomes = await Promise.allSettled([
+      ...processes.map((p) => p.stop()),
+      (async () => {
+        if (operators.length > 0) {
+          await sqlClient`DELETE FROM sessions WHERE user_id = ANY(${operators}::uuid[])`;
+          await sqlClient`DELETE FROM users WHERE id = ANY(${operators}::uuid[])`;
+        }
+        await sqlClient.end({ timeout: 5 });
+      })(),
+    ]);
     if (crm.listening) {
       await new Promise<void>((resolve, reject) => crm.close((err) => err ? reject(err) : resolve()));
     }
@@ -219,6 +264,7 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
     return {
       webUrl, platformUrl, adminUrl, crmSecret, internalSecret, deliveries,
       logs: () => processes.map((p) => p.output()).join("\n"),
+      signInOperator,
       stopComms: () => comms.stop(),
       stop,
     };
