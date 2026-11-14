@@ -27,7 +27,7 @@ import {
   SEAT_LIST_RATE_CURRENCY,
   type PlanId,
 } from "@aivo/billing-entitlements";
-import { hasInternalServiceToken, resolveServiceIdentity } from "@aivo/security";
+import { hasInternalServiceToken, matchesLegacyInternalSecret, resolveServiceIdentity } from "@aivo/security";
 import { computeMrrCents, MRR_RECOGNIZED_STATUSES } from "../domain/seats.js";
 
 const PLAN_RANK: Record<PlanId, number> = { free: 0, pro: 1, premium: 2, enterprise: 3 };
@@ -44,7 +44,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

@@ -1,4 +1,5 @@
 import { FastifyInstance } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { contentModerationLog } from "@aivo/db";
 import { sql, eq, and, desc, count, gte, lte, or, ilike, getTableColumns } from "drizzle-orm";
 import {
@@ -41,7 +42,7 @@ const INTERNAL_KEY =
 
 async function requireInternalKey(req: any, reply: any) {
   const key = req.headers["x-internal-key"];
-  if (!INTERNAL_KEY || key !== INTERNAL_KEY) {
+  if (!matchesLegacyInternalSecret(key, INTERNAL_KEY)) {
     return reply.status(401).send({ error: "Unauthorized" });
   }
 }

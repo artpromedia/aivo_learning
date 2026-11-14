@@ -13,6 +13,7 @@
  * Auth: INTERNAL_SERVICE_TOKEN bearer only; 503 fail-closed when unset.
  */
 import type { FastifyInstance } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { getStatusRepo } from "../statuspage/repository.js";
 
 async function requireServiceToken(req: any, reply: any) {
@@ -21,7 +22,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

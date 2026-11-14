@@ -22,6 +22,7 @@ import {
   type StepUpJWT,
   type JWTPayload,
   type WebauthnChallengeJWT,
+  matchesLegacyInternalSecret,
 } from "@aivo/security";
 import { users, mfaCodes, webauthnCredentials, auditEvents, appendAudit, consumedStepUpJtis } from "@aivo/db";
 import {
@@ -944,7 +945,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         }
       };
 
-      if (!INTERNAL_KEY || internalKey !== INTERNAL_KEY) {
+      if (!matchesLegacyInternalSecret(internalKey, INTERNAL_KEY)) {
         await emitVerifyInternal("failure", null, { reason: "internal-key-mismatch" });
         return reply.status(401).send({ valid: false, reason: "internal-key-mismatch" });
       }

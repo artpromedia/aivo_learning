@@ -43,7 +43,7 @@ import {
   integrationSyncLogs,
   schools,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { createTenantFeatureGate } from "../lib/tenant-feature-gate.js";
 import { upsertAlignmentSuggestions } from "../instructional/alignment.js";
 import { rebuildQueuesForCourse } from "../instructional/focus.js";
@@ -79,7 +79,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

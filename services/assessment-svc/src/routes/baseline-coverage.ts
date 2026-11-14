@@ -15,6 +15,7 @@
  * refused when no token is configured — there is no JWT path.
  */
 import type { FastifyInstance } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { BASELINE_BANK_ID, loadFrozenBank } from "../services/assessment-bank-db.js";
 import { baselineCoverageAnswer, type CoverageSourceItem } from "../services/baseline-coverage.js";
 
@@ -64,7 +65,7 @@ export async function registerBaselineCoverageRoutes(
       // x-service-token ONLY — no JWT path for this internal surface.
       const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
       const presented = (req.headers as Record<string, unknown>)["x-service-token"];
-      if (!internalToken || presented !== internalToken) {
+      if (!matchesLegacyInternalSecret(presented, internalToken)) {
         return reply.status(401).send({ error: "service token required" });
       }
       const { grade } = req.query as { grade: string };

@@ -10,6 +10,7 @@
  * internal-roster surface in this service); 503 fail-closed when unset.
  */
 import type { FastifyInstance } from "fastify";
+import { matchesLegacyInternalSecret } from "@aivo/security";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { learners } from "@aivo/db";
 
@@ -19,7 +20,7 @@ async function requireServiceToken(req: any, reply: any) {
     return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
   }
   const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ") || auth.slice(7) !== expected) {
+  if (!auth?.startsWith("Bearer ") || !matchesLegacyInternalSecret(auth.slice(7), expected)) {
     return reply.status(401).send({ error: "Service token required" });
   }
 }

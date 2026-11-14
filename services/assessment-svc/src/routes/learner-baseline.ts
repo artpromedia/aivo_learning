@@ -13,7 +13,7 @@ import {
   therapyGoals,
   caregiverObservations,
 } from "@aivo/db";
-import { callInternalService, verifyJWT } from "@aivo/security";
+import { callInternalService, verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { canAccessLearner } from "../lib/learner-access.js";
@@ -226,7 +226,7 @@ async function authenticate(req: any, reply: any) {
   // `canAccessLearner` decision.
   const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = req.headers["x-service-token"];
-  if (internalToken && typeof presented === "string" && presented === internalToken) {
+  if (matchesLegacyInternalSecret(presented, internalToken)) {
     const principal = {
       sub: `service:${req.headers["x-internal-service"] || "unknown"}`,
       role: "SERVICE",
