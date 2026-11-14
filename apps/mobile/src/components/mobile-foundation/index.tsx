@@ -91,16 +91,19 @@ export function MobileCard({ children, title, style, testID }: {
   return <View style={[s.card, style]} testID={testID}>{title ? <Text accessibilityRole="header" style={s.cardTitle}>{title}</Text> : null}{children}</View>;
 }
 
-export function MobileButton({ label, onPress, variant = "primary", disabled = false, loading = false, icon, testID }: {
+export function MobileButton({ label, onPress, variant = "primary", disabled = false, loading = false, busy = false, icon, testID }: {
   label: string; onPress: () => void; variant?: "primary" | "outline";
-  disabled?: boolean; loading?: boolean; icon?: string; testID?: string;
+  disabled?: boolean; loading?: boolean;
+  /** Busy without the spinner (reduced motion): blocked and announced busy, nothing animates. */
+  busy?: boolean;
+  icon?: string; testID?: string;
 }) {
   const action = useAction();
   const [focused, setFocused] = React.useState(false);
-  const blocked = disabled || loading;
+  const blocked = disabled || loading || busy;
   const fg = variant === "primary" ? C.actionFg : action;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: blocked, busy: loading }}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: blocked, busy: loading || busy }}
       disabled={blocked} onPress={onPress} testID={testID} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
       style={({ pressed }) => [s.button, { borderColor: action, backgroundColor: variant === "primary" ? action : C.card },
         pressed && s.pressed, blocked && s.disabled, focused && [s.focus, { borderColor: action, outlineColor: action }]]}>

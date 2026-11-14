@@ -1,4 +1,5 @@
-import { View } from "react-native";
+import * as React from "react";
+import { StyleSheet, Text, View } from "react-native";
 import { api } from "@mobile/shared";
 import type { LessonRun, Session, MasteryMap, IEP, Report } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
@@ -7,8 +8,11 @@ import { useTranslations } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 import { SessionList } from "@mobile/components/RoleBits";
-import { MobileListRow } from "@mobile/components/mobile-foundation";
-import { MetaText, ResultState, ScreenTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
+import { MobileButton, MobileListRow, MobileState } from "@mobile/components/mobile-foundation";
+import { BodyText, MetaText, ResultState, ScreenTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
+import { announce, focusOn, useReducedMotion } from "@mobile/features/activation-v2/accessibility/a11y";
+import { SESSIONS_PAGE_SIZE, useOlderSessions } from "@mobile/lib/olderSessions";
+import { C, FONT, SPACE } from "@mobile/theme";
 
 export function ParentSessions() {
   const { navigate, setScreen } = useApp();
@@ -31,7 +35,76 @@ export function ParentSessions() {
   const canGoals = can("caregiver.goals.view");
   const canReports = can("caregiver.reports.view");
   const canNotifications = can("caregiver.notifications.receive");
-  const sessions = useData<Session[]>(() => (learnerId && canSchedule ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId, canSchedule], []);
+  // One row more than a page is asked for: it says whether older sessions
+  // exist (lib/olderSessions). An older family-svc ignores the limit and
+  // answers its 20 most recent, which then show with no "older" control.
+  const sessions = useData<Session[]>(() => (learnerId && canSchedule ? api.listSessions(learnerId, { limit: SESSIONS_PAGE_SIZE + 1 }) : present<Session[]>([])), [learnerId, canSchedule], []);
+  const older = useOlderSessions({
+    learnerId,
+    // The same gate as the first read: no older page for a caregiver whose
+    // schedule permission is off, or before a learner is resolved.
+    enabled: !!learnerId && canSchedule,
+    firstPage: sessions.status === "success" && sessions.data ? sessions.data : undefined,
+    seekId: requestedSessionId,
+  });
+  const reduceMotion = useReducedMotion(false);
+  const endRef = React.useRef<Text>(null);
+  const pressedOlder = React.useRef(false);
+  const olderAnnouncement =
+    older.status === "loading"
+      ? older.seek === "searching" ? t("seekSearching") : t("olderLoading")
+      : older.status === "error"
+        ? t("olderError")
+        : older.seek === "missing" && older.paged
+          ? t("seekMissing")
+          : older.seek === "bounded"
+            ? t("seekBounded", { count: older.rows.length })
+            : older.seek === "none" && older.paged && older.lastAdded > 0
+              ? `${t("olderLoaded", { count: older.lastAdded })}${older.status === "end" ? ` ${t("olderEnd")}` : ""}`
+              : older.seek === "none" && older.paged && older.status === "end"
+                ? t("olderEnd")
+                : "";
+  // Polite status through the platform announcer (the app's a11y helper): one
+  // announcement per state change, including two equal-sized pages in a row.
+  React.useEffect(() => {
+    if (olderAnnouncement) announce(olderAnnouncement);
+  }, [olderAnnouncement, older.pages]);
+  // When the last page arrives the control goes away; move screen-reader
+  // focus to the end-of-list line instead of letting it fall to the top.
+  React.useEffect(() => {
+    if (older.status === "end" && pressedOlder.current) {
+      pressedOlder.current = false;
+      focusOn(endRef);
+    }
+  }, [older.status]);
+  const pressOlder = () => {
+    if (older.status === "loading") return;
+    pressedOlder.current = true;
+    void older.loadOlder({ grant: older.seek === "bounded" });
+  };
+  const loadingOlder = older.status === "loading";
+  const olderControl = older.showControl ? (
+    <View style={{ gap: SPACE.sm, alignItems: "center" }}>
+      {older.status === "error" ? (
+        <BodyText testID="sessions-older-error" accessibilityRole="alert" style={{ color: C.dangerInk }}>{t("olderError")}</BodyText>
+      ) : null}
+      {/* One element through every state (same position, same component), so
+          a screen reader keeps focus on it while a page loads. Under reduced
+          motion it is busy without the spinner. */}
+      <MobileButton
+        label={loadingOlder ? t("olderLoading") : older.status === "error" ? t("olderRetry") : t("olderShow")}
+        variant="outline"
+        icon={loadingOlder ? undefined : "refresh"}
+        loading={loadingOlder && !reduceMotion}
+        busy={loadingOlder && reduceMotion}
+        onPress={pressOlder}
+        testID={loadingOlder ? "sessions-older-loading" : "sessions-older"}
+      />
+    </View>
+  ) : null;
+  const olderEnd = older.paged && older.status === "end" && older.seek !== "missing" ? (
+    <Text ref={endRef} testID="sessions-older-end" accessible style={styles.end}>{t("olderEnd")}</Text>
+  ) : null;
   const runs = useData<LessonRun[]>(() => (learnerId && canSchedule ? api.listLessonRuns(learnerId) : present<LessonRun[]>([])), [learnerId, canSchedule], []);
   const ready = runs.data?.find((r) => r.status === "ready");
   // Web parity (caregiver sessions delegate to the shared caregiver surface which
@@ -74,25 +147,56 @@ export function ParentSessions() {
           />
         ) : null}
         <ResultState<Session[]> r={sessions} isEmpty={(d) => d.length === 0}>
-          {(list) => (
-            <SessionList
-              sessions={[...list].filter((item) => !requestedSessionId || item.id === requestedSessionId).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))}
-              onOpen={(e) =>
-                navigate("session-review", {
-                  detail: { kind: "learner", id: learnerId, title: learner?.firstName ?? "" },
-                  intent: navIntent({
-                    canonicalPath: `/parent/learners/${learnerId}/sessions/${encodeURIComponent(e.id)}`,
-                    role: "parent",
-                    screen: "session-review",
-                    params: { learnerId, sessionId: e.id },
-                    parentDestination: "sessions",
-                  }),
-                })
-              }
-            />
+          {() => (
+            <View style={{ gap: SPACE.md }}>
+              {older.seek === "searching" ? (
+                <MobileState kind="loading" title={t("seekSearching")} testID="sessions-seek-searching" />
+              ) : older.seek === "missing" ? (
+                // The list ended without the requested session: say so,
+                // never an empty list that reads as "no such session".
+                <MobileState kind="empty" title={t("seekMissing")} reason={t("olderEnd")} testID="sessions-seek-missing" />
+              ) : older.seek === "bounded" || older.seek === "error" ? (
+                <>
+                  {older.seek === "bounded" ? (
+                    <BodyText testID="sessions-seek-bounded">{t("seekBounded", { count: older.rows.length })}</BodyText>
+                  ) : null}
+                  {olderControl}
+                </>
+              ) : (
+                <>
+                  {/* Server order (newest first, a total order), the same as
+                      the web Sessions view: an older page appends below,
+                      where the control sits, without moving any row already
+                      shown. It used to be sorted oldest first on the client,
+                      which would have put older pages above the rows being
+                      read. */}
+                  <SessionList
+                    sessions={requestedSessionId ? older.rows.filter((item) => item.id === requestedSessionId) : older.rows}
+                    onOpen={(e) =>
+                      navigate("session-review", {
+                        detail: { kind: "learner", id: learnerId, title: learner?.firstName ?? "" },
+                        intent: navIntent({
+                          canonicalPath: `/parent/learners/${learnerId}/sessions/${encodeURIComponent(e.id)}`,
+                          role: "parent",
+                          screen: "session-review",
+                          params: { learnerId, sessionId: e.id },
+                          parentDestination: "sessions",
+                        }),
+                      })
+                    }
+                  />
+                  {requestedSessionId ? null : olderControl}
+                  {requestedSessionId ? null : olderEnd}
+                </>
+              )}
+            </View>
           )}
         </ResultState>
       </ScopeGate>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  end: { color: C.muted, fontFamily: FONT.bodyMd, fontSize: 14, textAlign: "center" },
+});
