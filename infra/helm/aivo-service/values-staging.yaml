@@ -153,6 +153,12 @@ env:
   FROM_NAME: "AIVO Learning (staging)"
   SALES_EMAIL: "sales@aivolearning.com"
   SUPPORT_EMAIL: "support@aivolearning.com"
+  # SEC-3 (red team 2026-11-04) — safety moderator inbox for staging hard
+  # flags, kept apart from the production on-call inbox. comms-svc refuses to
+  # boot in staging without a deliverable address (boot-env.ts); ai-svc reads
+  # the same variable for its moderation alerts. OPERATOR STEP: the inbox must
+  # exist.
+  SAFETY_MODERATOR_EMAIL: "safety-staging@aivolearning.com"
   # COMM-009 — first-choice transactional-email sender; the other configured
   # provider (Postmark <-> SendGrid) is automatic failover.
   EMAIL_PROVIDER_PRIMARY: "postmark"
