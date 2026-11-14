@@ -29,6 +29,25 @@
 //                           (recovered segment < newest archived segment)
 //   every run leaves NO drill directory and NO postmaster behind
 //
+// Audit history (step 5 of the drill; PR #443 review discussion_r4570222292):
+// the app database carries the platform services' audit_events shape with a
+// REAL hash chain — every hash computed over the row's content, written in
+// several writer key sets, with REAL rolled-back inserts leaving seq gaps.
+// The second test restores one base backup holding that database plus
+// tampered copies of it (the drill validates the database RECOVERY_DB names)
+// and requires:
+//   intact chain, rollback gaps   → passes, content verified, 0 failures
+//   content altered, hash intact  → FAILS (content-hash), redacted
+//   hash altered / hash removed   → FAILS
+//   row removed / removed+relinked→ FAILS
+//   legacy table (no hash columns)→ passes on the sequence check, REPORTED
+//                                   as legacy; a sequence gap there FAILS
+//   only one hash column          → FAILS closed (never the legacy check)
+//   the web BFF's table shape     → REFUSED, not mis-verified
+// Chains written by the real appendAudit are covered against PostgreSQL in
+// packages/db/src/__tests__/restore-audit-chain-verifier.db.test.ts (this
+// suite runs in the release-gate job, which installs no workspace packages).
+//
 // The SOURCE cluster is deliberately hostile to a naive drill: its pg_hba.conf
 // REJECTS every local-socket connection (clients use TCP 127.0.0.1) and its
 // postgresql.conf names an external_pid_file OUTSIDE the drill directory. A
@@ -62,6 +81,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 
+import { chainSql, representativeChain } from "./audit-chain-fixture.mjs";
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
 const SCRIPT = join(ROOT, "infra", "backup", "verify-restore.sh");
@@ -70,6 +91,9 @@ const IMAGE_DIGEST = `sha256:${"c3".repeat(32)}`;
 const HMAC_KEY = "real-drill-signing-key";
 const IS_ROOT = typeof process.getuid === "function" && process.getuid() === 0;
 const REQUIRED = process.env.AIVO_REQUIRE_RESTORE_DRILL_TESTS === "1";
+// Synthetic payload planted in a tampered audit row: it must never reach the
+// drill's output or its receipt.
+const AUDIT_SECRET = "SENTINEL-AUDIT-PAYLOAD-NEVER-PRINT";
 
 function detectPgBin() {
   const candidates = [];
@@ -133,7 +157,9 @@ class Lab {
     const exports = Object.entries(env)
       .map(([k, v]) => `export ${k}=${shq(v)}`)
       .join("\n");
-    writeFileSync(file, `#!/usr/bin/env bash\nset -euo pipefail\nexport PATH=${shq(`${PG_BIN}:/usr/local/bin:/usr/bin:/bin`)}\n${exports}\n${script}\n`);
+    // node (this process's own) is on the drill's PATH: a hash-chained
+    // audit_events is verified by infra/backup/verify-audit-chain.mjs.
+    writeFileSync(file, `#!/usr/bin/env bash\nset -euo pipefail\nexport PATH=${shq(`${PG_BIN}:${dirname(process.execPath)}:/usr/local/bin:/usr/bin:/bin`)}\n${exports}\n${script}\n`);
     chmodSync(file, 0o755);
     if (runUser) {
       const uid = Number(spawnSync("id", ["-u", runUser], { encoding: "utf8" }).stdout.trim());
@@ -147,7 +173,7 @@ class Lab {
     return this.sh(`exec psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p ${this.port} -U postgres -tA -d ${db} -c ${shq(sql)}`);
   }
 
-  setup({ auditGap = false } = {}) {
+  setup({ auditVariants = false } = {}) {
     mkdirSync(this.sock, { mode: 0o755 });
     mkdirSync(this.wal, { mode: 0o755 });
     if (runUser) {
@@ -156,6 +182,42 @@ class Lab {
       chownSync(this.wal, uid, -1);
     }
     const { t1, a, a2, b, c, l1, l2 } = this.ids;
+    // The intact audit history of the app database.
+    this.audit = representativeChain().builder;
+    this.auditTenant = this.audit.rows.find((x) => x.event_type === "integration.connected").tenant_id;
+    const chainFile = join(this.base, "audit-chain.sql");
+    writeFileSync(chainFile, chainSql(this.audit.rows));
+    // Tampered / differently shaped COPIES of the app database, all inside the
+    // one base backup; each drill names the copy it validates with RECOVERY_DB.
+    const hashedRows = this.audit.rows.filter((x) => x.hash);
+    const removed = hashedRows[3];
+    const VARIANTS = {
+      // content altered; hash and prev_hash untouched (the #443 review case)
+      aivo_altered: `UPDATE audit_events SET details = jsonb_build_object('provider', '${AUDIT_SECRET}') WHERE event_type = 'integration.connected';`,
+      // the row's own hash rewritten
+      aivo_rehashed: `UPDATE audit_events SET hash = repeat('e', 64) WHERE id = '${hashedRows[1].id}';`,
+      // hash and prev_hash stripped from a row inside the chain
+      aivo_unhashed: `UPDATE audit_events SET hash = NULL, prev_hash = NULL WHERE id = '${hashedRows[2].id}';`,
+      // a committed row removed
+      aivo_removed: `DELETE FROM audit_events WHERE id = '${removed.id}';`,
+      // …and the successor relinked to hide the removal
+      aivo_relinked: `DELETE FROM audit_events WHERE id = '${removed.id}'; UPDATE audit_events SET prev_hash = '${removed.prev_hash}' WHERE id = '${hashedRows[4].id}';`,
+      // legacy schema: no hash columns, contiguous seq
+      aivo_legacy: `DROP TABLE audit_events; CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq bigserial NOT NULL); INSERT INTO audit_events(tenant_id) SELECT '${t1}'::uuid FROM generate_series(1, 5);`,
+      // legacy schema with a missing sequence value
+      aivo_legacy_gap: `DROP TABLE audit_events; CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq bigserial NOT NULL); INSERT INTO audit_events(tenant_id) SELECT '${t1}'::uuid FROM generate_series(1, 5); DELETE FROM audit_events WHERE seq = 3;`,
+      // half hash-chain schema: prev_hash without hash
+      aivo_half: `ALTER TABLE audit_events DROP COLUMN hash;`,
+      // the web BFF's per-tenant chain ('GENESIS' seed, integer per-tenant seq)
+      aivo_webshape: `DROP TABLE audit_events; CREATE TABLE audit_events(id text PRIMARY KEY, tenant_id text NOT NULL, seq integer NOT NULL, occurred_at timestamptz NOT NULL DEFAULT now(), actor_id text NOT NULL DEFAULT '', actor_role text NOT NULL DEFAULT '', action text NOT NULL, resource text NOT NULL, subject_id text NOT NULL DEFAULT '', outcome text NOT NULL DEFAULT 'OK', details jsonb NOT NULL DEFAULT '{}'::jsonb, ip text NOT NULL DEFAULT '', prev_hash text NOT NULL, hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()); INSERT INTO audit_events(id, tenant_id, seq, action, resource, prev_hash, hash) VALUES ('w1', 'tenant-a', 1, 'read', 'learner', 'GENESIS', repeat('a', 64)), ('w2', 'tenant-b', 1, 'read', 'learner', 'GENESIS', repeat('b', 64));`,
+    };
+    const variantScript = Object.entries(VARIANTS)
+      .map(([db, sql]) => {
+        const f = join(this.base, `${db}.sql`);
+        writeFileSync(f, `${sql}\n`);
+        return `P -d postgres -c "CREATE DATABASE ${db} TEMPLATE aivo" >/dev/null\nP -d ${db} -f ${shq(f)} >/dev/null`;
+      })
+      .join("\n");
     const r = this.sh(`
 initdb -D ${shq(this.src)} -U postgres --auth=trust -E UTF8 --locale=C >/dev/null
 cat >> ${shq(this.src)}/postgresql.conf <<EOF
@@ -189,7 +251,6 @@ INSERT INTO drizzle.__drizzle_migrations(hash, created_at) VALUES ('0000_init', 
 CREATE TABLE tenants(id uuid PRIMARY KEY, name text NOT NULL);
 CREATE TABLE learners(id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id));
 CREATE TABLE iep_profiles(id serial PRIMARY KEY, learner_id uuid NOT NULL REFERENCES learners(id));
-CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq bigserial NOT NULL, prev_hash varchar(64), hash varchar(64));
 -- Legitimately EMPTY spine table (e.g. a young deployment with no IEP
 -- profiles yet) — exercised by the backup-time-baseline drill cases.
 CREATE TABLE empty_spine(id serial PRIMARY KEY, tenant_id uuid NOT NULL);
@@ -197,20 +258,13 @@ SQL
 P -d aivo -c "INSERT INTO tenants VALUES ('${t1}','Tenant One'), ('${a}','Sentinel A')" >/dev/null
 P -d aivo -c "INSERT INTO learners VALUES ('${l1}','${t1}'), ('${l2}','${t1}')" >/dev/null
 P -d aivo -c "INSERT INTO iep_profiles(learner_id) VALUES ('${l1}')" >/dev/null
-P -d aivo <<SQL >/dev/null
-INSERT INTO audit_events(tenant_id, prev_hash, hash) VALUES
-  ('${t1}'::uuid, '', encode(sha256('row1'), 'hex')),
-  ('${a}'::uuid,  encode(sha256('row1'), 'hex'), encode(sha256('row2'), 'hex')),
-  ('${t1}'::uuid, encode(sha256('row2'), 'hex'), encode(sha256('row3'), 'hex'));
--- A rolled-back insert consumes a seq value (4) while leaving the committed hash chain intact.
-BEGIN;
-INSERT INTO audit_events(tenant_id, prev_hash, hash) VALUES ('${a}'::uuid, 'rolledback', 'rolledback');
-ROLLBACK;
-INSERT INTO audit_events(tenant_id, prev_hash, hash) VALUES
-  ('${a}'::uuid,  encode(sha256('row3'), 'hex'), encode(sha256('row4'), 'hex')),
-  ('${t1}'::uuid, encode(sha256('row4'), 'hex'), encode(sha256('row5'), 'hex'));
-SQL
-${auditGap ? 'P -d aivo -c "DELETE FROM audit_events WHERE seq = 3" >/dev/null' : ""}
+# audit_events: the platform services' shape with a REAL hash chain. seq is
+# assigned by the bigserial; the fixture SQL rolls real inserts back wherever
+# the chain's seq jumps, so the numeric gaps are genuine rolled-back inserts.
+P -d aivo -f ${shq(chainFile)} >/dev/null
+got="$(P -d aivo -c "SELECT string_agg(seq::text, ',' ORDER BY seq) FROM audit_events")"
+[ "$got" = ${shq(this.audit.rows.map((x) => x.seq).join(","))} ] || { echo "audit_events seq values are not the chain's ($got)"; exit 1; }
+${auditVariants ? variantScript : ""}
 pg_basebackup -h 127.0.0.1 -p ${this.port} -U postgres -D ${shq(this.backup)} -Fp -X none -c fast --no-sync >/dev/null
 pg_basebackup -h 127.0.0.1 -p ${this.port} -U postgres -D ${shq(this.backupWaldir)} -Fp -X none -c fast --no-sync --waldir=${shq(this.backupWaldirWal)} >/dev/null
 [ -L ${shq(join(this.backupWaldir, "pg_wal"))} ] || { echo "pg_basebackup --waldir did not make pg_wal a symlink"; exit 1; }
@@ -403,7 +457,7 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
         ["tenants", 5],
         ["learners", 2],
         ["iep_profiles", 1],
-        ["audit_events", 5],
+        ["audit_events", 10],
       ]
     );
     assert.deepEqual(
@@ -416,7 +470,18 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
       ]
     );
     assert.equal(rec.checks.orphanLearners, 0);
-    assert.equal(rec.checks.auditChainGaps, 0, "table-wide sequence stays contiguous across interleaved tenants");
+    // audit history: 8 hashed rows (several writer key sets, interleaved
+    // tenants) recomputed from their content and linked; the two stretches of
+    // rolled-back inserts are lawful seq gaps, not failures
+    assert.equal(rec.checks.auditChainGaps, 0, "an intact hash chain with rolled-back seq gaps has no failure");
+    assert.equal(rec.checks.auditChain.mode, "hash-chain");
+    assert.equal(rec.checks.auditChain.contentVerified, true);
+    assert.deepEqual(
+      [rec.checks.auditChain.rows, rec.checks.auditChain.hashedRows, rec.checks.auditChain.preChainUnhashedRows, rec.checks.auditChain.seqGaps, rec.checks.auditChain.failures.total],
+      [10, 8, 2, 2, 0]
+    );
+    assert.match(rec.auditChainVerifierSha256, /^[0-9a-f]{64}$/);
+    assert.match(r.stderr, /audit_events: hash chain verified — 10 rows, 8 hashed rows recomputed from content and linked, 2 pre-chain rows without a hash, 2 lawful seq gap\(s\)/);
     assert.equal(rec.image.digest, IMAGE_DIGEST);
     assert.equal(rec.credentials.sourceConnectionCredentialsPresent, false);
     assert.ok(existsSync(join(lab.receipts, "latest.hmac")), "signed");
@@ -620,17 +685,101 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
   }
 });
 
-test("ACTUAL isolated Postgres restore tolerates rollback seq gaps via hash chain and refuses a broken hash-chain link", { skip: !REQUIRED && skipReason ? skipReason : false, timeout: 240_000 }, () => {
+test("ACTUAL isolated Postgres restore: audit history is verified by CONTENT — altered / re-hashed / unhashed / removed / relinked rows fail, the legacy schema is reported as legacy, a half schema and the web BFF shape are refused", { skip: !REQUIRED && skipReason ? skipReason : false, timeout: 600_000 }, () => {
   if (skipReason) assert.fail(`AIVO_REQUIRE_RESTORE_DRILL_TESTS=1 but the actual restore drill cannot run here: ${skipReason}`);
   const lab = new Lab();
   try {
-    lab.setup({ auditGap: true });
-    const r = lab.drill();
-    assert.equal(r.status, 1, `a deleted committed audit_events row must fail:\n${r.stderr}`);
-    assert.match(r.stderr, /audit chain has 1 broken hash-chain link\(s\) after restore/);
-    assert.equal(r.receipt.outcome, "failed");
+    lab.setup({ auditVariants: true });
+    const hashed = lab.audit.rows.filter((x) => x.hash);
+    const drillDb = (db) => lab.drill({ RECOVERY_DB: db });
+    const failed = (db, label) => {
+      const r = drillDb(db);
+      assert.equal(r.status, 1, `${label} must fail the drill:\n${r.stderr}`);
+      assert.equal(r.receipt.outcome, "failed", label);
+      assert.equal(r.receipt.recoveryDb, db);
+      lab.assertClean(label);
+      return r;
+    };
+
+    // ── content altered, hash + prev_hash untouched: the #443 review case ──
+    const altered = hashed.find((x) => x.event_type === "integration.connected");
+    let r = failed("aivo_altered", "altered content");
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=content-hash seq=${altered.seq} id=${altered.id}`));
+    assert.match(r.stderr, new RegExp(`FAIL: audit chain FAILED verification after restore: 1 failed check\\(s\\) on 1 row\\(s\\) — 1 content-hash mismatch\\(es\\), 0 broken hash-chain link\\(s\\), 0 missing or malformed hash\\(es\\), 0 duplicate seq; first at seq ${altered.seq} \\(content-hash\\)`));
     assert.equal(r.receipt.checks.auditChainGaps, 1);
-    lab.assertClean("audit-sequence-gap");
+    assert.equal(r.receipt.checks.auditChain.mode, "hash-chain");
+    assert.equal(r.receipt.checks.auditChain.contentVerified, false);
+    assert.deepEqual(r.receipt.checks.auditChain.firstFailure, { seq: altered.seq, id: altered.id, check: "content-hash" });
+    assert.equal(r.receipt.checks.auditChain.rows, 10, "every row was still read");
+    // Redaction: the diagnostics and the receipt name the row id, its seq and
+    // the failed check — never the payload, the tenant/user or a hash.
+    const everything = r.stdout + r.stderr + readFileSync(r.receiptPath, "utf8");
+    for (const needle of [AUDIT_SECRET, lab.auditTenant, altered.user_id, altered.hash, altered.prev_hash, "203.0.113.7", "synthetic-agent"]) {
+      assert.ok(!everything.includes(needle), `the drill leaked ${String(needle).slice(0, 16)}…`);
+    }
+    // The gate refuses the failed receipt.
+    const gate = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", r.receiptPath, "--require-signature", "--image-digest", IMAGE_DIGEST, "--recovery-db", "aivo_altered", "--max-age-hours", "1"], {
+      encoding: "utf8",
+      env: { ...process.env, RESTORE_RECEIPT_HMAC_KEY: HMAC_KEY },
+    });
+    assert.equal(gate.status, 1, gate.stdout + gate.stderr);
+
+    // ── the row's own hash rewritten: it no longer matches its content, and
+    //    its successor no longer links to it ─────────────────────────────────
+    r = failed("aivo_rehashed", "altered hash");
+    assert.match(r.stderr, /2 failed check\(s\) on 2 row\(s\) — 1 content-hash mismatch\(es\), 1 broken hash-chain link\(s\)/);
+    assert.equal(r.receipt.checks.auditChainGaps, 2);
+
+    // ── hash stripped from a row inside the chain ──────────────────────────
+    r = failed("aivo_unhashed", "unhashed row inside the chain");
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=unhashed-after-chain-start seq=${hashed[2].seq} id=${hashed[2].id}`));
+    assert.match(r.stderr, /1 missing or malformed hash\(es\)/);
+
+    // ── a committed row removed (a real gap in the CHAIN, unlike a rollback) ─
+    r = failed("aivo_removed", "removed row");
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=prev-hash-link seq=${hashed[4].seq} id=${hashed[4].id}`));
+    assert.match(r.stderr, /1 failed check\(s\) on 1 row\(s\) — 0 content-hash mismatch\(es\), 1 broken hash-chain link\(s\)/);
+    assert.equal(r.receipt.checks.auditChainGaps, 1);
+    assert.equal(r.receipt.checks.auditChain.rows, 9);
+
+    // ── removed AND relinked: linkage alone would pass this ────────────────
+    r = failed("aivo_relinked", "removed + relinked row");
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=content-hash seq=${hashed[4].seq} id=${hashed[4].id}`));
+    assert.match(r.stderr, /1 content-hash mismatch\(es\), 0 broken hash-chain link\(s\)/);
+
+    // ── legacy schema (no hash columns): supported, and reported as legacy ─
+    r = drillDb("aivo_legacy");
+    assert.equal(r.status, 0, `the legacy audit_events schema must keep passing:\n${r.stderr}`);
+    assert.match(r.stderr, /audit_events: LEGACY schema \(no prev_hash\/hash columns\) — sequence-contiguity check only; row content is NOT verified/);
+    assert.equal(r.receipt.outcome, "passed");
+    assert.equal(r.receipt.checks.auditChainGaps, 0);
+    assert.deepEqual(r.receipt.checks.auditChain, { mode: "legacy-seq", contentVerified: false, sequenceGaps: 0 });
+    assert.equal(r.receipt.auditChainVerifierSha256, null, "the verifier did not judge a legacy table");
+    lab.assertClean("legacy");
+
+    r = failed("aivo_legacy_gap", "legacy sequence gap");
+    assert.match(r.stderr, /audit chain has 1 sequence gaps after restore/);
+    assert.equal(r.receipt.checks.auditChainGaps, 1);
+    assert.deepEqual(r.receipt.checks.auditChain, { mode: "legacy-seq", contentVerified: false, sequenceGaps: 1 });
+
+    // ── only ONE of the two hash columns: fail closed, never the legacy check
+    r = failed("aivo_half", "half hash-chain schema");
+    assert.match(r.stderr, /FAIL: audit_events carries the 'prev_hash' column but not both prev_hash and hash — a half hash-chain schema cannot be verified, and the legacy sequence-only check is refused for it/);
+    assert.equal(r.receipt.checks.auditChain.mode, "refused-half-schema");
+    assert.equal(r.receipt.checks.auditChainGaps, null, "no sequence check ran in its place");
+
+    // ── the web BFF's audit_events (per-tenant chain, 'GENESIS'): refused ──
+    r = failed("aivo_webshape", "web BFF shape");
+    assert.match(r.stderr, /FAIL: audit_events carries prev_hash\/hash but is not a table shape this drill can verify \(unsupported audit_events shape: missing column\(s\): user_id, on_behalf_of_id, event_type, resource_type, resource_id, ip_address, user_agent; unexpected column\(s\): action, actor_id, actor_role, ip, occurred_at, outcome, resource, subject_id; type mismatch: .*seq is integer \(expected bigint\).*\) — refusing to verify, or to pass, an unknown hash chain/);
+    assert.equal(r.receipt.checks.auditChain.mode, "refused-unsupported-shape");
+    assert.equal(r.receipt.checks.auditChainGaps, null);
+
+    // ── and the untampered database in the same backup still passes ────────
+    r = drillDb("aivo");
+    assert.equal(r.status, 0, `the intact chain must pass:\n${r.stderr}`);
+    assert.equal(r.receipt.checks.auditChain.contentVerified, true);
+    assert.equal(r.receipt.checks.auditChain.failures.total, 0);
+    lab.assertClean("intact");
   } finally {
     lab.teardown();
   }

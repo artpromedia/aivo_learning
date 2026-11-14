@@ -94,6 +94,9 @@ case "$sql" in
   *"to_regclass("*) echo t;;
   *"= :'v'"*) echo 1;;
   *"LEFT JOIN tenants"*) echo 0;;
+  # the drill's audit-chain schema probe: this fake database is the LEGACY
+  # audit_events shape (no prev_hash/hash), so step 5 takes the lag(seq) path
+  *"information_schema.columns"*) echo none;;
   *"lag(seq)"*) echo 0;;
   *"count(*) FROM"*) echo 7;;
   *) echo 1;;

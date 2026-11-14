@@ -1,0 +1,640 @@
+#!/usr/bin/env node
+// =============================================================================
+// verify-audit-chain.mjs
+// -----------------------------------------------------------------------------
+// Content + linkage verification of a RESTORED `audit_events` hash chain.
+// Called by the restore drill (infra/backup/verify-restore.sh, step 5) inside
+// the backup-dr image, against the recovered database only. Node builtins
+// only: it is baked into the image next to the drill script and runs with no
+// network, no install step and no access to any other database.
+//
+// Why this exists (PR #443 review, discussion_r4570222292): a linkage-only
+// check (each row's prev_hash equals the previous row's hash) passes a
+// restored row whose CONTENT was altered while hash/prev_hash were left
+// alone. This verifier recomputes every hashed row's hash from its content.
+//
+// The hash is the platform's canonical event hash:
+//   packages/security/src/audit-chain.ts  computeAuditHash / canonicalize
+//   packages/db/src/audit-append.ts       appendAudit (the only writer)
+//     hash = sha256( prevHash || canonicalJSON(payload) ), genesis prevHash ""
+// `canonicalize` / `computeAuditHash` below are a line-for-line mirror of that
+// implementation (the image carries no workspace packages). The mirror is
+// pinned to the canonical one by
+// packages/db/src/__tests__/restore-audit-chain-verifier.db.test.ts, which
+// builds chains with the REAL appendAudit in real PostgreSQL and requires
+// this file to verify them, and by the known-answer vectors in `self-test`
+// (run at image build time).
+//
+// Which keys are hashed — DERIVED, not a fixed profile. appendAudit hashes
+// `Object.keys(row)` of whatever the caller passed, and the callers do not
+// agree on one key set (8 keys, 9 with onBehalfOfId, 6 without
+// ipAddress/userAgent, 5 without tenantId, some without details …). A single
+// fixed profile would report genuine rows as altered. For every row the key
+// set is derived the way the append produced it:
+//   - a column holding anything other than what an OMITTED key stores (NULL;
+//     `{}` for `details`, the column default) was passed by the writer and is
+//     ALWAYS hashed with its stored value;
+//   - a column holding exactly the omitted-key value was either omitted or
+//     passed explicitly as that value (null / {}) — both store the same row,
+//     so both are tried.
+// A row verifies iff SOME such key set reproduces the stored hash, i.e. iff
+// the canonical append, given a row with those keys, would have written
+// exactly this content and this hash. Changing any hashed value (to another
+// value, to NULL, or from NULL) can not be reproduced by any derived set.
+//
+// Shape: this verifier understands exactly ONE table shape — the platform
+// services' `audit_events` (packages/db/src/schema/audit.ts: one table-wide
+// chain ordered by the bigserial `seq`, genesis ""). That is the shape of the
+// database the drill restores (RECOVERY_DB=aivo). The web BFF keeps a
+// differently shaped `audit_events` in its OWN database (apps/web: per-tenant
+// chain, integer per-tenant seq, 'GENESIS' seed, a different hash); that
+// shape — and any other — is REFUSED by `check-shape`, never mis-verified.
+//
+// Not detectable by any unanchored chain (unchanged limitation, stated so it
+// is not mistaken for coverage): removal of rows from the TAIL of the chain,
+// and a rewrite of a row together with every later row's hash.
+//
+// Output discipline: stdout carries ONE JSON summary (counts, seq numbers,
+// row ids, check names, hashed key NAMES). Diagnostics on stderr carry the
+// same. No row content, tenant/user identifier, address, user agent or hash
+// value is ever written anywhere, including on malformed input.
+//
+// CLI:
+//   verify-audit-chain.mjs export-sql
+//       print the row-export query the drill must pipe into `verify`
+//   verify-audit-chain.mjs check-shape        < "column:data_type" lines
+//       exit 0 when the table is the understood shape, 3 otherwise
+//   verify-audit-chain.mjs verify --expect-rows N [--max-failures M]  < rows
+//       exit 0 intact · 1 corruption found · 2 could not verify (fail closed)
+//   verify-audit-chain.mjs self-test
+//       known-answer vectors + tamper detection; exit 0 only when all hold
+// =============================================================================
+
+import { createHash } from "node:crypto";
+import { realpathSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
+
+// ── canonical event hash (mirror of packages/security/src/audit-chain.ts) ────
+
+/** Stable canonical JSON: keys sorted, undefined dropped, no whitespace. */
+export function canonicalize(value) {
+  return JSON.stringify(sortValue(value));
+}
+
+function sortValue(v) {
+  if (Array.isArray(v)) return v.map(sortValue);
+  if (v && typeof v === "object" && !(v instanceof Date)) {
+    const out = {};
+    for (const k of Object.keys(v).sort()) {
+      if (v[k] === undefined) continue;
+      out[k] = sortValue(v[k]);
+    }
+    return out;
+  }
+  if (v instanceof Date) return v.toISOString();
+  return v;
+}
+
+/** sha256(prevHash || canonicalJSON(payload)); prevHash "" for the genesis row. */
+export function computeAuditHash(prevHash, payload) {
+  const prev = prevHash ?? "";
+  const body = canonicalize(payload);
+  return createHash("sha256").update(prev).update(body).digest("hex");
+}
+
+// ── the one table shape this verifier understands ────────────────────────────
+
+/**
+ * packages/db `audit_events` (drizzle 0000 + 0005_audit_immutability), as
+ * information_schema.columns reports it. A value is the list of accepted
+ * data types. `created_at` is neither hashed nor read, so both timestamp
+ * flavours are accepted; every other column is exact.
+ */
+export const AUDIT_EVENTS_SHAPE = Object.freeze({
+  id: ["uuid"],
+  seq: ["bigint"],
+  tenant_id: ["uuid"],
+  user_id: ["uuid"],
+  on_behalf_of_id: ["uuid"],
+  event_type: ["character varying"],
+  resource_type: ["character varying"],
+  resource_id: ["character varying"],
+  details: ["jsonb"],
+  ip_address: ["character varying"],
+  user_agent: ["text"],
+  prev_hash: ["character varying"],
+  hash: ["character varying"],
+  created_at: ["timestamp without time zone", "timestamp with time zone"],
+});
+
+/**
+ * Hashable columns: the drizzle field name the writers pass to appendAudit
+ * (the key that is hashed) and the column that stores it. `event_type` is
+ * NOT NULL without a default, so every writer passed it.
+ */
+export const HASHED_COLUMNS = Object.freeze([
+  { key: "tenantId", column: "tenant_id" },
+  { key: "userId", column: "user_id" },
+  { key: "onBehalfOfId", column: "on_behalf_of_id" },
+  { key: "eventType", column: "event_type" },
+  { key: "resourceType", column: "resource_type" },
+  { key: "resourceId", column: "resource_id" },
+  { key: "details", column: "details" },
+  { key: "ipAddress", column: "ip_address" },
+  { key: "userAgent", column: "user_agent" },
+]);
+
+const BIT = Object.freeze(Object.fromEntries(HASHED_COLUMNS.map((c, i) => [c.key, 1 << i])));
+const ALL_KEYS_MASK = (1 << HASHED_COLUMNS.length) - 1;
+const maskOf = (keys) => keys.reduce((m, k) => m | BIT[k], 0);
+
+/**
+ * Key sets the audit writers on main actually pass, most frequent first.
+ * This is ONLY a search order: every derived key set is tried (see header),
+ * so a writer that is not listed here still verifies — just a few hashes
+ * later. Nothing is accepted because of this list.
+ */
+const SEARCH_ORDER = Object.freeze([
+  ALL_KEYS_MASK & ~BIT.onBehalfOfId,
+  ALL_KEYS_MASK,
+  maskOf(["tenantId", "userId", "eventType", "resourceType", "resourceId", "details"]),
+  maskOf(["userId", "eventType", "resourceType", "resourceId", "details"]),
+  maskOf(["tenantId", "userId", "eventType", "resourceType", "resourceId"]),
+  maskOf(["tenantId", "userId", "onBehalfOfId", "eventType", "resourceType", "resourceId", "details"]),
+  maskOf(["tenantId", "userId", "eventType", "resourceType", "resourceId", "ipAddress", "userAgent"]),
+]);
+
+/** Columns the export query emits, in order. */
+const ROW_KEYS = Object.freeze(["seq", "id", ...HASHED_COLUMNS.map((c) => c.column), "prev_hash", "hash"]);
+
+/**
+ * The row-export query. One JSON object per row, ordered by the chain order
+ * `(seq, id)` on the real bigint/uuid columns. seq and the uuid columns are
+ * emitted as text (no numeric precision loss, no client-side formatting);
+ * `details` is embedded as the stored jsonb. It must start with SELECT so
+ * psql's FETCH_COUNT streams it through a cursor instead of buffering the
+ * whole table.
+ */
+export const EXPORT_SQL =
+  "SELECT json_build_object(" +
+  "'seq', e.seq::text, 'id', e.id::text, " +
+  "'tenant_id', e.tenant_id::text, 'user_id', e.user_id::text, 'on_behalf_of_id', e.on_behalf_of_id::text, " +
+  "'event_type', e.event_type, 'resource_type', e.resource_type, 'resource_id', e.resource_id, " +
+  "'details', e.details, 'ip_address', e.ip_address, 'user_agent', e.user_agent, " +
+  "'prev_hash', e.prev_hash, 'hash', e.hash)::text " +
+  "FROM audit_events e ORDER BY e.seq, e.id;";
+
+const HEX64 = /^[0-9a-f]{64}$/;
+const SEQ_RE = /^[0-9]{1,19}$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const IDENT_RE = /^[a-z_][a-z0-9_]{0,62}$/;
+const TYPE_RE = /^[a-z][a-z ]{0,48}$/;
+export const DEFAULT_MAX_FAILURES = 1000;
+const SAMPLE_LIMIT = 20;
+
+export const CHECKS = Object.freeze([
+  "content-hash", // stored hash is not the canonical hash of the row's content
+  "prev-hash-link", // prev_hash is not the previous hashed row's hash (removed / relinked / re-hashed row)
+  "chain-head", // the first hashed row does not start from the genesis ""
+  "unhashed-after-chain-start", // a row without a hash inside the chain
+  "malformed-hash", // hash / prev_hash is not a sha256 hex digest (or a prev_hash without a hash)
+  "duplicate-seq", // two rows share a chain position
+]);
+
+/** Thrown for input this verifier refuses to judge. The message never carries row content. */
+export class CannotVerify extends Error {
+  constructor(reason) {
+    super(reason);
+    this.name = "CannotVerify";
+  }
+}
+
+// ── shape check ──────────────────────────────────────────────────────────────
+
+const safeIdent = (v) => (typeof v === "string" && IDENT_RE.test(v) ? v : "<non-identifier>");
+const safeType = (v) => (typeof v === "string" && TYPE_RE.test(v) ? v : "<type>");
+const capList = (items) => (items.length > 12 ? `${items.slice(0, 12).join(", ")}, … (${items.length} total)` : items.join(", "));
+
+/**
+ * Compare the live column list with the understood shape.
+ * `columns`: Map / object of column name → information_schema data_type.
+ * Returns { ok: true } or { ok: false, problems: [text…] } (schema names only).
+ */
+export function checkShape(columns) {
+  const live = columns instanceof Map ? columns : new Map(Object.entries(columns));
+  const missing = [];
+  const mistyped = [];
+  const unexpected = [];
+  for (const [name, accepted] of Object.entries(AUDIT_EVENTS_SHAPE)) {
+    if (!live.has(name)) missing.push(name);
+    else if (!accepted.includes(live.get(name))) mistyped.push(`${name} is ${safeType(live.get(name))} (expected ${accepted.join(" or ")})`);
+  }
+  for (const name of live.keys()) {
+    if (!Object.hasOwn(AUDIT_EVENTS_SHAPE, name)) unexpected.push(safeIdent(name));
+  }
+  const problems = [];
+  if (missing.length) problems.push(`missing column(s): ${capList(missing)}`);
+  if (unexpected.length) problems.push(`unexpected column(s): ${capList(unexpected.sort())}`);
+  if (mistyped.length) problems.push(`type mismatch: ${capList(mistyped)}`);
+  return problems.length ? { ok: false, problems } : { ok: true };
+}
+
+/** Parse `column:data_type` lines (the drill's information_schema query). */
+export function parseShapeLines(text) {
+  const columns = new Map();
+  for (const raw of String(text).split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const at = line.indexOf(":");
+    if (at <= 0) throw new CannotVerify("shape input is not `column:data_type` lines");
+    const name = line.slice(0, at);
+    if (columns.has(name)) throw new CannotVerify("shape input names a column twice");
+    columns.set(name, line.slice(at + 1));
+  }
+  if (columns.size === 0) throw new CannotVerify("shape input is empty — audit_events has no columns in the inspected schema");
+  return columns;
+}
+
+// ── row verification ─────────────────────────────────────────────────────────
+
+function isOmittedValue(key, value) {
+  if (key === "eventType") return false; // NOT NULL, no default: always passed
+  if (key === "details") {
+    // The column default. An explicit NULL is NOT the default: a writer that
+    // omitted `details` stored `{}`.
+    return value !== null && typeof value === "object" && !Array.isArray(value) && Object.keys(value).length === 0;
+  }
+  return value === null;
+}
+
+function payloadFor(mask, row) {
+  const payload = {};
+  for (let i = 0; i < HASHED_COLUMNS.length; i += 1) {
+    if (mask & (1 << i)) payload[HASHED_COLUMNS[i].key] = row[HASHED_COLUMNS[i].column];
+  }
+  return payload;
+}
+
+/**
+ * Find a derived key set whose canonical hash equals the stored one.
+ * Returns the key-set bit mask, or -1 when no derived set reproduces it.
+ */
+export function matchKeySet(row, prevHash) {
+  let required = 0;
+  let optional = 0;
+  for (let i = 0; i < HASHED_COLUMNS.length; i += 1) {
+    const { key, column } = HASHED_COLUMNS[i];
+    if (isOmittedValue(key, row[column])) optional |= 1 << i;
+    else required |= 1 << i;
+  }
+  const admissible = (mask) => (mask & required) === required && (mask & ~(required | optional)) === 0;
+  for (const mask of SEARCH_ORDER) {
+    if (admissible(mask) && computeAuditHash(prevHash, payloadFor(mask, row)) === row.hash) return mask;
+  }
+  // Every other subset of the omitted-or-explicit columns.
+  let sub = optional;
+  for (;;) {
+    const mask = required | sub;
+    if (!SEARCH_ORDER.includes(mask) && computeAuditHash(prevHash, payloadFor(mask, row)) === row.hash) return mask;
+    if (sub === 0) break;
+    sub = (sub - 1) & optional;
+  }
+  return -1;
+}
+
+const keySetName = (mask) =>
+  HASHED_COLUMNS.filter((_, i) => mask & (1 << i))
+    .map((c) => c.key)
+    .join(",");
+
+function validateRowObject(row, lineNo) {
+  const where = `row ${lineNo}`;
+  if (row === null || typeof row !== "object" || Array.isArray(row)) throw new CannotVerify(`${where} is not a JSON object`);
+  const keys = Object.keys(row);
+  if (keys.length !== ROW_KEYS.length || !ROW_KEYS.every((k) => Object.hasOwn(row, k))) {
+    throw new CannotVerify(`${where} does not carry exactly the exported columns — not the output of the export query`);
+  }
+  if (typeof row.seq !== "string" || !SEQ_RE.test(row.seq)) throw new CannotVerify(`${where} has no decimal seq`);
+  if (typeof row.id !== "string") throw new CannotVerify(`${where} has no id`);
+  if (typeof row.event_type !== "string") throw new CannotVerify(`${where} has no event_type (NOT NULL in the understood shape)`);
+  for (const k of ["tenant_id", "user_id", "on_behalf_of_id", "resource_type", "resource_id", "ip_address", "user_agent", "prev_hash", "hash"]) {
+    if (row[k] !== null && typeof row[k] !== "string") throw new CannotVerify(`${where}: column ${k} is neither text nor NULL`);
+  }
+}
+
+/** Streaming chain walker: push rows in `(seq, id)` order, then finish(). */
+export class ChainWalker {
+  constructor({ maxFailures = DEFAULT_MAX_FAILURES } = {}) {
+    this.maxFailures = maxFailures;
+    this.rows = 0;
+    this.hashedRows = 0;
+    this.preChainUnhashedRows = 0;
+    this.seqGaps = 0;
+    this.firstSeq = null;
+    this.lastSeq = null;
+    this.failures = Object.fromEntries(CHECKS.map((c) => [c, 0]));
+    this.failureTotal = 0;
+    this.failedRows = 0;
+    this.sample = [];
+    this.keySets = new Map();
+    this.truncated = false;
+    this._started = false;
+    this._prev = "";
+    this._afterUnhashed = false;
+    this._lastSeqBig = null;
+    this._rowFailed = false;
+  }
+
+  _fail(check, row) {
+    this.failures[check] += 1;
+    this.failureTotal += 1;
+    if (!this._rowFailed) {
+      this._rowFailed = true;
+      this.failedRows += 1;
+    }
+    if (this.sample.length < SAMPLE_LIMIT) {
+      this.sample.push({ seq: row.seq, id: UUID_RE.test(row.id) ? row.id : null, check });
+    }
+    if (this.failureTotal >= this.maxFailures) this.truncated = true;
+  }
+
+  push(row) {
+    this.rows += 1;
+    validateRowObject(row, this.rows);
+    this._rowFailed = false;
+    const seq = BigInt(row.seq);
+    if (this._lastSeqBig !== null) {
+      if (seq < this._lastSeqBig) throw new CannotVerify(`row ${this.rows} is out of (seq, id) order — not the output of the export query`);
+      if (seq === this._lastSeqBig) {
+        if (!this.truncated) this._fail("duplicate-seq", row);
+      } else if (seq - this._lastSeqBig > 1n) {
+        // Lawful: a rolled-back insert consumes a seq value. Counted, never a failure.
+        this.seqGaps += 1;
+      }
+    } else {
+      this.firstSeq = row.seq;
+    }
+    this._lastSeqBig = seq;
+    this.lastSeq = row.seq;
+    if (this.truncated) {
+      // Past the failure cap: keep counting rows (the row-count guard still
+      // applies) without spending work on a table already known to be corrupt.
+      if (row.hash !== null) this.hashedRows += 1;
+      return;
+    }
+
+    if (row.hash === null) {
+      if (row.prev_hash !== null) this._fail("malformed-hash", row);
+      else if (this._started) this._fail("unhashed-after-chain-start", row);
+      else this.preChainUnhashedRows += 1;
+      if (this._started) this._afterUnhashed = true;
+      return;
+    }
+
+    this.hashedRows += 1;
+    const claimedPrev = row.prev_hash ?? "";
+    if (!HEX64.test(row.hash) || !(claimedPrev === "" || HEX64.test(claimedPrev))) {
+      this._fail("malformed-hash", row);
+      this._prev = row.hash;
+      this._started = true;
+      this._afterUnhashed = false;
+      return;
+    }
+    if (!this._started) {
+      if (claimedPrev !== "") this._fail("chain-head", row);
+    } else if (claimedPrev !== this._prev) {
+      // appendAudit restarts from "" after a row without a hash; that row was
+      // already reported, so do not report its successor a second time.
+      if (!(this._afterUnhashed && claimedPrev === "")) this._fail("prev-hash-link", row);
+    }
+    this._afterUnhashed = false;
+
+    const mask = matchKeySet(row, claimedPrev);
+    if (mask < 0) this._fail("content-hash", row);
+    else this.keySets.set(mask, (this.keySets.get(mask) ?? 0) + 1);
+
+    this._prev = row.hash;
+    this._started = true;
+  }
+
+  summary(extra = {}) {
+    const first = this.sample[0] ?? null;
+    return {
+      kind: "aivo-audit-chain-verification",
+      schemaVersion: 1,
+      mode: "hash-chain",
+      ok: this.failureTotal === 0,
+      rows: this.rows,
+      hashedRows: this.hashedRows,
+      preChainUnhashedRows: this.preChainUnhashedRows,
+      firstSeq: this.firstSeq,
+      lastSeq: this.lastSeq,
+      seqGaps: this.seqGaps,
+      failures: { total: this.failureTotal, rows: this.failedRows, ...this.failures },
+      firstFailure: first,
+      failureSample: this.sample,
+      truncated: this.truncated,
+      keySets: Object.fromEntries([...this.keySets.entries()].sort((a, b) => b[1] - a[1]).map(([mask, n]) => [keySetName(mask), n])),
+      ...extra,
+    };
+  }
+}
+
+/** Verify an in-memory, ordered list of exported row objects. */
+export function verifyRows(rows, options = {}) {
+  const walker = new ChainWalker(options);
+  for (const row of rows) walker.push(row);
+  return walker.summary();
+}
+
+// ── CLI ──────────────────────────────────────────────────────────────────────
+
+const say = (line) => process.stderr.write(`audit-chain: ${line}\n`);
+
+async function readAll(stream) {
+  let text = "";
+  stream.setEncoding("utf8");
+  for await (const chunk of stream) text += chunk;
+  return text;
+}
+
+async function cliCheckShape() {
+  let columns;
+  try {
+    columns = parseShapeLines(await readAll(process.stdin));
+  } catch (err) {
+    say(`unsupported audit_events shape: ${err instanceof CannotVerify ? err.message : "unreadable shape input"}`);
+    return 3;
+  }
+  const result = checkShape(columns);
+  if (!result.ok) {
+    say(`unsupported audit_events shape: ${result.problems.join("; ")}`);
+    return 3;
+  }
+  process.stdout.write("hash-chain\n");
+  return 0;
+}
+
+function parseCount(flag, value) {
+  if (typeof value !== "string" || !/^[0-9]{1,15}$/.test(value)) throw new CannotVerify(`${flag} needs a whole number`);
+  return Number(value);
+}
+
+async function cliVerify(args) {
+  let expectRows = null;
+  let maxFailures = DEFAULT_MAX_FAILURES;
+  let walker = null;
+  const emit = (summary) => process.stdout.write(`${JSON.stringify(summary)}\n`);
+  try {
+    for (let i = 0; i < args.length; i += 1) {
+      if (args[i] === "--expect-rows") expectRows = parseCount("--expect-rows", args[(i += 1)]);
+      else if (args[i] === "--max-failures") maxFailures = Math.max(1, parseCount("--max-failures", args[(i += 1)]));
+      else throw new CannotVerify("unknown argument");
+    }
+    // A truncated stream (psql died, pipe closed) must never verify: the
+    // caller states how many rows the table holds.
+    if (expectRows === null) throw new CannotVerify("--expect-rows is required");
+    walker = new ChainWalker({ maxFailures });
+    const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
+    let lineNo = 0;
+    for await (const line of lines) {
+      lineNo += 1;
+      if (line === "") continue;
+      let row;
+      try {
+        row = JSON.parse(line);
+      } catch {
+        throw new CannotVerify(`input line ${lineNo} is not JSON`);
+      }
+      walker.push(row);
+    }
+    if (walker.rows !== expectRows) {
+      throw new CannotVerify(`row stream carried ${walker.rows} row(s) but the table holds ${expectRows} — truncated or changed while it was read`);
+    }
+    // Stripping hash AND prev_hash from every row would otherwise turn the
+    // whole table into "pre-chain rows" and pass with nothing verified.
+    if (walker.rows > 0 && walker.hashedRows === 0) {
+      throw new CannotVerify(`the table has hash-chain columns but none of its ${walker.rows} row(s) carries a hash — nothing could be verified`);
+    }
+  } catch (err) {
+    // Never echo the offending input: CannotVerify messages are built from
+    // positions and column names only; anything else is reported by class.
+    const reason = err instanceof CannotVerify ? err.message : `internal error (${err?.name ?? "Error"})`;
+    say(`CANNOT VERIFY: ${reason}`);
+    emit({ ...(walker ? walker.summary() : { kind: "aivo-audit-chain-verification", schemaVersion: 1, mode: "hash-chain" }), ok: false, cannotVerify: reason });
+    // Stop reading: the exporter sees a closed pipe instead of this process
+    // holding the drill open on input it has already refused.
+    process.stdin.destroy();
+    return 2;
+  }
+  const summary = walker.summary();
+  emit(summary);
+  if (summary.ok) {
+    say(
+      `OK ${summary.rows} row(s): ${summary.hashedRows} hashed row(s) recomputed and linked, ${summary.preChainUnhashedRows} pre-chain row(s) without a hash, ${summary.seqGaps} lawful seq gap(s)`,
+    );
+    return 0;
+  }
+  for (const f of summary.failureSample) say(`FAIL check=${f.check} seq=${f.seq} id=${f.id ?? "<not-a-uuid>"}`);
+  const parts = CHECKS.filter((c) => summary.failures[c] > 0).map((c) => `${c}=${summary.failures[c]}`);
+  say(`FAILED ${summary.failures.total} check(s) on ${summary.failures.rows} row(s) (${parts.join(", ")})${summary.truncated ? ` — stopped recomputing after ${maxFailures} failures` : ""}`);
+  return 1;
+}
+
+// Known answers computed with the canonical @aivo/security computeAuditHash.
+const SELF_TEST_VECTORS = Object.freeze([
+  {
+    prev: "",
+    payload: { tenantId: null, userId: "u-1", eventType: "auth.login", resourceType: null, resourceId: null, details: { b: 2, a: [1, { z: null, y: "é" }] }, ipAddress: "203.0.113.7", userAgent: null },
+    canonical:
+      '{"details":{"a":[1,{"y":"é","z":null}],"b":2},"eventType":"auth.login","ipAddress":"203.0.113.7","resourceId":null,"resourceType":null,"tenantId":null,"userAgent":null,"userId":"u-1"}',
+    hash: "04a257fdf5747ecfbb3c18f70d7e5c6638e82b85f154012332e3043fc0e696d6",
+  },
+  {
+    // integer-like keys enumerate numerically ("9" before "10"), 1e21 prints
+    // as 1e+21, -0 as 0: the engine behaviours the writers' hashes carry.
+    prev: "ab".repeat(32),
+    payload: { userId: null, eventType: "x.y", resourceType: "r", resourceId: "42", details: { 10: "ten", 9: "nine", n: 1e21, f: 0.1, neg: -0, s: 'line\nbreak "q"' } },
+    canonical: '{"details":{"9":"nine","10":"ten","f":0.1,"n":1e+21,"neg":0,"s":"line\\nbreak \\"q\\""},"eventType":"x.y","resourceId":"42","resourceType":"r","userId":null}',
+    hash: "bc64b9ed00af2448c7524f992377cb3db497bbd0543c2d14a18b153c0e0c003e",
+  },
+]);
+
+function cliSelfTest() {
+  const problems = [];
+  for (const [i, v] of SELF_TEST_VECTORS.entries()) {
+    if (canonicalize(v.payload) !== v.canonical) problems.push(`vector ${i}: canonical JSON differs`);
+    if (computeAuditHash(v.prev, v.payload) !== v.hash) problems.push(`vector ${i}: hash differs`);
+  }
+  // A three-row chain in three writer shapes verifies; each tamper is caught.
+  const build = () => {
+    const rows = [];
+    let prev = "";
+    const add = (seq, payload, stored) => {
+      const hash = computeAuditHash(prev, payload);
+      rows.push({ seq: String(seq), id: `00000000-0000-4000-8000-00000000000${seq}`, tenant_id: null, user_id: null, on_behalf_of_id: null, event_type: "e", resource_type: null, resource_id: null, details: {}, ip_address: null, user_agent: null, ...stored, prev_hash: prev, hash });
+      prev = hash;
+    };
+    add(1, { tenantId: null, userId: null, eventType: "e", resourceType: "r", resourceId: "1", details: { n: 1 }, ipAddress: null, userAgent: null }, { resource_type: "r", resource_id: "1", details: { n: 1 } });
+    add(3, { userId: null, eventType: "e", resourceType: "r", resourceId: "2", details: {} }, { resource_type: "r", resource_id: "2" });
+    add(4, { tenantId: null, userId: null, eventType: "e", resourceType: "r", resourceId: null }, { resource_type: "r" });
+    return rows;
+  };
+  if (!verifyRows(build()).ok) problems.push("an intact chain with a seq gap did not verify");
+  const tampered = build();
+  tampered[1].resource_id = "9";
+  const t = verifyRows(tampered);
+  if (t.ok || t.failures["content-hash"] !== 1 || t.failures.total !== 1) problems.push("altered content was not reported as exactly one content-hash failure");
+  const removed = build();
+  removed.splice(1, 1);
+  const r = verifyRows(removed);
+  if (r.ok || r.failures["prev-hash-link"] !== 1) problems.push("a removed row was not reported as a broken link");
+  if (checkShape(Object.fromEntries(Object.entries(AUDIT_EVENTS_SHAPE).map(([k, v]) => [k, v[0]]))).ok !== true) problems.push("the understood shape was refused");
+  if (checkShape({ id: "uuid", seq: "integer", prev_hash: "text", hash: "text" }).ok !== false) problems.push("a foreign shape was accepted");
+  if (problems.length) {
+    for (const p of problems) say(`self-test FAILED: ${p}`);
+    return 1;
+  }
+  process.stdout.write("audit-chain verifier self-test ok\n");
+  return 0;
+}
+
+async function main(argv) {
+  const [command, ...rest] = argv;
+  switch (command) {
+    case "export-sql":
+      process.stdout.write(`${EXPORT_SQL}\n`);
+      return 0;
+    case "check-shape":
+      return cliCheckShape();
+    case "verify":
+      return cliVerify(rest);
+    case "self-test":
+      return cliSelfTest();
+    default:
+      say("usage: verify-audit-chain.mjs export-sql | check-shape | verify --expect-rows N [--max-failures M] | self-test");
+      return 2;
+  }
+}
+
+const invokedDirectly = (() => {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+})();
+
+if (invokedDirectly) {
+  main(process.argv.slice(2)).then(
+    (code) => {
+      process.exitCode = code;
+    },
+    () => {
+      // Fail closed without echoing anything that might quote input.
+      say("CANNOT VERIFY: internal error");
+      process.exitCode = 2;
+    },
+  );
+}
