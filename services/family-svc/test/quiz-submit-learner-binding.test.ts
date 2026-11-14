@@ -25,7 +25,11 @@
  *     deploys on the non-bypassing `app_runtime` role, where `learners` is
  *     row-level-secured and a read outside a tenant context sees no rows —
  *     a learner must still be able to submit as themself there (id echoes
- *     included), and a forged id must still be refused.
+ *     included), and a forged id must still be refused. `classrooms` and
+ *     `classroom_enrollments` are row-level-secured as well, so the same
+ *     case proves a learner whose only relationship to the author is an
+ *     active enrollment is listed that teacher's quiz and can submit to it
+ *     on that role (and that a removed enrollment still cannot).
  *
  * Written against the route's CONTRACT (status class, the learner a row is
  * recorded for, the audit actor), not against one implementation's error
@@ -546,6 +550,31 @@ test("on the non-bypassing app_runtime role (learners under RLS) a learner still
     ].map((s) => s.submissionId);
     const rows = (await submissionsFor(F.linked.id)).filter((r: any) => accepted.includes(r.id));
     assert.equal(rows.length, 4, "every accepted submission is recorded for the linked learner");
+
+    // The classroom half of the relationship guard reads classrooms and
+    // classroom_enrollments, which are row-level-secured too: outside a
+    // tenant context this role sees none of them. A learner whose ONLY
+    // relationship to the quiz author is an active enrollment must still be
+    // able to take that teacher's quiz here — and see it in their list.
+    const hidden = (await runtimeDb.execute(sql`select count(*)::int as n from classroom_enrollments where learner_id = ${F.roomOnlyKid.id}`)) as any;
+    assert.equal(Number((hidden.rows ?? hidden)[0].n), 0, "RLS hides classroom enrollments outside a tenant context");
+    const roomOnly = await F.learner(F.roomOnlyKid);
+    const enrolledBefore = (await submissionsFor(F.roomOnlyKid.id)).length;
+    const viaEnrollment = assertAccepted(await submit(roomOnly, F.quizC, {}, runtimeApp), "classroom learner, enrollment only");
+    const enrolledRows = await submissionsFor(F.roomOnlyKid.id);
+    assert.equal(enrolledRows.length, enrolledBefore + 1);
+    assert.ok(enrolledRows.some((r: any) => r.id === viaEnrollment.submissionId), "recorded for the enrolled learner");
+    const listed = await runtimeApp.inject({ method: "GET", url: "/api/family/learner/quizzes", headers: { authorization: `Bearer ${roomOnly}` } });
+    assert.equal(listed.statusCode, 200, listed.body);
+    assert.deepEqual(listed.json().quizzes.map((q: any) => q.id), [F.quizC.id], "the classroom teacher's quiz is listed for an enrolled learner");
+    // The enrollment is still the only thing that grants it: a removed
+    // enrollment, another classroom's learner and a learner of another tenant
+    // are refused on this role exactly as on the owner role.
+    const guardBefore = await writes(F.removedKid, F.classKid, F.foreignKid);
+    assertForbidden(await submit(await F.learner(F.removedKid), F.quizC, {}, runtimeApp), "a removed enrollment is not a relationship");
+    assertForbidden(await submit(await F.learner(F.classKid), F.quizC, {}, runtimeApp), "another classroom's learner");
+    assertRefused(await submit(await F.learner(F.foreignKid, F.foreignTenantId), F.quizC, {}, runtimeApp), [403, 404], "a learner of another tenant");
+    assert.deepEqual(await writes(F.removedKid, F.classKid, F.foreignKid), guardBefore, "nothing written for a refusal");
   } finally {
     await runtimeApp.close();
     await closeDb(runtimeDb);

@@ -14,7 +14,7 @@ import {
   auditEvents,
   appendAudit,
 } from "@aivo/db";
-import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership, resolveLearnerRowId, runScoped } from "../auth.js";
+import { authenticateRequest, isUuid, verifyTeacherAccess, verifyParentOwnership, resolveLearnerRowId, runScoped, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getLearnerQuizzesSchema, getTeacherQuizImpactSchema } from "./schemas.js";
@@ -129,25 +129,38 @@ const submissionReviewSchema = {
  * learner_teachers link, or an active enrollment in a classroom they run.
  * The ONE scope for both the learner quiz list and quiz submission, so a
  * learner can never submit to a quiz the list would not have shown them.
+ *
+ * Read in the caller's tenant context (the seam every family route uses):
+ * classroom_enrollments and classrooms are row-level-secured, so on the
+ * non-bypassing runtime role an unscoped read returns none of them and the
+ * classroom half of this scope would silently vanish — an enrolled learner
+ * would be refused their own classroom teacher's quiz. Scoping never widens
+ * the answer: a classroom of another tenant stays invisible there.
  */
-async function learnerQuizTeacherIds(db: ReturnType<typeof import("@aivo/db").createDb>, learnerId: string): Promise<Set<string>> {
-  const teacherIds = new Set<string>();
-  for (const r of await db
-    .select({ teacherUserId: learnerTeachers.teacherUserId })
-    .from(learnerTeachers)
-    .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")))) {
-    // teacherUserId is nullable pre-acceptance (email-only invites); an
-    // ACCEPTED row should always carry it, but stay fail-closed.
-    if (r.teacherUserId) teacherIds.add(r.teacherUserId);
-  }
-  for (const r of await db
-    .select({ teacherId: classrooms.teacherId })
-    .from(classroomEnrollments)
-    .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
-    .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)))) {
-    if (r.teacherId) teacherIds.add(r.teacherId);
-  }
-  return teacherIds;
+async function learnerQuizTeacherIds(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: Pick<AuthUser, "tenantId" | "sub" | "role">,
+  learnerId: string,
+): Promise<Set<string>> {
+  return runScoped(db, claims, async (tx) => {
+    const teacherIds = new Set<string>();
+    for (const r of await tx
+      .select({ teacherUserId: learnerTeachers.teacherUserId })
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.learnerId, learnerId), eq(learnerTeachers.status, "ACCEPTED")))) {
+      // teacherUserId is nullable pre-acceptance (email-only invites); an
+      // ACCEPTED row should always carry it, but stay fail-closed.
+      if (r.teacherUserId) teacherIds.add(r.teacherUserId);
+    }
+    for (const r of await tx
+      .select({ teacherId: classrooms.teacherId })
+      .from(classroomEnrollments)
+      .innerJoin(classrooms, eq(classroomEnrollments.classroomId, classrooms.id))
+      .where(and(eq(classroomEnrollments.learnerId, learnerId), isNull(classroomEnrollments.removedAt)))) {
+      if (r.teacherId) teacherIds.add(r.teacherId);
+    }
+    return teacherIds;
+  });
 }
 
 /** Teacher-authored quizzes + learner submission with server-side auto-grading. */
@@ -517,7 +530,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const learnerId = await resolveLearnerRowId(db, claims);
     if (!learnerId || !isUuid(learnerId)) return { quizzes: [] };
 
-    const teacherIds = await learnerQuizTeacherIds(db, learnerId);
+    const teacherIds = await learnerQuizTeacherIds(db, claims, learnerId);
     if (teacherIds.size === 0) return { quizzes: [] };
 
     const quizzes = await db
@@ -615,7 +628,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     // scope as the learner quiz list). A published quiz id alone is never
     // authorization to submit to it.
     if (claims.role !== "PLATFORM_ADMIN") {
-      const authors = await learnerQuizTeacherIds(db, learnerId);
+      const authors = await learnerQuizTeacherIds(db, claims, learnerId);
       if (!authors.has(quiz.teacherUserId)) {
         return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
       }
