@@ -556,6 +556,10 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
         // Parent acknowledgments / consent (Inc 34a) — scoping path:
         // consent_records.child_id → users.id → learners.user_id →
         // learners.tenant_id (consent_records has no tenant column).
+        // A row is the family's consent only when the learner's parent of
+        // record filed it (consent_records.parent_id = learners.parent_id):
+        // a row anyone else put on the ledger for this child neither closes
+        // a gap nor is listed as an acknowledgment.
         attempt(async () => {
           // Learners under a finalised IEP with NO active consent record.
           // Reused twice below: once counted (unbounded), once previewed
@@ -571,6 +575,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
                 .where(
                   and(
                     eq(consentRecords.childId, learners.userId),
+                    eq(consentRecords.parentId, learners.parentId),
                     isNull(consentRecords.revokedAt),
                   ),
                 ),
@@ -591,7 +596,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
               .from(consentRecords)
               .innerJoin(users, eq(consentRecords.childId, users.id))
               .innerJoin(learners, eq(learners.userId, users.id))
-              .where(campusLearnerFilter(ctx))
+              .where(and(campusLearnerFilter(ctx), eq(consentRecords.parentId, learners.parentId)))
               .orderBy(desc(consentRecords.grantedAt))
               .limit(CONSENT_ROW_LIMIT),
             // Consent GAPS (redesign follow-up): real unbounded COUNT of

@@ -17,7 +17,10 @@
  *     - success (comms stubbed) audits consent_request_resent and returns
  *       the comms receipt id — and an immediate second call is refused 409
  *       resend_rate_limited FROM THE AUDIT TRAIL;
- *     - comms unreachable is an honest 502 — no audit row, no fake success.
+ *     - comms unreachable is an honest 502 — no audit row, no fake success;
+ *     - a consent row filed by anyone other than the learner's parent of
+ *       record does NOT close the gap (a forged row cannot silence the
+ *       reminder); the parent's own row does.
  *
  * DATABASE_URL required; skipped otherwise.
  */
@@ -323,6 +326,87 @@ test(
       });
       assert.strictEqual(noGap.statusCode, 409);
       assert.strictEqual(noGap.json().error, "consent_already_active");
+    } finally {
+      if (prevCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
+      else process.env.COMMS_SVC_URL = prevCommsUrl;
+      await stub.close();
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "resend consent: a consent row filed by someone other than the learner's parent does not close the gap",
+  { skip: SKIP },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, tenant, learner, learnerUser, parent, sped, spedAuth } = ctx;
+    const { consentRecords, users, tenants } = await import("@aivo/db");
+    const Fastify = (await import("fastify")).default;
+    const stub = Fastify();
+    const received: any[] = [];
+    stub.post("/api/comms/internal/in-app-notify", async (req: any) => {
+      received.push(req.body);
+      return { status: "created", id: "22222222-3333-4444-5555-666666666666" };
+    });
+    await stub.listen({ port: 0, host: "127.0.0.1" });
+    const address = stub.server.address() as { port: number };
+    const prevCommsUrl = process.env.COMMS_SVC_URL;
+    process.env.COMMS_SVC_URL = `http://127.0.0.1:${address.port}`;
+    try {
+      // Rows naming this learner's user as the child, filed by people who are
+      // not the parent of record: a parent of another tenant and a member of
+      // the school's own staff.
+      const stamp = Date.now();
+      const [otherTenant] = await db
+        .insert(tenants)
+        .values({ name: `Other Family ${stamp}`, type: "B2C_FAMILY" } as any)
+        .returning();
+      const [stranger] = await db
+        .insert(users)
+        .values({
+          email: `actions-stranger-${stamp}@aivo.dev`,
+          name: "Unrelated Parent",
+          role: "PARENT",
+          tenantId: otherTenant.id,
+        } as any)
+        .returning();
+      for (const filer of [stranger.id, sped.id]) {
+        await db.insert(consentRecords).values({
+          parentId: filer,
+          childId: learnerUser.id,
+          consentType: "COPPA_PARENTAL",
+          version: "1.0",
+        } as any);
+      }
+
+      // The gap is still real → the reminder goes to the parent of record.
+      const ok = await app.inject({
+        method: "POST",
+        url: `/admin/schools/${tenant.id}/consent/${learner.id}/resend`,
+        headers: spedAuth,
+      });
+      assert.strictEqual(ok.statusCode, 200, ok.body);
+      assert.strictEqual(ok.json().sent, true);
+      assert.strictEqual(received.length, 1);
+      assert.strictEqual(received[0].parentId, parent.id);
+
+      // The parent of record's own consent closes it. The gap check runs
+      // before the 24h rate limit, so this is the gap answer, not the limit.
+      await db.insert(consentRecords).values({
+        parentId: parent.id,
+        childId: learnerUser.id,
+        consentType: "COPPA_PARENTAL",
+        version: "1.0",
+      } as any);
+      const noGap = await app.inject({
+        method: "POST",
+        url: `/admin/schools/${tenant.id}/consent/${learner.id}/resend`,
+        headers: spedAuth,
+      });
+      assert.strictEqual(noGap.statusCode, 409);
+      assert.strictEqual(noGap.json().error, "consent_already_active");
+      assert.strictEqual(received.length, 1, "no second reminder");
     } finally {
       if (prevCommsUrl === undefined) delete process.env.COMMS_SVC_URL;
       else process.env.COMMS_SVC_URL = prevCommsUrl;

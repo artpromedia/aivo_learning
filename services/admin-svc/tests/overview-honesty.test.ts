@@ -12,6 +12,9 @@
  *   - District trend with no snapshot rows → hasTrend false, trend [],
  *     trendDays all unobserved — no convincing all-zero line.
  *   - A per-source envelope is present on both payloads (P0-2).
+ *   - Consent on file means consent filed by the learner's parent of record:
+ *     a row anyone else put on the ledger for the child neither closes the
+ *     consent gap nor is listed as a parent acknowledgment.
  *
  * DATABASE_URL required; skipped otherwise.
  */
@@ -251,6 +254,77 @@ test(
         principalBody.parentAcknowledgmentsSummary.recent.some((r: any) => r.parentEmail),
         "principal keeps parent contact",
       );
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
+  "school overview: a consent row not filed by the learner's parent of record neither closes the gap nor lists as an acknowledgment",
+  { skip: SKIP },
+  async () => {
+    const { app, db, tenant, admin, auth } = await bootstrapSchool();
+    const { learners, consentRecords, users, iepProfiles, tenants } = await import("@aivo/db");
+    try {
+      const stamp = Date.now();
+      const mkUser = async (name: string, role: string, tenantId = tenant.id) => {
+        const [u] = await db
+          .insert(users)
+          .values({ email: `${name}-${stamp}@aivo.dev`, name, role, tenantId } as any)
+          .returning();
+        return u;
+      };
+      const learnerUser = await mkUser("forged-consent-learner", "LEARNER");
+      const parent = await mkUser("forged-consent-parent", "PARENT");
+      const [otherTenant] = await db
+        .insert(tenants)
+        .values({ name: `Other Family ${stamp}`, type: "B2C_FAMILY" } as any)
+        .returning();
+      const stranger = await mkUser("forged-consent-stranger", "PARENT", otherTenant.id);
+      const [learner] = await db
+        .insert(learners)
+        .values({ tenantId: tenant.id, userId: learnerUser.id, parentId: parent.id, name: "Forged Consent Learner" } as any)
+        .returning();
+      await db.insert(iepProfiles).values({
+        learnerId: learner.id,
+        lifecycleState: "finalised",
+        reviewDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000),
+      } as any);
+      // Filed by a parent of another tenant and by a member of the school's
+      // own staff — neither is this learner's parent of record.
+      for (const filer of [stranger.id, admin.id]) {
+        await db.insert(consentRecords).values({
+          parentId: filer,
+          childId: learnerUser.id,
+          consentType: "COPPA_PARENTAL",
+          version: "1.0",
+        } as any);
+      }
+
+      const read = async () => {
+        const res = await app.inject({ method: "GET", url: `/admin/schools/${tenant.id}/overview`, headers: auth });
+        assert.equal(res.statusCode, 200, res.body);
+        return (res.json() as any).parentAcknowledgmentsSummary;
+      };
+
+      const forged = await read();
+      assert.equal(forged.consentGapCount, 1, "the gap is still open");
+      assert.deepEqual(forged.consentGapPreview.map((g: any) => g.learnerId), [learner.id]);
+      assert.equal(forged.activeTotal, 0, "a forged row is not an acknowledgment");
+      assert.deepEqual(forged.recent, []);
+      assert.ok(!JSON.stringify(forged).includes(stranger.id), "the filer is never presented as the learner's parent");
+
+      // The parent of record's own consent closes the gap and is the only row listed.
+      const [real] = await db
+        .insert(consentRecords)
+        .values({ parentId: parent.id, childId: learnerUser.id, consentType: "COPPA_PARENTAL", version: "1.0" } as any)
+        .returning();
+      const closed = await read();
+      assert.equal(closed.consentGapCount, 0);
+      assert.deepEqual(closed.consentGapPreview, []);
+      assert.equal(closed.activeTotal, 1);
+      assert.deepEqual(closed.recent.map((r: any) => [r.id, r.parentId]), [[real.id, parent.id]]);
     } finally {
       await teardown(app, db);
     }
