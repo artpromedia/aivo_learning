@@ -2142,8 +2142,15 @@ const sessionsPageQuery = (page?: SessionsPage): string => {
   const out = qs.toString();
   return out ? `?${out}` : "";
 };
-export const listSessions = (id: ID, page?: SessionsPage) =>
-  degradeSetupToEmpty(viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}`, (w) => w, () => resolve<Session[]>([], [])), () => []);
+export const listSessions = (id: ID, page?: SessionsPage) => {
+  const read = viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}`, (w) => w, () => resolve<Session[]>([], []));
+  // An OLDER page (a cursor is present) never degrades a failure to []: the
+  // caller reads an empty older page as "end of the list", so an unreachable
+  // service or an expired session must surface as an error (retry), not as a
+  // false "no older sessions". The first page keeps the setup-tolerant degrade.
+  if (page?.before !== undefined && page.beforeId !== undefined) return read;
+  return degradeSetupToEmpty(read, () => []);
+};
 // Flipped → family-svc (learner sessions as calendar events).
 export const listCalendarEvents = (id: ID, _month: string) =>
   degradeSetupToEmpty(viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], [])), () => []);
