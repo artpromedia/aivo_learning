@@ -148,12 +148,15 @@ before(async () => {
     .returning();
 
   const kidIds = Object.values(kid);
+  // Chain order (seq), so "the rows a request added" can be read as the tail
+  // of the list. Without it the order is whatever the planner returns.
   const supportRows = async () =>
     (
       await db
         .select()
         .from(s.auditEvents)
         .where(eq(s.auditEvents.eventType, "TUTOR_SUPPORT_ACCESS_READ"))
+        .orderBy(s.auditEvents.seq)
     ).filter((r: any) => kidIds.includes(r.details?.learnerId));
 
   const cleanup = async () => {
