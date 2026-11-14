@@ -2,9 +2,10 @@
  * /docs exposure (red team 2026-11-04, SEC-2): tutor-svc served its full
  * OpenAPI document and Swagger UI in every environment, and its auth hook
  * exempted every URL starting with /docs or /json. It now registers the docs
- * only outside production (staging only with an explicit opt-in), the opt-in
- * is refused in production, and the auth-hook exemption exists only while
- * the docs are actually served.
+ * only outside production (staging, and any environment that does not say it
+ * is development or test, only with an explicit opt-in), the opt-in is
+ * refused in production, and the auth-hook exemption exists only while the
+ * docs are actually served.
  *
  * Synthetic data only: no database, no network, no real credentials.
  */
@@ -36,7 +37,22 @@ describe("tutorApiDocsEnabled", () => {
   it("serves docs in development and test", () => {
     assert.equal(tutorApiDocsEnabled({ NODE_ENV: "development" }), true);
     assert.equal(tutorApiDocsEnabled({ NODE_ENV: "test" }), true);
-    assert.equal(tutorApiDocsEnabled({}), true);
+    assert.equal(tutorApiDocsEnabled({ NODE_ENV: " Test " }), true);
+  });
+
+  it("fails closed when the environment does not say it is development or test", () => {
+    // Unset, empty, or a name this module does not know: a mislabelled
+    // production pod ("prod") must not publish the route map by default.
+    for (const env of [{}, { NODE_ENV: "" }, { NODE_ENV: "prod" }, { NODE_ENV: "qa" }, { NODE_ENV: "preview" }]) {
+      assert.equal(tutorApiDocsEnabled(env), false, JSON.stringify(env));
+      assert.equal(tutorApiDocsEnabled({ ...env, [TUTOR_DOCS_ENV]: "true" }), false, JSON.stringify(env));
+      // The same explicit opt-in staging has.
+      assert.equal(tutorApiDocsEnabled({ ...env, [TUTOR_DOCS_ENV]: "1" }), true, JSON.stringify(env));
+    }
+    // ENV alone never makes an environment local; only NODE_ENV does.
+    assert.equal(tutorApiDocsEnabled({ ENV: "development" }), false);
+    assert.equal(tutorApiDocsEnabled({ ENV: "test" }), false);
+    assert.equal(tutorApiDocsEnabled({ NODE_ENV: "development", ENV: "dev" }), true);
   });
 
   it("never serves docs in production", () => {
@@ -93,6 +109,9 @@ describe("isServedTutorApiDocsUrl", () => {
       isServedTutorApiDocsUrl("/docs/json", { NODE_ENV: "staging", [TUTOR_DOCS_ENV]: "1" }),
       true,
     );
+    assert.equal(isServedTutorApiDocsUrl("/docs/json", {}), false);
+    assert.equal(isServedTutorApiDocsUrl("/docs/json", { NODE_ENV: "prod" }), false);
+    assert.equal(isServedTutorApiDocsUrl("/docs/json", { [TUTOR_DOCS_ENV]: "1" }), true);
   });
 });
 
@@ -109,6 +128,18 @@ describe("registerTutorApiDocs", () => {
     assert.equal(r.registered, false);
     assert.equal(r.ui, 404);
     assert.equal(r.json, 404);
+  });
+
+  it("does not register /docs when NODE_ENV is unset or unknown, unless opted in", async () => {
+    for (const env of [{}, { NODE_ENV: "prod" }, { NODE_ENV: "qa" }] as Env[]) {
+      const closed = await docsStatus(env);
+      assert.equal(closed.registered, false, JSON.stringify(env));
+      assert.equal(closed.ui, 404, JSON.stringify(env));
+      assert.equal(closed.json, 404, JSON.stringify(env));
+      const optedIn = await docsStatus({ ...env, [TUTOR_DOCS_ENV]: "1" });
+      assert.equal(optedIn.registered, true, JSON.stringify(env));
+      assert.equal(optedIn.json, 200, JSON.stringify(env));
+    }
   });
 
   it("registers /docs in staging with the opt-in", async () => {
@@ -211,6 +242,16 @@ describe("auth hook exemption follows the docs", () => {
     // An authenticated caller learns only that nothing is there.
     assert.equal(await probe(env, "/docs/json", { "x-service-token": SERVICE_SECRET }), 404);
     assert.equal(await probe(env, "/docs/", { "x-service-token": SERVICE_SECRET }), 404);
+  });
+
+  it("unset or unknown NODE_ENV: /docs is neither served nor exempt without the opt-in", async () => {
+    for (const env of [{}, { NODE_ENV: "prod" }] as Env[]) {
+      assert.equal(await probe(env, "/docs/json"), 401, JSON.stringify(env));
+      assert.equal(await probe(env, "/docs/"), 401, JSON.stringify(env));
+      assert.equal(await probe(env, "/docs/json", { "x-service-token": SERVICE_SECRET }), 404, JSON.stringify(env));
+      assert.equal(await probe({ ...env, [TUTOR_DOCS_ENV]: "1" }, "/docs/json"), 200, JSON.stringify(env));
+      assert.equal(await probe({ ...env, [TUTOR_DOCS_ENV]: "1" }, "/api/ping"), 401, JSON.stringify(env));
+    }
   });
 
   it("staging: closed by default, open only with the opt-in", async () => {

@@ -9,10 +9,16 @@
  *   staging              not served unless TUTOR_SVC_DOCS_ENABLED=1
  *   production           never served; TUTOR_SVC_DOCS_ENABLED=1 is refused
  *                        at boot so the setting cannot look like it worked
+ *   anything else        (NODE_ENV unset, empty, or a name this module does
+ *                        not know, e.g. "prod" or "qa") not served unless
+ *                        TUTOR_SVC_DOCS_ENABLED=1 — an environment that does
+ *                        not say what it is fails closed, like staging
  *
  * The environment is read the way boot-env.ts reads it (NODE_ENV or ENV), and
  * the stricter answer wins: a pod that says "production" under either name is
- * production. This module is the only place tutor-svc registers
+ * production. Only NODE_ENV exactly "development" or "test" is local; the same
+ * rule the public dev token and the local safety-moderator default follow.
+ * This module is the only place tutor-svc registers
  * @fastify/swagger, the same shape as the gated test-helper module
  * (routes/test-helpers.ts): the auth hook's /docs exemption (lib/tenant.ts)
  * exists only while the docs are actually served.
@@ -33,13 +39,15 @@ export class ApiDocsConfigError extends Error {
   }
 }
 
-function deployTier(env: ApiDocsEnvSource): "production" | "staging" | "local" {
-  const values = new Set(
-    [env.NODE_ENV, env.ENV].map((v) => (v ?? "").trim().toLowerCase()),
-  );
-  if (values.has("production")) return "production";
-  if (values.has("staging")) return "staging";
-  return "local";
+type DeployTier = "production" | "staging" | "local" | "unknown";
+
+function deployTier(env: ApiDocsEnvSource): DeployTier {
+  const nodeEnv = (env.NODE_ENV ?? "").trim().toLowerCase();
+  const envName = (env.ENV ?? "").trim().toLowerCase();
+  if (nodeEnv === "production" || envName === "production") return "production";
+  if (nodeEnv === "staging" || envName === "staging") return "staging";
+  if (nodeEnv === "development" || nodeEnv === "test") return "local";
+  return "unknown";
 }
 
 /**
@@ -57,8 +65,9 @@ export function tutorApiDocsEnabled(env: ApiDocsEnvSource = process.env): boolea
     }
     return false;
   }
-  if (tier === "staging") return optIn;
-  return true;
+  if (tier === "local") return true;
+  // staging, and any environment that does not say it is development or test.
+  return optIn;
 }
 
 /**
@@ -90,10 +99,10 @@ export async function registerTutorApiDocs(
   let servers: { url: string }[];
   if (env.SWAGGER_SERVER_URL) {
     servers = [{ url: env.SWAGGER_SERVER_URL }];
-  } else if (deployTier(env) === "local") {
-    servers = [{ url: `http://localhost:${opts.port}` }];
-  } else {
+  } else if (deployTier(env) === "staging") {
     servers = [];
+  } else {
+    servers = [{ url: `http://localhost:${opts.port}` }];
   }
   await app.register(swagger, {
     openapi: {
