@@ -105,3 +105,22 @@ display-code suffix heuristic had bound Muse's "Expression" arts lesson to the r
 | 10 K entries still incomplete | their only covering skills are grade-1/2 "depth" skills (`csta.depth.1.*`, `csta.depth.2.*`, `c3.depth.1.*`, `c3.depth.2.*`): `u.coding.csta.1a-ap-11/12/13/15`, `u.coding.csta.1a-ni-04`, `u.social-studies.c3.d2-civ-1-k-2`, `c3.d2-eco-1-k-2`, `c3.d2-geo-1-k-2`, `c3.d2-his-1-k-2`, `c3.d2-his-2-k-2`. Teaching a grade-1 skill inside a K pack would relabel content, so they were left alone | curriculum owner: map these K universe entries to K skills (or add K skills to the C3/CSTA K-2 graphs under their own review) |
 | K lessons are a second pack behind the hand-authored K pack | the hand-authored `*-k-fall-2026` pack still leads each tutor's K defaults; the planner falls through to the lessons pack per objective. Nothing was removed | none required; a later consolidation is a curriculum decision |
 | Real learner journeys | none executed here (no running services or devices); required before any serving claim | QA + runtime owners |
+
+## 6. Integration on `int/stacks` (2026-11-14)
+
+- **Level-variant prompts regenerated.** The generator built every SUPPORTED / LOW_VERBAL / NON_VERBAL /
+  PRE_SYMBOLIC prompt from the first sentence of the base prompt, so 1,509 of the 1,968 keyed activities
+  had a variant without its question and all 656 narration variants cut the script to one sentence (the
+  lesson shell serves the variant in place of the base prompt). Every variant now restates the whole source
+  prompt; generation and two tests fail if a variant loses it. 2,269 activities (9,076 variant strings)
+  changed, plus a "?." punctuation fix in 203 guided prompts; ids, keys, rubrics and counts (16 packs,
+  328 skills, 2,624 activities) are unchanged. Delta, per-pack counts and samples:
+  [k-lessons-k12-6-variant-delta.md](./k-lessons-k12-6-variant-delta.md). These strings differ from anything
+  read before, so any read-through must include them.
+- **Human read-through: still pending in this repository.** No owner read-through or approval of the K12-6
+  content is recorded here; §5's first row stands. A read-through is to be recorded the way the PreK packs'
+  was (`dca343eab`), by the owner, against the regenerated packs.
+- **Ledgers not regenerated.** With these packs sealed and registered in `SEEDED_PACKS`, `k12:coverage:check`
+  and `k12:depth:check` report the committed ledgers stale; regenerating them would count the K packs as
+  reviewed coverage (depth ledger: complete 318 → 649; coverage report: 334 → 664 complete entries) before
+  any read-through is recorded. They are left as committed until the review state is decided.
