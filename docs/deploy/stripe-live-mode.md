@@ -37,7 +37,7 @@ Values are examples of **format only** — never commit real values.
 | `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL` | `price_…` | billing-svc `getPriceIdForPlanInterval()` in `services/billing-svc/src/lib/stripe.ts` (primary topology) — annual Prices for household checkout; **no fallback to the monthly price** |
 | `STRIPE_COUPON_HOUSEHOLD_15` / `_25` / `_35` / `_40` | Stripe coupon id | billing-svc `getHouseholdCouponIdForPercent()` (same file) — one percent-off-forever coupon per non-zero household discount tier; household checkout **fails closed** without the coupon for the learner's position. Read only while the graduated ladder is on (`AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY`; absent resolves **off** in production) |
 | `RTDN_PUSH_TOKEN` | random, 16+ chars | billing-svc Google Play RTDN push secret (`?token=` on the Pub/Sub push URL, `services/billing-svc/src/routes/google-play.ts`). **Optional** — every notification is re-verified against the Play API before any write |
-| `STRIPE_PRICE_FAMILY` | `price_…` | legacy grandfathered family price only (`services/billing-svc/src/routes/seats.ts`) — **not a fallback** for Pro/Premium; neither checkout path reads it for them |
+| `STRIPE_PRICE_FAMILY` | `price_…` | legacy grandfathered family price only (`services/billing-svc/src/routes/seats.ts`) — **not a fallback** for Pro/Premium; neither checkout path reads it for them. It is also the only provider price the platform-admin plan change (`POST /api/billing/:tenantId/plan/change`) resolves: for a tenant with a live Stripe subscription every other target plan, enterprise included, is refused with `409 provider_price_required`, and an unset key or failed Stripe update is a `503` that writes nothing (see the plan-change note below) |
 | `APP_URL` (or `NEXT_PUBLIC_APP_URL`) | `https://app.example.com` | `appBaseUrl()` in both `checkout/session/route.ts` and `portal/session/route.ts` — base for Stripe success/cancel/return URLs; falls back to the request origin when unset |
 | `BILLING_SVC_URL` | `http://billing-svc:3000` | topology switch (`apps/web/src/lib/services/registry.ts`, `apps/web/src/lib/api/index.ts`). **Leave unset** for the self-contained topology this runbook covers |
 
@@ -51,6 +51,25 @@ Notes:
 - Price ids (`price_…`) and Product ids (`prod_…`) carry **no** test/live
   prefix. A test-mode Price id does not exist in live mode — you must create
   live Prices and re-set every `STRIPE_PRICE_*` variable at cutover.
+- **Platform-admin plan change never diverges from Stripe.**
+  `POST /api/billing/:tenantId/plan/change` (billing-svc `seats.ts`) writes
+  `subscriptions.plan` / `seat_pools.planId` only after Stripe confirms the
+  price swap. It answers `404 subscription_not_found` when the tenant has no
+  subscription row; `409 provider_price_required` when the tenant has a live
+  Stripe subscription and the target plan has no provider price here (every
+  plan except `family` with `STRIPE_PRICE_FAMILY` set — so enterprise, pro,
+  premium and free); `503 provider_unconfigured` when no Stripe key is set;
+  and `503 provider_update_unconfirmed` with `reconciliationRequired: true`
+  when the Stripe call fails (reconcile against the Stripe dashboard before
+  retrying; a retry reuses the same Stripe idempotency key). None of these
+  writes a local row or a `billing.plan.changed` audit. Enterprise has no
+  Stripe price and no `STRIPE_PRICE_*` variable makes it pass: it is a
+  database-only contract change **only** for a tenant whose latest
+  subscription row has no `stripe_subscription_id`. A Stripe-billed tenant
+  cannot be moved to enterprise through this route at all — cancelling its
+  Stripe subscription does not clear `stripe_subscription_id`, so the change
+  stays refused; that move needs a deliberate billing-ops procedure, not this
+  route.
 
 ## 2. Creating the webhook endpoint
 

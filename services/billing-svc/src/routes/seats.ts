@@ -7,7 +7,11 @@
  *   - summary / pool / invoices / usage : platform_admin (any tenant) or the
  *     tenant's own district/school admin.
  *   - allocate : platform_admin or the owning district_admin.
- *   - plan/change : platform_admin only, and gated by step-up MFA.
+ *   - plan/change : platform_admin only, and gated by step-up MFA. Fails
+ *     closed against Stripe: a tenant with a live Stripe subscription
+ *     changes plan only after Stripe confirms the price swap (404 no
+ *     subscription, 409 provider_price_required, 503 provider_unconfigured /
+ *     provider_update_unconfirmed; none of them writes a local row).
  */
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
@@ -694,30 +698,50 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
 
       const { planId } = request.body as { planId: string };
       const sub = await loadSubscription(db, tenantId);
-      const previousPlan = sub?.plan ?? "none";
+      // No subscription row: there is nothing to change, and the seat pool
+      // must not be moved onto a plan no subscription records.
+      if (!sub) return reply.code(404).send({ error: "subscription_not_found" });
+      const previousPlan = sub.plan ?? "none";
 
-      // Push the change to Stripe when a live subscription + price exist.
-      // Family is the only plan with a self-serve price; enterprise is a
-      // contract sale (no price), so we only update our DB for it.
+      // The local plan must never diverge from the provider. A tenant with
+      // a live Stripe subscription changes plan only when Stripe confirms the
+      // price swap; this route resolves a provider price for the legacy
+      // `family` plan only (STRIPE_PRICE_FAMILY), so every other target —
+      // enterprise included — is refused with 409 provider_price_required
+      // while a Stripe subscription is attached. A tenant without a Stripe
+      // subscription (a contract-billed enterprise tenant) has no provider
+      // record to diverge from, so its change stays local.
       const newPriceId = planId === "family" ? process.env.STRIPE_PRICE_FAMILY : null;
-      if (sub?.stripeSubscriptionId && newPriceId) {
+      if (sub.stripeSubscriptionId && !newPriceId) {
+        return reply
+          .code(409)
+          .send({ error: "provider_price_required", code: "provider_price_required" });
+      }
+      if (sub.stripeSubscriptionId && newPriceId) {
         try {
           await changeSubscriptionPlan({
             stripeSubscriptionId: sub.stripeSubscriptionId,
             newPriceId,
           });
         } catch (err) {
-          if (!(err instanceof StripeNotConfiguredError)) {
-            log.warn("stripe plan change failed", { tenantId });
-          }
+          // Fail closed: nothing local is written. An unconfigured client
+          // never reached Stripe; any other failure may have (a timeout after
+          // the update landed), so it is flagged for reconciliation. A retry
+          // reuses the same Stripe idempotency key.
+          const unconfigured = err instanceof StripeNotConfiguredError;
+          log.warn("stripe plan change unconfirmed", { tenantId });
+          const code = unconfigured ? "provider_unconfigured" : "provider_update_unconfirmed";
+          return reply.code(503).send({
+            error: code,
+            code,
+            reconciliationRequired: !unconfigured,
+          });
         }
       }
-      if (sub) {
-        await db
-          .update(subscriptions)
-          .set({ plan: planId, updatedAt: new Date() })
-          .where(eq(subscriptions.id, sub.id));
-      }
+      await db
+        .update(subscriptions)
+        .set({ plan: planId, updatedAt: new Date() })
+        .where(eq(subscriptions.id, sub.id));
       await db
         .update(seatPools)
         .set({ planId, updatedAt: new Date() })
@@ -727,7 +751,7 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
         eventType: "billing.plan.changed",
         tenantId,
         userId: user.sub,
-        resourceId: sub?.stripeSubscriptionId ?? tenantId,
+        resourceId: sub.stripeSubscriptionId ?? tenantId,
         details: { from: previousPlan, to: planId },
       });
       return { status: "changed", tenantId, plan: planId, previousPlan };
