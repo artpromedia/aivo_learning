@@ -8,10 +8,22 @@
  *
  * The delegated-admin rollout flag preserves the legacy role-based behavior
  * when OFF and switches to permission-based grant enforcement when ON.
+ *
+ * Platform staff are outside this route in both directions: a platform
+ * operator role is never handed out as an additional role, and an account
+ * whose primary role is a platform operator role is never a grant or revoke
+ * target (409 managed_operator_lifecycle_required) — staff authority is
+ * owned by /api/admin/staff. Revoking a platform role that a CUSTOMER
+ * account already holds stays possible, so such a row can be cleaned up.
+ *
+ * A grant or revoke that actually changes the role set is one transaction
+ * over the locked user row: the user_roles write, the deletion of the
+ * account's sessions (their tokens carry the old `availableRoles`) and the
+ * audit row commit together. A no-op writes nothing.
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
-import { users, userRoles, adminAuditLog, appendAudit } from "@aivo/db";
+import { users, userRoles, sessions, adminAuditLog, appendAudit } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
 import { requireStepUp } from "./step-up.js";
@@ -76,6 +88,37 @@ async function requireAdmin(req: any, reply: any): Promise<JwtActor | null> {
 
 function adminFromRequest(req: unknown): JwtActor {
   return (req as { user: JwtActor }).user;
+}
+
+/** A refusal decided inside a role transaction; the route sends `body`. */
+class RoleWriteRefusal extends Error {
+  constructor(
+    public readonly statusCode: number,
+    public readonly body: Record<string, unknown>,
+  ) {
+    super(String(body.error ?? "role write refused"));
+    this.name = "RoleWriteRefusal";
+  }
+}
+
+const STAFF_TARGET_REFUSAL = {
+  error: "Platform staff roles are managed through the staff lifecycle",
+  code: "managed_operator_lifecycle_required",
+} as const;
+
+/**
+ * Lock the user row and confirm it is still the account the checks above
+ * authorized: a concurrent tenant move or primary-role change (including a
+ * promotion to platform staff) refuses the write instead of racing it.
+ */
+async function lockAuthorizedUser(tx: any, user: { id: string; tenantId: string; role: string }) {
+  const [current] = await tx.select().from(users).where(eq(users.id, user.id)).for("update");
+  if (!current || current.tenantId !== user.tenantId || current.role !== user.role) {
+    throw new RoleWriteRefusal(409, {
+      error: "User changed; reload before retrying",
+      code: "user_changed",
+    });
+  }
 }
 
 function canManage(admin: JwtActor, targetTenantId: string): boolean {
@@ -182,6 +225,12 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       if (!(await actorMayGrantRole(req, db, admin, role, user.tenantId))) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+      // After the authorization checks, so an actor who may not manage this
+      // account learns nothing about it: a platform operator role is never
+      // an additional role, and platform staff are never a target.
+      if (isPlatformOperatorRole(role) || isPlatformOperatorRole(user.role)) {
+        return reply.code(409).send(STAFF_TARGET_REFUSAL);
+      }
       if (role === user.role) {
         return reply.code(409).send({ error: "That is already the user's primary role" });
       }
@@ -192,20 +241,38 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
         .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)))
         .limit(1);
       if (existing.length === 0) {
-        await db.insert(userRoles).values({ userId, tenantId: user.tenantId, role });
-        await appendAudit(db, "admin_audit_log", adminAuditLog, {
-          action: "ROLE_GRANTED",
-          actorId: admin.sub,
-          actorEmail: admin.email || "",
-          actorRole: admin.role,
-          onBehalfOfId: userId,
-          resourceType: "user",
-          resourceId: userId,
-          details: { role },
-          ipAddress: null,
-          userAgent: (req.headers["user-agent"] as string) || null,
-          tenantId: user.tenantId,
-        });
+        try {
+          await db.transaction(async (tx: any) => {
+            // Serialize with other role changes and identity updates.
+            await lockAuthorizedUser(tx, user);
+            const inserted = await tx
+              .insert(userRoles)
+              .values({ userId, tenantId: user.tenantId, role })
+              .onConflictDoNothing()
+              .returning({ id: userRoles.id });
+            // A concurrent identical grant won: nothing changed here.
+            if (inserted.length === 0) return;
+            // Tokens minted before the grant carry the old availableRoles.
+            await tx.delete(sessions).where(eq(sessions.userId, userId));
+            // Audit append failure MUST fail the mutation (same transaction).
+            await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+              action: "ROLE_GRANTED",
+              actorId: admin.sub,
+              actorEmail: admin.email || "",
+              actorRole: admin.role,
+              onBehalfOfId: userId,
+              resourceType: "user",
+              resourceId: userId,
+              details: { role },
+              ipAddress: null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+              tenantId: user.tenantId,
+            });
+          });
+        } catch (err) {
+          if (err instanceof RoleWriteRefusal) return reply.code(err.statusCode).send(err.body);
+          throw err;
+        }
       }
       return reply.code(201).send({ userId, role, granted: true });
     },
@@ -235,21 +302,44 @@ export async function registerUserRoleRoutes(app: FastifyInstance) {
       if (!(await actorMayGrantRole(req, db, admin, role, user.tenantId))) {
         return reply.code(403).send({ error: "Forbidden" });
       }
+      // Deliberate, and symmetric with the grant: a platform staff account
+      // is not a target here in either direction. (The ROLE being revoked
+      // may be a platform role — taking one away from a customer account is
+      // allowed.)
+      if (isPlatformOperatorRole(user.role)) {
+        return reply.code(409).send(STAFF_TARGET_REFUSAL);
+      }
 
-      await db.delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "ROLE_REVOKED",
-        actorId: admin.sub,
-        actorEmail: admin.email || "",
-        actorRole: admin.role,
-        onBehalfOfId: userId,
-        resourceType: "user",
-        resourceId: userId,
-        details: { role },
-        ipAddress: null,
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: user.tenantId,
-      });
+      try {
+        await db.transaction(async (tx: any) => {
+          await lockAuthorizedUser(tx, user);
+          const removed = await tx
+            .delete(userRoles)
+            .where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)))
+            .returning({ id: userRoles.id });
+          // Nothing was held: no session to revoke, nothing to audit.
+          if (removed.length === 0) return;
+          // Tokens minted before the revoke still carry the role.
+          await tx.delete(sessions).where(eq(sessions.userId, userId));
+          // Audit append failure MUST fail the mutation (same transaction).
+          await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+            action: "ROLE_REVOKED",
+            actorId: admin.sub,
+            actorEmail: admin.email || "",
+            actorRole: admin.role,
+            onBehalfOfId: userId,
+            resourceType: "user",
+            resourceId: userId,
+            details: { role },
+            ipAddress: null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+            tenantId: user.tenantId,
+          });
+        });
+      } catch (err) {
+        if (err instanceof RoleWriteRefusal) return reply.code(err.statusCode).send(err.body);
+        throw err;
+      }
       return { userId, role, revoked: true };
     },
   );
