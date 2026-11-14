@@ -100,7 +100,9 @@
 #     platform's canonical event hash and every link is checked, by
 #     verify-audit-chain.mjs (baked into the image next to this script; it
 #     needs the image's node runtime). Lawful `seq` gaps (rolled-back inserts)
-#     pass; altered content, an altered or removed hash, a relinked or removed
+#     pass, and so does a row whose writer spelled a uuid in upper case (the
+#     table holds PostgreSQL's lower-case form of it; counted in the receipt);
+#     altered content, an altered or removed hash, a relinked or removed
 #     row fail. A table carrying only ONE of the two hash columns, a hash
 #     chain of any other shape (e.g. the web BFF's per-tenant chain), a chain
 #     in which no row carries a hash, a missing verifier / node runtime and a
@@ -1236,7 +1238,7 @@ verify_audit_hash_chain() {
   [ -n "$summary" ] || fail "audit-chain verifier produced no readable summary (row export exit ${st[0]}, verifier exit ${st[1]}) — failing closed"
   AUDIT_CHAIN_JSON="$(jq -c '{mode: "hash-chain", contentVerified: (.ok == true and (has("cannotVerify") | not)),
       rows: (.rows // null), hashedRows: (.hashedRows // null), preChainUnhashedRows: (.preChainUnhashedRows // null),
-      seqGaps: (.seqGaps // null), firstSeq: (.firstSeq // null), lastSeq: (.lastSeq // null),
+      seqGaps: (.seqGaps // null), upperCaseUuidRows: (.upperCaseUuidRows // null), firstSeq: (.firstSeq // null), lastSeq: (.lastSeq // null),
       failures: (.failures // null), firstFailure: (.firstFailure // null), truncated: (.truncated // false),
       keySets: (.keySets // null), cannotVerify: (.cannotVerify // null)}' <<<"$summary")" \
     || fail "audit-chain verifier summary could not be recorded — failing closed"
@@ -1253,7 +1255,7 @@ verify_audit_hash_chain() {
     0)
       jq -e --argjson n "$expected" '.ok == true and .failures.total == 0 and .rows == $n and (has("cannotVerify") | not)' <<<"$summary" >/dev/null \
         || fail "audit-chain verifier exited 0 without an intact summary — failing closed"
-      log "  audit_events: hash chain verified — $(jq -r '"\(.rows) rows, \(.hashedRows) hashed rows recomputed from content and linked, \(.preChainUnhashedRows) pre-chain rows without a hash, \(.seqGaps) lawful seq gap(s)"' <<<"$summary")"
+      log "  audit_events: hash chain verified — $(jq -r '"\(.rows) rows, \(.hashedRows) hashed rows recomputed from content and linked, \(.preChainUnhashedRows) pre-chain rows without a hash, \(.seqGaps) lawful seq gap(s)\(if (.upperCaseUuidRows // 0) > 0 then ", \(.upperCaseUuidRows) row(s) whose writer spelled a uuid in upper case" else "" end)"' <<<"$summary")"
       ;;
     1)
       fail "audit chain FAILED verification after restore: $(jq -r '

@@ -16,7 +16,8 @@
  *     queries, read out of infra/backup/verify-restore.sh;
  *   - rows are written by `appendAudit` in every key set the audit writers
  *     on main pass, with real rolled-back inserts (lawful seq gaps) and
- *     concurrent appends;
+ *     concurrent appends — and with a uuid passed in upper case, which
+ *     PostgreSQL stores in lower case;
  *   - the rows are exported with the verifier's own query and judged by the
  *     verifier's own CLI — also through the drill's exact `psql | node`
  *     pipeline when psql is installed;
@@ -34,6 +35,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -277,6 +279,54 @@ describe.runIf(!!url)("restore drill audit-chain verifier × canonical appendAud
     // A wrong row count (the stream is not the whole table) is refused.
     const short = spawnSync("bash", ["-c", pipeline, "bash", "19"], { encoding: "utf8", env });
     expect(short.status).toBe(2);
+  });
+
+  it("a uuid the writer passed in upper case — PostgreSQL stores it lower-case — verifies, and that row is still tamper-evident", async () => {
+    // appendAudit hashes the value it is given; the uuid column holds the
+    // canonical lower-case form. Without modelling that spelling the verifier
+    // reports this genuine row as content-hash.
+    const upperTenant = tenantB.toUpperCase();
+    const upperAdmin = adminUser.toUpperCase();
+    expect(upperTenant).not.toBe(tenantB);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const judgeIn = async (tx: any): Promise<Verdict> => {
+      const [{ n }] = await tx.execute(sql.raw("SELECT count(*)::int AS n FROM audit_events"));
+      const out = await tx.execute(sql.raw(exportSql));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const lines = out.map((r: any) => String(Object.values(r)[0]));
+      return runVerifier(["verify", "--expect-rows", String(n)], lines.map((l: string) => `${l}\n`).join(""));
+    };
+    let intact: Verdict | null = null;
+    let tampered: Verdict | null = null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let stored: any = null;
+    await db
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      .transaction(async (tx: any) => {
+        const written = await append({ tenantId: upperTenant, userId: user, onBehalfOfId: upperAdmin, eventType: "tenant.viewed", resourceType: "tenant", resourceId: upperTenant, details: {}, ipAddress: null, userAgent: null }, tx);
+        [stored] = await tx.execute(sql.raw(`SELECT e.id::text AS id, e.seq::text AS seq, e.tenant_id::text AS tenant_id, e.on_behalf_of_id::text AS on_behalf_of_id, e.resource_id FROM audit_events e WHERE e.hash = '${written.hash}'`));
+        intact = await judgeIn(tx);
+        await tx.execute(sql.raw("ALTER TABLE audit_events DISABLE TRIGGER audit_events_no_mutate"));
+        await tx.execute(sql.raw(`UPDATE audit_events SET tenant_id = '${tenantA}' WHERE id = '${stored.id}'`));
+        tampered = await judgeIn(tx);
+        throw new Rollback();
+      })
+      .catch((err: unknown) => {
+        if (!(err instanceof Rollback)) throw err;
+      });
+    // the table held the lower-case uuids; the varchar column kept its spelling
+    expect(stored).toMatchObject({ tenant_id: tenantB, on_behalf_of_id: adminUser, resource_id: upperTenant });
+    expect(intact!.stderr).toMatch(/^audit-chain: OK 19 row\(s\): 17 hashed row\(s\) recomputed and linked, 2 pre-chain row\(s\) without a hash, 2 lawful seq gap\(s\), 1 row\(s\) whose writer spelled a uuid in upper case\n$/);
+    expect(intact!.status).toBe(0);
+    expect(intact!.summary).toMatchObject({ ok: true, rows: 19, hashedRows: 17, upperCaseUuidRows: 1 });
+    // another tenant written over that row is still a content-hash failure
+    expect(tampered!.status).toBe(1);
+    expect(tampered!.summary.failures).toMatchObject({ total: 1, "content-hash": 1 });
+    expect(tampered!.summary.firstFailure).toEqual({ seq: stored.seq, id: stored.id, check: "content-hash" });
+    // rolled back: the committed chain is as it was, and needs no fallback
+    const after = await judge();
+    expect(after.status).toBe(0);
+    expect(after.summary).toMatchObject({ rows: 18, upperCaseUuidRows: 0 });
   });
 
   it("content altered with hash and prev_hash untouched FAILS as content-hash — every hashed column (the #443 review case)", async () => {

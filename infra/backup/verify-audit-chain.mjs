@@ -42,6 +42,18 @@
 // exactly this content and this hash. Changing any hashed value (to another
 // value, to NULL, or from NULL) can not be reproduced by any derived set.
 //
+// One spelling the database normalises is modelled as well: the hash covers
+// the value the WRITER passed, while a uuid column stores PostgreSQL's
+// canonical lower-case form of it. A writer that passed a uuid in upper case
+// (an id echoed from a client that upper-cases uuids) therefore hashed a
+// spelling the table no longer holds. Only when no key set matches the stored
+// spelling, the upper-case spelling of each uuid column is tried too. That
+// accepts nothing a changed row could use — the stored uuid is the same uuid
+// either way — and such rows are counted (`upperCaseUuidRows`). Other
+// non-canonical uuid spellings (mixed case, braces, no hyphens) and values of
+// a type the column does not hold (a number passed for a varchar column) are
+// NOT modelled: such a row is reported as `content-hash`.
+//
 // Shape: this verifier understands exactly ONE table shape — the platform
 // services' `audit_events` (packages/db/src/schema/audit.ts: one table-wide
 // chain ordered by the bigserial `seq`, genesis ""). That is the shape of the
@@ -164,6 +176,12 @@ const SEARCH_ORDER = Object.freeze([
   maskOf(["tenantId", "userId", "onBehalfOfId", "eventType", "resourceType", "resourceId", "details"]),
   maskOf(["tenantId", "userId", "eventType", "resourceType", "resourceId", "ipAddress", "userAgent"]),
 ]);
+
+/**
+ * uuid-typed hashed columns. PostgreSQL stores a uuid in its canonical
+ * lower-case form whatever spelling the writer passed (and hashed).
+ */
+const UUID_COLUMNS = Object.freeze(["tenant_id", "user_id", "on_behalf_of_id"]);
 
 /** Columns the export query emits, in order. */
 const ROW_KEYS = Object.freeze(["seq", "id", ...HASHED_COLUMNS.map((c) => c.column), "prev_hash", "hash"]);
@@ -303,6 +321,26 @@ export function matchKeySet(row, prevHash) {
   return -1;
 }
 
+/**
+ * Match a row against its stored spelling first, then — only if that fails —
+ * against the upper-case spelling of its uuid columns (see header).
+ * Returns { mask, upperCaseUuid } or null when nothing reproduces the hash.
+ */
+export function matchRow(row, prevHash) {
+  const mask = matchKeySet(row, prevHash);
+  if (mask >= 0) return { mask, upperCaseUuid: false };
+  const cased = UUID_COLUMNS.filter((c) => typeof row[c] === "string" && UUID_RE.test(row[c]) && row[c] !== row[c].toUpperCase());
+  for (let sub = 1; sub < 1 << cased.length; sub += 1) {
+    const variant = { ...row };
+    for (let i = 0; i < cased.length; i += 1) {
+      if (sub & (1 << i)) variant[cased[i]] = row[cased[i]].toUpperCase();
+    }
+    const m = matchKeySet(variant, prevHash);
+    if (m >= 0) return { mask: m, upperCaseUuid: true };
+  }
+  return null;
+}
+
 const keySetName = (mask) =>
   HASHED_COLUMNS.filter((_, i) => mask & (1 << i))
     .map((c) => c.key)
@@ -331,6 +369,7 @@ export class ChainWalker {
     this.hashedRows = 0;
     this.preChainUnhashedRows = 0;
     this.seqGaps = 0;
+    this.upperCaseUuidRows = 0;
     this.firstSeq = null;
     this.lastSeq = null;
     this.failures = Object.fromEntries(CHECKS.map((c) => [c, 0]));
@@ -410,9 +449,12 @@ export class ChainWalker {
     }
     this._afterUnhashed = false;
 
-    const mask = matchKeySet(row, claimedPrev);
-    if (mask < 0) this._fail("content-hash", row);
-    else this.keySets.set(mask, (this.keySets.get(mask) ?? 0) + 1);
+    const match = matchRow(row, claimedPrev);
+    if (match === null) this._fail("content-hash", row);
+    else {
+      this.keySets.set(match.mask, (this.keySets.get(match.mask) ?? 0) + 1);
+      if (match.upperCaseUuid) this.upperCaseUuidRows += 1;
+    }
 
     this._prev = row.hash;
     this._started = true;
@@ -431,6 +473,7 @@ export class ChainWalker {
       firstSeq: this.firstSeq,
       lastSeq: this.lastSeq,
       seqGaps: this.seqGaps,
+      upperCaseUuidRows: this.upperCaseUuidRows,
       failures: { total: this.failureTotal, rows: this.failedRows, ...this.failures },
       firstFailure: first,
       failureSample: this.sample,
@@ -532,7 +575,8 @@ async function cliVerify(args) {
   emit(summary);
   if (summary.ok) {
     say(
-      `OK ${summary.rows} row(s): ${summary.hashedRows} hashed row(s) recomputed and linked, ${summary.preChainUnhashedRows} pre-chain row(s) without a hash, ${summary.seqGaps} lawful seq gap(s)`,
+      `OK ${summary.rows} row(s): ${summary.hashedRows} hashed row(s) recomputed and linked, ${summary.preChainUnhashedRows} pre-chain row(s) without a hash, ${summary.seqGaps} lawful seq gap(s)` +
+        (summary.upperCaseUuidRows > 0 ? `, ${summary.upperCaseUuidRows} row(s) whose writer spelled a uuid in upper case` : ""),
     );
     return 0;
   }
@@ -590,6 +634,15 @@ function cliSelfTest() {
   removed.splice(1, 1);
   const r = verifyRows(removed);
   if (r.ok || r.failures["prev-hash-link"] !== 1) problems.push("a removed row was not reported as a broken link");
+  // A writer that passed a uuid in upper case: the table holds the lower-case form.
+  const spelled = build();
+  const tenant = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+  spelled[2].tenant_id = tenant;
+  spelled[2].hash = computeAuditHash(spelled[2].prev_hash, { tenantId: tenant.toUpperCase(), userId: null, eventType: "e", resourceType: "r", resourceId: null });
+  const u = verifyRows(spelled);
+  if (!u.ok || u.upperCaseUuidRows !== 1) problems.push("a row whose writer spelled a uuid in upper case did not verify");
+  spelled[2].tenant_id = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e";
+  if (verifyRows(spelled).failures["content-hash"] !== 1) problems.push("a changed uuid on an upper-case-spelled row was not reported");
   if (checkShape(Object.fromEntries(Object.entries(AUDIT_EVENTS_SHAPE).map(([k, v]) => [k, v[0]]))).ok !== true) problems.push("the understood shape was refused");
   if (checkShape({ id: "uuid", seq: "integer", prev_hash: "text", hash: "text" }).ok !== false) problems.push("a foreign shape was accepted");
   if (problems.length) {

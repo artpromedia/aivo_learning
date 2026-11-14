@@ -480,6 +480,7 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
       [rec.checks.auditChain.rows, rec.checks.auditChain.hashedRows, rec.checks.auditChain.preChainUnhashedRows, rec.checks.auditChain.seqGaps, rec.checks.auditChain.failures.total],
       [10, 8, 2, 2, 0]
     );
+    assert.equal(rec.checks.auditChain.upperCaseUuidRows, 0, "every row verified in the spelling the table holds");
     assert.match(rec.auditChainVerifierSha256, /^[0-9a-f]{64}$/);
     assert.match(r.stderr, /audit_events: hash chain verified — 10 rows, 8 hashed rows recomputed from content and linked, 2 pre-chain rows without a hash, 2 lawful seq gap\(s\)/);
     assert.equal(rec.image.digest, IMAGE_DIGEST);

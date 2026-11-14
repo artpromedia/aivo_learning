@@ -11,7 +11,8 @@
 //     the canonical algorithm (and, when the workspace is built, with
 //     @aivo/security's own computeAuditHash)
 //   - intact chains pass: every writer key set on main, pre-chain rows, lawful
-//     seq gaps from rolled-back inserts
+//     seq gaps from rolled-back inserts, a uuid the writer spelled in upper
+//     case (the table holds PostgreSQL's lower-case form)
 //   - every corruption class fails with the right check: content altered
 //     (each hashed column; value→value, value→NULL, NULL→value), hash altered,
 //     hash removed, relinked, removed row (middle and head), unhashed row
@@ -132,6 +133,62 @@ test("a single fixed key profile would reject genuine rows; the derived key set 
     assert.equal(verify(b.rows).status, 0, `${shape} must verify`);
     if (shape !== "eightKey") assert.equal(fixedProfileMatches(row), false, `${shape}: the fixed 8-key profile mis-reports this genuine row`);
   }
+});
+
+test("a uuid the writer spelled in upper case verifies (PostgreSQL stores it lower-case) — and that row is still tamper-evident", () => {
+  // appendAudit hashes the value it was GIVEN; a uuid column stores the
+  // canonical lower-case form. Rebuild exactly that: hash over the upper-case
+  // spelling, table content in lower case.
+  // (fixed synthetic uuids: each has hex letters, so its two spellings differ)
+  const tenant = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+  const user = "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d5e";
+  const admin = "2c3d4e5f-6a7b-4c8d-ae9f-1a2b3c4d5e6f";
+  const b = new ChainBuilder();
+  b.append(WRITER_SHAPES.eightKey({ tenantId: tenant, userId: user, eventType: "auth.login" }));
+  b.append(WRITER_SHAPES.nineKey({ tenantId: tenant.toUpperCase(), userId: user, onBehalfOfId: admin.toUpperCase(), eventType: "tenant.viewed", resourceType: "tenant", resourceId: tenant.toUpperCase() }));
+  b.append(WRITER_SHAPES.sixKey({ tenantId: tenant, userId: user.toUpperCase(), eventType: "integration.connected", details: { provider: "synthetic" } }));
+  b.append(WRITER_SHAPES.eightKey({ tenantId: tenant, userId: user, eventType: "auth.logout" }));
+  for (const row of b.rows) for (const c of ["tenant_id", "user_id", "on_behalf_of_id"]) if (row[c]) row[c] = row[c].toLowerCase();
+
+  let r = verify(b.rows);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.summary.upperCaseUuidRows, 2);
+  assert.equal(r.summary.failures.total, 0);
+  assert.match(r.stderr, /OK 4 row\(s\): 4 hashed row\(s\) recomputed and linked, 0 pre-chain row\(s\) without a hash, 0 lawful seq gap\(s\), 2 row\(s\) whose writer spelled a uuid in upper case/);
+  // a varchar column keeps the spelling it was given: nothing is folded there
+  assert.equal(b.rows[1].resource_id, tenant.toUpperCase());
+
+  // The spelling rule accepts nothing a changed row could use.
+  const cases = [
+    ["tenant_id replaced on an upper-case-spelled row", 1, (row) => (row.tenant_id = randomUUID())],
+    ["on_behalf_of_id removed from an upper-case-spelled row", 1, (row) => (row.on_behalf_of_id = null)],
+    ["user_id replaced on an upper-case-spelled row", 2, (row) => (row.user_id = randomUUID())],
+    ["event_type changed on an upper-case-spelled row", 1, (row) => (row.event_type = "tenant.deleted")],
+    ["resource_id case-folded (a varchar column is hashed as stored)", 1, (row) => (row.resource_id = row.resource_id.toLowerCase())],
+  ];
+  for (const [label, index, tamper] of cases) {
+    const rows = cloneRows(b.rows);
+    tamper(rows[index]);
+    r = verify(rows);
+    assert.equal(r.status, 1, `${label}: must fail\n${r.stderr}`);
+    assert.deepEqual(r.summary.firstFailure, { seq: rows[index].seq, id: rows[index].id, check: "content-hash" }, label);
+  }
+
+  // Stated limit: only the all-upper-case spelling is modelled. A writer that
+  // hashed any other non-canonical spelling (mixed case here) is reported.
+  const mixed = new ChainBuilder();
+  const odd = `${tenant.slice(0, 18).toUpperCase()}${tenant.slice(18)}`;
+  assert.notEqual(odd, tenant);
+  assert.notEqual(odd, tenant.toUpperCase());
+  mixed.append(WRITER_SHAPES.eightKey({ tenantId: odd, userId: user, eventType: "auth.login" }));
+  mixed.rows[0].tenant_id = tenant;
+  r = verify(mixed.rows);
+  assert.equal(r.status, 1);
+  assert.equal(r.summary.failures["content-hash"], 1);
+
+  // …and an intact chain in the canonical spelling never takes the fallback.
+  r = verify(representativeChain().builder.rows);
+  assert.equal(r.summary.upperCaseUuidRows, 0);
 });
 
 test("content altered with hash and prev_hash untouched fails as content-hash (the #443 review case) — every hashed column", () => {

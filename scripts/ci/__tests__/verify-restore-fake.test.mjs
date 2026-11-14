@@ -1251,6 +1251,7 @@ test("hash-chained audit_events: every row is recomputed from its content; an in
     assert.equal(rec.checks.auditChain.hashedRows, 8);
     assert.equal(rec.checks.auditChain.preChainUnhashedRows, 2);
     assert.equal(rec.checks.auditChain.seqGaps, 2);
+    assert.equal(rec.checks.auditChain.upperCaseUuidRows, 0, "every row verified in the spelling the table holds");
     assert.equal(rec.checks.auditChain.failures.total, 0);
     assert.equal(rec.checks.auditChain.firstFailure, null);
     assert.equal(rec.checks.auditChain.cannotVerify, null);
@@ -1267,6 +1268,40 @@ test("hash-chained audit_events: every row is recomputed from its content; an in
     // …including a gate that demands audit CONTENT verification
     const strict = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(dir, "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1", "--require-audit-content-verification"], { encoding: "utf8" });
     assert.equal(strict.status, 0, strict.stderr);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("hash-chained audit_events: a row whose writer spelled a uuid in upper case passes and is counted in the receipt; a changed uuid on that row still fails", () => {
+  const base = fresh();
+  try {
+    // The append hashes the value it was given; the uuid column holds
+    // PostgreSQL's lower-case form of it.
+    const tenant = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d";
+    const { builder } = representativeChain();
+    builder.append({ tenantId: tenant.toUpperCase(), userId: null, eventType: "tenant.viewed", resourceType: "tenant", resourceId: tenant.toUpperCase(), details: {}, ipAddress: null, userAgent: null });
+    const spelled = builder.rows[builder.rows.length - 1];
+    spelled.tenant_id = tenant;
+    let r = run(base, auditFixture(base, builder.rows));
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /audit_events: hash chain verified — 11 rows, 9 hashed rows recomputed from content and linked, 2 pre-chain rows without a hash, 2 lawful seq gap\(s\), 1 row\(s\) whose writer spelled a uuid in upper case/);
+    let rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "passed");
+    assert.equal(rec.checks.auditChain.contentVerified, true);
+    assert.equal(rec.checks.auditChain.upperCaseUuidRows, 1);
+    assert.equal(rec.checks.auditChain.failures.total, 0);
+
+    // the same row with another tenant written over it
+    const rows = cloneRows(builder.rows);
+    rows[rows.length - 1].tenant_id = "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4e";
+    r = run(base, auditFixture(base, rows));
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stderr, new RegExp(`audit-chain: FAIL check=content-hash seq=${spelled.seq} id=${spelled.id}`));
+    rec = latestReceipt(base).json;
+    assert.equal(rec.outcome, "failed");
+    assert.equal(rec.checks.auditChain.contentVerified, false);
   } finally {
     killLeftoverPids(base);
     rmSync(base, { recursive: true, force: true });
