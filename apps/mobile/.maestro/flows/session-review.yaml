@@ -25,6 +25,40 @@ tags:
     id: "learner-switch-chip-${MAESTRO_LEARNER_ID}"
     childOf:
       id: "learner-switcher"
+# The list shows the 20 most recent sessions, newest first, with a "Show
+# older sessions" control below them when more exist. The fixture keeps its
+# completed session newest, but a real parent's history (or a fixture that
+# drifted) can hold it on an older page: page back with the control, a bounded
+# number of times, until the row is on screen. Each pass scrolls down to the
+# row or the control, whichever comes first; the control is only pressed when
+# the row is still not visible. The strict scroll after the loop is unchanged,
+# so the flow still FAILS when the session is not in the list at all.
+- repeat:
+    while:
+      notVisible:
+        id: "sessions-row-${MAESTRO_SESSION_ID}"
+    times: 6
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: "(sessions-row-${MAESTRO_SESSION_ID}|sessions-older)"
+          direction: DOWN
+          timeout: 30000
+          centerElement: true
+          optional: true
+      - runFlow:
+          when:
+            visible:
+              id: "sessions-older"
+            notVisible:
+              id: "sessions-row-${MAESTRO_SESSION_ID}"
+          commands:
+            - tapOn:
+                id: "sessions-older"
+            - extendedWaitUntil:
+                notVisible:
+                  id: "sessions-older-loading"
+                timeout: 30000
 - scrollUntilVisible:
     element:
       id: "sessions-row-${MAESTRO_SESSION_ID}"
