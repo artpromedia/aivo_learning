@@ -103,11 +103,19 @@ import {
 import {
   BASELINE_ITEM_UNAVAILABLE,
   BaselineItemGenerationUnavailableError,
+  applyReadAloudSuppression,
   freezeAndServeInstance,
   hashPayload,
   prepareItemServing,
   type PreparedServing,
 } from "../services/baseline-item-presenter.js";
+import {
+  constructRefuses,
+  responseModeAdmissible,
+  UNKNOWN_MODE_VERDICT,
+  type ResponseModeVerdict,
+} from "../services/baseline-access-modes.js";
+import { loadAccessModeStates } from "../services/baseline-access-modes-loader.js";
 import { baselineGeneratedItems } from "@aivo/db";
 import {
   baselineReadinessBlockedTotal,
@@ -279,8 +287,16 @@ function discoverySectionsEnabled(): boolean {
  * in particular records HOW the learner answered, not how well.
  */
 export interface AccessPreferences {
-  responseMode?: "touch" | "keyboard" | "speech" | "partner";
+  responseMode?: "touch" | "keyboard" | "speech" | "partner" | "aac";
   readAloud?: "always" | "onRequest" | "off";
+  /**
+   * B14: the client's attestation of the DEVICE microphone permission when
+   * `responseMode` is speech. The server cannot verify a device permission;
+   * it records the attestation as provenance and admits speech only when the
+   * server-side state is `requires_permission` AND this says "granted"
+   * (never when the state is unavailable / pending_review).
+   */
+  microphonePermission?: "granted" | "denied" | "undetermined";
 }
 
 interface PersistedState extends SerializedServerSession {
@@ -308,6 +324,17 @@ interface PersistedState extends SerializedServerSession {
    * provenance. Presentation only — see baseline-access-context.ts.
    */
   accessContext?: BaselineAccessContext;
+  /**
+   * B14: the server state that admitted the requested primary response mode
+   * at start (`available`, or `requires_permission` with the client's
+   * "granted" attestation) and which truth produced it. Provenance only.
+   */
+  admittedModeState?: { state: string; source: string };
+  /**
+   * B14: whether this run reads items aloud at all (learner choice or adult
+   * requirement). Respond re-applies the construct suppression from it.
+   */
+  readAloudRequested?: boolean;
   /** Learner exit ticket (self-report) + break telemetry, set at finalize. */
   exitTicket?: { feeling?: string; workedBest?: string[]; breaksTaken?: number };
   /**
@@ -540,8 +567,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             accessPreferences: {
               type: "object",
               properties: {
-                responseMode: { type: "string", enum: ["touch", "keyboard", "speech", "partner"] },
+                responseMode: { type: "string", enum: ["touch", "keyboard", "speech", "partner", "aac"] },
                 readAloud: { type: "string", enum: ["always", "onRequest", "off"] },
+                microphonePermission: { type: "string", enum: ["granted", "denied", "undetermined"] },
               },
               additionalProperties: false,
             },
@@ -1170,10 +1198,62 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
       }
 
+      // ACCESS-MODE STATE GATE (B14). A requested primary response mode must
+      // be AVAILABLE by server truth: a partner/AAC mode no adult has
+      // confirmed is pending_review; speech without a working speech service
+      // is unavailable; speech whose service is ready still needs the DEVICE
+      // microphone, which only the client can attest. Anything else is a
+      // typed 409 — never a run labelled with a mode it did not have. Touch
+      // and keyboard are always available, so the common case costs nothing.
+      const requestedMode = accessPreferences?.responseMode;
+      let admittedModeState: { state: string; source: string } | null = null;
+      if (requestedMode && requestedMode !== "touch" && requestedMode !== "keyboard") {
+        const loadedModes = await loadAccessModeStates(db, {
+          learner,
+          accessContext,
+          includeSpeech: requestedMode === "speech",
+          authorization: req.headers.authorization,
+          log: req.log,
+        });
+        const status = loadedModes.modes.find((m) => m.mode === requestedMode);
+        const verdict: ResponseModeVerdict = status
+          ? responseModeAdmissible(status, accessPreferences?.microphonePermission)
+          : UNKNOWN_MODE_VERDICT;
+        if (!verdict.ok) {
+          await emitAssessmentAudit({
+            db,
+            request: req,
+            eventType: "BASELINE_START_BLOCKED",
+            tenantId: learner.tenantId ?? null,
+            learnerId: learner.id,
+            resourceType: "access_mode",
+            details: { blocker: "mode_not_available", mode: requestedMode, state: verdict.state, reason: verdict.reason },
+          });
+          return reply.status(409).send({
+            error: "mode_not_available",
+            code: "mode_not_available",
+            mode: requestedMode,
+            state: verdict.state,
+            reason: verdict.reason,
+            retryable: verdict.retryable,
+            ...(verdict.recovery ? { recovery: verdict.recovery } : {}),
+            ...(status ? { source: status.source } : {}),
+          });
+        }
+        admittedModeState = status ? { state: status.state, source: status.source } : null;
+      }
+
       const readingDifficulty =
         body.readingDifficulty === true ||
         accessPreferences?.readAloud === "always" ||
         accessContext.requiresReadAloud;
+      // Would this run read items aloud at all? Drives the per-item construct
+      // suppression marker (a decoding item is never read aloud — the served
+      // payload says so instead of silently applying or dropping the support).
+      const readAloudRequested =
+        accessPreferences?.readAloud === "always" ||
+        accessPreferences?.readAloud === "onRequest" ||
+        (accessPreferences?.readAloud === undefined && accessContext.requiresReadAloud);
 
       // Four-area Discovery opens ONE bundle with per-section runs; a legacy
       // start opens the single run. Both yield the same top-level persist fields
@@ -1250,6 +1330,10 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           }
           throw err;
         }
+        firstServing = applyReadAloudSuppression(firstServing, {
+          readAloudRequested,
+          refuses: (construct) => constructRefuses(construct, "readAloud"),
+        });
         firstInstanceId = randomUUID();
       }
 
@@ -1264,6 +1348,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         bankParams,
         ...(accessPreferences ? { accessPreferences } : {}),
         accessContext,
+        ...(admittedModeState ? { admittedModeState } : {}),
+        readAloudRequested,
         ...(personalizationFallbackReason ? { personalizationFallbackReason } : {}),
         ...(personalization
           ? {
@@ -1856,6 +1942,16 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           }
           throw err;
         }
+        // B14: same construct rule as start, from the run's persisted choice
+        // (legacy sessions without the field derive it from the preferences).
+        nextServing = applyReadAloudSuppression(nextServing, {
+          readAloudRequested:
+            persisted.readAloudRequested ??
+            (persisted.accessPreferences?.readAloud !== undefined
+              ? persisted.accessPreferences.readAloud !== "off"
+              : persisted.accessContext?.requiresReadAloud === true),
+          refuses: (construct) => constructRefuses(construct, "readAloud"),
+        });
         nextInstanceId = randomUUID();
       }
 
@@ -1864,6 +1960,8 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         bankParams: persisted.bankParams,
         ...(persisted.accessPreferences ? { accessPreferences: persisted.accessPreferences } : {}),
         ...(persisted.accessContext ? { accessContext: persisted.accessContext } : {}),
+        ...(persisted.admittedModeState ? { admittedModeState: persisted.admittedModeState } : {}),
+        ...(persisted.readAloudRequested !== undefined ? { readAloudRequested: persisted.readAloudRequested } : {}),
         // The LLM-personalized pool must survive every state rewrite: it
         // cannot be rebuilt from bankParams, so dropping it here would flip
         // the session onto the static bank at the next request and fail the
@@ -2766,6 +2864,35 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         { basis?: string; standardError?: number | null; independentCount?: number; supportedCount?: number }
       >;
       const gradeBand = typeof alignment.grade_band === "string" ? alignment.grade_band : learner.gradeLevel ?? null;
+      // K1 (additive): the band the learner was MEASURED at — the PreK interim
+      // writes PRE_K here while serving K — plus the per-subject status map,
+      // the PreK → grade transition record and the placement's source.
+      const measuredBand =
+        typeof alignment.measured_band_extended === "string"
+          ? alignment.measured_band_extended
+          : typeof alignment.delivery_level === "string"
+            ? alignment.delivery_level
+            : gradeBand;
+      const transition =
+        alignment.prek_transition && typeof alignment.prek_transition === "object"
+          ? (alignment.prek_transition as Record<string, unknown>)
+          : null;
+      const transitionedFromPreK =
+        transition && typeof transition.at === "string"
+          ? {
+              at: transition.at,
+              prekObservationStatuses:
+                transition.prek_observation_statuses && typeof transition.prek_observation_statuses === "object"
+                  ? (transition.prek_observation_statuses as Record<string, string>)
+                  : {},
+            }
+          : null;
+      const placementSource =
+        typeof alignment.delivery_level_source === "string" ? alignment.delivery_level_source : null;
+      const deliveryLevelsStatus: Record<string, string> = {};
+      for (const [key, value] of Object.entries(statuses)) {
+        if (typeof value === "string") deliveryLevelsStatus[key] = value;
+      }
 
       const tutorFor = (key: string): string | null => {
         for (const [slug, subjects] of Object.entries(TUTOR_SUBJECTS)) {
@@ -2826,6 +2953,11 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           ? new Date(profileRow.baselineCompletedAt as unknown as string | Date).toISOString()
           : null,
         placements,
+        // K1 additive fields.
+        measuredBand,
+        deliveryLevelsStatus,
+        transitionedFromPreK,
+        placementSource,
       });
     },
   );

@@ -2544,7 +2544,8 @@
         "entry": "数式の入力",
         "hint": "答えが入る場所をタップするか、下に入力してください。どちらでも使えます。",
         "lineLabel": "0から1までの数直線",
-        "problem": "2/3 − 1/6 はいくつ？"
+        "problem": "2/3 − 1/6 はいくつ？",
+        "unavailable": "算数の課題は現在利用できません。学習サービスが復旧するまで採点は行われません。"
       },
       "pad": {
         "keep": "ノートに保存",
@@ -7836,6 +7837,97 @@
         "addClose": "閉じる",
         "addCta": "+ シラバスや週間プランを追加 — PDF・写真・文書に対応。学校アカウントは不要です。"
       },
+      "effectiveSources": {
+        "loading": "今週のレッスンが何に沿っているかを確認しています…",
+        "degradedTitle": "すべての教科を確認できませんでした",
+        "degradedBody": "今週の{name}さんのレッスンが何に沿っているかを確認できませんでした。保存済みのプランと、このページのカリキュラム情報は変わっていません。",
+        "degradedPartial": "一部の教科は確認できなかったため、表示していません。下の教科は確認済みです。",
+        "retry": "もう一度確認",
+        "kind": {
+          "class_source": "クラスのプラン",
+          "class_source_named": "クラスのプラン · {classroom}",
+          "parent_weekly_plan": "週間プラン",
+          "none": "今週のプランなし",
+          "unknown": "認識できないソース"
+        },
+        "reason": {
+          "class_assignment_active": "{name}さんのクラスにこの教科の公開済みプランがあるため、レッスンはそれに沿っています。",
+          "parent_plan_this_week": "{name}さん用に保存された週間プランが今週を対象としているため、レッスンはそれに沿っています。",
+          "class_overrides_parent_plan": "今週はクラスのプランが優先されます。{name}さん用に保存された週間プランは保管されていますが、クラスのプランが有効な間、レッスンはそれに沿いません。",
+          "no_published_source": "今週、この教科を対象とするクラスのプランも週間プランもありません。レッスンは選択中のカリキュラムで続きます。",
+          "plan_needs_correction": "この教科の週間プランに不足している情報があり、補うまでレッスンはそれに沿えません。",
+          "plan_in_conflict": "2つの週間プランが今週を対象としており、どちらかを選ぶ必要があります。",
+          "outside_effective_window": "この教科に保存されたプランは今週を対象としていません。",
+          "unknown": "この教科のソースはまだ説明できません。"
+        },
+        "planRevision": "プランの改訂 {revision}",
+        "seePlans": "週間プランへ移動",
+        "addPlan": "週間プランを追加",
+        "showAll": "{count}件の目標をすべて表示",
+        "showFewer": "表示を減らす",
+        "noSubjects": "今週に設定されている教科はありません。",
+        "comingNextKicker": "次の予定",
+        "comingNextItem": "{title} — {date}に開始",
+        "comingNextUntitled": "新しいプラン"
+      },
+      "weeklyPlans": {
+        "title": "週間プラン",
+        "empty": "{name}さん用に保存された週間プランはありません。",
+        "status": {
+          "processing": "ファイルを読み取り中",
+          "needs_correction": "情報が不足",
+          "ready": "保存済み",
+          "active": "今週が対象",
+          "scheduled": "後日開始",
+          "expired": "過去の週",
+          "conflict": "選択が必要",
+          "superseded": "置き換え済み",
+          "withdrawn": "取り下げ済み",
+          "unknown": "認識できない状態"
+        },
+        "inUse": "今週使用中",
+        "revision": "改訂 {revision}",
+        "weekNotSet": "週が未設定",
+        "justSaved": "プランを保存しました",
+        "processingBody": "ファイルを読み取っています。完了すると目標がここに表示されます — 1分ほどかかることがあります。",
+        "needsWeekTitle": "このプランはどの週のものですか？",
+        "needsWeekBody": "このプランから週を見つけられませんでした。その週のいずれかの日を選んでください。",
+        "needsGoalsBody": "このプランから目標を見つけられませんでした。下に1行に1つずつ入力してください。",
+        "needsDetailTitle": "このプランには不足している情報があります",
+        "needsDetailBody": "このプランはまだ使用できません。不足している情報はここでは追加できません。",
+        "weekLabel": "その週のいずれかの日",
+        "goalsLabel": "週の目標（1行に1つ）",
+        "save": "保存",
+        "saving": "保存中…",
+        "readAgain": "ファイルをもう一度読み取る",
+        "replaceFile": "より読み取りやすいコピーをアップロード",
+        "tooLarge": "このファイルは20 MBを超えています。小さいファイルを選んでください。",
+        "badDate": "カレンダーに存在しない日付です。月と日を確認してください。",
+        "stale": "開いている間にこのプランが変更されたため、何も保存されていません。最新の内容を表示しています — 確認してからもう一度お試しください。",
+        "readAgainUnavailable": "ファイルの再読み取りはまだご利用いただけません。代わりに目標を入力できます。",
+        "failed": "完了できませんでした。何も変更されていません — もう一度お試しください。",
+        "showGoals": "目標を表示（{count}）",
+        "hideGoals": "目標を隠す",
+        "showEarlier": "以前のプランを表示（{count}）",
+        "hideEarlier": "以前のプランを隠す",
+        "withdraw": "このプランを取り下げる",
+        "withdrawTitle": "この週間プランを取り下げますか？",
+        "withdrawBody": "{name}さんのレッスンはこのプランに沿わなくなります。プランは以前のプランに残ります。",
+        "withdrawConfirm": "取り下げる",
+        "cancel": "キャンセル",
+        "conflict": {
+          "title": "2つのプランが同じ週を対象としています",
+          "lead": "{name}さんのレッスンがどちらのプランに沿うかを選んでください。選択するまで何も変わりません。",
+          "leadReadOnly": "{name}さんのプランを管理している方が、どちらに沿うかを選ぶ必要があります。それまで何も変わりません。",
+          "newer": "新しいプラン",
+          "existing": "すでに今週を対象としているプラン",
+          "useNewer": "新しいプランを使う",
+          "useExisting": "既存のプランを維持",
+          "noGoals": "目標の記載なし",
+          "otherMissing": "もう一方のプランを読み込めなかったため、まだ選択できません。",
+          "otherMissingReadOnly": "もう一方のプランを読み込めませんでした。"
+        }
+      },
       "readOnly": "閲覧のみの権限です。変更は{name}さんの保護者にご依頼ください。",
       "whyThis": "なぜこの内容？",
       "sources": {
@@ -9799,6 +9891,9 @@
         "published": "公開済み"
       },
       "inbox": {
+        "continue": "プランの作成を続ける",
+        "reviewDraft": "下書きを確認",
+        "viewPublished": "公開済みのプランを表示",
         "empty": "現在、カリキュラムのリクエストはありません。",
         "from": "{parent} さんから {learner} さんのためのリクエスト",
         "accept": "承諾",
@@ -9808,6 +9903,8 @@
         "acceptedToast": "リクエストを承諾しました",
         "declinedToast": "リクエストを辞退しました",
         "status": {
+          "cancelled": "キャンセル済み",
+          "unknown": "ステータス未報告",
           "new": "新着",
           "accepted": "承諾済み",
           "inProgress": "進行中",
@@ -9820,6 +9917,7 @@
         "expires": "{date} に期限切れ"
       },
       "intake": {
+        "statusUnavailable": "現在このファイルの状況を確認できません。まだ処理中の可能性があります。",
         "title": "カリキュラムを追加",
         "upload": "ファイルをアップロード",
         "paste": "テキストを貼り付け",
@@ -9845,6 +9943,23 @@
         }
       },
       "review": {
+        "needsUnit": "保存する前に単元を1つ以上追加してください。",
+        "saveAndCheck": "保存して確認",
+        "unsavedBanner": "{count, plural, other {未保存の変更が#件あります}}。保存済みのコピーはリビジョン{revision}です。公開されるのは保存済みのコピーなので、先に保存してください。",
+        "unsavedBannerNoRevision": "{count, plural, other {未保存の変更が#件あります}}。残すには保存してください。",
+        "keptLocally": "保存するまで、このデバイスにも保持されます。",
+        "notKeptLocally": "このデバイスには保持できないため、離れる前に保存してください。",
+        "savedRevision": "保存済みのコピー：リビジョン{revision}（{date}に保存）",
+        "savedRevisionNoDate": "保存済みのコピー：リビジョン{revision}",
+        "savedRevisionToast": "リビジョン{revision}として保存しました",
+        "checkedOnRevision": "リビジョン{revision}で基準を確認済み",
+        "notCheckedOnRevision": "リビジョン{revision}の基準はまだ確認されていません",
+        "publishHintDirty": "先に変更を保存してください",
+        "noRevision": "サーバーからどの保存済みコピーかが示されなかったため、確認と公開は無効です。保存は引き続き使えます。",
+        "notSavedTitle": "保存されていません。",
+        "saveFailed": "変更内容はこの画面に残っています。もう一度保存してください。",
+        "saveUnacknowledged": "サーバーが保存を確認しなかったため、変更は未保存のままです。もう一度お試しください。",
+        "statusesStale": "確認は実行されましたが、最新のステータスを読み込めませんでした。ページを再読み込みしてご確認ください。",
         "title": "解析されたプランを確認",
         "banner": "下書きを保存しました——まだ指導には使われていません。内容が整ったら公開してください。",
         "confidence": "解析の信頼度",
@@ -9872,6 +9987,9 @@
         "empty": "確認待ちのものはありません。"
       },
       "publish": {
+        "revisionLine": "{date}に保存されたリビジョン{revision}を公開します。",
+        "revisionLineNoDate": "リビジョン{revision}を公開します。",
+        "receiptToast": "公開しました。対象と適用時期はバージョンを開いて確認してください。",
         "cta": "公開",
         "title": "このプランを公開",
         "scopeLearners": "生徒",
@@ -9902,6 +10020,7 @@
         "emptyBody": "公開したプランはここに表示されます。"
       },
       "documents": {
+        "statusUnknown": "ステータス未報告",
         "title": "元の文書",
         "parseFailed": "このファイルを読み取れませんでした",
         "retryParse": "解析を再試行",
@@ -9911,6 +10030,147 @@
         "infected": "マルウェア検査に不合格",
         "download": "ダウンロード",
         "empty": "まだ元の文書はありません。"
+      },
+      "conflict": {
+        "title": "どちらのバージョンを使いますか？",
+        "changedElsewhere": "この下書きは別の場所で保存されました。保存済みのコピーは現在リビジョン{revision}で、あなたの変更は保存されていません。",
+        "mine": "この画面",
+        "theirs": "リビジョン{revision}",
+        "absent": "なし",
+        "keepMine": "リビジョン{revision}の上に自分の変更を残す",
+        "takeTheirs": "リビジョン{revision}を採用し、自分の変更を破棄",
+        "blocked": "選択するまで、保存・確認・公開は使えません。",
+        "noDiff": "タイトル、単元、学習目標に違いは見つかりませんでした。",
+        "loadingStored": "比較のためリビジョン{revision}を読み込んでいます…",
+        "storedUnavailable": "比較のためのリビジョン{revision}を読み込めませんでした。",
+        "fieldUnit": "単元{n}",
+        "fieldTerm": "学期",
+        "fieldObjective": "単元{unit}・学習目標{n}"
+      },
+      "leave": {
+        "title": "{count, plural, other {#件の変更}}を先に保存しますか？",
+        "bodyKept": "保存するか破棄してください。代わりにこのページを閉じた場合は、リビジョン{revision}の未保存コピーとしてこのデバイスに残ります。",
+        "bodyNotKept": "保存するか破棄してください。ほかの場所には保持されていません。",
+        "saveAndLeave": "保存して移動",
+        "stay": "このまま続ける",
+        "discard": "変更を破棄"
+      },
+      "localDraft": {
+        "title": "{date}の未保存の変更があります",
+        "bodySame": "リビジョン{revision}に対して行われた変更で、このリビジョンが現在も保存済みのコピーです。",
+        "bodyMoved": "リビジョン{base}に対して行われた変更です。保存済みのコピーは現在リビジョン{current}です。",
+        "restore": "変更を復元",
+        "discard": "破棄する",
+        "blocked": "選択するまで、編集・保存・公開は使えません。"
+      },
+      "source": {
+        "textUnavailable": "ファイル内のこの位置のテキストは読み取れませんでした。",
+        "reason": {
+          "no_text_found": "テキストが見つかりませんでした",
+          "ocr_failed": "画像の読み取りに失敗しました",
+          "ocr_unavailable": "画像の読み取りを利用できませんでした",
+          "images_not_read": "ファイル内の画像は読み取られていません",
+          "char_limit": "文字数の上限を超えています",
+          "page_limit": "ページ数の上限を超えています",
+          "time_limit": "制限時間内に処理できませんでした",
+          "unsupported_format": "この形式のファイルは読み取れません",
+          "unreadable_file": "ファイルを開けませんでした",
+          "omitted_list_truncated": "ここに表示されている以外にも含まれていない部分があります",
+          "term_without_units": "この学期の単元が見つかりませんでした",
+          "source_unit_not_in_model_output": "下書きに取り込まれていません",
+          "model_returned_no_units": "この部分からは単元が作成されませんでした",
+          "model_output_cap_reached": "下書きのサイズ上限を超えています",
+          "constraint_unattributed": "学習目標に関連付けられませんでした",
+          "objective_limit": "単元あたりの学習目標数の上限を超えています",
+          "standards_limit": "基準数の上限を超えています",
+          "topics_limit": "トピック数の上限を超えています",
+          "vocabulary_limit": "語彙数の上限を超えています",
+          "constraints_limit": "指導方法・教材メモの上限を超えています",
+          "other": "理由は報告されていません"
+        },
+        "title": "ファイルの内容",
+        "noFile": "ファイル名は報告されていません",
+        "documentId": "文書ID {id}",
+        "status": {
+          "full": "ファイル全体を読み取り済み",
+          "partial": "ファイルの一部のみ読み取り",
+          "unreadable": "ファイルを読み取れませんでした",
+          "unknown": "読み取り状況は未報告"
+        },
+        "origin": {
+          "text": "テキストとして読み取り",
+          "ocr": "スキャンまたは写真から読み取り",
+          "none": "テキストは読み取られていません"
+        },
+        "coverage": "{total}{unit, select, page {ページ} sheet {シート} char {文字} other {件}}中{read}{unit, select, page {ページ} sheet {シート} char {文字} other {件}}を読み取り",
+        "coverageUnknown": "読み取り範囲は報告されていません",
+        "omittedTitle": "{count, plural, other {#件のセクションが含まれていません}}",
+        "unreadableBody": "このファイルからは何も読み取れなかったため、単元や学習目標は取り込まれていません。ファイル名は内容として扱われません。",
+        "anchor": "ファイル内の位置 · <mono>{anchor}</mono>",
+        "noAnchor": "この学習目標に対応するファイル内の位置は記録されていません。",
+        "see": "出典を見る",
+        "hide": "出典のテキストを隠す",
+        "excerptNote": "ファイルから読み取ったままを表示しています。引用テキストとしてのみ扱われます。",
+        "unavailable": "出典のテキストを読み込めませんでした。",
+        "constraints": "ファイルで指定されている内容",
+        "statedInFile": "ファイルの記載："
+      },
+      "status": {
+        "catalogueLabel": "基準カタログ",
+        "skillLabel": "指導可能なスキル",
+        "edited": "編集済み——再確認するには保存してください",
+        "catalogue": {
+          "valid": "カタログにあります",
+          "invalid": "カタログにありません",
+          "pending": "未確認",
+          "unknown": "ステータス未報告"
+        },
+        "skill": {
+          "matched": "スキル確認済み",
+          "needs_review": "スキル候補あり——確認が必要です",
+          "unmatched": "スキルに対応付けられていません",
+          "unknown": "ステータス未報告"
+        }
+      },
+      "published": {
+        "view": "表示",
+        "readOnly": "閲覧のみ",
+        "revision": "リビジョン{revision}",
+        "lineageTitle": "このバージョンの状況",
+        "lineageUnavailable": "このバージョンの公開と割り当ての詳細は報告されていません。",
+        "publishedAt": "{date}に公開",
+        "openSuperseded": "置き換えられた旧バージョンを開く",
+        "openSuperseding": "これを置き換えた新バージョンを開く",
+        "assignmentsTitle": "適用対象",
+        "noAssignments": "このバージョンには割り当てが記録されていません。",
+        "assignment": {
+          "active": "適用中",
+          "scheduled": "予定",
+          "ended": "終了",
+          "revoked": "取り消し済み",
+          "unknown": "ステータス未報告"
+        },
+        "scope": {
+          "classroom": "クラス",
+          "learner": "生徒",
+          "school": "学校",
+          "district": "学区",
+          "unknown": "その他の範囲"
+        },
+        "pacingTitle": "進度",
+        "pacing": {
+          "applied": "進度を更新済み",
+          "pending": "進度の更新待ち",
+          "failed": "進度の更新に失敗",
+          "unknown": "進度のステータスは未報告",
+          "unavailable": "進度のステータスを読み込めませんでした"
+        },
+        "pacingAppliedAt": "{date}に更新",
+        "receipt": "受領番号 {id}",
+        "pacingNote": "プランを公開しただけでは進度は更新されません。ここには実際に適用された内容が表示されます。",
+        "unavailableTitle": "このバージョンを開けません",
+        "unavailableBody": "削除されたか、お使いのアカウントにアクセス権がない可能性があります。代わりに別のものは開いていません。",
+        "backToList": "カリキュラムに戻る"
       },
       "subjects": {
         "math": "算数・数学",
@@ -10305,6 +10565,7 @@
         "keepNew": "新しいプランを使う",
         "keepExisting": "既存のプランを残す",
         "existingUnknown": "この週をすでにカバーしているプラン",
+        "existingUnavailable": "もう一方のプランを読み込めませんでした。この競合を解決する前に一覧を更新して再確認してください。",
         "failed": "保存できませんでした。何も変わっていません — もう一度お試しください。"
       },
       "listTitle": "週間プラン",
@@ -22283,7 +22544,8 @@
         "scratchOpenFailed": "スクラッチパッドを開けませんでした。",
         "scratchSaved": "スクラッチ作業を保存しました。",
         "openScratchPad": "スクラッチパッドを開く",
-        "openingScratchPad": "スクラッチパッドを開いています…"
+        "openingScratchPad": "スクラッチパッドを開いています…",
+        "mathUnavailable": "算数の課題は現在利用できません。学習サービスが復旧するまで採点は行われません。"
       },
       "teacherCalendar": {
         "title": "カレンダー",
@@ -27612,6 +27874,32 @@
         "notNow": "今はしない——ホームに戻る",
         "error": "許可を保存できませんでした。何も収集されていません——もう一度お試しください。"
       },
+      "accessStates": {
+        "loading": "ここで使える答え方を確認しています…",
+        "unavailableTitle": "答え方を確認できませんでした",
+        "unavailableBody": "タップや入力でこのまま始められます。ほかの答え方を見るには、もう一度確認してください。",
+        "retryCheck": "もう一度確認",
+        "available": "準備OK",
+        "required": "おとなが設定してくれました",
+        "requiresPermission": "マイクが必要です",
+        "requiresPermissionBody": "話して答えるには、この端末でAIVOにマイクの使用を許可する必要があります。",
+        "grantPermission": "マイクを許可",
+        "permissionDenied": "この端末ではAIVOのマイクがオフになっています。別の答え方を選ぶか、設定でオンにしてください。",
+        "permissionGranted": "マイクの準備ができました",
+        "pendingReview": "おとなの確認が必要です",
+        "pendingReviewBody": "この答え方は先におとなと一緒に設定するので、ここではまだ選べません。",
+        "awaitingReview": "おとながすでに確認しています。",
+        "unavailable": "今は使えません",
+        "unavailableRetry": "この答え方は今使えません。少ししてからもう一度試してください。",
+        "unavailableFixed": "この答え方はまだここで設定されていません。",
+        "speechConsent": "あなたの声を使うには、先におとなの「はい」が必要です。",
+        "saveFailed": "答え方を保存できませんでした。そのまま始められます。",
+        "staleVersion": "答え方が別の端末で変更されました。最新の選択を読み込みました。確認してもう一度選んでください。",
+        "modeNotAvailable": "その答え方はまだ準備できていないので、始めませんでした。別の答え方を選んでください。",
+        "readAloudSuppressed": "これは読み上げできません。自分で文字を読む問題だからです。",
+        "constructNote": "文字の音を自分で確かめるために、読み上げできない読みの活動があります。"
+      },
+      "modeAac": "AACで",
       "proctor": {
         "attributionAriaLabel": "セッション実施者の表示",
         "attributionBanner": "進行サポート: {staffName}・回答: {learnerName}",
@@ -31283,7 +31571,6 @@
       "start": "申請を開始",
       "history": "申請履歴",
       "noHistory": "継続性に関する申請はまだありません.",
-      "schoolLookupUnavailable": "移行先の学校を特定する方法がないため、ここからこの申請を開始できません.",
       "noActiveLink": "終了できる有効な学校リンクはありません."
     },
     "kinds": {
@@ -31312,7 +31599,9 @@
       "activeLinkChoice": "有効な学校リンク {number}",
       "householdTarget": "家庭が支払い責任を引き受けます.",
       "householdPayer": "Aivo家庭",
-      "sponsorUnavailable": "学校スポンサーによる支払い変更には,受け入れ先の学校ディレクトリが必要です."
+      "sponsorUnavailable": "学校スポンサーによる支払い変更には,受け入れ先の学校ディレクトリが必要です.",
+      "scopeHeading": "共有する情報",
+      "scopeHelp": "選択した記録のみ共有できます。会話は決して共有されません。"
     },
     "states": {
       "loading": "継続性情報を読み込み中",
@@ -31380,7 +31669,8 @@
       "mastery_estimates": "習得度の推定",
       "accommodations_active": "有効な配慮",
       "assessment_history": "評価履歴",
-      "iep_documents": "学習支援書類"
+      "iep_documents": "学習支援書類",
+      "conversations": "会話"
     },
     "previewSections": {
       "shared": "共有",
@@ -31440,6 +31730,29 @@
       "commitPending": "申請を適用中です.このページで最終的な領収情報を確認します.",
       "commitFailed": "未完了の操作があるため申請を停止しました.再開する前に各領収情報を確認してください.",
       "previewPending": "プレビューはまだ生成されていません。生成すると何が変わるか確認できます。"
+    },
+    "destinations": {
+      "heading": "移行先の学校または学区",
+      "searchLabel": "学校名または学区名で検索",
+      "searchPlaceholder": "2文字以上入力してください",
+      "idle": "学校ディレクトリを検索するには2文字以上入力してください。",
+      "loading": "学校ディレクトリを検索しています…",
+      "empty": "この検索に一致する連携可能な学校や学区はありません。",
+      "error": "学校の検索を完了できませんでした。もう一度お試しください。",
+      "unavailable": "学校の検索は現在利用できないため、この申請はここから開始できません。何も申請されていません。",
+      "forbidden": "この学習者の移行先を検索することはできません。",
+      "kindDistrict": "学区",
+      "kindSchool": "学校",
+      "current": "現在の学校システム",
+      "selected": "選択した移行先",
+      "change": "移行先を変更",
+      "schoolChoice": "学校",
+      "anySchool": "プログラム全体（特定の学校なし）",
+      "schoolRequired": "現在の学校システム内の学校を選択してください。",
+      "more": "さらに結果を表示",
+      "inboxNote": "移行先の管理者は継続性の受信トレイでこの申請を受け取り、何かが共有される前に承認する必要があります。",
+      "required": "下書きを作成する前に移行先を選択してください。",
+      "retry": "もう一度検索する"
     }
   },
   "supportCases": {
@@ -32135,7 +32448,8 @@
         "sent": "共有済み",
         "acknowledged": "確認済み",
         "routed_for_review": "大人が確認します",
-        "revoked": "共有解除済み"
+        "revoked": "共有解除済み",
+        "pending_review": "おとなが見るのを待っています"
       },
       "revoke": "共有を取り消す",
       "backToWork": "自分の作業に戻る",
@@ -32144,7 +32458,12 @@
       "revokeFailed": "共有をまだ停止できませんでした。もう一度試してください。",
       "loadUnavailable": "目標とサポートカードは今は利用できません。",
       "loadDenied": "これらの目標とサポートカードを開く権限がありません。",
-      "loadFailed": "目標とサポートカードを読み込めませんでした。作業内容は保存されたままです。"
+      "loadFailed": "目標とサポートカードを読み込めませんでした。作業内容は保存されたままです。",
+      "cardStale": "サポートカードが別の端末で変更されました。最新版を読み込みました。確認してもう一度保存してください。",
+      "cardSavedVersion": "サポートカードを保存しました（バージョン {version}）。",
+      "goalStale": "この目標は別の端末で変更されました。最新版を読み込みました。もう一度試してください。",
+      "serviceUnavailable": "「わたしの声」に今つながりません。あなたの言葉は残っています。少し待ってからもう一度試してください。",
+      "notAllowed": "ここからは変更できません。"
     },
     "entryPoints": {
       "helpChildLearn": "子どもの学習を手伝う",

@@ -8,18 +8,33 @@
  * publish.ackUnverified acknowledgement, which maps to
  * acceptUnverifiedStandards: true. 422 invalid_standards /
  * unverified_standards and 403 scope errors render honestly in the sheet.
+ *
+ * The sheet publishes ONE saved revision (CONTRACT.md §1): the caller opens
+ * it only while the editor is clean, it names that revision, and every
+ * request carries `expectedRevision`. A 409 revision_conflict publishes
+ * nothing and is handed back to the editor to resolve.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
+import {
+  publishCurriculumRevision,
+  revisionConflictOf,
+  type DraftRevision,
+  type RevisionConflict,
+} from "@/lib/api/teacher-curriculum";
 import { useResult } from "@/lib/api/useResult";
+import { formatDateTime } from "@/lib/time";
 import { Button, Label, Modal } from "@/components/primitives";
 import { ErrorState, FormErrorBanner, Loading } from "@/components/states";
 import { selectClass } from "./shared";
 
 export interface PublishOutcome {
-  status: string; // "ACTIVE" | "SCHEDULED_ASSIGNMENTS"
+  /** The version the server says it published. */
+  versionId: string;
+  /** "ACTIVE" | "SCHEDULED_ASSIGNMENTS"; empty when the server named none. */
+  status: string;
   count: number;
   effectiveFrom: string;
 }
@@ -28,11 +43,17 @@ export interface PublishSheetProps {
   open: boolean;
   onClose: () => void;
   versionId: string;
+  /** The saved revision on screen — the only content this sheet publishes. */
+  revision: DraftRevision;
+  /** Standards were checked against exactly this revision. */
+  checkedOnRevision: boolean;
   /** Server truth: some standards are still pending (unverified). */
   hasPendingStandards: boolean;
   /** Server truth: some standards failed catalogue validation. */
   hasInvalidStandards: boolean;
   onPublished: (outcome: PublishOutcome) => void;
+  /** The draft moved on before the publish landed. Nothing was published. */
+  onConflict: (conflict: RevisionConflict) => void;
 }
 
 function todayIso(): string {
@@ -43,9 +64,12 @@ export function PublishSheet({
   open,
   onClose,
   versionId,
+  revision,
+  checkedOnRevision,
   hasPendingStandards,
   hasInvalidStandards,
   onPublished,
+  onConflict,
 }: PublishSheetProps) {
   const t = useTranslations("teacher.curriculum");
   const toErrorText = useErrorText();
@@ -60,6 +84,8 @@ export function PublishSheet({
   const [changeSummary, setChangeSummary] = React.useState("");
   const [ackUnverified, setAckUnverified] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
+  // Synchronous guard: a double click must not send two publishes.
+  const inFlight = React.useRef(false);
   const [errorText, setErrorText] = React.useState<string | null>(null);
 
   React.useEffect(() => {
@@ -81,9 +107,12 @@ export function PublishSheet({
   const ackSatisfied = !hasPendingStandards || ackUnverified;
 
   const submit = async () => {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setErrorText(null);
     setBusy(true);
-    const r = await api.publishCurriculumVersion(versionId, {
+    const r = await publishCurriculumRevision(versionId, {
+      expectedRevision: revision.number,
       learnerIds: learnerIds.length > 0 ? learnerIds : undefined,
       classroomId: classroomId || undefined,
       effectiveFrom,
@@ -91,13 +120,20 @@ export function PublishSheet({
       changeSummary: changeSummary.trim() || undefined,
       acceptUnverifiedStandards: hasPendingStandards && ackUnverified ? true : undefined,
     });
+    inFlight.current = false;
     setBusy(false);
     if (r.status === "success" && r.data) {
       onPublished({
+        versionId: r.data.versionId,
         status: r.data.status,
         count: r.data.assignmentIds.length,
         effectiveFrom: r.data.effectiveFrom || effectiveFrom,
       });
+      return;
+    }
+    const conflict = revisionConflictOf(r);
+    if (conflict) {
+      onConflict(conflict);
       return;
     }
     const code = r.error?.details?.code;
@@ -111,6 +147,19 @@ export function PublishSheet({
   return (
     <Modal open={open} onClose={onClose} title={t("publish.title")} size="lg">
       <div className="flex flex-col gap-4">
+        <div className="rounded-input border border-default bg-surface/50 px-4 py-3 text-sm text-ink" data-publish-revision={revision.number}>
+          <p className="font-bold">
+            {revision.savedAt
+              ? t("publish.revisionLine", { revision: revision.number, date: formatDateTime(revision.savedAt) })
+              : t("publish.revisionLineNoDate", { revision: revision.number })}
+          </p>
+          <p className="mt-0.5 text-xs font-bold text-muted-strong">
+            {checkedOnRevision
+              ? t("review.checkedOnRevision", { revision: revision.number })
+              : t("review.notCheckedOnRevision", { revision: revision.number })}
+          </p>
+        </div>
+
         {targets.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
         {targets.status === "error" && (
           <ErrorState onRetry={targets.reload} />

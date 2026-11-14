@@ -158,7 +158,7 @@ export function TeacherAssistantClient({
             <PersistedReceipt
               version={applyReceipt.proposalHash.slice(0, 8)}
               at={applyReceipt.appliedAt}
-              href="/teacher/syllabus"
+              href={`/teacher/syllabus?versionId=${encodeURIComponent(applyReceipt.versionId)}`}
             />
           ) : null}
           {applyError ? (
@@ -233,7 +233,10 @@ export function TeacherAssistantClient({
                   <AssistantSourceBadge authority="verified" />
                   {t("context.draftExists")}
                 </span>
-                <a className="font-semibold text-violet-700 underline" href="/teacher/syllabus">
+                <a
+                  className="font-semibold text-violet-700 underline"
+                  href={`/teacher/syllabus?versionId=${encodeURIComponent(session.curriculumVersionId)}`}
+                >
                   {t("context.openWorkspace")}
                 </a>
               </div>

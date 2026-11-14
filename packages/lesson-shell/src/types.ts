@@ -265,6 +265,14 @@ export const stepSchema = z.object({
     })
     .optional(),
   /**
+   * B10 (Lingua speaking capture): the declared utterance-match tolerance a
+   * SPEECH response is scored with — the minimum ordered-token coverage of
+   * the expected utterance (`micSeed`, or the LING-S payload's
+   * `targetUtterance`) the verified transcript must reach, 0..1. Absent →
+   * the runtime default (0.6). Never applied to a typed fallback.
+   */
+  speechTolerance: z.number().min(0).max(1).optional(),
+  /**
    * Speech steps: how to make the sound with your mouth (design W2 §5.6).
    * Articulation practice is unusable without the placement cue: the
    * modelled audio alone excludes anyone who can't hear it clearly.
@@ -1253,6 +1261,19 @@ export interface PrepareLessonResponse {
 export const ANSWER_RESULTS = ["correct", "incorrect", "support", "accepted", "recorded"] as const;
 export type AnswerResult = (typeof ANSWER_RESULTS)[number];
 
+/** B10: the speech receipt a speak-step answer may carry (see `answerRequestSchema.speech`). */
+export const speechAnswerSchema = z.object({
+  /** The speech-eval-svc attempt id (`receipt.attemptId`). */
+  attemptId: z.string().uuid(),
+  /** The receipt digest speech-eval-svc returned (`receipt.digest`). */
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+  /** Client echo for diagnostics; never scored. */
+  transcript: z.string().max(2000).optional(),
+  confidence: z.number().min(0).max(1).optional(),
+  qualityFlags: z.array(z.string().max(40)).max(10).optional(),
+});
+export type SpeechAnswer = z.infer<typeof speechAnswerSchema>;
+
 export const answerRequestSchema = z.object({
   stepId: z.string().min(1),
   /** Renderer response payload: {choiceIndex} | {order: number[]} | {transcript} | {text} | {acknowledged: true} */
@@ -1293,8 +1314,45 @@ export const answerRequestSchema = z.object({
    * refused (409 stale_task_binding) and never earns evidence.
    */
   taskBinding: taskBindingSchema.optional(),
+  /**
+   * B10 (Lingua speaking capture): a SPEECH response to a speak step — the
+   * speech-eval-svc attempt receipt (`POST /api/speech-eval/attempts` →
+   * `receipt { attemptId, digest }`). The server re-reads the attempt from
+   * speech-eval-svc and verifies learner / session / step / digest before
+   * anything is scored; the transcript, confidence and quality flags here
+   * are the client's echo for diagnostics only — the RECORDED attempt is
+   * what scores. A speak step answered without this is a `typed_fallback`.
+   */
+  speech: speechAnswerSchema.optional(),
 });
 export type AnswerRequest = z.infer<typeof answerRequestSchema>;
+
+/** B10: the closed response-mode vocabulary a speak step records. */
+export const SPEECH_RESPONSE_MODES = ["speech", "typed_fallback"] as const;
+export type SpeechResponseMode = (typeof SPEECH_RESPONSE_MODES)[number];
+
+/**
+ * B10: what a speak-step verdict says about its evidence. `acousticEvidence`
+ * is true ONLY for a verified speech receipt the runtime scored or found
+ * inconclusive; a typed fallback is recorded with `assistanceLevel:
+ * "typed_fallback"` and never yields speaking proficiency evidence —
+ * independence/mastery credit is decided separately from this record.
+ */
+export interface SpeechEvidence {
+  responseMode: SpeechResponseMode;
+  acousticEvidence: boolean;
+  /** independent = a verified speech attempt; typed_fallback = the tap/type alternative. */
+  assistanceLevel: "independent" | "typed_fallback";
+  /** scored | inconclusive | recorded — the speech verdict class. */
+  status: "scored" | "inconclusive" | "recorded";
+  /** Stable reason when not scored (never free text). */
+  reason: string | null;
+  attemptId: string | null;
+  receiptDigest: string | null;
+  /** Ordered-token coverage of the expected utterance (scored only). */
+  coverage: number | null;
+  tolerance: number | null;
+}
 
 /**
  * The server-authorized answer reveal for the solve-together (`support`)
@@ -1395,6 +1453,14 @@ export interface AnswerResponse {
    * nothing was shared.
    */
   wholeLearnerShare?: { requestId: string; state: "pending" | "retrying" | "failed" | "delivered" } | null;
+  /**
+   * B10 (Lingua speaking capture): present on every speak-step verdict —
+   * how the response was given (`speech` from a verified speech-eval
+   * receipt, or `typed_fallback`) and whether it is acoustic evidence.
+   * Snapshotted on the verdict receipt so a replay is verbatim. Absent on
+   * every other step and on verdicts persisted before the field existed.
+   */
+  speechEvidence?: SpeechEvidence | null;
 }
 
 /**

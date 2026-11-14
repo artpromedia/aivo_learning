@@ -8,13 +8,28 @@
  * every failure is visible in the document's parse_status + the platform
  * ingestion console.
  *
+ * Source fidelity (syllabus → classroom alignment, SG01–SG04):
+ *  - Only the document's BODY text is parsed. A filename is a hint for the
+ *    legacy subject matcher and never becomes syllabus text; a document
+ *    whose body cannot be read is `unreadable` and produces no version, no
+ *    units and no objectives.
+ *  - What was read is stored with the document (fidelity, origin, coverage,
+ *    omitted regions) and snapshotted on the draft it produced.
+ *  - A claimed job holds a lease that a heartbeat renews. A job whose worker
+ *    died is reclaimed once the lease expires (bounded by max_attempts).
+ *  - The draft tree (version, units, objectives, standards) and the job /
+ *    document success are ONE transaction guarded by the lease: there is
+ *    either a complete draft and a succeeded job, or neither.
+ *
  * AI output is a PROPOSAL only: the produced version lands in NEEDS_REVIEW,
  * standard codes are attached `pending` (validated separately against
  * curriculum-svc; invalid codes block publication), and nothing here can
  * publish or assign. Unit confidence is a deterministic estimate of parse
  * quality (structure completeness) — labeled as such, never an LLM claim.
  */
-import { and, asc, eq, lte, sql } from "drizzle-orm";
+import { createHash, randomUUID } from "node:crypto";
+import os from "node:os";
+import { and, asc, eq, isNull, lte, or, sql } from "drizzle-orm";
 import {
   curriculumDocuments,
   curriculumParseJobs,
@@ -23,7 +38,15 @@ import {
   curriculumVersionUnits,
   curriculumVersions,
 } from "@aivo/db";
-import { extractSyllabusText } from "./syllabus-alignment.js";
+import { extractSyllabusText, type ExtractedSyllabusText } from "./syllabus-alignment.js";
+import {
+  buildSourceAnchor,
+  cleanCoverage,
+  cleanOmitted,
+  codePointOffsets,
+  inertLine,
+  type StoredSourceAnchor,
+} from "./source-fidelity.js";
 import { readCurriculumDocument } from "./curriculum-storage.js";
 import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
 import { dedupeStandardCodes, isFragmentOf } from "./objective-mapping.js";
@@ -32,6 +55,26 @@ const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
 const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
 
 const RETRY_BACKOFF_MS = [30_000, 5 * 60_000, 30 * 60_000];
+
+function envMs(name: string, fallback: number, min: number): number {
+  const v = Number.parseInt(process.env[name] || "", 10);
+  return Number.isFinite(v) && v >= min ? v : fallback;
+}
+
+/** How long a claim lasts without a heartbeat before another worker may take the job. */
+const LEASE_MS = () => envMs("CURRICULUM_PARSE_LEASE_MS", 120_000, 1_000);
+/** Deadline for the ai-svc term-parser call. */
+const PARSE_TIMEOUT_MS = () => envMs("CURRICULUM_PARSE_TIMEOUT_MS", 300_000, 1_000);
+/** OCR bounds for one extraction; pages outside them are stored as omitted. */
+const OCR_MAX_PAGES = () => envMs("CURRICULUM_OCR_MAX_PAGES", 40, 1);
+const OCR_BUDGET_MS = () => envMs("CURRICULUM_OCR_BUDGET_MS", 240_000, 1_000);
+
+const MAX_CONSTRAINTS = 24;
+const MAX_CONSTRAINT_CHARS = 400;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** This process's identity as a lease owner. */
+const WORKER_ID = `${os.hostname()}:${process.pid}:${randomUUID().slice(0, 8)}`.slice(0, 128);
 
 /**
  * BX06: per-objective standards when the parser can attribute them. Either
@@ -49,6 +92,12 @@ interface ParsedTermObjective {
   standard_codes?: string[];
 }
 
+/** Code-point offsets into the text sent to the parser. */
+interface ParsedSpan {
+  char_start: number;
+  char_end: number;
+}
+
 interface ParsedTermUnit {
   title: string;
   duration_weeks?: number;
@@ -58,11 +107,26 @@ interface ParsedTermUnit {
   key_vocabulary?: string[];
   objectives?: ParsedTermObjective[];
   objective_standards?: string[][];
+  /** Index-aligned with `learning_objectives`; null = not placed in the text. */
+  objective_anchors?: Array<ParsedSpan | null>;
+  /** The teacher's method / material lines for the unit, verbatim. */
+  teacher_constraints?: string[];
+  source_span?: ParsedSpan | null;
+  heading?: string | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  dates_text?: string | null;
 }
 
 interface ParsedTerm {
   term_number: number;
   title?: string | null;
+  /** The document's own term heading; null/absent when the term is inferred. */
+  label?: string | null;
+  explicit?: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
+  dates_text?: string | null;
   units: ParsedTermUnit[];
 }
 
@@ -77,6 +141,17 @@ export interface ParseTermResult {
   parser?: string | null;
   /** Why the model path was not taken (e.g. 'self_hosted_unavailable'). */
   llm_skipped_reason?: string | null;
+  /** 'explicit' = the document's own terms; 'inferred' = an even split. */
+  term_boundaries?: string | null;
+  document_constraints?: string[];
+  parser_version?: string | null;
+  coverage?: {
+    chars_total?: number | null;
+    chunks_total?: number | null;
+    chunks_model?: number | null;
+    chunks_heuristic?: number | null;
+    omitted?: Array<{ label?: string; reason?: string }>;
+  } | null;
 }
 
 export type ParseMode = "model" | "heuristic";
@@ -231,6 +306,7 @@ export async function callTermParser(
   subject: string | null,
   termCount: number,
   tenantId: string | null = null,
+  timeoutMs: number = PARSE_TIMEOUT_MS(),
 ): Promise<ParseTermResult> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/curriculum/parse-term`, {
     method: "POST",
@@ -247,6 +323,8 @@ export async function callTermParser(
       // without it the parser falls back to the local heuristic (reported).
       tenant_id: tenantId ?? undefined,
     }),
+    // A parser that never answers must not hold the job forever.
+    signal: AbortSignal.timeout(timeoutMs),
   });
   if (!res.ok) {
     throw new Error(`parse-term ${res.status}`);
@@ -255,8 +333,9 @@ export async function callTermParser(
 }
 
 /**
- * Enqueue (idempotently) a parse job for a document. Duplicate enqueues for
- * the same content are no-ops thanks to the idempotency key.
+ * Enqueue (idempotently) a parse job for a document. The idempotency key is
+ * UNIQUE (migration 0403), so concurrent enqueues for the same content
+ * collapse to one row: the loser of the race gets the winner's job id.
  */
 export async function enqueueParseJob(
   db: any,
@@ -268,12 +347,6 @@ export async function enqueueParseJob(
   },
 ): Promise<{ jobId: string | null; deduped: boolean }> {
   const idempotencyKey = `parse|${input.documentId}|${input.sha256}`.slice(0, 128);
-  const existing = await db
-    .select({ id: curriculumParseJobs.id })
-    .from(curriculumParseJobs)
-    .where(eq(curriculumParseJobs.idempotencyKey, idempotencyKey))
-    .limit(1);
-  if (existing.length > 0) return { jobId: existing[0].id, deduped: true };
   const [row] = await db
     .insert(curriculumParseJobs)
     .values({
@@ -283,60 +356,159 @@ export async function enqueueParseJob(
       status: "pending",
       requestedBy: input.requestedBy,
     })
+    .onConflictDoNothing({ target: curriculumParseJobs.idempotencyKey })
     .returning({ id: curriculumParseJobs.id });
+  if (!row) {
+    const [existing] = await db
+      .select({ id: curriculumParseJobs.id })
+      .from(curriculumParseJobs)
+      .where(eq(curriculumParseJobs.idempotencyKey, idempotencyKey))
+      .limit(1);
+    return { jobId: existing?.id ?? null, deduped: true };
+  }
   await db
     .update(curriculumDocuments)
     .set({ parseStatus: "queued", updatedAt: new Date() })
     .where(eq(curriculumDocuments.id, input.documentId));
-  return { jobId: row?.id ?? null, deduped: false };
+  return { jobId: row.id, deduped: false };
 }
+
+/**
+ * The body of a row extracted before the filename was kept out of
+ * `extracted_text` (it was stored as "<filename words> <body>"). Returns
+ * the body alone; "" when the stored text was nothing but the filename.
+ */
+export function legacyBodyText(extractedText: string, originalFileName: string): string {
+  const hint = originalFileName.replace(/\.[A-Za-z0-9]+$/, "").replace(/[_\-.+]/g, " ");
+  const text = extractedText.trim();
+  if (!hint.trim()) return text;
+  if (text === hint.trim()) return "";
+  return text.startsWith(`${hint} `) ? text.slice(hint.length + 1).trim() : text;
+}
+
+function cleanConstraints(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const item of raw) {
+    const line = inertLine(item, MAX_CONSTRAINT_CHARS);
+    if (line && !out.includes(line)) out.push(line);
+    if (out.length >= MAX_CONSTRAINTS) break;
+  }
+  return out;
+}
+
+function isoDate(value: unknown): string | null {
+  if (typeof value !== "string" || !ISO_DATE_RE.test(value)) return null;
+  return Number.isNaN(Date.parse(`${value}T00:00:00Z`)) ? null : value;
+}
+
+const collapse = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Turns the parser's spans into stored anchors, checked against the text
+ * itself: an objective anchor is kept only when the text at that span IS the
+ * objective (ignoring case / spacing). A span that does not check out is
+ * dropped — an anchor is never guessed.
+ */
+function anchorBuilder(text: string, paged: boolean) {
+  const toUtf16 = codePointOffsets(text);
+  const span = (raw: ParsedSpan | null | undefined): [number, number] | null => {
+    if (!raw || !Number.isInteger(raw.char_start) || !Number.isInteger(raw.char_end)) return null;
+    const start = toUtf16(raw.char_start);
+    const end = toUtf16(raw.char_end);
+    return start >= 0 && end > start && end <= text.length ? [start, end] : null;
+  };
+  return {
+    unit(raw: ParsedSpan | null | undefined, label: string): StoredSourceAnchor | null {
+      const s = span(raw);
+      return s ? buildSourceAnchor(text, s[0], s[1], label, paged) : null;
+    },
+    objective(raw: ParsedSpan | null | undefined, objectiveText: string, label: string): StoredSourceAnchor | null {
+      const s = span(raw);
+      if (!s || collapse(text.slice(s[0], s[1])) !== collapse(objectiveText)) return null;
+      return buildSourceAnchor(text, s[0], s[1], label, paged);
+    },
+  };
+}
+
+export interface ParseRunOptions {
+  /** Lease owner id (defaults to this process). */
+  workerId?: string;
+  leaseMs?: number;
+  /** Extraction boundary (tests inject an OCR-free / failing extractor). */
+  extract?: typeof extractSyllabusText;
+  /** Called after the parser answered, before the draft tree is committed. */
+  beforeCommit?: () => Promise<void> | void;
+}
+
+export type ParseRunResult =
+  | { ran: false }
+  | {
+      ran: true;
+      jobId: string;
+      /** `lease_lost`: another worker took the job; this run wrote nothing. */
+      outcome: "succeeded" | "retry" | "dead_letter" | "lease_lost";
+      versionId?: string;
+      error?: string;
+    };
 
 /**
  * Run one due parse job (if any). Returns what happened so callers/tests can
  * assert; a scheduler or the post-upload kick loops it. Claim-by-update
- * keeps two replicas off the same job without table locks.
+ * keeps two replicas off the same job without table locks; the claim is a
+ * lease, so a `running` job whose worker died is picked up again here once
+ * the lease expires.
  */
 export async function runOneParseJob(
   db: any,
   now: Date = new Date(),
-): Promise<
-  | { ran: false }
-  | { ran: true; jobId: string; outcome: "succeeded" | "retry" | "dead_letter"; versionId?: string; error?: string }
-> {
+  opts: ParseRunOptions = {},
+): Promise<ParseRunResult> {
+  const workerId = (opts.workerId ?? WORKER_ID).slice(0, 128);
+  const leaseMs = opts.leaseMs ?? LEASE_MS();
   const [due] = await db
     .select()
     .from(curriculumParseJobs)
-    .where(and(eq(curriculumParseJobs.status, "pending"), lte(curriculumParseJobs.nextAttemptAt, now)))
+    .where(
+      or(
+        and(eq(curriculumParseJobs.status, "pending"), lte(curriculumParseJobs.nextAttemptAt, now)),
+        // A claimed job whose lease ran out (or, for rows claimed before
+        // leases existed, that has not moved for a whole lease).
+        and(
+          eq(curriculumParseJobs.status, "running"),
+          or(
+            lte(curriculumParseJobs.leaseExpiresAt, now),
+            and(isNull(curriculumParseJobs.leaseExpiresAt), lte(curriculumParseJobs.updatedAt, new Date(now.getTime() - leaseMs))),
+          ),
+        ),
+      ),
+    )
     .orderBy(asc(curriculumParseJobs.nextAttemptAt))
     .limit(1);
   if (!due) return { ran: false };
+  const reclaimed = due.status === "running";
+  // Compare-and-set on what was read: only one replica wins this row.
+  const stillAsRead = and(
+    eq(curriculumParseJobs.id, due.id),
+    eq(curriculumParseJobs.status, due.status),
+    eq(curriculumParseJobs.attempts, due.attempts),
+    due.leaseOwner ? eq(curriculumParseJobs.leaseOwner, due.leaseOwner) : isNull(curriculumParseJobs.leaseOwner),
+  );
 
-  const claimed = await db
-    .update(curriculumParseJobs)
-    .set({ status: "running", attempts: sql`${curriculumParseJobs.attempts} + 1`, updatedAt: now })
-    .where(and(eq(curriculumParseJobs.id, due.id), eq(curriculumParseJobs.status, "pending")))
-    .returning({ id: curriculumParseJobs.id, attempts: curriculumParseJobs.attempts });
-  if (claimed.length === 0) return { ran: false };
-  const attempts = claimed[0].attempts as number;
-
-  const fail = async (message: string) => {
-    const dead = attempts >= (due.maxAttempts ?? 3);
-    await db
-      .update(curriculumParseJobs)
-      .set({
-        status: dead ? "dead_letter" : "pending",
-        lastError: message.slice(0, 2000),
-        nextAttemptAt: dead
-          ? now
-          : new Date(now.getTime() + (RETRY_BACKOFF_MS[Math.min(attempts - 1, RETRY_BACKOFF_MS.length - 1)] ?? 60_000)),
-        updatedAt: new Date(),
-      })
-      .where(eq(curriculumParseJobs.id, due.id));
+  // An error text can quote the offending value (a NUL byte Postgres refuses,
+  // source text): store it as one inert line so recording a failure cannot fail.
+  const failDocument = async (rawMessage: string, dead: boolean, stage: "extract" | "parse", extra: Record<string, unknown> = {}) => {
+    const message = inertLine(rawMessage, 500) || "parse_error";
     await db
       .update(curriculumDocuments)
       .set({
         parseStatus: dead ? "failed" : "queued",
-        errorMeta: { code: "parse_failed", message: message.slice(0, 500), stage: "parse" },
+        errorMeta: {
+          code: stage === "extract" ? "extraction_unreadable" : "parse_failed",
+          message: message.slice(0, 500),
+          stage,
+        },
+        ...extra,
         updatedAt: new Date(),
       })
       .where(eq(curriculumDocuments.id, due.documentId));
@@ -346,44 +518,173 @@ export async function runOneParseJob(
       // naming the failure (never a silent PROCESSING strand).
       await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
     }
-    return { ran: true as const, jobId: due.id as string, outcome: dead ? ("dead_letter" as const) : ("retry" as const), error: message };
   };
 
-  const [doc] = await db
-    .select()
-    .from(curriculumDocuments)
-    .where(eq(curriculumDocuments.id, due.documentId));
-  if (!doc) return fail("document_missing");
-  if (doc.malwareScanStatus === "infected") return fail("document_infected");
+  if (reclaimed && (due.attempts as number) >= (due.maxAttempts ?? 3)) {
+    // The worker died on the last allowed attempt: dead-letter, visibly.
+    const dead = await db
+      .update(curriculumParseJobs)
+      .set({
+        status: "dead_letter",
+        lastError: "lease_expired",
+        leaseOwner: null,
+        leaseExpiresAt: null,
+        nextAttemptAt: now,
+        updatedAt: new Date(),
+      })
+      .where(stillAsRead)
+      .returning({ id: curriculumParseJobs.id });
+    if (dead.length === 0) return { ran: false };
+    await failDocument("lease_expired", true, "parse");
+    return { ran: true, jobId: due.id, outcome: "dead_letter", error: "lease_expired" };
+  }
+
+  const claimed = await db
+    .update(curriculumParseJobs)
+    .set({
+      status: "running",
+      attempts: sql`${curriculumParseJobs.attempts} + 1`,
+      leaseOwner: workerId,
+      leaseExpiresAt: new Date(now.getTime() + leaseMs),
+      heartbeatAt: now,
+      ...(reclaimed ? { lastError: "lease_expired_reclaimed" } : {}),
+      updatedAt: now,
+    })
+    .where(stillAsRead)
+    .returning({ id: curriculumParseJobs.id, attempts: curriculumParseJobs.attempts });
+  if (claimed.length === 0) return { ran: false };
+  const attempts = claimed[0].attempts as number;
+
+  const holdsLease = and(
+    eq(curriculumParseJobs.id, due.id),
+    eq(curriculumParseJobs.status, "running"),
+    eq(curriculumParseJobs.leaseOwner, workerId),
+  );
+  let leaseLost = false;
+  const heartbeat = setInterval(
+    () => {
+      const at = new Date();
+      db.update(curriculumParseJobs)
+        .set({ heartbeatAt: at, leaseExpiresAt: new Date(at.getTime() + leaseMs) })
+        .where(holdsLease)
+        .returning({ id: curriculumParseJobs.id })
+        .then(
+          (rows: unknown[]) => {
+            if (rows.length === 0) leaseLost = true;
+          },
+          () => undefined, // a missed beat is retried on the next tick
+        );
+    },
+    Math.max(250, Math.floor(leaseMs / 3)),
+  );
+  heartbeat.unref();
+  const lost = { ran: true as const, jobId: due.id as string, outcome: "lease_lost" as const };
+
+  const fail = async (
+    message: string,
+    o: { terminal?: boolean; stage?: "extract" | "parse"; document?: (dead: boolean) => Record<string, unknown> } = {},
+  ): Promise<ParseRunResult> => {
+    const dead = o.terminal === true || attempts >= (due.maxAttempts ?? 3);
+    message = inertLine(message, 2000) || "parse_error";
+    const released = await db
+      .update(curriculumParseJobs)
+      .set({
+        status: dead ? "dead_letter" : "pending",
+        lastError: message.slice(0, 2000),
+        nextAttemptAt: dead
+          ? now
+          : new Date(now.getTime() + (RETRY_BACKOFF_MS[Math.min(attempts - 1, RETRY_BACKOFF_MS.length - 1)] ?? 60_000)),
+        leaseOwner: null,
+        leaseExpiresAt: null,
+        updatedAt: new Date(),
+      })
+      .where(holdsLease)
+      .returning({ id: curriculumParseJobs.id });
+    // Another worker holds the job now: its outcome stands, not this one.
+    if (released.length === 0) return lost;
+    await failDocument(message, dead, o.stage ?? "parse", o.document?.(dead) ?? {});
+    return { ran: true, jobId: due.id, outcome: dead ? "dead_letter" : "retry", error: message };
+  };
 
   try {
+    const [doc] = await db
+      .select()
+      .from(curriculumDocuments)
+      .where(eq(curriculumDocuments.id, due.documentId));
+    if (!doc) return await fail("document_missing");
+    if (doc.malwareScanStatus === "infected") return await fail("document_infected");
+
     await db
       .update(curriculumDocuments)
       .set({ parseStatus: "parsing", updatedAt: new Date() })
       .where(eq(curriculumDocuments.id, due.documentId));
 
-    // Extract (or reuse) the safe text body.
-    let text: string = doc.extractedText || "";
+    // Extract (or reuse) the document's BODY text. A measured extraction is
+    // reused; a row from before fidelity was recorded is read again from the
+    // stored file so its coverage is measured and the filename is kept out.
+    let text: string = doc.extractionFidelity && doc.extractionFidelity !== "unknown" ? doc.extractedText || "" : "";
+    let extraction: Pick<ExtractedSyllabusText, "status" | "origin" | "coverage" | "omitted" | "extractorVersion"> = {
+      status: doc.extractionFidelity ?? "unknown",
+      origin: doc.extractionOrigin ?? "none",
+      coverage: cleanCoverage(doc.extractionCoverage),
+      omitted: cleanOmitted(doc.extractionOmitted),
+      extractorVersion: doc.extractorVersion ?? "",
+    };
     if (!text) {
       const body = await readCurriculumDocument(doc.storageKey);
-      if (!body) return fail("document_body_unreadable");
-      const extracted = await extractSyllabusText(body, doc.mimeType, doc.originalFileName);
-      text = (extracted?.text || "").trim();
+      const legacy = doc.extractedText ? legacyBodyText(String(doc.extractedText), String(doc.originalFileName)) : "";
+      if (!body && !legacy) return await fail("document_body_unreadable");
+      if (body) {
+        const extracted = await (opts.extract ?? extractSyllabusText)(body, doc.mimeType, doc.originalFileName, {
+          maxOcrPages: OCR_MAX_PAGES(),
+          ocrBudgetMs: OCR_BUDGET_MS(),
+          ocrTextlessPages: true,
+        });
+        extraction = extracted;
+        text = extracted.status === "unreadable" ? "" : extracted.bodyText;
+        if (!text) {
+          // Unreadable: no text is stored and nothing is parsed, so no unit
+          // or objective can come from this document. Terminal unless a tool
+          // failure makes another attempt worthwhile.
+          const reason = extracted.omitted[0]?.reason ?? "no_text_found";
+          return await fail(`extraction_unreadable:${reason}`, {
+            terminal: !extracted.retryable,
+            stage: "extract",
+            document: (dead) => ({
+              extractedText: null,
+              extractionStatus: dead ? "failed" : "pending",
+              extractionFidelity: dead ? "unreadable" : "unknown",
+              extractionOrigin: "none",
+              extractionCoverage: extracted.coverage,
+              extractionOmitted: extracted.omitted,
+              extractorVersion: extracted.extractorVersion,
+            }),
+          });
+        }
+      } else {
+        // The stored file is gone; the earlier extraction minus its filename
+        // prefix is all there is. Its coverage stays unknown.
+        text = legacy;
+      }
       await db
         .update(curriculumDocuments)
         .set({
-          extractedText: text || null,
-          extractionStatus: text ? "extracted" : "failed",
+          extractedText: text,
+          extractionStatus: "extracted",
+          extractionFidelity: extraction.status,
+          extractionOrigin: body ? extraction.origin : null,
+          extractionCoverage: extraction.coverage,
+          extractionOmitted: extraction.omitted,
+          extractorVersion: body ? extraction.extractorVersion : null,
           updatedAt: new Date(),
         })
         .where(eq(curriculumDocuments.id, due.documentId));
-      if (text) {
-        // B06: the durable extraction just landed — converge every weekly
-        // plan created against this document while it was still extracting.
-        await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
-      }
+      // B06: the durable extraction just landed — converge every weekly
+      // plan created against this document while it was still extracting.
+      await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
     }
-    if (!text || text.length < 20) return fail("extraction_empty");
+    if (!text || text.length < 20) return await fail("extraction_empty", { stage: "extract" });
+    if (leaseLost) return lost;
 
     const meta = (due.resultMeta ?? {}) as Record<string, any>;
     const parsed = await callTermParser(
@@ -392,12 +693,28 @@ export async function runOneParseJob(
       Number(meta.termCount) || 1,
       doc.tenantId ?? null,
     );
-    if (!parsed.terms?.length || !parsed.unit_count) return fail("parse_no_units");
+    if (!parsed.terms?.length || !parsed.unit_count) return await fail("parse_no_units");
+    await opts.beforeCommit?.();
 
     const subject = (meta.subject as string) || parsed.subject || "other";
-    const [version] = await db
-      .insert(curriculumVersions)
-      .values({
+    const anchors = anchorBuilder(text, extraction.coverage?.unit === "page");
+    const inputHash = createHash("sha256").update(text, "utf8").digest("hex");
+    const parseOmitted = cleanOmitted(parsed.coverage?.omitted);
+    const versionId = randomUUID();
+
+    // ONE transaction: the whole draft tree and the job/document success
+    // commit together or not at all. Its first statement re-checks (and row
+    // locks) the lease, so a job another worker reclaimed writes nothing.
+    const committed = await db.transaction(async (tx: any) => {
+      const held = await tx
+        .update(curriculumParseJobs)
+        .set({ heartbeatAt: new Date() })
+        .where(holdsLease)
+        .returning({ id: curriculumParseJobs.id });
+      if (held.length === 0) return false;
+
+      await tx.insert(curriculumVersions).values({
+        id: versionId,
         sourceId: doc.sourceId,
         tenantId: doc.tenantId,
         documentId: doc.id,
@@ -420,84 +737,142 @@ export async function runOneParseJob(
           curriculumRequestId: (meta.curriculumRequestId as string) || null,
           llmSkippedReason:
             typeof parsed.llm_skipped_reason === "string" ? parsed.llm_skipped_reason.slice(0, 64) : null,
+          // What this draft was built from. `inputHash` is the sha256 of the
+          // extracted text the anchors' offsets index.
+          inputHash,
+          parserVersion: inertLine(parsed.parser_version, 64) || null,
+          extractorVersion: extraction.extractorVersion || null,
+          extraction: {
+            status: extraction.status,
+            origin: extraction.origin,
+            coverage: extraction.coverage,
+            omitted: extraction.omitted,
+          },
+          // 'explicit' = the terms the document states; never re-balanced.
+          termBoundaries: ["explicit", "inferred", "single"].includes(String(parsed.term_boundaries))
+            ? parsed.term_boundaries
+            : null,
+          terms: parsed.terms.map((t) => ({
+            termNumber: t.term_number || 1,
+            label: t.explicit ? inertLine(t.label, 160) || null : null,
+            startDate: isoDate(t.start_date),
+            endDate: isoDate(t.end_date),
+            datesText: inertLine(t.dates_text, 120) || null,
+          })),
+          documentConstraints: cleanConstraints(parsed.document_constraints),
+          parseCoverage: {
+            chunksTotal: parsed.coverage?.chunks_total ?? null,
+            chunksModel: parsed.coverage?.chunks_model ?? null,
+            chunksHeuristic: parsed.coverage?.chunks_heuristic ?? null,
+            omitted: parseOmitted,
+          },
         },
         createdBy: due.requestedBy ?? doc.uploadedBy,
-      })
-      .returning();
+      });
 
-    let orderAcross = 0;
-    for (const term of parsed.terms) {
-      let order = 0;
-      for (const unit of term.units ?? []) {
-        const confidence = unitConfidence(unit);
-        const [unitRow] = await db
-          .insert(curriculumVersionUnits)
-          .values({
-            versionId: version.id,
+      let orderAcross = 0;
+      for (const term of parsed.terms) {
+        const termLabel = term.explicit ? inertLine(term.label, 160) || null : null;
+        let order = 0;
+        for (const unit of term.units ?? []) {
+          const confidence = unitConfidence(unit);
+          const unitId = randomUUID();
+          const title = (unit.title || `Unit ${++orderAcross}`).slice(0, 255);
+          const heading = inertLine(unit.heading, 160) || inertLine(title, 160);
+          const startDate = isoDate(unit.start_date);
+          const endDate = isoDate(unit.end_date);
+          const unitConstraints = cleanConstraints(unit.teacher_constraints);
+          await tx.insert(curriculumVersionUnits).values({
+            id: unitId,
+            versionId,
             termNumber: term.term_number || 1,
             orderIndex: order++,
-            title: (unit.title || `Unit ${++orderAcross}`).slice(0, 255),
+            title,
             durationWeeks: Math.max(1, Number(unit.duration_weeks) || 1),
             topics: unit.topics ?? [],
             vocabulary: unit.key_vocabulary ?? [],
             confidence,
-          })
-          .returning({ id: curriculumVersionUnits.id });
-        // BX06: each objective keeps ITS OWN parsed standard codes (pending
-        // until validated against curriculum-svc in the review flow;
-        // publishing is blocked while any code is invalid/pending-unresolved).
-        const objectives = distributeUnitStandards(unit);
-        for (let i = 0; i < objectives.length; i++) {
-          const [obj] = await db
-            .insert(curriculumUnitObjectives)
-            .values({
-              unitId: unitRow.id,
-              orderIndex: i,
-              objectiveText: objectives[i]!.text.slice(0, 4000),
-              confidence,
-            })
-            .returning({ id: curriculumUnitObjectives.id });
-          for (const code of objectives[i]!.codes) {
-            await db.insert(curriculumObjectiveStandards).values({
-              objectiveId: obj.id,
+            sourceAnchor: anchors.unit(unit.source_span, heading) ?? {},
+            termLabel,
+            sourceStartDate: startDate,
+            sourceEndDate: endDate && startDate && endDate >= startDate ? endDate : null,
+            teacherConstraints: unitConstraints,
+          });
+          // Where the parser placed each objective, by its text.
+          const placed = new Map<string, ParsedSpan | null>();
+          (unit.learning_objectives ?? []).forEach((o, i) => {
+            const key = typeof o === "string" ? o.trim() : "";
+            if (key && !placed.has(key)) placed.set(key, unit.objective_anchors?.[i] ?? null);
+          });
+          // BX06: each objective keeps ITS OWN parsed standard codes (pending
+          // until validated against curriculum-svc in the review flow;
+          // publishing is blocked while any code is invalid/pending-unresolved).
+          const objectives = distributeUnitStandards(unit);
+          const objectiveRows = objectives.map((o, i) => ({
+            id: randomUUID(),
+            unitId,
+            orderIndex: i,
+            objectiveText: o.text.slice(0, 4000),
+            confidence,
+            sourceAnchor: anchors.objective(placed.get(o.text), o.text, heading),
+            // The unit's method / material lines bind each of its objectives.
+            teacherConstraints: unitConstraints,
+          }));
+          if (objectiveRows.length > 0) await tx.insert(curriculumUnitObjectives).values(objectiveRows);
+          const standardRows = objectives.flatMap((o, i) => [
+            ...o.codes.map((code) => ({
+              objectiveId: objectiveRows[i]!.id,
               standardCode: code.slice(0, 64),
               validationStatus: "pending",
-            });
-          }
-          // Unit codes the parser could not place on one objective: kept
-          // (review-gated) but marked, so they only ever propose.
-          for (const code of objectives[i]!.unitCodes ?? []) {
-            await db.insert(curriculumObjectiveStandards).values({
-              objectiveId: obj.id,
+            })),
+            // Unit codes the parser could not place on one objective: kept
+            // (review-gated) but marked, so they only ever propose.
+            ...(o.unitCodes ?? []).map((code) => ({
+              objectiveId: objectiveRows[i]!.id,
               standardCode: code.slice(0, 64),
               validationStatus: "pending",
               validationEvidence: { attribution: "unit" },
-            });
-          }
+            })),
+          ]);
+          if (standardRows.length > 0) await tx.insert(curriculumObjectiveStandards).values(standardRows);
         }
       }
-    }
 
-    await db
-      .update(curriculumParseJobs)
-      .set({
-        status: "succeeded",
-        resultVersionId: version.id,
-        resultMeta: { ...meta, unitCount: parsed.unit_count, meanConfidence: null },
-        updatedAt: new Date(),
-      })
-      .where(eq(curriculumParseJobs.id, due.id));
-    await db
-      .update(curriculumDocuments)
-      .set({ parseStatus: "parsed", errorMeta: {}, updatedAt: new Date() })
-      .where(eq(curriculumDocuments.id, due.documentId));
+      await tx
+        .update(curriculumParseJobs)
+        .set({
+          status: "succeeded",
+          resultVersionId: versionId,
+          resultMeta: {
+            ...meta,
+            unitCount: parsed.unit_count,
+            meanConfidence: null,
+            inputHash,
+            parserVersion: inertLine(parsed.parser_version, 64) || null,
+            extractionStatus: extraction.status,
+          },
+          leaseOwner: null,
+          leaseExpiresAt: null,
+          updatedAt: new Date(),
+        })
+        .where(eq(curriculumParseJobs.id, due.id));
+      await tx
+        .update(curriculumDocuments)
+        .set({ parseStatus: "parsed", errorMeta: {}, updatedAt: new Date() })
+        .where(eq(curriculumDocuments.id, due.documentId));
+      return true;
+    });
+    if (!committed) return lost;
 
     // B06: idempotent — fills only still-empty waiting plans.
     await bridgeDocumentIntoWeeklyPlans(db, String(due.documentId)).catch(() => undefined);
 
-    return { ran: true, jobId: due.id, outcome: "succeeded", versionId: version.id };
+    return { ran: true, jobId: due.id, outcome: "succeeded", versionId };
   } catch (err) {
-    return fail((err as Error).message || "parse_error");
+    const e = err as Error;
+    return await fail(e.name === "TimeoutError" || e.name === "AbortError" ? "parse_timeout" : e.message || "parse_error");
+  } finally {
+    clearInterval(heartbeat);
   }
 }
 

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
+import { loadCoverageReport } from "./k12-coverage-report.mjs";
 import { validateDraftBank } from "./k12-3-validate-bank.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -89,7 +90,8 @@ function requireBankV3(root) {
 export function generateItemWorkOrder({ root = ROOT, check = false } = {}) {
   const order = buildItemWorkOrder(
     readJson(join(root, "packages/skill-graphs/data/catalogue.generated.json")),
-    readJson(join(root, "docs/curriculum/k12-coverage-report.json")),
+    // B08: the report is sharded per subject; the loader merges the rows back.
+    loadCoverageReport(root),
     readJson(join(root, "packages/skill-graphs/data/skill-id-crosswalk.json")),
     requireBankV3(root),
   );

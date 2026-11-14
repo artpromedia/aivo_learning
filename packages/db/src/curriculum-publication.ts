@@ -36,6 +36,9 @@ import {
 import { auditEvents } from "./schema/audit.js";
 import { appendAudit } from "./audit-append.js";
 import { enqueueAdaptiveEvent } from "./adaptive-outbox.js";
+import { settleCurriculumRevision, type CurriculumDraftRevision } from "./curriculum-revision.js";
+
+export * from "./curriculum-revision.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
@@ -72,6 +75,19 @@ export interface PublishCurriculumVersionInput {
   idempotencyKey?: string | null;
   /** Version statuses this caller's policy allows publishing from. */
   publishableStatuses: readonly string[];
+  /**
+   * Link an ALREADY-PUBLISHED version to further scopes (teacher
+   * syllabus-link) through this same transaction: scope lock, supersede,
+   * assignment, outbox and audit are identical to a publish, but the
+   * immutable version row is never rewritten (it must already be PUBLISHED;
+   * the replaced version stays PUBLISHED and linkable), a live assignment of
+   * the same version on a scope is reused whatever its window start, a live
+   * assignment with no recorded authority is replaced like a same-authority
+   * one, and — with `rejectOtherAuthority` — a live assignment of another
+   * (higher) authority level on a target scope fails `authority_conflict`
+   * UNDER the scope lock before anything is written.
+   */
+  linkExisting?: { rejectOtherAuthority: boolean; endedReason?: string } | null;
   acceptUnverifiedStandards?: boolean;
   separationOfDuty?: {
     /** Approve-and-publish by the same actor requires acknowledgement. */
@@ -87,6 +103,13 @@ export interface PublishCurriculumVersionInput {
   requestContext?: { ip?: string | null; userAgent?: string | null };
   sourceService: string;
   auditEventType?: string;
+  /**
+   * SG05: the draft revision the actor reviewed. Compared with the stored
+   * revision INSIDE the publication transaction (the version row is locked),
+   * so a save that landed after the review can never be published unseen.
+   * Omitted by legacy callers: the publish is then audited as unbound.
+   */
+  expectedRevision?: number | null;
 }
 
 export type PublishFailureCode =
@@ -98,7 +121,9 @@ export type PublishFailureCode =
   | "invalid_standards"
   | "unverified_standards"
   | "invalid_effective_window"
-  | "no_scopes";
+  | "no_scopes"
+  | "revision_conflict"
+  | "authority_conflict";
 
 export interface PublishFailure {
   ok: false;
@@ -106,6 +131,10 @@ export interface PublishFailure {
   message: string;
   invalidCodes?: string[];
   pendingCodes?: string[];
+  /** Set on `revision_conflict`: the revision the stored content is at. */
+  currentRevision?: CurriculumDraftRevision;
+  /** `authority_conflict`: the authority level that holds the scope. */
+  conflictAuthorityLevel?: string;
 }
 
 export interface PublishSuccess {
@@ -121,6 +150,8 @@ export interface PublishSuccess {
   effectiveTo: string | null;
   /** True when the whole request was an idempotency-key replay. */
   idempotentReplay: boolean;
+  /** The exact draft revision that was published (absent on a replay). */
+  revision?: CurriculumDraftRevision;
 }
 
 export type PublishOutcome = PublishSuccess | PublishFailure;
@@ -228,6 +259,10 @@ export async function publishCurriculumVersion(
     }
 
     // ---- Lifecycle + separation of duty ----------------------------------
+    if (input.linkExisting && versionRow.status !== "PUBLISHED") {
+      // A link never publishes: the human publication gate stays upstream.
+      return fail("not_publishable", `Only a published version can be linked (this one is ${versionRow.status}).`);
+    }
     if (!input.publishableStatuses.includes(versionRow.status)) {
       if (versionRow.status === "PUBLISHED") {
         return fail("already_published", "Version is already published");
@@ -237,6 +272,30 @@ export async function publishCurriculumVersion(
         `A ${versionRow.status} version cannot be published — review it first.`,
       );
     }
+    // ---- Exact revision (SG05) --------------------------------------------
+    // The row is locked, and every revision-aware save takes the same lock,
+    // so the content read below is the content this transaction publishes.
+    // Content an untracked writer changed since the last recorded revision
+    // advances the revision first — a caller naming the old one is refused.
+    // A link acts on a version that is already PUBLISHED: its revision and
+    // hash are the publication receipt, so they are read, never recorded or
+    // advanced here (the version row is not rewritten by a link).
+    const settled = await settleCurriculumRevision(tx, versionRow, {
+      bump: false,
+      frozen: Boolean(input.linkExisting),
+    });
+    if (
+      input.expectedRevision !== undefined &&
+      input.expectedRevision !== null &&
+      input.expectedRevision !== settled.revision.number
+    ) {
+      return fail(
+        "revision_conflict",
+        "This draft changed after you reviewed it. Review the current content before publishing.",
+        { currentRevision: settled.revision },
+      );
+    }
+
     if (input.separationOfDuty?.require) {
       const sameActor = versionRow.approvedBy != null && versionRow.approvedBy === input.actorId;
       if (sameActor && input.separationOfDuty.secondApprovalAcknowledged !== true) {
@@ -248,42 +307,48 @@ export async function publishCurriculumVersion(
     }
 
     // ---- Units / objectives / standards gates ----------------------------
-    const units = await tx
-      .select({ id: curriculumVersionUnits.id })
-      .from(curriculumVersionUnits)
-      .where(eq(curriculumVersionUnits.versionId, input.versionId));
-    if (units.length === 0) {
-      return fail("no_units", "A version with no units cannot teach");
-    }
-    const unitIds = units.map((u: { id: string }) => u.id);
-    const objectives = await tx
-      .select({ id: curriculumUnitObjectives.id })
-      .from(curriculumUnitObjectives)
-      .where(inArray(curriculumUnitObjectives.unitId, unitIds));
-    const objectiveIds = objectives.map((o: { id: string }) => o.id);
-    const standards =
-      objectiveIds.length > 0
-        ? await tx
-            .select({
-              code: curriculumObjectiveStandards.standardCode,
-              validationStatus: curriculumObjectiveStandards.validationStatus,
-            })
-            .from(curriculumObjectiveStandards)
-            .where(inArray(curriculumObjectiveStandards.objectiveId, objectiveIds))
-        : [];
-    const invalid = standards.filter((s: { validationStatus: string }) => s.validationStatus === "invalid");
-    if (invalid.length > 0) {
-      return fail("invalid_standards", "Invalid standard codes block publication — fix or remove them.", {
-        invalidCodes: invalid.map((s: { code: string }) => s.code),
-      });
-    }
-    const pending = standards.filter((s: { validationStatus: string }) => s.validationStatus === "pending");
-    if (pending.length > 0 && input.acceptUnverifiedStandards !== true) {
-      return fail(
-        "unverified_standards",
-        "Some standard codes are not yet verified against the catalogue.",
-        { pendingCodes: pending.map((s: { code: string }) => s.code) },
-      );
+    // (A link reuses a version that already passed these gates when a human
+    // published it; publication, not linking, is where content is judged.)
+    let unverifiedStandardsAccepted = false;
+    if (!input.linkExisting) {
+      const units = await tx
+        .select({ id: curriculumVersionUnits.id })
+        .from(curriculumVersionUnits)
+        .where(eq(curriculumVersionUnits.versionId, input.versionId));
+      if (units.length === 0) {
+        return fail("no_units", "A version with no units cannot teach");
+      }
+      const unitIds = units.map((u: { id: string }) => u.id);
+      const objectives = await tx
+        .select({ id: curriculumUnitObjectives.id })
+        .from(curriculumUnitObjectives)
+        .where(inArray(curriculumUnitObjectives.unitId, unitIds));
+      const objectiveIds = objectives.map((o: { id: string }) => o.id);
+      const standards =
+        objectiveIds.length > 0
+          ? await tx
+              .select({
+                code: curriculumObjectiveStandards.standardCode,
+                validationStatus: curriculumObjectiveStandards.validationStatus,
+              })
+              .from(curriculumObjectiveStandards)
+              .where(inArray(curriculumObjectiveStandards.objectiveId, objectiveIds))
+          : [];
+      const invalid = standards.filter((s: { validationStatus: string }) => s.validationStatus === "invalid");
+      if (invalid.length > 0) {
+        return fail("invalid_standards", "Invalid standard codes block publication — fix or remove them.", {
+          invalidCodes: invalid.map((s: { code: string }) => s.code),
+        });
+      }
+      const pending = standards.filter((s: { validationStatus: string }) => s.validationStatus === "pending");
+      if (pending.length > 0 && input.acceptUnverifiedStandards !== true) {
+        return fail(
+          "unverified_standards",
+          "Some standard codes are not yet verified against the catalogue.",
+          { pendingCodes: pending.map((s: { code: string }) => s.code) },
+        );
+      }
+      unverifiedStandardsAccepted = pending.length > 0;
     }
 
     const now = new Date();
@@ -305,6 +370,22 @@ export async function publishCurriculumVersion(
       .for("update");
 
     const scopePairs = new Set(input.scopes.map((s) => `${s.scopeType}|${s.scopeId}`));
+    if (input.linkExisting?.rejectOtherAuthority) {
+      // Checked under the scope lock and BEFORE any write: a mandate that
+      // landed between the caller's read and this transaction is still seen.
+      for (const row of prior) {
+        if (!scopePairs.has(`${row.scopeType}|${row.scopeId}`)) continue;
+        if (input.tenantId !== null && row.tenantId !== null && row.tenantId !== input.tenantId) continue;
+        const level =
+          row.authorityLevel ??
+          (row.reason === "teacher_publish" ? "teacher" : row.reason === "district_publish" ? "district" : null);
+        if (level && level !== input.authorityLevel && level !== "unknown") {
+          return fail("authority_conflict", `A live ${level}-level assignment holds this scope for ${subject}.`, {
+            conflictAuthorityLevel: level,
+          });
+        }
+      }
+    }
     const alreadyAssigned: PublishSuccess["alreadyAssigned"] = [];
     const endedAssignmentIds: string[] = [];
     const supersededVersionIds = new Set<string>();
@@ -317,7 +398,10 @@ export async function publishCurriculumVersion(
       if (input.tenantId !== null && row.tenantId !== null && row.tenantId !== input.tenantId) continue;
       // Exact duplicate: same version, same scope, same window start →
       // idempotent success for that scope, no new row.
-      if (row.curriculumVersionId === input.versionId && row.effectiveFrom === input.effectiveFrom) {
+      if (
+        row.curriculumVersionId === input.versionId &&
+        (row.effectiveFrom === input.effectiveFrom || Boolean(input.linkExisting))
+      ) {
         alreadyAssigned.push({ scopeType: row.scopeType, scopeId: row.scopeId, assignmentId: row.id });
         continue;
       }
@@ -327,7 +411,11 @@ export async function publishCurriculumVersion(
       const rowAuthority =
         row.authorityLevel ??
         (row.reason === "teacher_publish" ? "teacher" : row.reason === "district_publish" ? "district" : null);
-      if (rowAuthority !== input.authorityLevel) continue;
+      const unowned = rowAuthority === null || rowAuthority === "unknown";
+      if (rowAuthority !== input.authorityLevel && !(input.linkExisting && unowned)) continue;
+      const endedReason = scheduled
+        ? "superseded_by_scheduled_version"
+        : (input.linkExisting?.endedReason ?? "superseded_by_new_version");
 
       const newEnd = dayBefore(input.effectiveFrom);
       if (scheduled) {
@@ -345,7 +433,7 @@ export async function publishCurriculumVersion(
             status: "ended",
             effectiveTo: newEnd,
             endedBy: input.actorId,
-            endedReason: "superseded_by_new_version",
+            endedReason,
             updatedAt: now,
           })
           .where(eq(curriculumAssignments.id, row.id));
@@ -364,30 +452,33 @@ export async function publishCurriculumVersion(
         effectiveFrom: row.effectiveFrom,
         effectiveTo: newEnd,
         authorityLevel: rowAuthority ?? "unknown",
-        endedReason: scheduled ? "superseded_by_scheduled_version" : "superseded_by_new_version",
+        endedReason,
       });
     }
 
     // ---- Publish the version ---------------------------------------------
-    await tx
-      .update(curriculumVersions)
-      .set({
-        status: "PUBLISHED",
-        publishedAt: versionRow.publishedAt ?? now,
-        publishedBy: versionRow.publishedBy ?? input.actorId,
-        approvedAt: versionRow.approvedAt ?? now,
-        approvedBy: versionRow.approvedBy ?? input.actorId,
-        effectiveFrom: input.effectiveFrom,
-        effectiveTo,
-        changeSummary: input.changeSummary
-          ? String(input.changeSummary).slice(0, 2000)
-          : versionRow.changeSummary,
-        supersedesVersionId:
-          versionRow.supersedesVersionId ??
-          (supersededVersionIds.size === 1 ? [...supersededVersionIds][0] : null),
-        updatedAt: now,
-      })
-      .where(eq(curriculumVersions.id, input.versionId));
+    // A link reuses the published version as it stands (immutable row).
+    if (!input.linkExisting) {
+      await tx
+        .update(curriculumVersions)
+        .set({
+          status: "PUBLISHED",
+          publishedAt: versionRow.publishedAt ?? now,
+          publishedBy: versionRow.publishedBy ?? input.actorId,
+          approvedAt: versionRow.approvedAt ?? now,
+          approvedBy: versionRow.approvedBy ?? input.actorId,
+          effectiveFrom: input.effectiveFrom,
+          effectiveTo,
+          changeSummary: input.changeSummary
+            ? String(input.changeSummary).slice(0, 2000)
+            : versionRow.changeSummary,
+          supersedesVersionId:
+            versionRow.supersedesVersionId ??
+            (supersededVersionIds.size === 1 ? [...supersededVersionIds][0] : null),
+          updatedAt: now,
+        })
+        .where(eq(curriculumVersions.id, input.versionId));
+    }
 
     // ---- Create assignments ----------------------------------------------
     const createdIds: string[] = [];
@@ -430,7 +521,9 @@ export async function publishCurriculumVersion(
     }
 
     // ---- Supersede orphaned published versions (tenant-scoped) ------------
-    for (const oldVersionId of supersededVersionIds) {
+    // (A link replaces a scope's source; it is not a revision of the version
+    // it replaced, which stays PUBLISHED and linkable.)
+    for (const oldVersionId of input.linkExisting ? [] : supersededVersionIds) {
       const remaining = await tx
         .select({ id: curriculumAssignments.id })
         .from(curriculumAssignments)
@@ -528,7 +621,12 @@ export async function publishCurriculumVersion(
         supersededVersionIds: [...supersededVersionIds],
         authorityLevel: input.authorityLevel,
         idempotencyKey: input.idempotencyKey ?? null,
-        unverifiedStandardsAccepted: pending.length > 0,
+        unverifiedStandardsAccepted,
+        revision: settled.revision.number,
+        contentHash: settled.revision.hash,
+        revisionBound: input.expectedRevision !== undefined && input.expectedRevision !== null,
+        validatedRevision: settled.validatedRevision,
+        ...(input.linkExisting ? { linkedExistingVersion: true } : {}),
       },
       ipAddress: input.requestContext?.ip ?? null,
       userAgent: input.requestContext?.userAgent ?? null,
@@ -545,6 +643,7 @@ export async function publishCurriculumVersion(
       effectiveFrom: input.effectiveFrom,
       effectiveTo,
       idempotentReplay: false,
+      revision: settled.revision,
     };
   });
 }

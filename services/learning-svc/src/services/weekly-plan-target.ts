@@ -14,9 +14,25 @@
  * CLASSROOM, then the latest week start, then the latest revision. Only
  * READY plans qualify — SUPERSEDED/WITHDRAWN revisions can never resurface
  * here regardless of job timing, and expired windows fail the date bound.
+ *
+ * SG07 (syllabus → classroom alignment): completion evidence is bound to the
+ * plan objective's stable `id` and the plan revision it was earned under —
+ * never to an array position. A correction can reorder, insert or replace
+ * objectives under the same plan id; evidence follows an unchanged objective
+ * to its new position and stays behind (historical) when the objective was
+ * reworded or removed, so finishing the old objective at position 0 can never
+ * skip a new objective at position 0.
  */
 import { and, eq, isNull, lte, gte, sql } from "drizzle-orm";
-import { classroomEnrollments, lessonSessions, resolveTeacherLink, weeklyPlans } from "@aivo/db";
+import {
+  classroomEnrollments,
+  compareWeeklyPlanPrecedence,
+  lessonSessions,
+  normalizeWeeklyObjectiveText,
+  resolveTeacherLink,
+  weeklyObjectiveContentHash,
+  weeklyPlans,
+} from "@aivo/db";
 import type { CanonicalCurriculumTargetLike } from "@aivo/pedagogy";
 import { TEACHER_OBJECTIVE_UNBOUND } from "@aivo/pedagogy";
 import { flattenSkillRefs, mappingSteers, normalizeMappingStatus, type MappingStatus } from "./objective-skill-mapping.js";
@@ -44,6 +60,14 @@ export interface ActiveWeeklyPlan {
  * object already carries refs, mirroring migration 0346's backfill).
  */
 export interface WeeklyPlanObjective {
+  /**
+   * SG07: the objective's stable id — it follows the wording across plan
+   * revisions (family-svc `assignWeeklyObjectiveIds`). Null only on a row
+   * written before migration 0405 that was never backfilled.
+   */
+  id?: string | null;
+  /** The plan revision in which this wording first appeared. */
+  sinceRevision?: number | null;
   orderIndex: number;
   text: string;
   syllabusUnitId?: string | null;
@@ -73,6 +97,8 @@ function normalize(row: Record<string, any>): ActiveWeeklyPlan {
           .map((o: any, i: number) => {
             const skillRefs = flattenSkillRefs(o.skillRefs);
             return {
+              id: typeof o.id === "string" && o.id ? o.id : null,
+              sinceRevision: Number.isInteger(o.sinceRevision) ? Number(o.sinceRevision) : null,
               orderIndex: Number(o.orderIndex ?? i),
               text: String(o.text),
               syllabusUnitId: o.syllabusUnitId ? String(o.syllabusUnitId) : null,
@@ -169,16 +195,18 @@ export async function fetchActiveWeeklyPlan(
     ...viaClass.map((r: any) => normalize(r.plan)),
   ].filter((p) => p.subject.toLowerCase() === subjectLc && p.objectives.length > 0);
   if (candidates.length === 0) return null;
-  candidates.sort((a, b) => {
-    if (a.scopeType !== b.scopeType) return a.scopeType === "LEARNER" ? -1 : 1;
-    if (a.weekStart !== b.weekStart) return a.weekStart > b.weekStart ? -1 : 1;
-    return b.revision - a.revision;
-  });
+  // The one ordering family-svc also uses to report `inUse` to the teacher.
+  candidates.sort(compareWeeklyPlanPrecedence);
   return candidates[0];
 }
 
 export interface SelectedWeeklyObjective {
+  /** Position in the CURRENT revision — for display only, never an evidence key. */
   index: number;
+  /** SG07: the stable plan-objective id this session's evidence binds to. */
+  planObjectiveId: string | null;
+  /** SG07: digest of the wording served — the content half of the binding. */
+  contentHash: string;
   text: string;
   syllabusUnitId: string | null;
   syllabusObjectiveId: string | null;
@@ -216,6 +244,8 @@ export function selectWeeklyObjective(
   const chosen = next ?? ordered[ordered.length - 1]!;
   return {
     index: chosen.orderIndex,
+    planObjectiveId: chosen.id ?? null,
+    contentHash: weeklyObjectiveContentHash(chosen.text),
     text: chosen.text,
     syllabusUnitId: chosen.syllabusUnitId ?? null,
     syllabusObjectiveId: chosen.syllabusObjectiveId ?? null,
@@ -227,9 +257,107 @@ export function selectWeeklyObjective(
 }
 
 /**
- * The learner's evidence for a plan, from COMPLETED sessions whose persisted
- * provenance pins this exact plan (the `curriculum_provenance.weeklyPlan`
- * block the lesson shell persists at launch — no evidence, no advancement).
+ * What a completed session recorded about the weekly objective it served
+ * (`lesson_sessions.curriculum_provenance.weeklyPlan` + `objectiveBinding`).
+ */
+export interface WeeklyEvidenceRow {
+  /** The plan revision the session was launched under. */
+  planRevision: number | null;
+  /** SG07: the stable plan-objective id (absent on pre-0405 sessions). */
+  planObjectiveId: string | null;
+  /** The position at launch — diagnostic; only ever trusted within the SAME revision. */
+  objectiveIndex: number | null;
+  /** The wording served at launch. */
+  objectiveText: string | null;
+  /** Digest of that wording (absent on pre-0405 sessions). */
+  objectiveContentHash: string | null;
+  /** `bound` | `unbound` | `bridge` (absent on pre-BX06 rows → `bound`). */
+  bindingState: string | null;
+}
+
+/**
+ * SG07 — which objective of the plan's CURRENT revision a piece of evidence
+ * belongs to, or null when it belongs to none (historical evidence: it stays
+ * on the session it was earned in and credits nothing now).
+ *
+ * Equivalence policy, in order:
+ *  1. Evidence that names a plan-objective id binds to the current objective
+ *     with that id, provided the wording it recorded is still the wording of
+ *     that objective. An id that is gone, or whose wording changed, is
+ *     historical. (Ids are content-bound, so this is a double check.)
+ *  2. Evidence from before ids existed binds by the wording it recorded: the
+ *     current objective with the same normalized wording. Several objectives
+ *     with identical wording are interchangeable; the one at the recorded
+ *     position wins only when the revision is unchanged, else the first.
+ *  3. Evidence with neither an id nor wording binds by position ONLY within
+ *     the exact revision it was earned under — the one case where a position
+ *     still means the same objective.
+ *
+ * Position alone never carries evidence across a revision.
+ */
+export function currentObjectiveForEvidence(
+  plan: Pick<ActiveWeeklyPlan, "revision" | "objectives">,
+  row: WeeklyEvidenceRow,
+): WeeklyPlanObjective | null {
+  const sameRevision = row.planRevision !== null && row.planRevision === plan.revision;
+  if (row.planObjectiveId) {
+    const hit = plan.objectives.find((o) => o.id === row.planObjectiveId);
+    if (!hit) return null;
+    if (row.objectiveContentHash) {
+      return row.objectiveContentHash === weeklyObjectiveContentHash(hit.text) ? hit : null;
+    }
+    if (row.objectiveText) {
+      return normalizeWeeklyObjectiveText(row.objectiveText) === normalizeWeeklyObjectiveText(hit.text) ? hit : null;
+    }
+    return hit;
+  }
+  if (row.objectiveText) {
+    const wording = normalizeWeeklyObjectiveText(row.objectiveText);
+    const same = plan.objectives.filter((o) => normalizeWeeklyObjectiveText(o.text) === wording);
+    if (same.length === 0) return null;
+    const atRecordedPosition = sameRevision ? same.find((o) => o.orderIndex === row.objectiveIndex) : undefined;
+    return atRecordedPosition ?? same[0]!;
+  }
+  if (sameRevision && row.objectiveIndex !== null) {
+    return plan.objectives.find((o) => o.orderIndex === row.objectiveIndex) ?? null;
+  }
+  return null;
+}
+
+/**
+ * The current-revision position (as the string the coverage read compares)
+ * of the objective a session's raw provenance belongs to; null when it
+ * belongs to none.
+ */
+export function currentObjectiveIndexForEvidence(
+  plan: Pick<ActiveWeeklyPlan, "revision" | "objectives">,
+  raw: Parameters<typeof weeklyEvidenceRowFrom>[0],
+): string | null {
+  const objective = currentObjectiveForEvidence(plan, weeklyEvidenceRowFrom(raw));
+  return objective ? String(objective.orderIndex) : null;
+}
+
+export interface WeeklyObjectiveEvidence {
+  /** Current-revision positions of the objectives with completion evidence. */
+  completed: Set<number>;
+  /** Current-revision positions served only as unbound practice (BX06). */
+  deferred: Set<number>;
+  /** SG07: the stable ids behind `completed` (objectives that have one). */
+  completedObjectiveIds: Set<string>;
+  /** Evidence rows that belong to no objective of the current revision. */
+  historical: number;
+}
+
+function emptyEvidence(): WeeklyObjectiveEvidence {
+  return { completed: new Set(), deferred: new Set(), completedObjectiveIds: new Set(), historical: 0 };
+}
+
+/**
+ * Pure: fold evidence rows onto the plan's CURRENT revision. The returned
+ * positions are derived from identity (see `currentObjectiveForEvidence`);
+ * they are a view for `selectWeeklyObjective`, not a stored key. Repeating a
+ * session for the same objective adds nothing (sets), so a reload or retry
+ * never double-credits.
  *
  * BX06: only a session that TAUGHT the objective completes it — its
  * `objectiveBinding.state` is `bound`, or the binding is absent (rows written
@@ -238,17 +366,88 @@ export function selectWeeklyObjective(
  * `unbound` session was practice that did not teach the objective: it only
  * DEFERS the objective (see selectWeeklyObjective), never completes it.
  */
+export function reconcileWeeklyEvidence(
+  plan: Pick<ActiveWeeklyPlan, "revision" | "objectives">,
+  rows: ReadonlyArray<WeeklyEvidenceRow>,
+): WeeklyObjectiveEvidence {
+  const out = emptyEvidence();
+  for (const row of rows) {
+    const state = row.bindingState ?? "bound";
+    // "bridge" (and any unknown state): no evidence either way.
+    if (state !== "bound" && state !== "unbound") continue;
+    const objective = currentObjectiveForEvidence(plan, row);
+    if (!objective) {
+      out.historical += 1;
+      continue;
+    }
+    if (state === "bound") {
+      out.completed.add(objective.orderIndex);
+      if (objective.id) out.completedObjectiveIds.add(objective.id);
+    } else {
+      out.deferred.add(objective.orderIndex);
+    }
+  }
+  for (const idx of out.completed) out.deferred.delete(idx);
+  return out;
+}
+
+const intOrNull = (v: unknown): number | null => {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+};
+
+/** Normalize one raw provenance projection into an evidence row. */
+export function weeklyEvidenceRowFrom(raw: {
+  planRevision?: unknown;
+  planObjectiveId?: unknown;
+  objectiveIndex?: unknown;
+  objectiveText?: unknown;
+  objectiveContentHash?: unknown;
+  bindingState?: unknown;
+}): WeeklyEvidenceRow {
+  const str = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : null);
+  return {
+    planRevision: intOrNull(raw.planRevision),
+    planObjectiveId: str(raw.planObjectiveId),
+    objectiveIndex: intOrNull(raw.objectiveIndex),
+    objectiveText: str(raw.objectiveText),
+    objectiveContentHash: str(raw.objectiveContentHash),
+    bindingState: str(raw.bindingState),
+  };
+}
+
+/**
+ * The learner's evidence for a plan, from COMPLETED sessions whose persisted
+ * provenance pins this exact plan (the `curriculum_provenance.weeklyPlan`
+ * block the lesson shell persists at launch — no evidence, no advancement),
+ * reconciled onto the plan's current revision by objective identity (SG07).
+ *
+ * `plan` is the plan being served. A bare plan id is still accepted: the
+ * current row is then read here so the same reconciliation applies.
+ */
 export async function fetchWeeklyObjectiveEvidence(
   db: any,
   learnerId: string,
-  planId: string,
-): Promise<{ completed: Set<number>; deferred: Set<number> }> {
-  const completed = new Set<number>();
-  const deferred = new Set<number>();
-  if (!db) return { completed, deferred };
+  plan: Pick<ActiveWeeklyPlan, "id" | "revision" | "objectives"> | string,
+): Promise<WeeklyObjectiveEvidence> {
+  if (!db) return emptyEvidence();
+  let current: Pick<ActiveWeeklyPlan, "id" | "revision" | "objectives">;
+  if (typeof plan === "string") {
+    const [row] = await db.select().from(weeklyPlans).where(eq(weeklyPlans.id, plan)).limit(1);
+    if (!row) return emptyEvidence();
+    current = normalize(row);
+  } else {
+    current = plan;
+  }
+  const wp = sql`${lessonSessions.curriculumProvenance} -> 'weeklyPlan'`;
   const rows = await db
     .select({
-      objectiveIndex: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveIndex'`,
+      planRevision: sql<string | null>`${wp} ->> 'revision'`,
+      planObjectiveId: sql<string | null>`${wp} ->> 'planObjectiveId'`,
+      objectiveIndex: sql<string | null>`${wp} ->> 'objectiveIndex'`,
+      objectiveText: sql<string | null>`${wp} ->> 'objectiveText'`,
+      objectiveContentHash: sql<string | null>`${wp} ->> 'objectiveContentHash'`,
       bindingState: sql<string>`coalesce(${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'state', 'bound')`,
     })
     .from(lessonSessions)
@@ -256,27 +455,31 @@ export async function fetchWeeklyObjectiveEvidence(
       and(
         eq(lessonSessions.learnerId, learnerId),
         eq(lessonSessions.status, "COMPLETED"),
-        sql`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'id' = ${planId}`,
+        sql`${wp} ->> 'id' = ${current.id}`,
       ),
     );
-  for (const row of rows) {
-    const idx = Number(row.objectiveIndex);
-    if (!Number.isInteger(idx) || idx < 0) continue;
-    if (row.bindingState === "bound") completed.add(idx);
-    else if (row.bindingState === "unbound") deferred.add(idx);
-    // "bridge" (and any unknown state): no evidence either way.
-  }
-  for (const idx of completed) deferred.delete(idx);
-  return { completed, deferred };
+  return reconcileWeeklyEvidence(current, rows.map(weeklyEvidenceRowFrom));
 }
 
-/** The objective indexes this learner COMPLETED (bound or legacy sessions). */
+/** Current-revision positions this learner COMPLETED (bound or legacy sessions). */
 export async function fetchCompletedWeeklyObjectiveIndexes(
   db: any,
   learnerId: string,
-  planId: string,
+  plan: Pick<ActiveWeeklyPlan, "id" | "revision" | "objectives"> | string,
 ): Promise<Set<number>> {
-  return (await fetchWeeklyObjectiveEvidence(db, learnerId, planId)).completed;
+  return (await fetchWeeklyObjectiveEvidence(db, learnerId, plan)).completed;
+}
+
+/**
+ * The `weeklyPlan` provenance block a session persists at launch: the plan,
+ * the exact revision, and the objective's stable id + wording digest. The
+ * position rides along for display and for pre-0405 readers only.
+ */
+export function weeklyPlanEvidenceBinding(selected: Pick<SelectedWeeklyObjective, "planObjectiveId" | "contentHash">): {
+  planObjectiveId: string | null;
+  objectiveContentHash: string;
+} {
+  return { planObjectiveId: selected.planObjectiveId, objectiveContentHash: selected.contentHash };
 }
 
 /**

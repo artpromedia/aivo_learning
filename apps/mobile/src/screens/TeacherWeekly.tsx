@@ -144,7 +144,7 @@ export function TeacherWeekly({ tablet }: { tablet?: boolean }) {
               ) : null}
               {plans.status === "success"
                 ? (plans.data ?? []).map((plan) => (
-                    <PlanRow key={plan.id} plan={plan} onChanged={() => plans.reload()} />
+                    <PlanRow key={plan.id} plan={plan} plans={plans.data ?? []} onChanged={() => plans.reload()} />
                   ))
                 : null}
             </View>
@@ -315,7 +315,7 @@ function QuickAdd({ context, onSaved }: { context: LearningContext; onSaved: () 
  * answerable in place; `conflict` resolves ONLY by an explicit pick — the
  * newer plan never silently wins.
  */
-function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void }) {
+function PlanRow({ plan, plans, onChanged }: { plan: WeeklyPlan; plans: WeeklyPlan[]; onChanged: () => void }) {
   const t = useTranslations("teacher.weekly");
   const tm = useTranslations("mobile.pages.teacherWeekly");
   const [weekOf, setWeekOf] = React.useState("");
@@ -335,6 +335,16 @@ function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void 
   const missingWeek =
     plan.state === "NEEDS_CORRECTION" && (plan.needsCorrection.missing ?? []).includes("weekOf");
   const canWithdraw = plan.status === "ready" || plan.status === "active" || plan.status === "scheduled";
+  const existing = plans.find((candidate) => candidate.id === plan.conflictWithId) ?? null;
+  const resolveConflict = (keep: "this" | "existing") => {
+    if (!existing) return;
+    void act(() =>
+      resolveWeeklyPlanConflict(plan.id, keep, {
+        otherPlanId: existing.id,
+        expectedRevisions: { [plan.id]: plan.revision, [existing.id]: existing.revision },
+      }),
+    );
+  };
 
   return (
     <View style={[s.card]}>
@@ -384,18 +394,20 @@ function PlanRow({ plan, onChanged }: { plan: WeeklyPlan; onChanged: () => void 
           <Text style={s.cardBody}>{t("conflict.lead")}</Text>
           <View style={s.btnRow}>
             <Pressable
-              onPress={() => void act(() => resolveWeeklyPlanConflict(plan.id, "this"))}
-              disabled={busy}
+              onPress={() => resolveConflict("this")}
+              disabled={busy || !existing}
+              accessibilityState={{ disabled: busy || !existing }}
               accessibilityRole="button"
-              style={s.primaryBtnSmall}
+              style={[s.primaryBtnSmall, (busy || !existing) && s.primaryBtnDisabled]}
             >
               <Text style={s.primaryBtnText}>{t("conflict.keepNew")}</Text>
             </Pressable>
             <Pressable
-              onPress={() => void act(() => resolveWeeklyPlanConflict(plan.id, "existing"))}
-              disabled={busy}
+              onPress={() => resolveConflict("existing")}
+              disabled={busy || !existing}
+              accessibilityState={{ disabled: busy || !existing }}
               accessibilityRole="button"
-              style={s.ghostBtn}
+              style={[s.ghostBtn, (busy || !existing) && s.primaryBtnDisabled]}
             >
               <Text style={s.ghostBtnText}>{t("conflict.keepExisting")}</Text>
             </Pressable>

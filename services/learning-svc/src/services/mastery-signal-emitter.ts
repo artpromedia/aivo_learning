@@ -25,6 +25,17 @@ const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 // BX04: engagement-svc consumes lesson.completed and owns the XP award.
 const ENGAGEMENT_SVC_URL = process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008";
+/**
+ * B07: assessment-svc owns PreK observation evidence; the first-lesson probe
+ * rows (prek-observation-probe.ts) post to its internal intake. Read per
+ * delivery so a reconfigured pod routes without a restart; the dev default
+ * is assessment-svc's local port.
+ */
+export function assessmentSvcBaseUrl(): string | null {
+  const configured = process.env.ASSESSMENT_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3012";
+}
 const SERVICE_NAME = "learning-svc";
 
 /**
@@ -381,8 +392,14 @@ export function iepSvcBaseUrl(): string | null {
  */
 export async function deliverLearningOutboxRow(
   row: OutboxDeliveryRow,
-  opts: { connect?: DurableEventConnect } = {},
+  opts: {
+    connect?: DurableEventConnect;
+    /** B11: transport injection for the drain proofs (a failing fetch → the row retries). */
+    fetchImpl?: typeof fetch;
+    sleep?: (ms: number) => Promise<void>;
+  } = {},
 ): Promise<{ ok: true } | { ok: false; error: string; retryable: boolean }> {
+  const transport = { ...(opts.fetchImpl ? { fetchImpl: opts.fetchImpl } : {}), ...(opts.sleep ? { sleep: opts.sleep } : {}) };
   // Bus-only rows (audience "jetstream:<subject>", e.g. the mandatory
   // lesson.source_served provenance events — ADR 0014 Decision 6, and the
   // P8 whole-learner safety escalation on the web spine's own subject —
@@ -447,7 +464,9 @@ export async function deliverLearningOutboxRow(
               ? integrationSvcBaseUrl()
               : row.audience === "iep-svc"
                 ? iepSvcBaseUrl()
-                : null;
+                : row.audience === "assessment-svc"
+                  ? assessmentSvcBaseUrl()
+                  : null;
   if (!baseUrl || !row.targetPath) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: row.audience === "iep-svc" };
   }
@@ -465,9 +484,10 @@ export async function deliverLearningOutboxRow(
         causationId: row.causationId ?? undefined,
         idempotencyKey: `${row.idempotencyKey}:${String(observation.event_id ?? "")}`,
         body: observation,
+        ...transport,
       });
       if (!result.ok) {
-        return { ok: false, error: `${result.error}`, retryable: result.retryable };
+        return { ok: false, error: `${result.error}`, retryable: outboxDeliveryRetryable(result) };
       }
     }
     return { ok: true };
@@ -481,30 +501,37 @@ export async function deliverLearningOutboxRow(
     causationId: row.causationId ?? undefined,
     idempotencyKey: row.idempotencyKey,
     body: row.payload,
+    ...transport,
   });
   if (result.ok) return { ok: true };
   return {
     ok: false,
     error: result.error,
-    // IX04: a gradebook event must survive ANY transient intake failure —
-    // callInternalService only flags 429/502/503/504, so an intake 500 (a
-    // DB blip inside recordLmsActivityEvent) would otherwise dead-letter the
-    // grade permanently on its first attempt. The outbox's bounded backoff
-    // (maxAttempts) still caps the retries; other 4xx stay dead letters.
-    retryable: row.audience === "integration-svc" ? lmsIntakeRetryable(result) : result.retryable,
+    // IX04 → B11: a durable evidence hop must survive ANY transient failure
+    // of its owner — callInternalService only flags 429/502/503/504, so an
+    // owner 500 (a DB blip inside mastery-svc's /observe, engagement-svc's
+    // award, the LMS intake) would otherwise dead-letter the completion's
+    // mastery/XP/grade permanently on its first attempt. The outbox's
+    // bounded backoff (maxAttempts) still caps the retries; other 4xx
+    // (auth, validation) are producer/config faults and stay dead letters.
+    retryable: outboxDeliveryRetryable(result),
   };
 }
 
 /**
- * IX04 — retry class for a failed delivery to integration-svc's LMS intake:
- * network failure (no status), any 5xx, 408 and 429 retry; every other 4xx
- * (400 invalid_event, 401, 422 forbidden_field) is a producer/config fault
- * and dead-letters, visibly.
+ * Retry class for a failed HTTP outbox delivery: network failure (no
+ * status), any 5xx, 408 and 429 retry; every other 4xx (400 invalid body,
+ * 401, 422 forbidden_field) is a producer/config fault and dead-letters,
+ * visibly. Introduced for the LMS intake (IX04); B11 applies it to every
+ * HTTP audience of the completion path.
  */
-export function lmsIntakeRetryable(result: { status: number | null; retryable: boolean }): boolean {
+export function outboxDeliveryRetryable(result: { status: number | null; retryable: boolean }): boolean {
   if (result.status === null) return true;
   return result.status >= 500 || result.status === 408 || result.status === 429 || result.retryable;
 }
+
+/** IX04 name kept for its callers and tests. */
+export const lmsIntakeRetryable = outboxDeliveryRetryable;
 
 /** One graded shell step — the item-level signal BKT is designed to consume. */
 export interface StepObservation {
@@ -524,6 +551,13 @@ export interface StepObservation {
   source?: string;
   /** Extra evidence metadata merged into the observation payload. */
   meta?: Record<string, unknown>;
+  /**
+   * B04: explicit evidence identity for this observation. Default is the
+   * per-(session, step) id a lesson completion uses; an adult review passes
+   * its review-scoped id so a later re-review (where policy permits) is
+   * distinct evidence and never silently collapses onto the lesson's row.
+   */
+  eventId?: string;
 }
 
 /**
@@ -552,8 +586,17 @@ export async function emitMasteryObservations(input: {
   /** Canonical subject key for the step observations. */
   subject?: string;
   correlationId?: string;
-}): Promise<void> {
-  if (!masteryModelEnabled()) return;
+  /**
+   * B04: scopes the outbox row's idempotency key below the session. The
+   * lesson completion emits ONE batch per session (no scope); an adult
+   * review emits one batch per REVIEW, so two reviewed responses in the
+   * same session both reach mastery and a replay of one review deduplicates
+   * on its own key instead of being swallowed by the other's
+   * (`onConflictDoNothing` on idempotency_key).
+   */
+  idempotencyScope?: string;
+}): Promise<{ enqueued: boolean; id?: string }> {
+  if (!masteryModelEnabled()) return { enqueued: false };
   const stamp = input.sessionId ?? "nosession";
 
   const observations: Array<Record<string, unknown>> =
@@ -570,7 +613,7 @@ export async function emitMasteryObservations(input: {
           supported: s.supported === true,
           ...(s.itemId ? { item_id: s.itemId, item_version: s.itemVersion, scorer_version: s.scorerVersion } : {}),
           ...(s.meta ?? {}),
-          event_id: `${stamp}:step:${s.stepId}`,
+          event_id: s.eventId ?? `${stamp}:step:${s.stepId}`,
         }))
       : input.movements.map((m) => ({
           learner_id: input.learnerId,
@@ -582,8 +625,9 @@ export async function emitMasteryObservations(input: {
           supported: false,
           event_id: `${stamp}:${m.skillId}`,
         }));
-  if (observations.length === 0) return;
-  await enqueueAdaptiveEvent(input.db, {
+  if (observations.length === 0) return { enqueued: false };
+  const scope = input.idempotencyScope ? `:${input.idempotencyScope}` : "";
+  return enqueueAdaptiveEvent(input.db, {
     tenantId: input.tenantId,
     learnerId: input.learnerId,
     eventType: "learning.mastery_observations",
@@ -594,7 +638,7 @@ export async function emitMasteryObservations(input: {
     audience: "mastery-svc",
     targetPath: "/api/mastery/observe",
     correlationId: input.correlationId,
-    idempotencyKey: `mastery-observations:${stamp}:${input.learnerId}`,
+    idempotencyKey: `mastery-observations:${stamp}:${input.learnerId}${scope}`,
   });
 }
 

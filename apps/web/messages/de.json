@@ -2544,7 +2544,8 @@
         "entry": "Eingabe eines mathematischen Ausdrucks",
         "hint": "Tippe dorthin, wo die Antwort hingehört, oder gib sie unten ein. Beides funktioniert.",
         "lineLabel": "Zahlenstrahl von 0 bis 1",
-        "problem": "Was ist 2/3 − 1/6?"
+        "problem": "Was ist 2/3 − 1/6?",
+        "unavailable": "Die Matheaufgabe ist gerade nicht verfügbar – es wird nichts bewertet, bis der Lerndienst wieder erreichbar ist."
       },
       "pad": {
         "keep": "In meinen Notizen behalten",
@@ -7836,6 +7837,97 @@
         "addClose": "Schließen",
         "addCta": "+ Lehrplan oder Wochenplan hinzufügen — PDF, Foto oder Dokument. Kein Schulkonto nötig."
       },
+      "effectiveSources": {
+        "loading": "Wir prüfen, wonach sich die Lektionen dieser Woche richten…",
+        "degradedTitle": "Wir konnten nicht jedes Fach prüfen",
+        "degradedBody": "Wir konnten nicht bestätigen, wonach sich {name}s Lektionen diese Woche richten. Deine gespeicherten Pläne und die Lehrplanangaben auf dieser Seite sind unverändert.",
+        "degradedPartial": "Einige Fächer konnten nicht geprüft werden und werden deshalb nicht angezeigt. Die Fächer unten sind bestätigt.",
+        "retry": "Erneut prüfen",
+        "kind": {
+          "class_source": "Klassenplan",
+          "class_source_named": "Klassenplan · {classroom}",
+          "parent_weekly_plan": "Wochenplan",
+          "none": "Kein Plan diese Woche",
+          "unknown": "Quelle nicht erkannt"
+        },
+        "reason": {
+          "class_assignment_active": "{name}s Klasse hat für dieses Fach einen veröffentlichten Plan, deshalb folgen die Lektionen ihm.",
+          "parent_plan_this_week": "Ein für {name} gespeicherter Wochenplan deckt diese Woche ab, deshalb folgen die Lektionen ihm.",
+          "class_overrides_parent_plan": "Diese Woche gilt der Klassenplan. Der für {name} gespeicherte Wochenplan bleibt erhalten, die Lektionen folgen ihm aber nicht, solange der Klassenplan aktiv ist.",
+          "no_published_source": "Für dieses Fach gibt es diese Woche weder einen Klassenplan noch einen Wochenplan. Die Lektionen laufen mit dem ausgewählten Lehrplan weiter.",
+          "plan_needs_correction": "Einem Wochenplan für dieses Fach fehlt eine Angabe, bevor die Lektionen ihm folgen können.",
+          "plan_in_conflict": "Zwei Wochenpläne decken diese Woche ab, und einer muss ausgewählt werden.",
+          "outside_effective_window": "Der für dieses Fach gespeicherte Plan deckt diese Woche nicht ab.",
+          "unknown": "Wir können die Quelle für dieses Fach noch nicht erklären."
+        },
+        "planRevision": "Planstand {revision}",
+        "seePlans": "Zu den Wochenplänen",
+        "addPlan": "Wochenplan hinzufügen",
+        "showAll": "Alle {count} Ziele anzeigen",
+        "showFewer": "Weniger anzeigen",
+        "noSubjects": "Für diese Woche sind keine Fächer eingerichtet.",
+        "comingNextKicker": "Als Nächstes",
+        "comingNextItem": "{title} — beginnt am {date}",
+        "comingNextUntitled": "Neuer Plan"
+      },
+      "weeklyPlans": {
+        "title": "Wochenpläne",
+        "empty": "Für {name} sind keine Wochenpläne gespeichert.",
+        "status": {
+          "processing": "Datei wird gelesen",
+          "needs_correction": "Angabe fehlt",
+          "ready": "Gespeichert",
+          "active": "Deckt diese Woche ab",
+          "scheduled": "Beginnt später",
+          "expired": "Vergangene Woche",
+          "conflict": "Auswahl nötig",
+          "superseded": "Ersetzt",
+          "withdrawn": "Zurückgezogen",
+          "unknown": "Status nicht erkannt"
+        },
+        "inUse": "Diese Woche in Verwendung",
+        "revision": "Stand {revision}",
+        "weekNotSet": "Woche nicht festgelegt",
+        "justSaved": "Plan gespeichert",
+        "processingBody": "Wir lesen die Datei. Die Ziele erscheinen hier, sobald das fertig ist — das kann eine Minute dauern.",
+        "needsWeekTitle": "Für welche Woche gilt dieser Plan?",
+        "needsWeekBody": "Wir konnten die Woche in diesem Plan nicht finden. Wähle einen beliebigen Tag dieser Woche.",
+        "needsGoalsBody": "Wir konnten in diesem Plan keine Ziele finden. Tippe sie unten ein, eines pro Zeile.",
+        "needsDetailTitle": "Diesem Plan fehlt eine Angabe",
+        "needsDetailBody": "Dieser Plan kann noch nicht verwendet werden, und die fehlende Angabe lässt sich hier nicht ergänzen.",
+        "weekLabel": "Ein beliebiger Tag der Woche",
+        "goalsLabel": "Ziele für die Woche, eines pro Zeile",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "readAgain": "Datei erneut lesen",
+        "replaceFile": "Besser lesbare Kopie hochladen",
+        "tooLarge": "Diese Datei ist größer als 20 MB. Wähle eine kleinere.",
+        "badDate": "Das ist kein Kalenderdatum. Prüfe Tag und Monat.",
+        "stale": "Dieser Plan wurde geändert, während du ihn geöffnet hattest, deshalb wurde nichts gespeichert. Die neueste Fassung wird angezeigt — prüfe sie und versuche es erneut.",
+        "readAgainUnavailable": "Das erneute Lesen der Datei ist noch nicht verfügbar. Du kannst die Ziele stattdessen eintippen.",
+        "failed": "Das hat nicht geklappt. Es wurde nichts geändert — versuche es erneut.",
+        "showGoals": "Ziele anzeigen ({count})",
+        "hideGoals": "Ziele ausblenden",
+        "showEarlier": "Frühere Pläne anzeigen ({count})",
+        "hideEarlier": "Frühere Pläne ausblenden",
+        "withdraw": "Diesen Plan zurückziehen",
+        "withdrawTitle": "Diesen Wochenplan zurückziehen?",
+        "withdrawBody": "{name}s Lektionen folgen diesem Plan dann nicht mehr. Er bleibt unter deinen früheren Plänen erhalten.",
+        "withdrawConfirm": "Zurückziehen",
+        "cancel": "Abbrechen",
+        "conflict": {
+          "title": "Zwei Pläne decken dieselbe Woche ab",
+          "lead": "Wähle, welchem Plan {name}s Lektionen folgen sollen. Bis du wählst, ändert sich nichts.",
+          "leadReadOnly": "Jemand, der {name}s Pläne verwaltet, muss auswählen, welcher gilt. Bis dahin ändert sich nichts.",
+          "newer": "Neuerer Plan",
+          "existing": "Plan, der diese Woche bereits abdeckt",
+          "useNewer": "Neueren Plan verwenden",
+          "useExisting": "Bestehenden Plan behalten",
+          "noGoals": "Keine Ziele aufgeführt",
+          "otherMissing": "Wir konnten den anderen Plan nicht laden, deshalb kannst du noch nicht wählen.",
+          "otherMissingReadOnly": "Wir konnten den anderen Plan nicht laden."
+        }
+      },
       "readOnly": "Sie haben nur Lesezugriff. Bitten Sie den Elternteil von {name}, Änderungen vorzunehmen.",
       "whyThis": "Warum das?",
       "sources": {
@@ -9799,6 +9891,9 @@
         "published": "Veröffentlicht"
       },
       "inbox": {
+        "continue": "Plan fortsetzen",
+        "reviewDraft": "Entwurf prüfen",
+        "viewPublished": "Veröffentlichten Plan ansehen",
         "empty": "Zurzeit keine Lehrplan-Anfragen.",
         "from": "Angefragt von {parent} für {learner}",
         "accept": "Annehmen",
@@ -9808,6 +9903,8 @@
         "acceptedToast": "Anfrage angenommen",
         "declinedToast": "Anfrage abgelehnt",
         "status": {
+          "cancelled": "Storniert",
+          "unknown": "Status nicht gemeldet",
           "new": "Neu",
           "accepted": "Angenommen",
           "inProgress": "In Arbeit",
@@ -9820,6 +9917,7 @@
         "expires": "Läuft am {date} ab"
       },
       "intake": {
+        "statusUnavailable": "Der Stand dieser Datei lässt sich gerade nicht abrufen. Möglicherweise wird sie noch verarbeitet.",
         "title": "Lehrplan hinzufügen",
         "upload": "Datei hochladen",
         "paste": "Text einfügen",
@@ -9845,6 +9943,23 @@
         }
       },
       "review": {
+        "needsUnit": "Fügen Sie vor dem Speichern mindestens eine Einheit hinzu.",
+        "saveAndCheck": "Speichern & prüfen",
+        "unsavedBanner": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Die gespeicherte Kopie ist Fassung {revision}. Veröffentlicht wird die gespeicherte Kopie – speichern Sie also zuerst.",
+        "unsavedBannerNoRevision": "{count, plural, one {# ungespeicherte Änderung} other {# ungespeicherte Änderungen}}. Speichern Sie, um sie zu behalten.",
+        "keptLocally": "Bis zum Speichern bleiben sie zusätzlich auf diesem Gerät erhalten.",
+        "notKeptLocally": "Sie können auf diesem Gerät nicht aufbewahrt werden – speichern Sie, bevor Sie die Seite verlassen.",
+        "savedRevision": "Gespeicherte Kopie: Fassung {revision}, gespeichert am {date}",
+        "savedRevisionNoDate": "Gespeicherte Kopie: Fassung {revision}",
+        "savedRevisionToast": "Als Fassung {revision} gespeichert",
+        "checkedOnRevision": "Standards für Fassung {revision} geprüft",
+        "notCheckedOnRevision": "Standards für Fassung {revision} noch nicht geprüft",
+        "publishHintDirty": "Speichern Sie zuerst Ihre Änderungen",
+        "noRevision": "Der Server hat nicht mitgeteilt, um welche gespeicherte Kopie es sich handelt. Prüfen und Veröffentlichen sind daher deaktiviert. Speichern funktioniert weiterhin.",
+        "notSavedTitle": "Nicht gespeichert.",
+        "saveFailed": "Ihre Änderungen sind noch hier. Versuchen Sie erneut zu speichern.",
+        "saveUnacknowledged": "Der Server hat das Speichern nicht bestätigt. Ihre Änderungen gelten daher weiter als ungespeichert. Versuchen Sie es erneut.",
+        "statusesStale": "Die Prüfung wurde ausgeführt, aber die aktuellen Status konnten nicht geladen werden. Laden Sie die Seite neu, um sie zu sehen.",
         "title": "Ausgewerteten Plan prüfen",
         "banner": "Entwurf gespeichert — damit wird noch nicht unterrichtet. Veröffentlichen Sie ihn, wenn alles passt.",
         "confidence": "Zuverlässigkeit der Auswertung",
@@ -9872,6 +9987,9 @@
         "empty": "Nichts wartet auf Prüfung."
       },
       "publish": {
+        "revisionLine": "Sie veröffentlichen Fassung {revision}, gespeichert am {date}.",
+        "revisionLineNoDate": "Sie veröffentlichen Fassung {revision}.",
+        "receiptToast": "Veröffentlicht. Öffnen Sie die Version, um zu sehen, für wen sie ab wann gilt.",
         "cta": "Veröffentlichen",
         "title": "Diesen Plan veröffentlichen",
         "scopeLearners": "Lernende",
@@ -9902,6 +10020,7 @@
         "emptyBody": "Veröffentlichte Pläne erscheinen hier."
       },
       "documents": {
+        "statusUnknown": "Status nicht gemeldet",
         "title": "Quelldokumente",
         "parseFailed": "Diese Datei konnte nicht gelesen werden",
         "retryParse": "Auswertung erneut versuchen",
@@ -9911,6 +10030,147 @@
         "infected": "Malware-Scan nicht bestanden",
         "download": "Herunterladen",
         "empty": "Noch keine Quelldokumente."
+      },
+      "conflict": {
+        "title": "Welche Fassung möchten Sie?",
+        "changedElsewhere": "Dieser Entwurf wurde an anderer Stelle gespeichert. Die gespeicherte Kopie ist jetzt Fassung {revision}, und Ihre Änderungen wurden nicht gespeichert.",
+        "mine": "Hier",
+        "theirs": "Fassung {revision}",
+        "absent": "Nicht vorhanden",
+        "keepMine": "Meine Änderungen auf Fassung {revision} anwenden",
+        "takeTheirs": "Fassung {revision} übernehmen, meine Änderungen verwerfen",
+        "blocked": "Speichern, Prüfen und Veröffentlichen bleiben deaktiviert, bis Sie sich entschieden haben.",
+        "noDiff": "Bei Titel, Einheiten und Lernzielen wurden keine Unterschiede gefunden.",
+        "loadingStored": "Fassung {revision} wird zum Vergleich geladen…",
+        "storedUnavailable": "Fassung {revision} konnte nicht zum Vergleich geladen werden.",
+        "fieldUnit": "Einheit {n}",
+        "fieldTerm": "Abschnitt",
+        "fieldObjective": "Einheit {unit}, Lernziel {n}"
+      },
+      "leave": {
+        "title": "Zuerst {count, plural, one {# Änderung} other {# Änderungen}} speichern?",
+        "bodyKept": "Speichern oder verwerfen Sie sie. Wenn Sie stattdessen diese Seite schließen, bleiben sie auf diesem Gerät als ungespeicherte Kopie von Fassung {revision} erhalten.",
+        "bodyNotKept": "Speichern oder verwerfen Sie sie. Sie sind nirgendwo sonst aufbewahrt.",
+        "saveAndLeave": "Speichern und verlassen",
+        "stay": "Bleiben",
+        "discard": "Änderungen verwerfen"
+      },
+      "localDraft": {
+        "title": "Sie haben ungespeicherte Änderungen vom {date}",
+        "bodySame": "Sie wurden auf Fassung {revision} vorgenommen, die weiterhin die gespeicherte Kopie ist.",
+        "bodyMoved": "Sie wurden auf Fassung {base} vorgenommen. Die gespeicherte Kopie ist jetzt Fassung {current}.",
+        "restore": "Meine Änderungen wiederherstellen",
+        "discard": "Verwerfen",
+        "blocked": "Bearbeiten, Speichern und Veröffentlichen bleiben deaktiviert, bis Sie sich entschieden haben."
+      },
+      "source": {
+        "textUnavailable": "Der Text an dieser Stelle Ihrer Datei konnte nicht gelesen werden.",
+        "reason": {
+          "no_text_found": "Kein Text gefunden",
+          "ocr_failed": "Bild konnte nicht gelesen werden",
+          "ocr_unavailable": "Bilderkennung war nicht verfügbar",
+          "images_not_read": "Bilder in der Datei wurden nicht gelesen",
+          "char_limit": "Über der Längengrenze",
+          "page_limit": "Über der Seitengrenze",
+          "time_limit": "In der verfügbaren Zeit nicht erreicht",
+          "unsupported_format": "Dateityp kann nicht gelesen werden",
+          "unreadable_file": "Die Datei konnte nicht geöffnet werden",
+          "omitted_list_truncated": "Es wurde mehr ausgelassen, als hier aufgeführt ist",
+          "term_without_units": "Für diesen Abschnitt wurden keine Einheiten gefunden",
+          "source_unit_not_in_model_output": "Nicht in den Entwurf übernommen",
+          "model_returned_no_units": "Aus diesem Teil wurden keine Einheiten erstellt",
+          "model_output_cap_reached": "Über der Größengrenze des Entwurfs",
+          "constraint_unattributed": "Konnte keinem Lernziel zugeordnet werden",
+          "objective_limit": "Über der Grenze für Lernziele pro Einheit",
+          "standards_limit": "Über der Grenze für Standards",
+          "topics_limit": "Über der Grenze für Themen",
+          "vocabulary_limit": "Über der Grenze für Wortschatz",
+          "constraints_limit": "Über der Grenze für Hinweise zu Methode und Material",
+          "other": "Grund nicht gemeldet"
+        },
+        "title": "Aus Ihrer Datei",
+        "noFile": "Kein Dateiname gemeldet",
+        "documentId": "Dokument-ID {id}",
+        "status": {
+          "full": "Ganze Datei gelesen",
+          "partial": "Nur ein Teil der Datei wurde gelesen",
+          "unreadable": "Datei konnte nicht gelesen werden",
+          "unknown": "Lesestatus nicht gemeldet"
+        },
+        "origin": {
+          "text": "Als Text gelesen",
+          "ocr": "Aus einem Scan oder Foto gelesen",
+          "none": "Kein Text gelesen"
+        },
+        "coverage": "{read} von {total} {unit, select, page {Seiten} sheet {Tabellenblättern} char {Zeichen} other {Teilen}} gelesen",
+        "coverageUnknown": "Gelesener Umfang nicht gemeldet",
+        "omittedTitle": "{count, plural, one {# Abschnitt ausgelassen} other {# Abschnitte ausgelassen}}",
+        "unreadableBody": "Aus dieser Datei konnte nichts gelesen werden. Es wurden daher keine Einheiten oder Lernziele daraus übernommen. Der Dateiname gilt nicht als Inhalt.",
+        "anchor": "Aus Ihrer Datei · <mono>{anchor}</mono>",
+        "noAnchor": "Für dieses Lernziel ist keine Stelle in Ihrer Datei vermerkt.",
+        "see": "Herkunft anzeigen",
+        "hide": "Quelltext ausblenden",
+        "excerptNote": "So angezeigt, wie es aus Ihrer Datei gelesen wurde. Es handelt sich nur um zitierten Text.",
+        "unavailable": "Der Quelltext konnte nicht geladen werden.",
+        "constraints": "Ihre Datei verlangt",
+        "statedInFile": "In Ihrer Datei:"
+      },
+      "status": {
+        "catalogueLabel": "Standardkatalog",
+        "skillLabel": "Unterrichtbare Fähigkeit",
+        "edited": "Bearbeitet — zum erneuten Prüfen speichern",
+        "catalogue": {
+          "valid": "Im Katalog",
+          "invalid": "Nicht im Katalog",
+          "pending": "Noch nicht geprüft",
+          "unknown": "Status nicht gemeldet"
+        },
+        "skill": {
+          "matched": "Fähigkeit bestätigt",
+          "needs_review": "Fähigkeit vorgeschlagen — bitte prüfen",
+          "unmatched": "Keiner Fähigkeit zugeordnet",
+          "unknown": "Status nicht gemeldet"
+        }
+      },
+      "published": {
+        "view": "Ansehen",
+        "readOnly": "Schreibgeschützt",
+        "revision": "Fassung {revision}",
+        "lineageTitle": "Stand dieser Version",
+        "lineageUnavailable": "Für diese Version wurden keine Angaben zu Veröffentlichung und Zuweisung gemeldet.",
+        "publishedAt": "Veröffentlicht am {date}",
+        "openSuperseded": "Die ersetzte Version öffnen",
+        "openSuperseding": "Die Version öffnen, die diese ersetzt hat",
+        "assignmentsTitle": "Für wen sie gilt",
+        "noAssignments": "Für diese Version sind keine Zuweisungen vermerkt.",
+        "assignment": {
+          "active": "In Kraft",
+          "scheduled": "Geplant",
+          "ended": "Beendet",
+          "revoked": "Zurückgezogen",
+          "unknown": "Status nicht gemeldet"
+        },
+        "scope": {
+          "classroom": "Klasse",
+          "learner": "Lernende/r",
+          "school": "Schule",
+          "district": "Schulbezirk",
+          "unknown": "Anderer Bereich"
+        },
+        "pacingTitle": "Zeitplanung",
+        "pacing": {
+          "applied": "Zeitplanung aktualisiert",
+          "pending": "Aktualisierung der Zeitplanung steht aus",
+          "failed": "Aktualisierung der Zeitplanung fehlgeschlagen",
+          "unknown": "Status der Zeitplanung nicht gemeldet",
+          "unavailable": "Status der Zeitplanung konnte nicht geladen werden"
+        },
+        "pacingAppliedAt": "Aktualisiert am {date}",
+        "receipt": "Beleg {id}",
+        "pacingNote": "Das Veröffentlichen eines Plans aktualisiert die Zeitplanung nicht von selbst. Hier sehen Sie, was tatsächlich angewendet wurde.",
+        "unavailableTitle": "Diese Version kann nicht geöffnet werden",
+        "unavailableBody": "Möglicherweise wurde sie entfernt, oder Ihr Konto hat keinen Zugriff darauf. Es wurde nichts anderes an ihrer Stelle geöffnet.",
+        "backToList": "Zurück zum Lehrplan"
       },
       "subjects": {
         "math": "Mathematik",
@@ -10305,6 +10565,7 @@
         "keepNew": "Neuen Plan verwenden",
         "keepExisting": "Bestehenden Plan behalten",
         "existingUnknown": "Der Plan, der diese Woche bereits abdeckt",
+        "existingUnavailable": "Der andere Plan konnte nicht geladen werden. Aktualisieren Sie die Liste und prüfen Sie erneut, bevor Sie diesen Konflikt lösen.",
         "failed": "Das wurde nicht gespeichert. Nichts hat sich geändert — erneut versuchen."
       },
       "listTitle": "Wochenpläne",
@@ -22283,7 +22544,8 @@
         "scratchOpenFailed": "Der Notizblock konnte nicht geöffnet werden.",
         "scratchSaved": "Notizblock-Arbeit gespeichert.",
         "openScratchPad": "Notizblock öffnen",
-        "openingScratchPad": "Notizblock wird geöffnet…"
+        "openingScratchPad": "Notizblock wird geöffnet…",
+        "mathUnavailable": "Die Matheaufgabe ist gerade nicht verfügbar. Es wird nichts bewertet, bis der Lerndienst wieder erreichbar ist."
       },
       "teacherCalendar": {
         "title": "Kalender",
@@ -27612,6 +27874,32 @@
         "notNow": "Jetzt nicht – zurück zur Startseite",
         "error": "Ihre Einwilligung wurde nicht gespeichert. Es wurde nichts erhoben – bitte versuchen Sie es erneut."
       },
+      "accessStates": {
+        "loading": "Wir prüfen, welche Antwortwege hier funktionieren …",
+        "unavailableTitle": "Wir konnten die Antwortwege nicht prüfen",
+        "unavailableBody": "Du kannst trotzdem mit Tippen oder Schreiben anfangen. Prüfe noch einmal, um die anderen Wege zu sehen.",
+        "retryCheck": "Noch einmal prüfen",
+        "available": "Bereit",
+        "required": "Deine Erwachsenen haben das für dich eingerichtet",
+        "requiresPermission": "Braucht das Mikrofon",
+        "requiresPermissionBody": "Um durch Sprechen zu antworten, muss dieses Gerät AIVO das Mikrofon erlauben.",
+        "grantPermission": "Mikrofon erlauben",
+        "permissionDenied": "Das Mikrofon ist für AIVO auf diesem Gerät ausgeschaltet. Wähle einen anderen Antwortweg oder schalte es in den Einstellungen ein.",
+        "permissionGranted": "Mikrofon bereit",
+        "pendingReview": "Ein Erwachsener muss das bestätigen",
+        "pendingReviewBody": "Dieser Antwortweg wird zuerst mit einem Erwachsenen eingerichtet, deshalb ist er hier noch nicht wählbar.",
+        "awaitingReview": "Ein Erwachsener prüft das schon für dich.",
+        "unavailable": "Gerade nicht verfügbar",
+        "unavailableRetry": "Dieser Weg funktioniert gerade nicht. Du kannst es gleich noch einmal versuchen.",
+        "unavailableFixed": "Dieser Weg ist hier noch nicht eingerichtet.",
+        "speechConsent": "Ein Erwachsener muss zuerst zustimmen, dass deine Stimme benutzt wird.",
+        "saveFailed": "Wir konnten nicht speichern, wie du antworten möchtest. Du kannst trotzdem anfangen.",
+        "staleVersion": "Dein Antwortweg wurde auf einem anderen Gerät geändert. Wir haben die neueste Wahl geladen – prüfe sie und wähle erneut.",
+        "modeNotAvailable": "Dieser Antwortweg ist noch nicht bereit, deshalb haben wir nicht angefangen. Wähle einen anderen Weg.",
+        "readAloudSuppressed": "Diese Aufgabe kann nicht vorgelesen werden – hier geht es darum, die Buchstaben selbst zu lesen.",
+        "constructNote": "Manche Leseaufgaben können nicht vorgelesen werden, damit du selbst siehst, wie die Buchstaben klingen."
+      },
+      "modeAac": "Mit meinem AAC",
       "proctor": {
         "attributionAriaLabel": "Zuordnung der Sitzungsbegleitung",
         "attributionBanner": "Begleitet von {staffName}, beantwortet von {learnerName}",
@@ -31283,7 +31571,6 @@
       "start": "Anfrage starten",
       "history": "Anfrageverlauf",
       "noHistory": "Es gibt noch keine Kontinuitätsanfragen.",
-      "schoolLookupUnavailable": "Diese Anfrage kann hier nicht gestartet werden, da sich keine Zielschule bestimmen lässt.",
       "noActiveLink": "Es gibt keine aktive Schulverknüpfung zum Beenden."
     },
     "kinds": {
@@ -31312,7 +31599,9 @@
       "activeLinkChoice": "Aktive Schulverknüpfung {number}",
       "householdTarget": "Der Haushalt übernimmt die Zahlungsverantwortung.",
       "householdPayer": "Aivo-Haushalt",
-      "sponsorUnavailable": "Änderungen bei schulfinanzierten Zahlungen benötigen ein Verzeichnis der empfangenden Schule."
+      "sponsorUnavailable": "Änderungen bei schulfinanzierten Zahlungen benötigen ein Verzeichnis der empfangenden Schule.",
+      "scopeHeading": "Zu teilende Informationen",
+      "scopeHelp": "Nur die ausgewählten Datensätze können geteilt werden. Gespräche werden nie geteilt."
     },
     "states": {
       "loading": "Kontinuitätsinformationen werden geladen",
@@ -31380,7 +31669,8 @@
       "mastery_estimates": "Lernstandsschätzungen",
       "accommodations_active": "Aktive Anpassungen",
       "assessment_history": "Bewertungsverlauf",
-      "iep_documents": "Dokumente zur Lernunterstützung"
+      "iep_documents": "Dokumente zur Lernunterstützung",
+      "conversations": "Gespräche"
     },
     "previewSections": {
       "shared": "Geteilt",
@@ -31440,6 +31730,29 @@
       "commitPending": "Die Anfrage wird angewendet. Diese Seite prüft die abschließenden Belege.",
       "commitFailed": "Die Anfrage wurde mit unvollständigen Aktionen angehalten. Prüfen Sie jeden Beleg, bevor Sie fortfahren.",
       "previewPending": "Die Vorschau wurde noch nicht erstellt. Erstellen Sie sie, um zu sehen, was sich ändern würde."
+    },
+    "destinations": {
+      "heading": "Zielschule oder Zielbezirk",
+      "searchLabel": "Nach Schul- oder Bezirksnamen suchen",
+      "searchPlaceholder": "Mindestens 2 Zeichen eingeben",
+      "idle": "Geben Sie mindestens 2 Zeichen ein, um das Schulverzeichnis zu durchsuchen.",
+      "loading": "Schulverzeichnis wird durchsucht…",
+      "empty": "Keine verknüpfbare Schule und kein Bezirk passt zu dieser Suche.",
+      "error": "Die Schulsuche konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+      "unavailable": "Die Schulsuche ist derzeit nicht verfügbar, daher kann diese Anfrage hier nicht gestartet werden. Es wurde nichts angefragt.",
+      "forbidden": "Sie können für diesen Lernenden keine Ziele suchen.",
+      "kindDistrict": "Bezirk",
+      "kindSchool": "Schule",
+      "current": "Aktuelles Schulsystem",
+      "selected": "Ausgewähltes Ziel",
+      "change": "Ziel ändern",
+      "schoolChoice": "Schule",
+      "anySchool": "Gesamtes Programm (keine bestimmte Schule)",
+      "schoolRequired": "Wählen Sie eine Schule innerhalb des aktuellen Schulsystems.",
+      "more": "Weitere Ergebnisse anzeigen",
+      "inboxNote": "Die Verwaltung des Ziels erhält diese Anfrage in ihrem Kontinuitäts-Posteingang und muss sie genehmigen, bevor etwas geteilt wird.",
+      "required": "Wählen Sie ein Ziel, bevor Sie den Entwurf erstellen.",
+      "retry": "Suche erneut versuchen"
     }
   },
   "supportCases": {
@@ -32135,7 +32448,8 @@
         "sent": "Geteilt",
         "acknowledged": "Gesehen",
         "routed_for_review": "Wird von einem Erwachsenen angesehen",
-        "revoked": "Nicht mehr geteilt"
+        "revoked": "Nicht mehr geteilt",
+        "pending_review": "Wartet darauf, dass ein Erwachsener es ansieht"
       },
       "revoke": "Widerrufen",
       "backToWork": "Zurück zu Meine Arbeit",
@@ -32144,7 +32458,12 @@
       "revokeFailed": "Das Teilen konnte noch nicht beendet werden. Versuche es erneut.",
       "loadUnavailable": "Ziele und deine Unterstützungskarte sind gerade nicht verfügbar.",
       "loadDenied": "Du hast keine Berechtigung, diese Ziele und diese Unterstützungskarte zu öffnen.",
-      "loadFailed": "Wir konnten deine Ziele und deine Unterstützungskarte nicht laden. Deine Arbeit ist weiterhin gespeichert."
+      "loadFailed": "Wir konnten deine Ziele und deine Unterstützungskarte nicht laden. Deine Arbeit ist weiterhin gespeichert.",
+      "cardStale": "Deine Unterstützungskarte wurde auf einem anderen Gerät geändert. Wir haben die neueste Version geladen – prüfe sie und speichere erneut.",
+      "cardSavedVersion": "Deine Unterstützungskarte ist gespeichert (Version {version}).",
+      "goalStale": "Dieses Ziel wurde auf einem anderen Gerät geändert. Wir haben die neueste Version geladen – versuche es erneut.",
+      "serviceUnavailable": "Meine Stimme ist gerade nicht erreichbar. Deine Worte sind noch da – versuche es gleich noch einmal.",
+      "notAllowed": "Das kannst du von hier aus nicht ändern."
     },
     "entryPoints": {
       "helpChildLearn": "Mein Kind beim Lernen unterstützen",

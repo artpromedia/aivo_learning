@@ -3,6 +3,15 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { TutorStage } from "@mobile/screens/TutorStage";
 
 jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
+// The stage first asks the K2 eligibility route (TutorStage's K stage
+// switch). These suites exercise the lesson shell, so the service answers
+// "not a K learner" at once: a thenable settles inside render's act(), so the
+// lesson shell is what the first synchronous assertion sees.
+jest.mock("@/lib/api/k-lessons", () => ({
+  getKLessonEligibility: jest.fn(() => ({
+    then: (onSettled: (res: unknown) => void) => onSettled({ status: "success", data: { eligible: false } }),
+  })),
+}));
 
 const mockWindow = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const mockStepActivityMounts = { count: 0 };

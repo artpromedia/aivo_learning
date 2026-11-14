@@ -9,7 +9,10 @@ import {
   text,
   timestamp,
   index,
+  check,
+  unique,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { relations } from "drizzle-orm";
 import { learners } from "./learners.js";
 import { tenants } from "./tenants.js";
@@ -175,6 +178,65 @@ export const pacingCurriculumEventLog = pgTable(
     processedAt: timestamp("processed_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("pacing_curriculum_event_log_aggregate_idx").on(t.aggregateId)],
+);
+
+/**
+ * Durable pacing application receipts (0406, SG11): one row per accepted
+ * published/scheduled assignment event, written in the SAME transaction as
+ * the event-log claim. "Event accepted" (a row here) and "pacing applied"
+ * (`status = 'applied'`) are different facts: `pendingLearnerIds` is the
+ * durable fan-out remainder, and a learner leaves it only after their plan
+ * refresh committed — so a pod restart, a failed refresh or a replayed
+ * delivery resumes where it stopped instead of being reported as done.
+ * brain-svc writes it via raw SQL; family-svc's application-status route
+ * reads it.
+ */
+export const PACING_APPLICATION_RECEIPT_STATUSES = ["pending", "applied", "failed", "superseded"] as const;
+export type PacingApplicationReceiptStatus = (typeof PACING_APPLICATION_RECEIPT_STATUSES)[number];
+
+export const pacingApplicationReceipts = pgTable(
+  "pacing_application_receipts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    idempotencyKey: varchar("idempotency_key", { length: 160 }).notNull(),
+    eventType: varchar("event_type", { length: 64 }).notNull(),
+    tenantId: uuid("tenant_id"),
+    curriculumVersionId: uuid("curriculum_version_id").notNull(),
+    curriculumAssignmentId: uuid("curriculum_assignment_id").notNull(),
+    scopeType: varchar("scope_type", { length: 16 }).notNull(),
+    scopeId: varchar("scope_id", { length: 64 }).notNull(),
+    subject: varchar("subject", { length: 64 }).notNull(),
+    effectiveFrom: date("effective_from"),
+    // "pending" | "applied" | "failed" | "superseded"
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    detail: varchar("detail", { length: 48 }),
+    learnersTotal: integer("learners_total").notNull().default(0),
+    learnersApplied: integer("learners_applied").notNull().default(0),
+    learnersSkipped: integer("learners_skipped").notNull().default(0),
+    learnersFailed: integer("learners_failed").notNull().default(0),
+    pendingLearnerIds: jsonb("pending_learner_ids").$type<string[]>().notNull().default([]),
+    attempts: integer("attempts").notNull().default(0),
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }).notNull().defaultNow(),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("pacing_application_receipts_key_uq").on(t.idempotencyKey),
+    index("pacing_application_receipts_version_idx").on(t.curriculumVersionId),
+    index("pacing_application_receipts_assignment_idx").on(t.curriculumAssignmentId),
+    index("pacing_application_receipts_open_idx")
+      .on(t.updatedAt)
+      .where(sql`${t.status} IN ('pending', 'failed')`),
+    check(
+      "pacing_application_receipts_status_check",
+      sql`${t.status} IN ('pending', 'applied', 'failed', 'superseded')`,
+    ),
+    check(
+      "pacing_application_receipts_applied_check",
+      sql`${t.status} <> 'applied' OR (${t.appliedAt} IS NOT NULL AND ${t.pendingLearnerIds} = '[]'::jsonb)`,
+    ),
+  ],
 );
 
 export const learnerPacingWeeks = pgTable(

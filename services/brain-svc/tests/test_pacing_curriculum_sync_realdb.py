@@ -173,6 +173,7 @@ def fixture_rows():
         db.rollback()
         for sql, param in [
             ("DELETE FROM pacing_curriculum_event_log WHERE tenant_id = :id", "tenant"),
+            ("DELETE FROM pacing_application_receipts WHERE tenant_id = :id", "tenant"),
             ("DELETE FROM learner_pacing_plans WHERE tenant_id = :id", "tenant"),
             ("DELETE FROM school_calendars WHERE tenant_id = :id", "tenant"),
             ("DELETE FROM curriculum_assignments WHERE tenant_id = :id", "tenant"),

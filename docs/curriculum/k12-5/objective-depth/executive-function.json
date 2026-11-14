@@ -29,7 +29,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -73,7 +75,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -105,7 +136,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -149,7 +182,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -183,7 +245,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -227,7 +291,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -261,7 +354,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -305,7 +400,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -337,7 +461,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -381,7 +507,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -415,7 +570,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -459,7 +616,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -493,7 +679,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -537,7 +725,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -569,7 +786,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -613,7 +832,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -647,7 +895,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -691,7 +941,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -725,7 +1004,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -769,7 +1050,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -803,7 +1113,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -847,7 +1159,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -882,7 +1223,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -926,7 +1269,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -960,7 +1332,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1004,7 +1378,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1036,7 +1439,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": true,
    "items": {
@@ -1080,7 +1485,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1108,7 +1542,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1121,16 +1557,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.switch-sort-rule",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.k.take-backup-choice",
@@ -1152,7 +1649,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1165,16 +1664,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.take-backup-choice",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.k.match-the-photo",
@@ -1196,7 +1756,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1209,16 +1771,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.match-the-photo",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.organization.k.pack-by-picture-list",
@@ -1242,7 +1865,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1255,16 +1880,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.pack-by-picture-list",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.k.first-next-last-cards",
@@ -1286,7 +1972,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1299,16 +1987,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.first-next-last-cards",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.planning.k.gather-pictured-materials",
@@ -1330,7 +2079,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1343,16 +2094,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.gather-pictured-materials",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.k.check-off-each-step",
@@ -1376,7 +2188,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1389,16 +2203,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.check-off-each-step",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.self-monitoring.k.two-item-work-check",
@@ -1420,7 +2295,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1433,16 +2310,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.two-item-work-check",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.k.first-then-nonpreferred",
@@ -1466,7 +2404,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1479,16 +2419,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.first-then-nonpreferred",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.task-initiation.k.start-on-signal",
@@ -1512,7 +2513,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1525,16 +2528,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.start-on-signal",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.k.check-whats-next",
@@ -1558,7 +2622,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1571,16 +2637,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.check-whats-next",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.time-awareness.k.work-until-timer-ends",
@@ -1604,7 +2731,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1617,16 +2746,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.work-until-timer-ends",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.k.copy-short-pattern",
@@ -1648,7 +2838,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1661,16 +2853,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.copy-short-pattern",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.working-memory.k.two-step-direction",
@@ -1692,7 +2945,9 @@
    "templates": [],
    "boundPackIds": [
     "life-skills-k-fall-2026",
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026",
     "life-skills-prek-fall-2026",
     "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026",
@@ -1705,16 +2960,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "executive-function-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "executive-function-k-lessons-fall-2026",
+      "source": "default:executive-function-k-lessons-fall-2026",
+      "skillId": "aivo.executive-function.k.two-step-direction",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.executive-function.aivo.flexible-thinking.1.follow-changed-rule",
@@ -1742,7 +3058,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -1788,7 +3106,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -1834,7 +3154,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -1880,7 +3202,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -1926,7 +3250,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -1972,7 +3298,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2018,7 +3346,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2064,7 +3394,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2111,7 +3443,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2158,7 +3492,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2204,7 +3540,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2250,7 +3588,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2297,7 +3637,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2343,7 +3685,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2390,7 +3734,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2436,7 +3782,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2483,7 +3831,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2529,7 +3879,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2575,7 +3927,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2622,7 +3976,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2668,7 +4024,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2714,7 +4072,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2761,7 +4121,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2808,7 +4170,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2855,7 +4219,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2901,7 +4267,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2947,7 +4315,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -2993,7 +4363,9 @@
     "executive-function-prek-fall-2026",
     "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
-    "executive-function-k-fall-2026"
+    "life-skills-k-lessons-fall-2026",
+    "executive-function-k-fall-2026",
+    "executive-function-k-lessons-fall-2026"
    ],
    "boundExactGrade": false,
    "items": {
@@ -3293,7 +4665,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -3881,7 +5278,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -4514,7 +5936,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -5153,7 +6600,37 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 3,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -5537,7 +7014,38 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 3,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -5832,7 +7340,38 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 3,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -6612,7 +8151,39 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 3,
+       "freeForm": 1,
+       "activities": 9
+      }
      }
     ]
    },
@@ -7031,7 +8602,30 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -7600,7 +9194,30 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -8362,7 +9979,30 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -9383,7 +11023,30 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },

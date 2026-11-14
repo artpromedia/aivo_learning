@@ -40,6 +40,7 @@
  */
 import { sealAuthoredPack } from "../digest.js";
 import type { Activity, Asset, ContentPack, Rubric } from "../types.js";
+import { PREK_ORIENTATION_TAG } from "./prek-shared.js";
 
 const subitize = "aivo.math.prek.subitize-to-three";
 const oneEach = "aivo.math.prek.give-one-each";
@@ -132,7 +133,7 @@ function choices(labels: readonly string[], correctIndex: number): Activity["cho
 const draft: Omit<ContentPack, "review"> = {
   id: "math-prek-fall-2026",
   title: "Math · PreK · Fall 2026",
-  version: "1.0.0",
+  version: "1.0.1",
   schemaVersion: 1,
   subject: "math",
   gradeBand: "PRE_K",
@@ -179,6 +180,7 @@ const draft: Omit<ContentPack, "review"> = {
     play({
       id: "math-prek-orient", title: "Welcome to the toy picnic",
       skillId: subitize, type: "narration", phase: "instruction", difficulty: "intro",
+      tags: [PREK_ORIENTATION_TAG, "context:toy-picnic"],
       assetRefs: ["picnic-set"],
       prompt: "Bear, Rabbit and Duck are having a picnic. We will look at dot cards, give out cups and count snacks. Adult: this first lesson only checks what the child already shows in play. Watch for three things today: does the child show a small amount without counting, give one cup to each animal, and touch things one at a time while counting? Record what you see as independent, prompted, partner-assisted or not observed. Not observed is a fact about today, not about the child.",
     }, [
@@ -515,5 +517,5 @@ export const mathPreKFall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: date,
   standards: [subitize, oneEach, touchCount],
   releaseNotes:
-    "K12-5: first PRE_K-labelled Nova pack. Teaches subitizing to three, one-to-one cup giving and touch-counting to three through the Toy Picnic play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring. Anchored on the draft k12w5-prek-math graph; early-childhood specialist review pending.",
+    "K12-5: first PRE_K-labelled Nova pack. Teaches subitizing to three, one-to-one cup giving and touch-counting to three through the Toy Picnic play routine, with observation-ladder rubrics (independent / prompted / partner-assisted / not observed) in place of quiz scoring. Anchored on the draft k12w5-prek-math graph; early-childhood specialist review pending. 1.0.1: tags the orientation activity math-prek-orient with prek:orientation-probe (and its context tag) so the PreK observation-probe producers can find it; no learner-facing text, key or rubric changed. This changes the sealed digest; owner acknowledgement of the 1.0.1 digest is pending.",
 });

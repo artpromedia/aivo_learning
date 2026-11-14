@@ -304,6 +304,7 @@ mutableLeases:
     - learner.alpha.iep
     - learner.baseline_handoff.baseline
     - parent.notifications.read-state
+    - teacher.curriculum.version
   # Must outlast a full device shard window: a lease that expires mid-shard
   # would invite a stale takeover UNDER a live flow. Leases are not renewed,
   # so the shard planner (apps/mobile/scripts/e2e-plan.mjs LEASE_TTL_SECONDS,
@@ -510,13 +511,19 @@ aliases:
     kind: content
     writes: [learner.alpha.progress]
     converge:
-      - one completed lesson-shell session for learner.alpha that the parent
-        Sessions screen LISTS (family sessions read, 20 most recent) — a
-        completed session newer lesson runs pushed out of that window is
-        replaced by a fresh one, never bridged (exact-release 41819158346)
+      - NEWEST-ROW - a mutating verb holding learner.alpha.progress ends with a
+        completed lesson-shell session for learner.alpha that is the NEWEST row
+        of the parent Sessions list (family sessions read, 20 most recent by
+        startedAt, no paging); the top row is reused only when it is itself
+        completed, otherwise ONE fresh session is prepared and completed
+        (exact-release 41819158346 aged out; run 43622204165 reused row 20 and
+        two newer lesson runs pushed it off before session-review)
+      - a mutating verb without the learner.alpha.progress lease writes nothing
     verify:
       - completed summary route resolves for the bridged session id
       - the bridged session id is in the family sessions list the screen renders
+      - read-only verbs never write and call it ready only within the top 10
+        rows; a session in the bottom half of the window is reported not ready
 
   focus.entitlement:
     kind: entitlement

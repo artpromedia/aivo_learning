@@ -66,20 +66,37 @@ export function LearnerVoice() {
     }, () => { if (live) setLoad("failed"); });
     return () => { live = false; };
   }, [learnerId, voiceAvailable, loadTick]);
-  // After a save, the persisted card (new revision/version) replaces local
-  // state so the next save/preview/share binds to what the server holds.
+  // B14 + F07: every write renders its typed outcome. A stale version reloads
+  // the live rows (never overwrites), and a saved card is replaced by the
+  // persisted copy so the next write binds to what the server holds.
+  const describeFailure = (r: { kind: string; error: string | null }, fallback: string, stale: string) =>
+    r.error === "stale_version" || r.kind === "conflict" ? stale : r.kind === "unavailable" || r.kind === "offline" ? t("voice.serviceUnavailable") : r.kind === "forbidden" ? t("voice.notAllowed") : fallback;
+  const toggleGoal = async (goalId: string, version: number, state: "paused" | "active" | "done") => {
+    const result = await updateLearnerGoal(goalId, { baseVersion: version, state });
+    if (result.ok) { setGoals((old) => old.map((goal) => goal.goalId === goalId ? result.data : goal)); setMessage(""); return; }
+    setMessage(describeFailure(result, t("voice.goalUpdateFailed"), t("voice.goalStale")));
+    if (result.error === "stale_version" || result.kind === "conflict") { const g = await getLearnerGoals(learnerId); if (g.ok) setGoals(g.data.goals); }
+  };
   const saveCard = async () => {
     if (!card) return;
-    const r = await saveSupportCard({ learnerId, baseVersion: card.version, ...card });
+    const r = await saveSupportCard({ learnerId, baseVersion: card.version, strengths: card.strengths, preferences: card.preferences, helpfulSupport: card.helpfulSupport, requests: card.requests });
     setPreview(null);
-    if (!r.ok) { setMessage(r.kind === "conflict" ? t("voice.cardSaveConflict") : t("voice.cardSaveFailed")); return; }
+    if (!r.ok) {
+      setMessage(describeFailure(r, t("voice.cardSaveFailed"), t("voice.cardStale")));
+      if (r.error === "stale_version" || r.kind === "conflict") { const c = await getSupportCard(learnerId); if (c.ok) setCard(c.data); }
+      return;
+    }
+    // Reload rather than keep a stale copy, which would make the next save conflict.
     const fresh = await getSupportCard(learnerId);
-    if (fresh.ok) { setCard(fresh.data); setMessage(t("voice.cardSaved")); }
-    // Reload rather than keep the stale version, which would make the next save conflict.
+    if (fresh.ok) { setCard(fresh.data); }
     else { setMessage(t("voice.cardSavedRefreshFailed")); setLoadTick((n) => n + 1); }
+    // The server's answer names the new version and wins over a lagging read,
+    // so the next write echoes the right one.
+    const next = r.data.card.revision;
+    setCard((old) => old && old.version < next ? { ...old, version: next, revisionId: r.data.revisionId } : old);
+    if (fresh.ok) setMessage(t("voice.cardSavedVersion", { version: String(next) }));
   };
   const createGoal = async (choiceId = goalChoice) => { const result = await createLearnerGoal({ learnerId, text: goalText || undefined, mode: "choice", choiceId: choiceId || undefined, objectiveId: intent?.query.objectiveId, projectId: intent?.query.projectId }); if (result.ok) setGoals((old) => [...old, result.data]); else setMessage(t("voice.goalSaveFailed")); };
-  const toggleGoal = async (goalId: string, version: number, state: "paused" | "active" | "done") => { const result = await updateLearnerGoal(goalId, { baseVersion: version, state }); if (result.ok) setGoals((old) => old.map((goal) => goal.goalId === goalId ? result.data : goal)); else setMessage(result.kind === "conflict" ? t("voice.goalConflict") : t("voice.goalUpdateFailed")); };
   const submitReflection = async (skipped: boolean) => { const workKind = intent?.query.workKind; const workId = intent?.query.workId; if (!workKind || !workId) return; const result = await saveReflection({ learnerId, workRef: { kind: workKind, id: workId }, tried: reflection, helped, nextTry, helpWanted, mode: "text", skipped, assistedBy: assisted ? "adult" : undefined }); setMessage(result.ok ? (skipped ? t("reflection.skipped") : t("reflection.saved")) : t("reflection.failed")); };
   // Sharing is only possible once the learner has previewed THIS card version
   // for THIS audience (same rule as web VoiceExperience). The Share control is
@@ -88,7 +105,7 @@ export function LearnerVoice() {
   const shareCard = async () => {
     if (!card || !previewReady) return;
     const r = await shareSupportCard({ learnerId, relationshipIds: [audienceId], cardVersion: card.version });
-    setMessage(r.ok ? t("voice.cardShared") : r.kind === "conflict" ? t("voice.policyConflictFallback") : t("voice.cardShareFailed"));
+    setMessage(r.ok ? t("voice.cardShared") : r.error === "stale_version" ? t("voice.staleShareVersion") : r.error === "audience_unavailable" ? t("voice.shareAudienceUnavailable") : r.kind === "conflict" ? t("voice.policyConflictFallback") : r.kind === "unavailable" || r.kind === "offline" ? t("voice.serviceUnavailable") : t("voice.cardShareFailed"));
     if (r.ok) setPreview(null);
   };
   if (!voiceAvailable || load === "unavailable") return <Page title={t("voice.title")}><Notice>{t("voice.loadUnavailable")}</Notice>{voiceAvailable ? <Button label={t("shared.actions.tryAgain")} onPress={retryLoad} /> : null}</Page>;

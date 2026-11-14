@@ -39,14 +39,25 @@ function requestStatusChip(
       return { tone: "error", label: t("inbox.status.declined") };
     case "EXPIRED":
       return { tone: "neutral", label: t("inbox.status.expired") };
+    case "CANCELLED":
+      return { tone: "neutral", label: t("inbox.status.cancelled") };
     case "SENT":
     case "DELIVERED":
-    default:
       return { tone: "primary", label: t("inbox.status.new") };
+    default:
+      // A status this client does not know is not "New".
+      return { tone: "neutral", label: t("inbox.status.unknown") };
   }
 }
 
-export function RequestsInbox({ onStart }: { onStart: (request: CurriculumRequest) => void }) {
+export function RequestsInbox({
+  onStart,
+  onOpenVersion,
+}: {
+  onStart: (request: CurriculumRequest) => void;
+  /** Open the exact version a request is linked to (draft → editor, published → read-only). */
+  onOpenVersion?: (versionId: string) => void;
+}) {
   const t = useTranslations("teacher.curriculum");
   const tsn = useTranslations("subjectNames");
   const errorText = useErrorText();
@@ -108,6 +119,22 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
       {rows.map((req) => {
         const chip = requestStatusChip(req.status, t);
         const actionable = ["SENT", "DELIVERED", "ACCEPTED"].includes(req.status);
+        // A started request always has a way back: to its exact draft or
+        // published plan when one is linked, otherwise to the intake it was
+        // started for (no second status change, no unlinked duplicate).
+        const linkedVersionId = onOpenVersion ? req.linkedVersionId : null;
+        const resume =
+          req.status === "PUBLISHED"
+            ? linkedVersionId
+              ? { label: t("inbox.viewPublished"), run: () => onOpenVersion?.(linkedVersionId) }
+              : null
+            : req.status === "NEEDS_REVIEW" || req.status === "IN_PROGRESS"
+              ? linkedVersionId
+                ? { label: t("inbox.reviewDraft"), run: () => onOpenVersion?.(linkedVersionId) }
+                : req.status === "IN_PROGRESS"
+                  ? { label: t("inbox.continue"), run: () => onStart(req) }
+                  : null
+              : null;
         return (
           <Card key={req.id} padding="sm" className="flex flex-col gap-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -149,6 +176,11 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
                 </span>
               ) : (
                 <span />
+              )}
+              {resume && (
+                <Button size="sm" shape="rounded" onClick={resume.run} data-request-resume={req.status}>
+                  {resume.label}
+                </Button>
               )}
               {actionable && (
                 <div className="flex flex-wrap gap-2">

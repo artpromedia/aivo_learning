@@ -24,6 +24,13 @@ import {
   lookupGoverningProfile,
 } from "@aivo/db";
 import { refusalForLookup } from "../lib/instructional-context.js";
+import {
+  canonicalSubjectForTutor,
+  negotiateFunctioningLevelDetailed,
+  planReadinessOf,
+  resolveCanonicalTeachingContext,
+  selectPlanningBand,
+} from "../lib/canonical-context.js";
 import { createLogger } from "@aivo/observability";
 import { namedResponseLanguage } from "../lib/response-language.js";
 import { internalServiceHeaders } from "@aivo/security";
@@ -69,6 +76,7 @@ import {
 } from "../lib/learnerContext.js";
 import { resolveMemoryConsent } from "../lib/personalizationConsent.js";
 import { composeAndPersistPlanForSession, loadLatestPlanRow } from "./learningPlan.js";
+import { agentOpenClaim } from "../lib/agent-open-binding.js";
 import { composeOutcomeRecord } from "../agent/outcome-updater.js";
 import type { TutorLearningPlanV2, TutorOutcomeRecordV1 } from "@aivo/aivo-intelligence-contracts";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
@@ -861,15 +869,46 @@ export function registerAgentSessionRoutes(
       (brainContext as { functioning_level_profile?: { level?: string } })
         .functioning_level_profile?.level ||
       "STANDARD";
-    const negotiated = negotiateFunctioningLevel(
-      requestedLevel as TutorFunctioningLevel,
-      def,
-    );
-    if (!negotiated) {
-      return reply.code(409).send({ error: `tutor ${def.id} declares no functioning levels` });
-    }
 
     const subject = String(def.subjects[0] ?? "math");
+    // B05: ONE server-owned teaching context for this (tenant, learner,
+    // subject): governed per-subject instructional level with provenance,
+    // presentation grade, accommodations and verified response methods.
+    // Every planner below reads from it; the raw body never selects a band.
+    const canonical = await resolveCanonicalTeachingContext(db, {
+      tenantId,
+      learnerId,
+      subject: canonicalSubjectForTutor(tutorKey, def),
+      brainFetch: fetchBrainContextDetailed,
+      lookup: governLookup,
+      fallbackBrainContext: brainContext as Record<string, unknown>,
+      enrolledGrade: (authedLearner as { gradeLevel?: string | null } | null)?.gradeLevel ?? null,
+    });
+
+    // B06: a NON_VERBAL / PRE_SYMBOLIC learner is never silently negotiated
+    // to a verbal level. A less supportive level is accepted only when the
+    // access profile verifies a response method the learner can use.
+    const negotiation = negotiateFunctioningLevelDetailed(requestedLevel as TutorFunctioningLevel, def, {
+      responseModes: canonical.responseModes,
+      communicationAccessMode: canonical.communicationAccessMode,
+    });
+    if (!negotiation.ok || !negotiation.negotiated) {
+      if (negotiation.reason === "tutor_declares_no_levels") {
+        return reply.code(409).send({ error: `tutor ${def.id} declares no functioning levels` });
+      }
+      return reply.code(409).send({
+        error: `tutor ${def.id} does not support ${negotiation.requested} and no usable non-verbal response method is verified for this learner`,
+        code: "functioning_level_unsupported",
+        requestedLevel: negotiation.requested,
+        nearestSupportedLevel: negotiation.negotiated,
+        verifiedResponseMethods: negotiation.usableResponseMethods,
+        recovery: {
+          action: "use_compatible_mode",
+          message: "Open a tutor or lesson shell that supports this functioning level, or record the learner's usable response method (touch, switch, eye gaze, AAC or partner-assisted) on the access profile.",
+        },
+      });
+    }
+    const negotiated = negotiation.negotiated;
     try {
       const focus = await deps.getCurriculumFocus(learnerId, subject);
       if (focus) (brainContext as Record<string, unknown>).curriculum_focus = focus;
@@ -953,21 +992,55 @@ export function registerAgentSessionRoutes(
     // The outcome is recorded on the open audit: a session bound to a lesson
     // run whose objective has no tutor-svc mapping or content runs without
     // a plan, and operators can see exactly why.
-    let planBinding: { outcome: string; reason?: string } = { outcome: "not_attempted" };
+    // B05: the planning band comes from the canonical context (trusted
+    // service override → governed per-subject level → the resolved delivery
+    // level), and composition receives the GATED body — the raw client body
+    // can no longer smuggle a gradeBand/contentPack past the gate above.
+    const planningBand = selectPlanningBand({
+      trustedOverride: trustedGradeBand,
+      canonical,
+      resolvedDeliveryLevel: deliveryLevel,
+    });
+    let planBinding: { outcome: string; reason?: string; detail?: string } = { outcome: "not_attempted" };
     try {
-      const composed = await composeAndPersistPlanForSession(db, request, session, gatedBody);
+      const composed = await composeAndPersistPlanForSession(db, request, session, gatedBody, {
+        planningBand: planningBand.band,
+        planningBandSource: planningBand.source,
+        trustBodyGradeBand: isServiceCaller,
+      });
       planBinding = {
         outcome: composed.outcome,
         ...(composed.outcome === "objective_unmapped" ? { reason: composed.reason } : {}),
+        ...("detail" in composed && typeof composed.detail === "string" ? { detail: composed.detail } : {}),
       };
     } catch (err) {
       const code = (err as { code?: unknown } | null)?.code;
-      planBinding = { outcome: typeof code === "string" ? code : "error" };
+      planBinding = { outcome: typeof code === "string" ? code : "error", detail: err instanceof Error ? err.message : String(err) };
       request.log?.warn?.(
         { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
         "plan-at-open composition failed (non-blocking)",
       );
     }
+    // The closed outcome/reason pair is what leaves the server (audit row,
+    // open claim, plan readiness); a free-text composition detail stays in
+    // the server log only.
+    const planBindingClaim: { outcome: string; reason?: string } = {
+      outcome: planBinding.outcome,
+      ...(planBinding.reason ? { reason: planBinding.reason } : {}),
+    };
+    if (planBinding.detail && planBinding.outcome !== "created" && planBinding.outcome !== "existing") {
+      request.log?.info?.(
+        { sessionId: session.id, outcome: planBinding.outcome, detail: planBinding.detail },
+        "plan-at-open did not bind a plan",
+      );
+    }
+    const planReadiness = planReadinessOf(planBindingClaim, lessonRunId);
+
+    // SG12: the open response and the audit row state what this open
+    // ACHIEVED — a bound plan (for the lesson run, or tutor-led) or
+    // conversation only, with a closed reason — never an unconditional
+    // "full".
+    const openClaim = agentOpenClaim(planBindingClaim, { lessonRunId });
 
     // Meter usage-limited (Free) learners: reserve a chunk of the weekly
     // pool tied to this agent session. Turns heartbeat it; close reconciles
@@ -1002,11 +1075,29 @@ export function registerAgentSessionRoutes(
       details: {
         tutorKey,
         lessonRunId,
-        planBinding,
+        // Free text (planBinding.detail) never lands on the audit row or the
+        // wire; only the closed outcome/reason vocabulary does.
+        planBinding: planBindingClaim,
+        openRung: openClaim.rung,
+        openBindingState: openClaim.binding.state,
+        degradedReason: openClaim.degradedReason,
+        teachingMode: planReadiness.teachingMode,
         functioningLevel: negotiated,
+        functioningLevelNegotiation: negotiation.kind,
         profileState,
         deliveryLevel,
         deliveryLevelSource,
+        // B05: the canonical per-subject level the plan was selected at.
+        instructionalLevel: {
+          subject: canonical.subject.canonical ?? canonical.subject.requested,
+          band: canonical.instructionalBand,
+          source: canonical.instructionalBandSource,
+          presentationGrade: canonical.presentationGrade,
+          governance: canonical.governance,
+          measurementState: canonical.measurement.state,
+        },
+        planningBand: planningBand.band,
+        planningBandSource: planningBand.source,
         // P04: client-supplied grade overrides ignored for a non-service token.
         ...(ignoredClientOverrides.length > 0 ? { ignoredClientOverrides } : {}),
       },
@@ -1027,7 +1118,32 @@ export function registerAgentSessionRoutes(
       profileRevision: learnerProfileRevision,
       deliveryLevel,
       deliveryLevelSource,
-      rung: "full",
+      // SG12: the OPEN claim — "full" only with a bound plan, otherwise
+      // "conversation" with a closed degradedReason and the binding state.
+      rung: openClaim.rung,
+      degradedReason: openClaim.degradedReason,
+      binding: openClaim.binding,
+      // B06: honest plan readiness. `teachingMode` tells the client whether
+      // this session carries a validated, target-bound plan or is
+      // conversation-only help; an assigned lesson without a binding names
+      // its recovery and can never complete as taught/mastered.
+      planReadiness,
+      instructionalLevel: {
+        subject: canonical.subject.canonical ?? canonical.subject.requested,
+        band: canonical.instructionalBand,
+        source: canonical.instructionalBandSource,
+        presentationGrade: canonical.presentationGrade,
+        governance: canonical.governance,
+        measurementState: canonical.measurement.state,
+        planningBand: planningBand.band,
+        planningBandSource: planningBand.source,
+      },
+      functioningLevelNegotiation: {
+        requested: negotiation.requested,
+        negotiated: negotiation.negotiated,
+        kind: negotiation.kind,
+        verifiedResponseMethods: negotiation.usableResponseMethods,
+      },
       profileVersion: getTutorAgentProfile(tutorKey)?.profileVersion ?? null,
       ...(usage ? { usage } : {}),
     };

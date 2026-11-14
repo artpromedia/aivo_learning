@@ -129,7 +129,11 @@ describe("surface-beats route — draft supplements", () => {
 
 describe("generic plan route — draft supplements", () => {
   const supplement = findDraftSupplement("math-k-fall-2026", "2.0.0")!;
-  const body = { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", consentRecordId: "consent-draft-test" };
+  // The supplement is bound to the K math pack. Since the owner-approved PreK
+  // program every tutor's PRE_K pack is `authored` and leads its defaults, so
+  // the planning band must resolve to K for that pack to be chosen; a service
+  // caller's `gradeBand` is the trusted override for exactly that.
+  const body = { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", gradeBand: "K", consentRecordId: "consent-draft-test" };
 
   // The plan route verifies family consent server-side in the caller's
   // tenant scope; this non-production suite grants it via the dev allow-list.

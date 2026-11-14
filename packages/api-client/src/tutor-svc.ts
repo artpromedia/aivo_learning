@@ -343,6 +343,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tutors/homework/{assignmentId}/artifact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** GET /api/tutors/homework/:assignmentId/artifact */
+        get: operations["getTutorsHomeworkArtifact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tutors/homework/{assignmentId}/cancel": {
         parameters: {
             query?: never;
@@ -425,7 +442,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** PATCH /api/tutors/homework/session/:sessionId/state */
+        patch: operations["patchTutorsHomeworkSessionBySessionIdState"];
         trace?: never;
     };
     "/api/tutors/homework/session/{sessionId}/message": {
@@ -2641,6 +2659,22 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    learnerId?: string;
+                    expectedVersion?: number;
+                    subject?: string;
+                    questionIndex?: number;
+                    typedCorrection?: string;
+                    choices?: string[];
+                    questionEdits?: ({
+                        questionIndex?: number;
+                        text?: string;
+                        choices?: string[];
+                        visualSupports?: string[];
+                    } & {
+                        [key: string]: unknown;
+                    })[];
+                    supportChoice?: string;
+                } & {
                     [key: string]: unknown;
                 };
             };
@@ -2755,6 +2789,69 @@ export interface operations {
             query?: {
                 version?: number;
             };
+            header?: never;
+            path: {
+                assignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    getTutorsHomeworkArtifact: {
+        parameters: {
+            query?: never;
             header?: never;
             path: {
                 assignmentId: string;
@@ -3001,6 +3098,12 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    assignmentId?: string;
+                    learnerId?: string;
+                    expectedVersion?: number;
+                    questionIndex?: number;
+                    forceNew?: boolean;
+                } & {
                     [key: string]: unknown;
                 };
             };
@@ -3044,6 +3147,19 @@ export interface operations {
                 };
             };
             /** @description Default Response */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3071,6 +3187,19 @@ export interface operations {
             };
             /** @description Default Response */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3160,7 +3289,7 @@ export interface operations {
             };
         };
     };
-    tutorsHomeworkSessionBySessionIdMessage: {
+    patchTutorsHomeworkSessionBySessionIdState: {
         parameters: {
             query?: never;
             header?: never;
@@ -3172,6 +3301,18 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    currentProblemNumber?: number | string;
+                    /** @enum {string} */
+                    studioPhase?: "model" | "guided" | "attempt";
+                    clientRevision?: number;
+                    clientEventId?: string;
+                    drafts?: {
+                        [key: string]: unknown;
+                    };
+                    studioPhases?: {
+                        [key: string]: unknown;
+                    };
+                } & {
                     [key: string]: unknown;
                 };
             };
@@ -3254,7 +3395,7 @@ export interface operations {
                 };
             };
             /** @description Default Response */
-            503: {
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3268,7 +3409,7 @@ export interface operations {
             };
         };
     };
-    tutorsHomeworkSessionBySessionIdComplete: {
+    tutorsHomeworkSessionBySessionIdMessage: {
         parameters: {
             query?: never;
             header?: never;
@@ -3280,6 +3421,12 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    message?: string;
+                    locale?: string;
+                    currentProblemNumber?: number | string | null;
+                    studioPhase?: string;
+                    clientEventId?: string;
+                } & {
                     [key: string]: unknown;
                 };
             };
@@ -3292,6 +3439,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -3324,6 +3484,143 @@ export interface operations {
             };
             /** @description Default Response */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    tutorsHomeworkSessionBySessionIdComplete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    problemsAttempted?: number;
+                    problemsCompleted?: number;
+                } & {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

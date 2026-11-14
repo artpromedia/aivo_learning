@@ -12,6 +12,33 @@ export function merchandiseOrderId(session){
  if(typeof id!=='string'||!(/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i).test(id))return null;
  return id;
 }
+/** A Stripe Checkout Session id shape; anything else is refused before Stripe is called. */
+export function isCheckoutSessionId(value){return typeof value==='string'&&/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(value);}
+/**
+ * B13 — the learner-safe order status view. The PERSISTED row (written by
+ * the Stripe webhook) is authoritative for `paid`/`expired`; a Stripe session
+ * that reports paid before the webhook landed is `payment_received_pending_confirmation`
+ * — a real signal, but never a confirmed order. Carries no customer fields.
+ */
+export function orderStatusView(order,session){
+ const persisted=order.status;
+ let status;
+ if(persisted==='paid')status='paid';
+ else if(persisted==='expired')status='expired';
+ else if(session?.payment_status==='paid')status='payment_received_pending_confirmation';
+ else if(session?.status==='expired')status='expired';
+ else status='pending';
+ const paidConfirmed=status==='paid';
+ return {
+  orderRef:String(order.id).slice(0,8).toUpperCase(),
+  status,
+  paidConfirmed,
+  // Totals only once payment is confirmed by the persisted record.
+  ...(paidConfirmed&&typeof order.total_cents==='number'?{totalCents:order.total_cents,currency:order.currency}:{}),
+  updatedAt:order.updated_at instanceof Date?order.updated_at.toISOString():(order.updated_at??null),
+  source:'persisted_order_record',
+ };
+}
 export function trustedClientIp(value){return typeof value==='string'?value.split(',').map(s=>s.trim()).filter(Boolean).at(-1)||null:null;}
 export function resolvePlatformCommerceConfig(env){
  const databaseUrl=env.SHOP_DATABASE_URL||env.DATABASE_URL;

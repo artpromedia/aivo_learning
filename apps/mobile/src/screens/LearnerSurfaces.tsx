@@ -32,10 +32,30 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
   const [banner, setBanner] = React.useState<string | null>(null);
 
   const capture = async (payload: Record<string, unknown>) => {
+    // B12: a math answer is bound to the attempt the task came with and scored by
+    // learning-svc (the verdict never carries the key); a retried send replays under
+    // the same Idempotency-Key. Ink / geometry are captured, never scored.
+    if (surface === "math") {
+      const data = r.data;
+      if (!data || data.state !== "ready") {
+        setBanner(t("mathUnavailable"));
+        return;
+      }
+      const response = { tickLabel: typeof payload.tickLabel === "string" ? payload.tickLabel : undefined, expr: typeof payload.expr === "string" && payload.expr ? payload.expr : undefined };
+      const key = `math-surface:${data.attemptId}:${response.tickLabel ?? response.expr ?? ""}`;
+      const res = await api.answerMathSurface(data.attemptId, { taskId: data.task.taskId, taskVersion: data.taskVersion }, response, key);
+      if (res.status === "success" && res.data) {
+        setBanner(`${res.data.description}${res.data.verdict === "correct" ? t("correct") : t("tryAgain")}`);
+        setDraft("");
+      } else {
+        setBanner(errorText(res.error, t("saveFailed")));
+        if (res.error?.code === "stale_task_version" || res.error?.code === "attempt_already_answered") r.reload();
+      }
+      return;
+    }
     const res = await api.captureSurface(learnerId, surface, payload);
     if (res.status === "success" && res.data) {
-      const outcome = res.data.correct === 1 ? t("correct") : res.data.correct === 0 ? t("tryAgain") : "";
-      setBanner(`${res.data.description}${outcome}`);
+      setBanner(res.data.description);
       setDraft("");
     } else {
       setBanner(errorText(res.error, t("saveFailed")));
@@ -63,13 +83,18 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
               <Text style={s.cardSub}>{t("savedThrough", { learnerId })}</Text>
               {surface === "scratchpad" ? (
                 <MobileScratchPad learnerId={learnerId} onBanner={setBanner} />
-              ) : surface === "math" ? (
-                <View>
-                  <Text style={s.cardTitle} testID="surface-math-problem" accessibilityRole="header">{data!.problem}</Text>
+              ) : surface === "math" && data!.state !== "ready" ? (
+                <View accessibilityLiveRegion="polite" testID="math-surface-unavailable">
                   <Text style={s.label}>{t("numberLine")}</Text>
+                  <Text style={s.note}>{t("mathUnavailable")}</Text>
+                </View>
+              ) : surface === "math" && data!.state === "ready" ? (
+                <View>
+                  <Text style={s.label}>{t("numberLine")}</Text>
+                  <Text style={s.note}>{data!.problem}</Text>
                   <View style={s.tickRow}>
-                    {(data!.ticks ?? []).map((tick) => (
-                      <Pressable key={tick} onPress={() => { setSelectedTick(tick); void capture({ tickLabel: tick, taskId: data!.taskId, taskVersion: data!.taskVersion }); }} style={[s.tick, selectedTick === tick && s.tickOn]}>
+                    {data!.ticks.map((tick) => (
+                      <Pressable key={tick} onPress={() => { setSelectedTick(tick); void capture({ tickLabel: tick }); }} style={[s.tick, selectedTick === tick && s.tickOn]}>
                         <Text style={[s.tickText, selectedTick === tick && s.tickTextOn]}>{tick}</Text>
                       </Pressable>
                     ))}
@@ -84,7 +109,7 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                 </View>
               )}
               <Pressable
-                onPress={() => void capture(surface === "math" ? { expr: draft.trim(), tickLabel: selectedTick, taskId: data!.taskId, taskVersion: data!.taskVersion } : { text: draft.trim(), chars: draft.trim().length })}
+                onPress={() => void capture(surface === "math" ? { expr: draft.trim(), tickLabel: selectedTick } : { text: draft.trim(), chars: draft.trim().length })}
                 disabled={!draft.trim() && surface !== "math"}
                 accessibilityRole="button"
                 style={[s.save, (!draft.trim() && surface !== "math") && { opacity: 0.45 }]}

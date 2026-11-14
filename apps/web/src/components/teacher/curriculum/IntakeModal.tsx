@@ -8,6 +8,11 @@
  * modal polls api.listCurriculumDocuments() (~3s, max ~60s) and narrates
  * parse progress in an aria-live=polite region; a failed parse offers a real
  * retry via api.retryCurriculumParse.
+ *
+ * The narration only ever states what the last successful status read said:
+ * a status this client does not know is not "waiting to parse", a status read
+ * that fails is said to have failed, and a file nothing could be read from
+ * says so (CONTRACT.md §2) instead of a generic parse failure.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -15,9 +20,11 @@ import { useErrorText } from "@/lib/errors/useErrorText";
 import { FileText, Upload } from "lucide-react";
 import * as api from "@/lib/api";
 import type { CurriculumRequest, CurriculumTeacherDocument } from "@/lib/api";
+import { parseExtraction } from "@/lib/api/teacher-curriculum";
 import { Badge, Button, Input, Label, Modal, Tabs, useToast } from "@/components/primitives";
 import { FieldError, Spinner } from "@/components/states";
 import { intakeErrorKey } from "./intake-errors";
+import { ExtractionFacts } from "./SourceReview";
 import { humanSize, selectClass, subjectLabel, subjectOptionFor, SUBJECT_OPTIONS, textareaClass } from "./shared";
 
 /** Client-side cap matching the server's 20 MB buffer limit. */
@@ -105,6 +112,8 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
   const [polling, setPolling] = React.useState(false);
   const [pollCount, setPollCount] = React.useState(0);
   const [retrying, setRetrying] = React.useState(false);
+  // The last status read failed or did not include this document.
+  const [statusUnavailable, setStatusUnavailable] = React.useState(false);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
 
   // Reset per open; prefill from the linked request (subject/grade/year only —
@@ -129,6 +138,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
     setPolling(false);
     setPollCount(0);
     setRetrying(false);
+    setStatusUnavailable(false);
   }, [open, linkedRequest]);
 
   // Poll the real documents list until the uploaded row is parsed or failed.
@@ -140,8 +150,9 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
     }
     const timer = window.setTimeout(async () => {
       const r = await api.listCurriculumDocuments();
+      const row = r.status === "success" ? ((r.data ?? []).find((d) => d.id === docId) ?? null) : null;
+      setStatusUnavailable(!row);
       if (r.status === "success") {
-        const row = (r.data ?? []).find((d) => d.id === docId) ?? null;
         if (row) {
           setDoc(row);
           if (row.parseStatus === "parsed") {
@@ -260,17 +271,26 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
 
   // Honest progress line for the aria-live region.
   const parseFailed = doc?.parseStatus === "failed";
+  // CONTRACT.md §2: null when this backend does not report extraction.
+  const extraction = parseExtraction((doc as { extraction?: unknown } | null)?.extraction);
+  const unreadable = parseFailed && extraction?.status === "unreadable";
   const progressText = !doc
     ? t("intake.uploading")
-    : parseFailed
-      ? t("intake.errors.parse_failed")
-      : doc.parseStatus === "parsed"
-        ? t("documents.parsed")
-        : doc.parseStatus === "parsing"
-          ? doc.extractionStatus === "extracted"
-            ? t("intake.stageParse")
-            : t("intake.stageExtract")
-          : t("documents.queued");
+    : unreadable
+      ? t("source.status.unreadable")
+      : parseFailed
+        ? t("intake.errors.parse_failed")
+        : statusUnavailable
+          ? t("intake.statusUnavailable")
+          : doc.parseStatus === "parsed"
+            ? t("documents.parsed")
+            : doc.parseStatus === "parsing"
+              ? doc.extractionStatus === "extracted"
+                ? t("intake.stageParse")
+                : t("intake.stageExtract")
+              : doc.parseStatus === "queued"
+                ? t("documents.queued")
+                : t("documents.statusUnknown");
 
   const methodItems = [
     { id: "upload", label: t("intake.upload") },
@@ -415,6 +435,11 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
             <Badge tone={parseFailed ? "error" : "info"} dot>
               {doc.fileName}
             </Badge>
+          )}
+          {extraction && (parseFailed || extraction.status === "partial") && (
+            <div className="w-full text-left">
+              <ExtractionFacts extraction={extraction} />
+            </div>
           )}
           {parseFailed && (
             <div className="flex gap-2.5">

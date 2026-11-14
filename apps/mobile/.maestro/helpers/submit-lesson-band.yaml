@@ -1,14 +1,167 @@
 # Use the visible native controls, never an answer key. The server decides
 # whether this attempt needs a retry or has armed the shell's Next button.
 #
-# Some bands keep Check disabled until the learner has worked the task: the
-# balance (x + 3 = 7) arms "x = 4, lock it in" only once x stands alone, i.e.
-# after removing a one from both pans until the left pan is empty. Exact-release
-# 43386977093 spun 40 iterations on that card on every lane because this helper
-# only acted on an ENABLED Check. Step the adjuster the way a learner would
-# until Check arms (bounded: a stepper stops at its max and disables itself).
+# Every band that submits through `band-check`, and how this helper arms it:
+#   fracline, angle, funcgraph, and the P4 kinds (fairtest, particles, atoms,
+#   forces, wave, circuit, linkdiagram, labeldiagram, design, lever, orbit,
+#   punnett, observe)
+#               Check is armed from the start (the inputs are prefilled):
+#               step an enabled adjuster once, then check.
+#   balance     Check arms once x stands alone (x + 3 = 7 arms "x = 4, lock
+#               it in" after removing a one from both pans until the left pan
+#               is empty). Exact-release 43386977093 spun 40 iterations on
+#               that card on every lane because this helper only acted on an
+#               ENABLED Check: step the adjuster the way a learner would until
+#               Check arms (bounded: a stepper stops at its max and disables
+#               itself).
+#   coordplot   the point is prefilled, but Check stays disabled until the
+#               learner TYPES the area. Exact-release 43492141321 stalled on
+#               this card on every device lane: the stepper loop maxed both
+#               adjusters (iPad: Check matched disabled 39 times, enabled
+#               never) and the area stayed empty. Type an area; the server
+#               scores it like any answer (wrong twice reaches
+#               solve-together, which arms Next).
+#   evidence    Check stays disabled until a sentence is picked: pick the
+#               first one.
+#   reader (print / hfw modes)
+#               Check stays disabled until a word is tapped, and tapping a
+#               word submits it: tap the first word.
+#   compose, organizer, trace, soundbox, annotate, listen, rehearse,
+#   converse
+#               Check is armed from the start: check.
+# A reader in any other mode (pacing, fluency, ...) renders no band-check,
+# and neither do the bands with their own submit control (mathlab math-*,
+# novaMath nova-check, the P7 kinds, science-check); this helper does
+# nothing on them.
+#
+# band-check ends its card, so on a small phone it can sit below the fold
+# while the card's inputs fill the screen. Android drops off-screen nodes,
+# and a drag that STARTS on a full-width text field does not move the lesson
+# column (exact-release 43492141321, small-phone-api30 at font scale 1.3: the
+# coordinate card's x field spanned the screen centre, where Maestro's scroll
+# starts, and twelve reveal scrolls left the screen unchanged). Reveal Check
+# with drags in the column's right gutter, outside every band field, before
+# the plain scroll.
 appId: com.aivo.mobile
 ---
+# ── typed answers ──────────────────────────────────────────────────────────
+# coordplot: type the area while Check is not armed and the field is still
+# empty, and only while the step is open (a feedback-ok/accepted/support
+# verdict arms the shell's advance; the band is locked and the shell moves
+# on).
+- runFlow:
+    when:
+      visible:
+        id: "band-coordinate-area-input"
+      notVisible:
+        id: "band-check"
+        enabled: true
+    commands:
+      - runFlow:
+          when:
+            notVisible:
+              id: "feedback-(ok|accepted|support)"
+          commands:
+            - runFlow:
+                when:
+                  notVisible:
+                    id: "band-coordinate-area-input"
+                    text: "1"
+                commands:
+                  - tapOn:
+                      id: "band-coordinate-area-input"
+                      retryTapIfNoChange: false
+                  - eraseText: 8
+                  # typing-guard-exempt: one digit into the band's controlled area field (no reorder possible), asserted below
+                  - inputText: "1"
+                  - extendedWaitUntil:
+                      visible:
+                        id: "band-coordinate-area-input"
+                        text: "1"
+                      timeout: 10000
+                  # Decimal pad, no return key: Android hideKeyboard is the
+                  # back key; on iOS tap the field's own label (above the
+                  # field, never under the keyboard; a plain label is not a
+                  # touch target, so the lesson column takes the tap and
+                  # dismisses the keyboard).
+                  - runFlow:
+                      when:
+                        platform: Android
+                      commands:
+                        - hideKeyboard
+                  - runFlow:
+                      when:
+                        platform: iOS
+                      commands:
+                        - tapOn:
+                            id: "band-coordinate-area-label"
+                            retryTapIfNoChange: false
+                  - waitForAnimationToEnd:
+                      timeout: 3000
+# evidence: pick the first sentence while Check is not armed.
+- runFlow:
+    when:
+      visible:
+        id: "band-evidence-option-0"
+        enabled: true
+      notVisible:
+        id: "band-check"
+        enabled: true
+    commands:
+      - tapOn:
+          id: "band-evidence-option-0"
+          enabled: true
+          retryTapIfNoChange: false
+
+# reader (print / hfw): tapping the first word is the answer.
+- runFlow:
+    when:
+      visible:
+        id: "band-reader-word-0-0"
+        enabled: true
+      notVisible:
+        id: "band-check"
+        enabled: true
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: "band-check"
+              enabled: false
+          commands:
+            - tapOn:
+                id: "band-reader-word-0-0"
+                enabled: true
+                retryTapIfNoChange: false
+
+# ── reveal band-check below the fold ───────────────────────────────────────
+- runFlow:
+    when:
+      visible:
+        id: "band-(adjuster-.*-increment|coordinate-(x|y|area)-input|angle-input|function-(slope|intercept)-input|evidence-option-0)"
+      notVisible:
+        id: "band-check"
+    commands:
+      - repeat:
+          times: 6
+          while:
+            notVisible:
+              id: "band-check"
+          commands:
+            - swipe:
+                start: "97%, 70%"
+                end: "97%, 40%"
+                duration: 800
+      # A tablet centres a narrower column, where the gutter can lie outside
+      # the scroll view: fall back to the plain scroll.
+      - scrollUntilVisible:
+          element:
+            id: "band-check"
+          direction: DOWN
+          timeout: 10000
+          optional: true
+
+# ── stepper-armed bands ────────────────────────────────────────────────────
 - runFlow:
     when:
       visible:
@@ -30,6 +183,8 @@ appId: com.aivo.mobile
                 enabled: true
                 index: 0
                 retryTapIfNoChange: false
+
+# ── submit ─────────────────────────────────────────────────────────────────
 - runFlow:
     when:
       visible:

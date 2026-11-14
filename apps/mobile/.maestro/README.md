@@ -86,9 +86,17 @@ and learner-scoped content assertions; finding a chip alone does not prove a swi
 
 The completion, recovery and Lesson Lock walks handle both `lesson-*` controls
 and native `band-check` activities. They use `helpers/submit-lesson-band.yaml`
-for initial and retry attempts, adjusting an enabled visible stepper when
-available and submitting through the normal server-scored Check action. Never
-read an answer key or bypass the server verdict. The recovery walk still stops
+for initial and retry attempts. It arms a disabled Check the way a learner
+would (steps an adjuster, types an area into the coordinate plane, picks the
+first evidence sentence or the first word of a print reader), reveals a Check
+below the fold with drags in the column's right gutter (a drag that starts on
+a text field does not scroll on Android), and submits through the normal
+server-scored Check action. The header of the helper lists every band kind
+and how it is armed. Never read an answer key or bypass the server verdict.
+
+`helpers/reveal-lesson-start.yaml` declines a resume offer and reveals the
+welcome card's Start on every form factor; the caller taps it and asserts the
+step root. The recovery walk still stops
 at `lesson-finish-armed` before taking the device offline.
 
 A step can mount a teaching studio in place of the shell's controls. Each walk

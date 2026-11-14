@@ -1,0 +1,6931 @@
+{
+ "kind": "aivo.k12-coverage-report-shard/2",
+ "subject": "engineering",
+ "entries": [
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.point-to-problem",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.point-to-problem"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.point-to-problem",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.signal-a-need",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.signal-a-need"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.signal-a-need",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.defining-problems.prek.spot-the-gap",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.spot-the-gap"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-fall-2026",
+       "skillId": "aivo.engineering.prek.spot-the-gap",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.choose-material-fix",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.choose-material-fix"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-fall-2026",
+       "skillId": "aivo.engineering.prek.choose-material-fix",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.imitate-modeled-fix",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.imitate-modeled-fix"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.imitate-modeled-fix",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.developing-solutions.prek.try-another-way",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.try-another-way"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.try-another-way",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.make-block-bridge",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.make-block-bridge"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.make-block-bridge",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.rebuild-wider-base",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.rebuild-wider-base"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-protocols-fall-2026",
+       "skillId": "aivo.engineering.prek.rebuild-wider-base",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-protocols-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.prek.stack-five-tower",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "PreK",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.prek.stack-five-tower"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-prek-fall-2026",
+       "skillId": "aivo.engineering.prek.stack-five-tower",
+       "gradeBand": "PRE_K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-prek-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-1",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.engineering.k.ets1",
+      "ngss.k-2-ets1-1.observations"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template_and_pack",
+     "templateIds": [
+      "forge.stage-handoff.v1"
+     ],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-k-fall-2026",
+       "skillId": "ngss.engineering.k.ets1",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal",
+      "template:exit",
+      "template:guided",
+      "template:mcq"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "forge.stage-handoff.v1"
+     ],
+     "resolverBoundPacks": [
+      "stem-engineering-k-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "forge.stage-handoff.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-2",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.engineering.1.ets1",
+      "ngss.k-2-ets1-2.shape-function"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template",
+     "templateIds": [
+      "forge.all-tutors.v1"
+     ],
+     "packLoops": []
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "template:exit",
+      "template:guided",
+      "template:manipulate",
+      "template:mcq"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "forge.all-tutors.v1"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "forge.all-tutors.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.copy-structure-model",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.k.copy-structure-model"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-k-lessons-fall-2026",
+       "skillId": "aivo.engineering.k.copy-structure-model",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-k-lessons-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.enclose-toy-animal",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.k.enclose-toy-animal"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-k-lessons-fall-2026",
+       "skillId": "aivo.engineering.k.enclose-toy-animal",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-k-lessons-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.k.pick-steady-base",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.k.pick-steady-base"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-k-lessons-fall-2026",
+       "skillId": "aivo.engineering.k.pick-steady-base",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:aac_symbol",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-k-lessons-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.k-2-ets1-3",
+   "subject": "engineering",
+   "subDomain": "testing-optimizing",
+   "grade": "K",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.engineering.2.ets1",
+      "ngss.k-2-ets1-3.test-results"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-k-fall-2026",
+       "skillId": "ngss.engineering.2.ets1",
+       "gradeBand": "K",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-k-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.lever-lift-books",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "1",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.1.lever-lift-books"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.ramp-beats-lifting",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "1",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.1.ramp-beats-lifting"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.1.roll-on-rollers",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "1",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.1.roll-on-rollers"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.fold-standing-paper",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "1",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.1.fold-standing-paper"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.pass-shake-test",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "1",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.1.pass-shake-test"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.1.triangle-vs-square",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "1",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.1.triangle-vs-square"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.compare-ramp-steepness",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "2",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.2.compare-ramp-steepness"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.find-best-pivot",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "2",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.2.find-best-pivot"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.2.raise-with-pulley",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "2",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.2.raise-with-pulley"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.fold-paper-bridge",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "2",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.2.fold-paper-bridge"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.test-base-width",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "2",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.2.test-base-width"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.2.tube-column-book",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "2",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.2.tube-column-book"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.build-paperclip-switch",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.build-paperclip-switch"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.light-first-bulb",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.light-first-bulb"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.3.sort-conductors",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.sort-conductors"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-1",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.eng.3-5.ets1-1"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template",
+     "templateIds": [
+      "forge.build-a-strong-bridge.v1"
+     ],
+     "packLoops": []
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "template:exit",
+      "template:guided",
+      "template:mcq",
+      "template:order"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "forge.build-a-strong-bridge.v1"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "forge.build-a-strong-bridge.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-2",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.eng.3-5.ets1-2",
+      "ngss.eng.depth.4.compare-solutions",
+      "ngss.eng.depth.5.communicate-solution"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-3-5-fall-2026:no_usable_content; forge-engineering-3-5-starter:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.label-six-machines",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.label-six-machines"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.measure-ramp-force",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.measure-ramp-force"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.3.record-lever-force",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.record-lever-force"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.plan-then-build",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.plan-then-build"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.reinforce-weak-point",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.reinforce-weak-point"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.3.span-stick-bridge",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.3.span-stick-bridge"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.3-5-ets1-3",
+   "subject": "engineering",
+   "subDomain": "testing-optimizing",
+   "grade": "3",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.eng.3-5.ets1-3.iterate",
+      "ngss.eng.3-5.ets1-3.test",
+      "ngss.eng.depth.4.controlled-test",
+      "ngss.eng.depth.4.failure-points",
+      "ngss.eng.depth.5.evidence-improve",
+      "ngss.eng.depth.5.full-cycle"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "template",
+     "templateIds": [
+      "forge.bridge-test-lab.v1"
+     ],
+     "packLoops": []
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "template:exit",
+      "template:guided",
+      "template:mcq",
+      "template:order"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true,
+     "templateReview": "registry_sealed_authored_content (no separate reviewer attestation tracked)"
+    },
+    "runtime": {
+     "complete": true,
+     "templatesInGuardRange": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    "lesson": {
+     "complete": true,
+     "templateIds": [
+      "forge.bridge-test-lab.v1"
+     ]
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.compare-series-parallel",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.compare-series-parallel"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.draw-then-build",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.draw-then-build"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.4.find-circuit-fault",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.find-circuit-fault"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.build-lever-classes",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.build-lever-classes"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.halve-pull-pulley",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.halve-pull-pulley"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.4.wrap-ramp-screw",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.wrap-ramp-screw"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.compare-load-positions",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.compare-load-positions"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.measure-bracing-gain",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.measure-bracing-gain"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.4.tallest-straw-tower",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "4",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.4.tallest-straw-tower"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.test-polarity",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.test-polarity"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.wind-electromagnet",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.wind-electromagnet"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.5.wire-quiz-board",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.wire-quiz-board"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.build-compound-machine",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.build-compound-machine"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.compute-ramp-advantage",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.compute-ramp-advantage"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.5.show-force-distance-trade",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.show-force-distance-trade"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.build-to-budget",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.build-to-budget"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.graph-beam-sag",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.graph-beam-sag"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.5.rank-bridge-types",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "5",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.5.rank-bridge-types"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.predict-bulb-brightness",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.predict-bulb-brightness"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.spot-electrical-hazards",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.spot-electrical-hazards"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.6.use-multimeter",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.use-multimeter"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-1",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.ms-ets1-1",
+      "ngss.ms-ets1-1.impact-limits"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-6-8-fall-2026",
+       "skillId": "ngss.ms-ets1-1.impact-limits",
+       "gradeBand": "6",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:gesture",
+      "pack:manipulation",
+      "pack:pointing",
+      "pack:selection",
+      "pack:single_word",
+      "pack:verbal"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-6-8-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-4",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.ms-ets1-4",
+      "ngss.ms-ets1-4.data-model"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.compare-ideal-actual",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.compare-ideal-actual"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.compute-ramp-efficiency",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.compute-ramp-efficiency"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.6.predict-gear-train",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.predict-gear-train"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.build-cantilever",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.build-cantilever"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.label-tension-compression",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.label-tension-compression"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.6.predict-tipping-point",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.6.predict-tipping-point"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-2",
+   "subject": "engineering",
+   "subDomain": "testing-optimizing",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.ms-ets1-2",
+      "ngss.ms-ets1-2.constraint-screen"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.ms-ets1-3",
+   "subject": "engineering",
+   "subDomain": "testing-optimizing",
+   "grade": "6",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.ms-ets1-3"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.build-voltage-divider",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.build-voltage-divider"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.dim-with-resistance",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.dim-with-resistance"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.7.verify-ohms-law",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.verify-ohms-law"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.analyze-bicycle-gears",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.analyze-bicycle-gears"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.chain-three-machines",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.chain-three-machines"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.7.measure-torque-arm",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.measure-torque-arm"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.compare-column-sections",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.compare-column-sections"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.raise-strength-ratio",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.raise-strength-ratio"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.7.survive-shake-table",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "7",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.7.survive-shake-table"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.build-sensor-circuit",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.build-sensor-circuit"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.compute-equivalent-resistance",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.compute-equivalent-resistance"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.8.size-led-resistor",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "partial_loop",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.size-led-resistor"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "bound pack lacks a full planner loop: stem-engineering-6-8-fall-2026:no_usable_content"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.judge-machine-designs",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.judge-machine-designs"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.multiply-stage-advantage",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.multiply-stage-advantage"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.simple-machines.8.spec-predict-verify",
+   "subject": "engineering",
+   "subDomain": "simple-machines",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.spec-predict-verify"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.meet-three-constraints",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.meet-three-constraints"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.sketch-beam-forces",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.sketch-beam-forces"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.8.trace-load-path",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "8",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.8.trace-load-path"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.breadboard-from-schematic",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.9.breadboard-from-schematic"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.check-power-ratings",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.9.check-power-ratings"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.9.graph-capacitor-charge",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.9.graph-capacitor-charge"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-1",
+   "subject": "engineering",
+   "subDomain": "defining-problems",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.hs-ets1-1.stem"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-9-12-fall-2026",
+       "skillId": "ngss.hs-ets1-1.stem",
+       "gradeBand": "9",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:pointing",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-9-12-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-2",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.hs-ets1-2.integrated-design"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-4",
+   "subject": "engineering",
+   "subDomain": "developing-solutions",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.hs-ets1-4.stem"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-9-12-fall-2026",
+       "skillId": "ngss.hs-ets1-4.stem",
+       "gradeBand": "9",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:pointing",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-9-12-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.rank-tensile-strength",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.9.rank-tensile-strength"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.resolve-member-forces",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.9.resolve-member-forces"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.9.size-roof-truss",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.9.size-roof-truss"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.ngss.hs-ets1-3",
+   "subject": "engineering",
+   "subDomain": "testing-optimizing",
+   "grade": "9",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": true,
+   "depthClassification": "complete",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "ngss.hs-ets1-3.stem"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": true,
+     "binding": "pack_bound",
+     "templateIds": [],
+     "packLoops": [
+      {
+       "packId": "stem-engineering-9-12-fall-2026",
+       "skillId": "ngss.hs-ets1-3.stem",
+       "gradeBand": "9",
+       "levels": [
+        "STANDARD",
+        "SUPPORTED",
+        "LOW_VERBAL",
+        "NON_VERBAL",
+        "PRE_SYMBOLIC"
+       ]
+      }
+     ]
+    },
+    "renderer": {
+     "complete": true,
+     "modes": [
+      "pack:drawing",
+      "pack:eye_gaze",
+      "pack:gesture",
+      "pack:pointing",
+      "pack:selection"
+     ]
+    },
+    "scoring": {
+     "complete": true
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": true,
+     "resolverBoundPacks": [
+      "stem-engineering-9-12-fall-2026"
+     ]
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.apply-kirchhoff-laws",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "10",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.10.apply-kirchhoff-laws"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.solve-resistor-networks",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "10",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.10.solve-resistor-networks"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.10.transistor-as-switch",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "10",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.10.transistor-as-switch"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.apply-safety-factor",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "10",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.10.apply-safety-factor"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.compute-column-stress",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "10",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.10.compute-column-stress"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.10.method-of-joints",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "10",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.10.method-of-joints"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.read-scope-waveform",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.11.read-scope-waveform"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.simulate-then-build",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.11.simulate-then-build"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.11.verify-gate-truth-tables",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.11.verify-gate-truth-tables"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.draw-moment-diagrams",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.11.draw-moment-diagrams"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.estimate-environment-loads",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.11.estimate-environment-loads"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.11.simulate-bridge-designs",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "11",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.11.simulate-bridge-designs"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.capstone-electronic-device",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "12",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.12.capstone-electronic-device"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.debug-systematically",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "12",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.12.debug-systematically"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.circuits.12.program-microcontroller-io",
+   "subject": "engineering",
+   "subDomain": "circuits",
+   "grade": "12",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.12.program-microcontroller-io"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.capstone-structure-build",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "12",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.12.capstone-structure-build"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.defend-design-review",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "12",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.12.defend-design-review"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  },
+  {
+   "id": "u.engineering.aivo.structures.12.optimize-weight-strength",
+   "subject": "engineering",
+   "subDomain": "structures",
+   "grade": "12",
+   "excludedApproved": false,
+   "excludedProposed": false,
+   "complete": false,
+   "depthClassification": "mapping_only",
+   "layers": {
+    "catalogue": {
+     "complete": true
+    },
+    "skill": {
+     "complete": true,
+     "skillIds": [
+      "aivo.engineering.12.optimize-weight-strength"
+     ]
+    },
+    "prerequisites": {
+     "complete": true
+    },
+    "items": {
+     "complete": true
+    },
+    "instruction": {
+     "complete": false,
+     "binding": "none",
+     "templateIds": [],
+     "packLoops": [],
+     "reason": "no authored template binds a covering skill and no runtime-bound pack composes a planner loop"
+    },
+    "renderer": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "scoring": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "reviewed": {
+     "complete": true
+    },
+    "runtime": {
+     "complete": false,
+     "reason": "blocked: no crediting instruction"
+    },
+    "lesson": {
+     "complete": false,
+     "reason": "no authored template binds a covering skill"
+    },
+    "quality": {
+     "complete": true
+    }
+   }
+  }
+ ]
+}

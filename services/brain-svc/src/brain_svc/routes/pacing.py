@@ -112,6 +112,14 @@ from brain_svc.services.pacing_engine import (
     normalize_uploaded_scope,
     validate_calendar_payload,
 )
+from brain_svc.services.pacing_receipts import (
+    OPEN_STATUSES as RECEIPT_OPEN_STATUSES,
+    advance_receipt,
+    load_receipt_by_key,
+    receipt_view,
+    reconcile_receipts,
+    schedule_receipt_advance,
+)
 from brain_svc.services.pacing_refresh import (
     REFRESH_REASONS,
     EmptyStoredScope,
@@ -1108,6 +1116,56 @@ async def compute_version_unit_pacing(
     return result
 
 
+async def _refresh_batch(*args, **kwargs):
+    """Late-bound batch refresh, so the receipt fan-out uses whatever
+    ``refresh_learners_pacing`` this module currently holds (the test seam)."""
+    return await refresh_learners_pacing(*args, **kwargs)
+
+
+async def _advance_pacing_receipt(db: Session, receipt_id: str, *, takeover: bool) -> dict | None:
+    """SG11: run the request-path slice of a receipt's fan-out and leave the
+    remainder to a background task on this pod. Never raises. The RECEIPT is
+    the durable record — a restart drops the task, the lease expires and
+    reconciliation (or a replayed delivery) resumes from the receipt."""
+    try:
+        factory = session_factory_for(db)
+        out = await advance_receipt(
+            factory,
+            receipt_id,
+            refresh=_refresh_batch,
+            limit=_inline_refresh_limit(),
+            takeover=takeover,
+            hold_lease=True,
+        )
+        if out is None or out.get("receipt") is None:
+            return None
+        if (
+            out["receipt"]["status"] in RECEIPT_OPEN_STATUSES
+            and out["receipt"]["detail"] == "fan_out_in_progress"
+            and out["receipt"]["learners"]["pending"] > 0
+        ):
+            schedule_receipt_advance(factory, receipt_id, refresh=_refresh_batch)
+        return out
+    except Exception as exc:
+        db.rollback()
+        logger.warning("pacing receipt fan-out failed: %s", type(exc).__name__)
+        inc_counter(
+            "brain_pacing_refresh_total",
+            {"reason": "curriculum_published", "outcome": "hook_failed"},
+        )
+        return None
+
+
+def _receipt_summary(view: dict) -> dict:
+    return {
+        "receiptId": view["receiptId"],
+        "status": view["status"],
+        "detail": view["detail"],
+        "learners": view["learners"],
+        "appliedAt": view["appliedAt"],
+    }
+
+
 class CurriculumEventEnvelope(BaseModel):
     eventType: str | None = None
     payload: dict | None = None
@@ -1128,6 +1186,12 @@ async def ingest_curriculum_event(
     here. Contract: 2xx = applied (or replayed — same thing to the
     producer), 4xx = the payload can never succeed (dead-letter), 5xx =
     store trouble (retry with backoff).
+
+    SG11: that 2xx means the EVENT was accepted, not that pacing was applied
+    for every learner. The response's ``pacingReceipt`` carries the durable
+    state of the fan-out (``pending`` / ``applied`` / ``failed`` /
+    ``superseded``); a replayed delivery whose fan-out never finished
+    resumes it instead of answering as if it were done.
     """
     if auth.role != "service":
         raise HTTPException(status_code=403, detail="internal route: service callers only")
@@ -1175,6 +1239,29 @@ async def ingest_curriculum_event(
         },
     )
     pacing_refresh = None
+    receipt_ref = outcome.get("pacingReceipt") or None
+    receipt_view_out: dict | None = None
+    if outcome.get("replayed") and receipt_ref:
+        # SG11: a replay is NOT "done" just because the event was applied
+        # once. If the first delivery's fan-out never finished (pod restart,
+        # failed refresh), resume it from the durable receipt. A live lease
+        # means another worker is already on it — report, do not stampede.
+        try:
+            stored = load_receipt_by_key(db, idem[:160])
+            db.rollback()
+        except Exception as exc:
+            db.rollback()
+            logger.warning("pacing receipt lookup failed: %s", type(exc).__name__)
+            stored = None
+        if stored is not None:
+            receipt_view_out = receipt_view(stored)
+            if receipt_view_out["status"] in RECEIPT_OPEN_STATUSES:
+                resumed = await _advance_pacing_receipt(
+                    db, receipt_view_out["receiptId"], takeover=False
+                )
+                if resumed is not None:
+                    receipt_view_out = resumed["receipt"]
+                    pacing_refresh = {**resumed["refresh"], "degraded": None, "resumed": True}
     if not outcome.get("replayed"):
         if outcome.get("plansFlagged"):
             inc_counter(
@@ -1186,18 +1273,42 @@ async def ingest_curriculum_event(
         # governs — a missing plan is built from the published version, a
         # flagged one re-laid. After the event commit, best effort: the
         # event itself is applied either way.
-        try:
-            refresh_ids, refresh_subject = pacing_refresh_targets(
-                db, event_type=envelope.eventType, payload=envelope.payload
+        awaiting_effective = bool(
+            receipt_ref and receipt_ref.get("detail") == "awaiting_effective_date"
+        )
+        if receipt_ref and not awaiting_effective:
+            # SG11: the fan-out is driven by (and recorded on) the durable
+            # receipt opened in the event transaction. A receipt that event
+            # transaction already closed (no learners / stale) has nothing
+            # to advance.
+            advanced = (
+                await _advance_pacing_receipt(db, str(receipt_ref["receiptId"]), takeover=True)
+                if receipt_ref.get("status") in RECEIPT_OPEN_STATUSES
+                else None
             )
-        except Exception as exc:
-            db.rollback()
-            logger.warning("pacing refresh fan-out failed: %s", type(exc).__name__)
-            refresh_ids, refresh_subject = [], None
-        if refresh_ids:
-            pacing_refresh = await _refresh_pacing_best_effort(
-                db, refresh_ids, reason="curriculum_published", subject=refresh_subject
-            )
+            if advanced is not None:
+                receipt_view_out = advanced["receipt"]
+                if advanced["refresh"]["learners"] or advanced["refresh"]["deferred"]:
+                    pacing_refresh = {**advanced["refresh"], "degraded": None}
+        elif not outcome.get("stale"):
+            # Either no receipt could be recorded (store predates 0406 —
+            # status surfaces say "unknown"), or the assignment is scheduled
+            # for a future date: the existing best-effort refresh still runs
+            # now (it re-lays the plans this event flagged against whatever
+            # governs TODAY), and the receipt stays ``pending`` until the
+            # effective date, when reconciliation applies it.
+            try:
+                refresh_ids, refresh_subject = pacing_refresh_targets(
+                    db, event_type=envelope.eventType, payload=envelope.payload
+                )
+            except Exception as exc:
+                db.rollback()
+                logger.warning("pacing refresh fan-out failed: %s", type(exc).__name__)
+                refresh_ids, refresh_subject = [], None
+            if refresh_ids:
+                pacing_refresh = await _refresh_pacing_best_effort(
+                    db, refresh_ids, reason="curriculum_published", subject=refresh_subject
+                )
         await emit_brain_audit(
             event_type="PACING_CURRICULUM_EVENT_APPLIED",
             tenant_id=(
@@ -1221,11 +1332,57 @@ async def ingest_curriculum_event(
                     if pacing_refresh
                     else {}
                 ),
+                **(
+                    {
+                        "pacingReceiptId": receipt_view_out["receiptId"],
+                        "pacingReceiptStatus": receipt_view_out["status"],
+                    }
+                    if receipt_view_out
+                    else {}
+                ),
             },
         )
+    response = dict(outcome)
+    if receipt_view_out is not None:
+        # The CURRENT durable state, not the snapshot stored with the event.
+        response["pacingReceipt"] = _receipt_summary(receipt_view_out)
     if pacing_refresh is not None:
-        return {**outcome, "pacingRefresh": pacing_refresh}
-    return outcome
+        response["pacingRefresh"] = pacing_refresh
+    return response
+
+
+class PacingReceiptReconcileRequest(BaseModel):
+    maxReceipts: int = Field(default=25, ge=1, le=200)
+    learnerLimit: int = Field(default=500, ge=1, le=5000)
+
+
+@router.post("/internal/pacing-receipts/reconcile")
+async def reconcile_pacing_receipts_route(
+    body: PacingReceiptReconcileRequest | None = None,
+    db: Session = Depends(get_db),
+    auth: AuthClaims = Depends(require_auth),
+):
+    """SG11: run one reconciliation pass over OPEN pacing application
+    receipts (unfinished, failed, or scheduled ones whose effective date
+    arrived). The same pass the in-process loop runs every few minutes;
+    exposed so an operator or a scheduler can drive it. Service callers
+    only. Idempotent."""
+    if auth.role != "service":
+        raise HTTPException(status_code=403, detail="internal route: service callers only")
+    req = body or PacingReceiptReconcileRequest()
+    try:
+        return await reconcile_receipts(
+            session_factory_for(db),
+            refresh=_refresh_batch,
+            max_receipts=req.maxReceipts,
+            learner_limit=req.learnerLimit,
+        )
+    except Exception as exc:
+        db.rollback()
+        logger.exception("pacing receipt reconciliation failed")
+        raise HTTPException(
+            status_code=503, detail="pacing receipt reconciliation failed; retry"
+        ) from exc
 
 
 class PacingRefreshEnvelope(BaseModel):

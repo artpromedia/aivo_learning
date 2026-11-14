@@ -4105,105 +4105,6 @@
     {
      "subject": "social",
      "level": "K",
-     "subDomain": "relationship-skills",
-     "universeEntry": "u.social.aivo.relationship-skills.k.ask-to-join-play",
-     "skillId": "aivo.sel.k.ask-to-join-play",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a play scenario or role-play, asks to join using speech, sign, an AAC symbol, or by holding out a prop, then waits for the group's answer",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Picks the asking move (words, symbol card, or offered prop) that fits the game shown in a picture scenario",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "responsible-decision-making",
-     "universeEntry": "u.social.aivo.responsible-decision-making.k.pick-a-pictured-fix",
-     "skillId": "aivo.sel.k.pick-a-pictured-fix",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shown a small-problem picture (a ripped paper, a dried-out marker) with two fix cards, points to or names one fix and tries it",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Matches a fix card to a new small-problem picture of the same kind",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "responsible-decision-making",
-     "universeEntry": "u.social.aivo.responsible-decision-making.k.stay-with-choice",
-     "skillId": "aivo.sel.k.stay-with-choice",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Picks a center or activity from a choice board and stays with it until the visual timer ends, with adult support as needed",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Shows or tells the chosen activity when asked mid-session, without switching centers",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
      "subDomain": "self-awareness",
      "universeEntry": "u.social.aivo.self-awareness.k.five-feeling-checkin",
      "skillId": "casel.k2.self_awareness.feelings",
@@ -4231,6 +4132,7 @@
      "boundPackIds": [
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "sel-prek-fall-2026",
       "sel-prek-protocols-fall-2026",
       "harmony-sel-k2-starter"
@@ -4239,241 +4141,6 @@
       "harmony.stage-handoff.v1",
       "harmony.all-tutors.v1"
      ]
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "self-awareness",
-     "universeEntry": "u.social.aivo.self-awareness.k.show-likes-dislikes",
-     "skillId": "aivo.sel.k.show-likes-dislikes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sorts familiar activity cards under a thumbs-up or thumbs-down spot to show own likes and dislikes",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Picks a liked activity from a choice board when offered free-choice time",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "self-awareness",
-     "universeEntry": "u.social.aivo.self-awareness.k.sort-situation-feelings",
-     "skillId": "aivo.sel.k.sort-situation-feelings",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Places situation cards (lost toy, birthday, loud noise) under the feeling face that usually goes with each one",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Picks the matching feeling symbol when a familiar situation is acted out or described",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "self-management",
-     "universeEntry": "u.social.aivo.self-management.k.ask-break-with-card",
-     "skillId": "aivo.sel.k.ask-break-with-card",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "When an activity feels too hard or too loud, hands a break card or presses a break symbol before walking away",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Comes back to the activity when the break ends, with adult support as needed",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "self-management",
-     "universeEntry": "u.social.aivo.self-management.k.switch-on-signal",
-     "skillId": "aivo.sel.k.switch-on-signal",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Stops the current activity at the clean-up signal and begins putting materials away while the visual timer runs",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Moves to the next activity area after cleanup with no more than one reminder",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "social-awareness",
-     "universeEntry": "u.social.aivo.social-awareness.k.choose-helping-action",
-     "skillId": "aivo.sel.k.choose-helping-action",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Shown a picture of a child who needs help (fell down, dropped crayons), selects the helping-action card that fits (get a bandage, help pick up, get the teacher)",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Acts out or points to the chosen help in a role-play with a puppet or partner",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "social-awareness",
-     "universeEntry": "u.social.aivo.social-awareness.k.match-classmate-feeling",
-     "skillId": "casel.k2.social_awareness.perspective",
-     "graphStatus": "legacy",
-     "classification": "partial_loop",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "During a circle-time feelings game, matches a feeling card to a classmate's real face or body",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to the feeling face that fits a character after watching a short acted scene",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "bound pack lacks a full planner loop: sel-k-fall-2026:no_usable_content; sel-k2-fall-2026:no_usable_content; harmony-sel-k2-starter:no_usable_content"
-     ],
-     "reviewedTeachingPacks": [
-      "harmony-sel-k2-starter",
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026"
-     ],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "social",
-     "level": "K",
-     "subDomain": "social-awareness",
-     "universeEntry": "u.social.aivo.social-awareness.k.same-different-sort",
-     "skillId": "aivo.sel.k.same-different-sort",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With a partner, sorts both children's like-and-dislike cards into a same pile and a different pile",
-       "slotsMissing": []
-      },
-      {
-       "index": 1,
-       "text": "Points to or names one like that is the same for both partners and one that is different",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "sel-k-fall-2026",
-      "sel-k2-fall-2026",
-      "sel-prek-fall-2026",
-      "sel-prek-protocols-fall-2026",
-      "harmony-sel-k2-starter"
-     ],
-     "templates": []
     },
     {
      "subject": "social",
@@ -4504,6 +4171,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4537,6 +4205,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4570,6 +4239,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4603,6 +4273,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4636,6 +4307,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4669,6 +4341,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4702,6 +4375,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": [
@@ -4737,6 +4411,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4770,6 +4445,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4803,6 +4479,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4836,6 +4513,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4869,6 +4547,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4902,6 +4581,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4935,6 +4615,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -4968,6 +4649,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5001,6 +4683,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5034,6 +4717,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5067,6 +4751,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5100,6 +4785,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5133,6 +4819,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5166,6 +4853,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5199,6 +4887,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5232,6 +4921,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5265,6 +4955,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5298,6 +4989,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5331,6 +5023,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5364,6 +5057,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5397,6 +5091,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5430,6 +5125,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []
@@ -5463,6 +5159,7 @@
       "sel-prek-protocols-fall-2026",
       "sel-k-fall-2026",
       "sel-k2-fall-2026",
+      "sel-k-lessons-fall-2026",
       "harmony-sel-k2-starter"
      ],
      "templates": []

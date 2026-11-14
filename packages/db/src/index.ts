@@ -74,6 +74,7 @@ export * from "./governed-profile.js";
 export * from "./lead-intake.js";
 export * from "./admin-operations.js";
 export * from "./curriculum-publication.js";
+export * from "./weekly-plan-objectives.js";
 export * from "./holiday-learning.js";
 export * from "./tenant-context.js";
 export * from "./audit-chain-verify.js";

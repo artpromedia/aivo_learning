@@ -24,9 +24,12 @@ export function PlanConflictResolution({
   const [state, setState] = React.useState<"idle" | "saving" | "failed">("idle");
 
   async function pick(keep: "this" | "existing") {
-    if (state === "saving") return;
+    if (state === "saving" || !existing) return;
     setState("saving");
-    const result = await resolveWeeklyPlanConflict(plan.id, keep);
+    const result = await resolveWeeklyPlanConflict(plan.id, keep, {
+      otherPlanId: existing.id,
+      expectedRevisions: { [plan.id]: plan.revision, [existing.id]: existing.revision },
+    });
     if (result.status === "success" && result.data) {
       setState("idle");
       onResolved();
@@ -44,7 +47,7 @@ export function PlanConflictResolution({
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <button
           type="button"
-          disabled={state === "saving"}
+          disabled={state === "saving" || !existing}
           onClick={() => void pick("this")}
           className="min-h-[44px] rounded-input border border-default bg-card px-4 text-left text-sm font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
         >
@@ -55,7 +58,7 @@ export function PlanConflictResolution({
         </button>
         <button
           type="button"
-          disabled={state === "saving"}
+          disabled={state === "saving" || !existing}
           onClick={() => void pick("existing")}
           className="min-h-[44px] rounded-input border border-default bg-card px-4 text-left text-sm font-bold text-ink hover:bg-slate-50 disabled:opacity-60"
         >
@@ -65,6 +68,9 @@ export function PlanConflictResolution({
           </span>
         </button>
       </div>
+      {!existing && (
+        <p className="mt-2 text-xs text-muted-strong">{t("existingUnavailable")}</p>
+      )}
       {state === "failed" && (
         <p role="alert" className="mt-2 text-xs font-bold text-rose-700">
           {t("failed")}

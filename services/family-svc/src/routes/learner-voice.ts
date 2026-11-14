@@ -279,6 +279,52 @@ function reflectionView(row: any) {
   };
 }
 
+/**
+ * B14: one typed review state per share, so a client never has to combine
+ * `status` and `ackStatus` itself. `pending_review` = active and no adult has
+ * acknowledged it yet; `routed_for_review` = an adult sent it on to a
+ * reviewer; `acknowledged`; `revoked`. Pure; exported for tests.
+ */
+export type ShareReviewState = "pending_review" | "acknowledged" | "routed_for_review" | "revoked";
+export function shareReviewState(row: { status?: string | null; ackStatus?: string | null }): ShareReviewState {
+  if (row.status === "revoked") return "revoked";
+  if (row.ackStatus === "acknowledged") return "acknowledged";
+  if (row.ackStatus === "routed_for_review") return "routed_for_review";
+  return "pending_review";
+}
+
+/**
+ * B14: the typed availability of each learner expression mode for a
+ * contributor. Voice has no audio shares — a `speech_transcript` expression
+ * is text the DEVICE transcribed, so the one capability the server can name
+ * is the microphone permission the device must grant (`requires_permission`,
+ * never a silent fall back to typing labelled as speech). `adult_scribed` is
+ * recorded only by an adult helping the learner: for a learner token it is
+ * `unavailable` with the reason, not hidden. Pure; exported for tests.
+ */
+export type ExpressionModeState = "available" | "requires_permission" | "unavailable";
+export interface ExpressionModeStatus {
+  mode: "text" | "speech_transcript" | "picture" | "selection" | "aac_symbols" | "adult_scribed";
+  state: ExpressionModeState;
+  reason: string | null;
+  source: "contract" | "device";
+  retryable: boolean;
+  permission?: "microphone";
+}
+export function expressionModeStates(contributorKind: VoiceContributorKind): ExpressionModeStatus[] {
+  const available = (mode: ExpressionModeStatus["mode"]): ExpressionModeStatus => ({ mode, state: "available", reason: null, source: "contract", retryable: false });
+  return [
+    available("text"),
+    { mode: "speech_transcript", state: "requires_permission", reason: "microphone_permission", source: "device", retryable: false, permission: "microphone" },
+    available("picture"),
+    available("selection"),
+    available("aac_symbols"),
+    contributorKind === "adult_assisted"
+      ? available("adult_scribed")
+      : { mode: "adult_scribed", state: "unavailable", reason: "adult_assisted_only", source: "contract", retryable: false },
+  ];
+}
+
 function shareView(row: any, opts: { forLearner: boolean }) {
   return {
     id: row.id,
@@ -289,6 +335,8 @@ function shareView(row: any, opts: { forLearner: boolean }) {
     preview: row.preview,
     status: row.status,
     ackStatus: row.ackStatus,
+    // B14: additive typed state (pending_review | acknowledged | routed_for_review | revoked).
+    reviewState: shareReviewState(row),
     acknowledgedAt: iso(row.acknowledgedAt),
     createdByKind: row.createdByKind,
     createdAt: iso(row.createdAt),
@@ -656,9 +704,14 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
       enabled: voiceEnabled(),
       goals: goals.map(goalView),
       supportCard: card ? { revisionId: card.id, ...supportCardProjection(card) } : null,
+      // B14: the card's current revision beside the card, so a client that
+      // only reads the overview still holds the version a save must echo.
+      supportCardRevision: card?.revision ?? 0,
       shares: shares.map((s: any) => shareView(s, { forLearner: true })),
       reviewItems: live.map((i) => reviewItemView(i, { forLearner: true })),
       policy: adultInvolvementPolicy(subject),
+      // B14: typed expression-mode availability for this contributor.
+      expressionModes: expressionModeStates(subject.contributorKind),
     };
   });
 
@@ -807,7 +860,14 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
     const built = await buildPreview(subject, input);
     if (!built) return voiceError(reply, 404, "reference_not_found", "there is nothing to share there", { fields: ["subjectId"] });
     if (input.previewDigest && input.previewDigest !== built.digest)
-      return voiceError(reply, 409, "stale_version", "what you previewed has changed — look again before sharing", { retryable: true, recovery: { action: "preview_again" } });
+      return voiceError(reply, 409, "stale_version", "what you previewed has changed — look again before sharing", {
+        retryable: true,
+        recovery: { action: "preview_again" },
+        // B14: what the server would share now, so the client can tell a
+        // changed card from a changed audience without a blind re-preview.
+        currentDigest: built.digest,
+        audienceAvailable: built.audience.length > 0,
+      });
     if (!built.audience.length)
       return voiceError(reply, 409, "audience_unavailable", "nobody in that group can see this right now", { recovery: { action: "choose_another_audience" } });
     const share = await db.transaction(async (tx: any) => {

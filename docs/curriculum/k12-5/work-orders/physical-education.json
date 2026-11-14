@@ -3580,454 +3580,6 @@
    "rows": [
     {
      "subject": "physical-education",
-     "level": "K",
-     "subDomain": "fitness",
-     "universeEntry": "u.physical-education.aivo.fitness.k.feel-fast-heartbeat",
-     "skillId": "aivo.physical-education.k.feel-fast-heartbeat",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a chosen movement, checks heartbeat with an accessible method or compares a model, then selects the faster-beat picture from two contrasting cues.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "fitness",
-     "universeEntry": "u.physical-education.aivo.fitness.k.stay-active-song",
-     "skillId": "aivo.physical-education.k.stay-active-song",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Chooses two safe movement or seated movement cards and uses them in a short movement-song activity, with optional pauses and no completion clock.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "mental-emotional-health",
-     "universeEntry": "u.physical-education.aivo.mental-emotional-health.k.belly-breaths-cue",
-     "skillId": "aivo.physical-education.k.belly-breaths-cue",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches the visual cue to three comfortable breathing cycles or traces the sequence on a card, stopping if uncomfortable.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "mental-emotional-health",
-     "universeEntry": "u.physical-education.aivo.mental-emotional-health.k.point-feeling-body",
-     "skillId": "aivo.physical-education.k.point-feeling-body",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After a named feeling in a story or by choice about themself, points to a place on a body outline or selects an uncertainty symbol.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "motor-skills",
-     "universeEntry": "u.physical-education.aivo.motor-skills.k.stop-start-signal",
-     "skillId": "aivo.physical-education.k.stop-start-signal",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches two agreed visual or audible cues to starting and stopping an accessible way of moving without bumping a marker or person.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "motor-skills",
-     "universeEntry": "u.physical-education.aivo.motor-skills.k.toss-beanbag-underhand",
-     "skillId": "aivo.physical-education.k.toss-beanbag-underhand",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From an accessible starting position, sends a beanbag from below waist or lap height toward a broad nearby target and points to where it landed.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "motor-skills",
-     "universeEntry": "u.physical-education.aivo.motor-skills.k.trap-large-ball",
-     "skillId": "aivo.physical-education.k.trap-large-ball",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Receives a large, soft, slowly delivered ball with an adapted catch against the body or tray and shows where it comes to rest.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "movement-concepts",
-     "universeEntry": "u.physical-education.aivo.movement-concepts.k.high-middle-low",
-     "skillId": "aivo.physical-education.k.high-middle-low",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Given three distinct height cards, makes or models a movement at each indicated relative height.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "movement-concepts",
-     "universeEntry": "u.physical-education.aivo.movement-concepts.k.travel-three-directions",
-     "skillId": "aivo.physical-education.k.travel-three-directions",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Follows each of three arrow cards on a clear course, indicating or checking the space before movement.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "nutrition",
-     "universeEntry": "u.physical-education.aivo.nutrition.k.choose-water-play",
-     "skillId": "aivo.physical-education.k.choose-water-play",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "After movement or an illustrated play scene, selects water from a set of picture choices or chooses a water station.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "nutrition",
-     "universeEntry": "u.physical-education.aivo.nutrition.k.sort-food-groups",
-     "skillId": "aivo.physical-education.k.sort-food-groups",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Places a familiar fruit, vegetable, and grain example beside its category picture, using point, match, or AAC.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "personal-social-responsibility",
-     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.k.follow-picture-rules",
-     "skillId": "aivo.physical-education.k.follow-picture-rules",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a short group game, matches two or three rule icons to expected actions and uses them at the relevant play moments.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "personal-social-responsibility",
-     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.k.return-equipment-spot",
-     "skillId": "aivo.physical-education.k.return-equipment-spot",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Matches two used items to labeled storage spots and returns them or indicates where a partner should place them.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "personal-social-responsibility",
-     "universeEntry": "u.physical-education.aivo.personal-social-responsibility.k.wait-for-turn",
-     "skillId": "aivo.physical-education.k.wait-for-turn",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "In a turn-taking game, stays in an agreed space or uses a turn symbol, and begins when their individual turn is shown.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "safety",
-     "universeEntry": "u.physical-education.aivo.safety.k.buckle-helmet-first",
-     "skillId": "aivo.physical-education.k.buckle-helmet-first",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Before a supervised pretend or actual ride, matches the helmet to the activity, checks fit with an adult, and fastens the buckle or shows the adult where help is needed.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
-     "level": "K",
-     "subDomain": "safety",
-     "universeEntry": "u.physical-education.aivo.safety.k.follow-playground-pictures",
-     "skillId": "aivo.physical-education.k.follow-playground-pictures",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "At a model or supervised playground, matches the slide and turn-taking cards to feet-first, one-at-a-time use and chooses an action that respects another person's space.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "pe-health-k-fall-2026",
-      "pe-health-k2-fall-2026",
-      "pe-health-prek-fall-2026",
-      "pe-health-prek-protocols-fall-2026",
-      "vigor-pe-health-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "physical-education",
      "level": "1",
      "subDomain": "fitness",
      "universeEntry": "u.physical-education.aivo.fitness.1.mark-body-signals",
@@ -4050,6 +3602,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4078,6 +3631,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4106,6 +3660,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4134,6 +3689,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4162,6 +3718,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4190,6 +3747,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4218,6 +3776,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4246,6 +3805,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4274,6 +3834,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4302,6 +3863,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4330,6 +3892,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4358,6 +3921,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4386,6 +3950,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4414,6 +3979,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4442,6 +4008,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4470,6 +4037,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4498,6 +4066,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4526,6 +4095,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4554,6 +4124,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4582,6 +4153,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4610,6 +4182,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4638,6 +4211,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4666,6 +4240,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4694,6 +4269,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4722,6 +4298,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4750,6 +4327,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4778,6 +4356,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4806,6 +4385,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4834,6 +4414,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4862,6 +4443,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []
@@ -4890,6 +4472,7 @@
       "pe-health-prek-protocols-fall-2026",
       "pe-health-k-fall-2026",
       "pe-health-k2-fall-2026",
+      "pe-health-k-lessons-fall-2026",
       "vigor-pe-health-k2-starter"
      ],
      "templates": []

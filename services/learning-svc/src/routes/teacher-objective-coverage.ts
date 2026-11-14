@@ -50,7 +50,11 @@ import {
   type CoverageSessionRow,
 } from "../services/objective-coverage.js";
 import { PROPOSED_MAPPINGS_STEER_KEY } from "../services/objective-skill-mapping.js";
-import { normalizeWeeklyPlan, type ActiveWeeklyPlan } from "../services/weekly-plan-target.js";
+import {
+  currentObjectiveIndexForEvidence,
+  normalizeWeeklyPlan,
+  type ActiveWeeklyPlan,
+} from "../services/weekly-plan-target.js";
 import { requireClassTeacherAccess } from "./classroom-live.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
@@ -250,6 +254,12 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
             ))`,
             weeklyPlanId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'id'`,
             weeklyPlanObjectiveIndex: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveIndex'`,
+            // SG07: what the session recorded about the objective it served,
+            // so its cell is decided by objective identity, not position.
+            weeklyPlanRevision: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'revision'`,
+            weeklyPlanObjectiveId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'planObjectiveId'`,
+            weeklyPlanObjectiveText: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveText'`,
+            weeklyPlanObjectiveHash: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'weeklyPlan' ->> 'objectiveContentHash'`,
             bindingState: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'state'`,
             bindingObjectiveId: sql<string | null>`${lessonSessions.curriculumProvenance} -> 'objectiveBinding' ->> 'objectiveId'`,
             curriculumObjectiveIds: lessonSessions.curriculumObjectiveIds,
@@ -269,7 +279,33 @@ export function registerTeacherObjectiveCoverageRoutes(app: FastifyInstance, db:
             ),
           );
         // Drizzle maps the zone-less timestamps as UTC instants.
-        sessions = rows.map(({ completedAt, startedAt, ...row }: any) => ({ ...row, at: completedAt ?? startedAt ?? null }));
+        sessions = rows.map(
+          ({
+            completedAt,
+            startedAt,
+            weeklyPlanRevision,
+            weeklyPlanObjectiveId,
+            weeklyPlanObjectiveText,
+            weeklyPlanObjectiveHash,
+            ...row
+          }: any) => ({
+            ...row,
+            // SG07: a session of this plan answers to the objective it was
+            // FOR in the plan's current revision (same rule delivery uses);
+            // one earned for wording that was since replaced answers to none.
+            weeklyPlanObjectiveIndex:
+              plan && row.weeklyPlanId === plan.id
+                ? (currentObjectiveIndexForEvidence(plan, {
+                    planRevision: weeklyPlanRevision,
+                    planObjectiveId: weeklyPlanObjectiveId,
+                    objectiveIndex: row.weeklyPlanObjectiveIndex,
+                    objectiveText: weeklyPlanObjectiveText,
+                    objectiveContentHash: weeklyPlanObjectiveHash,
+                  }) ?? null)
+                : row.weeklyPlanObjectiveIndex,
+            at: completedAt ?? startedAt ?? null,
+          }),
+        );
       }
 
       return buildObjectiveCoverage({

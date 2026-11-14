@@ -61,8 +61,10 @@ test("teacher quiz: build → publish → learner submit → server auto-grade",
     const pub = await app.inject({ method: "PATCH", url: `/api/family/teacher/quizzes/${quizId}`, headers: auth, payload: { status: "published" } });
     assert.equal(pub.statusCode, 200);
 
-    // 4. Learner view must NOT leak the answer key.
-    const takeRes = await app.inject({ method: "GET", url: `/api/family/quizzes/${quizId}`, headers: auth });
+    // 4. Learner view must NOT leak the answer key. B01: an adult reading the
+    // taking view must name the learner they act for (and be linked to them).
+    assert.equal((await app.inject({ method: "GET", url: `/api/family/quizzes/${quizId}`, headers: auth })).statusCode, 400, "adult without learnerId is refused");
+    const takeRes = await app.inject({ method: "GET", url: `/api/family/quizzes/${quizId}?learnerId=${learner.id}`, headers: auth });
     assert.equal(takeRes.statusCode, 200, takeRes.body);
     const take = takeRes.json() as any;
     assert.equal(take.questions.length, 3);

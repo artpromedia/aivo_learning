@@ -23,6 +23,7 @@ import { MeasurementParticipationCard } from "@mobile/components/MeasurementPart
 import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesCard";
 import { ParentPressable as Pressable, KpiGrid, KpiTile, ParentResultBoundary, ParentResultPanel, resultState, ParentCard, StatusPill } from "@mobile/components/mobile-parent";
 import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
+import { KParentProgressMountNative } from "@mobile/components/kindergarten/KParentProgressMountNative";
 
 type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
 const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
@@ -257,6 +258,8 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                             onRetryBrain={brain.reload}
                           />
                       ) : <OptionalReadPanel status={eng.status} error={eng.error} onRetry={eng.reload} />}
+                      {/* K4: Kindergarten progress (renders only for a K learner; web parent overview parity). */}
+                      {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
                       {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
@@ -269,6 +272,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                   ) :
                   tab === "progress" ? (
                     <>
+                      {role === "parent" || role === "teacher" ? <KParentProgressMountNative learnerId={id} learnerName={learner!.firstName} /> : null}
                       {prog.data ? <ProgressStandards prog={prog.data} /> :
                         mas.status === "success" ? <Progress mas={mas.data} /> : <OptionalReadPanel status={mas.status} error={mas.error} onRetry={mas.reload} />}
                       {prog.status === "error" && !prog.data ? <OptionalReadPanel status={prog.status} error={prog.error} onRetry={prog.reload} /> : null}

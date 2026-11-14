@@ -1489,8 +1489,10 @@ jobs:
       - name: K-12 content quality checks (placeholders, clones, keys)
         run: node scripts/curriculum/k12-quality-check.mjs
 
-      - name: K-12 coverage report fresh and ratchet holds
-        run: node scripts/curriculum/k12-coverage-report.mjs --check --ratchet
+      # B08: the instruction layer reuses the K12-5 join (real TypeScript
+      # resolver + planner), so the report runs under tutor-svc's tsx.
+      - name: K-12 coverage report fresh and ratchet holds (layered record)
+        run: pnpm k12:coverage:check
 
       - name: Coverage report translation section self-tests (K-T0)
         run: node --test scripts/curriculum/__tests__/k12-translation-coverage.test.mjs
@@ -1522,12 +1524,14 @@ jobs:
 
       - name: K12-5 protocol-derived PreK packs fresh
         run: pnpm k12:prek-packs:check
+      - name: K12-6 generated kindergarten skill-lesson packs fresh
+        run: pnpm k12:k-lessons:check
 
       - name: Lesson coverage register in sync
         run: node scripts/release/lesson-coverage-report.mjs --check
 
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs
 
       # Resolver parity invokes identity-svc's TypeScript implementation. The
       # Python-only matrix has no Node dependencies, so run it here with both
