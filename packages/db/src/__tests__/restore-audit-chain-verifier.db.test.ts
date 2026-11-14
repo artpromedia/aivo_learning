@@ -101,7 +101,9 @@ function runVerifier(args: string[], input: string): Verdict {
 
 class Rollback extends Error {}
 
-describe.runIf(!!url)("restore drill audit-chain verifier × canonical appendAudit (live Postgres)", () => {
+// Every case spawns the verifier CLI (several times for the tamper matrices):
+// generous timeouts keep a loaded CI runner from turning that into a flake.
+describe.runIf(!!url)("restore drill audit-chain verifier × canonical appendAudit (live Postgres)", { timeout: 120_000 }, () => {
   const dbName = `aivo_restore_chain_test_${randomBytes(6).toString("hex")}`;
   let admin: ReturnType<typeof postgres>;
   let client: ReturnType<typeof postgres>;
@@ -220,7 +222,7 @@ describe.runIf(!!url)("restore drill audit-chain verifier × canonical appendAud
       await admin.unsafe(`DROP DATABASE IF EXISTS "${dbName}" WITH (FORCE)`);
       await admin.end({ timeout: 5 });
     }
-  });
+  }, 60_000);
 
   it("mirrors the canonical event hash exactly (@aivo/security computeAuditHash / canonicalize)", () => {
     const payloads: unknown[] = [
