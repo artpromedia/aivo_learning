@@ -111,6 +111,44 @@ interface ScimContext {
   tokenId: string;
 }
 
+/**
+ * A token past its expiry, or past the scheduled revocation of a rotated-out
+ * predecessor, is dead at the door. admin-svc only sweeps lapsed tokens
+ * lazily when an admin lists them, so the stored `revokedAt` alone is not
+ * the truth here.
+ */
+export function scimTokenLapsed(
+  row: { expiresAt?: Date | string | null; scheduledRevokeAt?: Date | string | null },
+  now: number,
+): boolean {
+  for (const at of [row.expiresAt, row.scheduledRevokeAt]) {
+    if (at === null || at === undefined) continue;
+    const time = new Date(at).getTime();
+    // An unreadable deadline is treated as passed (fail closed).
+    if (!Number.isFinite(time) || time <= now) return true;
+  }
+  return false;
+}
+
+const SCIM_PUBLIC_ROUTES = new Set([
+  "/scim/v2/ServiceProviderConfig",
+  "/scim/v2/Schemas",
+  "/scim/v2/ResourceTypes",
+]);
+
+/** `/scim/v2/<Resource>[/...]` → `<Resource>`. */
+export function scimResourceOf(url: string): string {
+  return url.split("?")[0].split("/")[3] ?? "";
+}
+
+/** scim_tokens.scope (users | groups | both) against the addressed resource. */
+export function scimScopeAllows(scope: unknown, resource: string): boolean {
+  if (scope === "both") return true;
+  if (scope === "users") return resource === "Users";
+  if (scope === "groups") return resource === "Groups";
+  return false;
+}
+
 function scimError(reply: any, status: number, detail: string, scimType?: string) {
   return reply
     .status(status)
@@ -236,14 +274,14 @@ export async function registerScimRoutes(app: FastifyInstance) {
   // Bearer auth: load token row by hash and bind tenantId on req.
   app.addHook("onRequest", async (req: any, reply: any) => {
     const url = req.raw.url || "";
-    if (!url.startsWith("/scim/v2/")) return;
+    // The route that will run decides, not the raw bytes: the router
+    // percent-decodes the path before matching, so a prefix test on the raw
+    // URL alone lets `/%73cim/v2/Users` reach a SCIM handler unauthenticated.
+    const route: string | undefined =
+      !req.is404 && typeof req.routeOptions?.url === "string" ? req.routeOptions.url : undefined;
+    if (!(route ?? url).startsWith("/scim/v2/")) return;
     // ServiceProviderConfig + Schemas + ResourceTypes are public per RFC 7644 §4
-    if (
-      url.startsWith("/scim/v2/ServiceProviderConfig") ||
-      url.startsWith("/scim/v2/Schemas") ||
-      url.startsWith("/scim/v2/ResourceTypes")
-    )
-      return;
+    if (route && SCIM_PUBLIC_ROUTES.has(route)) return;
 
     const auth = req.headers.authorization;
     if (!auth?.startsWith("Bearer ")) {
@@ -255,8 +293,14 @@ export async function registerScimRoutes(app: FastifyInstance) {
       .from(scimTokens)
       .where(eq(scimTokens.tokenHash, tokenHash))
       .limit(1);
-    if (!row || row.revokedAt) {
+    if (!row || row.revokedAt || scimTokenLapsed(row, Date.now())) {
       return scimError(reply, 401, "Invalid or revoked token");
+    }
+    // The token's scope is what the district issued it for: a users-only
+    // token never reaches /Groups and vice versa; a scope this service does
+    // not know authorizes nothing.
+    if (!scimScopeAllows(row.scope, scimResourceOf(route ?? url))) {
+      return scimError(reply, 403, "Token does not authorize this resource");
     }
     // Touch lastUsedAt out of band; never block the request on this.
     db.update(scimTokens)
