@@ -197,6 +197,61 @@ test("CLI: a broken production env exits 1 without printing any value", () => {
   }
 });
 
+test("CLI: a misplaced or malformed value is described by kind and length-class, never printed", () => {
+  // The realistic leak is a credential pasted into the wrong slot: those are
+  // the branches whose findings describe a BAD value ("set but not …",
+  // "shorter than …"). The well-formed fixtures above never reach them.
+  const part = (...parts) => parts.join("_");
+  const misplaced = {
+    ...completeProductionEnv(),
+    STRIPE_SECRET_KEY: "not-a-stripe-key-misplaced0001",
+    STRIPE_WEBHOOK_SECRET: part("sk", "live", "misplacedMISPLACEDmisplaced0002"),
+    STRIPE_PUBLISHABLE_KEY: part("whsec", "misplacedMISPLACEDmisplaced0003"),
+    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: part("sk", "test", "misplacedMISPLACEDmisplaced0004"),
+    STRIPE_PRICE_PRO: part("rk", "live", "misplacedMISPLACEDmisplaced0005"),
+    STRIPE_PRICE_PREMIUM: "prod_misplaced0006",
+    STRIPE_PRICE_PRO_ANNUAL: "plan-misplaced0007",
+    STRIPE_PRICE_FAMILY: "family-misplaced0008",
+    STRIPE_PRICE_FOCUS: "focus-misplaced0009",
+    RTDN_PUSH_TOKEN: "weak-rtdn-0010",
+    STRIPE_COUPON_HOUSEHOLD_15: "coupon-misplaced0011",
+    APP_URL: "https://misplaced-0012.example.test",
+    [HOUSEHOLD_DISCOUNT_FLAG_ENV]: "maybe-0013",
+  };
+  // Every bad-value branch really fired for this env.
+  const flagged = p1Names(misplaced);
+  for (const name of [
+    "STRIPE_SECRET_KEY",
+    "STRIPE_WEBHOOK_SECRET",
+    "STRIPE_PUBLISHABLE_KEY",
+    "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY",
+    "STRIPE_PRICE_PRO",
+    "STRIPE_PRICE_PREMIUM",
+    "STRIPE_PRICE_PRO_ANNUAL",
+    "STRIPE_PRICE_FAMILY",
+    "STRIPE_PRICE_FOCUS",
+    "RTDN_PUSH_TOKEN",
+  ]) {
+    assert.ok(flagged.includes(name), `${name} is reported as a malformed value`);
+  }
+
+  for (const nodeEnv of ["production", "development"]) {
+    const env = { ...misplaced, NODE_ENV: nodeEnv };
+    for (const args of [["--json"], [], ["--quiet"]]) {
+      const run = cli(args, env);
+      assert.notEqual(run.stdout, "", "the preflight produced a report");
+      for (const [key, value] of Object.entries(env)) {
+        if (key === "NODE_ENV") continue;
+        assert.equal(
+          (run.stdout + run.stderr).includes(value),
+          false,
+          `the value of ${key} was printed (NODE_ENV=${nodeEnv}, ${args.join(" ") || "human format"})`,
+        );
+      }
+    }
+  }
+});
+
 test("CLI: runs when invoked through a symlinked path (a silent no-op would read as a pass)", { skip: process.platform === "win32" }, () => {
   const dir = mkdtempSync(path.join(tmpdir(), "billing-env-link-"));
   try {
