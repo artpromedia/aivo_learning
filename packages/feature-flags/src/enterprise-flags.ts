@@ -150,8 +150,10 @@ export const ENTERPRISE_FLAG_ENV_VARS = {
   // decision 2026-11-11, so the studios can be reached and seen working).
   // The wrapper copy around each studio is generated. The repository owner
   // approved it on 2026-11-14 (owner attestation: practice_copy_review in
-  // docs/teaching-studios/studio-kind-checklist.json); no qualified-educator
-  // review is recorded. Turn off per tenant with "false": OFF serves the
+  // docs/teaching-studios/studio-kind-checklist.json), except Nova's two
+  // pinned-studio lessons (finance_ledger, logic_graph), added later that day
+  // and reviewed by no one (practice_copy_review.pending_review); no
+  // qualified-educator review is recorded. Turn off per tenant with "false": OFF serves the
   // authored rotation exactly as before.
   studioPracticeLessons: "AIVO_FEATURE_STUDIO_PRACTICE_LESSONS",
   // Cross-domain learning transfer (cross-domain-support-plan/v1): this
@@ -1122,7 +1124,7 @@ export const ENTERPRISE_FLAG_META: Record<EnterpriseFlagKey, FlagMeta> = {
     envVar: ENTERPRISE_FLAG_ENV_VARS.studioPracticeLessons,
     label: "Studio practice lessons (studio-practice/v1)",
     description:
-      "learning-svc lesson-shell prepare. ON: when the learner's objective names a skill that no authored lesson teaches as a target or a bridge, the compiled studio practice lesson for that exact skill is served (the tutor's studio for the skill, wrapped in an unscored six-stage practice lesson) instead of an unbound band pick. It is practice-only: a completion records no skill-graph evidence and moves no level, and it is offered once before selection falls back to the authored rotation. It is served only in authored_only serving (under an llm mode the skill gets a generated, scored lesson instead), and it yields to an authored lesson that carries an approved task-support item. At a grade where the tutor has no authored lesson at all, the tutor's practice lessons for that grade range are what it serves, and the tutor list shows the grade as practice only instead of unavailable. ON by default (product decision 2026-11-11). OFF: these lessons are not eligible and selection is exactly the authored rotation. The lesson wrapper copy is generated; the repository owner approved it on 2026-11-14 (recorded as owner-attested:2026-11-14, with its content digests, in docs/teaching-studios/studio-kind-checklist.json). The attestation names no individual reviewer and no qualified-educator content review is recorded; turn the flag off for a tenant that requires one.",
+      "learning-svc lesson-shell prepare. ON: when the learner's objective names a skill that no authored lesson teaches as a target or a bridge, the compiled studio practice lesson for that exact skill is served (the tutor's studio for the skill, wrapped in an unscored six-stage practice lesson) instead of an unbound band pick. It is practice-only: a completion records no skill-graph evidence and moves no level, and it is offered once before selection falls back to the authored rotation. It is served only in authored_only serving (under an llm mode the skill gets a generated, scored lesson instead), and it yields to an authored lesson that carries an approved task-support item. At a grade where the tutor has no authored lesson at all, the tutor's practice lessons for that grade range are what it serves, and the tutor list shows the grade as practice only instead of unavailable. ON by default (product decision 2026-11-11). OFF: these lessons are not eligible and selection is exactly the authored rotation. The lesson wrapper copy is generated; the repository owner approved it on 2026-11-14 (recorded as owner-attested:2026-11-14, with its content digests, in docs/teaching-studios/studio-kind-checklist.json), except Nova's two pinned-studio lessons (finance_ledger for ccss-math.7.RP.A.3, logic_graph for ccss-math.HSF.BF.A.2), which were added later that day and have not been reviewed by the owner or anyone else (practice_copy_review.pending_review). The attestation names no individual reviewer and no qualified-educator content review is recorded; turn the flag off for a tenant that requires one.",
     surface: "ux",
     riskBand: "medium",
     defaultValue: true,

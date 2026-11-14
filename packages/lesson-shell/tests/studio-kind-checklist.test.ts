@@ -74,10 +74,13 @@ describe("studio kind checklist (backend)", () => {
     expect(checklist.rows).toHaveLength(checklist.tutor_kind_count);
     expect(checklist.rows).toHaveLength(168);
     expect(composed.size).toBe(40);
-    expect(STUDIO_PRACTICE_MANIFEST).toHaveLength(126);
-    expect(checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested")).toHaveLength(126);
-    // The two that remain have no serving skill mapped to them at all.
-    expect(checklist.rows.filter((row) => row.authored_prepare === "unverified").map((row) => key(row.tutor, row.model_kind)).sort()).toEqual(["nova:finance_ledger", "nova:logic_graph"]);
+    expect(STUDIO_PRACTICE_MANIFEST).toHaveLength(128);
+    expect(checklist.rows.filter((row) => row.authored_prepare === "practice-route-tested")).toHaveLength(128);
+    // Nova's finance_ledger and logic_graph, the topic-map kind of no serving
+    // skill, are reached by a practice lesson that pins its studio; no row is
+    // left unreached.
+    expect(STUDIO_PRACTICE_MANIFEST.filter((entry) => entry.pinnedStudio).map((entry) => key(entry.tutor, entry.kind)).sort()).toEqual(["nova:finance_ledger", "nova:logic_graph"]);
+    expect(checklist.rows.filter((row) => row.authored_prepare === "unverified")).toEqual([]);
   });
 });
 
@@ -170,9 +173,16 @@ describe("studio kind checklist: journey states and the owner's attestation", ()
     expect(full.summary.web_journey).toEqual({ "journey-tested": 0, "owner-attested": 168, unverified: 0 });
     expect(full.summary.native_journey).toEqual({ "journey-tested": 0, "owner-attested": 168, unverified: 0 });
     // The approval is the owner's, about kinds: it moves no backend evidence.
-    expect(full.summary.authored_prepare).toEqual({ "prepare-route-tested": 22, "compose-tested": 18, "practice-route-tested": 126, unverified: 2 });
+    expect(full.summary.authored_prepare).toEqual({ "prepare-route-tested": 22, "compose-tested": 18, "practice-route-tested": 128, unverified: 0 });
     expect(full.studio_kind_attestation!.limits).toMatch(/not journey evidence/);
-    expect(full.studio_kind_attestation!.limits).toMatch(/logic_graph and finance_ledger/);
+    // The approval itself is unchanged; its limits say truthfully how the two
+    // kinds that had no serving skill are reached now, and that their lesson
+    // copy has no review.
+    expect(full.studio_kind_attestation!.limits).toContain(
+      "nova logic_graph and finance_ledger are approved as kinds. When the owner approved them they were reached by no serving skill; on 2026-11-14, at the owner's written instruction to build skill maps for them, each of the two kinds gained one practice-route lesson whose copy is generated and not yet owner-reviewed (practice_copy_review.pending_review).",
+    );
+    expect(full.studio_kind_attestation!.limits).not.toMatch(/no learner can open them/);
+    expect(full.studio_kind_attestation).toMatchObject({ scope: expect.stringContaining("The 168 tutor-kind studios"), kinds_sha256: "364b50fd4fa8b93482537aa659a4548d2f05c5cc53bdab9196f907109c75847e" });
   });
 
   it("refuses a relabel to automated evidence, an unrecorded attestation and a stale count or kind list", () => {

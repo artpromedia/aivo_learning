@@ -13,22 +13,29 @@ import { resolve } from "node:path";
 import { SERVING_GRAPHS, normalizeCurriculumSkillId } from "@aivo/skill-graphs";
 import { ALL_TUTOR_KEYS, type TutorKey } from "@aivo/billing-entitlements";
 import { describe, expect, it } from "vitest";
-import { composeLesson } from "../src/compose.js";
+import { composeLesson, teachingAttachContextFor } from "../src/compose.js";
 import { applyAnswer, initShellState } from "../src/machine.js";
 import { getTutorShell } from "../src/registry.js";
 import { scoreAnswer } from "../src/score.js";
 import { selectLesson, selectStudioPracticeForEmptyGrade, studioPracticeTemplatesForGrade, type SelectionObjective } from "../src/select.js";
 import {
   STUDIO_PRACTICE_VERSION,
+  compileStudioPracticeSet,
   compileStudioPracticeTemplate,
   getAllStudioPracticeTemplates,
   getStudioPracticeTemplateById,
   getStudioPracticeTemplates,
+  pinnedStudioSegmentId,
   studioPracticeFrameCopy,
   studioPracticeLessonsCopy,
+  studioPracticePinnedLessonsCopy,
   studioPracticeTemplateId,
 } from "../src/studio-practice.js";
-import { TEACHING_STUDIOS } from "../src/teaching-segment.js";
+import { MATH_TOPIC_MAP, resolveMathTopic, topicTeachingSpec } from "../src/math-topic-map.js";
+import { NOVA_PROPOSED_TOPICS, proposedTopicTeachingSpec } from "../src/nova-topic-crosswalk.js";
+import { servedContentPin } from "../src/served-content-pin.js";
+import { generateTeachingSegment, revalidateTeachingAttachment } from "../src/teaching-generators.js";
+import { TEACHING_STUDIOS, teachingSegmentSchema } from "../src/teaching-segment.js";
 import { getAllTemplates, getTemplateById, getTemplatesForTutor } from "../src/templates/index.js";
 import { STUDIO_PRACTICE_MANIFEST } from "../src/templates/studio-practice-manifest.js";
 import { DIFFICULTY_BANDS, LESSON_STAGES, isScoredKind, lessonSchema, type LessonTemplate, type TutorAdaptationProfile } from "../src/types.js";
@@ -47,6 +54,24 @@ function adaptationFor(tutorSlug: string, difficultyBand: TutorAdaptationProfile
 }
 const skill = (id: string) => ({ id, title: id, gradeBand: "K", standardCode: null });
 const target = (id: string, bridges: string[] = []): SelectionObjective => ({ targetStatus: "validated", targetSkill: skill(id), bridgeSkills: bridges.map(skill) });
+/**
+ * The two rows whose studio is pinned in the lesson (2026-11-14, the owner's
+ * instruction to build skill maps for Nova's logic_graph and finance_ledger,
+ * which are the topic-map kind of no serving skill). Enumerated here so the
+ * strict bound-skill assertions below stay exactly as strict for every other
+ * row, and these two get their own equally strict ones.
+ */
+const PINNED = [
+  {
+    tutor: "nova", kind: "finance_ledger", skillId: "ccss-math.7.RP.A.3", topicKind: "ratio_table", source: "NOVA_PROPOSED_TOPICS M20:discount_tax", proposedId: "M20:discount_tax",
+    spec: { kind: "finance_ledger", focus: "discount_tax", priceCents: 4000, discountBasisPoints: 2500, taxBasisPoints: 800 }, values: [4000, 2500, 800],
+  },
+  {
+    tutor: "nova", kind: "logic_graph", skillId: "ccss-math.HSF.BF.A.2", topicKind: "pattern", source: "NOVA_PROPOSED_TOPICS M19:recursion_trace", proposedId: "M19:recursion_trace",
+    spec: { kind: "logic_graph", focus: "recursion_trace", a1: 3, add: 4, n: 5 }, values: [3, 4, 5],
+  },
+] as const;
+const isPinned = (template: LessonTemplate) => PINNED.some((row) => studioPracticeTemplateId(row) === template.id);
 const learnerCopy = (template: LessonTemplate): string[] => {
   const lesson = template.lesson;
   return [
@@ -60,7 +85,7 @@ describe("the manifest", () => {
   const checklist = JSON.parse(readFileSync(resolve(__dirname, "../../../docs/teaching-studios/studio-kind-checklist.json"), "utf8")) as { rows: { tutor: string; model_kind: string }[] };
 
   it("has one row per studio kind, and every row is a kind the clients implement", () => {
-    expect(STUDIO_PRACTICE_MANIFEST).toHaveLength(126);
+    expect(STUDIO_PRACTICE_MANIFEST).toHaveLength(128);
     const keys = STUDIO_PRACTICE_MANIFEST.map((entry) => `${entry.tutor}:${entry.kind}`);
     expect(new Set(keys).size).toBe(keys.length);
     const registered = new Set(checklist.rows.map((row) => `${row.tutor}:${row.model_kind}`));
@@ -88,7 +113,7 @@ describe("every compiled practice lesson", () => {
   const templates = getAllStudioPracticeTemplates();
 
   it("is a valid six-stage lesson that opens with a welcome", () => {
-    expect(templates).toHaveLength(126);
+    expect(templates).toHaveLength(128);
     for (const template of templates) {
       const parsed = lessonSchema.safeParse(template.lesson);
       expect(parsed.success, `${template.id}: ${parsed.success ? "" : JSON.stringify(parsed.error.issues)}`).toBe(true);
@@ -181,7 +206,9 @@ describe("every compiled practice lesson", () => {
   });
 
   it("mounts the intended studio for its bound skill, owned by its tutor", () => {
-    for (const template of templates) {
+    const bound = templates.filter((template) => !isPinned(template));
+    expect(bound).toHaveLength(126);
+    for (const template of bound) {
       const skillId = template.graphSkillIds![0]!;
       const { lesson, teachingAttachment } = composeLesson({ template, adaptation: adaptationFor(template.tutorSlug), mode: "lesson", objective: { skillId, role: "target" } });
       expect(teachingAttachment, template.id).toMatchObject({
@@ -197,6 +224,151 @@ describe("every compiled practice lesson", () => {
 
   it("is deterministic", () => {
     for (const entry of STUDIO_PRACTICE_MANIFEST.slice(0, 20)) expect(compileStudioPracticeTemplate(entry)).toEqual(compileStudioPracticeTemplate(entry));
+  });
+});
+
+describe("the two pinned-studio lessons (nova finance_ledger and logic_graph)", () => {
+  const rowFor = (pinned: (typeof PINNED)[number]) => STUDIO_PRACTICE_MANIFEST.find((entry) => entry.tutor === pinned.tutor && entry.kind === pinned.kind)!;
+  const composeFor = (template: LessonTemplate, skillId: string) =>
+    composeLesson({ template, adaptation: adaptationFor(template.tutorSlug), mode: "lesson", objective: { skillId, role: "target" } });
+
+  it("are exactly the enumerated rows, each bound to an existing reviewed Nova skill with the spec of its named source", () => {
+    expect(STUDIO_PRACTICE_MANIFEST.filter((entry) => entry.pinnedStudio).map((entry) => `${entry.tutor}:${entry.kind}:${entry.skillId}`)).toEqual(
+      PINNED.map((row) => `${row.tutor}:${row.kind}:${row.skillId}`),
+    );
+    const graphs = new Map(SERVING_GRAPHS.flatMap((graph) => graph.skills.map((s) => [s.id, graph] as const)));
+    for (const pinned of PINNED) {
+      const row = rowFor(pinned);
+      expect(row.pinnedStudio!.source).toBe(pinned.source);
+      expect(row.pinnedStudio!.spec).toEqual(pinned.spec);
+      // The values are the named proposed topic's, copied as literals.
+      const proposed = NOVA_PROPOSED_TOPICS.find((topic) => topic.id === pinned.proposedId)!;
+      expect(proposed.kind).toBe(pinned.kind);
+      expect(row.pinnedStudio!.spec).toEqual(proposedTopicTeachingSpec(proposed));
+      // A skill of a reviewed serving graph.
+      expect(graphs.get(pinned.skillId)?.status, pinned.skillId).toBe("reviewed");
+    }
+  });
+
+  it("compile the studio into the model step: valid, owned by Nova, of the row's kind, with the spec's values", () => {
+    for (const pinned of PINNED) {
+      const template = compileStudioPracticeTemplate(rowFor(pinned));
+      const step = template.lesson.steps.find((s) => s.id === "sp-model")!;
+      const parsed = teachingSegmentSchema.safeParse(step.teaching);
+      expect(parsed.success, template.id).toBe(true);
+      const segment = parsed.success ? parsed.data : null!;
+      expect(TEACHING_STUDIOS[segment.domain].tutor).toBe("nova");
+      expect(segment.segmentId).toBe(pinnedStudioSegmentId(pinned));
+      expect(segment.model.kind).toBe(pinned.kind);
+      expect((segment.model as { construct?: string }).construct).toBe(pinned.spec.focus);
+      const state = (segment.model as { beats: { state: Record<string, { values?: number[] }> }[] }).beats[0]!.state;
+      const values = (state.finance ?? state.logic)!.values;
+      expect(values).toEqual(pinned.values);
+      // Exactly the segment the generator gives for the spec, with the lesson's scored answers avoided.
+      expect(step.teaching).toEqual(generateTeachingSegment(pinned.spec, { segmentId: pinnedStudioSegmentId(pinned), avoid: new Set(["another one like this", "something a bit harder", "a slower walk-through"]) }));
+      // The frame copy carries no studio: only the pinned rows do, and only on their model step.
+      expect(template.lesson.steps.filter((s) => s.teaching).map((s) => s.id)).toEqual(["sp-model"]);
+      expect(JSON.stringify(studioPracticeFrameCopy())).not.toContain("teaching");
+    }
+  });
+
+  it("mount their intended kind through the authored-segment path, never through the skill's topic row", () => {
+    for (const pinned of PINNED) {
+      const template = compileStudioPracticeTemplate(rowFor(pinned));
+      const { lesson, teachingAttachment } = composeFor(template, pinned.skillId);
+      expect(teachingAttachment, template.id).toMatchObject({
+        status: "attached", reason: "authored_step_model", path: "segment", stepId: "sp-model", domain: "math",
+        kind: pinned.kind, boundSkillId: pinned.skillId, modelSkillId: null, modelSource: "authored",
+      });
+      expect(teachingAttachment.kind).toBe(template.studioPractice!.kind);
+      const segment = lesson.steps.find((step) => step.id === "sp-model")!.teaching!;
+      expect(TEACHING_STUDIOS[segment.domain].tutor).toBe("nova");
+      expect(segment.model.kind).toBe(pinned.kind);
+      expect(lesson.steps.find((step) => step.id === "sp-model")!.chunks!.length).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("keep their studio through the server's final answer re-check, and the served-content pin is stable", () => {
+    for (const pinned of PINNED) {
+      const template = compileStudioPracticeTemplate(rowFor(pinned));
+      const composed = composeFor(template, pinned.skillId);
+      // A practice lesson binds no bank item, so there are no server-held answers; even with one the authored studio is returned untouched.
+      for (const serverHeldAnswers of [[], ["$32.40", "19"]]) {
+        const recheck = revalidateTeachingAttachment({
+          lesson: composed.lesson, ctx: teachingAttachContextFor(template, { skillId: pinned.skillId, role: "target" }), prior: composed.teachingAttachment, serverHeldAnswers,
+        });
+        expect(recheck.changed).toBe(false);
+        expect(recheck.outcome).toEqual(composed.teachingAttachment);
+        expect(recheck.lesson).toEqual(composed.lesson);
+      }
+      const pin = (lesson: typeof composed.lesson) => servedContentPin({ lesson, templateId: template.id, lessonVersion: composed.lessonVersion, teachingAttachment: composed.teachingAttachment });
+      expect(pin(composed.lesson)).toEqual(pin(composeFor(template, pinned.skillId).lesson));
+      expect(pin(composed.lesson).teaching).toMatchObject({ path: "segment", domain: "math", kind: pinned.kind, modelSkillId: null, modelSource: "authored" });
+      expect(pin(composed.lesson).teachingDigest).toEqual(expect.any(String));
+    }
+  });
+
+  it("leave the topic-map kind of both skills unchanged outside these lessons", () => {
+    expect(MATH_TOPIC_MAP.some((row) => (row.kind as string) === "finance_ledger" || (row.kind as string) === "logic_graph")).toBe(false);
+    for (const pinned of PINNED) {
+      const topic = resolveMathTopic([pinned.skillId]);
+      expect(topic?.kind, pinned.skillId).toBe(pinned.topicKind);
+      expect(topicTeachingSpec(topic!)?.kind).toBe(pinned.topicKind);
+      // The same row without its pin mounts the skill's own topic-map studio, by the bound-skill path.
+      const { pinnedStudio: _pin, ...unpinned } = rowFor(pinned);
+      const { teachingAttachment } = composeFor(compileStudioPracticeTemplate(unpinned), pinned.skillId);
+      expect(teachingAttachment).toMatchObject({ status: "attached", reason: "attached_bound_skill", kind: pinned.topicKind, modelSkillId: pinned.skillId, modelSource: "bound" });
+    }
+    // And the 24 bound-skill Nova practice lessons are untouched by the pins.
+    const bound = getStudioPracticeTemplates("nova").filter((template) => !isPinned(template));
+    expect(bound).toHaveLength(24);
+    for (const template of bound) expect(template.lesson.steps.some((step) => step.teaching), template.id).toBe(false);
+  });
+
+  it("are unscored practice: practice_only, a self-report exit that moves nothing, no skill-graph evidence", () => {
+    for (const pinned of PINNED) {
+      const template = compileStudioPracticeTemplate(rowFor(pinned));
+      expect(template).toMatchObject({ evidenceRole: "practice_only", graphSkillIds: [pinned.skillId], skillCode: `SP.${pinned.kind}` });
+      // The completion folds under SP.<kind>, never under the graph skill.
+      expect(template.skillCode).not.toBe(pinned.skillId);
+      const ladder = template.lesson.steps.filter((step) => isScoredKind(step.kind));
+      expect(ladder.map((step) => step.id)).toEqual(["sp-reflect"]);
+      expect(ladder[0]!.masteryDelta).toBe(0);
+      expect(ladder[0]!.choices!.every((choice) => choice.correct === true)).toBe(true);
+      for (const step of template.lesson.steps) expect(step.masteryDelta ?? 0, `${template.id}/${step.id}`).toBe(0);
+    }
+  });
+
+  describe("fallback: a pinned studio that cannot be served is never served as some other studio", () => {
+    const finance = STUDIO_PRACTICE_MANIFEST.find((entry) => entry.kind === "finance_ledger")!;
+    const broken = [
+      { ...finance, pinnedStudio: { spec: { kind: "logic_graph", focus: "recursion_trace", a1: 3, add: 4, n: 5 }, source: "planted: wrong kind" } },
+      { ...finance, pinnedStudio: { spec: { kind: "finance_ledger", focus: "not_a_focus" }, source: "planted: no generator" } },
+    ] as typeof STUDIO_PRACTICE_MANIFEST[number][];
+
+    it("compiling the row refuses, and the set leaves it out while every other row compiles", () => {
+      for (const entry of broken) expect(() => compileStudioPracticeTemplate(entry), entry.pinnedStudio!.source).toThrow(/studio practice nova\/finance_ledger/);
+      const others = STUDIO_PRACTICE_MANIFEST.filter((entry) => entry !== finance);
+      const set = compileStudioPracticeSet([...others, broken[1]!]);
+      expect(set.refused.map((r) => r.entry)).toEqual([broken[1]]);
+      expect(set.byTutor.get("nova")!.some((template) => template.id === studioPracticeTemplateId(finance))).toBe(false);
+      expect([...set.byTutor.values()].flat()).toHaveLength(127);
+      // The committed manifest compiles completely.
+      expect(compileStudioPracticeSet(STUDIO_PRACTICE_MANIFEST).refused).toEqual([]);
+    });
+
+    it("selection: with the gate off, or once the lesson was just done, the learner gets Nova's authored rotation", () => {
+      for (const pinned of PINNED) {
+        const id = studioPracticeTemplateId(pinned);
+        const nova = (extra: Partial<Parameters<typeof selectLesson>[0]>) => selectLesson({ tutorSlug: "nova", adaptation: adaptationFor("nova"), mode: "lesson", objective: target(pinned.skillId), ...extra })!;
+        expect(nova({ studioPractice: true }).template.id).toBe(id);
+        for (const fallback of [nova({}), nova({ studioPractice: false }), nova({ studioPractice: true, recentTemplateIds: [id] })]) {
+          expect(fallback.template.studioPractice, pinned.kind).toBeUndefined();
+          expect(fallback.template.tutorSlug).toBe("nova");
+          expect(fallback.context.objectiveBinding).toBe("unbound");
+        }
+      }
+    });
   });
 });
 
@@ -371,7 +543,7 @@ describe("selection", () => {
       const result = selectLesson({ tutorSlug: row.tutor, adaptation: adaptationFor(row.tutor), mode: "lesson", objective: target(row.skillId), studioPractice: true });
       expect(result?.template.id, `${row.tutor}/${row.kind}`).toBe(studioPracticeTemplateId(row));
     }
-    expect(getStudioPracticeTemplates("nova")).toHaveLength(24);
+    expect(getStudioPracticeTemplates("nova")).toHaveLength(26);
   });
 });
 
@@ -405,9 +577,26 @@ describe("studio practice lessons: the copy a human reviewer signs off", () => {
     }
   });
 
-  it("each tutor's lesson list carries every one of its lessons, and together they are the manifest", () => {
-    const all = ALL_TUTOR_KEYS.flatMap((tutor) => studioPracticeLessonsCopy(tutor).map((row) => `${tutor}:${row.studio}:${row.skillId}:${row.gradeBand}:${row.title}:${row.description}`));
+  it("each tutor's lesson lists carry every one of its lessons, and together they are the manifest", () => {
+    const line = (tutor: string, row: { studio: string; skillId: string; gradeBand: string; title: string; description: string }) => `${tutor}:${row.studio}:${row.skillId}:${row.gradeBand}:${row.title}:${row.description}`;
+    const all = ALL_TUTOR_KEYS.flatMap((tutor) => [...studioPracticeLessonsCopy(tutor), ...studioPracticePinnedLessonsCopy(tutor)].map((row) => line(tutor, row)));
     expect(all.sort()).toEqual(STUDIO_PRACTICE_MANIFEST.map((e) => `${e.tutor}:${e.kind}:${e.skillId}:${e.gradeBand}:${e.title}:${e.description}`).sort());
     expect(ALL_TUTOR_KEYS.filter((tutor) => studioPracticeLessonsCopy(tutor).length > 0)).toHaveLength(14);
+  });
+
+  it("the pinned-studio lessons are a list of their own, so the list a record was made against keeps exactly its lessons", () => {
+    // Nova's ordinary list is still exactly its 24 bound-skill lessons.
+    expect(studioPracticeLessonsCopy("nova")).toHaveLength(24);
+    expect(studioPracticeLessonsCopy("nova").some((row) => PINNED.some((pinned) => pinned.kind === row.studio))).toBe(false);
+    expect(ALL_TUTOR_KEYS.filter((tutor) => studioPracticePinnedLessonsCopy(tutor).length > 0)).toEqual(["nova"]);
+    const pinned = studioPracticePinnedLessonsCopy("nova");
+    expect(pinned.map((row) => row.studio)).toEqual(PINNED.map((row) => row.kind));
+    for (const [i, row] of pinned.entries()) {
+      // The reviewer sees where the values came from, the spec and the studio exactly as served.
+      expect(row.pinnedStudio.source).toBe(PINNED[i]!.source);
+      expect(row.pinnedStudio.spec).toEqual(PINNED[i]!.spec);
+      const served = compileStudioPracticeTemplate(STUDIO_PRACTICE_MANIFEST.find((e) => e.kind === row.studio && e.tutor === "nova")!);
+      expect(row.pinnedStudio.segment).toEqual(served.lesson.steps.find((step) => step.id === "sp-model")!.teaching);
+    }
   });
 });

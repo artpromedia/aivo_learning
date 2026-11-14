@@ -22,6 +22,7 @@ import {
   TUTOR_SHELLS,
   studioPracticeFrameCopy,
   studioPracticeLessonsCopy,
+  studioPracticePinnedLessonsCopy,
   type AuthoredExplanationExtension,
 } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
@@ -44,6 +45,10 @@ export const CONTENT_REVIEW_KINDS = [
   // against these digests in docs/teaching-studios/studio-kind-checklist.json
   // (practice_copy_review). It is not a review row: these items stay
   // draft_pending_review here until qualified reviewers' decisions are recorded.
+  // A tutor's pinned-studio practice lessons (Nova's finance_ledger and
+  // logic_graph, added 2026-11-14 after that approval) are a separate
+  // studio_practice_lessons item, `studio-practice-lessons.<tutor>.pinned-studio`,
+  // which the record lists as pending: no one has reviewed them.
   "studio_practice_wrapper",
   "studio_practice_lessons",
 ] as const;
@@ -198,6 +203,11 @@ const PRACTICE_LESSONS_CHECKLIST = [
   "Wording is short, concrete and child-facing; no jargon the learner has not met.",
   "Nothing names a grade, a level, a diagnosis or a deficit.",
 ] as const;
+const PRACTICE_PINNED_LESSONS_CHECKLIST = [
+  ...PRACTICE_LESSONS_CHECKLIST,
+  "The studio pinned in each lesson (its example, numbers, captions and guided choices) is correct and is a sensible model of the skill named beside it, although it is not the studio the skill gets in other lessons.",
+  "The worked example's answer is right, and the guided try's choices include exactly one right answer.",
+] as const;
 
 function item(base: Omit<ReviewableItem, "digest">): ReviewableItem {
   return { ...base, digest: stableDigest(base.content) };
@@ -311,6 +321,26 @@ export function listReviewableItems(): ReviewableItem[] {
         content: { tutor, tutorName: shell.name, subject: shell.subject, lessons },
         requiredGroups: [SUBJECT_TEACHER(shell.subject)],
         checklist: PRACTICE_LESSONS_CHECKLIST,
+      }),
+    );
+  }
+  // Pinned-studio practice lessons: a separate item per tutor, so the item
+  // above keeps exactly the lessons a record was made against.
+  for (const tutor of Object.keys(TUTOR_SHELLS) as TutorKey[]) {
+    const lessons = studioPracticePinnedLessonsCopy(tutor);
+    if (lessons.length === 0) continue;
+    const shell = TUTOR_SHELLS[tutor];
+    items.push(
+      item({
+        kind: "studio_practice_lessons",
+        key: `studio-practice-lessons.${tutor}.pinned-studio`,
+        version: STUDIO_PRACTICE_VERSION,
+        title: `Studio practice lessons for ${shell.name} (${shell.subject}) with a pinned studio: ${lessons.length} lessons`,
+        intendedUse: `Shown to learners. The title heads the lesson and the description is its first line and its goal. Each lesson mounts the ${shell.name} studio listed with it, built from the fixed example shown (not the studio the skill's own topic row gives it elsewhere), for the skill listed, and is unscored practice.`,
+        usedBy: "POST /api/learning/lesson-shell/prepare (studio-practice/v1 lesson for the tutor). Not gated on this review.",
+        content: { tutor, tutorName: shell.name, subject: shell.subject, lessons },
+        requiredGroups: [SUBJECT_TEACHER(shell.subject)],
+        checklist: PRACTICE_PINNED_LESSONS_CHECKLIST,
       }),
     );
   }

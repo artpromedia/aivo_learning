@@ -24,13 +24,26 @@
  * (`selectStudioPracticeForEmptyGrade`). The whole set is behind a
  * per-tenant gate, default on (see `select.ts`).
  *
+ * A pinned studio. A row with `pinnedStudio` (only Nova's `finance_ledger`
+ * and `logic_graph`, whose kinds are the topic-map kind of no serving skill)
+ * carries its studio segment on the model step from compile time, generated
+ * from the row's fixed spec against the lesson's own scored answers. Compose
+ * then serves it through the authored-segment path (`authored_step_model`,
+ * `modelSource: "authored"`) and never consults the skill's topic row, so
+ * the skill's own studio is unchanged everywhere else. A pinned spec that
+ * does not produce a valid segment owned by the tutor, of the row's kind,
+ * fails closed: the row is not compiled, so no practice lesson is offered
+ * for it and selection serves exactly what it would with the gate off.
+ *
  * Same precedent as the compiled homework studio (`homework-program.ts`):
  * deterministic, versioned, practice-only.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { getTutorShell } from "./registry.js";
+import { generateTeachingSegment, scoredAnswerTokens } from "./teaching-generators.js";
+import { TEACHING_STUDIOS, teachingSegmentSchema, type TeachingSegment } from "./teaching-segment.js";
 import { STUDIO_PRACTICE_MANIFEST, type StudioPracticeEntry } from "./templates/studio-practice-manifest.js";
-import type { LessonTemplate, Step } from "./types.js";
+import type { Lesson, LessonTemplate, Step } from "./types.js";
 
 export const STUDIO_PRACTICE_VERSION = 1;
 
@@ -45,9 +58,67 @@ function objectiveFrom(description: string): string {
   return stripped ? stripped.charAt(0).toUpperCase() + stripped.slice(1) : description.trim();
 }
 
-/** Compile the practice lesson for one manifest row. Pure and deterministic. */
+/** Compile the practice lesson for one manifest row. Pure and deterministic. Throws for a pinned studio that cannot be served. */
 export function compileStudioPracticeTemplate(entry: StudioPracticeEntry): LessonTemplate {
-  return compileWith(entry, getTutorShell(entry.tutor)?.name ?? "Your tutor");
+  const template = compileWith(entry, getTutorShell(entry.tutor)?.name ?? "Your tutor");
+  if (!entry.pinnedStudio) return template;
+  const steps = template.lesson.steps.map((step) =>
+    step.id === "sp-model" ? { ...step, teaching: pinnedStudioSegment(entry, template.lesson.steps) } : step,
+  );
+  return { ...template, lesson: { ...template.lesson, steps } };
+}
+
+/** The segment id of a pinned studio (at most 80 characters, the schema's limit). */
+export function pinnedStudioSegmentId(entry: Pick<StudioPracticeEntry, "tutor" | "kind">): string {
+  return `${studioPracticeTemplateId(entry)}#sp-model/pinned`.slice(0, 80);
+}
+
+/**
+ * The studio segment a pinned row's model step carries. Generated from the
+ * row's spec, avoiding the lesson's own scored answers (the server's later
+ * answer-isolation re-check returns an authored segment untouched, so the
+ * guard is applied here). Refused unless it is a valid segment, owned by the
+ * row's tutor, of the row's kind.
+ */
+function pinnedStudioSegment(entry: StudioPracticeEntry, steps: Step[]): TeachingSegment {
+  const pinned = entry.pinnedStudio!;
+  const where = `${entry.tutor}/${entry.kind} (${pinned.source})`;
+  if (pinned.spec.kind !== entry.kind) throw new Error(`studio practice ${where}: the pinned spec is ${pinned.spec.kind}, not ${entry.kind}`);
+  const segment = generateTeachingSegment(pinned.spec, {
+    segmentId: pinnedStudioSegmentId(entry),
+    avoid: scoredAnswerTokens({ steps } as Lesson),
+  });
+  if (!segment) throw new Error(`studio practice ${where}: the pinned spec produced no studio segment`);
+  const parsed = teachingSegmentSchema.safeParse(segment);
+  if (!parsed.success) throw new Error(`studio practice ${where}: the pinned studio segment is not valid`);
+  if (TEACHING_STUDIOS[parsed.data.domain].tutor !== entry.tutor || parsed.data.model.kind !== entry.kind) {
+    throw new Error(`studio practice ${where}: the pinned studio is ${TEACHING_STUDIOS[parsed.data.domain].tutor}/${parsed.data.model.kind}`);
+  }
+  return segment;
+}
+
+/**
+ * Compile a set of manifest rows by tutor. A row that cannot be compiled (a
+ * pinned studio that is not servable) is left out and reported, so no
+ * practice lesson is offered for it: never a lesson that mounts some other
+ * studio in its place.
+ */
+export function compileStudioPracticeSet(entries: readonly StudioPracticeEntry[]): { byTutor: Map<string, LessonTemplate[]>; refused: { entry: StudioPracticeEntry; reason: string }[] } {
+  const out = new Map<string, LessonTemplate[]>();
+  const refused: { entry: StudioPracticeEntry; reason: string }[] = [];
+  for (const entry of entries) {
+    let template: LessonTemplate;
+    try {
+      template = compileStudioPracticeTemplate(entry);
+    } catch (err) {
+      refused.push({ entry, reason: err instanceof Error ? err.message : String(err) });
+      continue;
+    }
+    const list = out.get(entry.tutor) ?? [];
+    list.push(template);
+    out.set(entry.tutor, list);
+  }
+  return { byTutor: out, refused };
 }
 
 function compileWith(entry: StudioPracticeEntry, tutor: string): LessonTemplate {
@@ -188,10 +259,13 @@ export function studioPracticeFrameCopy() {
 /**
  * One tutor's practice lessons as a reviewer reads them: the studio, the
  * skill, the grade and the two strings written for the lesson (content
- * review kind `studio_practice_lessons`, one item per tutor).
+ * review kind `studio_practice_lessons`, one item per tutor). Rows with a
+ * pinned studio are NOT in this list: they are a separate review item
+ * (`studioPracticePinnedLessonsCopy`), so a record against this list keeps
+ * covering exactly the lessons it was made for.
  */
 export function studioPracticeLessonsCopy(tutorSlug: TutorKey) {
-  return STUDIO_PRACTICE_MANIFEST.filter((entry) => entry.tutor === tutorSlug).map((entry) => ({
+  return STUDIO_PRACTICE_MANIFEST.filter((entry) => entry.tutor === tutorSlug && !entry.pinnedStudio).map((entry) => ({
     studio: entry.kind,
     skillId: entry.skillId,
     gradeBand: entry.gradeBand,
@@ -200,15 +274,33 @@ export function studioPracticeLessonsCopy(tutorSlug: TutorKey) {
   }));
 }
 
+/**
+ * One tutor's pinned-studio practice lessons as a reviewer reads them: the
+ * same fields as `studioPracticeLessonsCopy`, plus the pinned studio itself
+ * (where its values came from, the spec, and the segment the learner is
+ * shown, captions included). Empty for a tutor with no such row.
+ */
+export function studioPracticePinnedLessonsCopy(tutorSlug: TutorKey) {
+  return STUDIO_PRACTICE_MANIFEST.filter((entry) => entry.tutor === tutorSlug && entry.pinnedStudio).map((entry) => ({
+    studio: entry.kind,
+    skillId: entry.skillId,
+    gradeBand: entry.gradeBand,
+    title: entry.title,
+    description: entry.description,
+    pinnedStudio: {
+      source: entry.pinnedStudio!.source,
+      spec: entry.pinnedStudio!.spec,
+      segment: compileStudioPracticeTemplate(entry).lesson.steps.find((step) => step.id === "sp-model")!.teaching!,
+    },
+  }));
+}
+
 let compiled: Map<string, LessonTemplate[]> | undefined;
 function byTutor(): Map<string, LessonTemplate[]> {
   if (!compiled) {
-    compiled = new Map();
-    for (const entry of STUDIO_PRACTICE_MANIFEST) {
-      const list = compiled.get(entry.tutor) ?? [];
-      list.push(compileStudioPracticeTemplate(entry));
-      compiled.set(entry.tutor, list);
-    }
+    const set = compileStudioPracticeSet(STUDIO_PRACTICE_MANIFEST);
+    for (const { reason } of set.refused) console.warn(`[lesson-shell] ${reason}; no practice lesson is offered for it`);
+    compiled = set.byTutor;
   }
   return compiled;
 }

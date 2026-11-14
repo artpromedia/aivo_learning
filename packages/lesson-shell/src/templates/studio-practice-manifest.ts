@@ -17,11 +17,22 @@
  *   - `title` and `description` are that skill's own learner-facing title
  *     and "I can" statement from the skill graph, not new copy.
  *
- * Two kinds have no row because no serving skill maps to them: Nova's
- * `logic_graph` and `finance_ledger`. A test holds this list to the topic
- * maps and the skill graphs, so a row that stops resolving fails there.
+ * Two kinds, Nova's `logic_graph` and `finance_ledger`, are the topic-map
+ * kind of no serving skill. On 2026-11-14, at the repository owner's written
+ * instruction to build skill maps for them, each gained ONE row that pins its
+ * studio in the lesson (`pinnedStudio`, below): the lesson is bound to an
+ * existing reviewed Nova skill, and its model step carries a studio segment
+ * compiled from a fixed spec, served through the same authored-segment path
+ * as an authored lesson's own model (`authored_step_model`). The skill's
+ * topic-map kind is unchanged everywhere else. These two rows are generated
+ * and NOT yet reviewed by the owner or anyone else; their copy is a separate
+ * content-review item (see `studioPracticePinnedLessonsCopy`).
+ *
+ * A test holds this list to the topic maps and the skill graphs, so a row
+ * that stops resolving fails there.
  */
 import type { TutorKey } from "@aivo/billing-entitlements";
+import type { TeachingSpec } from "../teaching-generators.js";
 
 export interface StudioPracticeEntry {
   tutor: TutorKey;
@@ -35,6 +46,15 @@ export interface StudioPracticeEntry {
   title: string;
   /** The skill's learner-facing "I can" statement. */
   description: string;
+  /**
+   * Only for a kind that is the topic-map kind of no serving skill: the studio
+   * is pinned in the lesson instead of resolved from the skill's topic row.
+   * `spec` is compiled into the model step's segment at compile time (an
+   * authored segment, `modelSource: "authored"`); `source` names where the
+   * values were taken from. Without it the studio is resolved for `skillId`
+   * through the tutor's topic map, as for every other row.
+   */
+  pinnedStudio?: { spec: TeachingSpec; source: string };
 }
 
 export const STUDIO_PRACTICE_MANIFEST: readonly StudioPracticeEntry[] = [
@@ -131,6 +151,22 @@ export const STUDIO_PRACTICE_MANIFEST: readonly StudioPracticeEntry[] = [
   { tutor: "nova", kind: "transformation", skillId: "ccss-math.7.G.A.1", gradeBand: "7", title: "Scale drawings", description: "I can read real sizes off a scale drawing and redraw the figure using a different scale." },
   { tutor: "nova", kind: "unit_circle", skillId: "ccss-math.HSF.TF.A.1", gradeBand: "9", title: "Measure a turn with a unit-circle arc", description: "I can use the distance traveled around a unit circle to describe an angle." },
   { tutor: "nova", kind: "vector_plane", skillId: "ccss-math.HSN.CN.A.1", gradeBand: "9", title: "Work with the number whose square is negative one", description: "I can keep track of a real part and an imaginary part when a square root goes beyond the real numbers." },
+  // Pinned-studio rows (2026-11-14, owner instruction "Build the skill maps to
+  // support them"). Generated, not owner-reviewed. The spec values are copied
+  // as literals from the named NOVA_PROPOSED_TOPICS entry of the generated
+  // crosswalk (packages/lesson-shell/src/nova-topic-crosswalk.ts), which is
+  // not read at runtime. The skills keep their topic-map kinds (7.RP.A.3:
+  // ratio_table, HSF-BF.A.2: pattern) outside these two lessons.
+  {
+    tutor: "nova", kind: "finance_ledger", skillId: "ccss-math.7.RP.A.3", gradeBand: "7", title: "Multistep percent problems", description: "I can chain proportional steps to solve problems about tax, tips, discounts, interest, and percent change.",
+    // Source: NOVA_PROPOSED_TOPICS "M20:discount_tax".
+    pinnedStudio: { spec: { kind: "finance_ledger", focus: "discount_tax", priceCents: 4000, discountBasisPoints: 2500, taxBasisPoints: 800 }, source: "NOVA_PROPOSED_TOPICS M20:discount_tax" },
+  },
+  {
+    tutor: "nova", kind: "logic_graph", skillId: "ccss-math.HSF.BF.A.2", gradeBand: "9", title: "Connect sequence rules with repeated change", description: "I can switch between finding a term directly and finding it from the term before it.",
+    // Source: NOVA_PROPOSED_TOPICS "M19:recursion_trace".
+    pinnedStudio: { spec: { kind: "logic_graph", focus: "recursion_trace", a1: 3, add: 4, n: 5 }, source: "NOVA_PROPOSED_TOPICS M19:recursion_trace" },
+  },
   { tutor: "pixel", kind: "access_control", skillId: "csta.1A-IC-18.privacy", gradeBand: "K", title: "Finish a pretend sign-in safely", description: "I can keep a pretend sign-in card in its safe place and leave a shared device ready for the next person." },
   { tutor: "pixel", kind: "algorithm_trace", skillId: "csta.3A-AP-15", gradeBand: "9", title: "Design algorithms with composite data", description: "I can design an algorithm that uses lists, dictionaries, or objects." },
   { tutor: "pixel", kind: "change_review", skillId: "csta.depth.2.AP.15", gradeBand: "2", title: "Describe how I built and improved my program", description: "I can use the right coding words to describe the steps I took and the choices I made while building my program." },
