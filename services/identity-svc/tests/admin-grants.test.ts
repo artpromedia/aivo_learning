@@ -1049,3 +1049,69 @@ test(
     }
   },
 );
+
+test(
+  "grant API: a create racing an uncommitted grant from a writer that skips the subject lock is a 409 naming the winner, not a 500",
+  { skip: SKIP_DB },
+  async () => {
+    const ctx = await bootstrap();
+    const { app, db, tenant, districtAdmin, parent, schoolX, tables } = ctx;
+    const { eq, sql } = await import("drizzle-orm");
+    try {
+      const body = { userId: parent.id, permission: "staff:read", scopeType: "school", scopeId: schoolX.id };
+      // A writer that never takes the subject row lock holds an UNCOMMITTED
+      // conflicting grant. The route's unlocked pre-read cannot see it. Its
+      // insert still holds a FOR KEY SHARE lock on the subject's users row
+      // (the grant's foreign key), which conflicts with the route's FOR
+      // UPDATE: the create waits, and its re-check under the lock sees the
+      // committed winner. Without that re-check it would reach the partial
+      // unique index and fail with 23505 (the old 500).
+      const { pending, bypassId } = await db.transaction(async (tx: any) => {
+        const pidRows: any = await tx.execute(sql`select pg_backend_pid() as pid`);
+        const holder = Number((Array.isArray(pidRows) ? pidRows[0] : pidRows.rows[0]).pid);
+        const [bypass] = await tx
+          .insert(tables.delegatedAdminGrants)
+          .values({
+            tenantId: tenant.id,
+            userId: parent.id,
+            permission: "staff:read",
+            scopeType: "school",
+            scopeId: schoolX.id,
+            grantedBy: districtAdmin.id,
+          } as any)
+          .returning();
+        const parked = createGrant(ctx, districtAdmin, body);
+        for (let attempt = 0; ; attempt += 1) {
+          const rows: any = await db.execute(
+            sql`select count(*)::int as n from pg_stat_activity where ${holder} = any(pg_blocking_pids(pid))`,
+          );
+          if (Number((Array.isArray(rows) ? rows[0] : rows.rows[0]).n) > 0) break;
+          if (attempt > 200) throw new Error("the create never waited on the conflicting grant");
+          await new Promise((resolve) => setTimeout(resolve, 25));
+        }
+        return { pending: parked, bypassId: bypass.id as string };
+      });
+      const res = await pending;
+      assert.equal(res.statusCode, 409, res.body);
+      assert.equal(JSON.parse(res.body).grantId, bypassId, "the 409 names the grant that won");
+      const rows = await grantRows(ctx, parent.id);
+      assert.deepEqual(
+        rows.map((row: any) => row.id),
+        [bypassId],
+        "only the winning writer's grant exists",
+      );
+      // The loser's audit row rolled back with its insert.
+      const audits = await db
+        .select()
+        .from(tables.adminAuditLog)
+        .where(eq(tables.adminAuditLog.onBehalfOfId, parent.id));
+      assert.equal(
+        audits.filter((row: any) => row.action === "PERMISSION_GRANTED").length,
+        0,
+        "no PERMISSION_GRANTED row for a grant that was never created",
+      );
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
