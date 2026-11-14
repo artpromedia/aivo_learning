@@ -17,7 +17,13 @@ services:
     ports:
       - "55433:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U aivo -d aivo_e2e"]
+      # TCP probe on purpose: the image's entrypoint runs a TEMPORARY
+      # socket-only server during init, then shuts it down before starting the
+      # real one. A socket pg_isready answers "ready" against that temporary
+      # server, --wait releases, and the first client hits "the database
+      # system is shutting down" (realinfra run 33500460884). The temporary
+      # server never listens on TCP, so this probe passes only on the real one.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U aivo -d aivo_e2e"]
       interval: 3s
       timeout: 2s
       retries: 20
