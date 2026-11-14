@@ -162,6 +162,13 @@ describe("client data layer — the policy contract reaches the caller", () => {
     expect(res).toEqual({ status: "success", data: [] });
   });
 
+  it("listSessions strict (an older page): the same denial is an error, never an empty page that reads as the end of the list", async () => {
+    vi.stubGlobal("fetch", bffStub(() => DENIED("policy.denied_no_grant")));
+    const api = await import("../../lib/api/index");
+    const res = await api.listSessions(LEARNER, { limit: 21, before: "2026-10-01T15:00:00.000Z", beforeId: LEARNER }, { strict: true });
+    expect(res.status).toBe("error");
+  });
+
   it("getActivityFeed: a sensitivity denial surfaces with its reason", async () => {
     vi.stubGlobal("fetch", bffStub(() => DENIED("policy.denied_sensitivity")));
     const api = await import("../../lib/api/index");

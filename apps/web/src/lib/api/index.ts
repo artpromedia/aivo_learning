@@ -2142,13 +2142,18 @@ const sessionsPageQuery = (page?: SessionsPage): string => {
   const out = qs.toString();
   return out ? `?${out}` : "";
 };
-export const listSessions = (id: ID, page?: SessionsPage) => {
+/**
+ * A failed read is returned as the error it is, instead of degrading
+ * setup-state codes (unreachable, 401/403/404) to an empty list, when the
+ * request carries a cursor (an OLDER page) or the caller passes `opts.strict`.
+ * The caller reads an empty older page as "end of the list", so an unreachable
+ * service or an expired session must surface as an error with a retry, never
+ * as a false "no older sessions". The first page without `strict` keeps the
+ * setup-tolerant degrade every other caller relies on.
+ */
+export const listSessions = (id: ID, page?: SessionsPage, opts?: { strict?: boolean }) => {
   const read = viaService<Session[], Session[]>("family", `/api/family/learners/${encodeURIComponent(id)}/sessions${sessionsPageQuery(page)}`, (w) => w, () => resolve<Session[]>([], []));
-  // An OLDER page (a cursor is present) never degrades a failure to []: the
-  // caller reads an empty older page as "end of the list", so an unreachable
-  // service or an expired session must surface as an error (retry), not as a
-  // false "no older sessions". The first page keeps the setup-tolerant degrade.
-  if (page?.before !== undefined && page.beforeId !== undefined) return read;
+  if (opts?.strict || (page?.before !== undefined && page.beforeId !== undefined)) return read;
   return degradeSetupToEmpty(read, () => []);
 };
 // Flipped → family-svc (learner sessions as calendar events).

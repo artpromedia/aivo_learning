@@ -10,11 +10,13 @@ import type { Session } from "@mobile/shared";
  */
 
 type Page = { limit?: number; before?: string; beforeId?: string } | undefined;
+type Opts = { strict?: boolean } | undefined;
 type Res = { status: "success"; data: Session[] } | { status: "error"; error: { code: string; message: string } };
 
 const mockNavigate = jest.fn();
 const mockLearner = { id: "learner-42", firstName: "Ari" };
 let mockIntent: { params: Record<string, string> } | null = null;
+let mockActive = mockLearner;
 let mockPermitted = true;
 
 jest.mock("@mobile/AppContext", () => ({
@@ -30,9 +32,9 @@ jest.mock("@mobile/components/LearnerPicker", () => ({
   ScopeGate: ({ children }: { children: React.ReactNode }) => children,
   useGuardianLearners: () => ({
     scope: "caregiver",
-    list: [mockLearner],
-    active: mockLearner,
-    activeId: mockLearner.id,
+    list: [mockLearner, { id: "learner-77", firstName: "Bo" }],
+    active: mockActive,
+    activeId: mockActive.id,
     setActiveLearnerId: jest.fn(),
     mustChoose: false,
     noAccess: false,
@@ -42,7 +44,7 @@ jest.mock("@mobile/components/LearnerPicker", () => ({
   }),
 }));
 
-const mockListSessions = jest.fn<Promise<Res>, [string, Page]>();
+const mockListSessions = jest.fn<Promise<Res>, [string, Page, Opts?]>();
 const mockSuccess = (data: unknown) => Promise.resolve({ status: "success" as const, data });
 
 jest.mock("@mobile/shared", () => {
@@ -51,7 +53,7 @@ jest.mock("@mobile/shared", () => {
     ...actual,
     api: {
       ...actual.api,
-      listSessions: (...args: [string, Page]) => mockListSessions(...args),
+      listSessions: (...args: [string, Page, Opts?]) => mockListSessions(...args),
       listLessonRuns: jest.fn(() => mockSuccess([])),
       getMasteryMap: jest.fn(() => mockSuccess(undefined)),
       listHomework: jest.fn(() => mockSuccess([])),
@@ -101,6 +103,7 @@ const shownIds = () => screen.queryAllByTestId(/^sessions-row-/).map((n) => Stri
 let announce: jest.SpyInstance;
 beforeEach(() => {
   mockIntent = null;
+  mockActive = mockLearner;
   mockPermitted = true;
   mockNavigate.mockClear();
   mockListSessions.mockReset();
@@ -133,14 +136,14 @@ test("21 back: 20 shown newest first, the control pages with the oldest shown ro
   expect(control.props.accessibilityLabel).toBe("Show older sessions");
 
   fireEvent.press(control);
-  expect(mockListSessions).toHaveBeenLastCalledWith("learner-42", { limit: 21, before: all[19].startsAt, beforeId: all[19].id });
+  expect(mockListSessions).toHaveBeenLastCalledWith("learner-42", { limit: 21, before: all[19].startsAt, beforeId: all[19].id }, { strict: true });
   await waitFor(() => expect(shownIds()).toHaveLength(40));
   expect(shownIds()).toEqual(all.slice(0, 40).map((r) => r.id));
   expect(announce).toHaveBeenCalledWith("Loading older sessions…");
   expect(announce).toHaveBeenCalledWith("20 older sessions loaded");
 
   fireEvent.press(screen.getByTestId("sessions-older"));
-  expect(mockListSessions).toHaveBeenLastCalledWith("learner-42", { limit: 21, before: all[39].startsAt, beforeId: all[39].id });
+  expect(mockListSessions).toHaveBeenLastCalledWith("learner-42", { limit: 21, before: all[39].startsAt, beforeId: all[39].id }, { strict: true });
   await waitFor(() => expect(shownIds()).toHaveLength(45));
   expect(shownIds()).toEqual(all.map((r) => r.id));
   expect(screen.queryByTestId("sessions-older")).toBeNull();
@@ -263,7 +266,7 @@ test("a deep link to a session on the second page pages back to it and shows onl
   render(<ParentSessions />);
   await waitFor(() => expect(shownIds()).toEqual([all[33].id]));
   expect(mockListSessions).toHaveBeenCalledTimes(2);
-  expect(mockListSessions).toHaveBeenNthCalledWith(2, "learner-42", { limit: 21, before: all[19].startsAt, beforeId: all[19].id });
+  expect(mockListSessions).toHaveBeenNthCalledWith(2, "learner-42", { limit: 21, before: all[19].startsAt, beforeId: all[19].id }, { strict: true });
   expect(screen.queryByTestId("sessions-seek-searching")).toBeNull();
   fireEvent.press(screen.getByTestId(`sessions-row-${all[33].id}`));
   expect(mockNavigate).toHaveBeenCalledWith("session-review", expect.objectContaining({
@@ -339,4 +342,73 @@ test("mergeOlderPage de-duplicates by id and reads more only from an extra row w
   expect(mergeOlderPage(all.slice(0, 20), all.slice(20, 41))).toEqual({ fresh: all.slice(20, 40), more: true });
   expect(mergeOlderPage(all.slice(0, 20), all.slice(19, 30))).toEqual({ fresh: all.slice(20, 30), more: false });
   expect(mergeOlderPage(all.slice(0, 21), all.slice(0, 21))).toEqual({ fresh: [], more: false });
+});
+
+test("an older page that fails to reach family-svc is an error with a retry, not the end of the list", async () => {
+  // The first page is read as before; older pages ask for the strict read, so
+  // an unreachable service is not degraded to [] (which would read as the end).
+  const all = rows(30);
+  const backend = pagingBackend(all);
+  mockListSessions.mockImplementation((id, page, opts) =>
+    page?.before !== undefined && opts?.strict
+      ? Promise.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down" } })
+      : backend(id, page));
+  render(<ParentSessions />);
+  await waitFor(() => expect(shownIds()).toHaveLength(20));
+  fireEvent.press(screen.getByTestId("sessions-older"));
+  await waitFor(() => expect(screen.getByTestId("sessions-older-error")).toBeTruthy());
+  expect(screen.queryByTestId("sessions-older-end")).toBeNull();
+  expect(screen.getByTestId("sessions-older").props.accessibilityLabel).toBe("Try loading older sessions again");
+});
+
+test("a deep-link seek whose older page cannot be read never claims the session is missing", async () => {
+  const all = rows(45);
+  mockIntent = { params: { sessionId: all[33].id } };
+  const backend = pagingBackend(all);
+  mockListSessions.mockImplementation((id, page) =>
+    page?.before !== undefined ? Promise.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down" } }) : backend(id, page));
+  render(<ParentSessions />);
+  await waitFor(() => expect(screen.getByTestId("sessions-older-error")).toBeTruthy());
+  expect(screen.queryByTestId("sessions-seek-missing")).toBeNull();
+  expect(mockListSessions).toHaveBeenCalledTimes(2);
+});
+
+test("a rejected older read leaves a retry, not a control stuck loading", async () => {
+  const all = rows(30);
+  const backend = pagingBackend(all);
+  mockListSessions
+    .mockImplementationOnce(backend)
+    .mockImplementationOnce(() => Promise.reject(new Error("socket closed")))
+    .mockImplementation(backend);
+  render(<ParentSessions />);
+  await waitFor(() => expect(shownIds()).toHaveLength(20));
+  fireEvent.press(screen.getByTestId("sessions-older"));
+  await waitFor(() => expect(screen.getByTestId("sessions-older-error")).toBeTruthy());
+  expect(screen.queryByTestId("sessions-older-loading")).toBeNull();
+  fireEvent.press(screen.getByTestId("sessions-older"));
+  await waitFor(() => expect(shownIds()).toHaveLength(30));
+});
+
+test("an older page of learner A that settles after a switch to learner B is dropped", async () => {
+  const a = rows(45);
+  const b = rows(45).map((r, i) => ({ ...r, id: `11111111-0000-4000-8000-${String(1000 - i).padStart(12, "0")}`, learnerId: "learner-77" }));
+  let release: (r: Res) => void = () => {};
+  mockListSessions.mockImplementation((id, page) => {
+    if (id === "learner-42" && page?.before !== undefined) return new Promise<Res>((r) => { release = r; });
+    return pagingBackend(id === "learner-42" ? a : b)(id, page);
+  });
+  const view = render(<ParentSessions />);
+  await waitFor(() => expect(shownIds()).toEqual(a.slice(0, 20).map((r) => r.id)));
+  fireEvent.press(screen.getByTestId("sessions-older"));
+  await screen.findByTestId("sessions-older-loading");
+  mockActive = { id: "learner-77", firstName: "Bo" };
+  view.rerender(<ParentSessions />);
+  await waitFor(() => expect(shownIds()).toEqual(b.slice(0, 20).map((r) => r.id)));
+  // A's page answers late: none of its rows join B's list, and B's control is idle.
+  await act(async () => release({ status: "success", data: a.slice(20, 41) }));
+  expect(shownIds()).toEqual(b.slice(0, 20).map((r) => r.id));
+  expect(screen.getByTestId("sessions-older").props.accessibilityLabel).toBe("Show older sessions");
+  fireEvent.press(screen.getByTestId("sessions-older"));
+  expect(mockListSessions).toHaveBeenLastCalledWith("learner-77", { limit: 21, before: b[19].startsAt, beforeId: b[19].id }, { strict: true });
+  await waitFor(() => expect(shownIds()).toEqual(b.slice(0, 40).map((r) => r.id)));
 });

@@ -103,11 +103,20 @@ export function useOlderSessions({
     inFlight.current = token;
     const base = firstPage;
     setState({ ...current, base, status: "loading", budget: opts?.grant ? current.pages + SEEK_PAGE_BOUND : current.budget });
-    const res = await api.listSessions(learnerId, {
-      limit: SESSIONS_PAGE_SIZE + 1,
-      before: oldest.startsAt,
-      beforeId: oldest.id,
-    });
+    // strict: an unreachable service or a refusal is an error with a retry,
+    // never degraded to an empty page (which would read as the end of the
+    // list, or as "this session is not on record" for a deep link).
+    let res: Awaited<ReturnType<typeof api.listSessions>>;
+    try {
+      res = await api.listSessions(learnerId, {
+        limit: SESSIONS_PAGE_SIZE + 1,
+        before: oldest.startsAt,
+        beforeId: oldest.id,
+      }, { strict: true });
+    } catch (err) {
+      // A rejected read must not leave the control stuck loading.
+      res = { status: "error", error: { code: "SVC_REJECTED", message: String(err), ref: "AIVO-SESSIONS-OLDER" } };
+    }
     if (inFlight.current !== token) return;
     inFlight.current = null;
     setState((prev) => {
