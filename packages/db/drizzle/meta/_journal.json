@@ -2850,6 +2850,13 @@
       "when": 1794672004000,
       "tag": "0406_pacing_application_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 407,
+      "version": "7",
+      "when": 1794672005000,
+      "tag": "0407_math_surface_erasure_fence",
+      "breakpoints": true
     }
   ]
 }
