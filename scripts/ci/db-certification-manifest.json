@@ -840,6 +840,9 @@
         ],
         "p08-two-replica-revocation": [
           "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts"
+        ],
+        "handoff-receipt-writes-atomic-with-audit": [
+          "src/server/__tests__/web-handoffs-atomicity.pg.test.ts"
         ]
       },
       "nonDbSkipGates": [
@@ -872,6 +875,10 @@
         {
           "file": "src/server/__tests__/event-consumer-claims.pg.test.ts",
           "minCases": 4
+        },
+        {
+          "file": "src/server/__tests__/web-handoffs-atomicity.pg.test.ts",
+          "minCases": 3
         },
         {
           "file": "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",
