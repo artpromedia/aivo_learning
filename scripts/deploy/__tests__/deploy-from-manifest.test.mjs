@@ -106,6 +106,8 @@ const MANIFEST = {
 //   SHIM_DEPLOYED     releases whose history carries a "deployed" revision
 //   SHIM_HELM_FAIL    releases whose `helm upgrade --install` fails
 //   SHIM_ROLLOUT_FAIL deployments whose `kubectl rollout status` fails
+//   SHIM_SECRET_READ_FAILS=1 / SHIM_SECRET_TRUNCATED=1   `kubectl get secret`
+//                     is refused by the API / answers with a cut-off object
 //   SHIM_ES_NAME / SHIM_ES_TARGET   names the chart renders for the
 //                     ExternalSecret and its Secret (default <rel> / <rel>-external)
 const HELM_SHIM = `#!/usr/bin/env bash
@@ -154,15 +156,23 @@ case "\${1:-}" in
     kind="\${2:-}"; name="\${3:-}"
     # SHIM_GETS_FAIL_AFTER_UPGRADE=1: the API stops answering reads once the
     # upgrade has started (diagnostics must stay fail-soft).
-    if [ "\${SHIM_GETS_FAIL_AFTER_UPGRADE:-0}" = "1" ] && upgraded; then exit 1; fi
+    if [ "\${SHIM_GETS_FAIL_AFTER_UPGRADE:-0}" = "1" ] && upgraded; then echo "Unable to connect to the server: dial tcp 10.0.0.1:443: i/o timeout" >&2; exit 1; fi
     case "$kind" in
       configmap|configmaps|cm) has "$name" "\${SHIM_CONFIGMAPS:-}" && exit 0; exit 1 ;;
       secret|secrets)
-        has "$name" "\${SHIM_SECRETS:-}" || exit 1
+        # SHIM_SECRET_READ_FAILS=1: the API cannot be asked about Secrets at
+        # all (unreachable / access denied) — that says nothing about whether
+        # the Secret exists.
+        if [ "\${SHIM_SECRET_READ_FAILS:-0}" = "1" ]; then echo "Error from server (Forbidden): secrets \"$name\" is forbidden: User cannot get resource \"secrets\"" >&2; exit 1; fi
+        # A Secret that is not there is reported the way the API reports it.
+        notfound() { echo "Error from server (NotFound): secrets \"$name\" not found" >&2; exit 1; }
+        has "$name" "\${SHIM_SECRETS:-}" || notfound
         # SHIM_SECRET_GONE_AFTER_UPGRADE=1: present for the pre-start
         # reconcile, removed by the time the rollout is diagnosed.
-        if [ "\${SHIM_SECRET_GONE_AFTER_UPGRADE:-0}" = "1" ] && upgraded; then exit 1; fi
-        case " $* " in *" -o json "*) printf '{"data":%s}\n' "\${SHIM_SECRET_DATA:-{\}}" ;; esac
+        if [ "\${SHIM_SECRET_GONE_AFTER_UPGRADE:-0}" = "1" ] && upgraded; then notfound; fi
+        # SHIM_SECRET_TRUNCATED=1: the answer is cut off mid-object.
+        if [ "\${SHIM_SECRET_TRUNCATED:-0}" = "1" ]; then case " $* " in *" -o json "*) printf '{"data":{"DATABASE_URL":' ;; esac; exit 0; fi
+        case " $* " in *" -o json "*) printf '{"data":%s}\n' "\${SHIM_SECRET_DATA:-{\\}}" ;; esac
         exit 0 ;;
       externalsecret)
         es_ready="\${SHIM_ES_READY:-True}"; es_reason="\${SHIM_ES_REASON:-SecretSynced}"; es_message="\${SHIM_ES_MESSAGE:-Secret was synced}"
@@ -179,7 +189,7 @@ case "\${1:-}" in
         exit 0 ;;
       pods) exit 0 ;;
       events)
-        printf '%s\n' "\${SHIM_ES_EVENTS:-{\}}"
+        printf '%s\n' "\${SHIM_ES_EVENTS:-{\\}}"
         exit 0 ;;
       *) exit 1 ;;
     esac ;;
@@ -660,6 +670,37 @@ test("the forced re-sync is spent once per reconcile: a recovered ExternalSecret
   }
 });
 
+test("a Secret answer that is cut off is never taken for 'every key present': the reconcile refuses to start pods", () => {
+  const dir = setup();
+  try {
+    // ESO reports Ready and the Secret exists, but the read comes back
+    // truncated. Key names cannot be established from it.
+    const r = run(dir, [], { ...HEALTHY, SHIM_SECRET_TRUNCATED: "1" });
+    assert.equal(r.status, 1, r.out);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/, "no pod may be started on a Secret whose keys could not be read");
+    assert.doesNotMatch(r.out, /carries every declared key/);
+    assert.match(r.out, /secret\/plain-svc-external could not be read \(the API did not answer, or access was denied\) — whether it exists is unknown/);
+    assert.match(r.out, /- plain-svc: externalsecret\/plain-svc not synced .* pods not started/);
+    assert.match(r.out, /deployed: held-svc/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a Secret the API will not let the deploy read is reported as unreadable — not as absent — and pods are not started", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], { ...HEALTHY, SHIM_SECRET_READ_FAILS: "1" });
+    assert.equal(r.status, 1, r.out);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/);
+    assert.match(r.out, /secret\/plain-svc-external could not be read \(the API did not answer, or access was denied\) — whether it exists is unknown/);
+    assert.doesNotMatch(r.out, /secret\/plain-svc-external does not exist/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // --- ExternalSecret status when a rollout fails AFTER the reconcile passed ---
 // Reconciles commit 5ba3815d (Production Deploy 117: pods stuck on
 // `secret "<release>-external" not found` with the cause nowhere in the log).
@@ -758,7 +799,12 @@ test("ExternalSecret diagnostics are fail-soft: an API that stops answering does
     const r = run(dir, [], { ...HEALTHY, SHIM_HELM_FAIL: "plain-svc", SHIM_DEPLOYED: "plain-svc", SHIM_GETS_FAIL_AFTER_UPGRADE: "1", SHIM_AFTER_UPGRADE_OF: "plain-svc" });
     assert.equal(r.status, 1, r.out);
     assert.match(r.out, /<externalsecret\/plain-svc not readable, or it reports no conditions>/);
-    assert.match(r.out, /secret\/plain-svc-external does NOT exist/);
+    // An API that does not answer is not evidence that the Secret is gone:
+    // the diagnostics say it could not be read, and do not send the operator
+    // to the secret store.
+    assert.match(r.out, /secret\/plain-svc-external could not be read \(the API did not answer, or access was denied\) — whether it exists is unknown/);
+    assert.doesNotMatch(r.out, /does NOT exist/);
+    assert.doesNotMatch(r.out, /add the missing key\(s\) to the secret store/);
     assert.match(r.out, /--- end diagnostics: plain-svc ---/);
     // the failed release is still rolled back and the only failure reported is the upgrade
     assert.match(r.log, /helm rollback plain-svc/);

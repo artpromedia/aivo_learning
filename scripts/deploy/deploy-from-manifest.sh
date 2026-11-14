@@ -356,14 +356,27 @@ EXTERNAL_SECRET_ERROR_TIMEOUT="${EXTERNAL_SECRET_ERROR_TIMEOUT:-20}"
 #   empty   — carried, zero-length. Blocking for a REQUIRED key; for
 #             any other key it is reported and left to the service
 #             (an optional integration may legitimately be unset).
+#
+# Only a Secret the API returned IN FULL is inspected. A read that failed, or
+# an answer that is not a Secret object (a truncated response), is never taken
+# for "every key present" — and it is not reported as "does not exist" either:
+# absence is only what the API itself says is absent (NotFound). Anything else
+# (the API not answering, access denied) sets SECRET_UNREADABLE and leaves the
+# Secret's existence unknown. Both cases keep SECRET_EXISTS=0, so the caller's
+# gate stays closed.
 inspect_secret_keys() { # target keys_json required_json
   local t="$1" kjson="$2" rjson="$3"
-  local sj absent empty_req empty_opt
-  sj="$(kubectl -n "${NAMESPACE}" get secret "${t}" -o json 2>/dev/null || true)"
-  if [ -z "${sj}" ]; then
+  local sj absent empty_req empty_opt why
+  SECRET_UNREADABLE=0
+  if ! sj="$(kubectl -n "${NAMESPACE}" get secret "${t}" -o json 2>/dev/null)" \
+     || ! jq -e 'type == "object"' <<<"${sj}" >/dev/null 2>&1; then
     SECRET_EXISTS=0
-    SECRET_MISSING="<secret/${t} does not exist>"
     SECRET_EMPTY_OPT=""
+    why="$(kubectl -n "${NAMESPACE}" get secret "${t}" -o name 2>&1 >/dev/null || true)"
+    case "${why}" in
+      *NotFound*|*"not found"*) SECRET_MISSING="<secret/${t} does not exist>" ;;
+      *) SECRET_UNREADABLE=1; SECRET_MISSING="<secret/${t} could not be read>" ;;
+    esac
     return 0
   fi
   SECRET_EXISTS=1
@@ -411,10 +424,12 @@ diagnose_external_secret() { # release name
     | jq -r '(.status.conditions // [])[] | "      \(.type)=\(.status) reason=\(.reason // "") message=\((.message // "")[0:500])"' 2>/dev/null || true)"
   if [ -n "${conds}" ]; then printf '%s\n' "${conds}"; else echo "      <externalsecret/${es} not readable, or it reports no conditions>"; fi
   print_external_secret_events "${es}" 5 || true
-  local SECRET_EXISTS=0 SECRET_MISSING="" SECRET_EMPTY_OPT=""
+  local SECRET_EXISTS=0 SECRET_MISSING="" SECRET_EMPTY_OPT="" SECRET_UNREADABLE=0
   inspect_secret_keys "${target}" "${ES_KEYS_OF[${name}]:-[]}" "${ES_REQUIRED_OF[${name}]:-[]}" || true
   if [ "${SECRET_EXISTS}" -eq 1 ]; then
     echo "    secret/${target} exists; keys absent, or required and empty (names only): ${SECRET_MISSING:-<none>}"
+  elif [ "${SECRET_UNREADABLE}" -eq 1 ]; then
+    echo "    secret/${target} could not be read (the API did not answer, or access was denied) — whether it exists is unknown"
   else
     echo "    secret/${target} does NOT exist — externalsecret/${es} has not materialised it; add the missing key(s) to the secret store, then re-run the deploy."
   fi
@@ -485,7 +500,7 @@ reconcile_external_secret() { # name <helm template args...>
 
   local started="${SECONDS}" deadline=$((SECONDS + EXTERNAL_SECRET_TIMEOUT)) forced=0 err_since=""
   local es_json ready gen synced missing="" reason="" message=""
-  local SECRET_EXISTS=0 SECRET_MISSING="" SECRET_EMPTY_OPT=""
+  local SECRET_EXISTS=0 SECRET_MISSING="" SECRET_EMPTY_OPT="" SECRET_UNREADABLE=0
   while :; do
     es_json="$(kubectl -n "${NAMESPACE}" get externalsecret "${es_name}" -o json 2>/dev/null || true)"
     ready="$(jq -r '[(.status.conditions // [])[] | select(.type=="Ready")][0].status // "Unknown"' <<<"${es_json:-{\}}" 2>/dev/null || echo Unknown)"
@@ -546,6 +561,8 @@ reconcile_external_secret() { # name <helm template args...>
   [ "${forced}" -eq 1 ] && echo "    one re-sync was forced during this wait; the state above is what ESO reported after it"
   if [ "${SECRET_EXISTS}" -eq 1 ]; then
     echo "    secret/${target} exists; keys absent, or required and empty (names only): ${missing:-<none>}"
+  elif [ "${SECRET_UNREADABLE}" -eq 1 ]; then
+    echo "    secret/${target} could not be read (the API did not answer, or access was denied) — whether it exists is unknown"
   else
     echo "    secret/${target} does not exist"
   fi
