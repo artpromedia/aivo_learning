@@ -6,7 +6,7 @@
       "web": {
         "routes": 378,
         "apis": 288,
-        "controls": 736
+        "controls": 737
       },
       "platform-admin": {
         "routes": 81,
@@ -21,14 +21,14 @@
       "mobile": {
         "screens": 108,
         "registered": 108,
-        "controls": 293
+        "controls": 295
       }
     },
     "repo": {
       "routes": 474,
       "apis": 315,
       "screens": 108,
-      "controls": 1804
+      "controls": 1807
     }
   },
   "apps": {
@@ -3147,6 +3147,13 @@
           "persona": "learner",
           "controls": [
             {
+              "name": "answerMathSurface",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/surfaces/math/attempts/${encodeURIComponent(attemptId)}/answer",
+              "auditWired": null
+            },
+            {
               "name": "autosaveScratchPad",
               "wire": "service",
               "store": "services/learning-svc",
@@ -3171,7 +3178,7 @@
               "name": "getLearnerSurfaces",
               "wire": "service",
               "store": "services/learning-svc",
-              "path": "/api/learning/surfaces/${encodeURIComponent(learnerId)}",
+              "path": "/api/learning/surfaces/math/task?learnerId=${encodeURIComponent(learnerId)}&subject=math",
               "auditWired": null
             },
             {
@@ -4734,6 +4741,13 @@
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
               "auditWired": null
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}",
+              "auditWired": null
             }
           ]
         },
@@ -4804,6 +4818,13 @@
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
               "auditWired": null
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}",
+              "auditWired": null
             }
           ]
         },
@@ -4873,6 +4894,13 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview",
+              "auditWired": null
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}",
               "auditWired": null
             }
           ]
@@ -7113,13 +7141,6 @@
               "auditWired": null
             },
             {
-              "name": "getCurriculumVersion",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}",
-              "auditWired": null
-            },
-            {
               "name": "listAssignableCurriculumTargets",
               "wire": "service",
               "store": "services/family-svc",
@@ -7148,13 +7169,6 @@
               "auditWired": null
             },
             {
-              "name": "publishCurriculumVersion",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/publish",
-              "auditWired": null
-            },
-            {
               "name": "retryCurriculumParse",
               "wire": "service",
               "store": "services/family-svc",
@@ -7180,13 +7194,6 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/teacher/curriculum/documents",
-              "auditWired": null
-            },
-            {
-              "name": "validateCurriculumStandards",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/validate-standards",
               "auditWired": null
             }
           ]
@@ -17263,6 +17270,12 @@
           "registered": true,
           "controls": [
             {
+              "name": "answerMathSurface",
+              "wire": "service",
+              "store": "services/learning-svc",
+              "path": "/api/learning/surfaces/math/attempts/${encodeURIComponent(attemptId)}/answer"
+            },
+            {
               "name": "autosaveScratchPad",
               "wire": "service",
               "store": "services/learning-svc",
@@ -17284,7 +17297,7 @@
               "name": "getLearnerSurfaces",
               "wire": "service",
               "store": "services/learning-svc",
-              "path": "/api/learning/surfaces/${encodeURIComponent(learnerId)}"
+              "path": "/api/learning/surfaces/math/task?learnerId=${encodeURIComponent(learnerId)}&subject=math"
             },
             {
               "name": "submitScratchPad",
@@ -17538,6 +17551,12 @@
               "wire": "service",
               "store": "services/family-svc",
               "path": "/api/family/continuity/transitions/${encodeURIComponent(transitionId)}/preview"
+            },
+            {
+              "name": "searchContinuityDestinations",
+              "wire": "service",
+              "store": "services/family-svc",
+              "path": "/api/family/continuity/destinations?${params.toString()}"
             }
           ]
         },
@@ -18491,10 +18510,10 @@
               "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/archive"
             },
             {
-              "name": "getCurriculumVersion",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}"
+              "name": "createWebHandoff",
+              "wire": "next-local",
+              "store": "web-bff",
+              "path": "/api/handoffs"
             },
             {
               "name": "listAssignableCurriculumTargets",
