@@ -192,8 +192,15 @@ receipt boundaries; NONE are deployed route/provider/hardware launch evidence.
 ### Configuration and operator transition remain HOLD
 
 No issuance, dispatch, deployment, production/provider write or public activation
-was authorized or performed. Registered numeric workflow IDs remain null until
-actually observed. Independently approved catalogs/profiles/test actors/scopes,
+was authorized or performed. The numeric workflow IDs of the producers are now
+registered in `docs/release/production-certificate-requirements.json`
+(`enrollment-certification-permit.yml` 384682700,
+`enrollment-route-certification.yml` 384682702,
+`enrollment-runtime-evidence.yml` 384682703): they are the IDs GitHub assigned
+to those workflow files on `main`. A registered ID only identifies which
+workflow a run must come from. It is not evidence that the workflow ran: no
+exact-candidate run of any of them has been observed, and their receipts remain
+absent. Independently approved catalogs/profiles/test actors/scopes,
 protected plan/credential references, dedicated keys/TLS nonce resources, current
 signed P01/P11 sources and fresh operator approval are still required. Source
 permission is not execution authority; absent resources preserve HOLD.
