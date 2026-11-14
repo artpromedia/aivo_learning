@@ -153,12 +153,18 @@ async function runLegacyUserMutation(
   input: Pick<LegacyUserMutationInput, "id" | "action" | "patch">,
 ) {
   try {
-    return await mutateLegacyCustomerUser(db, {
-      ...input,
-      actor: req.user,
-      ipAddress: clientIp(req),
-      userAgent: (req.headers["user-agent"] as string) || null,
-    });
+    return await mutateLegacyCustomerUser(
+      db,
+      {
+        ...input,
+        actor: req.user,
+        ipAddress: clientIp(req),
+        userAgent: (req.headers["user-agent"] as string) || null,
+      },
+      // Runs inside the mutation's transaction: the hash-chained audit row
+      // commits with the change, or the change does not happen.
+      (tx, row) => appendAudit(tx, "admin_audit_log", adminAuditLog, row),
+    );
   } catch (err) {
     if (err instanceof LegacyUserMutationError) {
       reply.status(err.statusCode).send({ error: err.message, code: err.code });

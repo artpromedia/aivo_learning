@@ -23,7 +23,7 @@
  *   - the caller gets a safe projection, never the row (no `passwordHash`).
  */
 import { eq } from "drizzle-orm";
-import { users, sessions, adminAuditLog, appendAudit } from "@aivo/db";
+import { users, sessions } from "@aivo/db";
 import { isPlatformRole } from "@aivo/security";
 
 export type LegacyUserMutationAction = "update" | "deactivate" | "reactivate" | "reset-password";
@@ -53,6 +53,29 @@ export interface LegacyUserMutationInput {
   ipAddress?: string | null;
   userAgent?: string | null;
 }
+
+/** The admin_audit_log row this module hands to the caller's appender. */
+export interface LegacyUserAuditRow {
+  action: string;
+  actorId: string;
+  actorEmail: string;
+  actorRole: string;
+  onBehalfOfId: null;
+  resourceType: "user";
+  resourceId: string;
+  details: Record<string, unknown>;
+  ipAddress: string | null;
+  userAgent: string | null;
+  tenantId: string | null;
+}
+
+/**
+ * Appends the audit row using the TRANSACTION handle it is given. The route
+ * supplies it (so the audit emit stays visible where the route is declared);
+ * this module calls it inside the mutation's transaction and does not catch:
+ * a failed append rolls the mutation and the session revocation back.
+ */
+export type LegacyUserAuditAppender = (tx: any, row: LegacyUserAuditRow) => Promise<unknown>;
 
 /** The only shape these aliases return — never the full `users` row. */
 export interface LegacyUserDto {
@@ -128,6 +151,7 @@ function compileUpdate(
 export async function mutateLegacyCustomerUser(
   db: any,
   input: LegacyUserMutationInput,
+  appendAuditRow: LegacyUserAuditAppender,
 ): Promise<LegacyUserDto> {
   // Decided on the token alone, so an operator targeting their own account
   // gets the same answer whatever that account's role is.
@@ -212,7 +236,7 @@ export async function mutateLegacyCustomerUser(
 
     // Inside the transaction and not wrapped: an audit-append failure rolls
     // back the mutation and the session revocation with it.
-    await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+    await appendAuditRow(tx, {
       action: AUDIT_ACTION[input.action],
       actorId: input.actor.sub,
       actorEmail: input.actor.email || "",
