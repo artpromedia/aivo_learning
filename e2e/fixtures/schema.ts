@@ -67,6 +67,7 @@ export const FIXTURE_ALIASES = [
   "billing.catalog", // plan catalog present (tolerates the staging "AIVO " prefix)
   "teacher.primary", // seeded teacher with the required role relationships
   "classroom.teacher_primary", // teacher-owned classroom context for classroom sync
+  "curriculum.version_publishable", // fresh, unpublished teacher-owned curriculum draft the publish flow can publish (writes teacher.curriculum.version)
   "therapist.primary", // seeded therapist with authorized learner access
   "caregiver.primary", // seeded caregiver with the granted scope
   "learner.pin", // server-verified learner PIN, provisioned in the same trusted transaction
@@ -155,6 +156,10 @@ export const ALIAS_ENV_BRIDGE: Record<
   "classroom.teacher_primary": [
     { env: "MAESTRO_CLASSROOM_ID", secret: false },
   ],
+  // The EXACT draft this manifest generation converged: a published version is
+  // immutable, so the id changes whenever the re-arm prepares a fresh draft —
+  // it can never be a repository variable.
+  "curriculum.version_publishable": [{ env: "MAESTRO_CURRICULUM_VERSION_ID", secret: false }],
   "therapist.primary": [
     { env: "MAESTRO_THERAPIST_EMAIL", secret: true },
     { env: "MAESTRO_THERAPIST_PASSWORD", secret: true },

@@ -242,6 +242,7 @@
               "billing.catalog",
               "teacher.primary",
               "classroom.teacher_primary",
+              "curriculum.version_publishable",
               "therapist.primary",
               "caregiver.primary",
               "learner.pin"

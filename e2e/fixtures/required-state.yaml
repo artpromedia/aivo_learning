@@ -8,7 +8,7 @@
 # expected state changes. Manifests carry the revision they satisfied; the
 # closure aggregator rejects evidence produced against a stale revision.
 schemaVersion: 1
-revision: r2026-11-04.1
+revision: r2026-11-14.1
 environment: staging
 
 # The controller refuses to run against any of these (host OR namespace match).
@@ -627,6 +627,29 @@ aliases:
       - MAESTRO_CLASSROOM_ID bridges the classroom id (classroom-sync taps
         weekly-context-<id>, so the class-sync card is the classroom's, never
         the first context's)
+
+  curriculum.version_publishable:
+    kind: content
+    subject: teacher.primary
+    writes: [teacher.curriculum.version]
+    dependsOn: [teacher.primary]
+    converge:
+      - PUBLISHABLE - a mutating verb holding teacher.curriculum.version ends with
+        a teacher-owned fixture draft (title "E2E <namespace> curriculum") that the
+        teacher reads as an editable NEEDS_REVIEW/APPROVED version whose objective
+        1-1 exists, differs from the text the teacher-curriculum flows type, and
+        resolves its source excerpt; that draft is reused with no write
+      - anything else (published by teacher-curriculum-revision-publish, saved by
+        a flow, missing) is re-armed by a FRESH draft made through the teacher's
+        own routes - POST /api/teacher/curriculum/documents (pasted text) and the
+        ordinary parse pipeline - never by un-publishing or writing a version row
+      - a mutating verb without the teacher.curriculum.version lease writes nothing
+    verify:
+      - MAESTRO_CURRICULUM_VERSION_ID bridges the publishable draft's id (a pinned
+        MAESTRO_CURRICULUM_VERSION_ID is checked as-is, so a shard preflight
+        proves the id its flows adopted)
+      - read-only verbs never write and report a published or edited version as
+        not ready
 
   therapist.primary:
     kind: account

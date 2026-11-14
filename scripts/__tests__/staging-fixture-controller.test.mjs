@@ -825,6 +825,80 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       return { content };
     },
   };
+  // family-svc teacher curriculum workspace, PRODUCTION-LIKE: an upload only
+  // queues a parse job; the job turns into a NEEDS_REVIEW draft (one unit per
+  // "Unit" line, one anchored objective per bullet) after
+  // state.curriculumParsePolls documents reads; a version is owned by the
+  // teacher who uploaded it; a PUBLISHED version is read-only.
+  state.curriculumVersions ??= []; // { id, ownerUserId, title, status, units: [{ objectives: [{ id, text, sourceAnchor }] }] }
+  state.curriculumDocuments ??= []; // { id, ownerUserId, title, text, pollsLeft, parseJob }
+  state.curriculumParsePolls ??= 0;
+  calls.curriculumUpload = [];
+  calls.curriculumDocumentsRead = 0;
+  const ownVersion = (session, versionId) =>
+    state.curriculumVersions.find((v) => v.id === versionId && v.ownerUserId === bySession(session).userId) ?? null;
+  const parseDocument = (doc) => {
+    const units = [];
+    for (const line of doc.text.split("\n")) {
+      if (/^Unit \d+:/.test(line)) units.push({ objectives: [] });
+      const bullet = /^\s+- (.+)$/.exec(line);
+      if (bullet && units.length > 0) {
+        units.at(-1).objectives.push({ id: uuidish("obj"), text: bullet[1], sourceAnchor: { label: `line ${units.length}`, page: null } });
+      }
+    }
+    const versionId = uuidish("cv");
+    state.curriculumVersions.push({ id: versionId, ownerUserId: doc.ownerUserId, title: doc.title, status: "NEEDS_REVIEW", units });
+    doc.parseJob = { status: "succeeded", resultVersionId: versionId, lastError: null };
+  };
+  api.teacherCurriculum = {
+    async versions(session) {
+      const owner = bySession(session).userId;
+      return state.curriculumVersions
+        .filter((v) => v.ownerUserId === owner)
+        .slice()
+        .reverse()
+        .map((v) => ({ id: v.id, title: v.title, status: v.status, createdAt: null }));
+    },
+    async version(session, versionId) {
+      const v = ownVersion(session, versionId);
+      if (!v) return null;
+      return { id: v.id, title: v.title, status: v.status, readOnly: v.status === "PUBLISHED", units: structuredClone(v.units) };
+    },
+    async objectiveSource(session, versionId, objectiveId) {
+      const v = ownVersion(session, versionId);
+      const objective = v?.units.flatMap((u) => u.objectives).find((o) => o.id === objectiveId);
+      return objective?.sourceAnchor ? { ok: true, status: 200 } : { ok: false, status: 404 };
+    },
+    async documents(session) {
+      calls.curriculumDocumentsRead += 1;
+      const owner = bySession(session).userId;
+      const mine = state.curriculumDocuments.filter((d) => d.ownerUserId === owner);
+      for (const doc of mine) {
+        if (doc.parseJob.status !== "pending") continue;
+        if (doc.pollsLeft > 0) doc.pollsLeft -= 1;
+        else parseDocument(doc);
+      }
+      return mine
+        .slice()
+        .reverse()
+        .map((d) => ({ id: d.id, parseStatus: d.parseJob.status === "succeeded" ? "parsed" : "queued", parseJob: { ...d.parseJob } }));
+    },
+    async uploadDocument(session, input) {
+      calls.curriculumUpload.push({ ...input });
+      const acc = bySession(session);
+      if (acc.role !== "TEACHER") throw new Error("teacher curriculum upload failed: HTTP 403 Teacher role required");
+      const doc = {
+        id: uuidish("doc"),
+        ownerUserId: acc.userId,
+        title: input.title,
+        text: Buffer.from(input.contentBase64, "base64").toString("utf8"),
+        pollsLeft: state.curriculumParsePolls,
+        parseJob: { status: "pending", resultVersionId: null, lastError: null },
+      };
+      state.curriculumDocuments.push(doc);
+      return { documentId: doc.id, parseJobId: uuidish("job") };
+    },
+  };
   if (capabilities.darkFixtures) {
     // The token was provided but every /api/__test__ route answers 404 —
     // exactly what a staging deployment without *_TEST_MODE flags looks like.
@@ -4483,6 +4557,200 @@ test("every lease resource a journey group mutates is re-armed OR repeatable —
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// curriculum.version_publishable — the teacher.curriculum.version re-arm.
+// teacher-curriculum-revision-publish PUBLISHES the version it opens and a
+// published version is immutable (family-svc 409 "Version is already
+// published"), so the controller converges a FRESH draft through the
+// teacher's own upload + parse routes whenever the fixture draft is no longer
+// publishable — never by writing around the publish authority.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const CURRICULUM_ALIAS = "curriculum.version_publishable";
+const CURRICULUM_LEASE = "teacher.curriculum.version";
+const CURRICULUM_ONLY = ["parent.primary", "teacher.primary", CURRICULUM_ALIAS];
+const CURRICULUM_TITLE = "E2E shared-424242-1 curriculum"; // opts()' default namespace
+const teacherVersions = (state) => state.curriculumVersions.filter((v) => v.title === CURRICULUM_TITLE);
+
+test("curriculum: converge on a teacher with no fixture draft uploads ONE through the teacher's own route and bridges its id", async () => {
+  const { api, calls, state, first } = await convergedFixture();
+  const entry = entryOf(first.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.action, "created");
+  assert.equal(calls.curriculumUpload.length, 1, "exactly one pasted-text upload");
+  const [upload] = calls.curriculumUpload;
+  assert.equal(upload.title, CURRICULUM_TITLE);
+  assert.equal(upload.contentType, "text/plain");
+  const source = Buffer.from(upload.contentBase64, "base64").toString("utf8");
+  assert.doesNotMatch(source, /Compare fractions using fraction strips\./, "objective 1-1 must differ from the text the flows type");
+  // The uploaded document became the draft through the parse pipeline; the controller wrote no version itself.
+  const [draft] = teacherVersions(state);
+  assert.equal(draft.status, "NEEDS_REVIEW");
+  assert.equal(draft.ownerUserId, state.accounts.get(TEACHER_EMAIL).userId, "owned by the fixture teacher");
+  assert.equal(entry.resolvedIds.versionId, draft.id);
+  assert.equal(first.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, draft.id);
+  assert.equal(pcOf(first, "curriculum-version.publishable").status, "pass");
+});
+
+test("curriculum: an already-publishable fixture draft is reused by converge with NO write", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const versionId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  calls.curriculumUpload.length = 0;
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.action, "reused");
+  assert.equal(entry.resolvedIds.versionId, versionId);
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, versionId);
+  assert.deepEqual(calls.curriculumUpload, [], "no upload for a draft that is already publishable");
+  assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), [], "no curriculum write at all");
+  assert.equal(teacherVersions(state).length, 1);
+});
+
+test("curriculum: a PUBLISHED fixture version is re-armed by converge with a fresh draft — the published one is left exactly as it was", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const publishedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  const published = state.curriculumVersions.find((v) => v.id === publishedId);
+  published.status = "PUBLISHED"; // teacher-curriculum-revision-publish ran
+  const before = structuredClone(published);
+  calls.curriculumUpload.length = 0;
+  const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.action, "reset");
+  assert.match(entry.verification.detail, /re-armed: the previous fixture version was no longer a publishable draft/);
+  assert.equal(calls.curriculumUpload.length, 1);
+  assert.notEqual(entry.resolvedIds.versionId, publishedId, "a NEW version id — the published one can never be published again");
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, entry.resolvedIds.versionId);
+  assert.deepEqual(state.curriculumVersions.find((v) => v.id === publishedId), before, "the publication evidence is untouched");
+  assert.equal(state.curriculumVersions.find((v) => v.id === entry.resolvedIds.versionId).status, "NEEDS_REVIEW");
+});
+
+test("curriculum: a draft a previous run SAVED the flows' text into is re-armed (typing it again would never make the draft dirty)", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const savedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  state.curriculumVersions.find((v) => v.id === savedId).units[0].objectives[0].text = "Compare fractions using fraction strips.";
+  calls.curriculumUpload.length = 0;
+  const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(entry.action, "reset");
+  assert.equal(calls.curriculumUpload.length, 1);
+  assert.notEqual(entry.resolvedIds.versionId, savedId);
+});
+
+test("curriculum: read-only verbs never write and report a PUBLISHED fixture version as not ready", async () => {
+  for (const verb of ["verify", "preflight", "reset", "renew", "cleanup"]) {
+    const { api, calls, state, env, first } = await convergedFixture();
+    const publishedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+    state.curriculumVersions.find((v) => v.id === publishedId).status = "PUBLISHED";
+    const before = structuredClone(state.curriculumVersions);
+    calls.curriculumUpload.length = 0;
+    const writes = armWriteTripwire(api, { recordOnly: true });
+    const result = await runController(...opts(verb, api, {
+      env, only: CURRICULUM_ONLY, leaseStore: new InMemoryLeaseStore(), lane: `curriculum-${verb}`, leaseResources: [CURRICULUM_LEASE],
+    }));
+    if (verb === "cleanup") {
+      // cleanup converges no alias; it must still never touch the curriculum.
+      assert.deepEqual(calls.curriculumUpload, [], `verb=${verb} uploads nothing`);
+      assert.deepEqual(state.curriculumVersions, before);
+      continue;
+    }
+    const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+    assert.deepEqual(calls.curriculumUpload, [], `verb=${verb} uploads nothing`);
+    assert.deepEqual(writes.filter((w) => w.startsWith("teacherCurriculum.")), [], `verb=${verb} makes no curriculum write`);
+    assert.deepEqual(state.curriculumVersions, before, `verb=${verb} leaves every version as it found it`);
+    assert.equal(entry.verification.status, "failed", `verb=${verb} cannot call a published version publishable`);
+    assert.match(entry.verification.detail, new RegExp(`version ${publishedId} is PUBLISHED \\(read-only\\)`));
+    assert.match(entry.verification.detail, new RegExp(`verb=${verb} does not re-arm it`));
+    assert.equal(result.manifest.resolvedEnv?.MAESTRO_CURRICULUM_VERSION_ID, undefined, `verb=${verb} bridges no unpublishable id`);
+    assert.equal(pcOf(result, "curriculum-version.publishable").status, "fail");
+  }
+});
+
+test("curriculum: verify reports a publishable fixture draft ready, with zero writes", async () => {
+  const { api, env, first } = await convergedFixture();
+  const versionId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  const writes = armWriteTripwire(api);
+  const result = await runController(...opts("verify", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.deepEqual(writes, []);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_CURRICULUM_VERSION_ID, versionId);
+});
+
+test("curriculum: a converge that does not hold teacher.curriculum.version never re-arms the draft", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const publishedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  state.curriculumVersions.find((v) => v.id === publishedId).status = "PUBLISHED";
+  calls.curriculumUpload.length = 0;
+  const result = await runController(...opts("converge", api, {
+    env, only: CURRICULUM_ONLY, leaseStore: new InMemoryLeaseStore(), lane: "curriculum-unleased", leaseResources: ["parent.roster"],
+  }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.deepEqual(calls.curriculumUpload, [], "no upload without the alias's lease");
+  assert.equal(teacherVersions(state).length, 1);
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /teacher\.curriculum\.version lease is not held, so it is not re-armed/);
+  assert.ok(result.blockingFailures.some((f) => f.alias === CURRICULUM_ALIAS));
+});
+
+test("curriculum: a pinned MAESTRO_CURRICULUM_VERSION_ID (the id a shard's flows adopted) is judged as-is by preflight — never swapped for another draft", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const adoptedId = entryOf(first.manifest, CURRICULUM_ALIAS).resolvedIds.versionId;
+  const pinned = { ...env, MAESTRO_CURRICULUM_VERSION_ID: adoptedId };
+  const lane = { leaseStore: new InMemoryLeaseStore(), lane: "android-shard9", leaseResources: [CURRICULUM_LEASE], only: CURRICULUM_ONLY };
+  const ready = await runController(...opts("preflight", api, { env: pinned, ...lane }));
+  assert.equal(entryOf(ready.manifest, CURRICULUM_ALIAS).verification.status, "verified");
+  assert.equal(entryOf(ready.manifest, CURRICULUM_ALIAS).resolvedIds.versionId, adoptedId);
+
+  // Another lane published the adopted draft; a newer publishable fixture draft exists too.
+  state.curriculumVersions.find((v) => v.id === adoptedId).status = "PUBLISHED";
+  state.curriculumVersions.push({
+    id: "00000000-0000-4000-8000-0000000c0ffe", ownerUserId: state.accounts.get(TEACHER_EMAIL).userId, title: CURRICULUM_TITLE,
+    status: "NEEDS_REVIEW", units: [{ objectives: [{ id: "obj-newer", text: "Order fractions.", sourceAnchor: { label: "l1", page: null } }] }],
+  });
+  calls.curriculumUpload.length = 0;
+  const blocked = await runController(...opts("preflight", api, { env: pinned, ...lane, leaseStore: new InMemoryLeaseStore() }));
+  const entry = entryOf(blocked.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "failed", "the flows open the PINNED id — a different draft would not reach them");
+  assert.equal(entry.resolvedIds.versionId, adoptedId);
+  assert.deepEqual(calls.curriculumUpload, []);
+  assert.ok(blocked.blockingFailures.some((f) => f.alias === CURRICULUM_ALIAS), "the curriculum shard's preflight blocks on it");
+});
+
+test("curriculum: converge waits for the ordinary parse job (bounded) and fails with the pipeline's reason when it dead-letters", async () => {
+  // Parse lands after two documents reads: converge polls through the injected sleep.
+  {
+    const made = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { curriculumParsePolls: 2 } } });
+    const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+    const sleeps = [];
+    const [o] = opts("converge", made.api, { env, only: CURRICULUM_ONLY });
+    const result = await runController(o, { api: made.api, sleep: async (ms) => { sleeps.push(ms); } });
+    const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+    assert.equal(entry.verification.status, "verified", entry.verification.detail);
+    assert.equal(sleeps.length, 2, "one poll interval per pending read");
+    assert.equal(made.calls.curriculumDocumentsRead, 3);
+  }
+  // A parse that dead-letters names the failure; nothing is bridged.
+  {
+    const made = makeFakeApi({ capabilities: { fixtures: true }, seed: { state: { curriculumParsePolls: 1 } } });
+    const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+    const documents = made.api.teacherCurriculum.documents;
+    made.api.teacherCurriculum.documents = async (session) => {
+      for (const doc of made.state.curriculumDocuments) doc.parseJob = { status: "dead_letter", resultVersionId: null, lastError: "parse_no_units" };
+      return documents(session);
+    };
+    const [o] = opts("converge", made.api, { env, only: CURRICULUM_ONLY });
+    const result = await runController(o, { api: made.api, sleep: async () => {} });
+    const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+    assert.equal(entry.verification.status, "failed");
+    assert.match(entry.verification.detail, /ended dead_letter \(parse_no_units\)/);
+    assert.equal(result.manifest.resolvedEnv?.MAESTRO_CURRICULUM_VERSION_ID, undefined);
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // BOUNDED therapist caseload (P06 review). Nightly 35815707186's android
 // shard 3 therapist-journey hierarchy (step 060): 17 client chips — 2 "Alpha
 // E2E", "Mia", and 14 "E2E Alpha" linked by a pre-#182 converge.
@@ -5456,6 +5724,8 @@ const CONTROLLER_READ_OPS = {
   lessonShell: ["summaries", "parentSessions"],
   tutors: ["learnerGradeBand", "availability"],
   learning: ["adaptiveDomains"],
+  // The teacher's own curriculum reads; uploadDocument (a new document + parse job) is a write.
+  teacherCurriculum: ["versions", "version", "objectiveSource", "documents"],
   // The REAL product preview route (GET /api/auth/invite/:token) — the only
   // member of the fixtures group that is not a /api/__test__ write.
   fixtures: ["previewInvite"],
@@ -5520,6 +5790,7 @@ const VERIFY_DRIFT_SCENARIOS = {
     state.pinConfigured.clear(); // guardian PIN route (learner.pin + the baseline hand-off learner)
     state.lessonShellSessions = []; // completed lesson-shell session (prepare + complete)
     state.classrooms = []; // teacher classroom fixture
+    for (const v of state.curriculumVersions) v.status = "PUBLISHED"; // the publish flow consumed the fixture draft (fresh upload)
     // The Beta teacher seat still held by the fixture invite (care-team revoke).
     state.careTeamMembers = [
       { id: "ct-drift-1", learnerId: betaId, role: "teacher", status: "accepted", email: "maestro-care-team-invite@example.test", source: "parent_invited" },
@@ -5608,6 +5879,7 @@ test("the write tripwire is live: the same drifted staging DOES draw fixture and
     "fixtures.inAppNotification", "fixtures.entryCheckReset", "fixtures.focusEntitlement", "fixtures.learnerReadiness",
     "fixtures.quizFixture", "fixtures.mintInvite", "fixtures.seedAccount", "fixtures.teacherClassroom",
     "billing.putSubjects", "language.set", "pin.set", "lessonShell.prepare", "team.revokeCareMember", "team.removeMember",
+    "teacherCurriculum.uploadDocument",
   ]) {
     assert.ok(writes.includes(expected), `converge reaches ${expected} (recorded: ${[...new Set(writes)].join(", ")})`);
   }

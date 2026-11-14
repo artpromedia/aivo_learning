@@ -44,6 +44,8 @@ const DEPS: Partial<Record<FixtureAlias, readonly FixtureAlias[]>> = {
   "learner.foreign": ["parent.primary"],
   "quiz.assigned_unsubmitted": ["learner.alpha", "teacher.primary"],
   "classroom.teacher_primary": ["learner.alpha", "teacher.primary"],
+  // The fixture draft is uploaded and read AS the fixture teacher.
+  "curriculum.version_publishable": ["teacher.primary"],
   "homework.ready": ["learner.alpha"],
   "lesson_run.beta_not_started": ["learner.beta"],
   "brain.approved": ["learner.alpha", "learner.beta"],

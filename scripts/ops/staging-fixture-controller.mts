@@ -1299,6 +1299,90 @@ export function buildLiveApi(
         };
       },
     },
+    teacherCurriculum: {
+      // The teacher's OWN curriculum workspace routes (family-svc
+      // curriculum-workspace.ts via the BFF, requireTeacher) — called with the
+      // fixture teacher's Bearer session, exactly as the Syllabus screen does.
+      async versions(session) {
+        const r = await req("GET", "/api/bff/family/api/teacher/curriculum/versions", undefined, session);
+        const j = r.json as { versions?: Array<{ id?: unknown; title?: unknown; status?: unknown; createdAt?: unknown }> } | null;
+        if (r.status !== 200 || !Array.isArray(j?.versions)) {
+          throw new Error(`teacher curriculum versions read failed: HTTP ${r.status}`);
+        }
+        return j.versions
+          .filter((v) => typeof v?.id === "string" && v.id)
+          .map((v) => ({
+            id: v.id as string,
+            title: typeof v.title === "string" ? v.title : "",
+            status: typeof v.status === "string" ? v.status : "",
+            createdAt: typeof v.createdAt === "string" ? v.createdAt : null,
+          }));
+      },
+      async version(session, versionId) {
+        const r = await req("GET", `/api/bff/family/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}`, undefined, session);
+        if (r.status === 404) return null;
+        const j = r.json as {
+          version?: { id?: unknown; title?: unknown; status?: unknown } | null;
+          readOnly?: unknown;
+          units?: Array<{ objectives?: Array<{ id?: unknown; text?: unknown; sourceAnchor?: unknown }> }>;
+        } | null;
+        if (r.status !== 200 || !j?.version || typeof j.version.status !== "string" || !Array.isArray(j.units)) {
+          throw new Error(`teacher curriculum version read failed: HTTP ${r.status}`);
+        }
+        return {
+          id: typeof j.version.id === "string" ? j.version.id : versionId,
+          title: typeof j.version.title === "string" ? j.version.title : "",
+          status: j.version.status,
+          readOnly: j.readOnly === true,
+          units: j.units.map((u) => ({
+            objectives: (Array.isArray(u?.objectives) ? u.objectives : [])
+              .filter((o) => typeof o?.id === "string" && o.id)
+              .map((o) => ({ id: o.id as string, text: typeof o.text === "string" ? o.text : "", sourceAnchor: o.sourceAnchor ?? null })),
+          })),
+        };
+      },
+      async objectiveSource(session, versionId, objectiveId) {
+        const r = await req(
+          "GET",
+          `/api/bff/family/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/objectives/${encodeURIComponent(objectiveId)}/source`,
+          undefined,
+          session,
+        );
+        return { ok: r.status === 200, status: r.status };
+      },
+      async documents(session) {
+        const r = await req("GET", "/api/bff/family/api/teacher/curriculum/documents", undefined, session);
+        const j = r.json as {
+          documents?: Array<{ id?: unknown; parseStatus?: unknown; parseJob?: { status?: unknown; resultVersionId?: unknown; lastError?: unknown } | null }>;
+        } | null;
+        if (r.status !== 200 || !Array.isArray(j?.documents)) {
+          throw new Error(`teacher curriculum documents read failed: HTTP ${r.status}`);
+        }
+        return j.documents
+          .filter((d) => typeof d?.id === "string" && d.id)
+          .map((d) => ({
+            id: d.id as string,
+            parseStatus: typeof d.parseStatus === "string" ? d.parseStatus : null,
+            parseJob: d.parseJob
+              ? {
+                  status: typeof d.parseJob.status === "string" ? d.parseJob.status : "",
+                  resultVersionId: typeof d.parseJob.resultVersionId === "string" ? d.parseJob.resultVersionId : null,
+                  lastError: typeof d.parseJob.lastError === "string" ? d.parseJob.lastError : null,
+                }
+              : null,
+          }));
+      },
+      async uploadDocument(session, input) {
+        // Creates a document + parse job per call: replayed only on a 429 the
+        // family-svc rate limiter answered before the handler ran.
+        const r = await req("POST", "/api/bff/family/api/teacher/curriculum/documents", input, session, undefined, WRITE_REPLAY.familyCreateOrConsume);
+        const j = r.json as { document?: { id?: unknown }; parseJobId?: unknown; error?: unknown } | null;
+        if (r.status !== 201 || typeof j?.document?.id !== "string") {
+          throw new Error(`teacher curriculum upload failed: HTTP ${r.status} ${typeof j?.error === "string" ? j.error : ""}`.trim());
+        }
+        return { documentId: j.document.id, parseJobId: typeof j.parseJobId === "string" ? j.parseJobId : null };
+      },
+    },
     invites: {
       async list(session, learnerId) {
         const r = await req("GET", `/api/bff/family/api/access/learner/${encodeURIComponent(learnerId)}/invitations`, undefined, session);

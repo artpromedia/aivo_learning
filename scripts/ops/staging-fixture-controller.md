@@ -128,6 +128,12 @@ the fixture and never the deployment's web convergence subset (Deploy #1095,
 run 41894826937, failed journey-evidence while the check lived inside the
 entitlement alias).
 
+`r2026-11-14.1` adds `curriculum.version_publishable` (depends on
+`teacher.primary`; writes `teacher.curriculum.version`; publishes
+`MAESTRO_CURRICULUM_VERSION_ID`), the re-arm of the teacher-curriculum lease —
+see "A publishable curriculum draft" below. Older manifests carry no curriculum
+draft and must be reconverged, not reused.
+
 ### Baseline handoff readiness
 
 `learner.baseline_handoff` is a synthetic transient learner that must remain
@@ -193,6 +199,64 @@ publishes `sessionId` / `MAESTRO_SESSION_ID` exactly as before.
 
 The 20-row cap itself is a product limitation (parents cannot page to older
 sessions); the fixture works within it rather than around it.
+
+### A publishable curriculum draft (`curriculum.version_publishable`)
+
+The `teacher-curriculum` journey group (lease `teacher.curriculum.version`) opens
+`curriculum-version-<MAESTRO_CURRICULUM_VERSION_ID>` from the teacher's **Mine**
+list, types `Compare fractions using fraction strips.` into objective 1-1, and
+`teacher-curriculum-revision-publish` **publishes** that version. A published
+version is immutable — family-svc answers `409 Version is already published`
+and the Mine list no longer offers it — so a fixed seeded id (the retired
+`vars.MAESTRO_CURRICULUM_VERSION_ID`) satisfied the group exactly once. The
+resource is therefore **re-armed**, not repeatable (`REARMED_RESOURCES`).
+
+**Why a fresh draft, not an un-publish.** Publication commits supersessions,
+assignment rows, outbox events and the tamper-evident
+`CURRICULUM_VERSION_PUBLISHED` audit row in one transaction. Returning that
+version to a draft would mean deleting or contradicting evidence other reads
+depend on (an assignment pointing at a draft, an audit chain describing a
+publication that no longer exists) and adding a privileged write around the
+publish authority. The re-arm instead makes the draft the way a teacher makes
+one, through routes that already exist: AS THE FIXTURE TEACHER (native Bearer
+session) it uploads a short pasted syllabus (`POST
+/api/bff/family/api/teacher/curriculum/documents`, `text/plain`, two units of
+bulleted objectives and no standard codes), waits up to 180 s for the ordinary
+parse job to produce its `NEEDS_REVIEW` draft (`GET …/teacher/curriculum/documents`
+→ `parseJob.resultVersionId`; a `dead_letter`/failed parse fails the alias with
+the pipeline's reason), and re-reads it. No version row, status or publication
+is ever written by the controller; the flows still save, check and publish
+through the revision-bound draft/save/validate/publish routes.
+
+**Publishable** (postcondition `curriculum-version.publishable`, every verb): the
+teacher reads the version (`GET …/teacher/curriculum/versions/:id`) as an
+editable `NEEDS_REVIEW`/`APPROVED` draft, its objective 1-1 exists, its text is
+not already the text the flows type (a draft a previous run saved that text into
+would never turn dirty), it carries a source anchor, and its source excerpt
+resolves (`GET …/objectives/:objectiveId/source` 200 — the web hand-off flow
+opens it).
+
+**Which version.** A pinned `MAESTRO_CURRICULUM_VERSION_ID` in the controller's
+environment is checked as-is; otherwise the newest version in the teacher's own
+list titled `E2E <namespace> curriculum`. The device jobs receive the id ONLY
+from the adopted manifest (ambient job env — the workflow declares no
+repository variable for it), so a shard preflight proves the very draft its
+flows will open.
+
+- A MUTATING verb (`provision`, `converge`) holding `teacher.curriculum.version`
+  reuses a publishable draft with **no write**, and otherwise prepares ONE fresh
+  draft (`action: created`, or `reset` when a previous fixture version existed)
+  and bridges its id as `MAESTRO_CURRICULUM_VERSION_ID`.
+- A mutating verb WITHOUT that lease writes nothing and reports the version.
+- `verify`, `preflight`, `reset`, `renew` and `cleanup` never upload: a
+  published, edited or missing draft fails the alias with the reason and the
+  note that the verb does not re-arm it. The curriculum shard's preflight
+  selects the alias (`preflightAliasesForFlows`) and blocks on it.
+
+Each re-arm leaves one more document and (once the flow publishes) one more
+published version in the fixture teacher's lists; the lists are newest-first,
+so the fresh draft is always on top. Run titles are namespace-scoped, so two
+runs never share a draft.
 
 ## Verbs
 
@@ -429,6 +493,7 @@ existing provisioner — plus the staging fixture routes (next section):
 | `therapist.primary` (caseload half) | the REAL parent learner-team route `POST /api/bff/family/api/learners/:id/team/therapists/invite` (auto-accepts for the seeded account; SEAT-GATED by learner.alpha's plan — the Pro entitlement converges FIRST); verified through the therapist's own ordinary caseload read `GET /api/bff/family/api/family/therapist/caseload`. |
 | `caregiver.restricted` (policy half) | `PATCH /api/bff/family/api/access/grants/:id/permissions` + grants read. The section label (e.g. `Reports`) maps to its catalogue permission key `caregiver.<section>.view` — the PATCH removes exactly that key and the re-read must show it absent while `caregiver.dashboard.view` survives (grant status vocabulary is `ACCEPTED`, never "ACTIVE"). |
 | `teacher.primary` | `POST /api/auth/register` role `TEACHER` + native token verify |
+| `curriculum.version_publishable` | AS THE TEACHER: `GET /api/bff/family/api/teacher/curriculum/versions` (+ `/:id`, `/:id/objectives/:objectiveId/source`) to judge the draft; re-arm (mutating verb + `teacher.curriculum.version` lease only) through `POST …/teacher/curriculum/documents` (pasted text) and the ordinary parse job (`GET …/teacher/curriculum/documents`). Publishes `MAESTRO_CURRICULUM_VERSION_ID`. See "A publishable curriculum draft". |
 | `resource.article` | `GET /api/parent/resources` slug resolution (content is code-shipped; read-only contract) |
 | `billing.catalog` | `GET /api/bff/billing/api/billing/plans` — asserts plan **ids** `free/pro/premium` (never copy) |
 | `billing.pro_upgrade_subject` | the ordinary subjects surface the app uses: `GET/PUT /api/bff/billing/api/billing/learners/:id/subjects` (billing-svc), web-local fallback only when the BFF hop is unavailable. Wire shape is `{planId, eligibleSubjects: [{id,name}], selectedSubjects: [{id,name}]}`; `MAESTRO_PRO_SUBJECT` matches by display NAME or id, deselects by id, and resolves to the display name the flow taps. When `planId !== "pro"`, converge establishes the non-chargeable entitlement via the two `pro-entitlement` fixture routes and RE-READS this ordinary API. |
