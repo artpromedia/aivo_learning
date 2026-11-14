@@ -89,8 +89,12 @@ function parserAnswer(text: string) {
   };
 }
 
+/** What the installed parser stub has been sent so far (see `runFor`). */
+let parserCalls: string[] = [];
+
 function stubParser(handler: (text: string) => Promise<Response> | Response) {
   const calls: string[] = [];
+  parserCalls = calls;
   globalThis.fetch = (async (input: any, init?: any) => {
     const url = String(typeof input === "string" ? input : input?.url ?? input);
     if (!url.includes("/api/ai/curriculum/parse-term")) return new Response("{}", { status: 200 });
@@ -149,13 +153,21 @@ async function reload(db: any, docId: string) {
   return { doc, jobs };
 }
 
-/** Run the runner until THIS document's job is the one that ran (other suites' rows may be due). */
+/**
+ * Run the runner until THIS document's job is the one that ran (other suites' rows may be due).
+ * The runner takes whichever job is due first, so a job another suite left pending in the shared
+ * database goes through this suite's parser stub on the way. That traffic belongs to the other
+ * document: it is dropped from the recorded calls, which then hold only what was sent for the
+ * job under test.
+ */
 async function runFor(db: any, jobId: string, now?: Date, opts?: any) {
   const { runOneParseJob } = await import("../src/lib/curriculum-parse.js");
   for (let i = 0; i < 50; i++) {
+    const sentBefore = parserCalls.length;
     const r = await runOneParseJob(db, now ?? new Date(), opts);
     if (!r.ran) return r;
     if (r.jobId === jobId) return r;
+    parserCalls.length = sentBefore;
   }
   throw new Error("job never ran");
 }
