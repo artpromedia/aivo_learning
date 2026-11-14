@@ -38,75 +38,85 @@ export const contentTypeEnum = pgEnum("content_type", [
   "HOMEWORK",
 ]);
 
-export const lessonSessions = pgTable("lesson_sessions", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  tenantId: uuid("tenant_id")
-    .references(() => tenants.id)
-    .notNull(),
-  learnerId: uuid("learner_id")
-    .references(() => learners.id)
-    .notNull(),
-  tutorSku: varchar("tutor_sku", { length: 100 }).notNull(),
-  subject: varchar("subject", { length: 100 }).notNull(),
-  status: sessionStatusEnum("status").default("STARTED"),
-  contentType: contentTypeEnum("content_type").default("LESSON"),
-  functioningLevel: varchar("functioning_level", { length: 30 }),
-  deliveryLevel: varchar("delivery_level", { length: 30 }),
-  brainContextSnapshot: jsonb("brain_context_snapshot").default({}),
-  // ---- Curriculum-Mode E2E (migration 0132): curriculum provenance ----
-  // Resolved from the shared curriculum resolver at generation time so this
-  // run records WHY it was selected and WHICH authority supplied it. Typed
-  // columns for the high-value query dimensions + a full provenance blob.
-  schoolingMode: varchar("schooling_mode", { length: 20 }),
-  deliveryMode: varchar("delivery_mode", { length: 30 }), // school_sync | holiday_prep | summer_bridge | homeschool_adaptive | independent_adaptive | hybrid_school | hybrid_home | degraded_fallback
-  curriculumSource: varchar("curriculum_source", { length: 40 }),
-  curriculumProvenance: jsonb("curriculum_provenance").default({}),
-  pacingPlanId: uuid("pacing_plan_id"),
-  pacingWeekId: uuid("pacing_week_id"),
-  effectiveDate: date("effective_date"),
-  // ---- GEN-ED Curriculum Alignment (migration 0182): exact published ----
-  // curriculum consumed. Immutable history: supersede/republish never
-  // rewrites these; they always name the version the learner actually saw.
-  curriculumVersionId: uuid("curriculum_version_id"),
-  curriculumUnitId: uuid("curriculum_unit_id"),
-  curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
-  // ---- Brain revision provenance (migration 0178). These columns exist in
-  // SQL since 0178 but were never declared here, so learning-svc's insert
-  // spread was silently dropped by drizzle — lesson runs recorded NULL brain
-  // provenance. Declaring them makes the existing write land.
-  brainStateId: text("brain_state_id"),
-  brainVersion: integer("brain_version"),
-  brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
-  profileRevisionId: uuid("profile_revision_id"),
-  // ---- Lesson source provenance (ADR 0014, migration 0188). Every lesson
-  // serve records WHERE its script came from and WHICH gates it passed —
-  // "generated" is a persisted claim, never a template-id prefix heuristic,
-  // and a fallback always carries its reason (no silent authored fallback).
-  /** generated | generated_reviewed | authored | authored_fallback | observational */
-  contentSource: varchar("content_source", { length: 30 }),
-  /** AIVO_LESSON_SCRIPT_MODE in force at serve: llm_required | llm_preferred | authored_only */
-  generationMode: varchar("generation_mode", { length: 20 }),
-  generatedScriptId: uuid("generated_script_id"),
-  contentModel: varchar("content_model", { length: 100 }),
-  promptVersion: varchar("prompt_version", { length: 60 }),
-  modelPolicyVersion: varchar("model_policy_version", { length: 60 }),
-  skillId: varchar("skill_id", { length: 128 }),
-  accessPlanVersion: varchar("access_plan_version", { length: 60 }),
-  qualityGateResult: jsonb("quality_gate_result"),
-  safetyGateResult: jsonb("safety_gate_result"),
-  /** Set iff contentSource = authored_fallback (llm_preferred) — never silent. */
-  fallbackReason: varchar("fallback_reason", { length: 120 }),
-  contentGeneratedAt: timestamp("content_generated_at"),
-  /** sha256:<hex> over the served script payload. */
-  contentHash: varchar("content_hash", { length: 80 }),
-  sessionData: jsonb("session_data").default({}),
-  masteryBefore: jsonb("mastery_before").default({}),
-  masteryAfter: jsonb("mastery_after").default({}),
-  xpEarned: integer("xp_earned").default(0),
-  durationSeconds: integer("duration_seconds").default(0),
-  startedAt: timestamp("started_at").defaultNow().notNull(),
-  completedAt: timestamp("completed_at"),
-});
+export const lessonSessions = pgTable(
+  "lesson_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    tutorSku: varchar("tutor_sku", { length: 100 }).notNull(),
+    subject: varchar("subject", { length: 100 }).notNull(),
+    status: sessionStatusEnum("status").default("STARTED"),
+    contentType: contentTypeEnum("content_type").default("LESSON"),
+    functioningLevel: varchar("functioning_level", { length: 30 }),
+    deliveryLevel: varchar("delivery_level", { length: 30 }),
+    brainContextSnapshot: jsonb("brain_context_snapshot").default({}),
+    // ---- Curriculum-Mode E2E (migration 0132): curriculum provenance ----
+    // Resolved from the shared curriculum resolver at generation time so this
+    // run records WHY it was selected and WHICH authority supplied it. Typed
+    // columns for the high-value query dimensions + a full provenance blob.
+    schoolingMode: varchar("schooling_mode", { length: 20 }),
+    deliveryMode: varchar("delivery_mode", { length: 30 }), // school_sync | holiday_prep | summer_bridge | homeschool_adaptive | independent_adaptive | hybrid_school | hybrid_home | degraded_fallback
+    curriculumSource: varchar("curriculum_source", { length: 40 }),
+    curriculumProvenance: jsonb("curriculum_provenance").default({}),
+    pacingPlanId: uuid("pacing_plan_id"),
+    pacingWeekId: uuid("pacing_week_id"),
+    effectiveDate: date("effective_date"),
+    // ---- GEN-ED Curriculum Alignment (migration 0182): exact published ----
+    // curriculum consumed. Immutable history: supersede/republish never
+    // rewrites these; they always name the version the learner actually saw.
+    curriculumVersionId: uuid("curriculum_version_id"),
+    curriculumUnitId: uuid("curriculum_unit_id"),
+    curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
+    // ---- Brain revision provenance (migration 0178). These columns exist in
+    // SQL since 0178 but were never declared here, so learning-svc's insert
+    // spread was silently dropped by drizzle — lesson runs recorded NULL brain
+    // provenance. Declaring them makes the existing write land.
+    brainStateId: text("brain_state_id"),
+    brainVersion: integer("brain_version"),
+    brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+    profileRevisionId: uuid("profile_revision_id"),
+    // ---- Lesson source provenance (ADR 0014, migration 0188). Every lesson
+    // serve records WHERE its script came from and WHICH gates it passed —
+    // "generated" is a persisted claim, never a template-id prefix heuristic,
+    // and a fallback always carries its reason (no silent authored fallback).
+    /** generated | generated_reviewed | authored | authored_fallback | observational */
+    contentSource: varchar("content_source", { length: 30 }),
+    /** AIVO_LESSON_SCRIPT_MODE in force at serve: llm_required | llm_preferred | authored_only */
+    generationMode: varchar("generation_mode", { length: 20 }),
+    generatedScriptId: uuid("generated_script_id"),
+    contentModel: varchar("content_model", { length: 100 }),
+    promptVersion: varchar("prompt_version", { length: 60 }),
+    modelPolicyVersion: varchar("model_policy_version", { length: 60 }),
+    skillId: varchar("skill_id", { length: 128 }),
+    accessPlanVersion: varchar("access_plan_version", { length: 60 }),
+    qualityGateResult: jsonb("quality_gate_result"),
+    safetyGateResult: jsonb("safety_gate_result"),
+    /** Set iff contentSource = authored_fallback (llm_preferred) — never silent. */
+    fallbackReason: varchar("fallback_reason", { length: 120 }),
+    contentGeneratedAt: timestamp("content_generated_at"),
+    /** sha256:<hex> over the served script payload. */
+    contentHash: varchar("content_hash", { length: 80 }),
+    sessionData: jsonb("session_data").default({}),
+    masteryBefore: jsonb("mastery_before").default({}),
+    masteryAfter: jsonb("mastery_after").default({}),
+    xpEarned: integer("xp_earned").default(0),
+    durationSeconds: integer("duration_seconds").default(0),
+    startedAt: timestamp("started_at").defaultNow().notNull(),
+    completedAt: timestamp("completed_at"),
+  },
+  (t) => [
+    // Migration 0409: learner history reads (learning-svc) filter learner_id.
+    index("lesson_sessions_learner_started_idx").on(
+      t.learnerId,
+      t.startedAt.desc(),
+    ),
+  ],
+);
 
 export const lessonContent = pgTable("lesson_content", {
   id: uuid("id").defaultRandom().primaryKey(),
@@ -178,50 +188,61 @@ export const gradebookEntries = pgTable("gradebook_entries", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export const tutorSessions = pgTable("tutor_sessions", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  tenantId: uuid("tenant_id")
-    .references(() => tenants.id)
-    .notNull(),
-  learnerId: uuid("learner_id")
-    .references(() => learners.id)
-    .notNull(),
-  tutorSku: varchar("tutor_sku", { length: 100 }).notNull(),
-  tutorName: varchar("tutor_name", { length: 50 }).notNull(),
-  sessionType: varchar("session_type", { length: 30 }).default("standard"),
-  functioningLevel: varchar("functioning_level", { length: 30 }),
-  messages: jsonb("messages").default([]),
-  brainContext: jsonb("brain_context").default({}),
-  skillsFocused: jsonb("skills_focused").default([]),
-  masteryUpdates: jsonb("mastery_updates").default({}),
-  xpEarned: integer("xp_earned").default(0),
-  durationSeconds: integer("duration_seconds").default(0),
-  completionQuality: real("completion_quality"),
-  /** Wave E (S9): agent loop state between turns — token envelope, ladder
-   *  rung + counters, turn seq. NULL for non-agent sessions. */
-  agentState: jsonb("agent_state"),
-  // ── AIVO-P1-11: revision provenance (migration 0178). The exact brain/
-  // profile revision this instruction consumed, recorded AT CONSUMPTION TIME.
-  // Nullable: a NULL reads as "provenance unrecorded" (historical rows),
-  // never fabricated.
-  brainStateId: text("brain_state_id"),
-  brainVersion: integer("brain_version"),
-  brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
-  profileRevisionId: uuid("profile_revision_id"),
-  // ── Four-area Discovery P04 (migration 0299): the instructional-context
-  // fingerprint stamped at session start; a later turn re-resolves and
-  // compares it to detect a mid-session profile change.
-  instructionalContextFingerprint: varchar("instructional_context_fingerprint", { length: 80 }),
-  // ---- GEN-ED Curriculum Alignment (migration 0182): the resolved source
-  // + exact published curriculum this tutoring session taught from.
-  curriculumSource: varchar("curriculum_source", { length: 40 }),
-  curriculumProvenance: jsonb("curriculum_provenance").default({}),
-  curriculumVersionId: uuid("curriculum_version_id"),
-  curriculumUnitId: uuid("curriculum_unit_id"),
-  curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
-  startedAt: timestamp("started_at").defaultNow().notNull(),
-  completedAt: timestamp("completed_at"),
-});
+export const tutorSessions = pgTable(
+  "tutor_sessions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    tutorSku: varchar("tutor_sku", { length: 100 }).notNull(),
+    tutorName: varchar("tutor_name", { length: 50 }).notNull(),
+    sessionType: varchar("session_type", { length: 30 }).default("standard"),
+    functioningLevel: varchar("functioning_level", { length: 30 }),
+    messages: jsonb("messages").default([]),
+    brainContext: jsonb("brain_context").default({}),
+    skillsFocused: jsonb("skills_focused").default([]),
+    masteryUpdates: jsonb("mastery_updates").default({}),
+    xpEarned: integer("xp_earned").default(0),
+    durationSeconds: integer("duration_seconds").default(0),
+    completionQuality: real("completion_quality"),
+    /** Wave E (S9): agent loop state between turns — token envelope, ladder
+     *  rung + counters, turn seq. NULL for non-agent sessions. */
+    agentState: jsonb("agent_state"),
+    // ── AIVO-P1-11: revision provenance (migration 0178). The exact brain/
+    // profile revision this instruction consumed, recorded AT CONSUMPTION TIME.
+    // Nullable: a NULL reads as "provenance unrecorded" (historical rows),
+    // never fabricated.
+    brainStateId: text("brain_state_id"),
+    brainVersion: integer("brain_version"),
+    brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
+    profileRevisionId: uuid("profile_revision_id"),
+    // ── Four-area Discovery P04 (migration 0299): the instructional-context
+    // fingerprint stamped at session start; a later turn re-resolves and
+    // compares it to detect a mid-session profile change.
+    instructionalContextFingerprint: varchar("instructional_context_fingerprint", { length: 80 }),
+    // ---- GEN-ED Curriculum Alignment (migration 0182): the resolved source
+    // + exact published curriculum this tutoring session taught from.
+    curriculumSource: varchar("curriculum_source", { length: 40 }),
+    curriculumProvenance: jsonb("curriculum_provenance").default({}),
+    curriculumVersionId: uuid("curriculum_version_id"),
+    curriculumUnitId: uuid("curriculum_unit_id"),
+    curriculumObjectiveIds: jsonb("curriculum_objective_ids").default([]),
+    startedAt: timestamp("started_at").defaultNow().notNull(),
+    completedAt: timestamp("completed_at"),
+  },
+  (t) => [
+    // Migration 0409: GET /api/tutor/sessions/:learnerId (tutor-svc chat.ts)
+    // filters learner_id only, ORDER BY started_at DESC LIMIT 20.
+    index("tutor_sessions_learner_started_idx").on(
+      t.learnerId,
+      t.startedAt.desc(),
+    ),
+  ],
+);
 
 /**
  * Wave E (S9): one row per agent decision — the audit trail for every

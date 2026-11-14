@@ -2857,6 +2857,20 @@
       "when": 1794672005000,
       "tag": "0407_math_surface_erasure_fence",
       "breakpoints": true
+    },
+    {
+      "idx": 408,
+      "version": "7",
+      "when": 1794672006000,
+      "tag": "0408_shadowed_constraint_reassert",
+      "breakpoints": true
+    },
+    {
+      "idx": 409,
+      "version": "7",
+      "when": 1794672007000,
+      "tag": "0409_hot_table_learner_indexes",
+      "breakpoints": true
     }
   ]
 }

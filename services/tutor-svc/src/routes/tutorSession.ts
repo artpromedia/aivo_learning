@@ -63,6 +63,7 @@ import {
 } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import { resolvePlanContentPacks } from "./learningPlan.js";
+import { isPreKBand } from "../content-packs/band-preference.js";
 import {
   canonicalSubjectForTutor,
   gateClientContentPack,
@@ -443,11 +444,19 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         // deployment opted into scaffold preview. With a band, the exact-band
         // tier leads and `planSession` applies the same gate below.
         const scaffoldAllowed = isScaffoldAllowedByEnv();
-        const chosen = candidates.find(
+        const servable = candidates.filter(
           (c) =>
             c.pack.activities.length > 0 &&
             (scaffoldAllowed || Boolean(planningBand.band) || def.coverageMatrix?.[c.pack.gradeBand] === "authored"),
         );
+        // K12-5 (main 057a42c88): a PRE_K-labelled pack leads only for a PreK
+        // learner. The resolver's band-group fallback lists the PRE_K packs
+        // ahead of the K-2 packs for a grade 1/2 learner of a tutor with no
+        // exact grade pack, so prefer the first candidate whose PreK-ness
+        // matches the learner's (resolver order otherwise kept), exactly as
+        // `pickDefaultPackForBand` does.
+        const learnerIsPreK = isPreKBand(planningBand.band);
+        const chosen = servable.find((c) => isPreKBand(c.pack.gradeBand) === learnerIsPreK) ?? servable[0];
         if (!chosen) {
           const starter = getStarterContentPack(tutorKey);
           if (!starter) {

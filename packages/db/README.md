@@ -41,6 +41,51 @@ enforces the file's existence in CI; the review is yours. Operations that
 cannot be reversed mechanically carry an explicit `-- IRREVERSIBLE: … Restore
 path: …` note; the registry of all of them lives in the runbook.
 
+## Staging reconciliation of the renumbered PreK/K and classroom-alignment migrations
+
+Staging already ran the seven PreK/K migrations under their old tags
+(`0388_quiz_submission_integrity` … `0395_k_lesson_sessions`, `when`
+1792526404499–506, from `twf6vb-integration` @ c5287fc3), then main's tree
+healed and migrated it to `0394_baseline_finalization_state`. The integrated
+journal carries those seven bodies byte-identical as `0395`–`0401`, then the
+five classroom-alignment migrations (`0402`–`0406`) and three follow-ups
+(`0407_math_surface_erasure_fence`, `0408_shadowed_constraint_reassert`,
+`0409_hot_table_learner_indexes`).
+
+`scripts/migrations/staging-reconcile-rehearsal.sh` rebuilds that history on a
+local PostgreSQL (throwaway databases only), deploys the integrated tree
+through the same preflight / backfill commands as `reusable-db-migrate.yml`,
+and asserts the plan, data survival, schema equality with a fresh chain, a
+no-op second deploy, and the production-like case. It exits non-zero on any
+deviation; re-run it whenever the journal tail changes.
+
+```bash
+scripts/migrations/staging-reconcile-rehearsal.sh            # PG_ADMIN_URL, WORK_DIR, KEEP_DBS=1 optional
+```
+
+Operator sequence (Database Migrations workflow, from the commit on main):
+
+| Env | Step | Expected |
+|---|---|---|
+| staging | `action=dry-run` | `plan: 7 bookkeeping row(s); heal=2 [0399_baseline_access_preferences_version, 0400_k_facilitator_observations]; migrator tail=8 [0402 … 0409]`, no `NOTE:` line, no `AMBIGUOUS STATE` |
+| staging | `action=backfill-journal-heal` | `applied: 2 healed, 7 bookkeeping row(s) inserted; 8 migration(s) left for the migrator.` |
+| staging | `action=migrate` | drift `0 bookkeeping row(s); heal=0 [-]; migrator tail=8 […]`, then `clean` at head 1794672007000 |
+| production | `action=dry-run` | `0 bookkeeping row(s); heal=0 [-]; migrator tail=15 [0395 … 0409]` |
+| production | `action=migrate` | `clean` (needs candidate evidence, backup proof, reviewer) |
+
+Stop if staging's dry-run lists a classroom-alignment tag as a row or heal, a
+PreK/K tag in the migrator tail, or a `NOTE:` naming
+`0405_weekly_plan_objective_ids`; stop if production's shows any row or heal.
+`action=migrate` before the heal is refused by the drift gate (nothing runs).
+The seven old-tag rows stay in staging's `drizzle.__drizzle_migrations`; they
+match no journal `when`, so `db:migrate:down` refuses on staging until they are
+re-tagged by a reviewed change.
+
+Do not pre-create the `0409` indexes out of band during this deploy: with
+`0395`–`0408` still unrecorded, their evidence would make the backfill assume
+the data-only `0405` and `0408` applied. `docs/devops/runbook-hot-indexes.md`
+gives the order.
+
 ## Seeds
 
 All seed scripts read `DATABASE_URL` and are safe to run against a freshly

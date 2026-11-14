@@ -59,6 +59,8 @@ import { AdaptiveStateError } from "../agent/adaptive-state.js";
 import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
+import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
+import { isTutorKey } from "@aivo/billing-entitlements";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
 import type { SegmentObservationInput } from "../agent/outcome-updater.js";
 import {
@@ -413,6 +415,19 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       reply.code(governRefusal.status).send(governRefusal.body);
       return null;
     }
+    // Server-side entitlement enforcement, as on main's lesson-shell prepare
+    // (which the K stage replaces for a K learner) and the agent open: the
+    // tutor must be in the learner's EFFECTIVE plan (assignment → tenant
+    // subscription → Free) with weekly time left on a metered plan. Service
+    // callers are pre-authorized upstream, matching the agent open.
+    let access: Awaited<ReturnType<typeof checkLearnerSessionAccess>> = null;
+    if (!isServiceCaller(request)) {
+      if (!isTutorKey(tutorKey)) {
+        reply.code(403).send({ error: `unknown tutor "${tutorKey}"` });
+        return null;
+      }
+      access = await checkLearnerSessionAccess({ db, learnerId, tenantId, tutorKey });
+    }
     const brainFetch = await fetchBrain(learnerId);
     const brainContext = (brainFetch.context ?? {}) as Record<string, unknown>;
     const body = (request.body ?? {}) as Record<string, unknown>;
@@ -452,6 +467,7 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
       deliveryLevelSource,
       planningBand,
       isService: isServiceCaller(request),
+      access,
     };
   }
 
@@ -463,8 +479,18 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     if (!learnerId || !tutorKey) return reply.code(400).send({ error: "learnerId and tutorKey required" });
     const resolved = await resolveKBand(request, reply, learnerId, tutorKey);
     if (!resolved) return;
+    // A tutor outside the learner's plan is never K-eligible: the stage keeps
+    // the lesson shell, which renders its own locked / quota state.
+    const entitled = !resolved.access || resolved.access.access.allowed;
+    // Main's lesson-shell prepare answers missing_brain (no approved learning
+    // brain, or one pending parent approval) before it serves anything; the K
+    // stage is only offered once that setup gate is clear, so the shell keeps
+    // rendering the setup state otherwise.
+    const setupReady = resolved.brainFetch.state === "usable";
     return {
-      eligible: resolved.planningBand.band === K_BAND,
+      eligible: entitled && setupReady && resolved.planningBand.band === K_BAND,
+      entitled,
+      profileState: resolved.brainFetch.state,
       planningBand: resolved.planningBand.band,
       planningBandSource: resolved.planningBand.source,
     };
@@ -479,6 +505,18 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     const resolved = await resolveKBand(request, reply, learnerId, tutorKey);
     if (!resolved) return;
     const { def, tenantId, brainContext, brainFetch, canonical, planningBand, deliveryLevel, deliveryLevelSource } = resolved;
+    if (resolved.access && !resolved.access.access.allowed) {
+      return reply.code(403).send(sessionDenialPayload(resolved.access.access));
+    }
+    // The setup gate main's lesson-shell prepare runs first (missing_brain):
+    // no K lesson opens without an approved, readable learning brain.
+    if (brainFetch.state !== "usable") {
+      return reply.code(409).send({
+        error: "the learner's approved learning profile is not available, so no K lesson can be prepared",
+        code: "k_setup_required",
+        profileState: brainFetch.state,
+      });
+    }
     if (planningBand.band !== K_BAND) {
       return reply.code(409).send({
         error: "not_k_band",
