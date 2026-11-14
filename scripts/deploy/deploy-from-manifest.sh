@@ -334,8 +334,32 @@ helm_preflight() { # release k8sDeployment
 # release's previous spec is re-applied by the next deploy of that manifest).
 # A release whose chart renders no ExternalSecret is a no-op.
 # -----------------------------------------------------------------------------
-EXTERNAL_SECRET_TIMEOUT="${EXTERNAL_SECRET_TIMEOUT:-180}"        # seconds
+EXTERNAL_SECRET_TIMEOUT="${EXTERNAL_SECRET_TIMEOUT:-180}"              # seconds
 EXTERNAL_SECRET_POLL_SECONDS="${EXTERNAL_SECRET_POLL_SECONDS:-5}"
+EXTERNAL_SECRET_ERROR_TIMEOUT="${EXTERNAL_SECRET_ERROR_TIMEOUT:-20}"   # fail fast on persistent SecretSyncedError
+
+# Key NAMES only: jq emits names; no value leaves these pipelines.
+#   absent  — a declared key the Secret does not carry at all;
+#   empty   — carried, zero-length. Blocking for a REQUIRED key; for
+#             any other key it is reported and left to the service
+#             (an optional integration may legitimately be unset).
+inspect_secret_keys() { # target keys_json required_json
+  local t="$1" kjson="$2" rjson="$3"
+  local sj absent empty_req empty_opt
+  sj="$(kubectl -n "${NAMESPACE}" get secret "${t}" -o json 2>/dev/null || true)"
+  if [ -z "${sj}" ]; then
+    SECRET_EXISTS=0
+    SECRET_MISSING="<secret/${t} does not exist>"
+    SECRET_EMPTY_OPT=""
+    return 0
+  fi
+  SECRET_EXISTS=1
+  absent="$(jq -r --argjson keys "${kjson}" '. as $s | $keys[] as $k | select((($s.data // {}) | has($k)) | not) | $k' <<<"${sj}" 2>/dev/null | tr '\n' ' ' || true)"
+  empty_req="$(jq -r --argjson keys "${rjson}" '. as $s | $keys[] | select((($s.data // {})[.] // "x") | length == 0)' <<<"${sj}" 2>/dev/null | tr '\n' ' ' || true)"
+  empty_opt="$(jq -r --argjson keys "${kjson}" --argjson req "${rjson}" '. as $s | ($keys - $req)[] | select((($s.data // {})[.] // "x") | length == 0)' <<<"${sj}" 2>/dev/null | tr '\n' ' ' || true)"
+  SECRET_MISSING="${absent}${empty_req}"
+  SECRET_EMPTY_OPT="${empty_opt}"
+}
 
 reconcile_external_secret() { # name <helm template args...>
   local name="$1"; shift
@@ -392,8 +416,9 @@ reconcile_external_secret() { # name <helm template args...>
   kubectl -n "${NAMESPACE}" annotate externalsecret "${es_name}" \
     "meta.helm.sh/release-name=${name}" "meta.helm.sh/release-namespace=${NAMESPACE}" --overwrite >/dev/null 2>&1 || true
 
-  local deadline=$((SECONDS + EXTERNAL_SECRET_TIMEOUT)) forced=0
+  local started="${SECONDS}" deadline=$((SECONDS + EXTERNAL_SECRET_TIMEOUT)) forced=0 err_since=""
   local es_json ready gen synced missing="" reason="" message=""
+  local SECRET_EXISTS=0 SECRET_MISSING="" SECRET_EMPTY_OPT=""
   while :; do
     es_json="$(kubectl -n "${NAMESPACE}" get externalsecret "${es_name}" -o json 2>/dev/null || true)"
     ready="$(jq -r '[(.status.conditions // [])[] | select(.type=="Ready")][0].status // "Unknown"' <<<"${es_json:-{\}}" 2>/dev/null || echo Unknown)"
@@ -404,25 +429,13 @@ reconcile_external_secret() { # name <helm template args...>
     # Ready must describe the spec that is applied NOW: ESO stamps the
     # generation it synced as the prefix of syncedResourceVersion.
     if [ "${ready}" = "True" ] && { [ -z "${synced}" ] || [ -z "${gen}" ] || [ "${synced%%-*}" = "${gen}" ]; }; then
-      # Key NAMES only: jq emits names; no value leaves these pipelines.
-      #   absent  — a declared key the Secret does not carry at all;
-      #   empty   — carried, zero-length. Blocking for a REQUIRED key; for
-      #             any other key it is reported and left to the service
-      #             (an optional integration may legitimately be unset).
-      local secret_json absent empty_required empty_other
-      secret_json="$(kubectl -n "${NAMESPACE}" get secret "${target}" -o json 2>/dev/null || true)"
-      if [ -n "${secret_json}" ]; then
-        absent="$(jq -r --argjson keys "${keys_json}" '. as $s | $keys[] as $k | select((($s.data // {}) | has($k)) | not) | $k' <<<"${secret_json}" 2>/dev/null | tr '\n' ' ' || true)"
-        empty_required="$(jq -r --argjson keys "${required_json}" '. as $s | $keys[] | select((($s.data // {})[.] // "x") | length == 0)' <<<"${secret_json}" 2>/dev/null | tr '\n' ' ' || true)"
-        empty_other="$(jq -r --argjson keys "${keys_json}" --argjson req "${required_json}" '. as $s | ($keys - $req)[] | select((($s.data // {})[.] // "x") | length == 0)' <<<"${secret_json}" 2>/dev/null | tr '\n' ' ' || true)"
-        missing="${absent}${empty_required}"
-        if [ -z "${missing// /}" ]; then
-          [ -n "${empty_other// /}" ] && echo "::warning title=Empty secret keys — ${name}::secret/${target} carries EMPTY values for: ${empty_other}(not declared required for ${name}; names only)"
-          echo "    externalsecret/${es_name} Ready for the applied spec; secret/${target} carries every declared key"
-          return 0
-        fi
-      else
-        missing="<secret/${target} does not exist>"
+      err_since=""
+      inspect_secret_keys "${target}" "${keys_json}" "${required_json}"
+      missing="${SECRET_MISSING}"
+      if [ "${SECRET_EXISTS}" -eq 1 ] && [ -z "${missing// /}" ]; then
+        [ -n "${SECRET_EMPTY_OPT// /}" ] && echo "::warning title=Empty secret keys — ${name}::secret/${target} carries EMPTY values for: ${SECRET_EMPTY_OPT}(not declared required for ${name}; names only)"
+        echo "    externalsecret/${es_name} Ready for the applied spec; secret/${target} carries every declared key"
+        return 0
       fi
       if [ "${forced}" -eq 0 ]; then
         # ESO believes it is in sync but the Secret disagrees: ask for one
@@ -430,18 +443,41 @@ reconcile_external_secret() { # name <helm template args...>
         kubectl -n "${NAMESPACE}" annotate externalsecret "${es_name}" "force-sync=$(date +%s)" --overwrite >/dev/null 2>&1 || true
         forced=1
       fi
+    elif [ "${ready}" = "False" ] && [ "${reason}" = "SecretSyncedError" ]; then
+      if [ -z "${err_since}" ]; then
+        err_since="${SECONDS}"
+      elif [ $((SECONDS - err_since)) -ge "${EXTERNAL_SECRET_ERROR_TIMEOUT}" ]; then
+        break
+      fi
+    else
+      err_since=""
     fi
     [ "${SECONDS}" -ge "${deadline}" ] && break
     sleep "${EXTERNAL_SECRET_POLL_SECONDS}"
   done
 
-  echo "    --- externalsecret/${es_name} did not produce secret/${target} within ${EXTERNAL_SECRET_TIMEOUT}s ---"
+  # Always inspect the live Secret before logging diagnostics (even when
+  # Ready=False) so missing/empty key names are accurate rather than "<none>".
+  inspect_secret_keys "${target}" "${keys_json}" "${required_json}"
+  missing="${SECRET_MISSING}"
+
+  local elapsed=$((SECONDS - started))
+  echo "    --- externalsecret/${es_name} did not produce secret/${target} after ${elapsed}s (timeout=${EXTERNAL_SECRET_TIMEOUT}s, errorTimeout=${EXTERNAL_SECRET_ERROR_TIMEOUT}s) ---"
   echo "    Ready=${ready} reason=${reason:-<none>}"
   [ -n "${message}" ] && echo "    message: ${message}"
-  if kubectl -n "${NAMESPACE}" get secret "${target}" >/dev/null 2>&1; then
+  if [ "${SECRET_EXISTS}" -eq 1 ]; then
     echo "    secret/${target} exists; keys absent, or required and empty (names only): ${missing:-<none>}"
   else
     echo "    secret/${target} does not exist"
+  fi
+  local es_events=""
+  es_events="$(kubectl -n "${NAMESPACE}" get events \
+    --field-selector "involvedObject.kind=ExternalSecret,involvedObject.name=${es_name}" \
+    -o json 2>/dev/null \
+    | jq -r '[.items[]? | select((.type // "") == "Warning" or (.reason // "") == "UpdateFailed")] | .[-3:][] | "      \(.reason // "Event"): \(.message // "")"' 2>/dev/null || true)"
+  if [ -n "${es_events}" ]; then
+    echo "    recent ExternalSecret events:"
+    printf '%s\n' "${es_events}"
   fi
   if [ -n "${store_name}" ]; then
     echo "    store ${store_kind:-ClusterSecretStore}/${store_name} conditions:"

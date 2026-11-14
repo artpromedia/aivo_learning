@@ -159,6 +159,9 @@ case "\${1:-}" in
         printf '{"status":{"conditions":[{"type":"Ready","status":"%s","reason":"%s","message":"store validated"}]}}\n' "\${SHIM_STORE_READY:-True}" "\${SHIM_STORE_REASON:-Valid}"
         exit 0 ;;
       pods) exit 0 ;;
+      events)
+        printf '%s\n' "\${SHIM_ES_EVENTS:-{\}}"
+        exit 0 ;;
       *) exit 1 ;;
     esac ;;
   apply|rollout|describe|logs|label|annotate|patch|delete) exit 0 ;;
@@ -534,4 +537,42 @@ test("--dry-run never reconciles an ExternalSecret (no cluster access)", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("Ready=False (SecretSyncedError) on an existing Secret reports real missing keys, prints UpdateFailed events, and fails fast", () => {
+  const dir = setup();
+  try {
+    const t0 = Date.now();
+    const r = run(dir, [], {
+      ...HEALTHY,
+      SHIM_SECRET_DATA: JSON.stringify({ DATABASE_URL: b64(SENTINEL) }),
+      SHIM_ES_READY: "False",
+      SHIM_ES_REASON: "SecretSyncedError",
+      SHIM_ES_MESSAGE: "could not get secret data from provider",
+      SHIM_ES_EVENTS: JSON.stringify({
+        items: [
+          { type: "Normal", reason: "Updated", message: "earlier sync" },
+          {
+            type: "Warning",
+            reason: "UpdateFailed",
+            message: 'error retrieving secret at .data[35], key: aivo-prod/comms, err: cannot find secret data for key: "SENDGRID_WEBHOOK_PUBLIC_KEY"',
+          },
+        ],
+      }),
+      EXTERNAL_SECRET_TIMEOUT: "20",
+      EXTERNAL_SECRET_ERROR_TIMEOUT: "1",
+      EXTERNAL_SECRET_POLL_SECONDS: "1",
+    });
+    const elapsedMs = Date.now() - t0;
+    assert.equal(r.status, 1, r.out);
+    assert.ok(elapsedMs < 10_000, `expected fail-fast well under 20s timeout, took ${elapsedMs}ms`);
+    assert.match(r.out, /keys absent, or required and empty \(names only\): API_TOKEN\b/);
+    assert.doesNotMatch(r.out, /keys absent, or required and empty \(names only\): <none>/);
+    assert.match(r.out, /recent ExternalSecret events:/);
+    assert.match(r.out, /UpdateFailed: error retrieving secret at \.data\[35\], key: aivo-prod\/comms, err: cannot find secret data for key: "SENDGRID_WEBHOOK_PUBLIC_KEY"/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 

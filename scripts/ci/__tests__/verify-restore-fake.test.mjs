@@ -205,6 +205,8 @@ case "$sql" in
   *"to_regclass("*) echo t;;
   *"= :'v'"*) case "$v" in *absent*) echo 0;; *missing*) echo 0;; *) echo 1;; esac;;
   *"LEFT JOIN tenants"*) echo 0;;
+  *"information_schema.columns"*) echo "\${FAKE_AUDIT_HASH_CHAIN:-f}";;
+  *"expected_prev_hash"*) echo "\${FAKE_AUDIT_CHAIN_GAPS:-0}";;
   *"lag(seq)"*) echo 0;;
   *"count(*) FROM"*) echo 7;;
   *) echo 1;;
@@ -1206,3 +1208,29 @@ test("an unsafe RESTORE_RECEIPT_DIR (cluster dir, inside a cluster, symlink, Pos
     rmSync(base, { recursive: true, force: true });
   }
 });
+
+test("audit_events with prev_hash/hash: verifies hash-chain linkage (allows seq gaps from rollbacks) and fails closed on broken links or SQL error", () => {
+  const base = fresh();
+  try {
+    const pass = run(base, { FAKE_AUDIT_HASH_CHAIN: "t", FAKE_AUDIT_CHAIN_GAPS: "0" });
+    assert.equal(pass.status, 0, pass.stderr);
+    assert.equal(latestReceipt(base).json.outcome, "passed");
+    assert.equal(latestReceipt(base).json.checks.auditChainGaps, 0);
+    assert.match(pass.log, /expected_prev_hash/);
+
+    const broken = run(base, { FAKE_AUDIT_HASH_CHAIN: "t", FAKE_AUDIT_CHAIN_GAPS: "1" });
+    assert.equal(broken.status, 1, broken.stderr);
+    assert.match(broken.stderr, /audit chain has 1 broken hash-chain link\(s\) after restore/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+    assert.equal(latestReceipt(base).json.checks.auditChainGaps, 1);
+
+    const sqlErr = run(base, { FAKE_AUDIT_HASH_CHAIN: "t", FAKE_PSQL_FAIL_ON: "expected_prev_hash" });
+    assert.equal(sqlErr.status, 1, sqlErr.stderr);
+    assert.match(sqlErr.stderr, /audit-chain query failed \(SQL error\)/);
+    assert.equal(latestReceipt(base).json.outcome, "failed");
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+

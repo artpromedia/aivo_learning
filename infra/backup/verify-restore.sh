@@ -1243,10 +1243,22 @@ verify_integrity() {
   ORPHANS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM learners l LEFT JOIN tenants t ON t.id = l.tenant_id WHERE t.id IS NULL;")" || fail "referential-integrity query failed (SQL error)"
   [ "$ORPHANS" = "0" ] || fail "referential integrity broken: $ORPHANS learners without a tenant"
 
-  # 5) audit_events.seq is a table-wide bigserial, not a per-tenant counter.
-  #    Interleaved tenants must not create artificial gaps. SQL errors fail closed.
-  GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT seq - lag(seq) OVER (ORDER BY seq) d FROM audit_events) x WHERE d > 1;")" || fail "audit-chain query failed (SQL error)"
-  [ "$GAPS" = "0" ] || fail "audit chain has $GAPS sequence gaps after restore"
+  # 5) Audit chain integrity. Production audit_events uses a table-wide
+  #    bigserial `seq` AND an advisory-locked hash chain (`prev_hash`, `hash`).
+  #    Rolled-back transactions legitimately consume `seq` values and leave
+  #    numeric gaps while committed rows keep an unbroken hash chain. When
+  #    `prev_hash` and `hash` exist, verify chain linkage (ordered by `seq, id`)
+  #    instead of strict `seq` contiguity; fall back to `lag(seq)` only for
+  #    minimal schemas that omit hash-chain columns. SQL errors fail closed.
+  local has_hash_chain
+  has_hash_chain="$(psql_r -d "$RECOVERY_DB" <<<"SELECT (count(*) = 2)::text FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'audit_events' AND column_name IN ('prev_hash', 'hash');")" || fail "audit-chain schema query failed (SQL error)"
+  if [ "$has_hash_chain" = "t" ]; then
+    GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT prev_hash, hash, lag(hash) OVER (ORDER BY seq, id) AS expected_prev_hash FROM audit_events) x WHERE (expected_prev_hash IS NOT NULL AND hash IS NULL) OR (hash IS NOT NULL AND expected_prev_hash IS NOT NULL AND coalesce(prev_hash, '') <> expected_prev_hash) OR (hash IS NOT NULL AND expected_prev_hash IS NULL AND coalesce(prev_hash, '') NOT IN ('', 'GENESIS'));")" || fail "audit-chain query failed (SQL error)"
+    [ "$GAPS" = "0" ] || fail "audit chain has $GAPS broken hash-chain link(s) after restore"
+  else
+    GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT seq - lag(seq) OVER (ORDER BY seq) d FROM audit_events) x WHERE d > 1;")" || fail "audit-chain query failed (SQL error)"
+    [ "$GAPS" = "0" ] || fail "audit chain has $GAPS sequence gaps after restore"
+  fi
   VERIFY_DONE_EPOCH="$(now_ms)"
 }
 

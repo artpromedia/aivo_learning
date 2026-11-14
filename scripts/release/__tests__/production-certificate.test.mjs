@@ -740,12 +740,14 @@ describe("FULL_GO is reachable only with complete, real, fresh evidence bound to
     // declared producers the fixture records do not come from; the two-tenant,
     // two-replica SSE and enquiry checks rest on the ci.yml real-service
     // records (committedInput carries them); the learning and connector-contract
-    // checks rest on the P07 legs. Only the live LMS provider keeps a gap.
+    // checks rest on the P07 legs. focus.candidate-certification's producer
+    // workflowId is now registered, while enrollment routes (384682702 vs fixture
+    // 96000002), launch-ledger blocks, drills, serving gate, and live LMS remain
+    // unsatisfied against the committed requirements.
     assert.deepEqual(
       notSatisfied,
       [
         "enrollment.runtime-enforcement",
-        "focus.candidate-certification",
         "journey.curriculum-context",
         "model.serving-gate",
         "ops.alert-routing",

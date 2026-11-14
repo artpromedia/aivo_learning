@@ -189,7 +189,7 @@ INSERT INTO drizzle.__drizzle_migrations(hash, created_at) VALUES ('0000_init', 
 CREATE TABLE tenants(id uuid PRIMARY KEY, name text NOT NULL);
 CREATE TABLE learners(id uuid PRIMARY KEY, tenant_id uuid NOT NULL REFERENCES tenants(id));
 CREATE TABLE iep_profiles(id serial PRIMARY KEY, learner_id uuid NOT NULL REFERENCES learners(id));
-CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq bigserial NOT NULL);
+CREATE TABLE audit_events(id serial PRIMARY KEY, tenant_id uuid NOT NULL, seq bigserial NOT NULL, prev_hash varchar(64), hash varchar(64));
 -- Legitimately EMPTY spine table (e.g. a young deployment with no IEP
 -- profiles yet) — exercised by the backup-time-baseline drill cases.
 CREATE TABLE empty_spine(id serial PRIMARY KEY, tenant_id uuid NOT NULL);
@@ -197,7 +197,19 @@ SQL
 P -d aivo -c "INSERT INTO tenants VALUES ('${t1}','Tenant One'), ('${a}','Sentinel A')" >/dev/null
 P -d aivo -c "INSERT INTO learners VALUES ('${l1}','${t1}'), ('${l2}','${t1}')" >/dev/null
 P -d aivo -c "INSERT INTO iep_profiles(learner_id) VALUES ('${l1}')" >/dev/null
-P -d aivo -c "INSERT INTO audit_events(tenant_id) SELECT CASE WHEN g % 2 = 1 THEN '${t1}'::uuid ELSE '${a}'::uuid END FROM generate_series(1,5) g" >/dev/null
+P -d aivo <<SQL >/dev/null
+INSERT INTO audit_events(tenant_id, prev_hash, hash) VALUES
+  ('${t1}'::uuid, '', encode(sha256('row1'), 'hex')),
+  ('${a}'::uuid,  encode(sha256('row1'), 'hex'), encode(sha256('row2'), 'hex')),
+  ('${t1}'::uuid, encode(sha256('row2'), 'hex'), encode(sha256('row3'), 'hex'));
+-- A rolled-back insert consumes a seq value (4) while leaving the committed hash chain intact.
+BEGIN;
+INSERT INTO audit_events(tenant_id, prev_hash, hash) VALUES ('${a}'::uuid, 'rolledback', 'rolledback');
+ROLLBACK;
+INSERT INTO audit_events(tenant_id, prev_hash, hash) VALUES
+  ('${a}'::uuid,  encode(sha256('row3'), 'hex'), encode(sha256('row4'), 'hex')),
+  ('${t1}'::uuid, encode(sha256('row4'), 'hex'), encode(sha256('row5'), 'hex'));
+SQL
 ${auditGap ? 'P -d aivo -c "DELETE FROM audit_events WHERE seq = 3" >/dev/null' : ""}
 pg_basebackup -h 127.0.0.1 -p ${this.port} -U postgres -D ${shq(this.backup)} -Fp -X none -c fast --no-sync >/dev/null
 pg_basebackup -h 127.0.0.1 -p ${this.port} -U postgres -D ${shq(this.backupWaldir)} -Fp -X none -c fast --no-sync --waldir=${shq(this.backupWaldirWal)} >/dev/null
@@ -608,14 +620,14 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
   }
 });
 
-test("ACTUAL isolated Postgres restore refuses a missing global audit sequence across interleaved tenants", { skip: !REQUIRED && skipReason ? skipReason : false, timeout: 240_000 }, () => {
+test("ACTUAL isolated Postgres restore tolerates rollback seq gaps via hash chain and refuses a broken hash-chain link", { skip: !REQUIRED && skipReason ? skipReason : false, timeout: 240_000 }, () => {
   if (skipReason) assert.fail(`AIVO_REQUIRE_RESTORE_DRILL_TESTS=1 but the actual restore drill cannot run here: ${skipReason}`);
   const lab = new Lab();
   try {
     lab.setup({ auditGap: true });
     const r = lab.drill();
-    assert.equal(r.status, 1, `a missing global audit sequence must fail:\n${r.stderr}`);
-    assert.match(r.stderr, /audit chain has 1 sequence gaps after restore/);
+    assert.equal(r.status, 1, `a deleted committed audit_events row must fail:\n${r.stderr}`);
+    assert.match(r.stderr, /audit chain has 1 broken hash-chain link\(s\) after restore/);
     assert.equal(r.receipt.outcome, "failed");
     assert.equal(r.receipt.checks.auditChainGaps, 1);
     lab.assertClean("audit-sequence-gap");
