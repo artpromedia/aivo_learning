@@ -191,7 +191,7 @@ export function KStageClient({ learnerId, tutorKey, learnerName, homeHref = "/le
         <button
           type="button"
           data-testid="k-stage-retry"
-          className="h-[72px] w-full max-w-sm rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white"
+          className="h-[72px] w-full max-w-sm rounded-card bg-violet-600 text-2xl font-extrabold text-white"
           onClick={() => setAttempt((n) => n + 1)}
         >
           {t("retry")}
@@ -260,7 +260,7 @@ export function KStageClient({ learnerId, tutorKey, learnerName, homeHref = "/le
         <button
           type="button"
           data-testid="k-facilitator-next"
-          className="h-[72px] rounded-[22px] bg-violet-600 text-2xl font-extrabold text-white"
+          className="h-[72px] rounded-card bg-violet-600 text-2xl font-extrabold text-white"
           onClick={() => void (step.interaction === "narration" ? onContinue(null) : onSkip(step.stepId))}
         >
           {t("next")}
@@ -284,7 +284,7 @@ export function KStageClient({ learnerId, tutorKey, learnerName, homeHref = "/le
         inkSurface={
           step.interaction === "draw"
             ? (onStrokesChange) => (
-                <div className="relative h-72 overflow-hidden rounded-[22px] bg-[#FFFCF4]" data-testid="k-ink">
+                <div className="relative h-72 overflow-hidden rounded-card bg-[#FFFCF4]" data-testid="k-ink">
                   <InkLayer
                     inkOn={inkOn}
                     colors={INK_COLORS}
