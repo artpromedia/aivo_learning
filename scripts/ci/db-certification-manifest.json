@@ -557,6 +557,22 @@
         {
           "file": "test/whole-learner-consents.test.ts",
           "minCases": 13
+        },
+        {
+          "file": "test/b16-continuity-destinations.test.ts",
+          "minCases": 7
+        },
+        {
+          "file": "test/learner-voice-states.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/quiz-submission-integrity.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/teacher-quiz-question-builder.test.ts",
+          "minCases": 5
         }
       ]
     },
@@ -1973,6 +1989,26 @@
         {
           "file": "test/profile-review-platform-step-up.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/baseline-access-modes-db.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/k-facilitator-observations.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "test/k1-placement-provenance.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "test/prek-observation-evidence.test.ts",
+          "minCases": 10
+        },
+        {
+          "file": "test/speech-educational-probes.test.ts",
+          "minCases": 6
         }
       ]
     }
