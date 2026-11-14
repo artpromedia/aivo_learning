@@ -593,7 +593,13 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
       learnerId = await resolveLearnerRowId(db, claims);
       if (!learnerId) return reply.code(400).send({ error: "learnerId required" });
       if (body.learnerId !== undefined && body.learnerId !== null && body.learnerId !== learnerId) {
-        const [self] = await db.select({ userId: learners.userId }).from(learners).where(eq(learners.id, learnerId)).limit(1);
+        // Read in the caller's tenant context: on the row-level-secured
+        // runtime role an unscoped learners read returns nothing, which would
+        // refuse the learner's own users.id. A failed read is a refusal.
+        const ownLearnerId = learnerId;
+        const [self] = await runScoped(db, claims, (tx) =>
+          tx.select({ userId: learners.userId }).from(learners).where(eq(learners.id, ownLearnerId)).limit(1),
+        ).catch(() => []);
         if (typeof body.learnerId !== "string" || !self || self.userId !== body.learnerId) {
           return sendLearnerReadDenied(reply, { allow: false, reason: "no_relationship" });
         }

@@ -20,7 +20,12 @@
  *     teacher holding only the enrollment, and school / district admins of
  *     the own and of another tenant may not;
  *   • nothing is written for any refusal: no quiz_submissions row, no
- *     QUIZ_SUBMITTED audit row.
+ *     QUIZ_SUBMITTED audit row;
+ *   • the same holds on the PRODUCTION-EQUIVALENT database role: family-svc
+ *     deploys on the non-bypassing `app_runtime` role, where `learners` is
+ *     row-level-secured and a read outside a tenant context sees no rows —
+ *     a learner must still be able to submit as themself there (id echoes
+ *     included), and a forged id must still be refused.
  *
  * Written against the route's CONTRACT (status class, the learner a row is
  * recorded for, the audit actor), not against one implementation's error
@@ -30,12 +35,16 @@
  * visible in the caller's tenant) — never a 2xx, and never a write.
  *
  * Skipped without DATABASE_URL (repo pattern); FAILS instead of skipping
- * under AIVO_REQUIRE_DB_CERTIFICATION=1.
+ * under AIVO_REQUIRE_DB_CERTIFICATION=1. The runtime-role case uses
+ * AIVO_RLS_RUNTIME_DATABASE_URL (else DATABASE_URL as a passwordless
+ * `app_runtime`, for local trust-auth clusters) and skips loudly when that
+ * role is unavailable or not production-equivalent; under the certification
+ * env that skip is a failure too.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { DB_CERTIFICATION_REQUIRED, dbSuiteSkip, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -255,9 +264,9 @@ const answersFor = (quiz: Quiz) => [
   { questionId: quiz.questionIds[1], response: "true" },
 ];
 
-function submit(token: string, quiz: Quiz | { id: string; questionIds?: string[] }, body: Record<string, unknown> = {}) {
+function submit(token: string, quiz: Quiz | { id: string; questionIds?: string[] }, body: Record<string, unknown> = {}, target: any = app) {
   const answers = quiz.questionIds?.length ? answersFor(quiz as Quiz) : [];
-  return app.inject({
+  return target.inject({
     method: "POST",
     url: `/api/family/quizzes/${quiz.id}/submit`,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -464,4 +473,81 @@ test("another tenant: no learner, parent, teacher or admin of one tenant submits
   assertAccepted(await submit(await F.learner(F.foreignKid, F.foreignTenantId), F.foreignQuiz), "foreign learner, own tenant's quiz");
   const [row] = await submissionsFor(F.foreignKid.id);
   assert.equal(row.tenantId, F.foreignTenantId);
+});
+
+function runtimeUrl(): string {
+  if (process.env.AIVO_RLS_RUNTIME_DATABASE_URL) return process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  if (DB_CERTIFICATION_REQUIRED) {
+    throw new Error(
+      "AIVO_REQUIRE_DB_CERTIFICATION=1 requires an explicitly provisioned AIVO_RLS_RUNTIME_DATABASE_URL (a disposable app_runtime login); " +
+        "the passwordless app_runtime fallback is for local trust-auth clusters only",
+    );
+  }
+  const u = new URL(process.env.DATABASE_URL!);
+  u.username = "app_runtime";
+  u.password = "";
+  return u.toString();
+}
+
+test("on the non-bypassing app_runtime role (learners under RLS) a learner still submits as themself and a forged id is refused", { skip: SKIP }, async (t) => {
+  const Fastify = (await import("fastify")).default;
+  const { createDb, closeDb } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const { registerTeacherQuizRoutes } = await import("../src/routes/teacher-quizzes.js");
+
+  let runtimeDb: any = null;
+  let skipReason: string | null = null;
+  try {
+    runtimeDb = createDb(runtimeUrl());
+    const rows = (await runtimeDb.execute(
+      sql`select current_user as u, r.rolsuper as s, r.rolbypassrls as b,
+                 (select tableowner from pg_tables where schemaname = 'public' and tablename = 'learners') as owner
+            from pg_roles r where r.rolname = current_user`,
+    )) as any;
+    const row = (rows.rows ?? rows)[0] as { u: string; s: boolean; b: boolean; owner: string | null };
+    if (row.s || row.b) skipReason = `runtime role ${row.u} is superuser/bypassrls — RLS would not be enforced`;
+    else if (row.u !== "app_runtime") skipReason = `runtime role is ${row.u}, not the production-equivalent app_runtime role`;
+    else if (row.owner === row.u) skipReason = `runtime role ${row.u} owns learners — RLS without FORCE does not bind the owner`;
+  } catch (err) {
+    // First line only: a driver error's message can carry the failed statement.
+    skipReason = `cannot connect as the RLS runtime role: ${String((err as Error).message).split("\n")[0]}`;
+  }
+  if (skipReason) {
+    if (runtimeDb) await closeDb(runtimeDb);
+    prerequisiteSkipOrFail(skipReason); // throws under the certification env: this case never skips there
+    return t.skip(skipReason);
+  }
+
+  const runtimeApp = Fastify({ logger: false });
+  (runtimeApp as any).db = runtimeDb;
+  await registerTeacherQuizRoutes(runtimeApp);
+  await runtimeApp.ready();
+  try {
+    // The two connections really differ: outside a tenant context the runtime
+    // role sees none of the learner rows the owner connection seeded.
+    const unscoped = (await runtimeDb.execute(sql`select count(*)::int as n from learners where id = ${F.linked.id}`)) as any;
+    assert.equal(Number((unscoped.rows ?? unscoped)[0].n), 0, "RLS hides learners outside a tenant context");
+
+    const before = await writes(F.linked, F.stranger, F.pending);
+    const session = await F.learner(F.linked);
+    // Forged ids are refused on this role exactly as on the owner role.
+    assertForbidden(await submit(await F.learner(F.stranger), F.quizA, { learnerId: F.linked.id }, runtimeApp), "another family's learner names the linked learner");
+    assertForbidden(await submit(session, F.quizA, { learnerId: F.pending.id }, runtimeApp), "the linked learner names a sibling");
+    assertForbidden(await submit(await F.learner(F.stranger), F.quizA, {}, runtimeApp), "no relationship to the quiz author");
+    assert.deepEqual(await writes(F.linked, F.stranger, F.pending), before, "nothing written for a refusal");
+
+    // The learner's own submission — bare, and echoing either of their own ids.
+    const accepted = [
+      assertAccepted(await submit(session, F.quizA, {}, runtimeApp), "own submission"),
+      assertAccepted(await submit(session, F.quizA, { learnerId: F.linked.id }, runtimeApp), "echo of own learners.id"),
+      assertAccepted(await submit(session, F.quizA, { learnerId: F.linked.userId }, runtimeApp), "echo of own users.id"),
+      // And on their behalf, by the owning parent.
+      assertAccepted(await submit(F.t.parent, F.quizA, { learnerId: F.linked.id }, runtimeApp), "owning parent"),
+    ].map((s) => s.submissionId);
+    const rows = (await submissionsFor(F.linked.id)).filter((r: any) => accepted.includes(r.id));
+    assert.equal(rows.length, 4, "every accepted submission is recorded for the linked learner");
+  } finally {
+    await runtimeApp.close();
+    await closeDb(runtimeDb);
+  }
 });
