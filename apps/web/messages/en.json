@@ -4294,7 +4294,13 @@
       },
       "empty": "No sessions scheduled",
       "emptyBody": "When {learner} has a lesson or therapy session, it’ll appear here.",
-      "errorTitle": "We couldn’t load sessions"
+      "errorTitle": "We couldn’t load sessions",
+      "olderEnd": "That’s every session on record.",
+      "olderError": "We couldn’t load older sessions.",
+      "olderLoaded": "{count, plural, one {# older session loaded} other {# older sessions loaded}}",
+      "olderLoading": "Loading older sessions…",
+      "olderRetry": "Try loading older sessions again",
+      "olderShow": "Show older sessions"
     },
     "learners": {
       "title": "Learners",
