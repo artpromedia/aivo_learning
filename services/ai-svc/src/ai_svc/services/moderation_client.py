@@ -13,6 +13,7 @@ import tempfile
 import threading
 import time
 from collections import deque
+from collections.abc import Mapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -26,7 +27,35 @@ INTERNAL_KEY = os.environ.get("INTERNAL_SERVICE_KEY") or (
     "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-key"
 )
 COMMS_SVC_URL = os.environ.get("COMMS_SVC_URL", "http://localhost:3010")
-ADMIN_ALERT_EMAIL = os.environ.get("ADMIN_ALERT_EMAIL", "safety@aivo.local")
+# Local-only default; ``localhost`` can never be a deliverable address.
+LOCAL_ADMIN_ALERT_EMAIL = "safety@localhost"
+
+
+def resolve_admin_alert_email(env: Mapping[str, str] | None = None) -> str | None:
+    """The recipient of high-severity moderation alerts, or ``None``.
+
+    There is no made-up fallback (red team 2026-11-04). The old default,
+    ``safety@aivo.local``, cannot receive mail, so a pod without
+    ``ADMIN_ALERT_EMAIL`` "sent" every alert to nobody. Resolution order:
+
+    * ``ADMIN_ALERT_EMAIL`` — the service-specific override;
+    * ``SAFETY_MODERATOR_EMAIL`` — the on-call moderator inbox helm delivers
+      to every service (the address comms-svc pages for hard flags);
+    * ``NODE_ENV`` exactly ``development`` or ``test`` — a clearly local default;
+    * otherwise ``None``: the alert is logged as undelivered, never sent to an
+      invented address.
+    """
+    source = os.environ if env is None else env
+    for name in ("ADMIN_ALERT_EMAIL", "SAFETY_MODERATOR_EMAIL"):
+        value = (source.get(name) or "").strip()
+        if value:
+            return value
+    if source.get("NODE_ENV") in ("development", "test"):
+        return LOCAL_ADMIN_ALERT_EMAIL
+    return None
+
+
+ADMIN_ALERT_EMAIL = resolve_admin_alert_email()
 LOCAL_LOG_PATH = Path(
     os.environ.get("CONTENT_MODERATION_LOG")
     or str(Path(tempfile.gettempdir()) / "aivo_content_moderation.log")
@@ -161,6 +190,26 @@ def is_model_disabled(model: str) -> bool:
 
 
 def _send_admin_alert(payload: dict[str, Any]) -> None:
+    if not ADMIN_ALERT_EMAIL:
+        # A missing recipient is a configuration failure, not a quiet no-op:
+        # say so at error level and leave a content-free marker in the local
+        # moderation log so the undelivered alert can be found and replayed.
+        logger.error(
+            "Safety admin alert NOT sent: no recipient configured "
+            "(set ADMIN_ALERT_EMAIL or SAFETY_MODERATOR_EMAIL). flagReason=%s tutorSku=%s",
+            payload.get("flagReason"),
+            payload.get("tutorSku"),
+        )
+        _append_local(
+            {
+                "adminAlert": "undelivered_no_recipient",
+                "flagReason": payload.get("flagReason"),
+                "flagConfidence": payload.get("flagConfidence"),
+                "tutorSku": payload.get("tutorSku"),
+                "modelUsed": payload.get("modelUsed"),
+            }
+        )
+        return
     try:
         with httpx.Client(timeout=2.5) as client:
             client.post(
