@@ -370,3 +370,66 @@ test("DISTRICT_ADMIN of another tenant is refused verify + restore (403), no wri
   assert.equal((db._store.get(subscriptions) ?? []).length, 0);
   await app.close();
 });
+
+test("DISTRICT_ADMIN without a tenant claim is refused verify + restore (403), no write", async () => {
+  const db = makeDb();
+  const app = await appWith(db, stubVerifier());
+  const tenantless = await signJWT({ sub: USER, role: "DISTRICT_ADMIN", availableRoles: ["DISTRICT_ADMIN"] } as any);
+  const headers = { authorization: `Bearer ${tenantless}`, "x-support-reason": "ticket 4821" };
+  const verify = await app.inject({ method: "POST", url: "/api/billing/apple/verify", headers, payload: verifyBody() });
+  assert.equal(verify.statusCode, 403);
+  assert.equal(verify.json().error, "Access denied");
+  const restore = await app.inject({
+    method: "POST",
+    url: "/api/billing/apple/restore",
+    headers,
+    payload: { tenantId: TENANT, signedTransactions: ["JWS"] },
+  });
+  assert.equal(restore.statusCode, 403);
+  assert.equal((db._store.get(appleTransactions) ?? []).length, 0);
+  assert.equal((db._store.get(subscriptions) ?? []).length, 0);
+  await app.close();
+});
+
+test("a same-tenant care-team member is not a billing manager on the Apple rail (403), no write", async () => {
+  const db = makeDb();
+  const app = await appWith(db, stubVerifier());
+  for (const role of ["CAREGIVER", "TEACHER"]) {
+    const delegated = await signJWT({ sub: USER, role, tenantId: TENANT, availableRoles: [role] } as any);
+    const headers = { authorization: `Bearer ${delegated}` };
+    const verify = await app.inject({ method: "POST", url: "/api/billing/apple/verify", headers, payload: verifyBody() });
+    assert.equal(verify.statusCode, 403, role);
+    assert.equal(verify.json().error, "Billing is only visible to the account owner", role);
+    const restore = await app.inject({
+      method: "POST",
+      url: "/api/billing/apple/restore",
+      headers,
+      payload: { tenantId: TENANT, signedTransactions: ["JWS"] },
+    });
+    assert.equal(restore.statusCode, 403, role);
+  }
+  assert.equal((db._store.get(appleTransactions) ?? []).length, 0);
+  assert.equal((db._store.get(subscriptions) ?? []).length, 0);
+  await app.close();
+});
+
+test("the Apple tenant fence admits a same-tenant DISTRICT_ADMIN and a cross-tenant PLATFORM_ADMIN", async () => {
+  const callers = [
+    { role: "DISTRICT_ADMIN", tenantId: TENANT },
+    { role: "PLATFORM_ADMIN", tenantId: "99999999-9999-4999-8999-999999999999" },
+  ];
+  for (const caller of callers) {
+    const db = makeDb();
+    const app = await appWith(db, stubVerifier());
+    const admitted = await signJWT({ sub: USER, ...caller, availableRoles: [caller.role] } as any);
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/billing/apple/restore",
+      headers: { authorization: `Bearer ${admitted}` },
+      payload: { tenantId: TENANT, signedTransactions: ["JWS"] },
+    });
+    assert.notEqual(res.statusCode, 401, caller.role);
+    assert.notEqual(res.statusCode, 403, `${caller.role}: ${res.body}`);
+    await app.close();
+  }
+});
