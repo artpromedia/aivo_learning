@@ -1,4 +1,5 @@
 import contextlib
+import hmac
 import json
 import logging
 import os
@@ -450,7 +451,9 @@ async def readiness_recheck(
             status_code=503,
             detail="INTERNAL_SERVICE_TOKEN is not configured; internal recheck disabled",
         )
-    if x_service_token != token:
+    if x_service_token is None or not hmac.compare_digest(
+        x_service_token.encode(), token.encode()
+    ):
         raise HTTPException(status_code=401, detail="service token required")
 
     raw_payload = body.get("payload")
@@ -484,7 +487,9 @@ async def clone_jobs_run_pass(
             status_code=503,
             detail="INTERNAL_SERVICE_TOKEN is not configured; internal run-pass disabled",
         )
-    if x_service_token != token:
+    if x_service_token is None or not hmac.compare_digest(
+        x_service_token.encode(), token.encode()
+    ):
         raise HTTPException(status_code=401, detail="service token required")
 
     raw_limit = body.get("batchLimit")
@@ -502,7 +507,9 @@ def _require_internal_token(x_service_token: str | None) -> None:
             status_code=503,
             detail="INTERNAL_SERVICE_TOKEN is not configured; internal consolidation disabled",
         )
-    if x_service_token != token:
+    if x_service_token is None or not hmac.compare_digest(
+        x_service_token.encode(), token.encode()
+    ):
         raise HTTPException(status_code=401, detail="service token required")
 
 
