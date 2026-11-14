@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import { buildItemWorkOrder, generateItemWorkOrder } from "../k12-3-item-work-order.mjs";
 import { writeBankV3 } from "../item-bank-v3.mjs";
+import { bankContentDigest } from "../k12-3-validate-bank.mjs";
 
 const skillId = "ccss.math.4.nbt.a.3";
 const itemKey = `k12.v3.${skillId}.e0.easier`;
@@ -40,6 +41,22 @@ test("work order deduplicates shared skills and counts only explicitly drafted v
   ]);
   assert.deepEqual(order.bySubjectGrade["math|4"], { skills: 1, statements: 2, slots: 6, drafted: 1 });
   assert.equal(order.skillLayerBlockedEntries[0].reason, "owner exclusion proposal pending");
+  // The order states the bank's own origin and review record, and nothing more.
+  assert.deepEqual(order.bank, { bankId: "assessment-bank-v3", version: 3, status: "draft", provenance: "ai_drafted",
+    reviewer: null, attestation: null });
+});
+
+test("the work order copies a reviewed bank's review record and attestation unchanged", () => {
+  const reviewer = "owner-attested:2026-11-06";
+  const items = bank.items.map((item) => ({ ...item, reviewer }));
+  const attestation = { reviewer: "owner-attested:2026-11-14", items: items.length, contentSha256: bankContentDigest(items) };
+  const order = buildItemWorkOrder(catalogue, coverage, crosswalk, { ...bank, status: "reviewed", reviewer, attestation, items });
+  assert.deepEqual(order.bank, { bankId: "assessment-bank-v3", version: 3, status: "reviewed", provenance: "ai_drafted",
+    reviewer, attestation });
+  // An attestation over other content never reaches a generated order.
+  const stale = { ...attestation, contentSha256: "0".repeat(64) };
+  assert.throws(() => buildItemWorkOrder(catalogue, coverage, crosswalk, { ...bank, status: "reviewed", reviewer, attestation: stale, items }),
+    /item content changed after the attestation/);
 });
 
 test("a linked draft skill outside the current work order fails", () => {

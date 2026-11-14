@@ -26696,7 +26696,7 @@
   },
   "bank": {
    "packages/item-bank/data/assessment-bank-v3/art.json": "759a7e3ef8a7f10eabaf89cbb40481854158b6cb8175ae4bdd41a5253dff16cf",
-   "packages/item-bank/data/assessment-bank-v3/bank.json": "d1ec3b38e4b1cb227ff1794ec97ab80310359ea69cc0c7c55c5a7b00f48d3706",
+   "packages/item-bank/data/assessment-bank-v3/bank.json": "3bdd59b2a025b9952a97fa4a71519420ddf719f001bc381ab0944f01f2cccb4c",
    "packages/item-bank/data/assessment-bank-v3/coding.json": "79ab464a4b8fde151814b14d53359818c6d2c1b11ab00678c489438a12fe3f8d",
    "packages/item-bank/data/assessment-bank-v3/engineering.json": "4aadca48e52ee9f6b775b8ce7a952ba2bcb1e59a4cce98b5d3942048c668ff34",
    "packages/item-bank/data/assessment-bank-v3/executive-function.json": "f1d17b163bc33c9f9d430f350eb114f6e69115e51fe2c5f1fbecbaa32426cff1",
@@ -26715,8 +26715,14 @@
   },
   "bankStatus": {
    "status": "reviewed",
+   "provenance": "ai_drafted",
    "reviewer": "owner-attested:2026-11-06",
-   "items": 18810
+   "items": 18810,
+   "attestation": {
+    "reviewer": "owner-attested:2026-11-14",
+    "items": 18810,
+    "contentSha256": "8d764a98d813b539d01d2a7f4b37f5e09ff03b516db91b76693e41d5a6f97861"
+   }
   },
   "contentPackSeeds": {
    "packages/content-pack/src/seeds/coding-1-fall-2026.ts": "46e84afc5de15417bad7230526d921dfe6d3a79276c34b0e5b05d3c93cf4a3e7",

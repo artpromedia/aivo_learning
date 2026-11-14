@@ -11,7 +11,17 @@
  * Provenance stays ai_drafted in both states: it records where the items
  * came from, not their review. Import, calibration and runtime delivery are
  * separate decisions this validator does not grant.
+ *
+ * A reviewed bank may also carry one `attestation`: who attested, how many
+ * items, and the sha256 of the item content attested (bankContentDigest).
+ * It is valid only while the bank holds exactly that content, so an edit or
+ * a regeneration after the attestation fails here until the stale record is
+ * removed or a new attestation is recorded. Recording one is a dated human
+ * act; a tool never refreshes the digest on its own. On 2026-11-14 the
+ * repository owner confirmed that their approval covers this bank
+ * (attestation reviewer "owner-attested:2026-11-14").
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,7 +29,8 @@ import { fileURLToPath } from "node:url";
 import { readBankV3, readBankV3Dir } from "./item-bank-v3.mjs";
 import { PLACEHOLDER_RE } from "./k12-quality-check.mjs";
 
-const BANK_FIELDS = ["bankId", "version", "status", "provenance", "reviewer", "items"];
+const BANK_FIELDS = ["bankId", "version", "status", "provenance", "reviewer", "attestation", "items"];
+const ATTESTATION_FIELDS = ["reviewer", "items", "contentSha256"];
 const ITEM_FIELDS = [
   "itemKey", "skillId", "evidenceStatement", "difficulty", "gradeBand", "subject",
   "provenance", "reviewer", "prompt", "choices", "answerKey", "response",
@@ -53,6 +64,51 @@ function checkReview(record, location, reviewed, errors) {
     errors.push(`${location}: reviewer must name the review record in a reviewed bank`);
   } else if (PLACEHOLDER_RE.test(record.reviewer)) {
     errors.push(`${location}: reviewer: placeholder text`);
+  }
+}
+
+const canonical = (value) => Array.isArray(value)
+  ? value.map(canonical)
+  : isRecord(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]))
+    : value;
+
+/**
+ * sha256 of the bank's item content: every item without its review record
+ * (`reviewer`), keys sorted, items ordered by itemKey. Shard layout, key
+ * order and a later re-stamp of the review record do not change it; any
+ * change to a prompt, a response, a key or the set of items does.
+ */
+export function bankContentDigest(items) {
+  const content = items
+    .map(({ reviewer: _reviewer, ...fields }) => canonical(fields))
+    .sort((a, b) => (String(a.itemKey) < String(b.itemKey) ? -1 : String(a.itemKey) > String(b.itemKey) ? 1 : 0));
+  return createHash("sha256").update(JSON.stringify(content)).digest("hex");
+}
+
+function checkAttestation(bank, reviewed, errors) {
+  if (!Object.hasOwn(bank, "attestation")) return;
+  const at = "bank.attestation";
+  const attestation = bank.attestation;
+  if (!reviewed) errors.push(`${at}: only a reviewed bank carries an attestation`);
+  if (!isRecord(attestation)) {
+    errors.push(`${at}: must be an object`);
+    return;
+  }
+  checkFields(attestation, ATTESTATION_FIELDS, at, errors);
+  for (const field of ATTESTATION_FIELDS) {
+    if (!Object.hasOwn(attestation, field)) errors.push(`${at}: missing field ${field}`);
+  }
+  if (!nonblank(attestation.reviewer)) errors.push(`${at}: reviewer must name who attested`);
+  else if (PLACEHOLDER_RE.test(attestation.reviewer)) errors.push(`${at}.reviewer: placeholder text`);
+  if (!Array.isArray(bank.items) || !bank.items.every(isRecord)) return;
+  if (attestation.items !== bank.items.length) {
+    errors.push(`${at}: covers ${attestation.items} items but the bank holds ${bank.items.length}`);
+  }
+  const digest = bankContentDigest(bank.items);
+  if (attestation.contentSha256 !== digest) {
+    errors.push(`${at}: item content changed after the attestation (attested sha256 ${attestation.contentSha256}, ` +
+      `bank is ${digest}); remove the stale attestation or record a new one from the reviewer`);
   }
 }
 
@@ -132,6 +188,7 @@ export function validateDraftBank(bank, catalogue) {
   // Any status other than an exact "reviewed" gets the strict draft rules.
   const reviewed = bank.status === "reviewed";
   checkReview(bank, "bank", reviewed, errors);
+  checkAttestation(bank, reviewed, errors);
   if (!Array.isArray(bank.items) || bank.items.length === 0) {
     return [...errors, "bank: items must be a nonempty array"];
   }
@@ -221,7 +278,10 @@ if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[
       if (errors.length > 40) console.error(`… and ${errors.length - 40} more`);
       process.exitCode = 1;
     } else {
-      console.log(`✓ K12-3 ${bank.status} bank: ${bank.items.length} exact evidence slots`);
+      const attested = bank.attestation
+        ? `; content attested by ${bank.attestation.reviewer} (sha256 ${bank.attestation.contentSha256})`
+        : "";
+      console.log(`✓ K12-3 ${bank.status} bank: ${bank.items.length} exact evidence slots${attested}`);
     }
   } catch (error) {
     console.error(`K12-3 bank: ${error.message}`);

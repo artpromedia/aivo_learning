@@ -56,6 +56,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readBankV3 } from "./item-bank-v3.mjs";
+import { bankContentDigest } from "./k12-3-validate-bank.mjs";
 import { readPreKBank } from "./k12-5-validate-prek-bank.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -154,6 +155,11 @@ async function main() {
   // the PreK observation bank (adult-run protocols on the four-state ladder),
   // which carries the same skillId / evidenceStatement / difficulty keys.
   const bank = readBankV3(REPO_ROOT);
+  // The ledger copies the bank's attestation into its sources, so it must
+  // cover the content read here (k12-3-validate-bank.mjs is the full check).
+  if (bank?.attestation && bank.attestation.contentSha256 !== bankContentDigest(bank.items)) {
+    throw new Error("the v3 bank's attestation does not cover its current item content: run node scripts/curriculum/k12-3-validate-bank.mjs");
+  }
   const prekBank = readPreKBank(REPO_ROOT);
   const itemsBySkill = new Map();
   for (const item of [...(bank?.items ?? []), ...(prekBank?.items ?? [])]) {
@@ -446,7 +452,7 @@ async function main() {
     catalogue: sha256(readFileSync(CATALOGUE)),
     universe: hashTree(UNIVERSE_DIR, (p) => p.endsWith(".json")),
     bank: hashTree(join(REPO_ROOT, "packages/item-bank/data/assessment-bank-v3"), (p) => p.endsWith(".json")),
-    bankStatus: bank ? { status: bank.status, reviewer: bank.reviewer, items: bank.items.length } : null,
+    bankStatus: bank ? { status: bank.status, provenance: bank.provenance, reviewer: bank.reviewer, items: bank.items.length, attestation: bank.attestation ?? null } : null,
     contentPackSeeds: hashTree(join(REPO_ROOT, "packages/content-pack/src/seeds"), (p) => p.endsWith(".ts")),
     starterPacks: hashTree(join(REPO_ROOT, "services/tutor-svc/src/content-packs"), (p) => p.endsWith(".ts")),
     skillGraphSeeds: hashTree(join(REPO_ROOT, "packages/skill-graphs/src/seeds"), (p) => p.endsWith(".ts")),
@@ -605,7 +611,7 @@ function renderMarkdown(r) {
   L.push("");
   L.push("## Sources");
   L.push("");
-  L.push(`Catalogue sha256 \`${r.sources.catalogue}\` · bank ${r.sources.bankStatus ? `${r.sources.bankStatus.status} (${r.sources.bankStatus.reviewer}, ${r.sources.bankStatus.items} items)` : "absent"}. Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.`);
+  L.push(`Catalogue sha256 \`${r.sources.catalogue}\` · bank ${r.sources.bankStatus ? `${r.sources.bankStatus.status} (${r.sources.bankStatus.reviewer}, ${r.sources.bankStatus.items} items; provenance ${r.sources.bankStatus.provenance}${r.sources.bankStatus.attestation ? `; content attested by ${r.sources.bankStatus.attestation.reviewer}, sha256 ${r.sources.bankStatus.attestation.contentSha256}` : ""})` : "absent"}. Every seed, universe and bank file hash is in objective-depth-ledger.json#sources.`);
   return L.join("\n") + "\n";
 }
 

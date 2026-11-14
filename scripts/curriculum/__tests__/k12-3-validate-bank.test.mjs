@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { validateDraftBank } from "../k12-3-validate-bank.mjs";
+import { bankContentDigest, validateDraftBank } from "../k12-3-validate-bank.mjs";
 
 const skill = {
   id: "ccss.math.4.nbt.a.3",
@@ -119,6 +119,85 @@ test("only the exact draft and reviewed states exist", () => {
     // An unknown status gets the strict draft reviewer rule, never the reviewed one.
     assert.match(errors, /reviewer must be null/);
   }
+});
+
+const CONFIRMED = "owner-attested:2026-11-14";
+
+function attestedBank(items = [draftItem({ reviewer: ATTESTED })]) {
+  return {
+    ...reviewedBank(items),
+    attestation: { reviewer: CONFIRMED, items: items.length, contentSha256: bankContentDigest(items) },
+  };
+}
+
+test("accepts an attestation that covers exactly the bank's item content", () => {
+  assert.deepEqual(validateDraftBank(attestedBank(), catalogue), []);
+});
+
+test("an attestation stops applying when an item is edited, added or removed", () => {
+  const harder = draftItem({ reviewer: ATTESTED, itemKey: "k12.v3.ccss.math.4.nbt.a.3.e0.harder", difficulty: "harder", prompt: "Round 1,963 to the nearest ten." });
+  const two = attestedBank([draftItem({ reviewer: ATTESTED }), harder]);
+
+  const edited = structuredClone(two);
+  edited.items[0].prompt = "Round 164 to the nearest ten.";
+  assert.match(validateDraftBank(edited, catalogue).join("\n"), /^bank\.attestation: item content changed after the attestation/m);
+
+  const rekeyed = structuredClone(two);
+  rekeyed.items[0].answerKey = "b";
+  assert.match(validateDraftBank(rekeyed, catalogue).join("\n"), /item content changed after the attestation/);
+
+  const removed = { ...two, items: [two.items[0]] };
+  const removedErrors = validateDraftBank(removed, catalogue).join("\n");
+  assert.match(removedErrors, /^bank\.attestation: covers 2 items but the bank holds 1$/m);
+  assert.match(removedErrors, /item content changed after the attestation/);
+
+  const on = draftItem({ reviewer: ATTESTED, itemKey: "k12.v3.ccss.math.4.nbt.a.3.e0.on_level", difficulty: "on_level", prompt: "Round 168 to the nearest ten." });
+  const added = { ...two, items: [...two.items, on] };
+  assert.match(validateDraftBank(added, catalogue).join("\n"), /covers 2 items but the bank holds 3/);
+
+  // Dropping the stale record is the honest way out: the bank is then
+  // reviewed on its per-item review records, with no digest-bound attestation.
+  const { attestation: _stale, ...unattested } = edited;
+  assert.deepEqual(validateDraftBank(unattested, catalogue), []);
+});
+
+test("the content digest ignores layout and the review record, never the content", () => {
+  const a = draftItem({ reviewer: ATTESTED });
+  const b = draftItem({ reviewer: ATTESTED, itemKey: "k12.v3.ccss.math.4.nbt.a.3.e0.harder", difficulty: "harder" });
+  const digest = bankContentDigest([a, b]);
+  assert.match(digest, /^[0-9a-f]{64}$/);
+  assert.equal(bankContentDigest([b, a]), digest);
+  assert.equal(bankContentDigest([Object.fromEntries(Object.entries(a).reverse()), b]), digest);
+  assert.equal(bankContentDigest([{ ...a, reviewer: CONFIRMED }, { ...b, reviewer: null }]), digest);
+  assert.notEqual(bankContentDigest([{ ...a, prompt: `${a.prompt} ` }, b]), digest);
+  assert.notEqual(bankContentDigest([{ ...a, provenance: "human_authored" }, b]), digest);
+  assert.notEqual(bankContentDigest([a]), digest);
+});
+
+test("a draft bank carries no attestation, and a malformed one fails closed", () => {
+  const items = [draftItem()];
+  const draft = { ...draftBank(items), attestation: { reviewer: CONFIRMED, items: 1, contentSha256: bankContentDigest(items) } };
+  assert.match(validateDraftBank(draft, catalogue).join("\n"), /^bank\.attestation: only a reviewed bank carries an attestation$/m);
+
+  for (const attestation of [null, "owner-attested:2026-11-14", []]) {
+    assert.match(validateDraftBank({ ...reviewedBank(), attestation }, catalogue).join("\n"), /^bank\.attestation: must be an object$/m);
+  }
+  const good = attestedBank();
+  for (const reviewer of [null, "", "  ", 7]) {
+    const errors = validateDraftBank({ ...good, attestation: { ...good.attestation, reviewer } }, catalogue).join("\n");
+    assert.match(errors, /^bank\.attestation: reviewer must name who attested$/m);
+  }
+  assert.match(validateDraftBank({ ...good, attestation: { ...good.attestation, reviewer: "TBD" } }, catalogue).join("\n"), /bank\.attestation\.reviewer: placeholder text/);
+  assert.match(validateDraftBank({ ...good, attestation: { ...good.attestation, reviewedAt: "2026-11-14" } }, catalogue).join("\n"), /^bank\.attestation: unexpected field reviewedAt$/m);
+  const { contentSha256: _digest, ...noDigest } = good.attestation;
+  const missing = validateDraftBank({ ...good, attestation: noDigest }, catalogue).join("\n");
+  assert.match(missing, /^bank\.attestation: missing field contentSha256$/m);
+  assert.match(missing, /item content changed after the attestation/);
+  // An attestation never relaxes the per-item rule or rewrites provenance.
+  const partial = attestedBank([draftItem({ reviewer: null })]);
+  assert.match(validateDraftBank(partial, catalogue).join("\n"), /items\[0\].*reviewer must name the review record in a reviewed bank/);
+  const relabelled = attestedBank([draftItem({ reviewer: ATTESTED, provenance: "human_authored" })]);
+  assert.match(validateDraftBank(relabelled, catalogue).join("\n"), /items\[0\].*provenance must be ai_drafted/);
 });
 
 test("rejects aliases and catalogue skills outside the complete linked K–12 scope", () => {
