@@ -329,14 +329,20 @@ helm_preflight() { # release k8sDeployment
 # Covers: a missing remoteRef / denied provider access (ESO condition message
 # names the key path), a store that is not Ready, stale reconciliation (one
 # forced refresh when ESO says Ready but a declared key is absent or empty —
-# e.g. the spec gained a key, or a credential was rotated to an empty value),
+# e.g. the spec gained a key, or a credential was rotated to an empty value —
+# or when ESO reports SecretSyncedError: the error may predate a fix the
+# operator has just made in the store, and nothing else in an unchanged
+# deploy prompts ESO to try again before the fail-fast window closes),
 # timeout, repeated installs and upgrades (idempotent), and rollback (the
 # release's previous spec is re-applied by the next deploy of that manifest).
 # A release whose chart renders no ExternalSecret is a no-op.
 # -----------------------------------------------------------------------------
 EXTERNAL_SECRET_TIMEOUT="${EXTERNAL_SECRET_TIMEOUT:-180}"              # seconds
 EXTERNAL_SECRET_POLL_SECONDS="${EXTERNAL_SECRET_POLL_SECONDS:-5}"
-EXTERNAL_SECRET_ERROR_TIMEOUT="${EXTERNAL_SECRET_ERROR_TIMEOUT:-20}"   # fail fast on persistent SecretSyncedError
+# Fail fast on a SecretSyncedError that PERSISTS this long after ESO was asked
+# to sync again (one forced refresh, below) — not on the first sight of an
+# error condition that may be stale.
+EXTERNAL_SECRET_ERROR_TIMEOUT="${EXTERNAL_SECRET_ERROR_TIMEOUT:-20}"
 
 # Key NAMES only: jq emits names; no value leaves these pipelines.
 #   absent  — a declared key the Secret does not carry at all;
@@ -445,6 +451,17 @@ reconcile_external_secret() { # name <helm template args...>
       fi
     elif [ "${ready}" = "False" ] && [ "${reason}" = "SecretSyncedError" ]; then
       if [ -z "${err_since}" ]; then
+        # The error condition may be stale: applying an unchanged spec does
+        # not make ESO retry, so a key the operator has just added to the
+        # store would still read as missing until ESO's own next attempt —
+        # later than the fail-fast window. Ask for ONE immediate re-sync
+        # (the same refresh the Ready=True branch uses; never more than one
+        # per reconcile), and only then start counting.
+        if [ "${forced}" -eq 0 ]; then
+          echo "    externalsecret/${es_name} reports SecretSyncedError — forcing one re-sync before giving up (errorTimeout=${EXTERNAL_SECRET_ERROR_TIMEOUT}s)"
+          kubectl -n "${NAMESPACE}" annotate externalsecret "${es_name}" "force-sync=$(date +%s)" --overwrite >/dev/null 2>&1 || true
+          forced=1
+        fi
         err_since="${SECONDS}"
       elif [ $((SECONDS - err_since)) -ge "${EXTERNAL_SECRET_ERROR_TIMEOUT}" ]; then
         break
@@ -465,6 +482,7 @@ reconcile_external_secret() { # name <helm template args...>
   echo "    --- externalsecret/${es_name} did not produce secret/${target} after ${elapsed}s (timeout=${EXTERNAL_SECRET_TIMEOUT}s, errorTimeout=${EXTERNAL_SECRET_ERROR_TIMEOUT}s) ---"
   echo "    Ready=${ready} reason=${reason:-<none>}"
   [ -n "${message}" ] && echo "    message: ${message}"
+  [ "${forced}" -eq 1 ] && echo "    one re-sync was forced during this wait; the state above is what ESO reported after it"
   if [ "${SECRET_EXISTS}" -eq 1 ]; then
     echo "    secret/${target} exists; keys absent, or required and empty (names only): ${missing:-<none>}"
   else

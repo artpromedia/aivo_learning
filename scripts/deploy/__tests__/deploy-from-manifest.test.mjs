@@ -153,7 +153,14 @@ case "\${1:-}" in
         case " $* " in *" -o json "*) printf '{"data":%s}\n' "\${SHIM_SECRET_DATA:-{\}}" ;; esac
         exit 0 ;;
       externalsecret)
-        printf '{"metadata":{"generation":2},"status":{"syncedResourceVersion":"%s","conditions":[{"type":"Ready","status":"%s","reason":"%s","message":"%s"}]}}\n' "\${SHIM_ES_SYNCED:-2-abc}" "\${SHIM_ES_READY:-True}" "\${SHIM_ES_REASON:-SecretSynced}" "\${SHIM_ES_MESSAGE:-Secret was synced}"
+        es_ready="\${SHIM_ES_READY:-True}"; es_reason="\${SHIM_ES_REASON:-SecretSynced}"; es_message="\${SHIM_ES_MESSAGE:-Secret was synced}"
+        # SHIM_ES_RECOVERS_AFTER_FORCE=1: the reported condition is STALE — ESO
+        # syncs fine as soon as it is asked to (a force-sync annotation on this
+        # object has been logged).
+        if [ "\${SHIM_ES_RECOVERS_AFTER_FORCE:-0}" = "1" ] && grep -q "annotate externalsecret $name force-sync=" "$SHIM_LOG"; then
+          es_ready=True; es_reason=SecretSynced; es_message="Secret was synced"
+        fi
+        printf '{"metadata":{"generation":2},"status":{"syncedResourceVersion":"%s","conditions":[{"type":"Ready","status":"%s","reason":"%s","message":"%s"}]}}\n' "\${SHIM_ES_SYNCED:-2-abc}" "$es_ready" "$es_reason" "$es_message"
         exit 0 ;;
       ClusterSecretStore)
         printf '{"status":{"conditions":[{"type":"Ready","status":"%s","reason":"%s","message":"store validated"}]}}\n' "\${SHIM_STORE_READY:-True}" "\${SHIM_STORE_REASON:-Valid}"
@@ -569,6 +576,68 @@ test("Ready=False (SecretSyncedError) on an existing Secret reports real missing
     assert.doesNotMatch(r.out, /keys absent, or required and empty \(names only\): <none>/);
     assert.match(r.out, /recent ExternalSecret events:/);
     assert.match(r.out, /UpdateFailed: error retrieving secret at \.data\[35\], key: aivo-prod\/comms, err: cannot find secret data for key: "SENDGRID_WEBHOOK_PUBLIC_KEY"/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+    // Giving up fast is only honest after ESO was asked to try again: exactly
+    // one forced re-sync, and the failure says the state is post-re-sync.
+    assert.equal(r.log.split("\n").filter((l) => /annotate externalsecret plain-svc force-sync=/.test(l)).length, 1, "exactly one forced re-sync before giving up");
+    assert.match(r.out, /externalsecret\/plain-svc reports SecretSyncedError — forcing one re-sync before giving up \(errorTimeout=1s\)/);
+    assert.match(r.out, /one re-sync was forced during this wait; the state above is what ESO reported after it/);
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/, "no pod may be started on an unsynced secret");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a STALE SecretSyncedError is not fatal: one forced re-sync lets ESO pick up a key the operator has just added, and the deploy proceeds", () => {
+  const dir = setup();
+  try {
+    // The operator fixed the store and re-ran the deploy with an unchanged
+    // ExternalSecret spec. ESO still shows the old error until it is asked to
+    // sync again; without the forced re-sync the fail-fast would give up on
+    // the stale condition long before ESO's own retry.
+    const r = run(dir, [], {
+      ...HEALTHY,
+      SHIM_ES_READY: "False",
+      SHIM_ES_REASON: "SecretSyncedError",
+      SHIM_ES_MESSAGE: "could not get secret data from provider: key ns/doc property API_TOKEN not found",
+      SHIM_ES_RECOVERS_AFTER_FORCE: "1",
+      EXTERNAL_SECRET_TIMEOUT: "20",
+      EXTERNAL_SECRET_ERROR_TIMEOUT: "5",
+      EXTERNAL_SECRET_POLL_SECONDS: "1",
+    });
+    assert.equal(r.status, 0, r.out);
+    assert.equal(r.log.split("\n").filter((l) => /annotate externalsecret plain-svc force-sync=/.test(l)).length, 1, "exactly one forced re-sync");
+    assert.match(r.out, /externalsecret\/plain-svc reports SecretSyncedError — forcing one re-sync before giving up/);
+    assert.match(r.out, /externalsecret\/plain-svc Ready for the applied spec; secret\/plain-svc-external carries every declared key/);
+    const lines = r.log.split("\n");
+    const force = lines.findIndex((l) => /annotate externalsecret plain-svc force-sync=/.test(l));
+    const upgrade = lines.findIndex((l) => /^helm upgrade --install plain-svc/.test(l));
+    assert.ok(force >= 0 && upgrade > force, `the upgrade must follow the re-sync:\n${r.log}`);
+    assert.doesNotMatch(r.out, /did not produce secret/);
+    assert.match(r.out, /deployed: .*plain-svc/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the forced re-sync is spent once per reconcile: a recovered ExternalSecret whose Secret still lacks a key is not re-synced a second time", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], {
+      ...HEALTHY,
+      SHIM_SECRET_DATA: JSON.stringify({ DATABASE_URL: b64(SENTINEL) }),
+      SHIM_ES_READY: "False",
+      SHIM_ES_REASON: "SecretSyncedError",
+      SHIM_ES_RECOVERS_AFTER_FORCE: "1",
+      EXTERNAL_SECRET_TIMEOUT: "3",
+      EXTERNAL_SECRET_ERROR_TIMEOUT: "20",
+      EXTERNAL_SECRET_POLL_SECONDS: "1",
+    });
+    assert.equal(r.status, 1, r.out);
+    assert.equal(r.log.split("\n").filter((l) => /annotate externalsecret plain-svc force-sync=/.test(l)).length, 1, "never more than one forced re-sync per reconcile");
+    assert.doesNotMatch(r.log, /helm upgrade --install plain-svc/);
+    assert.match(r.out, /keys absent, or required and empty \(names only\): API_TOKEN/);
     assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
   } finally {
     rmSync(dir, { recursive: true, force: true });
