@@ -1251,8 +1251,8 @@ verify_integrity() {
   #    instead of strict `seq` contiguity; fall back to `lag(seq)` only for
   #    minimal schemas that omit hash-chain columns. SQL errors fail closed.
   local has_hash_chain
-  has_hash_chain="$(psql_r -d "$RECOVERY_DB" <<<"SELECT (count(*) = 2)::text FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'audit_events' AND column_name IN ('prev_hash', 'hash');")" || fail "audit-chain schema query failed (SQL error)"
-  if [ "$has_hash_chain" = "t" ]; then
+  has_hash_chain="$(psql_r -d "$RECOVERY_DB" <<<"SELECT (count(*) = 2) FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'audit_events' AND column_name IN ('prev_hash', 'hash');")" || fail "audit-chain schema query failed (SQL error)"
+  if [ "$has_hash_chain" = "t" ] || [ "$has_hash_chain" = "true" ]; then
     GAPS="$(psql_r -d "$RECOVERY_DB" <<<"SELECT count(*) FROM (SELECT prev_hash, hash, lag(hash) OVER (ORDER BY seq, id) AS expected_prev_hash FROM audit_events) x WHERE (expected_prev_hash IS NOT NULL AND hash IS NULL) OR (hash IS NOT NULL AND expected_prev_hash IS NOT NULL AND coalesce(prev_hash, '') <> expected_prev_hash) OR (hash IS NOT NULL AND expected_prev_hash IS NULL AND coalesce(prev_hash, '') NOT IN ('', 'GENESIS'));")" || fail "audit-chain query failed (SQL error)"
     [ "$GAPS" = "0" ] || fail "audit chain has $GAPS broken hash-chain link(s) after restore"
   else
