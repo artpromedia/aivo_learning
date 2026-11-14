@@ -206,3 +206,21 @@ it("ReaderNative recovers from corrupt storage and persists Easier reading", asy
     expect(saved).toContainEqual(expect.objectContaining({ fontFamily: "sans", letterSpacing: 0.1, wordSpacing: 0.3, lineHeight: 1.8 }));
   });
 });
+
+// The lesson walk (.maestro/helpers/submit-lesson-band.yaml) answers a print
+// reader by tapping its first word: Check stays disabled until a word is
+// picked, and the tap itself submits.
+it("ReaderNative (print) gives every word a stable position id and submits the tapped word", async () => {
+  const state = ladder();
+  const { getByTestId } = render(
+    <ReaderNative
+      scene={bandScene("reader", { kind: "reader", mode: "print", lang: "en", lines: [[{ id: "sun", text: "sun" }, { id: "is", text: "is" }], [{ id: "up", text: "up." }]] })}
+      tutor={tutor} awaitingNext={false} ladder={state as never} register="g35"
+    />,
+  );
+  expect(getByTestId("band-check").props.accessibilityState.disabled).toBe(true);
+  expect(getByTestId("band-reader-word-0-1")).toBeTruthy();
+  expect(getByTestId("band-reader-word-1-0")).toBeTruthy();
+  await act(async () => { fireEvent.press(getByTestId("band-reader-word-0-0")); });
+  await waitFor(() => expect(state.landed).toHaveBeenCalledWith({ value: "sun" }, expect.anything()));
+});
