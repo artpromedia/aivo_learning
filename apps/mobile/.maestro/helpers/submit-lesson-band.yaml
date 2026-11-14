@@ -27,11 +27,12 @@
 #               Check stays disabled until a word is tapped, and tapping a
 #               word submits it: tap the first word.
 #   compose, organizer, trace, soundbox, annotate, listen, rehearse,
-#   converse, reader (other modes)
+#   converse
 #               Check is armed from the start: check.
-# Bands with their own submit control (mathlab math-*, novaMath nova-check,
-# the P7 kinds, science-check, the literacy kinds) never render band-check;
-# this helper does nothing on them.
+# A reader in any other mode (pacing, fluency, ...) renders no band-check,
+# and neither do the bands with their own submit control (mathlab math-*,
+# novaMath nova-check, the P7 kinds, science-check); this helper does
+# nothing on them.
 #
 # band-check ends its card, so on a small phone it can sit below the fold
 # while the card's inputs fill the screen. Android drops off-screen nodes,
