@@ -246,7 +246,7 @@
                 "test/session-notes-authorization.test.ts": 8,
                 "test/session-notes-client-shape.test.ts": 9,
                 "test/session-notes-unified.test.ts": 16,
-                "test/sessions-cursor-paging.test.ts": 7,
+                "test/sessions-cursor-paging.test.ts": 8,
                 "test/syllabus-link.test.ts": 5,
                 "test/task-requests.test.ts": 10,
                 "test/teacher-enroll.test.ts": 1,

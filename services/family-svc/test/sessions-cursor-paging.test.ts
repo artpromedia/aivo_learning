@@ -18,7 +18,9 @@
  *   6. other learner / other tenant / caregiver without a schedule key are
  *      refused exactly as without paging parameters, and the cursor of one
  *      learner's row never surfaces another learner's sessions;
- *   7. a cursor past the oldest row returns [].
+ *   7. a cursor past the oldest row returns [];
+ *   8. endsAt is the recorded completion, or null when the session never
+ *      completed (no fabricated start + 30 minutes).
  *
  * Skips when DATABASE_URL is not set (repo convention; fails under
  * AIVO_REQUIRE_DB_CERTIFICATION=1).
@@ -119,9 +121,8 @@ before(async () => {
     await db.insert(dbm.accessGrantPermissions).values({ grantId: g.id, permissionKey: key, grantedBy: parentId });
   }
 
-  // 45 sessions one minute apart for the main learner; the newest has a
-  // recorded completion, the rest do not (the route's existing endsAt
-  // behavior is not what this suite pins).
+  // 45 sessions one minute apart for the main learner, each with a recorded
+  // completion 25 minutes after its start.
   const rows = Array.from({ length: 45 }, (_, i) => ({
     id: randomUUID(), tenantId: tenantA, learnerId, tutorSku: i % 2 ? "ADDON_TUTOR_ELA" : "ADDON_TUTOR_MATH",
     subject: i % 2 ? "English Language Arts" : "Mathematics", status: "COMPLETED" as const,
@@ -317,4 +318,18 @@ test("a cursor older than the oldest session returns an empty page", { skip: SKI
   const far = await inject(sessionsUrl(ctx.learnerId, { before: "2000-01-01T00:00:00Z", beforeId: randomUUID() }), ctx.tokens.parent);
   assert.equal(far.status, 200);
   assert.deepEqual(far.body, []);
+});
+
+test("endsAt is the recorded completion, or null when the session never completed", { skip: SKIP }, async () => {
+  const completed = await inject(sessionsUrl(ctx.learnerId, { limit: "2" }), ctx.tokens.parent);
+  assert.equal(completed.status, 200);
+  assert.equal(completed.body[0].endsAt, new Date(BASE + 25 * MINUTE).toISOString(), "the recorded completion, not start + 30 minutes");
+  // The tie learner's sessions were seeded without completed_at (never finished).
+  const open = await inject(sessionsUrl(ctx.tieLearnerId), ctx.tokens.parent);
+  assert.equal(open.status, 200);
+  assert.equal(open.body.length, 7);
+  for (const row of open.body) {
+    assert.equal(row.endsAt, null, `${row.id}: an unknown end is null, never a fabricated time`);
+    assert.equal(typeof row.startsAt, "string");
+  }
 });

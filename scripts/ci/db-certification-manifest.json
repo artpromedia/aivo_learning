@@ -451,7 +451,7 @@
         },
         {
           "file": "test/sessions-cursor-paging.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "test/syllabus-link.test.ts",

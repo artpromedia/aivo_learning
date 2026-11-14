@@ -370,10 +370,16 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       .limit(page.limit);
     return rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
-      const ended = r.completedAt instanceof Date ? r.completedAt : new Date(started.getTime() + 30 * 60_000);
+      // endsAt is the RECORDED completion or null. Every completion path in
+      // learning-svc (sessions complete, lesson-shell complete, manual
+      // therapy log) stamps completed_at; a row without it never finished
+      // (started / content-ready / in-progress / abandoned), so its end is
+      // unknown — not a fabricated start + 30 minutes. Clients render a null
+      // end as the start time alone (web formatTimeRange, GL-F05).
+      const ended = r.completedAt == null ? null : r.completedAt instanceof Date ? r.completedAt : new Date(r.completedAt as unknown as string);
       return {
         id: r.id, learnerId, title: `${r.subject} session`, kind: "ai_lesson",
-        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended.toISOString(),
+        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended ? ended.toISOString() : null,
         focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(),
       };
     });
