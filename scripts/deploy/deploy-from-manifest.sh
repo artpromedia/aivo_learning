@@ -132,6 +132,13 @@ FAILURES=()
 DEPLOYED=()
 SKIPPED=()
 HELD=()
+# The ExternalSecret each Helm release's chart RENDERED, recorded by
+# reconcile_external_secret (object name, target Secret, declared and required
+# key names) and read back by diagnose_service when an upgrade or rollout
+# fails later. Names are always the rendered object's own — a release that
+# renders no ExternalSecret has no entry, and nothing is ever derived from a
+# `<release>` / `<release>-external` naming convention.
+declare -A ES_NAME_OF=() ES_TARGET_OF=() ES_KEYS_OF=() ES_REQUIRED_OF=()
 # Structured twins of HELD for the machine-readable deploy report.
 HELD_NAMES=()
 HELD_MISSING=()
@@ -367,6 +374,53 @@ inspect_secret_keys() { # target keys_json required_json
   SECRET_EMPTY_OPT="${empty_opt}"
 }
 
+# The newest Warning / UpdateFailed events of one ExternalSecret: reason and
+# message only (ESO's messages name key paths and properties, never values).
+# Fail-soft: prints nothing when there are none or they cannot be read.
+print_external_secret_events() { # es_name max_events
+  local es_name="$1" max="${2:-3}" es_events=""
+  es_events="$(kubectl -n "${NAMESPACE}" get events \
+    --field-selector "involvedObject.kind=ExternalSecret,involvedObject.name=${es_name}" \
+    -o json 2>/dev/null \
+    | jq -r --argjson max "${max}" '[.items[]? | select((.type // "") == "Warning" or (.reason // "") == "UpdateFailed")] | .[-$max:][] | "      \(.reason // "Event"): \(.message // "")"' 2>/dev/null || true)"
+  if [ -n "${es_events}" ]; then
+    echo "    recent ExternalSecret events:"
+    printf '%s\n' "${es_events}"
+  fi
+  return 0
+}
+
+# diagnose_external_secret: the sync status of the ExternalSecret a release's
+# chart rendered, for a failure AFTER the pre-start reconcile passed (the
+# credential can still go wrong later: a key rotated to empty, the Secret
+# removed, ESO losing provider access mid-rollout). A pod stuck on
+# `secret "<target>" not found` is only the symptom; the ExternalSecret's
+# conditions and events say why. Prints conditions, recent events, and
+# whether the target Secret exists and which declared keys it lacks — key
+# NAMES and reasons only, never a value. The object and Secret names are the
+# ones reconcile_external_secret read from the rendered chart; a release with
+# no rendered ExternalSecret (and every kustomize component) is a no-op.
+# Fail-soft like the rest of the diagnostics.
+diagnose_external_secret() { # release name
+  local name="$1" es target conds
+  es="${ES_NAME_OF[${name}]:-}"
+  target="${ES_TARGET_OF[${name}]:-}"
+  { [ -n "${es}" ] && [ -n "${target}" ]; } || return 0
+  echo "    --- externalsecret/${es} -> secret/${target} (sync status; names and reasons only) ---"
+  conds="$(kubectl -n "${NAMESPACE}" get externalsecret "${es}" -o json 2>/dev/null \
+    | jq -r '(.status.conditions // [])[] | "      \(.type)=\(.status) reason=\(.reason // "") message=\((.message // "")[0:500])"' 2>/dev/null || true)"
+  if [ -n "${conds}" ]; then printf '%s\n' "${conds}"; else echo "      <externalsecret/${es} not readable, or it reports no conditions>"; fi
+  print_external_secret_events "${es}" 5 || true
+  local SECRET_EXISTS=0 SECRET_MISSING="" SECRET_EMPTY_OPT=""
+  inspect_secret_keys "${target}" "${ES_KEYS_OF[${name}]:-[]}" "${ES_REQUIRED_OF[${name}]:-[]}" || true
+  if [ "${SECRET_EXISTS}" -eq 1 ]; then
+    echo "    secret/${target} exists; keys absent, or required and empty (names only): ${SECRET_MISSING:-<none>}"
+  else
+    echo "    secret/${target} does NOT exist — externalsecret/${es} has not materialised it; add the missing key(s) to the secret store, then re-run the deploy."
+  fi
+  return 0
+}
+
 reconcile_external_secret() { # name <helm template args...>
   local name="$1"; shift
   local rendered es_name target store_kind store_name keys_json
@@ -406,6 +460,13 @@ reconcile_external_secret() { # name <helm template args...>
     FAILURES+=("${name}: required secret key(s) not projected by this environment's ExternalSecret: ${unprojected} — fix values-${ENVIRONMENT}-${name}.yaml; pods not started")
     return 1
   fi
+
+  # Remembered for diagnose_service: if the upgrade or the rollout fails after
+  # this reconcile passed, the same object's status is printed there.
+  ES_NAME_OF["${name}"]="${es_name}"
+  ES_TARGET_OF["${name}"]="${target}"
+  ES_KEYS_OF["${name}"]="${keys_json}"
+  ES_REQUIRED_OF["${name}"]="${required_json}"
 
   echo "    reconciling externalsecret/${es_name} -> secret/${target} ($(jq 'length' <<<"${keys_json}") keys) before starting pods"
   if ! kubectl -n "${NAMESPACE}" apply -f "${rendered}" >/dev/null; then
@@ -488,15 +549,7 @@ reconcile_external_secret() { # name <helm template args...>
   else
     echo "    secret/${target} does not exist"
   fi
-  local es_events=""
-  es_events="$(kubectl -n "${NAMESPACE}" get events \
-    --field-selector "involvedObject.kind=ExternalSecret,involvedObject.name=${es_name}" \
-    -o json 2>/dev/null \
-    | jq -r '[.items[]? | select((.type // "") == "Warning" or (.reason // "") == "UpdateFailed")] | .[-3:][] | "      \(.reason // "Event"): \(.message // "")"' 2>/dev/null || true)"
-  if [ -n "${es_events}" ]; then
-    echo "    recent ExternalSecret events:"
-    printf '%s\n' "${es_events}"
-  fi
+  print_external_secret_events "${es_name}" 3
   if [ -n "${store_name}" ]; then
     echo "    store ${store_kind:-ClusterSecretStore}/${store_name} conditions:"
     kubectl -n "${NAMESPACE}" get "${store_kind:-ClusterSecretStore}" "${store_name}" -o json 2>/dev/null \
@@ -657,10 +710,11 @@ rollout_status() { # k8sDeployment name
 }
 
 # diagnose_service: on a failed upgrade/rollout, print WHY while the broken
-# pods still exist — pod table, describe tail (events), and container logs
-# (current + previous). This is what turned the week-long web-learner failure
-# from "timed out waiting for the condition" into "relation learners already
-# exists". Fail-soft: diagnostics must never abort the deploy loop.
+# pods still exist — pod table, describe tail (events), container logs
+# (current + previous), and the sync status of the release's ExternalSecret
+# (diagnose_external_secret). This is what turned the week-long web-learner
+# failure from "timed out waiting for the condition" into "relation learners
+# already exists". Fail-soft: diagnostics must never abort the deploy loop.
 diagnose_service() { # k8sDeployment name
   local k8s="$1" name="$2" p
   echo "    --- diagnostics: ${name} (deployment/${k8s}) ---"
@@ -680,6 +734,7 @@ diagnose_service() { # k8sDeployment name
     echo "    --- logs pod/${p} (previous container, if any) ---"
     kubectl -n "${NAMESPACE}" logs "${p}" --all-containers --tail=30 --timestamps --previous 2>/dev/null || true
   done
+  diagnose_external_secret "${name}" || true
   echo "    --- end diagnostics: ${name} ---"
 }
 

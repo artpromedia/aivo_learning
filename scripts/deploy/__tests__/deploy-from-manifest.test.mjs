@@ -105,6 +105,9 @@ const MANIFEST = {
 //   SHIM_RELEASES     releases that exist (helm status succeeds)
 //   SHIM_DEPLOYED     releases whose history carries a "deployed" revision
 //   SHIM_HELM_FAIL    releases whose `helm upgrade --install` fails
+//   SHIM_ROLLOUT_FAIL deployments whose `kubectl rollout status` fails
+//   SHIM_ES_NAME / SHIM_ES_TARGET   names the chart renders for the
+//                     ExternalSecret and its Secret (default <rel> / <rel>-external)
 const HELM_SHIM = `#!/usr/bin/env bash
 set -u
 printf 'helm %s\\n' "$*" >> "$SHIM_LOG"
@@ -127,7 +130,7 @@ case "$sub" in
     case " $* " in
       *" --show-only templates/externalsecret.yaml "*)
         has "$rel" "\${SHIM_EXTERNAL_SECRET:-}" || { echo "Error: could not find template templates/externalsecret.yaml in chart" >&2; exit 1; }
-        printf '%s\n' '---' '# Source: aivo-service/templates/externalsecret.yaml' 'apiVersion: external-secrets.io/v1beta1' 'kind: ExternalSecret' 'metadata:' "  name: $rel" '  labels:' '    app.kubernetes.io/managed-by: Helm' 'spec:' '  refreshInterval: "5m"' '  secretStoreRef:' '    kind: ClusterSecretStore' '    name: k8s-secret-store' '  target:' "    name: $rel-external" '    creationPolicy: Owner' '  data:'
+        printf '%s\n' '---' '# Source: aivo-service/templates/externalsecret.yaml' 'apiVersion: external-secrets.io/v1beta1' 'kind: ExternalSecret' 'metadata:' "  name: \${SHIM_ES_NAME:-$rel}" '  labels:' '    app.kubernetes.io/managed-by: Helm' 'spec:' '  refreshInterval: "5m"' '  secretStoreRef:' '    kind: ClusterSecretStore' '    name: k8s-secret-store' '  target:' "    name: \${SHIM_ES_TARGET:-$rel-external}" '    creationPolicy: Owner' '  data:'
         for k in \${SHIM_ES_KEYS:-DATABASE_URL API_TOKEN}; do printf '%s\n' "    - secretKey: $k" '      remoteRef:' '        key: ns/doc' "        property: $k"; done
         exit 0 ;;
     esac
@@ -143,13 +146,22 @@ printf 'kubectl %s\\n' "$*" >> "$SHIM_LOG"
 has() { local n="$1"; shift; for x in $*; do [ "$x" = "$n" ] && return 0; done; return 1; }
 # strip the -n <ns> prefix
 if [ "\${1:-}" = "-n" ]; then shift 2; fi
+# "after the upgrade started" = the helm upgrade --install of the release
+# named by SHIM_AFTER_UPGRADE_OF is in the log.
+upgraded() { [ -n "\${SHIM_AFTER_UPGRADE_OF:-}" ] && grep -q "^helm upgrade --install \${SHIM_AFTER_UPGRADE_OF} " "$SHIM_LOG"; }
 case "\${1:-}" in
   get)
     kind="\${2:-}"; name="\${3:-}"
+    # SHIM_GETS_FAIL_AFTER_UPGRADE=1: the API stops answering reads once the
+    # upgrade has started (diagnostics must stay fail-soft).
+    if [ "\${SHIM_GETS_FAIL_AFTER_UPGRADE:-0}" = "1" ] && upgraded; then exit 1; fi
     case "$kind" in
       configmap|configmaps|cm) has "$name" "\${SHIM_CONFIGMAPS:-}" && exit 0; exit 1 ;;
       secret|secrets)
         has "$name" "\${SHIM_SECRETS:-}" || exit 1
+        # SHIM_SECRET_GONE_AFTER_UPGRADE=1: present for the pre-start
+        # reconcile, removed by the time the rollout is diagnosed.
+        if [ "\${SHIM_SECRET_GONE_AFTER_UPGRADE:-0}" = "1" ] && upgraded; then exit 1; fi
         case " $* " in *" -o json "*) printf '{"data":%s}\n' "\${SHIM_SECRET_DATA:-{\}}" ;; esac
         exit 0 ;;
       externalsecret)
@@ -171,7 +183,11 @@ case "\${1:-}" in
         exit 0 ;;
       *) exit 1 ;;
     esac ;;
-  apply|rollout|describe|logs|label|annotate|patch|delete) exit 0 ;;
+  rollout)
+    # kubectl rollout status deployment/<name>: fails for SHIM_ROLLOUT_FAIL
+    d="\${3:-}"; has "\${d#deployment/}" "\${SHIM_ROLLOUT_FAIL:-}" && exit 1
+    exit 0 ;;
+  apply|describe|logs|label|annotate|patch|delete) exit 0 ;;
   *) exit 0 ;;
 esac
 `;
@@ -644,4 +660,112 @@ test("the forced re-sync is spent once per reconcile: a recovered ExternalSecret
   }
 });
 
+// --- ExternalSecret status when a rollout fails AFTER the reconcile passed ---
+// Reconciles commit 5ba3815d (Production Deploy 117: pods stuck on
+// `secret "<release>-external" not found` with the cause nowhere in the log).
+// The pre-start reconcile now refuses to start pods on an unsynced secret, so
+// that incident is caught earlier; what remained missing was the same status
+// when an upgrade or rollout fails LATER. Names are the rendered objects' own.
+const ES_WARNING = JSON.stringify({
+  items: [
+    { type: "Normal", reason: "Updated", message: "Updated Secret" },
+    { type: "Warning", reason: "UpdateFailed", message: 'error retrieving secret at .data[2], key: ns/doc, err: cannot find secret data for key: "API_TOKEN"' },
+  ],
+});
 
+test("a failed upgrade after a healthy reconcile prints the ExternalSecret's conditions, events and the target Secret's state — names only", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], { ...HEALTHY, SHIM_HELM_FAIL: "plain-svc", SHIM_DEPLOYED: "plain-svc", SHIM_ES_EVENTS: ES_WARNING });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /externalsecret\/plain-svc Ready for the applied spec/, "the reconcile passed first");
+    const diag = r.out.slice(r.out.indexOf("--- diagnostics: plain-svc"), r.out.indexOf("--- end diagnostics: plain-svc ---"));
+    assert.match(diag, /--- externalsecret\/plain-svc -> secret\/plain-svc-external \(sync status; names and reasons only\) ---/);
+    assert.match(diag, /Ready=True reason=SecretSynced message=Secret was synced/);
+    assert.match(diag, /recent ExternalSecret events:\n\s+UpdateFailed: error retrieving secret at \.data\[2\], key: ns\/doc, err: cannot find secret data for key: "API_TOKEN"/);
+    assert.match(diag, /secret\/plain-svc-external exists; keys absent, or required and empty \(names only\): <none>/);
+    assert.doesNotMatch(diag, /does NOT exist/);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+    // diagnostics first, then the rollback — and the rest of the fleet still deploys
+    assert.match(r.log, /helm rollback plain-svc/);
+    assert.match(r.out, /deployed: held-svc/);
+    assert.match(r.out, /- plain-svc: helm upgrade failed/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a failed rollout whose target Secret has gone says so plainly and names the remedy; a declared key gone missing is named", () => {
+  const dir = setup();
+  try {
+    // the Secret existed for the reconcile and is gone when the rollout is diagnosed
+    let r = run(dir, [], { ...HEALTHY, SHIM_ROLLOUT_FAIL: "plain-svc", SHIM_SECRET_GONE_AFTER_UPGRADE: "1", SHIM_AFTER_UPGRADE_OF: "plain-svc" });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.log, /helm upgrade --install plain-svc/, "the upgrade itself succeeded");
+    assert.match(r.out, /- plain-svc: rollout status failed for deployment\/plain-svc/);
+    assert.match(r.out, /--- externalsecret\/plain-svc -> secret\/plain-svc-external \(sync status; names and reasons only\) ---/);
+    assert.match(r.out, /secret\/plain-svc-external does NOT exist — externalsecret\/plain-svc has not materialised it; add the missing key\(s\) to the secret store, then re-run the deploy\./);
+    assert.ok(!r.out.includes(SENTINEL) && !r.out.includes(b64(SENTINEL)), "secret values must never be printed");
+
+    // an ExternalSecret that has since gone unhealthy is reported with ESO's own reason
+    writeFileSync(join(dir, "shim.log"), "");
+    r = run(dir, [], { ...HEALTHY, SHIM_ROLLOUT_FAIL: "plain-svc", SHIM_ES_MESSAGE: `provider said ${"x".repeat(700)}` });
+    assert.equal(r.status, 1, r.out);
+    const line = r.out.split("\n").find((l) => /Ready=True reason=SecretSynced message=provider said x+$/.test(l));
+    assert.ok(line, r.out);
+    assert.ok(line.length < 600, "a long condition message is truncated");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("rollout diagnostics read the ExternalSecret and Secret names from the RENDERED objects, never from a <release>-external convention", () => {
+  const dir = setup();
+  try {
+    // The chart renders differently named objects for this release.
+    let r = run(dir, [], {
+      ...HEALTHY,
+      SHIM_ES_NAME: "plain-svc-credentials",
+      SHIM_ES_TARGET: "plain-svc-runtime-env",
+      SHIM_SECRETS: "plain-svc-runtime-env",
+      SHIM_ROLLOUT_FAIL: "plain-svc",
+    });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /--- externalsecret\/plain-svc-credentials -> secret\/plain-svc-runtime-env \(sync status; names and reasons only\) ---/);
+    assert.match(r.out, /secret\/plain-svc-runtime-env exists; keys absent, or required and empty \(names only\): <none>/);
+    assert.doesNotMatch(r.log, /get externalsecret plain-svc( |$)/m, "the conventional ExternalSecret name was never queried");
+    assert.doesNotMatch(r.log, /get secret plain-svc-external/, "the conventional Secret name was never queried");
+    assert.doesNotMatch(r.out, /plain-svc-external/);
+
+    // A release whose chart renders NO ExternalSecret gets no ExternalSecret
+    // diagnostics at all — nothing is guessed from its name.
+    writeFileSync(join(dir, "shim.log"), "");
+    r = run(dir, [], { SHIM_CONFIGMAPS: "held-svc-trust", SHIM_HELM_FAIL: "held-svc", SHIM_DEPLOYED: "held-svc" });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /--- diagnostics: held-svc \(deployment\/held-svc\) ---/);
+    assert.doesNotMatch(r.out, /externalsecret\/held-svc/);
+    assert.doesNotMatch(r.log, /^kubectl .*externalsecret/m, "no ExternalSecret was queried for a release that renders none");
+    assert.doesNotMatch(r.log, /get secret held-svc/);
+    assert.doesNotMatch(r.log, /get events/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("ExternalSecret diagnostics are fail-soft: an API that stops answering does not abort the deploy loop", () => {
+  const dir = setup();
+  try {
+    const r = run(dir, [], { ...HEALTHY, SHIM_HELM_FAIL: "plain-svc", SHIM_DEPLOYED: "plain-svc", SHIM_GETS_FAIL_AFTER_UPGRADE: "1", SHIM_AFTER_UPGRADE_OF: "plain-svc" });
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /<externalsecret\/plain-svc not readable, or it reports no conditions>/);
+    assert.match(r.out, /secret\/plain-svc-external does NOT exist/);
+    assert.match(r.out, /--- end diagnostics: plain-svc ---/);
+    // the failed release is still rolled back and the only failure reported is the upgrade
+    assert.match(r.log, /helm rollback plain-svc/);
+    const failures = r.out.slice(r.out.indexOf("FAILURES:"));
+    assert.match(failures, /- plain-svc: helm upgrade failed/);
+    assert.equal((failures.match(/^\s+- /gm) ?? []).length, 1, failures);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
