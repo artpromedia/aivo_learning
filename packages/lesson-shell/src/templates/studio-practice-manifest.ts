@@ -156,7 +156,7 @@ export const STUDIO_PRACTICE_MANIFEST: readonly StudioPracticeEntry[] = [
   // as literals from the named NOVA_PROPOSED_TOPICS entry of the generated
   // crosswalk (packages/lesson-shell/src/nova-topic-crosswalk.ts), which is
   // not read at runtime. The skills keep their topic-map kinds (7.RP.A.3:
-  // ratio_table, HSF-BF.A.2: pattern) outside these two lessons.
+  // ratio_table, HSF.BF.A.2: pattern) outside these two lessons.
   {
     tutor: "nova", kind: "finance_ledger", skillId: "ccss-math.7.RP.A.3", gradeBand: "7", title: "Multistep percent problems", description: "I can chain proportional steps to solve problems about tax, tips, discounts, interest, and percent change.",
     // Source: NOVA_PROPOSED_TOPICS "M20:discount_tax".
