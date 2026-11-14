@@ -1,7 +1,7 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { curriculumUploads, learners, resolveLearnerAccess } from "@aivo/db";
-import { verifyJWT, JWTPayload } from "@aivo/security";
+import { verifyJWT, JWTPayload, matchesLegacyInternalSecret } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
 import {
@@ -112,11 +112,8 @@ async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> 
   // rides the canonical service-call headers and is enforced per learner by
   // verifyLearnerOwnership — the token alone is not authority over any child.
   const serviceToken = request.headers["x-service-token"];
-  if (
-    INTERNAL_SERVICE_TOKEN &&
-    typeof serviceToken === "string" &&
-    serviceToken === INTERNAL_SERVICE_TOKEN
-  ) {
+  // Constant-time compare; an unset token never matches (SEC-2).
+  if (matchesLegacyInternalSecret(serviceToken, INTERNAL_SERVICE_TOKEN)) {
     const tenantHeader = request.headers["x-tenant-id"];
     return {
       sub: "service",

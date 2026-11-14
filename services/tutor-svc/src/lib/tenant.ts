@@ -8,6 +8,7 @@ import {
   ACTIVE_ROLE_HEADER,
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
+  matchesLegacyInternalSecret,
 } from "@aivo/security";
 import { testHelpersEnabled } from "../routes/test-helpers.js";
 import { isServedTutorApiDocsUrl } from "./api-docs.js";
@@ -89,11 +90,8 @@ export function registerAuthHook(app: FastifyInstance): void {
     }
 
     const serviceToken = req.headers["x-service-token"];
-    if (
-      expectedServiceToken &&
-      typeof serviceToken === "string" &&
-      serviceToken === expectedServiceToken
-    ) {
+    // Constant-time compare; an unset token never matches (SEC-2).
+    if (matchesLegacyInternalSecret(serviceToken, expectedServiceToken)) {
       // The shared secret authenticates the transport only. Delegation
       // context rides the canonical service-call headers (@aivo/security
       // service-client): the caller names itself (x-internal-service) and
