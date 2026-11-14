@@ -369,6 +369,25 @@ test("the band helper arms every band whose Check starts disabled, and reveals C
   }
 });
 
+test("lesson walks reveal Start through the shared helper, without a centring scroll that can fail a correct screen", () => {
+  const helper = read("apps/mobile/.maestro/helpers/reveal-lesson-start.yaml");
+  assert.match(helper, /tapOn:\s*\n\s*id: "lesson-resume-start-fresh"\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-resume-offer"\s*\n\s*timeout: 60000/);
+  // The required reveal never centres; the centring one is optional.
+  const scrolls = [...helper.matchAll(/- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "lesson-start"\s*\n\s*direction: DOWN\s*\n\s*timeout: (\d+)((?:\s*\n\s*(?:centerElement|optional): true)*)/g)];
+  assert.equal(scrolls.length, 2);
+  assert.ok(Number(scrolls[0][1]) >= 60000 && !/centerElement/.test(scrolls[0][2]), "the required reveal is uncentred with a full budget");
+  assert.match(scrolls[1][2], /centerElement: true/);
+  assert.match(scrolls[1][2], /optional: true/);
+  assert.match(helper, /- assertVisible:\s*\n\s*id: "lesson-start"\s*$/);
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery"]) {
+    const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
+    assert.match(flow, /file: \.\.\/helpers\/reveal-lesson-start\.yaml/, `${name}: uses the helper`);
+    assert.doesNotMatch(flow, /id: "lesson-start"\s*\n\s*direction: DOWN\s*\n\s*timeout: \d+\s*\n\s*centerElement: true/, `${name}: no required centring scroll for Start`);
+    // The lesson still has to start: Start is tapped and the step root follows.
+    assert.match(flow, /- tapOn:\s*\n\s*id: "lesson-start"\s*\n[\s\S]*?- extendedWaitUntil:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"/, `${name}: the lesson really starts`);
+  }
+});
+
 /**
  * Exact-release 42525438724 (ios small-iphone, 375x667): the Teach card's
  * lesson-advance sat at [35,657][340,716], under the docked Support slot's
