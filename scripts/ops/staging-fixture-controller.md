@@ -163,7 +163,10 @@ session outside that window is real, complete and untappable. Every lesson
 flow of learner alpha (this run's lanes and any concurrent run) adds a row above
 it, so "listed somewhere in the 20" is not enough: run 43622204165 reused a
 session that sat at row 20 at seed time and two newer lesson runs pushed it off
-before `session-review` ran (41819158346 lost one the same way).
+before `session-review` ran (41819158346 lost one the same way). "Newest row"
+below means the first row of that API response; the native `ParentSessions`
+screen re-sorts the same 20 rows by `startsAt` ascending, so on device the
+published session renders LAST and `session-review` scrolls down to it.
 
 **NEWEST-ROW invariant.** A MUTATING verb (`provision`, `converge`) that holds
 the alias's `learner.alpha.progress` lease always ends with a completed session
