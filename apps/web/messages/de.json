@@ -8554,6 +8554,7 @@
       "assessmentBand": "Bewertungsbereich",
       "targetCurriculumGrade": "Ziel-Lehrplanstufe",
       "notSet": "Nicht festgelegt",
+      "gradeValue": "Klasse {grade}",
       "sourceReviewedBank": "Geprüfte Aufgabensammlung",
       "sourceAiPersonalized": "KI-personalisiert",
       "sourceOther": "Quelle: {mode}",

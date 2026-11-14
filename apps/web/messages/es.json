@@ -8554,6 +8554,7 @@
       "assessmentBand": "Banda de evaluación",
       "targetCurriculumGrade": "Grado de currículo objetivo",
       "notSet": "No establecido",
+      "gradeValue": "Grado {grade}",
       "sourceReviewedBank": "Banco de elementos revisado",
       "sourceAiPersonalized": "Personalizado por IA",
       "sourceOther": "Fuente: {mode}",

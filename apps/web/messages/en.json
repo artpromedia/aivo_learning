@@ -4978,6 +4978,7 @@
       "assessmentBand": "Assessment band",
       "targetCurriculumGrade": "Target curriculum grade",
       "notSet": "Not set",
+      "gradeValue": "Grade {grade}",
       "sourceReviewedBank": "Reviewed item bank",
       "sourceAiPersonalized": "AI-personalized",
       "sourceOther": "Source: {mode}",

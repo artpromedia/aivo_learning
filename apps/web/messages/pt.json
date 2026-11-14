@@ -8554,6 +8554,7 @@
       "assessmentBand": "Faixa de avaliação",
       "targetCurriculumGrade": "Ano-alvo do currículo",
       "notSet": "Não definido",
+      "gradeValue": "Série {grade}",
       "sourceReviewedBank": "Banco de itens revisados",
       "sourceAiPersonalized": "Personalizado por IA",
       "sourceOther": "Fonte: {mode}",

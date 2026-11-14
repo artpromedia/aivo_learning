@@ -8554,6 +8554,7 @@
       "assessmentBand": "Tranche d'évaluation",
       "targetCurriculumGrade": "Niveau de programme cible",
       "notSet": "Non défini",
+      "gradeValue": "Niveau {grade}",
       "sourceReviewedBank": "Banque de questions révisée",
       "sourceAiPersonalized": "Personnalisé par IA",
       "sourceOther": "Source : {mode}",
