@@ -162,6 +162,7 @@ jobs:
           MAESTRO_CAREGIVER_PASSWORD: ${{ secrets.MAESTRO_CAREGIVER_PASSWORD }}
           MAESTRO_TEACHER_EMAIL: ${{ secrets.MAESTRO_TEACHER_EMAIL }}
           MAESTRO_TEACHER_PASSWORD: ${{ secrets.MAESTRO_TEACHER_PASSWORD }}
+          MAESTRO_CARE_TEAM_INVITE_EMAIL: ${{ secrets.MAESTRO_CARE_TEAM_INVITE_EMAIL }}
           MAESTRO_THERAPIST_EMAIL: ${{ secrets.MAESTRO_THERAPIST_EMAIL }}
           MAESTRO_THERAPIST_PASSWORD: ${{ secrets.MAESTRO_THERAPIST_PASSWORD }}
           # Staging fixture-route shared secret (docs/ops/staging-fixture-routes.md);

@@ -27,6 +27,26 @@ E2E fixtures** workflow (`workflow_dispatch` inputs `verb` + `platform`); the
 manifest uploads as artifact `journey-fixture-manifest-<run id>` and a
 no-secrets table lands in the step summary.
 
+### Preparing fixtures after staging migrations
+
+Successful migrations establish the schema, not the fixture data. Run the
+dispatch workflow with `verb=converge`, `import_bank=false` (when the approved
+bank is already installed), and `legacy_provision=false` to create the missing
+canonical learners, restore subject selection, and prepare content and fresh
+invitation leases. This mutates shared test fixtures; coordinate with active
+E2E runs and retain the workflow concurrency and fixture-lease guards.
+
+`MAESTRO_CARE_TEAM_INVITE_EMAIL` must reach the controller from the repository
+secret: it identifies the specific Beta fixture invitation, never arbitrary
+care-team members. The manual workflow forwards it just like the mobile lane.
+
+Do not use a full-contract `verify` as a substitute for convergence: write-only
+content fixtures, fresh notification rows, and per-suite invite tokens cannot
+be established by that verb. Those aliases fail explicitly rather than being
+created or counted as ready. Entry-check verification does read the ordinary
+adaptive-domains endpoint without resetting any existing session; a consumed
+check is reported as drift. Use `--only` for a read-only diagnostic subset.
+
 ### `--only <alias1,alias2,...>`
 
 Restricts the verb to a subset of aliases. Unselected aliases are **not
@@ -128,7 +148,7 @@ completed baseline to make this fixture pass.
 | verb | what it does | exit-code scope |
 | --- | --- | --- |
 | `provision` | Converge everything convergeable: parent register (409-tolerated) → verified login; learners **alpha + beta** created only when absent (canonical grade bands `g35`/`k2`, screened against the family-svc canonical feed); foreign-tenant family; learner PIN via the guardian PIN route; collaboration invite minted only when no unconsumed one is inside TTL; caregiver/therapist accounts, identity invite, quiz, homework, and lesson session via the **staging fixture routes** (needs `FIXTURE_AUTH_TOKEN`); caregiver-grant restriction; billing/resource reads. | any failed alias fails the run |
-| `verify` | Read-only semantic health per the `verify:` blocks — **no mutations** (no registers, no creates, no fixture-route POSTs — those are converge WRITES, so the content fixture aliases report honestly that `verify` cannot converge them). Learner-PIN verification is a **config read** (`POST /api/auth/learner-profiles`, 409 `PIN_REQUIRED` = unset) — **never a sign-in attempt** (identity-svc's brute-force guard counts every attempt). | any failed alias fails the run |
+| `verify` | Read-only semantic health per the `verify:` blocks — **no mutations** (no registers, no creates, no fixture-route POSTs — those are converge WRITES, so the content fixture aliases report honestly that `verify` cannot converge them). Learner-PIN verification is a **config read** (`POST /api/auth/learner-profiles`, 409 `PIN_REQUIRED` = unset) — **never a sign-in attempt** (identity-svc's brute-force guard counts every attempt). `notification.destination_rows` creates no row and fails explicitly; `learner.alpha.entry_check` is observed through the ordinary adaptive-domains read with no lease and no reset. `verify` takes no lease. | any failed alias fails the run |
 | `reset` | Re-arm mutated content state: re-converge the quiz via `/api/__test__/quiz-fixture` (clears submissions), replace the homework assignment (`replaceExisting: true`), re-seed the lesson session, and write the subject selection back to the **exact** canonical set. | content aliases only |
 | `renew` | Re-lease per-suite tokens: the caregiver grant an EARLIER collaboration lease's acceptance produced is released first (bound through the accepted invitation's `grantId`; a grant that cannot be released fails the alias loudly and leaves the previous pending lease intact, because the next acceptance would answer `409 policy.denied_duplicate_grant`), then pending collaboration invitations are revoked and a **fresh** one is minted via the real parent product route; a fresh identity invite is minted via `/api/__test__/mint-invite` with `ttl = leases.inviteTtlMinutes`. Tokens are fingerprinted in the manifest and exported raw only via `--secrets-out`; the lease window is re-computed from now + `ttlMinutes`. | invite aliases only |
 | `cleanup` | Mark the lease complete and remove per-run artifacts: pending invitations this controller created **and the caregiver grant this collaboration lease's acceptance produced** (revoked through the parent's own route; a grant that cannot be released is reported in the alias detail, not fatal — the next lease-offering verb retries it). **Never deletes the durable family accounts or learners.** | artifact-removal errors only |
@@ -179,6 +199,22 @@ ordinary Cadence domain read: `available=true`, `sessionId=null`, and
 `status=null` must all be explicit. Missing or malformed data is not an empty
 session and fails preflight. After a fixture reset, the same read must confirm
 these values; the reset response alone is never readiness evidence.
+
+Who may evaluate it: the lane that holds the exclusive
+`learner.alpha.entry_check` lease reads and, when a session is left over,
+resets. `verify` performs the same read with no lease and never resets — a
+consumed check is reported as drift (`entry-check.offerable` fails). Any other
+verb that selects the alias without holding the lease fails it with
+`blocked: learner.alpha.entry_check exclusive lease is required to evaluate or
+re-arm this lane` and neither reads nor resets, so an unleased lane can never
+judge (or disturb) a check another lane is consuming.
+
+`notification.destination_rows` follows the same authority rule for its write:
+fresh rows are created only by a mutating verb (`provision`, `converge`) that
+holds the exclusive `parent.notifications.read-state` lease. A mutating verb
+without it fails with `blocked: parent.notifications.read-state exclusive lease
+is required to create notification rows`; every other verb fails with `fresh
+notification rows require a converge WRITE` and creates nothing.
 
 Two distinct leases:
 
@@ -363,7 +399,7 @@ exist):
 | alias | fixture route (all POST, all via the BFF) | contract |
 | --- | --- | --- |
 | `invite.identity_new_account` | identity-svc `/api/__test__/mint-invite` `{email, ttlMinutes}` | 201 `{token, publicRef?, expiresAt, kind:"identity"}` — token TTL = `leases.inviteTtlMinutes`; verified via the REAL preview `GET /api/auth/invite/:token` (through the BFF proxy — the web origin serves no such route itself) |
-| `notification.destination_rows` | comms-svc `/api/__test__/in-app-notification` `{parentId, learnerId?, title, body, link?}` — one linked row (deep link to `session.completed_alpha`) + one legacy row (no link) per run; on the MUTATING verbs (`provision`, `converge`) the parent's ordinary inbox (`GET /api/comms/in-app-notifications` via the BFF) is measured and topped up ONCE to 12 informational rows (`E2E <namespace> filler N`, no link) | 200/201 `{id}` per row; the manifest resolves `sessionId` (linked row id) + `legacyId`. **Depth contract:** the web notification-destinations journey needs a real ≥200px departure scroll, so a fresh inbox is filled to the minimum once; a mature inbox adds only the two fresh rows. Scope is the PARENT's inbox (shared across lanes acting as the same parent), bounded by the minimum — never unbounded. An unmeasurable inbox (relayed 5xx) is reported in the detail and the two rows still count. |
+| `notification.destination_rows` | comms-svc `/api/__test__/in-app-notification` `{parentId, learnerId?, title, body, link?}` — one linked row (deep link to `session.completed_alpha`) + one legacy row (no link) per MUTATING run (`provision`, `converge`) that holds the exclusive `parent.notifications.read-state` lease — `verify`, `preflight`, `reset`, `renew` and `cleanup` never call the route; on the MUTATING verbs (`provision`, `converge`) the parent's ordinary inbox (`GET /api/comms/in-app-notifications` via the BFF) is measured and topped up ONCE to 12 informational rows (`E2E <namespace> filler N`, no link) | 200/201 `{id}` per row; the manifest resolves `sessionId` (linked row id) + `legacyId`. **Depth contract:** the web notification-destinations journey needs a real ≥200px departure scroll, so a fresh inbox is filled to the minimum once; a mature inbox adds only the two fresh rows. Scope is the PARENT's inbox (shared across lanes acting as the same parent), bounded by the minimum — never unbounded. An unmeasurable inbox (relayed 5xx) is reported in the detail and the two rows still count. |
 | `caregiver.primary` | identity-svc `/api/__test__/seed-account` `{email, password, role:"CAREGIVER", name?}` | 200/201 `{userId, created}`; 409 on role mismatch; verified via native token sign-in |
 | `therapist.primary` | identity-svc `/api/__test__/seed-account` (role `THERAPIST`) | same |
 | `quiz.assigned_unsubmitted` | family-svc `/api/__test__/quiz-fixture` `{teacherEmail, learnerId}` | 200 `{quizId, linked, published, questionCount, submissionsCleared}` — published+teacher-linked, submissions cleared |
