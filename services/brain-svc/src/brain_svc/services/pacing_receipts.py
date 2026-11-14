@@ -522,13 +522,18 @@ async def advance_receipt(
         # A batch runner that reports no per-learner outcome proves nothing
         # about those learners: they stay pending.
         folded = dict(outcomes)
-        view = await asyncio.to_thread(
-            _with_session,
-            session_factory,
-            lambda db, o=folded, h=hook_failed, r=last: record_progress(
-                db, receipt_id, o, release=r, hook_failed=h
-            ),
-        )
+
+        # The loop's values are bound as typed defaults, so this iteration's
+        # batch is the one folded whenever the worker thread runs it.
+        def _fold(
+            db: Any,
+            folded: dict[str, str] = folded,
+            hook_failed: bool = hook_failed,
+            release: bool = last,
+        ) -> dict | None:
+            return record_progress(db, receipt_id, folded, release=release, hook_failed=hook_failed)
+
+        view = await asyncio.to_thread(_with_session, session_factory, _fold)
         if view is None or view["status"] not in OPEN_STATUSES:
             break
         if hook_failed:
