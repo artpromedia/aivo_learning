@@ -426,6 +426,59 @@ test("receipt rejections: every evidence, freshness, identity and integrity fail
 
 // ── gate: verify-release-manifest.mjs --require-restore-drill ───────────────
 
+test("audit history: a recorded auditChain must be one a passing drill writes; --require-audit-content-verification refuses legacy and pre-verifier receipts", () => {
+  const verified = {
+    checks: { auditChain: { mode: "hash-chain", contentVerified: true, rows: 9812311, hashedRows: 9812000, preChainUnhashedRows: 311, seqGaps: 17, firstSeq: "1", lastSeq: "9812400", failures: { total: 0, rows: 0 }, firstFailure: null, truncated: false, keySets: {}, cannotVerify: null } },
+    auditChainVerifierSha256: "7".repeat(64),
+  };
+  const legacy = { checks: { auditChain: { mode: "legacy-seq", contentVerified: false, sequenceGaps: 0 } } };
+  const check = (over, extra = {}) => verifyRestoreReceipt({ ...pack(referenceReceipt(over)), ...okArgs, ...extra });
+  const need = { requireAuditContentVerification: true };
+
+  // without the flag: content-verified, legacy and pre-verifier receipts all pass
+  for (const over of [verified, legacy, {}]) {
+    const res = check(over);
+    assert.deepEqual(res.errors, []);
+  }
+  // with the flag: only the content-verified receipt passes
+  assert.deepEqual(check(verified, need).errors, []);
+  assert.match(check(legacy, need).errors.join(";"), /audit content verification is required but the receipt records audit mode "legacy-seq" — the restored audit rows were not recomputed from their content/);
+  assert.match(check({}, need).errors.join(";"), /audit content verification is required but the receipt carries no checks\.auditChain — it comes from a drill image without the content verifier/);
+  assert.match(check(deepMerge(verified, { checks: { auditChain: { hashedRows: 0 } } }), need).errors.join(";"), /records no hashed row that was recomputed/);
+  assert.match(check({ checks: verified.checks }, need).errors.join(";"), /does not name the verifier that judged the rows/);
+
+  // a block that is present must be consistent with a pass — flag or not
+  const bad = [
+    [{ checks: { auditChain: { mode: "hash-chain", contentVerified: false, failures: { total: 0 }, cannotVerify: null } } }, /NOT verified by content/],
+    [{ checks: { auditChain: { mode: "hash-chain", contentVerified: true, failures: { total: 2 }, cannotVerify: null } } }, /auditChain\.failures\.total is 2 \(expected 0\)/],
+    [{ checks: { auditChain: { mode: "hash-chain", contentVerified: true, cannotVerify: null } } }, /auditChain\.failures\.total is null \(expected 0\)/],
+    [{ checks: { auditChain: { mode: "hash-chain", contentVerified: true, failures: { total: 0 }, cannotVerify: "row stream carried 3 row(s)" } } }, /could not be verified/],
+    [{ checks: { auditChain: { mode: "legacy-seq", contentVerified: true, sequenceGaps: 0 } } }, /claims content verification for the legacy sequence-only check/],
+    [{ checks: { auditChain: { mode: "refused-half-schema", contentVerified: false } } }, /mode is "refused-half-schema" — not a mode a passing drill records/],
+    [{ checks: { auditChain: { mode: "refused-unsupported-shape", contentVerified: false } } }, /not a mode a passing drill records/],
+    [{ checks: { auditChain: "hash-chain" } }, /auditChain is not an object/],
+    [{ checks: { auditChain: [] } }, /auditChain is not an object/],
+  ];
+  for (const [over, re] of bad) {
+    const res = check(over);
+    assert.equal(res.ok, false, JSON.stringify(over));
+    assert.match(res.errors.join(";"), re);
+  }
+
+  // CLI: the flag reaches the verifier
+  const dir = mkdtempSync(join(tmpdir(), "restore-audit-gate-"));
+  try {
+    const cli = (receipt, flags) => spawnSync("node", [join(ROOT, "scripts", "ci", "verify-restore-receipt.mjs"), "--receipt", writeReceipt(dir, pack(receipt)), "--require-signature", "--image-digest", DR_DIGEST, ...flags], { encoding: "utf8", env: { ...process.env, RESTORE_RECEIPT_HMAC_KEY: KEY } });
+    assert.equal(cli(referenceReceipt(legacy), []).status, 0);
+    const refused = cli(referenceReceipt(legacy), ["--require-audit-content-verification"]);
+    assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+    assert.match(refused.stderr, /audit content verification is required but the receipt records audit mode "legacy-seq"/);
+    assert.equal(cli(referenceReceipt(verified), ["--require-audit-content-verification"]).status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("production gate: --require-restore-drill passes only with a fresh signed receipt bound to the manifest (or live) digest", () => {
   const f = buildFixture();
   try {

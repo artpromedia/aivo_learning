@@ -184,6 +184,12 @@ restored schema, never by configuration:
 - **Legacy schema (neither column).** Only `seq` contiguity is checked, and the
   receipt says so: `checks.auditChain.mode` is `legacy-seq` and
   `contentVerified` is `false`. Production is not expected to take this path.
+  A gate can refuse such a receipt, and any receipt from a drill image without
+  the content verifier, with
+  `verify-restore-receipt.mjs --require-audit-content-verification`. No
+  workflow passes that flag yet: switching it on makes the content-verifying
+  image mandatory for the restore evidence and is a release-owner decision,
+  to be taken after the dry run below.
 - **Anything else fails closed:** a table with only one of the two columns, a
   hash chain of another shape, a table in which no row carries a hash, a
   missing verifier or node runtime in the image, and a row export that fails or

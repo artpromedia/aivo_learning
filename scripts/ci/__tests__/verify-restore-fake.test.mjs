@@ -1264,6 +1264,9 @@ test("hash-chained audit_events: every row is recomputed from its content; an in
     const dir = join(base, "receipts");
     const v = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(dir, "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
     assert.equal(v.status, 0, v.stderr);
+    // …including a gate that demands audit CONTENT verification
+    const strict = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(dir, "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1", "--require-audit-content-verification"], { encoding: "utf8" });
+    assert.equal(strict.status, 0, strict.stderr);
   } finally {
     killLeftoverPids(base);
     rmSync(base, { recursive: true, force: true });
@@ -1498,6 +1501,14 @@ test("legacy audit_events (no hash columns) keeps the sequence-contiguity check 
     assert.deepEqual(rec.checks.auditChain, { mode: "legacy-seq", contentVerified: false, sequenceGaps: 0 });
     assert.match(pass.log, /lag\(seq\)/);
     assert.ok(!/json_build_object/.test(pass.log), "the legacy path needs neither node nor the verifier");
+    // The legacy receipt is ordinary evidence for a gate that does not demand
+    // content verification, and is refused by one that does.
+    const receiptPath = join(base, "receipts", "latest.json");
+    const lax = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", receiptPath, "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
+    assert.equal(lax.status, 0, lax.stderr);
+    const strict = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", receiptPath, "--image-digest", GOOD_DIGEST, "--max-age-hours", "1", "--require-audit-content-verification"], { encoding: "utf8" });
+    assert.equal(strict.status, 1, strict.stdout + strict.stderr);
+    assert.match(strict.stderr, /audit content verification is required but the receipt records audit mode "legacy-seq"/);
 
     const gap = run(base, { FAKE_AUDIT_SEQ_GAPS: "2" });
     assert.equal(gap.status, 1, gap.stderr);

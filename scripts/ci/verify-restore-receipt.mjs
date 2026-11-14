@@ -35,6 +35,16 @@
 //     must-be-absent sentinel absent, 0 orphan learners, 0 audit-chain gaps,
 //     a PITR target (when requested) reached, and NO source connection
 //     credentials present during the drill
+//   - audit history: when the receipt says how audit_events was judged
+//     (checks.auditChain, written by drills that carry
+//     infra/backup/verify-audit-chain.mjs) the record must be one a PASSING
+//     drill can write — hash chain verified by content with 0 failures, or
+//     the legacy sequence-only check reported as such. With
+//     --require-audit-content-verification the receipt MUST show that every
+//     hashed row was recomputed from its content: a legacy-schema receipt and
+//     a receipt from a drill image without the verifier are refused. The
+//     flag is opt-in so that switching it on in a gate is a reviewed
+//     decision (it makes the content-verifying image mandatory).
 //   - RPO bound (not just measured): recovered.lsn >= backup.lsnStop (the
 //     backup's consistency point was replayed); for a "latest" drill the
 //     recovered WAL segment is >= backup.walArchiveMax (the newest archived
@@ -56,6 +66,7 @@
 //     [--require-signature] [--image-digest sha256:…]... [--stanza aivo]
 //     [--recovery-db aivo] [--required-tables tenants,learners,iep_profiles,audit_events]
 //     [--max-age-hours 48] [--max-recovery-lag-hours 26]
+//     [--require-audit-content-verification]
 // =============================================================================
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
@@ -132,6 +143,7 @@ function safeEqualHex(a, b) {
  * @param {string[]|null} [p.requiredTables]  tables the receipt must record non-empty (default the CronJob's four; null disables explicitly, [] is an error)
  * @param {number|null} p.maxAgeHours
  * @param {number|null} [p.maxRecoveryLagHours] RPO time bound for "latest" drills (null disables)
+ * @param {boolean} [p.requireAuditContentVerification] refuse a receipt whose audit rows were not recomputed from their content
  * @param {number} [p.now]                    epoch ms (tests)
  */
 export function verifyRestoreReceipt({
@@ -146,6 +158,7 @@ export function verifyRestoreReceipt({
   requiredTables = DEFAULT_REQUIRED_TABLES,
   maxAgeHours = 48,
   maxRecoveryLagHours = DEFAULT_MAX_RECOVERY_LAG_HOURS,
+  requireAuditContentVerification = false,
   now = Date.now(),
 }) {
   const errors = [];
@@ -389,6 +402,34 @@ export function verifyRestoreReceipt({
   }
   if (checks.orphanLearners !== 0) err(`receipt.checks.orphanLearners is ${JSON.stringify(checks.orphanLearners)} (expected 0)`);
   if (checks.auditChainGaps !== 0) err(`receipt.checks.auditChainGaps is ${JSON.stringify(checks.auditChainGaps)} (expected 0)`);
+  // How the audit history was judged. Receipts written before the drill
+  // verified audit CONTENT carry no checks.auditChain block; that alone is not
+  // an error (see --require-audit-content-verification). A block that IS
+  // present must be one a passing drill can write.
+  const chain = checks.auditChain;
+  const chainMode = chain && typeof chain === "object" && !Array.isArray(chain) ? String(chain.mode).slice(0, 40) : null;
+  if (chain !== undefined && chain !== null) {
+    if (chainMode === null) err("receipt.checks.auditChain is not an object");
+    else if (chain.mode === "hash-chain") {
+      if (chain.contentVerified !== true) err("receipt.checks.auditChain records a hash chain that was NOT verified by content — a passing drill never writes that");
+      if (chain.failures?.total !== 0) err(`receipt.checks.auditChain.failures.total is ${JSON.stringify(chain.failures?.total ?? null)} (expected 0)`);
+      if (chain.cannotVerify !== null && chain.cannotVerify !== undefined) err("receipt.checks.auditChain records that the audit history could not be verified");
+    } else if (chain.mode === "legacy-seq") {
+      if (chain.contentVerified !== false) err("receipt.checks.auditChain claims content verification for the legacy sequence-only check, which verifies no content");
+    } else {
+      err(`receipt.checks.auditChain.mode is ${JSON.stringify(chainMode)} — not a mode a passing drill records`);
+    }
+  }
+  if (requireAuditContentVerification) {
+    if (chain === undefined || chain === null) {
+      err("audit content verification is required but the receipt carries no checks.auditChain — it comes from a drill image without the content verifier (linkage / sequence only)");
+    } else if (chain.mode !== "hash-chain" || chain.contentVerified !== true) {
+      err(`audit content verification is required but the receipt records audit mode ${JSON.stringify(chainMode)} — the restored audit rows were not recomputed from their content`);
+    } else {
+      if (!(Number.isInteger(chain.hashedRows) && chain.hashedRows > 0)) err("audit content verification is required but the receipt records no hashed row that was recomputed");
+      if (typeof receipt.auditChainVerifierSha256 !== "string" || !HEX64_RE.test(receipt.auditChainVerifierSha256)) err("audit content verification is required but the receipt does not name the verifier that judged the rows (auditChainVerifierSha256)");
+    }
+  }
   if (receipt.credentials?.sourceConnectionCredentialsPresent !== false) err("receipt.credentials.sourceConnectionCredentialsPresent is not false — the drill may have held source-cluster credentials");
   if (typeof receipt.scriptSha256 !== "string" || !HEX64_RE.test(receipt.scriptSha256)) err("receipt.scriptSha256 missing — the drill did not record the script that produced it");
 
@@ -469,6 +510,7 @@ function main() {
     requiredTables,
     maxAgeHours: maxAge,
     maxRecoveryLagHours: maxLag,
+    requireAuditContentVerification: Boolean(args["require-audit-content-verification"]),
   });
   for (const w of res.warnings) process.stderr.write(`WARN: ${w}\n`);
   if (res.receipt) {

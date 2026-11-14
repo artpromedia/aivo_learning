@@ -490,6 +490,12 @@ test("ACTUAL isolated disposable Postgres restore: latest + PITR pass; wrong tar
       env: { ...process.env, RESTORE_RECEIPT_HMAC_KEY: HMAC_KEY },
     });
     assert.equal(verified.status, 0, verified.stderr);
+    // a gate that demands audit CONTENT verification accepts this receipt too
+    const strict = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", r.receiptPath, "--require-signature", "--image-digest", IMAGE_DIGEST, "--max-age-hours", "1", "--require-audit-content-verification"], {
+      encoding: "utf8",
+      env: { ...process.env, RESTORE_RECEIPT_HMAC_KEY: HMAC_KEY },
+    });
+    assert.equal(strict.status, 0, strict.stderr);
 
     // ── PITR at the mid timestamp: A + A2 present, B absent ────────────────
     r = lab.drill({
