@@ -79,6 +79,16 @@ async function outboxRecipients(correlationId: string): Promise<string[]> {
   return (r.rows ?? r).map((row: { to_email: string }) => row.to_email);
 }
 
+/** The SAFETY_ALERT_DISPATCHED audit details for one flag (null when no row was written). */
+async function auditDetails(correlationId: string): Promise<Record<string, unknown> | null> {
+  const { sql } = await import("drizzle-orm");
+  const r = await db.execute(
+    sql`SELECT details FROM audit_events WHERE event_type = 'SAFETY_ALERT_DISPATCHED' AND resource_id = ${correlationId} ORDER BY seq DESC LIMIT 1`,
+  );
+  const row = (r.rows ?? r)[0] as { details?: Record<string, unknown> } | undefined;
+  return row?.details ?? null;
+}
+
 async function queued(correlationId: string): Promise<Record<string, unknown> | null> {
   try {
     return JSON.parse(await readFile(path.join(queueDir, `${correlationId}.json`), "utf8"));
@@ -251,6 +261,53 @@ test("configured moderator: an unwritable queue is irrelevant, the page goes out
     assert.equal(res.statusCode, 200, res.body);
     assert.deepEqual(await outboxRecipients(String(payload.correlationId)), [GUARDIAN, MODERATOR].sort());
   });
+});
+
+test("the audit row says whether the moderator was really paged", { skip: SKIP }, async () => {
+  // Paged: configured moderator, send accepted.
+  setEnv({ NODE_ENV: "production", SAFETY_MODERATOR_EMAIL: MODERATOR });
+  const paged = flag({ to: GUARDIAN });
+  assert.equal((await post(paged)).statusCode, 200);
+  const pagedAudit = await auditDetails(String(paged.correlationId));
+  assert.equal(pagedAudit?.moderatorPaged, true);
+  assert.equal(pagedAudit?.moderatorQueued, null);
+
+  // Not paged, queued instead: no moderator configured, guardian emailed.
+  setEnv({ NODE_ENV: "production" });
+  const unpaged = flag({ to: GUARDIAN });
+  assert.equal((await post(unpaged)).statusCode, 200);
+  const unpagedAudit = await auditDetails(String(unpaged.correlationId));
+  assert.equal(unpagedAudit?.moderatorPaged, false);
+  assert.equal(unpagedAudit?.moderatorQueued, true);
+
+  // A soft flag never pages the moderator: neither field applies.
+  const soft = flag({ to: GUARDIAN, severity: "soft", category: "profanity" });
+  assert.equal((await post(soft)).statusCode, 200);
+  const softAudit = await auditDetails(String(soft.correlationId));
+  assert.equal(softAudit?.moderatorPaged, null);
+  assert.equal(softAudit?.moderatorQueued, null);
+  // The audit row carries no address.
+  assert.doesNotMatch(JSON.stringify([pagedAudit, unpagedAudit, softAudit]), /@/);
+});
+
+test("a moderator send that fails is not audited as a page", { skip: SKIP }, async () => {
+  // Production refuses to send without the durable outbox, so with the
+  // outbox switched off every send throws inside the route.
+  setEnv({ NODE_ENV: "production", SAFETY_MODERATOR_EMAIL: MODERATOR });
+  const savedOutbox = process.env.EMAIL_OUTBOX_DISABLED;
+  process.env.EMAIL_OUTBOX_DISABLED = "1";
+  try {
+    const payload = flag({ to: GUARDIAN });
+    const res = await post(payload);
+    const results = (res.json().results ?? []) as Array<{ status: string }>;
+    assert.ok(results.length === 2 && results.every((r) => r.status === "failed"), res.body);
+    assert.deepEqual(await outboxRecipients(String(payload.correlationId)), []);
+    const audit = await auditDetails(String(payload.correlationId));
+    assert.equal(audit?.moderatorPaged, false, "the audit row must not claim a page that failed");
+  } finally {
+    if (savedOutbox === undefined) delete process.env.EMAIL_OUTBOX_DISABLED;
+    else process.env.EMAIL_OUTBOX_DISABLED = savedOutbox;
+  }
 });
 
 test("an unknown NODE_ENV is treated like production: no local default leaks out", { skip: SKIP }, async () => {

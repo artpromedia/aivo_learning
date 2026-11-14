@@ -2894,6 +2894,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           results.push({ to: addr, status: "failed", error: err.message });
         }
       }
+      // The audit row records a page only when a send to the moderator was
+      // actually accepted — not when none was configured, and not when the
+      // send threw (its result above is "failed").
+      const moderatorSendAccepted =
+        !!moderatorAddr && results.some((r) => r.to === moderatorAddr && r.status !== "failed");
       await emitCommsAudit({
         db,
         request,
@@ -2906,7 +2911,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           severity: severity ?? null,
           ageBand: ageBand ?? null,
           recipientCount: recipients.length,
-          moderatorPaged: pagesModerator ? !moderatorUnpaged : null,
+          moderatorPaged: pagesModerator ? moderatorSendAccepted : null,
           moderatorQueued: moderatorUnpaged ? moderatorQueued : null,
         },
       });
