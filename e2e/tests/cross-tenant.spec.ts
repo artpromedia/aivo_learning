@@ -57,8 +57,23 @@ test.describe("cross-tenant isolation (tenant-demo ↔ tenant-b)", () => {
     const surfaces = await request.get(`/api/learn/surfaces/${tenantBLearnerId}`, {
       headers: tbParent,
     });
-    const surfaceData = await expectOk<{ problem: unknown }>(surfaces);
-    expect(surfaceData.problem).toBeTruthy();
+    const surfaceData = await expectOk<{
+      state: "ready" | "unavailable";
+      task?: { taskId: unknown };
+      attemptId?: unknown;
+      problem?: unknown;
+      reason?: unknown;
+      inputMethods: unknown;
+    }>(surfaces);
+    expect(["ready", "unavailable"]).toContain(surfaceData.state);
+    expect(surfaceData.inputMethods).toBeTruthy();
+    if (surfaceData.state === "ready") {
+      expect(surfaceData.task?.taskId).toBeTruthy();
+      expect(surfaceData.attemptId).toBeTruthy();
+      expect(surfaceData.problem).toBeTruthy();
+    } else {
+      expect(surfaceData.reason).toBeTruthy();
+    }
   });
 
   test("tenant-demo actors cannot read the tenant-b learner (403 across roles)", async ({
