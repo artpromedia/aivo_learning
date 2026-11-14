@@ -8,8 +8,10 @@
  * against a server with independent connections can show:
  *
  *   - with postgres-js, the audit append joins the receipt's transaction (as a
- *     savepoint) instead of committing on a connection of its own, so a failed
- *     append takes the receipt write with it;
+ *     savepoint) instead of committing on a connection of its own. A failed
+ *     append takes the receipt write with it, and — the direction that tells
+ *     the two apart — a receipt write refused at commit takes its audit event
+ *     with it: an append committed on its own connection would stay behind;
  *   - completions racing on separate connections complete the receipt once and
  *     append one audit event, and a completion that waited behind one that
  *     rolled back still completes it, once.
@@ -26,6 +28,7 @@ import * as schema from "../db/schema";
 import { pgSuiteDatabaseUrl } from "@/test/pg-gate";
 import type { Db } from "../db/client";
 import type { Actor } from "../core/rbac";
+import { verifyAuditChain } from "../core/audit";
 import { createHandoff, completeHandoff, readHandoff } from "../services/handoffs";
 
 const URL_ = pgSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
@@ -34,6 +37,7 @@ const T = `tenant-handoff-pg-${RUN}`;
 /** Injected failures are named for this run and fire for this run's tenant only. */
 const REFUSE_FN = `test_handoff_refuse_${RUN}`;
 const REFUSE_AUDIT = `test_handoff_audit_refused_${RUN}`;
+const REFUSE_COMMIT = `test_handoff_commit_refused_${RUN}`;
 
 describe.skipIf(!URL_)("hand-off receipts and their audit events on real Postgres", () => {
   let connA: Db;
@@ -54,6 +58,22 @@ describe.skipIf(!URL_)("hand-off receipts and their audit events on real Postgre
     `CREATE TRIGGER ${REFUSE_AUDIT} BEFORE INSERT ON audit_events FOR EACH ROW WHEN (NEW.tenant_id = '${T}') EXECUTE FUNCTION ${REFUSE_FN}()`,
   ));
   const acceptAuditWrites = () => connA.execute(sql.raw(`DROP TRIGGER IF EXISTS ${REFUSE_AUDIT} ON audit_events`));
+  /** Every receipt write for this run's tenant is accepted by its statement and refused when its transaction commits. */
+  const refuseReceiptCommits = () => connA.execute(sql.raw(
+    `CREATE CONSTRAINT TRIGGER ${REFUSE_COMMIT} AFTER INSERT OR UPDATE ON web_handoffs DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.tenant_id = '${T}') EXECUTE FUNCTION ${REFUSE_FN}()`,
+  ));
+  const acceptReceiptCommits = () => connA.execute(sql.raw(`DROP TRIGGER IF EXISTS ${REFUSE_COMMIT} ON web_handoffs`));
+  const acceptWrites = async () => { await acceptAuditWrites(); await acceptReceiptCommits(); };
+  /**
+   * This run's chain verifies and has no gap or repeat left by a rolled-back
+   * append. Every append in this suite is made alone (racing completions append
+   * once), so this is about rollbacks, not about concurrent appends.
+   */
+  const expectIntactChain = async () => {
+    expect(await verifyAuditChain(connA, T)).toEqual({ ok: true });
+    const seqs = (await audits()).map((row) => row.seq);
+    expect(seqs).toEqual(seqs.map((_, index) => index + 1));
+  };
 
   beforeAll(async () => {
     const postgres = (await import("postgres")).default;
@@ -76,11 +96,11 @@ describe.skipIf(!URL_)("hand-off receipts and their audit events on real Postgre
     ));
   }, 180_000);
 
-  afterEach(async () => { await acceptAuditWrites(); });
+  afterEach(async () => { await acceptWrites(); });
 
   afterAll(async () => {
     if (connA) {
-      await acceptAuditWrites();
+      await acceptWrites();
       await connA.execute(sql.raw(`DROP FUNCTION IF EXISTS ${REFUSE_FN}()`));
       // audit_events is append-only (WORM), so this run's events stay; its receipts go.
       await connA.delete(schema.webHandoffs).where(eq(schema.webHandoffs.tenantId, T));
@@ -111,6 +131,31 @@ describe.skipIf(!URL_)("hand-off receipts and their audit events on real Postgre
     expect(confirmed).toMatchObject({ id: handoff.id, status: "completed" });
     expect(await completeHandoff(owner, handoff.id, connA)).toEqual(confirmed);
     expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued", "handoff.completed"]);
+    await expectIntactChain();
+  });
+
+  it("a receipt write refused at commit takes its audit event with it, and a retry lands both exactly once", async () => {
+    const handoff = (await createHandoff(owner, "/teacher/access?learner=a", connA))!;
+    const pending = await stored(handoff.id);
+    const before = { receipts: (await receipts()).length, audits: (await audits()).length };
+
+    // The statements succeed and the audit event is appended; the commit is what the database refuses.
+    await refuseReceiptCommits();
+    await expect(createHandoff(owner, "/teacher/access?learner=b", connB)).rejects.toThrow(/injected failure: INSERT on web_handoffs refused/);
+    await expect(completeHandoff(owner, handoff.id, connB)).rejects.toThrow(/injected failure: UPDATE on web_handoffs refused/);
+    expect({ receipts: (await receipts()).length, audits: (await audits()).length }).toEqual(before);
+    expect(await stored(handoff.id)).toEqual(pending);
+    expect(pending.completedAt).toBeNull();
+    expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued"]);
+
+    await acceptReceiptCommits();
+    const confirmed = await completeHandoff(owner, handoff.id, connB);
+    expect(confirmed).toMatchObject({ id: handoff.id, status: "completed" });
+    const reissued = (await createHandoff(owner, "/teacher/access?learner=b", connB))!;
+    expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued", "handoff.completed"]);
+    expect(await actionsAbout(reissued.id)).toEqual(["handoff.issued"]);
+    expect({ receipts: (await receipts()).length, audits: (await audits()).length }).toEqual({ receipts: before.receipts + 1, audits: before.audits + 2 });
+    await expectIntactChain();
   });
 
   it("completions racing on separate connections complete the receipt once and append one audit event", async () => {
@@ -120,6 +165,7 @@ describe.skipIf(!URL_)("hand-off receipts and their audit events on real Postgre
     expect(answers[0]).toMatchObject({ id: handoff.id, status: "completed" });
     expect((await stored(handoff.id)).completedAt?.toISOString()).toBe(answers[0]!.completedAt);
     expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued", "handoff.completed"]);
+    await expectIntactChain();
   });
 
   it("a completion that waited behind one that rolled back completes the receipt, once", async () => {
@@ -138,14 +184,19 @@ describe.skipIf(!URL_)("hand-off receipts and their audit events on real Postgre
     await holding;
 
     const waiting = completeHandoff(owner, handoff.id, connA);
-    // Still pending for everyone else while the first writer has not committed.
-    await connA.execute(sql`SELECT pg_sleep(0.2)`);
-    expect(await readHandoff(owner, handoff.id, connA)).toMatchObject({ status: "pending", completedAt: null });
-    expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued"]);
-    release();
+    try {
+      // Still pending for everyone else while the first writer has not committed.
+      await connA.execute(sql`SELECT pg_sleep(0.2)`);
+      expect(await readHandoff(owner, handoff.id, connA)).toMatchObject({ status: "pending", completedAt: null });
+      expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued"]);
+    } finally {
+      // Always let the row go: a failed expectation above must not leave it held for the cleanup.
+      release();
+    }
     expect(await abandoned).toBe("abandoned");
 
     expect(await waiting).toMatchObject({ id: handoff.id, status: "completed" });
     expect(await actionsAbout(handoff.id)).toEqual(["handoff.issued", "handoff.completed"]);
+    await expectIntactChain();
   });
 });

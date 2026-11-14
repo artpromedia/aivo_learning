@@ -878,7 +878,7 @@
         },
         {
           "file": "src/server/__tests__/web-handoffs-atomicity.pg.test.ts",
-          "minCases": 3
+          "minCases": 4
         },
         {
           "file": "src/server/services/safety/__tests__/c09-probe-v2-concurrent-takeover.pg.test.ts",

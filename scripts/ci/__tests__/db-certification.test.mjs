@@ -1414,7 +1414,7 @@ describe("the committed certification (real repository)", () => {
     for (const [group, names] of Object.entries(need)) {
       for (const n of names) assert.ok(web.acceptance[group]?.some((f) => f.endsWith(`/${n}`)), `web acceptance ${group} must include ${n}`);
     }
-    assert.equal(web.suites.reduce((n, s) => n + s.minCases, 0), 30);
+    assert.equal(web.suites.reduce((n, s) => n + s.minCases, 0), 31);
     // The one DB-gated web file of ANOTHER contract is named, and stays uncertified here.
     assert.deepEqual(web.otherDbContractSuites.map((g) => g.file), ["src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts"]);
   });

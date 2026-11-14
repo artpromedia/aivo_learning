@@ -263,6 +263,20 @@ describe("a hand-off write and its audit event commit together or not at all", (
     await expectIntactChain("tenant-2");
   });
 
+  it.each<[string, Actor | null, unknown, number, string]>([
+    ["no session", null, { destination: "/teacher/access" }, 401, "UNAUTHENTICATED"],
+    ["a signed-in parent", { ...owner, role: "parent" }, { destination: "/teacher/access" }, 403, "FORBIDDEN"],
+    ["a destination outside the approved set", { ...owner }, { destination: "/admin" }, 400, "invalid_destination"],
+  ])("refuses to issue for %s without a receipt or an audit event", async (_who, who, body, status, code) => {
+    const before = await totals();
+    actor = who;
+    const refused = await create(request(body));
+    expect(refused.status).toBe(status);
+    expect(await refused.json()).toMatchObject({ status: "error", error: { code } });
+    expect(await totals()).toEqual(before);
+    await expectIntactChain();
+  });
+
   it("refuses an expired completion without an audit event or a state change", async () => {
     const handoff = (await createHandoff(owner, "/teacher/access", db, new Date(Date.now() - 31 * 60 * 1000)))!;
     const expired = await stored(handoff.id);
