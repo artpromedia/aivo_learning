@@ -29,6 +29,10 @@
     "./outbound-url": {
       "types": "./dist/outbound-url.d.ts",
       "import": "./dist/outbound-url.js"
+    },
+    "./internal-service-token": {
+      "types": "./dist/internal-service-token.d.ts",
+      "import": "./dist/internal-service-token.js"
     }
   },
   "scripts": {

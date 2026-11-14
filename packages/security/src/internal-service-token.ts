@@ -20,7 +20,15 @@
  *                                    only outside production)
  *   hasInternalServiceToken()        whether any candidate is configured (so a
  *                                    receiver can answer 503 "unconfigured" vs 401)
+ *   matchesLegacyInternalSecret(x,e) a RECEIVER check for a route that accepts
+ *                                    ONE specific value `e` (no broader)
+ *
+ * Both receiver checks compare in constant time (SHA-256 digests +
+ * timingSafeEqual over every candidate, see ./timing-safe.ts): `===` and
+ * Array.includes return at the first differing byte, so response time leaks
+ * how much of a guessed secret was right (red team 2026-11-04, SEC-2).
  */
+import { timingSafeEqualAny, timingSafeEqualString } from "./timing-safe.js";
 
 /** Both legacy dev fallbacks are accepted off-prod so neither path regresses. */
 const DEV_FALLBACKS = ["aivo-internal-dev-token", "aivo-internal-dev-key"] as const;
@@ -57,8 +65,30 @@ export function hasInternalServiceToken(): boolean {
   return internalServiceTokenCandidates().length > 0;
 }
 
-/** RECEIVER check: the presented token matches a configured (or dev) candidate. */
+/**
+ * RECEIVER check: the presented token matches a configured (or dev)
+ * candidate. Constant time over every candidate; false for a missing, empty
+ * or non-string value.
+ */
 export function matchesInternalServiceToken(presented: unknown): boolean {
-  if (typeof presented !== "string" || presented.length === 0) return false;
-  return internalServiceTokenCandidates().includes(presented);
+  return timingSafeEqualAny(presented, internalServiceTokenCandidates());
+}
+
+/**
+ * RECEIVER check for a route that historically accepted ONE specific
+ * internal secret value (e.g. only `INTERNAL_SERVICE_KEY`, or a per-route
+ * token with its own dev fallback). Keeps that route's exact accepted value,
+ * no broader, but compares in constant time. False (never throws) when
+ * either side is missing, empty or not a string, so an unconfigured secret
+ * can never match an empty header.
+ *
+ * Receivers call this rather than timingSafeEqualString directly so the
+ * internal-secret check has one seam (the signed service-token rollout in
+ * PR #374 refuses the static secret here in its enforce mode).
+ */
+export function matchesLegacyInternalSecret(
+  presented: unknown,
+  expected: string | undefined | null,
+): boolean {
+  return timingSafeEqualString(presented, expected);
 }
