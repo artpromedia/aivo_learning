@@ -3,6 +3,7 @@ import { subscriptions, tutorSubscriptions, users } from "@aivo/db";
 import {
   evaluateTutorEntitlement,
   normalizeStoredPlan,
+  normalizeTutorSubscriptionStatus,
   isTutorSku,
   type EntitlementResult,
   type LearnerTutorAccess,
@@ -14,7 +15,6 @@ import {
   type TutorKey,
   type TutorSku,
   type TutorSubscriptionRecord,
-  type TutorSubscriptionStatus,
 } from "@aivo/billing-entitlements";
 import {
   resolveTutorSessionAccess,
@@ -100,37 +100,35 @@ function normalizeStatus(
   }
 }
 
-function normalizeTutorSubStatus(s: string | null | undefined): TutorSubscriptionStatus {
-  switch ((s || "").toLowerCase()) {
-    case "active":
-      return "active";
-    case "grace_period":
-      return "grace_period";
-    case "canceled":
-    case "cancelled":
-      return "canceled";
-    default:
-      return "inactive";
-  }
-}
-
 /**
  * All tutor add-ons attached to any user in the tenant. We treat add-ons
  * as tenant-scoped entitlements because the family plan covers multiple
- * learners but the parent purchases per tenant.
+ * learners but the parent purchases per tenant. `graceEndsAt` is loaded so
+ * the shared `isTutorAddonGranting` predicate ends a grace_period add-on at
+ * its end date at read time, without waiting for billing-svc's daily expiry
+ * job to flip the row to `expired`.
  */
 async function loadTutorSubscriptionsForTenant(
   db: any,
   tenantId: string,
 ): Promise<TutorSubscriptionRecord[]> {
-  const rows: Array<{ tutorSku: string; status: string | null }> = await db
-    .select({ tutorSku: tutorSubscriptions.tutorSku, status: tutorSubscriptions.status })
-    .from(tutorSubscriptions)
-    .where(eq(tutorSubscriptions.tenantId, tenantId));
+  const rows: Array<{ tutorSku: string; status: string | null; graceEndsAt: Date | null }> =
+    await db
+      .select({
+        tutorSku: tutorSubscriptions.tutorSku,
+        status: tutorSubscriptions.status,
+        graceEndsAt: tutorSubscriptions.graceEndsAt,
+      })
+      .from(tutorSubscriptions)
+      .where(eq(tutorSubscriptions.tenantId, tenantId));
   const out: TutorSubscriptionRecord[] = [];
   for (const r of rows) {
     if (!isTutorSku(r.tutorSku)) continue;
-    out.push({ tutorSku: r.tutorSku, status: normalizeTutorSubStatus(r.status) });
+    out.push({
+      tutorSku: r.tutorSku,
+      status: normalizeTutorSubscriptionStatus(r.status),
+      graceEndsAt: r.graceEndsAt ?? null,
+    });
   }
   return out;
 }
@@ -147,6 +145,8 @@ export interface CheckTutorAccessArgs {
   db: any;
   tenantId: string;
   tutorSku: string;
+  /** Clock for add-on grace expiry; defaults to now. */
+  now?: Date;
 }
 
 /**
@@ -159,6 +159,7 @@ export async function checkTutorAccess({
   db,
   tenantId,
   tutorSku,
+  now = new Date(),
 }: CheckTutorAccessArgs): Promise<EntitlementResult> {
   if (!isTutorSku(tutorSku)) {
     return {
@@ -182,6 +183,7 @@ export async function checkTutorAccess({
     tutorSubscriptions: ctx.tutorSubscriptions,
     tutorSku,
     pastDueGracePolicy: PAST_DUE_GRACE_POLICY,
+    now,
   });
 }
 

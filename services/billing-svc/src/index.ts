@@ -55,6 +55,7 @@ import { runReconciliationForScheduler } from "./lib/reconciliationService.js";
 import { runUtilizationForScheduler } from "./jobs/utilization.js";
 import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
 import { runProviderInboxReplayForScheduler } from "./jobs/provider-inbox-replay.js";
+import { runAddonGraceExpiryForScheduler } from "./jobs/addon-grace-expiry.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -245,6 +246,19 @@ async function start() {
     run: () => runUtilizationForScheduler(db),
   });
   handles["billing.nightly-seat-utilization"] = utilizationHandle;
+
+  // Daily tutor add-on grace expiry (G-049): grace_period rows whose
+  // grace_ends_at has been reached move to `expired`, one audit event per
+  // tenant. The shared readers already stop granting at grace_ends_at, so a
+  // missed run never extends access.
+  const addonGraceHandle = startSafeCron({
+    jobName: "billing.addon-grace-expiry",
+    ledger,
+    lock,
+    log: logger,
+    run: () => runAddonGraceExpiryForScheduler(db),
+  });
+  handles["billing.addon-grace-expiry"] = addonGraceHandle;
 
   // Hourly discount-reservation sweep (RT-01): expire overdue holds and
   // return their slots to the campaign budget even when the provider's

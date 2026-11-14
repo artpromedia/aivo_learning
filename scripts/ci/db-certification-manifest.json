@@ -1104,6 +1104,10 @@
           "minCases": 14
         },
         {
+          "file": "tests/addon-grace-expiry-gate.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/entry-check.integration.test.ts",
           "minCases": 8
         },

@@ -14,8 +14,17 @@ export type SubscriptionStatus =
   | "incomplete_expired"
   | "inactive";
 
-/** Tutor add-on lifecycle state from `tutor_subscriptions.status`. */
-export type TutorSubscriptionStatus = "active" | "grace_period" | "canceled" | "inactive";
+/**
+ * Tutor add-on lifecycle state from `tutor_subscriptions.status`. `expired`
+ * is the terminal state billing-svc's daily `billing.addon-grace-expiry` job
+ * writes once a `grace_period` row reaches its `grace_ends_at`.
+ */
+export type TutorSubscriptionStatus =
+  | "active"
+  | "grace_period"
+  | "canceled"
+  | "expired"
+  | "inactive";
 
 /**
  * How to treat Stripe `past_due`. Default `allow`: keep the learner
@@ -94,10 +103,71 @@ export function isLivePaidCoverage(
   return isSubscriptionActive(normalizeSubscriptionStatus(status), policy);
 }
 
+/**
+ * The statuses a tutor add-on row CAN grant in. Status alone is not the
+ * decision: a `grace_period` row grants only until its `grace_ends_at` —
+ * use `isTutorAddonGranting` for every access decision.
+ */
 export const ACTIVE_TUTOR_SUB_STATUSES: ReadonlySet<TutorSubscriptionStatus> = new Set([
   "active",
   "grace_period",
 ]);
+
+/**
+ * A stored `tutor_subscriptions.status` string in the
+ * `TutorSubscriptionStatus` vocabulary (case- and whitespace-insensitive;
+ * `cancelled` is `canceled`). Anything the vocabulary does not name is
+ * `inactive` — never assumed live. The one reading shared by billing-svc,
+ * learning-svc and tutor-svc.
+ */
+export function normalizeTutorSubscriptionStatus(
+  raw: string | null | undefined,
+): TutorSubscriptionStatus {
+  const s = String(raw ?? "").trim().toLowerCase();
+  switch (s) {
+    case "active":
+    case "grace_period":
+    case "canceled":
+    case "expired":
+      return s;
+    case "cancelled":
+      return "canceled";
+    default:
+      return "inactive";
+  }
+}
+
+/**
+ * Does a tutor add-on row grant its tutor at `now`? The ONE predicate every
+ * add-on access decision uses (session gates in learning-svc and tutor-svc,
+ * the learner entitlement payload, billing-svc's plan read), so the gates
+ * cannot disagree with the daily expiry job about when a grace ends.
+ *
+ * - `active` grants.
+ * - `grace_period` grants strictly BEFORE `graceEndsAt`; at and after it the
+ *   row no longer grants, even while it still reads `grace_period` because
+ *   the daily `billing.addon-grace-expiry` job has not run yet.
+ * - `grace_period` with a NULL / missing `graceEndsAt` is a legacy row
+ *   written before every writer stamped an end date: it keeps the pre-expiry
+ *   reading (grants) and the expiry job does not touch it. Every current
+ *   writer stamps an end, so new grace rows always expire.
+ * - `grace_period` with an end that is present but unreadable (an invalid
+ *   date) fails closed: it does not grant.
+ * - `canceled`, `expired` and `inactive` never grant.
+ */
+export function isTutorAddonGranting(
+  row: { status: TutorSubscriptionStatus; graceEndsAt?: Date | string | null },
+  now: Date = new Date(),
+): boolean {
+  if (row.status === "active") return true;
+  if (row.status !== "grace_period") return false;
+  if (row.graceEndsAt === null || row.graceEndsAt === undefined) return true;
+  const end =
+    row.graceEndsAt instanceof Date ? row.graceEndsAt.getTime() : Date.parse(row.graceEndsAt);
+  const at = now.getTime();
+  if (!Number.isFinite(end) || !Number.isFinite(at)) return false;
+  return at < end;
+}
 
 /* ---------------------------------------------------------------------------
  * Subscription LIFECYCLE vocabulary (design handoff, boards 1f/1g/1i).

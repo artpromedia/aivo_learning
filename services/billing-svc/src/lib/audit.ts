@@ -114,7 +114,9 @@ export type BillingAuditEventType =
   // Round 2 / R: the district's coverage of a released learner ended.
   | "billing.learner.district_coverage_ended"
   // Operator recovery console (R15/D06): manual provider-inbox replay.
-  | "billing.recovery.replay_dispatched";
+  | "billing.recovery.replay_dispatched"
+  // G-049: the daily job ended tutor add-on grace periods (one per tenant).
+  | "billing.addon.grace_expired";
 
 export interface EmitArgs {
   strict?: boolean;

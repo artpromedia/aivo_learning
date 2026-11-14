@@ -13,9 +13,9 @@
 import { ALL_TUTOR_SKUS, type TutorSku, getTutorSkuForTutorKey } from "./tutors.js";
 import { ALL_PLAN_IDS, type PlanId } from "./plans.js";
 import {
-  ACTIVE_TUTOR_SUB_STATUSES,
   DEFAULT_PAST_DUE_GRACE,
   isSubscriptionActive,
+  isTutorAddonGranting,
   type PastDueGracePolicy,
   type SubscriptionStatus,
   type TutorSubscriptionStatus,
@@ -87,9 +87,12 @@ export function evaluateTutorEntitlement(args: {
   tutorSubscriptions: readonly TutorSubscriptionRecord[];
   tutorSku: TutorSku;
   pastDueGracePolicy?: PastDueGracePolicy;
+  /** Clock for add-on grace expiry (`graceEndsAt`); defaults to now. */
+  now?: Date;
 }): EntitlementResult {
   const { subscription, tutorSubscriptions, tutorSku } = args;
   const policy = args.pastDueGracePolicy ?? DEFAULT_PAST_DUE_GRACE;
+  const now = args.now ?? new Date();
 
   const active = !!subscription && isSubscriptionActive(subscription.status, policy);
 
@@ -116,7 +119,7 @@ export function evaluateTutorEntitlement(args: {
       };
     }
     const lapsedAddon = tutorSubscriptions.find(
-      (t) => t.tutorSku === tutorSku && ACTIVE_TUTOR_SUB_STATUSES.has(t.status),
+      (t) => t.tutorSku === tutorSku && isTutorAddonGranting(t, now),
     );
     if (lapsedAddon) {
       return {
@@ -144,7 +147,7 @@ export function evaluateTutorEntitlement(args: {
   }
 
   const addon = tutorSubscriptions.find(
-    (t) => t.tutorSku === tutorSku && ACTIVE_TUTOR_SUB_STATUSES.has(t.status),
+    (t) => t.tutorSku === tutorSku && isTutorAddonGranting(t, now),
   );
   if (addon) {
     return {
@@ -167,9 +170,12 @@ export function computeEffectiveTutorSkus(args: {
   subscription: SubscriptionRecord | null;
   tutorSubscriptions: readonly TutorSubscriptionRecord[];
   pastDueGracePolicy?: PastDueGracePolicy;
+  /** Clock for add-on grace expiry (`graceEndsAt`); defaults to now. */
+  now?: Date;
 }): TutorSku[] {
   const { subscription, tutorSubscriptions } = args;
   const policy = args.pastDueGracePolicy ?? DEFAULT_PAST_DUE_GRACE;
+  const now = args.now ?? new Date();
   const active = !!subscription && isSubscriptionActive(subscription.status, policy);
 
   if (!active) {
@@ -177,14 +183,14 @@ export function computeEffectiveTutorSkus(args: {
     if (subscription && !isConsumerFloorPlan(subscription.plan)) return [];
     const floor = new Set<TutorSku>(getIncludedTutorSkusForPlan("free"));
     for (const t of tutorSubscriptions) {
-      if (ACTIVE_TUTOR_SUB_STATUSES.has(t.status)) floor.add(t.tutorSku);
+      if (isTutorAddonGranting(t, now)) floor.add(t.tutorSku);
     }
     return Array.from(floor);
   }
 
   const included = new Set<TutorSku>(getIncludedTutorSkusForPlan(subscription!.plan));
   for (const t of tutorSubscriptions) {
-    if (ACTIVE_TUTOR_SUB_STATUSES.has(t.status)) included.add(t.tutorSku);
+    if (isTutorAddonGranting(t, now)) included.add(t.tutorSku);
   }
   return Array.from(included);
 }
