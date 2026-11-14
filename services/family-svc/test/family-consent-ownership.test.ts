@@ -22,16 +22,25 @@
  *   • only allowlisted consent types are accepted (SUPPORT_IMPERSONATION and
  *     the IEP family are recorded through their own routes), and a malformed
  *     learnerId is a 400;
- *   • a denied request writes no consent_records row and no audit row.
+ *   • a denied request writes no consent_records row and no audit row;
+ *   • the same decisions hold on the PRODUCTION-EQUIVALENT database role:
+ *     family-svc deploys on the non-bypassing `app_runtime` role, where
+ *     `learners` is row-level-secured and a read outside a tenant context
+ *     sees no rows — the owner must still be able to record consent there,
+ *     and another tenant must still be refused.
  *
  * Skipped without DATABASE_URL (repo pattern); FAILS instead of skipping
- * under AIVO_REQUIRE_DB_CERTIFICATION=1.
+ * under AIVO_REQUIRE_DB_CERTIFICATION=1. The runtime-role case uses
+ * AIVO_RLS_RUNTIME_DATABASE_URL (else DATABASE_URL as a passwordless
+ * `app_runtime`, for local trust-auth clusters) and skips loudly when that
+ * role is unavailable or not production-equivalent; under the certification
+ * env that skip is a failure too.
  */
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
-import { dbSuiteSkip } from "./helpers/db-gate.js";
+import { DB_CERTIFICATION_REQUIRED, dbSuiteSkip, prerequisiteSkipOrFail } from "./helpers/db-gate.js";
 
 const SKIP = dbSuiteSkip();
 
@@ -400,4 +409,94 @@ test("a parent whose tenant claim is not a UUID is decided on ownership alone: o
   const audits = await consentAudits(db, fam.kidUserId);
   assert.equal(audits.length, 1, "still audited — against the learner's own tenant");
   assert.equal(audits[0].tenantId, fam.tenantId);
+});
+
+function runtimeUrl(): string {
+  if (process.env.AIVO_RLS_RUNTIME_DATABASE_URL) return process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
+  if (DB_CERTIFICATION_REQUIRED) {
+    throw new Error(
+      "AIVO_REQUIRE_DB_CERTIFICATION=1 requires an explicitly provisioned AIVO_RLS_RUNTIME_DATABASE_URL (a disposable app_runtime login); " +
+        "the passwordless app_runtime fallback is for local trust-auth clusters only",
+    );
+  }
+  const u = new URL(process.env.DATABASE_URL!);
+  u.username = "app_runtime";
+  u.password = "";
+  return u.toString();
+}
+
+test("on the non-bypassing app_runtime role (learners under RLS) the owner still records consent and other families are refused", { skip: SKIP }, async (t) => {
+  const { db } = await bootstrap();
+  const Fastify = (await import("fastify")).default;
+  const { createDb, closeDb } = await import("@aivo/db");
+  const { registerConsentRoutes } = await import("../src/routes/consent.js");
+
+  let runtimeDb: any = null;
+  let skipReason: string | null = null;
+  try {
+    runtimeDb = createDb(runtimeUrl());
+    const rows = (await runtimeDb.execute(
+      sql`select current_user as u, r.rolsuper as s, r.rolbypassrls as b,
+                 (select tableowner from pg_tables where schemaname = 'public' and tablename = 'learners') as owner
+            from pg_roles r where r.rolname = current_user`,
+    )) as any;
+    const row = (rows.rows ?? rows)[0] as { u: string; s: boolean; b: boolean; owner: string | null };
+    if (row.s || row.b) skipReason = `runtime role ${row.u} is superuser/bypassrls — RLS would not be enforced`;
+    else if (row.u !== "app_runtime") skipReason = `runtime role is ${row.u}, not the production-equivalent app_runtime role`;
+    else if (row.owner === row.u) skipReason = `runtime role ${row.u} owns learners — RLS without FORCE does not bind the owner`;
+  } catch (err) {
+    // First line only: a driver error's message can carry the failed statement.
+    skipReason = `cannot connect as the RLS runtime role: ${String((err as Error).message).split("\n")[0]}`;
+  }
+  if (skipReason) {
+    if (runtimeDb) await closeDb(runtimeDb);
+    prerequisiteSkipOrFail(skipReason); // throws under the certification env: this case never skips there
+    return t.skip(skipReason);
+  }
+
+  const runtimeApp = Fastify({ logger: false });
+  (runtimeApp as any).db = runtimeDb;
+  await registerConsentRoutes(runtimeApp);
+  await runtimeApp.ready();
+  try {
+    // Fixtures on the owner connection, the way the migration/seed role writes rows.
+    const fam = await seedFamily(db, { tenantType: "B2B_SCHOOL" });
+    const sameTenant = await seedFamily(db, { tenantId: fam.tenantId });
+    const otherTenant = await seedFamily(db);
+
+    // The two connections really differ: outside a tenant context the runtime
+    // role sees none of the learner rows the owner connection just wrote.
+    const unscoped = (await runtimeDb.execute(sql`select count(*)::int as n from learners where id = ${fam.learnerId}`)) as any;
+    assert.equal(Number((unscoped.rows ?? unscoped)[0].n), 0, "RLS hides learners outside a tenant context");
+
+    const ownerToken = await tokenFor({ sub: fam.parentId, role: "PARENT", tenantId: fam.tenantId });
+    for (const learnerId of [fam.learnerId, fam.kidUserId]) {
+      const res = await post(runtimeApp, ownerToken, { learnerId, ...GRANT });
+      assert.equal(res.statusCode, 200, res.body);
+      assert.equal(res.json().learnerId, fam.kidUserId);
+    }
+    const read = await runtimeApp.inject({
+      method: "GET",
+      url: `/api/family/consent?learnerId=${fam.learnerId}`,
+      headers: { authorization: `Bearer ${ownerToken}` },
+    });
+    assert.equal(read.statusCode, 200, read.body);
+    assert.equal(read.json().length, 2, "a learners.id still resolves to the child's users.id");
+
+    for (const [label, stranger] of [["same tenant", sameTenant], ["another tenant", otherTenant]] as const) {
+      const token = await tokenFor({ sub: stranger.parentId, role: "PARENT", tenantId: stranger.tenantId });
+      for (const learnerId of [fam.learnerId, fam.kidUserId]) {
+        const res = await post(runtimeApp, token, { learnerId, ...GRANT });
+        assert.equal(res.statusCode, 403, `${label}: ${res.body}`);
+      }
+      assert.equal((await rowsByParent(db, stranger.parentId)).length, 0, label);
+    }
+    const rows = await rowsForChild(db, fam.kidUserId);
+    assert.equal(rows.length, 2);
+    assert.ok(rows.every((r: any) => r.parentId === fam.parentId), "only the owner's rows exist");
+    assert.equal(rows.filter((r: any) => r.revokedAt === null).length, 1, "the re-grant superseded the first");
+  } finally {
+    await runtimeApp.close();
+    await closeDb(runtimeDb);
+  }
 });

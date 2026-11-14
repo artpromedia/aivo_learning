@@ -251,7 +251,7 @@
         },
         {
           "file": "test/family-consent-ownership.test.ts",
-          "minCases": 7
+          "minCases": 8
         },
         {
           "file": "test/fixture-lease-route.test.ts",
