@@ -55,12 +55,18 @@ export default function EditLearnerPage() {
   // What is on file, for the picker: a new date of birth moves the grade to
   // the one that date suggests, except when the grade on file is the
   // parent's explicit override, which stays until they ask for the
-  // suggestion. The grade source comes from the onboarding context (this
-  // guardian's own learner row, read back from identity-svc on that
-  // request); the family-svc detail read carries none, and the local detail
-  // read is used only when the context has no row for this learner.
+  // suggestion.
+  //
+  // Whether it is an override is taken ONLY from what identity-svc answered
+  // on the onboarding-context request (`canonicalGradeSources`). A context
+  // row and the learner record can hold the source of an earlier save, and
+  // the family-svc detail read carries none. `undefined` is "not known": the
+  // context is still loading, could not be read, or identity-svc did not
+  // answer for this learner. A grade that may be an override is kept like
+  // one, so the suggestion is then offered and never applied.
   const gradeOnFile = exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand);
-  const gradeSourceOnFile = (row?.gradeSource !== undefined ? row.gradeSource : learner.data.gradeSource) ?? null;
+  const gradeSourceOnFile = context.status === "success" ? context.data?.canonicalGradeSources?.[learnerId] : undefined;
+  const keepGradeOnFile = gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override";
   const dobState = readDob(dob);
   const dobOk = (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;
   const hasName = name.trim().length > 0;
@@ -132,7 +138,7 @@ export default function EditLearnerPage() {
           initialMode="changing"
           followDobSuggestion
           gradeOnFile={gradeOnFile}
-          gradeOnFileIsOverride={gradeSourceOnFile === "parent_override"}
+          keepGradeOnFile={keepGradeOnFile}
         />
 
         <div className="mt-6 flex items-center gap-3">

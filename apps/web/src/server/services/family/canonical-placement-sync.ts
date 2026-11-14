@@ -17,7 +17,8 @@
  *     fields, or says that they could not be read.
  * refreshGuardianPlacement is the first of these for the onboarding context,
  * which reads the same local rows (child settings takes the grade source
- * from it).
+ * from it); canonicalGradeSourcesOf gives that context the grade source of
+ * each learner as identity-svc answered it on that request.
  *
  * Read-time and fail-soft. When identity-svc is unconfigured, unreachable,
  * slow, or answers anything unexpected, there is NO canonical answer: local
@@ -248,11 +249,15 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
  * onboarding context): bring those rows up to date before they are read.
  * The same read-back, with the same scope and the same fail-soft rule: with
  * no canonical answer, or if anything here fails, the rows stay as they are.
- * Never throws.
+ * Returns the canonical answer it read (null when there was none), so the
+ * caller does not ask identity-svc twice. Never throws.
  */
-export async function refreshGuardianPlacement(db: Db, actor: { id: string; role: string; tenantId: string }): Promise<void> {
+export async function refreshGuardianPlacement(
+  db: Db,
+  actor: { id: string; role: string; tenantId: string },
+): Promise<CanonicalPlacements | null> {
   const canonical = await readCanonicalPlacements(actor);
-  if (!canonical) return;
+  if (!canonical) return null;
   try {
     const rows = await db
       .select()
@@ -262,6 +267,39 @@ export async function refreshGuardianPlacement(db: Db, actor: { id: string; role
   } catch {
     // Fail-soft: the caller reads the rows as they are.
   }
+  return canonical;
+}
+
+/**
+ * The recorded grade source of each of the actor's own canonical learners,
+ * by learner id, as identity-svc answered it on this request. Pure.
+ *
+ * Child settings must know whether the grade on file is the parent's
+ * explicit override before a new date of birth may move it, and only this
+ * answer says so for certain: a local row can be stale (it is refreshed on
+ * a read, and not at all for a co-guardian who is not the learner's parent
+ * in identity-svc), a learner known only to family-svc has no local row,
+ * and the family-svc detail read carries no grade source.
+ *
+ * `null` is identity-svc's own answer that no source is recorded. A record
+ * that does not state one, or states one this build does not recognize, is
+ * left OUT, so the client treats it as not known and keeps the grade (fail
+ * closed), as it does for a learner that is not in the answer at all.
+ *
+ * Returns null when there is no canonical answer or nothing to state.
+ */
+export function canonicalGradeSourcesOf(canonical: CanonicalPlacements | null): Record<string, GradeSource | null> | null {
+  if (!canonical) return null;
+  const out: Record<string, GradeSource | null> = {};
+  let any = false;
+  for (const [id, learner] of canonical) {
+    const source = learner.gradeSource;
+    if (source === null) out[id] = null;
+    else if (isGradeSource(source)) out[id] = source;
+    else continue;
+    any = true;
+  }
+  return any ? out : null;
 }
 
 /** The placement fields of the roster DTO. */

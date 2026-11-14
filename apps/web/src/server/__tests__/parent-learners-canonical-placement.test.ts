@@ -355,8 +355,15 @@ describe("GET /api/parent/onboarding-context reads the same rows", () => {
     );
     const { GET } = await import("@/app/api/parent/onboarding-context/route");
     const res = await GET();
-    const body = (await res.json()) as { data?: { learners: Array<Record<string, unknown>> } };
-    return { status: res.status, learners: body.data?.learners ?? [], listCalls: calls.filter((u) => u === `${IDENTITY}/api/users/learners`) };
+    const text = await res.text();
+    const body = JSON.parse(text) as { data?: { learners: Array<Record<string, unknown>>; canonicalGradeSources?: Record<string, string | null> } };
+    return {
+      status: res.status,
+      text,
+      data: body.data,
+      learners: body.data?.learners ?? [],
+      listCalls: calls.filter((u) => u === `${IDENTITY}/api/users/learners`),
+    };
   }
 
   it("carries the grade, grade source and flags of the last save, read back before the context is built", async () => {
@@ -379,6 +386,47 @@ describe("GET /api/parent/onboarding-context reads the same rows", () => {
     expect(got.status).toBe(200);
     expect(got.learners[0]).toMatchObject({ id: local.id, gradeLevel: "Grade 4", gradeSource: "parent_selected", needsDateOfBirth: false });
     expect(await storedRow(local.id)).toMatchObject({ grade: "Grade 4", gradeSource: "parent_selected", dateOfBirth: "2016-03-01" });
+    // No canonical answer: no grade source is vouched for, whatever the (possibly stale) row says.
+    expect(got.data).not.toHaveProperty("canonicalGradeSources");
+  });
+
+  // Child settings keeps a grade whose source it cannot tell, and tells it
+  // only from what identity-svc answered on this request: a row can be
+  // stale, and a learner with no local row has no row at all.
+  it("names the grade source identity-svc answered for each of the guardian's own learners, and for nobody else", async () => {
+    const local = await seedLocal();
+    const got = await getContext(identity([
+      canonicalLearner(local.id, { gradeLevel: "Grade 6", gradeSource: "parent_override" }),
+      canonicalLearner("fam-override", { gradeSource: "parent_override" }),
+      canonicalLearner("fam-confirmed"),
+      canonicalLearner("fam-no-source", { gradeSource: null }),
+      canonicalLearner("fam-unknown-source", { gradeSource: "made_up" }),
+      canonicalLearner("fam-other-tenant", { tenantId: `tenant-${crypto.randomUUID()}`, gradeSource: "parent_override" }),
+      canonicalLearner("fam-other-parent", { parentId: `parent-${crypto.randomUUID()}`, gradeSource: "parent_override" }),
+    ]));
+    expect(got.status).toBe(200);
+    expect(got.listCalls).toHaveLength(1);
+    // `learners` still lists only the learner that has a local row.
+    expect(got.learners.map((l) => [l.id, l.gradeSource])).toEqual([[local.id, "parent_override"]]);
+    expect(got.data?.canonicalGradeSources).toEqual({
+      [local.id]: "parent_override",
+      "fam-override": "parent_override",
+      "fam-confirmed": "suggested_confirmed",
+      "fam-no-source": null,
+    });
+    // Still no date of birth, and no local row is created for a learner the context only reads about.
+    expect(got.text).not.toContain("2018-06-04");
+    expect(got.text).not.toContain("dateOfBirth");
+    expect(await db.select().from(schema.learners).where(eq(schema.learners.tenantId, actor.tenantId))).toHaveLength(1);
+  });
+
+  it("does not ask identity-svc, and names no source, for an actor who is not a parent", async () => {
+    actor = { ...actor, role: "caregiver" };
+    await seedLocal();
+    const got = await getContext(identity([canonicalLearner("fam-override", { gradeSource: "parent_override" })]));
+    expect(got.status).toBe(200);
+    expect(got.listCalls).toEqual([]);
+    expect(got.data).not.toHaveProperty("canonicalGradeSources");
   });
 });
 

@@ -17,6 +17,7 @@ vi.mock("../identity-upstream", async (importOriginal) => {
 
 import {
   CANONICAL_READ_TIMEOUT_MS,
+  canonicalGradeSourcesOf,
   familyOnlyPlacement,
   placementPatch,
   readCanonicalPlacements,
@@ -306,5 +307,32 @@ describe("familyOnlyPlacement", () => {
 
   it("never carries the date of birth", () => {
     expect(JSON.stringify(familyOnlyPlacement(mine()))).not.toContain("2018-06-04");
+  });
+});
+
+describe("canonicalGradeSourcesOf", () => {
+  const placements = (...list: CanonicalLearner[]) => new Map(list.map((c) => [c.id, c]));
+
+  it("names the recorded source of each canonical learner, with or without a local row", () => {
+    const canonical = placements(
+      mine({ id: "l-override", gradeSource: "parent_override" }),
+      mine({ id: "l-confirmed", gradeSource: "suggested_confirmed" }),
+      mine({ id: "l-none", gradeSource: null }),
+    );
+    expect(canonicalGradeSourcesOf(canonical)).toEqual({
+      "l-override": "parent_override",
+      "l-confirmed": "suggested_confirmed",
+      "l-none": null,
+    });
+  });
+
+  it("leaves out a record that states no source or one this build does not know: not known is not 'none'", () => {
+    const canonical = placements(mine({ id: "l-unknown", gradeSource: "made_up" }), mine({ id: "l-absent", gradeSource: undefined }), mine({ id: "l-ok" }));
+    expect(canonicalGradeSourcesOf(canonical)).toEqual({ "l-ok": "suggested_confirmed" });
+  });
+
+  it("is null with no canonical answer, and when no record states a readable source", () => {
+    expect(canonicalGradeSourcesOf(null)).toBeNull();
+    expect(canonicalGradeSourcesOf(placements(mine({ id: "l-unknown", gradeSource: "made_up" })))).toBeNull();
   });
 });

@@ -584,6 +584,16 @@ export interface ParentOnboardingContext {
     responseMethod: string | null;
     deviceInteraction: string | null;
   }>;
+  /**
+   * The recorded grade source of each of this guardian's own learners as
+   * identity-svc answered it on this request, by learner id (also for a
+   * learner with no entry in `learners`: no local row, known only to
+   * family-svc); `null` means none is recorded. Absent, or without an entry
+   * for a learner, the source is NOT KNOWN, whatever a row's `gradeSource`
+   * says: child settings then keeps the grade on file instead of following
+   * a new date of birth.
+   */
+  canonicalGradeSources?: Record<ID, string | null>;
 }
 export const getParentOnboardingContext = () => call<ParentOnboardingContext>("/api/parent/onboarding-context");
 
