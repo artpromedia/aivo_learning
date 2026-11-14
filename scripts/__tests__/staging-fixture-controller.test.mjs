@@ -5787,6 +5787,106 @@ test("session.completed_alpha: a completed session that aged out of the parent S
   assert.equal(calls.lessonShellPrepare.length, prepares + 1);
 });
 
+// ── run 43622204165: the reused session sat at row 20 and two newer lesson
+// runs pushed it off before session-review tapped it. Converge now ends with
+// the published completed session as the NEWEST row (NEWEST-ROW invariant).
+
+/** Push `count` newer sessions for learner alpha (lesson flows of this or another lane). */
+const pushNewerSessions = (state, learnerId, count, prefix) => {
+  for (let i = 0; i < count; i++) {
+    state.lessonShellSessions.push({ sessionId: `${prefix}-${i}`, learnerId, tutorSlug: "nova", completed: false });
+  }
+};
+
+test("session.completed_alpha: a reused completed session at row 20 of the parent Sessions list is replaced on converge by the newest row", async () => {
+  const { api, state, calls, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(first.verification.status, "verified");
+  const learnerId = first.resolvedIds.learnerId;
+  pushNewerSessions(state, learnerId, 19, "newer");
+  const listedBefore = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.equal(listedBefore.length, 20);
+  assert.equal(listedBefore.indexOf(first.resolvedIds.sessionId), 19, "precondition: still listed, but as the 20th (bottom) row");
+
+  const prepares = calls.lessonShellPrepare.length;
+  const result = await runController(...opts("converge", api, { env }));
+  const converged = entryOf(result.manifest, "session.completed_alpha");
+  assert.equal(converged.verification.status, "verified", converged.verification.detail);
+  assert.equal(converged.action, "reset");
+  assert.equal(calls.lessonShellPrepare.length, prepares + 1, "exactly one fresh completed session");
+  assert.notEqual(converged.resolvedIds.sessionId, first.resolvedIds.sessionId, "the bottom-row session is NOT reused");
+  const listedAfter = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.equal(listedAfter[0], converged.resolvedIds.sessionId, "the published session heads the list");
+  assert.match(converged.verification.detail, /rank 1 of 20 listed, the newest row/);
+  assert.match(converged.verification.detail, /re-armed: the previous completed session was not the newest row/);
+  // The manifest's published-id contract is unchanged for session-review.yaml.
+  assert.equal(result.manifest.resolvedEnv.MAESTRO_SESSION_ID, converged.resolvedIds.sessionId);
+
+  // Two newer sessions (this run's lesson flow + a concurrent PR lane) can no
+  // longer push it off: the window still holds it with 17 rows to spare.
+  pushNewerSessions(state, learnerId, 2, "racing");
+  const listedLater = (await api.lessonShell.parentSessions(null, learnerId)).map((r) => r.id);
+  assert.equal(listedLater.indexOf(converged.resolvedIds.sessionId), 2);
+});
+
+test("session.completed_alpha: a completed session that is already the newest row is reused without a write", async () => {
+  const { api, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  assert.equal(first.verification.status, "verified");
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  const again = entryOf(
+    (await runController(...opts("converge", api, { env, only: ["parent.primary", "learner.alpha", "session.completed_alpha"] }))).manifest,
+    "session.completed_alpha",
+  );
+  assert.equal(again.verification.status, "verified", again.verification.detail);
+  assert.equal(again.action, "reused");
+  assert.equal(again.resolvedIds.sessionId, first.resolvedIds.sessionId);
+  assert.ok(!writes.some((w) => w.startsWith("lessonShell.")), `no lesson-shell write (recorded: ${writes.join(", ")})`);
+  assert.match(again.verification.detail, /rank 1 of \d+ listed, the newest row/);
+});
+
+test("session.completed_alpha: verify never writes and reports NOT ready while the newest completed session sits in the bottom rows", async () => {
+  const { api, state, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  const learnerId = first.resolvedIds.learnerId;
+  // Within the top 10: verify calls it ready (a read-only verb tolerates
+  // newer rows above it) and writes nothing.
+  pushNewerSessions(state, learnerId, 9, "upper");
+  let writes = armWriteTripwire(api);
+  let verify = entryOf((await runController(...opts("verify", api, { env }))).manifest, "session.completed_alpha");
+  assert.deepEqual(writes, [], "verify performs zero writes");
+  assert.equal(verify.verification.status, "verified", verify.verification.detail);
+  assert.equal(verify.resolvedIds.sessionId, first.resolvedIds.sessionId);
+  assert.match(verify.verification.detail, /rank 10 of \d+ listed, within the top 10/);
+
+  // Bottom rows: listed, completed, and still NOT ready — and still no write.
+  const made = await convergedFixture();
+  const firstB = entryOf((await runController(...opts("converge", made.api, { env: made.env }))).manifest, "session.completed_alpha");
+  pushNewerSessions(made.state, firstB.resolvedIds.learnerId, 19, "bottom");
+  const prepares = made.calls.lessonShellPrepare.length;
+  writes = armWriteTripwire(made.api);
+  verify = entryOf((await runController(...opts("verify", made.api, { env: made.env }))).manifest, "session.completed_alpha");
+  assert.deepEqual(writes, [], "verify performs zero writes");
+  assert.equal(made.calls.lessonShellPrepare.length, prepares);
+  assert.equal(verify.verification.status, "failed");
+  assert.match(verify.verification.detail, new RegExp(`\\(${firstB.resolvedIds.sessionId}\\) sits at rank 20 of the 20 session\\(s\\)`));
+  assert.match(verify.verification.detail, /below the top 10 it is 1 newer session\(s\) away from becoming untappable, so it is not ready/);
+  assert.match(verify.verification.detail, /verb=verify does not re-arm it/);
+});
+
+test("session.completed_alpha: a converge that does not hold learner.alpha.progress never re-arms the session", async () => {
+  const { api, state, calls, env } = await convergedFixture();
+  const first = entryOf((await runController(...opts("converge", api, { env }))).manifest, "session.completed_alpha");
+  pushNewerSessions(state, first.resolvedIds.learnerId, 12, "newer");
+  const prepares = calls.lessonShellPrepare.length;
+  const result = await runController(...opts("converge", api, { env, leaseResources: ["parent.roster"] }));
+  const entry = entryOf(result.manifest, "session.completed_alpha");
+  assert.equal(calls.lessonShellPrepare.length, prepares, "no lesson-shell write without the alias's lease");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /sits at rank 13 of/);
+  assert.match(entry.verification.detail, /learner\.alpha\.progress lease is not held, so it is not re-armed/);
+});
+
 const WEB_LANE_ALIASES = [
   // deploy-staging.yml "Converge the journey fixture manifest (web lane)" --only set
   "parent.primary",

@@ -153,6 +153,44 @@ is likewise limited to the verbs that re-arm mutable state (`provision`,
 whether a PIN is configured and fail the alias when none is. Do not waive
 readiness or create a completed baseline to make this fixture pass.
 
+### Completed session heads the parent Sessions list (`session.completed_alpha`)
+
+The `session-review` flow taps `sessions-row-<MAESTRO_SESSION_ID>` on the parent
+Sessions screen, which renders family-svc
+`GET /api/family/learners/:learnerId/sessions` — the learner's **20 most recent**
+lesson sessions by `startedAt`, newest first, with **no paging**. A completed
+session outside that window is real, complete and untappable. Every lesson
+flow of learner alpha (this run's lanes and any concurrent run) adds a row above
+it, so "listed somewhere in the 20" is not enough: run 43622204165 reused a
+session that sat at row 20 at seed time and two newer lesson runs pushed it off
+before `session-review` ran (41819158346 lost one the same way).
+
+**NEWEST-ROW invariant.** A MUTATING verb (`provision`, `converge`) that holds
+the alias's `learner.alpha.progress` lease always ends with a completed session
+that is the **newest row** of that list: it reuses the top row with no write
+when that row is itself completed (the summaries route proves completion), and
+otherwise prepares and completes ONE fresh lesson-shell session
+(`startedAt = now`, so it heads the list; `action: reset`, or `created` when
+learner alpha had no completed session). The run then has 19 rows of headroom
+for newer lesson sessions before the published row could leave the window. The
+cost is at most one extra completed session per converge (none when nothing
+newer was written since the last one); it does not touch the roster or
+transient-learner bounds, and the lesson completion claim stays exactly-once
+per session (the fresh session has its own claim). A mutating verb that does
+not hold `learner.alpha.progress` writes nothing and is judged like a read-only
+verb.
+
+**Read-only readiness.** `verify`, `preflight`, `reset`, `renew` and `cleanup`
+never prepare or complete a session. They publish the newest completed listed
+session and call it ready only while it sits within the **top 10** rows (at
+least 10 newer sessions of headroom); a session in the bottom half of the window
+fails with its rank and the number of newer sessions that would make it
+untappable, and the detail says the verb does not re-arm it. The manifest still
+publishes `sessionId` / `MAESTRO_SESSION_ID` exactly as before.
+
+The 20-row cap itself is a product limitation (parents cannot page to older
+sessions); the fixture works within it rather than around it.
+
 ## Verbs
 
 | verb | what it does | exit-code scope |
