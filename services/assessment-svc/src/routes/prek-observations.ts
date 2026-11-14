@@ -48,7 +48,7 @@ import {
   type PrekObservationSource,
 } from "@aivo/db";
 import type { AssessmentAuditEventType } from "../lib/audit.js";
-import { verifyJWT } from "@aivo/security";
+import { verifyJWT, matchesLegacyInternalSecret } from "@aivo/security";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import {
@@ -124,9 +124,10 @@ const K_SURFACE: ObservationSurface = {
 };
 
 function serviceTokenPresented(req: FastifyRequest): boolean {
-  const internalToken = process.env.INTERNAL_SERVICE_TOKEN;
   const presented = (req.headers as Record<string, unknown>)["x-service-token"];
-  return Boolean(internalToken && typeof presented === "string" && presented === internalToken);
+  // Constant-time, like every other assessment-svc receiver (SEC-2): an unset
+  // INTERNAL_SERVICE_TOKEN, an empty or a non-string header never matches.
+  return matchesLegacyInternalSecret(presented, process.env.INTERNAL_SERVICE_TOKEN);
 }
 
 async function authenticate(req: FastifyRequest, reply: FastifyReply): Promise<AuthClaims | null> {
