@@ -114,6 +114,36 @@ describe("mintServiceToken session-context preservation (round 9)", () => {
     expect(payload.auth_time).toBe(1_700_000_000);
   });
 
+  it("keeps a sponsor admin's canonical role instead of the shared web role (R7 per-request authority)", async () => {
+    const identityToken = (role: string) =>
+      new jose.SignJWT({ sub: "user-1", tenantId: "11111111-1111-1111-1111-111111111111", role, token_use: "access" })
+        .setProtectedHeader({ alg: "RS256" })
+        .setIssuedAt(1_700_000_000)
+        .setExpirationTime(1_700_000_900)
+        .setIssuer("aivo:identity-svc")
+        .sign(privateKey);
+    const mint = async (webRole: string, identityRole: string) => {
+      const token = await mintServiceToken({
+        userId: "user-1",
+        role: webRole,
+        tenantId: "11111111-1111-1111-1111-111111111111",
+        accessToken: await identityToken(identityRole),
+      } as SessionData);
+      return (await jose.jwtVerify(token!, publicKey, { issuer: "aivo:identity-svc" })).payload;
+    };
+    for (const sponsor of ["NONPROFIT_ADMIN", "FOUNDATION_ADMIN"]) {
+      const payload = await mint("district_admin", sponsor);
+      expect(payload.role).toBe(sponsor);
+      expect(payload.availableRoles).toEqual([sponsor]);
+    }
+    expect((await mint("district_admin", "DISTRICT_ADMIN")).role).toBe("DISTRICT_ADMIN");
+    // A stored token whose role does not map to the session's web role never
+    // decides the claim: the stand-in stays the session's own role.
+    expect((await mint("teacher", "PLATFORM_ADMIN")).role).toBe("TEACHER");
+    expect((await mint("teacher", "NONPROFIT_ADMIN")).role).toBe("TEACHER");
+    expect((await mint("parent", "SUPPORT")).role).toBe("PARENT");
+  });
+
   it("mints without invented context when the session holds no identity token", async () => {
     const token = await mintServiceToken({
       userId: "user-1",

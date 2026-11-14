@@ -64,6 +64,26 @@ function sessionContextClaims(accessToken: string | undefined): Record<string, u
   }
 }
 
+/**
+ * The canonical identity-svc role from the identity-issued access token on the
+ * session, only when it maps to the session's own web role (decode-only, same
+ * trust as sessionContextClaims). Null when there is no token, it is
+ * malformed, or its role does not map to `session.role`.
+ */
+function identityRoleClaim(session: SessionData): string | null {
+  const accessToken = session.accessToken;
+  if (!accessToken) return null;
+  try {
+    const parts = accessToken.split(".");
+    if (parts.length < 2) return null;
+    const payload = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8")) as { role?: unknown };
+    if (typeof payload.role !== "string") return null;
+    return mapIdentityRoleStrict(payload.role) === session.role ? payload.role : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function mintServiceToken(session: SessionData): Promise<string | null> {
   // Never for a "View As" session (red team 4 Nov 2026, S1): a stand-in copies
   // only sid/amr/acr, so it would turn a time-boxed, read-only impersonation
@@ -82,7 +102,15 @@ export async function mintServiceToken(session: SessionData): Promise<string | n
   // `requireDistrictAdmin`, which admits only DISTRICT_ADMIN/PLATFORM_ADMIN)
   // reject the stand-in with a 403 the moment the real 15m token expires and the
   // BFF falls back to minting this one. Lowercase `district_admin` !== enum.
-  const role = session.role.toUpperCase();
+  //
+  // Two identity roles share one web role (NONPROFIT_ADMIN / FOUNDATION_ADMIN
+  // → district_admin), so upper-casing alone would turn a sponsor admin's
+  // stand-in into DISTRICT_ADMIN, which identity-svc, admin-svc and billing-svc
+  // now refuse because it no longer matches users.role (per-request access-
+  // token authority, docs/security/access-token-authority.md). Use the role
+  // claim of the identity-issued token this session holds when it maps to the
+  // session's web role; it can never name a role the session does not have.
+  const role = identityRoleClaim(session) ?? session.role.toUpperCase();
   return new jose.SignJWT({
     sub: session.userId,
     tenantId,

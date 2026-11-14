@@ -69,11 +69,13 @@ customer). It never gains a role.
   session doors and the per-service tenant gates.
 - Clerk-side session revocation is not visible here; the AIVO account check
   (deactivation, role, tenant, membership) still applies to Clerk tokens.
-- Web BFF stand-in tokens copy the session's role in upper case. A sponsor
-  admin (`NONPROFIT_ADMIN` / `FOUNDATION_ADMIN`) is represented as
-  `district_admin` in the web session, so a stand-in minted for one claims
-  `DISTRICT_ADMIN`, which no longer matches `users.role` and is refused by
-  the three services. Identity-issued tokens are unaffected.
+- Web BFF stand-in tokens (`apps/web/src/lib/services/auth.ts`) take the
+  role claim of the identity-issued token the session holds when it maps to
+  the session's web role, else the web role in upper case. A sponsor admin
+  (`NONPROFIT_ADMIN` / `FOUNDATION_ADMIN`, `district_admin` in the web
+  session) therefore keeps its canonical role and is not refused; a session
+  with no stored identity token falls back to `DISTRICT_ADMIN` and is
+  refused by the three services until the user signs in again.
 
 Tests: `packages/security/tests/access-token-authority.test.ts`,
 `services/identity-svc/tests/access-token-authority.test.ts`,
