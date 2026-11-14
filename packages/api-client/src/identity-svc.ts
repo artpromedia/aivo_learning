@@ -5258,7 +5258,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** POST /api/district/whole-learner/policy/proposals/:id/{approve|reject} */
-        post: operations["postDistrictWholeLearnerPolicyDecision"];
+        post: operations["postDistrictWholeLearnerPolicyProposalApprove"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5275,7 +5275,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** POST /api/district/whole-learner/policy/proposals/:id/{approve|reject} */
-        post: operations["postDistrictWholeLearnerPolicyDecision"];
+        post: operations["postDistrictWholeLearnerPolicyProposalReject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -11516,7 +11516,7 @@ export interface operations {
             };
         };
     };
-    postDistrictWholeLearnerPolicyDecision: {
+    postDistrictWholeLearnerPolicyProposalApprove: {
         parameters: {
             query?: never;
             header?: never;
@@ -11590,7 +11590,7 @@ export interface operations {
             };
         };
     };
-    postDistrictWholeLearnerPolicyDecision: {
+    postDistrictWholeLearnerPolicyProposalReject: {
         parameters: {
             query?: never;
             header?: never;

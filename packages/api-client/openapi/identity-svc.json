@@ -6397,7 +6397,7 @@
     },
     "/api/district/whole-learner/policy/proposals/{id}/approve": {
       "post": {
-        "operationId": "postDistrictWholeLearnerPolicyDecision",
+        "operationId": "postDistrictWholeLearnerPolicyProposalApprove",
         "summary": "POST /api/district/whole-learner/policy/proposals/:id/{approve|reject}",
         "tags": [
           "Identity"
@@ -6484,7 +6484,7 @@
     },
     "/api/district/whole-learner/policy/proposals/{id}/reject": {
       "post": {
-        "operationId": "postDistrictWholeLearnerPolicyDecision",
+        "operationId": "postDistrictWholeLearnerPolicyProposalReject",
         "summary": "POST /api/district/whole-learner/policy/proposals/:id/{approve|reject}",
         "tags": [
           "Identity"
