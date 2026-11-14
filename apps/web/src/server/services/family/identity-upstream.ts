@@ -22,12 +22,18 @@ export type IdentityCall =
   | { kind: "unavailable" }
   | { kind: "response"; status: number; json: unknown; retryAfter: string | null };
 
-/** One JSON call to identity-svc with the actor's service token. Never throws. */
+/**
+ * One JSON call to identity-svc with the actor's service token. Never throws.
+ *
+ * `timeoutMs` bounds the wait for callers that can carry on without the
+ * answer (a read that only enriches): past it the call is `unavailable`.
+ * Saves leave it unset, so a slow write is never abandoned half-known here.
+ */
 export async function callIdentity(
   actor: { id: string; role: string },
   method: "GET" | "POST",
   segments: string[],
-  opts: { body?: unknown; headers?: Record<string, string> } = {},
+  opts: { body?: unknown; headers?: Record<string, string>; timeoutMs?: number } = {},
 ): Promise<IdentityCall> {
   const base = serviceBaseUrl("identity");
   if (!base) return { kind: "unconfigured" };
@@ -48,6 +54,7 @@ export async function callIdentity(
         ...(opts.headers ?? {}),
       },
       ...(opts.body !== undefined ? { body: JSON.stringify(opts.body) } : {}),
+      ...(opts.timeoutMs !== undefined ? { signal: AbortSignal.timeout(opts.timeoutMs) } : {}),
     });
   } catch {
     return { kind: "unavailable" };

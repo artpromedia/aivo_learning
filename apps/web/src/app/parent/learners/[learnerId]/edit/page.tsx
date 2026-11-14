@@ -55,10 +55,12 @@ export default function EditLearnerPage() {
   // What is on file, for the picker: a new date of birth moves the grade to
   // the one that date suggests, except when the grade on file is the
   // parent's explicit override, which stays until they ask for the
-  // suggestion. The family-svc detail read carries no grade source, so the
-  // onboarding context (this guardian's own learner row) answers for it.
+  // suggestion. The grade source comes from the onboarding context (this
+  // guardian's own learner row, read back from identity-svc on that
+  // request); the family-svc detail read carries none, and the local detail
+  // read is used only when the context has no row for this learner.
   const gradeOnFile = exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand);
-  const gradeSourceOnFile = learner.data.gradeSource ?? row?.gradeSource ?? null;
+  const gradeSourceOnFile = (row?.gradeSource !== undefined ? row.gradeSource : learner.data.gradeSource) ?? null;
   const dobState = readDob(dob);
   const dobOk = (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;
   const hasName = name.trim().length > 0;

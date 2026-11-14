@@ -11,6 +11,11 @@ import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 import { fetchOnboardingStages } from "@/server/services/family/onboarding-stages";
+import {
+  familyOnlyPlacement,
+  readCanonicalPlacements,
+  refreshLocalPlacement,
+} from "@/server/services/family/canonical-placement-sync";
 import { normalizeIepAnswer } from "@/lib/onboarding/exact-grade";
 import {
   ageFacts,
@@ -41,6 +46,10 @@ export const dynamic = "force-dynamic";
  * family-svc's `/api/family/activity-feed/:parentId` (returns `{learners:[{id,name}]}`) and
  * adapt it into the `Learner` envelope the FE expects. An unreachable or failing family-svc
  * is reported as `unavailable` so a local copy is never presented as the whole roster.
+ *
+ * family-svc's feed carries only `{id, name}`. The `age: 0` and `gradeBand: ""` set here are
+ * placeholders the contract requires, not facts: GET replaces them from the canonical record
+ * (familyOnlyPlacement) or marks the learner `placementUnavailable`.
  */
 type FamilyRoster =
   | { kind: "notConfigured" }
@@ -245,13 +254,21 @@ export async function GET() {
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
-    const rows = await db
+    const localRows = await db
       .select()
       .from(learners)
       .where(and(
         eq(learners.tenantId, auth.actor.tenantId),
         arrayContains(learners.guardianIds, [auth.actor.id]),
       ));
+    // Edits (child settings, grade confirmation, the school-year rollover)
+    // are written to identity-svc only; without this read-back the list kept
+    // the creation-time grade and age. ONE canonical read per request, made
+    // whether or not this guardian has local rows: it refreshes the local
+    // rows here and fills in the family-only learners below. Fail-soft: with
+    // no canonical answer (null) the local rows are served as they are.
+    const canonical = await readCanonicalPlacements(auth.actor);
+    const rows = await refreshLocalPlacement(db, auth.actor, localRows, canonical);
 
     const learnerIds = rows.map((row) => row.id);
     const ieps = learnerIds.length
@@ -284,7 +301,15 @@ export async function GET() {
     }
     if (fromFamily.kind === "ok") {
       const localIds = new Set(data.map((l) => l.id));
-      data.push(...fromFamily.learners.filter((l) => !localIds.has(l.id)));
+      // A family-only learner has no local row to read a grade or an age
+      // from. Its placement is the canonical one when identity-svc answered
+      // for it; otherwise it is marked `placementUnavailable`, so no surface
+      // prints the placeholders as "Age 0" or an empty grade.
+      data.push(
+        ...fromFamily.learners
+          .filter((l) => !localIds.has(l.id))
+          .map((l) => ({ ...l, ...familyOnlyPlacement(canonical?.get(l.id)) })),
+      );
     }
 
     // OD-2 §1: the canonical onboarding stage per learner, from the one

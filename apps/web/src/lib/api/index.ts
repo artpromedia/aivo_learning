@@ -613,8 +613,10 @@ export interface LearnerProfileUpdate {
  * validates `dateOfBirth` / `gradeLevel` with the same shared rules as the
  * create (docs/onboarding/dob-grade-wire-contract.md, "Editing later").
  * Adding a date clears `needsDateOfBirth`; a grade change records its source
- * against the date on file. Note: this does not refresh the web's local
- * learner copy — callers re-read the learner or the onboarding context.
+ * against the date on file. The save writes identity-svc only: the web's
+ * local learner copy catches up on the next roster read
+ * (GET /api/parent/learners copies the canonical grade, its provenance, the
+ * name and the date of birth back), so callers re-read the roster.
  */
 export const updateLearner = (id: ID, input: LearnerProfileUpdate) =>
   viaServiceWrite<{ success?: boolean }, { success: boolean }>(

@@ -125,6 +125,15 @@ export interface Learner {
   needsDateOfBirth?: boolean;
   /** Under 13 on the date of birth, or no date on file (safe default). */
   requiresParentConsent?: boolean;
+  /**
+   * Parent roster only: this learner's grade and age could not be read. The
+   * learner is known only to family-svc (no local row) and identity-svc gave
+   * no usable placement for it. `age` (0) and `gradeBand` ("") are then
+   * placeholders, never facts about the learner, and the placement fields
+   * above are absent: surfaces say "not available" instead of printing them,
+   * and nothing may be inferred from them.
+   */
+  placementUnavailable?: boolean;
 }
 
 export type LearnerGradeSource =

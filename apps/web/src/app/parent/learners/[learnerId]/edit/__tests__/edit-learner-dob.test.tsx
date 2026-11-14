@@ -269,6 +269,26 @@ describe("edit learner — date of birth and grade", () => {
     expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 4", dateOfBirth: "2018-06-04" });
   });
 
+  it("the onboarding context's grade source is the current one: a stale override on the learner record does not stop the follow", async () => {
+    // The context row is read back from identity-svc on its own request; the
+    // local detail read can still hold the source of an earlier save.
+    getLearner.mockResolvedValue({
+      status: "success",
+      data: { id: "L1", firstName: "Maya", gradeBand: "g35", gradeLevel: "Grade 4", gradeSource: "parent_override", needsDateOfBirth: false },
+    });
+    getParentOnboardingContext.mockResolvedValue({
+      status: "success",
+      data: { learners: [{ id: "L1", zip: "94110", country: "US", gradeSource: "suggested_confirmed" }] },
+    });
+    view = await renderWithIntl(<EditLearnerPage />);
+    await flush();
+    await enterDob("4", "6", "2018");
+    await flush();
+    expect(q('[data-testid="grade-confirm"]')?.getAttribute("aria-pressed")).toBe("true");
+    await act(async () => save().click());
+    expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 2", dateOfBirth: "2018-06-04" });
+  });
+
   it("the parent of an override can still ask for the suggestion, which is then selected", async () => {
     getLearner.mockResolvedValue({
       status: "success",
