@@ -246,39 +246,55 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
 
   // Integration regression: the B05 rewrite of the generic plan route selects
   // through resolvePlanContentPacks instead of main's pickDefaultPackForBand.
-  // A grade-1/2 learner of a tutor with no exact grade-1/2 pack falls back to
-  // the K-2 group, where the PRE_K packs come first in the refs; they must
-  // not lead that fallback.
-  it("a pinned grade 1 or 2 learner never resolves a PRE_K pack first, for any tutor", () => {
-    for (const [tutorKey] of listTutorDefinitions()) {
-      for (const band of ["K", "1", "2"]) {
-        const candidates = resolvePlanContentPacks(tutorKey, undefined, band, DENY);
-        if (candidates.length === 0) continue;
-        assert.ok(!isPreKBand(candidates[0]!.pack.gradeBand), `${tutorKey}@${band} led with ${candidates[0]!.pack.id}`);
-        const firstPreK = candidates.findIndex((c) => isPreKBand(c.pack.gradeBand));
-        const lastNonPreK = candidates.map((c) => !isPreKBand(c.pack.gradeBand) && c.source.startsWith("default:")).lastIndexOf(true);
-        if (firstPreK >= 0) assert.ok(lastNonPreK < firstPreK, `${tutorKey}@${band}: every non-PreK default leads every PreK pack`);
+  // The resolver's band-group fallback (recorded as-is in the K12-4 ledger)
+  // lists the PRE_K packs ahead of the K-2 packs for a grade 1/2 learner of a
+  // tutor with no exact grade pack; the route must still not serve them.
+  it("the generic plan route never serves a PRE_K pack to a K, grade 1 or grade 2 learner of any tutor", async () => {
+    const app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
+    });
+    registerTutorSessionRoutes(app, {} as any);
+    let checked = 0;
+    try {
+      for (const [tutorKey, def] of listTutorDefinitions()) {
+        for (const gradeBand of ["K", "1", "2"]) {
+          if (!def.gradeBands.includes(gradeBand as never)) continue;
+          // Only where a non-PreK candidate exists for this band (else the
+          // route's honest fallback is the only pack there is).
+          if (!resolvePlanContentPacks(tutorKey, undefined, gradeBand, DENY).some((c) => !isPreKBand(c.pack.gradeBand))) continue;
+          const res = await app.inject({
+            method: "POST",
+            url: `/api/tutors/${tutorKey}/plan`,
+            payload: { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", consentRecordId: CONSENT, gradeBand },
+          });
+          if (res.statusCode !== 200) continue; // consent / level refusals are other suites' concern
+          const ref = res.json().contentPackRef as { id: string; gradeBand: string };
+          assert.ok(!isPreKBand(ref.gradeBand), `${tutorKey} grade ${gradeBand} was planned from ${ref.id}`);
+          checked += 1;
+        }
       }
+    } finally {
+      await app.close();
     }
+    assert.ok(checked >= 20, `too few tutor/grade plans exercised (${checked})`);
   });
 
-  it("the generic plan route never serves a PRE_K pack to a grade 1 learner of a tutor without a grade 1 pack", async () => {
+  it("the generic plan route serves spark's K-2 pack, not its PRE_K pack, to a grade 1 learner", async () => {
     const app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
       (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
     });
     registerTutorSessionRoutes(app, {} as any);
     try {
-      for (const gradeBand of ["1", "2"]) {
-        const res = await app.inject({
-          method: "POST",
-          url: "/api/tutors/spark/plan",
-          payload: { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", consentRecordId: CONSENT, gradeBand },
-        });
-        assert.equal(res.statusCode, 200, res.body);
-        const ref = res.json().contentPackRef as { id: string; gradeBand: string };
-        assert.ok(!isPreKBand(ref.gradeBand), `grade ${gradeBand} was planned from ${ref.id}`);
-      }
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/tutors/spark/plan",
+        payload: { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", consentRecordId: CONSENT, gradeBand: "1" },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+      assert.equal(res.json().contentPackSource, "authored");
+      assert.equal(res.json().contentPackRef.gradeBand, "K");
     } finally {
       await app.close();
     }
