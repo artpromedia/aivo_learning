@@ -30,8 +30,12 @@ describe("web handoffs service and session routes", () => {
     expect(await readHandoff(owner, handoff.id, db)).toEqual(handoff);
     expect(await readHandoff({ ...owner, tenantId: "forged" }, handoff.id, db)).toBeNull();
   });
-  it.each(["/teacher/quizzes/q/submissions/s?learner=l", "/teacher/review-queue?pendingOnly=1", "/therapist/iep-input/r?learner=l", "/teacher/access"])("accepts the approved destination %s", async (destination) => {
+  it.each(["/teacher/quizzes/q/submissions/s?learner=l", "/teacher/review-queue?pendingOnly=1", "/therapist/iep-input/r?learner=l", "/teacher/access", "/teacher/syllabus?versionId=5b0c8c7e-1f1c-4a55-9d0f-2a4b8f6f0a11"])("accepts the approved destination %s", async (destination) => {
     expect((await create(request({ destination }))).status).toBe(201);
+  });
+  // The curriculum deep link is version-bound: no bare page, no extra or foreign query.
+  it.each(["/teacher/syllabus", "/teacher/syllabus?versionId=", "/teacher/syllabus?versionId=a&next=/admin", "/teacher/syllabus?tab=mine", "/teacher/syllabus/x?versionId=a"])("rejects the unbound curriculum destination %s", async (destination) => {
+    expect((await create(request({ destination }))).status).toBe(400);
   });
   it.each([null, 4, "", "https://evil.test/teacher/access", "//evil.test/teacher/access", "/teacher/access#hash", "/teacher/../admin", "/teacher/access\\evil", "/admin", "/teacher/access?x=" + "a".repeat(512)])("rejects an invalid destination %j with 400", async (destination) => {
     const response = await create(request({ destination }));

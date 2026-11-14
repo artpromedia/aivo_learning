@@ -2434,6 +2434,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               weekStart: targetBundle.weeklyPlan.weekStart,
               weekEnd: targetBundle.weeklyPlan.weekEnd,
               objectiveIndex: targetBundle.weeklyPlan.selectedObjective?.index ?? null,
+              // SG07: evidence binds to the plan objective's stable id and
+              // wording digest under this revision, not to the position.
+              planObjectiveId: targetBundle.weeklyPlan.selectedObjective?.planObjectiveId ?? null,
+              objectiveContentHash: targetBundle.weeklyPlan.selectedObjective?.objectiveContentHash ?? null,
               objectiveId: targetBundle.weeklyPlan.selectedObjective?.id ?? null,
               objectiveText: targetBundle.weeklyPlan.selectedObjective?.text ?? null,
             },

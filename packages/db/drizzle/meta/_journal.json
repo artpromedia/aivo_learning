@@ -2766,6 +2766,41 @@
       "when": 1794499200000,
       "tag": "0394_baseline_finalization_state",
       "breakpoints": true
+    },
+    {
+      "idx": 395,
+      "version": "7",
+      "when": 1794585600000,
+      "tag": "0395_curriculum_version_revision",
+      "breakpoints": true
+    },
+    {
+      "idx": 396,
+      "version": "7",
+      "when": 1794585601000,
+      "tag": "0396_curriculum_ingestion_fidelity",
+      "breakpoints": true
+    },
+    {
+      "idx": 397,
+      "version": "7",
+      "when": 1794585602000,
+      "tag": "0397_curriculum_link_intents",
+      "breakpoints": true
+    },
+    {
+      "idx": 398,
+      "version": "7",
+      "when": 1794585603000,
+      "tag": "0398_weekly_plan_objective_ids",
+      "breakpoints": true
+    },
+    {
+      "idx": 399,
+      "version": "7",
+      "when": 1794585604000,
+      "tag": "0399_pacing_application_receipts",
+      "breakpoints": true
     }
   ]
 }

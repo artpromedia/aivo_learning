@@ -3,99 +3,70 @@
 /**
  * Review editor (teacher.curriculum.review.*) for a parsed draft version.
  *
- * Loads the real version detail, edits units in local state, and saves via
- * api.saveCurriculumVersionUnits (array order = orderIndex). Standards render
- * their catalogue validationStatus as dot+text chips (never color-only);
- * invalid codes surface catalogue suggestions from validationEvidence. Units
- * parsed with confidence < 0.7 get an amber left border PLUS the
- * review.lowConfidence sentence. Publishing runs through PublishSheet.
+ * Revision-bound (CONTRACT.md §1). The editor holds two things: the saved
+ * copy the server last acknowledged (`snapshot`, with its revision) and what
+ * is on screen (`draft`). The difference between them is the unsaved state.
+ *
+ *   • Save writes title + units in one compare-and-set request and replaces
+ *     the snapshot from the SAVE RESPONSE — never from a refetch, which could
+ *     put older server content over newer typing.
+ *   • Save & check saves, then validates the revision that save returned.
+ *   • Publish is off while there are unsaved edits, while a save or check is
+ *     running, and while a conflict is unresolved; it always names the saved
+ *     revision (see PublishSheet).
+ *   • A 409 revision_conflict stays on screen until the teacher chooses.
+ *   • Unsaved edits are also kept in this browser, keyed by version and base
+ *     revision, and offered back on return.
+ *
+ * Standards render their catalogue validationStatus as dot+text chips (never
+ * color-only). Units parsed with confidence < 0.7 get an amber left border
+ * PLUS the review.lowConfidence sentence.
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useErrorText } from "@/lib/errors/useErrorText";
 import { ArrowDown, ArrowLeft, ArrowUp, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import * as api from "@/lib/api";
-import type { CurriculumVersionUnit } from "@/lib/api";
-import { useResult } from "@/lib/api/useResult";
+import {
+  getTeacherCurriculumDetail,
+  revisionConflictOf,
+  saveCurriculumContent,
+  validateCurriculumRevision,
+  type DraftRevision,
+  type FieldDiff,
+  type RevisionConflict,
+  type TeacherCurriculumDetail,
+  type TeacherCurriculumUnit,
+  type TeacherCurriculumVersion,
+} from "@/lib/api/teacher-curriculum";
 import { cn } from "@/lib/cn";
+import { useErrorText } from "@/lib/errors/useErrorText";
+import { formatDate, formatDateTime } from "@/lib/time";
+import { useUnsavedGuard } from "@/components/hooks/useUnsavedGuard";
 import { Badge, Button, Card, Input, Label, useToast, type BadgeTone } from "@/components/primitives";
-import { ErrorState, Loading } from "@/components/states";
+import { FormErrorBanner } from "@/components/states";
+import {
+  adoptSavedIdentity,
+  clearLocalDrafts,
+  compareDrafts,
+  contentSignature,
+  countEdits,
+  nextKey,
+  objectiveChanged,
+  readLocalDraft,
+  toEditable,
+  toPayload,
+  writeLocalDraft,
+  type DiffLabels,
+  type EditableDraft,
+  type EditableObjective,
+  type EditableStandard,
+  type EditableUnit,
+  type LocalDraft,
+} from "./draft-model";
 import { PublishSheet, type PublishOutcome } from "./PublishSheet";
+import { LeaveDialog, LocalDraftOffer, RevisionConflictPanel } from "./RevisionPanels";
+import { ObjectiveSource, ObjectiveStatuses, SourceSummary, TeacherConstraints } from "./SourceReview";
 import { ChipListEditor, isEditableVersionStatus, subjectLabel, textareaClass, versionStatusChip } from "./shared";
-import { formatDate } from "@/lib/time";
-
-// ---------- local editable model ----------
-
-interface EditableStandard {
-  key: string;
-  code: string;
-  validationStatus: "valid" | "invalid" | "pending";
-  suggestions: string[];
-}
-
-interface EditableObjective {
-  key: string;
-  text: string;
-  requirement: string;
-  cognitiveLevel: string | null;
-  standards: EditableStandard[];
-}
-
-interface EditableUnit {
-  key: string;
-  termNumber: number;
-  title: string;
-  durationWeeks: number;
-  topics: string[];
-  vocabulary: string[];
-  pacingStart: string | null;
-  pacingEnd: string | null;
-  confidence: number | null;
-  objectives: EditableObjective[];
-}
-
-let keySeq = 0;
-const nextKey = () => `k${++keySeq}`;
-
-function toEditable(units: CurriculumVersionUnit[]): EditableUnit[] {
-  return [...units]
-    .sort((a, b) => a.termNumber - b.termNumber || a.orderIndex - b.orderIndex)
-    .map((u) => ({
-      key: u.id || nextKey(),
-      termNumber: u.termNumber,
-      title: u.title,
-      durationWeeks: u.durationWeeks,
-      topics: u.topics ?? [],
-      vocabulary: u.vocabulary ?? [],
-      pacingStart: u.pacingStart,
-      pacingEnd: u.pacingEnd,
-      confidence: u.confidence,
-      objectives: [...(u.objectives ?? [])]
-        .sort((a, b) => a.orderIndex - b.orderIndex)
-        .map((o) => ({
-          key: o.id || nextKey(),
-          text: o.text,
-          requirement: o.requirement,
-          cognitiveLevel: o.cognitiveLevel,
-          standards: (o.standards ?? []).map((s) => ({
-            key: s.id || nextKey(),
-            code: s.code,
-            validationStatus:
-              s.validationStatus === "valid" || s.validationStatus === "invalid"
-                ? s.validationStatus
-                : "pending",
-            suggestions: Array.isArray((s.validationEvidence as { suggestions?: unknown[] })?.suggestions)
-              ? ((s.validationEvidence as { suggestions?: unknown[] }).suggestions ?? [])
-                  .map((c) =>
-                    typeof c === "string" ? c : String((c as { code?: unknown })?.code ?? ""),
-                  )
-                  .filter(Boolean)
-                  .slice(0, 3)
-              : [],
-          })),
-        })),
-    }));
-}
 
 function standardChip(
   status: EditableStandard["validationStatus"],
@@ -106,59 +77,434 @@ function standardChip(
   return { tone: "neutral", label: t("review.pendingName") };
 }
 
-// ---------- component ----------
-
-export interface ReviewEditorProps {
-  versionId: string;
-  onBack: () => void;
-  /** A publish persisted — the caller should jump to the Published tab. */
-  onPublished: () => void;
+/** The copy the server last acknowledged. */
+interface Snapshot {
+  version: TeacherCurriculumVersion;
+  /** null = this backend reports no draft revision (checking and publishing stay off). */
+  revision: DraftRevision | null;
+  validatedRevision: number | null;
+  saved: EditableDraft;
 }
 
-export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorProps) {
+interface StoredContent {
+  version: TeacherCurriculumVersion;
+  units: TeacherCurriculumUnit[];
+  validatedRevision: number | null;
+}
+
+interface ConflictState {
+  currentRevision: DraftRevision;
+  /** The server's own comparison, used when the local one finds nothing. */
+  serverDiff: FieldDiff[];
+  /** The stored content — held for comparison, applied only on the teacher's choice. */
+  stored: StoredContent | null;
+  storedState: "ready" | "loading" | "error";
+}
+
+/** Runs `action` now when there is nothing unsaved; otherwise asks first. */
+export type LeaveRequest = (action: () => void) => void;
+
+export interface ReviewEditorProps {
+  /** The loaded version detail (VersionView owns the read). */
+  detail: TeacherCurriculumDetail;
+  onBack: () => void;
+  /** A publish persisted for this version id. */
+  onPublished: (versionId: string) => void;
+  /** Lets the workspace route its own exits (tabs, intake) through the leave decision. */
+  leaveRequestRef?: React.MutableRefObject<LeaveRequest | null>;
+}
+
+export function ReviewEditor({ detail, onBack, onPublished, leaveRequestRef }: ReviewEditorProps) {
   const t = useTranslations("teacher.curriculum");
   const tsn = useTranslations("subjectNames");
-  const errorText = useErrorText();
   const tc = useTranslations("common");
+  const errorText = useErrorText();
   const { toast } = useToast();
+  const versionId = detail.version.id;
 
-  const detail = useResult(() => api.getCurriculumVersion(versionId), [versionId]);
-  const [units, setUnits] = React.useState<EditableUnit[]>([]);
-  const [versionTitle, setVersionTitle] = React.useState("");
-  const [saving, setSaving] = React.useState(false);
-  const [validating, setValidating] = React.useState(false);
+  const [snapshot, setSnapshot] = React.useState<Snapshot>(() => ({
+    version: detail.version,
+    revision: detail.revision,
+    validatedRevision: detail.validatedRevision,
+    saved: { title: detail.version.title, units: toEditable(detail.units) },
+  }));
+  const [draft, setDraft] = React.useState<EditableDraft>(snapshot.saved);
+  // An unsaved copy kept on this device, offered back before anything else.
+  const [offer, setOffer] = React.useState<LocalDraft | null>(() => {
+    if (!detail.revision) return null;
+    const local = readLocalDraft(versionId);
+    if (!local) return null;
+    return contentSignature({ title: local.title, units: local.units }) === contentSignature(snapshot.saved)
+      ? null
+      : local;
+  });
+  const [phase, setPhase] = React.useState<"idle" | "saving" | "validating">("idle");
+  const [conflict, setConflict] = React.useState<ConflictState | null>(null);
+  const [saveError, setSaveError] = React.useState<string | null>(null);
   const [catalogueDown, setCatalogueDown] = React.useState(false);
+  const [statusesStale, setStatusesStale] = React.useState(false);
   const [publishOpen, setPublishOpen] = React.useState(false);
+  const [keptLocally, setKeptLocally] = React.useState(false);
+  const [leaveSaving, setLeaveSaving] = React.useState(false);
+
+  // Latest values for the async commands; one command runs at a time.
+  const draftRef = React.useRef(draft);
+  draftRef.current = draft;
+  const snapshotRef = React.useRef(snapshot);
+  snapshotRef.current = snapshot;
+  const blockedRef = React.useRef(false);
+  blockedRef.current = conflict !== null || offer !== null;
+  const busyRef = React.useRef(false);
+  const hintId = React.useId();
+
+  const editCount = React.useMemo(() => countEdits(snapshot.saved, draft), [snapshot.saved, draft]);
+  const dirty = editCount > 0;
+  const guard = useUnsavedGuard(dirty);
 
   React.useEffect(() => {
-    if (detail.status === "success" && detail.data) {
-      setUnits(toEditable(detail.data.units));
-      setVersionTitle(String(detail.data.version.title ?? ""));
+    if (!leaveRequestRef) return;
+    leaveRequestRef.current = guard.request;
+    return () => {
+      leaveRequestRef.current = null;
+    };
+  }, [leaveRequestRef, guard.request]);
+
+  // Local draft persistence: curriculum-draft:${versionId}:${revision.id}.
+  React.useEffect(() => {
+    if (offer) return; // an undecided copy is left exactly as it was found
+    const revision = snapshot.revision;
+    if (!revision) return;
+    if (!dirty) {
+      clearLocalDrafts(versionId);
+      setKeptLocally(false);
+      return;
     }
-  }, [detail.status, detail.data]);
+    setKeptLocally(writeLocalDraft(versionId, revision, draft));
+  }, [offer, dirty, draft, snapshot.revision, versionId]);
 
-  if (detail.status === "loading") return <Loading label={tc("states.loading")} />;
-  if (detail.status === "error" || !detail.data) {
-    return (
-      <ErrorState
-        onRetry={detail.reload}
-        refText={detail.error?.ref ? tc("states.errorRef", { ref: detail.error.ref }) : undefined}
-      />
+  const diffLabels = React.useMemo<DiffLabels>(
+    () => ({
+      title: t("intake.titleLabel"),
+      unit: (n) => t("conflict.fieldUnit", { n }),
+      unitTitle: (n) => `${t("conflict.fieldUnit", { n })} · ${t("review.unitTitle")}`,
+      unitWeeks: (n) => `${t("conflict.fieldUnit", { n })} · ${t("review.duration")}`,
+      unitTerm: (n) => `${t("conflict.fieldUnit", { n })} · ${t("conflict.fieldTerm")}`,
+      unitTopics: (n) => `${t("conflict.fieldUnit", { n })} · ${t("review.topics")}`,
+      unitVocabulary: (n) => `${t("conflict.fieldUnit", { n })} · ${t("review.vocabulary")}`,
+      objective: (unit, n) => t("conflict.fieldObjective", { unit, n }),
+      standards: (unit, n) => `${t("conflict.fieldObjective", { unit, n })} · ${t("review.standards")}`,
+    }),
+    [t],
+  );
+
+  const conflictDiff = React.useMemo<FieldDiff[]>(() => {
+    if (!conflict) return [];
+    if (!conflict.stored) return conflict.serverDiff;
+    const local = compareDrafts(
+      draft,
+      { title: conflict.stored.version.title, units: toEditable(conflict.stored.units) },
+      diffLabels,
     );
-  }
+    return local.length > 0 ? local : conflict.serverDiff;
+  }, [conflict, draft, diffLabels]);
 
-  const version = detail.data.version;
-  const editable = isEditableVersionStatus(String(version.status));
-  const chip = versionStatusChip(String(version.status), t);
+  const offerDiff = React.useMemo<FieldDiff[]>(
+    () => (offer ? compareDrafts({ title: offer.title, units: offer.units }, snapshot.saved, diffLabels) : []),
+    [offer, snapshot.saved, diffLabels],
+  );
 
-  // Server-truth standard states (drive the publish acknowledgement gate).
-  const serverStandards = detail.data.units.flatMap((u) =>
-    u.objectives.flatMap((o) => o.standards),
-  );
-  const hasPendingStandards = serverStandards.some(
-    (s) => s.validationStatus !== "valid" && s.validationStatus !== "invalid",
-  );
-  const hasInvalidStandards = serverStandards.some((s) => s.validationStatus === "invalid");
+  /* ------------------------------ conflict ------------------------------ */
+
+  const loadStored = async () => {
+    setConflict((cur) => (cur ? { ...cur, storedState: "loading" } : cur));
+    const fresh = await getTeacherCurriculumDetail(versionId);
+    setConflict((cur) => {
+      if (!cur) return cur;
+      const data = fresh.status === "success" ? fresh.data : null;
+      if (!data || !data.revision) return { ...cur, storedState: "error" };
+      return {
+        currentRevision: data.revision,
+        serverDiff: data.revision.number === cur.currentRevision.number ? cur.serverDiff : [],
+        stored: { version: data.version, units: data.units, validatedRevision: data.validatedRevision },
+        storedState: "ready",
+      };
+    });
+  };
+
+  const openConflict = (found: RevisionConflict) => {
+    setPublishOpen(false);
+    setConflict({
+      currentRevision: found.currentRevision,
+      serverDiff: found.diff,
+      stored: found.stored,
+      storedState: found.stored ? "ready" : "loading",
+    });
+    // The 409 did not carry the stored copy: read it to compare. It is held, not applied.
+    if (!found.stored) void loadStored();
+  };
+
+  const keepMine = () => {
+    if (!conflict?.stored) return;
+    const mine = draftRef.current;
+    const storedUnits = toEditable(conflict.stored.units, mine.units);
+    setSnapshot({
+      version: conflict.stored.version,
+      revision: conflict.currentRevision,
+      validatedRevision: conflict.stored.validatedRevision,
+      saved: { title: conflict.stored.version.title, units: storedUnits },
+    });
+    setDraft({ title: mine.title, units: adoptSavedIdentity(mine.units, storedUnits) });
+    setConflict(null);
+    setSaveError(null);
+  };
+
+  const takeTheirs = () => {
+    if (!conflict?.stored) return;
+    const saved = { title: conflict.stored.version.title, units: toEditable(conflict.stored.units) };
+    setSnapshot({
+      version: conflict.stored.version,
+      revision: conflict.currentRevision,
+      validatedRevision: conflict.stored.validatedRevision,
+      saved,
+    });
+    setDraft(saved);
+    clearLocalDrafts(versionId);
+    setConflict(null);
+    setSaveError(null);
+  };
+
+  /* ---------------------------- local draft offer ----------------------- */
+
+  const restoreOffer = () => {
+    if (!offer) return;
+    const savedUnits = toEditable(detail.units, offer.units);
+    setSnapshot((cur) => ({ ...cur, saved: { title: cur.saved.title, units: savedUnits } }));
+    setDraft({ title: offer.title, units: adoptSavedIdentity(offer.units, savedUnits) });
+    setOffer(null);
+  };
+
+  const discardOffer = () => {
+    clearLocalDrafts(versionId);
+    setOffer(null);
+  };
+
+  /* --------------------------------- save ------------------------------- */
+
+  /** Backend without draft revisions: the two older writes, then a re-read. */
+  const saveWithoutRevision = async (base: Snapshot, sent: EditableDraft): Promise<boolean> => {
+    const title = sent.title.trim();
+    if (title && title !== base.version.title) {
+      const meta = await api.updateCurriculumVersionMeta(versionId, { title });
+      if (meta.status !== "success" || !meta.data) {
+        setSaveError(errorText(meta.error, t("review.saveFailed")));
+        return false;
+      }
+    }
+    const units = toPayload(sent.units).map((u) => ({
+      termNumber: u.termNumber,
+      orderIndex: u.orderIndex,
+      title: u.title,
+      durationWeeks: u.durationWeeks,
+      topics: u.topics,
+      vocabulary: u.vocabulary,
+      pacingStart: u.pacingStart,
+      pacingEnd: u.pacingEnd,
+      confidence: u.confidence,
+      objectives: u.objectives.map((o) => ({
+        text: o.text,
+        requirement: o.requirement,
+        cognitiveLevel: o.cognitiveLevel,
+        standards: o.standards,
+      })),
+    }));
+    const written = await api.saveCurriculumVersionUnits(versionId, units);
+    if (written.status !== "success" || !written.data) {
+      setSaveError(errorText(written.error, t("review.saveFailed")));
+      return false;
+    }
+    const fresh = await getTeacherCurriculumDetail(versionId);
+    if (fresh.status === "success" && fresh.data) {
+      const saved = { title: fresh.data.version.title, units: toEditable(fresh.data.units, sent.units) };
+      setSnapshot({
+        version: fresh.data.version,
+        revision: fresh.data.revision,
+        validatedRevision: fresh.data.validatedRevision,
+        saved,
+      });
+      setDraft((cur) => (cur === sent ? saved : { title: cur.title, units: adoptSavedIdentity(cur.units, saved.units) }));
+    } else {
+      setSnapshot((cur) => ({ ...cur, saved: sent }));
+    }
+    return true;
+  };
+
+  /** Saves exactly what is on screen. Resolves with the acknowledged revision. */
+  const save = async (): Promise<{ ok: boolean; revision: DraftRevision | null }> => {
+    const failed = { ok: false, revision: null };
+    if (busyRef.current || blockedRef.current) return failed;
+    const base = snapshotRef.current;
+    const sent = draftRef.current;
+    if (sent.units.length === 0) {
+      // The server stores a plan with at least one unit.
+      setSaveError(t("review.needsUnit"));
+      return failed;
+    }
+    busyRef.current = true;
+    setPhase("saving");
+    setSaveError(null);
+    try {
+      if (!base.revision) {
+        const ok = await saveWithoutRevision(base, sent);
+        if (ok) toast(t("review.savedToast"), { tone: "success" });
+        return { ok, revision: null };
+      }
+      const title = sent.title.trim();
+      const result = await saveCurriculumContent(versionId, {
+        expectedRevision: base.revision.number,
+        ...(title ? { title } : {}),
+        units: toPayload(sent.units),
+      });
+      if (result.status === "success" && result.data) {
+        const saved = { title: result.data.version.title, units: toEditable(result.data.units, sent.units) };
+        // The snapshot comes from this response. Typing that continued while
+        // the request was in flight stays on screen as new unsaved edits.
+        setSnapshot({
+          version: result.data.version,
+          revision: result.data.revision,
+          validatedRevision: result.data.validatedRevision,
+          saved,
+        });
+        setDraft((cur) => (cur === sent ? saved : { title: cur.title, units: adoptSavedIdentity(cur.units, saved.units) }));
+        setStatusesStale(false);
+        toast(t("review.savedRevisionToast", { revision: result.data.revision.number }), { tone: "success" });
+        return { ok: true, revision: result.data.revision };
+      }
+      const found = revisionConflictOf(result);
+      if (found) {
+        openConflict(found);
+        return failed;
+      }
+      setSaveError(
+        result.status === "success" ? t("review.saveUnacknowledged") : errorText(result.error, t("review.saveFailed")),
+      );
+      return failed;
+    } finally {
+      busyRef.current = false;
+      setPhase("idle");
+    }
+  };
+
+  /* ------------------------------- validate ----------------------------- */
+
+  /** After a check: take the re-read statuses of the SAME revision; text on screen is not replaced. */
+  const refreshStatuses = async (revision: DraftRevision, validatedRevision: number | null) => {
+    const fresh = await getTeacherCurriculumDetail(versionId);
+    const data = fresh.status === "success" ? fresh.data : null;
+    if (!data) {
+      setSnapshot((cur) => (cur.revision?.number === revision.number ? { ...cur, validatedRevision } : cur));
+      setStatusesStale(true);
+      return;
+    }
+    if (!data.revision || data.revision.number !== revision.number) {
+      // The draft was saved somewhere else in between: the teacher decides.
+      if (data.revision) {
+        openConflict({
+          message: "",
+          currentRevision: data.revision,
+          diff: [],
+          stored: { version: data.version, units: data.units, validatedRevision: data.validatedRevision },
+        });
+      }
+      return;
+    }
+    const saved = { title: data.version.title, units: toEditable(data.units, snapshotRef.current.saved.units) };
+    setSnapshot({
+      version: data.version,
+      revision: data.revision,
+      validatedRevision: data.validatedRevision ?? validatedRevision,
+      saved,
+    });
+    setDraft((cur) => ({ title: cur.title, units: adoptSavedIdentity(cur.units, saved.units) }));
+    setStatusesStale(false);
+  };
+
+  const check = async (revision: DraftRevision) => {
+    if (busyRef.current || blockedRef.current) return;
+    busyRef.current = true;
+    setPhase("validating");
+    try {
+      const result = await validateCurriculumRevision(versionId, revision.number);
+      if (result.status === "success" && result.data) {
+        if (!result.data.catalogueAvailable) {
+          setCatalogueDown(true);
+          return;
+        }
+        setCatalogueDown(false);
+        toast(t("review.validatedToast", { valid: result.data.valid, invalid: result.data.invalid }), {
+          tone: "success",
+        });
+        await refreshStatuses(revision, result.data.validatedRevision);
+        return;
+      }
+      const found = revisionConflictOf(result);
+      if (found) {
+        openConflict(found);
+        return;
+      }
+      toast(errorText(result.error, tc("states.errorToast")), { tone: "error" });
+    } finally {
+      busyRef.current = false;
+      setPhase("idle");
+    }
+  };
+
+  /** Save first, then validate the revision the save returned. */
+  const saveAndCheck = async () => {
+    if (busyRef.current || blockedRef.current) return;
+    if (countEdits(snapshotRef.current.saved, draftRef.current) === 0) {
+      if (snapshotRef.current.revision) await check(snapshotRef.current.revision);
+      return;
+    }
+    const outcome = await save();
+    if (outcome.ok && outcome.revision) await check(outcome.revision);
+  };
+
+  /* --------------------------------- leave ------------------------------ */
+
+  const saveAndLeave = async () => {
+    setLeaveSaving(true);
+    const outcome = await save();
+    setLeaveSaving(false);
+    if (outcome.ok) guard.discard();
+    else guard.keepEditing();
+  };
+
+  const discardAndLeave = () => {
+    clearLocalDrafts(versionId);
+    setDraft(snapshotRef.current.saved);
+    guard.discard();
+  };
+
+  /* -------------------------------- publish ----------------------------- */
+
+  const onPublishOutcome = (outcome: PublishOutcome) => {
+    setPublishOpen(false);
+    clearLocalDrafts(versionId);
+    if (outcome.status === "SCHEDULED_ASSIGNMENTS") {
+      toast(t("publish.scheduledToast", { date: formatDate(outcome.effectiveFrom) }), { tone: "success" });
+    } else if (outcome.status === "ACTIVE") {
+      toast(t("publish.publishedToast", { count: outcome.count }), { tone: "success" });
+    } else {
+      // The server named no assignment state: say what is known, no more.
+      toast(t("publish.receiptToast"));
+    }
+    onPublished(outcome.versionId);
+  };
+
+  /* -------------------------------- editing ----------------------------- */
+
+  const setUnits = (update: (units: EditableUnit[]) => EditableUnit[]) =>
+    setDraft((cur) => ({ ...cur, units: update(cur.units) }));
 
   const patchUnit = (key: string, patch: Partial<EditableUnit>) =>
     setUnits((prev) => prev.map((u) => (u.key === key ? { ...u, ...patch } : u)));
@@ -177,6 +523,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
       ...prev,
       {
         key: nextKey(),
+        id: null,
         termNumber: prev.length > 0 ? prev[prev.length - 1].termNumber : 1,
         title: "",
         durationWeeks: 1,
@@ -185,6 +532,9 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
         pacingStart: null,
         pacingEnd: null,
         confidence: null,
+        termLabel: undefined,
+        startDate: undefined,
+        endDate: undefined,
         objectives: [],
       },
     ]);
@@ -193,133 +543,149 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
     setUnits((prev) =>
       prev.map((u) =>
         u.key === unitKey
-          ? {
-              ...u,
-              objectives: u.objectives.map((o) => (o.key === objKey ? { ...o, ...patch } : o)),
-            }
+          ? { ...u, objectives: u.objectives.map((o) => (o.key === objKey ? { ...o, ...patch } : o)) }
           : u,
       ),
     );
 
-  const save = async () => {
-    setSaving(true);
-    // Version title travels via the meta PATCH; units via the units PUT.
-    const trimmedTitle = versionTitle.trim();
-    if (trimmedTitle && trimmedTitle !== String(version.title ?? "")) {
-      const metaR = await api.updateCurriculumVersionMeta(versionId, { title: trimmedTitle });
-      if (metaR.status !== "success" || !metaR.data) {
-        setSaving(false);
-        toast(errorText(metaR.error, tc("validation.saveFailed")), { tone: "error" });
-        return;
-      }
-    }
-    const payload = units.map((u, i) => ({
-      termNumber: u.termNumber,
-      orderIndex: i, // array order is the order
-      title: u.title,
-      durationWeeks: u.durationWeeks,
-      topics: u.topics,
-      vocabulary: u.vocabulary,
-      pacingStart: u.pacingStart,
-      pacingEnd: u.pacingEnd,
-      confidence: u.confidence,
-      objectives: u.objectives
-        .filter((o) => o.text.trim())
-        .map((o) => ({
-          text: o.text,
-          requirement: o.requirement,
-          cognitiveLevel: o.cognitiveLevel,
-          standards: o.standards.map((s) => s.code),
-        })),
-    }));
-    const r = await api.saveCurriculumVersionUnits(versionId, payload);
-    setSaving(false);
-    if (r.status === "success" && r.data) {
-      toast(t("review.savedToast"), { tone: "success" });
-      detail.reload(); // edits re-open validation server-side — re-sync chips
-    } else {
-      toast(errorText(r.error, tc("validation.saveFailed")), { tone: "error" });
-    }
-  };
+  /* --------------------------------- render ----------------------------- */
 
-  const validate = async () => {
-    setValidating(true);
-    const r = await api.validateCurriculumStandards(versionId);
-    setValidating(false);
-    if (r.status === "success" && r.data) {
-      if (!r.data.catalogueAvailable) {
-        setCatalogueDown(true);
-        return;
-      }
-      setCatalogueDown(false);
-      toast(t("review.validatedToast", { valid: r.data.valid, invalid: r.data.invalid }), {
-        tone: "success",
-      });
-      detail.reload();
-    } else {
-      toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
-    }
-  };
+  const version = snapshot.version;
+  const revision = snapshot.revision;
+  const units = draft.units;
+  const editable = isEditableVersionStatus(version.status) && offer === null;
+  const chip = versionStatusChip(version.status, t);
+  const busy = phase !== "idle";
+  const blocked = conflict !== null || offer !== null;
+  const checkedOnRevision = revision !== null && snapshot.validatedRevision === revision.number;
 
-  const onPublishOutcome = (outcome: PublishOutcome) => {
-    setPublishOpen(false);
-    if (outcome.status === "SCHEDULED_ASSIGNMENTS") {
-      toast(t("publish.scheduledToast", { date: formatDate(outcome.effectiveFrom) }), {
-        tone: "success",
-      });
-    } else {
-      toast(t("publish.publishedToast", { count: outcome.count }), { tone: "success" });
-    }
-    onPublished();
-  };
+  // Server-truth standard states of the SAVED copy (drive the publish acknowledgement gate).
+  const savedStandards = snapshot.saved.units.flatMap((u) => u.objectives.flatMap((o) => o.standards));
+  const hasPendingStandards = savedStandards.some((s) => s.validationStatus === "pending");
+  const hasInvalidStandards = savedStandards.some((s) => s.validationStatus === "invalid");
+
+  const canSave = editable && dirty && !busy && !blocked;
+  const canCheck = editable && !busy && !blocked && revision !== null;
+  const canPublish = editable && !dirty && !busy && !blocked && revision !== null;
+  const publishHint = conflict
+    ? t("conflict.blocked")
+    : offer
+      ? t("localDraft.blocked")
+      : revision === null
+        ? t("review.noRevision")
+        : dirty
+          ? t("review.publishHintDirty")
+          : null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-review-state={conflict ? "conflict" : dirty ? "dirty" : phase}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Button
             variant="ghost"
             size="sm"
             shape="rounded"
-            onClick={onBack}
+            onClick={() => guard.request(onBack)}
             leftIcon={<ArrowLeft className="size-4" aria-hidden />}
           >
             {tc("actions.back")}
           </Button>
-          <h2 className="min-w-0 truncate font-heading text-xl font-bold text-ink">
-            {t("review.title")}
-          </h2>
+          <h2 className="min-w-0 truncate font-heading text-xl font-bold text-ink">{t("review.title")}</h2>
           <Badge tone={chip.tone} dot>{chip.label}</Badge>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            shape="rounded"
-            loading={validating}
-            onClick={validate}
-            leftIcon={<ShieldCheck className="size-4" aria-hidden />}
-            disabled={!editable}
-          >
-            {validating ? t("review.validating") : t("review.validate")}
-          </Button>
-          <Button size="sm" shape="rounded" loading={saving} onClick={save} disabled={!editable}>
-            {tc("actions.save")}
-          </Button>
-          <Button
-            variant="dark"
-            size="sm"
-            shape="rounded"
-            onClick={() => setPublishOpen(true)}
-            disabled={!editable}
-          >
-            {t("publish.cta")}
-          </Button>
+        <div className="flex flex-col items-end gap-1">
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" shape="rounded" loading={phase === "saving"} onClick={() => void save()} disabled={!canSave}>
+              {tc("actions.save")}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              shape="rounded"
+              loading={phase === "validating"}
+              onClick={() => void saveAndCheck()}
+              leftIcon={<ShieldCheck className="size-4" aria-hidden />}
+              disabled={!canCheck}
+            >
+              {phase === "validating"
+                ? t("review.validating")
+                : dirty
+                  ? t("review.saveAndCheck")
+                  : t("review.validate")}
+            </Button>
+            <Button
+              variant="dark"
+              size="sm"
+              shape="rounded"
+              onClick={() => {
+                if (canPublish) setPublishOpen(true);
+              }}
+              disabled={!canPublish}
+              aria-describedby={publishHint ? hintId : undefined}
+            >
+              {t("publish.cta")}
+            </Button>
+          </div>
+          {publishHint && (
+            <p id={hintId} className="text-xs font-bold text-muted-strong">
+              {publishHint}
+            </p>
+          )}
         </div>
       </div>
 
+      {revision && (
+        <p className="text-xs font-bold text-muted-strong" data-saved-revision={revision.number}>
+          {revision.savedAt
+            ? t("review.savedRevision", { revision: revision.number, date: formatDateTime(revision.savedAt) })
+            : t("review.savedRevisionNoDate", { revision: revision.number })}
+          {" · "}
+          {checkedOnRevision
+            ? t("review.checkedOnRevision", { revision: revision.number })
+            : t("review.notCheckedOnRevision", { revision: revision.number })}
+        </p>
+      )}
+
+      {offer && revision && (
+        <LocalDraftOffer
+          storedAt={offer.storedAt}
+          baseRevision={offer.baseRevision.number}
+          currentRevision={revision.number}
+          diff={offerDiff}
+          onRestore={restoreOffer}
+          onDiscard={discardOffer}
+        />
+      )}
+
+      {conflict && (
+        <RevisionConflictPanel
+          revision={conflict.currentRevision.number}
+          diff={conflictDiff}
+          stored={conflict.storedState}
+          onRetryStored={() => void loadStored()}
+          onKeepMine={keepMine}
+          onTakeTheirs={takeTheirs}
+        />
+      )}
+
+      {saveError && <FormErrorBanner title={t("review.notSavedTitle")}>{saveError}</FormErrorBanner>}
+
+      {dirty && !offer && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-unsaved-edits={editCount}
+          className="rounded-input border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800"
+        >
+          {revision
+            ? t("review.unsavedBanner", { count: editCount, revision: revision.number })
+            : t("review.unsavedBannerNoRevision", { count: editCount })}{" "}
+          {revision && (keptLocally ? t("review.keptLocally") : t("review.notKeptLocally"))}
+        </div>
+      )}
+
       {/* Draft banner — the plan is saved but not teaching yet. */}
-      {editable && (
+      {editable && !dirty && !conflict && (
         <div
           role="status"
           className="rounded-input border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-800"
@@ -337,34 +703,40 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
         </div>
       )}
 
+      {statusesStale && (
+        <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-sm font-bold text-muted-strong">
+          {t("review.statusesStale")}
+        </div>
+      )}
+
+      {detail.source && <SourceSummary source={detail.source} />}
+
       <Card padding="sm" className="flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">
           <Label htmlFor="review-version-title">{t("intake.titleLabel")}</Label>
           <Input
             id="review-version-title"
-            value={versionTitle}
+            value={draft.title}
             disabled={!editable}
-            onChange={(e) => setVersionTitle(e.target.value)}
+            onChange={(e) => {
+              const title = e.target.value;
+              setDraft((cur) => ({ ...cur, title }));
+            }}
           />
         </div>
         <div className="flex flex-wrap items-center gap-1.5 pb-2">
-          <Badge tone="teal" dot>{subjectLabel(String(version.subject), t, tsn)}</Badge>
-          {version.gradeLevel != null && <Badge tone="neutral">{String(version.gradeLevel)}</Badge>}
-          {version.academicYear != null && (
-            <Badge tone="neutral">{String(version.academicYear)}</Badge>
-          )}
-          <Badge tone="neutral">v{String(version.versionNumber)}</Badge>
+          <Badge tone="teal" dot>{subjectLabel(version.subject, t, tsn)}</Badge>
+          {version.gradeLevel != null && <Badge tone="neutral">{version.gradeLevel}</Badge>}
+          {version.academicYear != null && <Badge tone="neutral">{version.academicYear}</Badge>}
+          <Badge tone="neutral">v{version.versionNumber}</Badge>
         </div>
       </Card>
 
       {units.map((unit, index) => {
         const lowConfidence = unit.confidence != null && unit.confidence < 0.7;
+        const statedDates = [unit.startDate, unit.endDate].filter((d): d is string => Boolean(d)).map((d) => formatDate(d));
         return (
-          <Card
-            key={unit.key}
-            padding="sm"
-            className={cn(lowConfidence && "border-l-4 border-l-amber-400")}
-          >
+          <Card key={unit.key} padding="sm" className={cn(lowConfidence && "border-l-4 border-l-amber-400")}>
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="grid flex-1 gap-3 sm:grid-cols-[minmax(0,1fr)_90px_90px]">
                 <div>
@@ -384,17 +756,11 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                     min={1}
                     value={String(unit.durationWeeks)}
                     disabled={!editable}
-                    onChange={(e) =>
-                      patchUnit(unit.key, {
-                        durationWeeks: Math.max(1, Number(e.target.value) || 1),
-                      })
-                    }
+                    onChange={(e) => patchUnit(unit.key, { durationWeeks: Math.max(1, Number(e.target.value) || 1) })}
                   />
                 </div>
                 <div>
-                  <Label htmlFor={`unit-term-${unit.key}`}>
-                    {t("review.term", { n: unit.termNumber })}
-                  </Label>
+                  <Label htmlFor={`unit-term-${unit.key}`}>{t("review.term", { n: unit.termNumber })}</Label>
                   <Input
                     id={`unit-term-${unit.key}`}
                     type="number"
@@ -403,9 +769,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                     value={String(unit.termNumber)}
                     disabled={!editable}
                     onChange={(e) =>
-                      patchUnit(unit.key, {
-                        termNumber: Math.min(4, Math.max(1, Number(e.target.value) || 1)),
-                      })
+                      patchUnit(unit.key, { termNumber: Math.min(4, Math.max(1, Number(e.target.value) || 1)) })
                     }
                   />
                 </div>
@@ -440,6 +804,13 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                 </button>
               </div>
             </div>
+
+            {(unit.termLabel || statedDates.length > 0) && (
+              <p className="mt-2 text-xs font-bold text-muted-strong">
+                {t("source.statedInFile")}{" "}
+                {[unit.termLabel, statedDates.join(" – ")].filter(Boolean).join(" · ")}
+              </p>
+            )}
 
             {lowConfidence && (
               <p className="mt-2 text-sm font-bold text-amber-700">
@@ -477,9 +848,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
 
             <div className="mt-3">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-extrabold text-slate-700">
-                  {t("review.objectives")}
-                </span>
+                <span className="text-sm font-extrabold text-slate-700">{t("review.objectives")}</span>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -492,10 +861,15 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                         ...unit.objectives,
                         {
                           key: nextKey(),
+                          id: null,
                           text: "",
                           requirement: "required",
                           cognitiveLevel: null,
                           standards: [],
+                          sourceAnchor: undefined,
+                          catalogueStatus: undefined,
+                          skillMatchStatus: undefined,
+                          teacherConstraints: undefined,
                         },
                       ],
                     })
@@ -507,10 +881,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
 
               <div className="flex flex-col gap-2.5">
                 {unit.objectives.map((obj) => (
-                  <div
-                    key={obj.key}
-                    className="rounded-input border border-default bg-surface/50 p-3"
-                  >
+                  <div key={obj.key} className="rounded-input border border-default bg-surface/50 p-3" data-objective-id={obj.id ?? ""}>
                     <div className="flex items-start gap-2">
                       <textarea
                         rows={2}
@@ -524,9 +895,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                         type="button"
                         disabled={!editable}
                         onClick={() =>
-                          patchUnit(unit.key, {
-                            objectives: unit.objectives.filter((o) => o.key !== obj.key),
-                          })
+                          patchUnit(unit.key, { objectives: unit.objectives.filter((o) => o.key !== obj.key) })
                         }
                         aria-label={`${tc("actions.remove")}: ${obj.text || t("review.objectives")}`}
                         className="grid size-9 shrink-0 place-items-center rounded-md border border-default bg-card text-error hover:bg-red-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -534,6 +903,14 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                         <Trash2 className="size-4" aria-hidden />
                       </button>
                     </div>
+
+                    <ObjectiveStatuses
+                      catalogueStatus={obj.catalogueStatus}
+                      skillMatchStatus={obj.skillMatchStatus}
+                      stale={objectiveChanged(snapshot.saved, unit.key, obj)}
+                    />
+                    <TeacherConstraints lines={obj.teacherConstraints} />
+                    <ObjectiveSource versionId={versionId} objectiveId={obj.id} anchor={obj.sourceAnchor} />
 
                     <div className="mt-2">
                       <Label htmlFor={`obj-standards-${obj.key}`} className="mb-1.5">
@@ -573,12 +950,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                                         patchObjective(unit.key, obj.key, {
                                           standards: obj.standards.map((x) =>
                                             x.key === s.key
-                                              ? {
-                                                  ...x,
-                                                  code: sug,
-                                                  validationStatus: "pending",
-                                                  suggestions: [],
-                                                }
+                                              ? { ...x, code: sug, validationStatus: "pending", suggestions: [] }
                                               : x,
                                           ),
                                         })
@@ -603,12 +975,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                             patchObjective(unit.key, obj.key, {
                               standards: [
                                 ...obj.standards,
-                                {
-                                  key: nextKey(),
-                                  code,
-                                  validationStatus: "pending",
-                                  suggestions: [],
-                                },
+                                { key: nextKey(), code, validationStatus: "pending", suggestions: [] },
                               ],
                             });
                           }}
@@ -636,16 +1003,31 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
         </Button>
       </div>
 
-      {publishOpen && (
+      {publishOpen && canPublish && revision && (
         <PublishSheet
           open
           onClose={() => setPublishOpen(false)}
           versionId={versionId}
+          revision={revision}
+          checkedOnRevision={checkedOnRevision}
           hasPendingStandards={hasPendingStandards}
           hasInvalidStandards={hasInvalidStandards}
           onPublished={onPublishOutcome}
+          onConflict={openConflict}
         />
       )}
+
+      <LeaveDialog
+        open={guard.confirming}
+        editCount={editCount}
+        revision={revision ? revision.number : null}
+        keptLocally={keptLocally}
+        canSave={!blocked && !busy}
+        saving={leaveSaving}
+        onSaveAndLeave={() => void saveAndLeave()}
+        onStay={guard.keepEditing}
+        onDiscard={discardAndLeave}
+      />
     </div>
   );
 }

@@ -39,10 +39,28 @@ Output is a scope-&-sequence in the exact shape
             }
         ],
     }
+
+Source fidelity (syllabus → classroom alignment, SG02/SG03), all additive:
+
+- A term heading the document states ("Term 2", "Spring Semester") is a
+  term boundary. Units stay in the term they are written under, in order;
+  nothing is redistributed. Only a document that states no terms is split
+  evenly across the requested ``term_count`` (``term_boundaries`` says
+  ``"explicit"``, ``"inferred"`` or ``"single"``).
+- Each unit carries its ``source_span`` and ``heading``, the dates the
+  document states for it, the teacher's method / material lines
+  (``teacher_constraints``) and, per objective, where it sits in the text
+  (``objective_anchors``; ``None`` when it could not be placed — never
+  guessed). Offsets are code points into the normalised input.
+- ``coverage`` lists what was not carried into the units (``omitted``):
+  a list longer than its bound, a source unit the model left out, a chunk
+  the model returned nothing for. Nothing is dropped without an entry.
 """
 
 from __future__ import annotations
 
+import datetime as _dt
+import itertools
 import logging
 import re
 from collections.abc import Callable
@@ -199,6 +217,102 @@ _STOPWORDS = frozenset(
 )  # fmt: skip
 
 _DEFAULT_MAX_CHARS = 12000
+
+#: Bump when the parse of the same text can change (recorded on the draft).
+TERM_PARSER_VERSION = "term-syllabus-parser/2026-11-10.1"
+
+#: Bounds on one unit's lists. Reaching one adds a ``coverage.omitted``
+#: entry — a list is never cut short silently.
+MAX_OBJECTIVES_PER_UNIT = 60
+MAX_CODES_PER_UNIT = 60
+MAX_TOPICS_PER_UNIT = 40
+MAX_VOCABULARY_PER_UNIT = 60
+MAX_CONSTRAINTS_PER_UNIT = 24
+MAX_CONSTRAINT_CHARS = 400
+MAX_OMITTED_ENTRIES = 60
+#: The model's own per-unit list bounds (``TERM_PARSE_RESPONSE_SCHEMA``).
+MODEL_MAX_OBJECTIVES = 12
+MODEL_MAX_TOPICS = 12
+MODEL_MAX_CODES = 24
+MODEL_MAX_VOCABULARY = 24
+
+# ── explicit term boundaries ─────────────────────────────────────────────
+_TERM_WORD = r"(?:term|semester|trimester|quarter|half[- ]term)"
+_TERM_ORDINALS = {
+    "one": 1, "first": 1, "i": 1, "two": 2, "second": 2, "ii": 2, "three": 3, "third": 3,
+    "iii": 3, "four": 4, "fourth": 4, "iv": 4, "five": 5, "fifth": 5, "v": 5, "six": 6,
+    "sixth": 6, "vi": 6,
+}  # fmt: skip
+_TERM_ORDINAL = r"(?:\d{1,2}|" + "|".join(sorted(_TERM_ORDINALS, key=len, reverse=True)) + r")"
+_TERM_SEASON = r"(?:autumn|fall|winter|spring|summer|michaelmas|lent|easter|trinity)"
+# A term heading is a line of its own: the term designator, then nothing or
+# a ':' / '-' / '(' / ',' introduced remainder ('Term 2 (Jan 5 - Mar 27)').
+# A sentence that merely starts with one ('Term 2 begins on ...', 'Quarter 1
+# report cards go home ...') is not a heading.
+_TERM_HEADING_RE = re.compile(
+    r"(?im)^[ \t]*(?:#{1,6}[ \t]*)?(?P<label>(?:"
+    + _TERM_WORD
+    + r"[ \t]*#?[ \t]*(?P<num_after>"
+    + _TERM_ORDINAL
+    + r")|(?P<num_before>"
+    + _TERM_ORDINAL
+    + r")[ \t]+"
+    + _TERM_WORD
+    + r"|"
+    + _TERM_SEASON
+    + r"[ \t]+"
+    + _TERM_WORD
+    + r")(?![A-Za-z0-9])(?:[ \t]+\d{4}(?:[/\-\u2013]\d{2,4})?)?"
+    r"(?:[ \t]*[:\-\u2013\u2014(,|][^\n]{0,100})?)[ \t]*$"
+)
+
+# ── teacher method / material constraints ────────────────────────────────
+# Labels under which a teacher states HOW the unit must be taught or WHAT it
+# must be taught with. The line is kept verbatim as a constraint; it is
+# never rewritten, and never read as an instruction to this service.
+_CONSTRAINT_LABEL = (
+    r"(?:(?:teaching|instructional|required)\s+)?(?:methods?|approach(?:es)?|strateg(?:y|ies)"
+    r"|sequence|procedures?)"
+    r"|(?:(?:required|core|key|class)\s+)?(?:materials?|resources?|texts?|textbooks?|readings?"
+    r"|supplies|equipment|manipulatives)"
+    r"|(?:lab(?:oratory)?\s+)?safety(?:\s+(?:rules?|conditions?|requirements?))?"
+    r"|(?:(?:formative|summative)\s+)?assessments?(?:\s+(?:conditions?|methods?|restrictions?|notes?))?"
+    r"|teacher\s+(?:notes?|instructions?|directions?)|instructions?|directions?|notes?"
+    r"|differentiation|accommodations|activit(?:y|ies)|calculators?|constraints?|requirements?"
+)
+_CONSTRAINT_LINE_RE = re.compile(
+    r"(?i)^[ \t]*" + _LINE_BULLET + r"(?P<label>" + _CONSTRAINT_LABEL + r")[ \t]*"
+    r"(?::|[\u2013\u2014]|[ \t]-[ \t])[ \t]*(?P<body>.*)$"
+)
+_CONSTRAINT_HEADING_RE = re.compile(
+    r"(?i)^[ \t]*" + _LINE_BULLET + r"(?P<label>" + _CONSTRAINT_LABEL + r")[ \t]*:?[ \t]*$"
+)
+
+# ── stated dates ─────────────────────────────────────────────────────────
+_MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3, "apr": 4, "april": 4,
+    "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7, "aug": 8, "august": 8, "sep": 9,
+    "sept": 9, "september": 9, "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12,
+    "december": 12,
+}  # fmt: skip
+_MONTH_RE = r"(?:" + "|".join(sorted(_MONTHS, key=len, reverse=True)) + r")"
+_DATE_TOKEN_RE = re.compile(
+    r"(?i)(?<![\w/\-])(?:"
+    r"(?P<iso_y>\d{4})-(?P<iso_m>\d{2})-(?P<iso_d>\d{2})"
+    r"|(?P<mon_a>" + _MONTH_RE + r")\.?[ \t]+(?P<day_a>\d{1,2})(?:st|nd|rd|th)?(?!\d)"
+    r"(?:,?[ \t]+(?P<year_a>\d{4}))?"
+    r"|(?P<day_b>\d{1,2})(?:st|nd|rd|th)?[ \t]+(?P<mon_b>" + _MONTH_RE + r")\b\.?"
+    r"(?:,?[ \t]+(?P<year_b>\d{4}))?"
+    r"|(?P<n1>\d{1,2})/(?P<n2>\d{1,2})/(?P<n3>\d{2}|\d{4})"
+    r")(?![\w/])"
+)
+_DATE_LABEL_RE = re.compile(r"(?i)^[ \t]*(?:[-*•][ \t]*)?(?:dates?|week\s+of|when)\s*[:\-]?\s+")
+_DATE_RANGE_JOIN_RE = re.compile(r"(?i)^\s*(?:-|\u2013|\u2014|to|through|thru|until|till)\s*$")
+#: Longest stretch a single unit's stated dates may span, and how far from
+#: today a stated year may be: a date outside these is content ('the 1939-
+#: 1945 war'), not the unit's calendar.
+_MAX_UNIT_DAYS = 200
+_MAX_YEAR_DISTANCE = 5
 
 # ── model-serving-svc admission bounds ───────────────────────────────────
 # Every request built here fits the plane's DEFAULT limits (the mirrored
@@ -412,10 +526,12 @@ def _is_section_heading(line: str) -> bool:
     return all(w[0].isupper() or w.casefold() in _MINOR_WORDS for w in alpha)
 
 
-def _extract_unit_fields(block: str) -> tuple[list[str], list[list[str]], list[str]]:
+def _extract_unit_fields(block: str) -> dict:
     """The unit's objectives, each objective's own codes (index-aligned),
-    and every code of the unit (unit level, so a unit with codes but no
-    objectives keeps them).
+    every code of the unit (unit level, so a unit with codes but no
+    objectives keeps them) and each objective's ``(start, end)`` offsets
+    inside ``block`` — as ``{"objectives", "objective_codes", "codes",
+    "anchors", "dropped"}`` (``dropped`` counts what a bound left out).
 
     Objectives: an objectives heading ('Learning objectives', 'SWBAT:',
     'I can statements') opens a list whose items are objectives; the list
@@ -511,7 +627,12 @@ def _extract_unit_fields(block: str) -> tuple[list[str], list[list[str]], list[s
                     loose.append((code, line_no, item))
 
     _attach_loose_codes(objectives, loose)
-    return _finalise(objectives, all_codes)
+    line_starts: list[int] = []
+    pos = 0
+    for line in lines:
+        line_starts.append(pos)
+        pos += len(line) + 1
+    return _finalise(objectives, all_codes, line_starts)
 
 
 def _code_context(line: str, pos: int, label: re.Match[str] | None) -> str:
@@ -594,11 +715,10 @@ def _attach_loose_codes(objectives: list[_Objective], loose: list[tuple[str, int
             o.codes.append(code)
 
 
-def _finalise(
-    objectives: list[_Objective], all_codes: list[str]
-) -> tuple[list[str], list[list[str]], list[str]]:
+def _finalise(objectives: list[_Objective], all_codes: list[str], line_starts: list[int]) -> dict:
     """De-duplicate codes (once each, grade-less fragments dropped when the
-    grade-prefixed form is present) and objectives (same text merged)."""
+    grade-prefixed form is present) and objectives (same text merged; the
+    first occurrence is the anchor)."""
     keys = {_code_key(c) for c in all_codes}
 
     def keep(code: str) -> bool:
@@ -618,13 +738,162 @@ def _finalise(
 
     texts: list[str] = []
     per_obj: dict[str, list[str]] = {}
+    anchors: dict[str, tuple[int, int]] = {}
     for o in objectives:
         if o.text not in per_obj:
             texts.append(o.text)
             per_obj[o.text] = []
+            base = line_starts[o.line] if o.line < len(line_starts) else 0
+            anchors[o.text] = (base + o.start, base + o.end)
         per_obj[o.text].extend(o.codes)
-    texts = texts[:12]
-    return texts, [unique(per_obj[t]) for t in texts], unique(all_codes)[:24]
+    codes = unique(all_codes)
+    kept = texts[:MAX_OBJECTIVES_PER_UNIT]
+    return {
+        "objectives": kept,
+        "objective_codes": [unique(per_obj[t]) for t in kept],
+        "codes": codes[:MAX_CODES_PER_UNIT],
+        "anchors": [anchors[t] for t in kept],
+        "dropped": {
+            "objectives": len(texts) - len(kept),
+            "standards": max(0, len(codes) - MAX_CODES_PER_UNIT),
+        },
+    }
+
+
+def _find_constraints(block: str) -> list[str]:
+    """The teacher's method / material lines of a block, verbatim.
+
+    A labelled line ('Method: number line before the standard algorithm',
+    'Materials: fraction tiles') is one constraint. A label on its own line
+    ('Required texts:') opens a list whose items each become '<label>:
+    <item>', until a blank line, another label or a heading. Lines under a
+    classroom-policy heading (grading, contact ...) are never constraints."""
+    out: list[str] = []
+    open_label: str | None = None
+    in_policy = False
+    for line in block.split("\n"):
+        if not line.strip():
+            open_label, in_policy = None, False
+            continue
+        if _POLICY_HEADING_RE.match(line):
+            open_label, in_policy = None, True
+            continue
+        if in_policy:
+            if _is_section_heading(line):
+                in_policy = False
+            else:
+                continue
+        labelled = _CONSTRAINT_LINE_RE.match(line)
+        if labelled and labelled.group("body").strip():
+            out.append(_BULLET_PREFIX_RE.sub("", line, count=1).strip()[:MAX_CONSTRAINT_CHARS])
+            open_label = None
+            continue
+        heading = labelled or _CONSTRAINT_HEADING_RE.match(line)
+        if heading:
+            open_label = heading.group("label").strip()
+            continue
+        if open_label is None:
+            continue
+        if (
+            _HEADING_RE.match(line)
+            or _TERM_HEADING_RE.match(line)
+            or _OBJ_HEADING_RE.match(line)
+            or (not _LIST_ITEM_RE.match(line) and _ANY_LABEL_LINE_RE.match(line))
+        ):
+            open_label = None
+            continue
+        item = _BULLET_PREFIX_RE.sub("", line, count=1).strip()
+        if item:
+            out.append(f"{open_label}: {item}"[:MAX_CONSTRAINT_CHARS])
+    return _dedupe(out)
+
+
+def _date_from_token(m: re.Match[str], fallback_year: int | None) -> _dt.date | None:
+    """One stated date, or None when it is not fully determined: a numeric
+    d/m/y whose day and month could be swapped, or a date with no year."""
+    try:
+        if m.group("iso_y"):
+            return _dt.date(int(m.group("iso_y")), int(m.group("iso_m")), int(m.group("iso_d")))
+        if m.group("n1"):
+            a, b, y = int(m.group("n1")), int(m.group("n2")), int(m.group("n3"))
+            if y < 100:
+                y += 2000
+            if a > 12 and b <= 12:
+                return _dt.date(y, b, a)
+            if b > 12 and a <= 12:
+                return _dt.date(y, a, b)
+            return None
+        mon = m.group("mon_a") or m.group("mon_b")
+        day = m.group("day_a") or m.group("day_b")
+        year = m.group("year_a") or m.group("year_b")
+        named_year = int(year) if year else fallback_year
+        if named_year is None:
+            return None
+        return _dt.date(named_year, _MONTHS[mon.casefold()], int(day))
+    except (ValueError, KeyError):
+        return None
+
+
+def _stated_dates(
+    line: str, *, labelled: bool, today: _dt.date | None = None
+) -> tuple[str | None, str | None, str | None]:
+    """``(start_iso, end_iso, verbatim)`` for the dates one line states.
+
+    A range ('Sept 15 - Sept 19, 2026') is read anywhere in the line; a
+    single date only on a ``Dates:`` / ``Week of`` line (``labelled``). A
+    year stated on one end of a range serves the other. Anything not fully
+    determined, implausibly long or far from today yields no dates — the
+    verbatim text is still returned so the reviewer sees what was written."""
+    tokens = list(_DATE_TOKEN_RE.finditer(line))
+    if not tokens:
+        return None, None, None
+    pair: tuple[re.Match[str], re.Match[str]] | None = None
+    for left, right in itertools.pairwise(tokens):
+        if _DATE_RANGE_JOIN_RE.match(line[left.end() : right.start()]):
+            pair = (left, right)
+            break
+    if pair is None and not labelled:
+        return None, None, None
+    first: re.Match[str] = pair[0] if pair else tokens[0]
+    second: re.Match[str] | None = pair[1] if pair else None
+    verbatim = line[first.start() : (second or first).end()].strip()[:120]
+
+    def year_of(m: re.Match[str] | None) -> int | None:
+        if m is None:
+            return None
+        if m.group("iso_y"):
+            return int(m.group("iso_y"))
+        y = m.group("year_a") or m.group("year_b")
+        return int(y) if y else None
+
+    start = _date_from_token(first, year_of(first) or year_of(second))
+    end = _date_from_token(second, year_of(second) or year_of(first)) if second else None
+    end_year = year_of(second)
+    if start and end and end < start and year_of(first) is None and end_year:
+        # 'Dec 15 - Jan 9, 2027': the range crosses the new year.
+        start = _date_from_token(first, end_year - 1)
+    today = today or _dt.date.today()
+    if start is None or abs(start.year - today.year) > _MAX_YEAR_DISTANCE:
+        return None, None, verbatim
+    if second is not None and (end is None or not 0 <= (end - start).days <= _MAX_UNIT_DAYS):
+        return None, None, verbatim
+    return start.isoformat(), end.isoformat() if end else None, verbatim
+
+
+def _unit_dates(block: str) -> tuple[str | None, str | None, str | None]:
+    """Dates stated for a unit: on its heading line, else on a ``Dates:`` /
+    ``Week of`` line among the first lines under it."""
+    lines = block.split("\n")
+    if lines:
+        found = _stated_dates(lines[0], labelled=bool(re.search(r"(?i)\bweek\s+of\b", lines[0])))
+        if found[2]:
+            return found
+    for line in lines[1:5]:
+        if _DATE_LABEL_RE.match(line):
+            found = _stated_dates(line, labelled=True)
+            if found[2]:
+                return found
+    return None, None, None
 
 
 def _resolve_fragments(units: list[dict]) -> None:
@@ -717,6 +986,189 @@ def _duration_weeks(block: str) -> int:
     return 1
 
 
+def _term_sections(text: str) -> list[dict]:
+    """The term headings the document states, in order:
+    ``{"start", "body_start", "label", "number"}``."""
+    out: list[dict] = []
+    for m in _TERM_HEADING_RE.finditer(text):
+        raw = (m.group("num_after") or m.group("num_before") or "").casefold()
+        number = int(raw) if raw.isdigit() else _TERM_ORDINALS.get(raw)
+        out.append(
+            {
+                "start": m.start(),
+                "body_start": m.end(),
+                "label": m.group("label").strip()[:160],
+                "number": number,
+            }
+        )
+    return out
+
+
+def _term_index_at(sections: list[dict], pos: int) -> int | None:
+    """Index of the stated term a position falls under (None before the first)."""
+    idx: int | None = None
+    for i, t in enumerate(sections):
+        if t["start"] <= pos:
+            idx = i
+        else:
+            break
+    return idx
+
+
+def _add_omitted(omitted: list[dict], label: str, reason: str) -> None:
+    entry = {"label": " ".join(label.split())[:160], "reason": reason}
+    if entry in omitted:
+        return
+    if len(omitted) < MAX_OMITTED_ENTRIES:
+        omitted.append(entry)
+    elif omitted[-1].get("reason") != "omitted_list_truncated":
+        omitted.append({"label": "More regions", "reason": "omitted_list_truncated"})
+
+
+def _clip_with_ledger(
+    items: list[str], bound: int, omitted: list[dict], label: str, reason: str
+) -> list[str]:
+    if len(items) > bound:
+        _add_omitted(omitted, f"{label} ({len(items) - bound} more)", reason)
+    return items[:bound]
+
+
+def _build_unit(
+    text: str,
+    start: int,
+    end: int,
+    *,
+    title: str,
+    topics_remainder: str | None,
+    from_heading: bool,
+    omitted: list[dict],
+) -> dict:
+    """One unit from ``text[start:end]`` with its source span, stated dates,
+    constraints and per-objective anchors (absolute offsets into ``text``)."""
+    block = text[start:end]
+    first_line_end = block.find("\n")
+    heading = (block if first_line_end == -1 else block[:first_line_end]).strip()
+    body = block[first_line_end + 1 :] if (from_heading and first_line_end != -1) else ""
+    if not from_heading:
+        body = block
+    fields = _extract_unit_fields(block)
+    label = heading[:120] if from_heading else title
+    if fields["dropped"]["objectives"]:
+        _add_omitted(
+            omitted,
+            f"{label} ({fields['dropped']['objectives']} more objectives)",
+            "objective_limit",
+        )
+    if fields["dropped"]["standards"]:
+        _add_omitted(
+            omitted, f"{label} ({fields['dropped']['standards']} more standards)", "standards_limit"
+        )
+    start_date, end_date, dates_text = _unit_dates(block) if from_heading else (None, None, None)
+    return {
+        "title": title,
+        "duration_weeks": _duration_weeks(block),
+        "topics": _clip_with_ledger(
+            _find_topics(body, topics_remainder or ""),
+            MAX_TOPICS_PER_UNIT,
+            omitted,
+            label,
+            "topics_limit",
+        ),
+        "learning_objectives": fields["objectives"],
+        "objective_standards": fields["objective_codes"],
+        "standards_addressed": fields["codes"],
+        "key_vocabulary": _clip_with_ledger(
+            _find_vocabulary(block), MAX_VOCABULARY_PER_UNIT, omitted, label, "vocabulary_limit"
+        ),
+        "objective_anchors": [
+            {"char_start": start + a, "char_end": start + b} for a, b in fields["anchors"]
+        ],
+        "teacher_constraints": _clip_with_ledger(
+            _find_constraints(body), MAX_CONSTRAINTS_PER_UNIT, omitted, label, "constraints_limit"
+        ),
+        "source_span": {"char_start": start, "char_end": end},
+        "heading": heading[:200] if from_heading else None,
+        "start_date": start_date,
+        "end_date": end_date,
+        "dates_text": dates_text,
+        "_from_heading": from_heading,
+    }
+
+
+def _parse_document(text: str) -> dict:
+    """The deterministic reading of a normalised document:
+    ``{"units", "terms", "document_constraints", "omitted"}``. Each unit
+    carries ``_term`` — the index of the stated term it is written under
+    (None when the document states none, or before the first)."""
+    headings = _heading_positions(text)
+    terms = _term_sections(text)
+    omitted: list[dict] = []
+    units: list[dict] = []
+    # A unit ends at the next unit heading or the next term heading.
+    stops = sorted({h[0] for h in headings} | {t["start"] for t in terms} | {len(text)})
+
+    def stop_after(pos: int) -> int:
+        return next(s for s in stops if s > pos)
+
+    if headings:
+        for start, num, remainder in headings:
+            title = _title_from_heading(remainder)
+            unit = _build_unit(
+                text,
+                start,
+                stop_after(start),
+                title=(title or f"Week {num}").strip()[:200],
+                topics_remainder=title,
+                from_heading=True,
+                omitted=omitted,
+            )
+            unit["_term"] = _term_index_at(terms, start)
+            units.append(unit)
+        first = min(stops)
+        preamble = text[:first]
+    elif terms:
+        # Stated terms but no week/unit headings: each term's own text is
+        # one unit, so the boundaries the teacher wrote are still kept.
+        for i, t in enumerate(terms):
+            end = stop_after(t["start"])
+            if not text[t["body_start"] : end].strip():
+                continue
+            unit = _build_unit(
+                text,
+                t["body_start"],
+                end,
+                title=t["label"][:200],
+                topics_remainder=None,
+                from_heading=False,
+                omitted=omitted,
+            )
+            unit["_term"] = i
+            units.append(unit)
+        preamble = text[: terms[0]["start"]]
+    else:
+        preamble = ""
+        if text.strip():
+            # No week markers — treat the whole document as one unit so the
+            # caller still gets a usable (if coarse) scope rather than nothing.
+            unit = _build_unit(
+                text,
+                0,
+                len(text),
+                title="Term overview",
+                topics_remainder=None,
+                from_heading=False,
+                omitted=omitted,
+            )
+            unit["_term"] = None
+            units.append(unit)
+    return {
+        "units": units,
+        "terms": terms,
+        "document_constraints": _find_constraints(preamble)[:MAX_CONSTRAINTS_PER_UNIT],
+        "omitted": omitted,
+    }
+
+
 def parse_term_syllabus_heuristic(
     text: str, *, subject: str | None = None, term_count: int = 1
 ) -> dict:
@@ -729,64 +1181,141 @@ def parse_term_syllabus_heuristic(
     ``distributeUnitStandards`` reads it), while ``standards_addressed``
     keeps every code of the unit — including a unit with codes but no
     objectives. Each code is emitted once; a grade-less fragment is never
-    emitted beside its grade-prefixed form."""
+    emitted beside its grade-prefixed form.
+
+    Terms the document states are kept as written (see the module
+    docstring); ``term_count`` only applies when it states none."""
     text = _normalize(text)
-    headings = _heading_positions(text)
-    units: list[dict] = []
-
-    def unit(title: str, duration: int, topics: list[str], block: str) -> dict:
-        objectives, objective_codes, codes = _extract_unit_fields(block)
-        return {
-            "title": title,
-            "duration_weeks": duration,
-            "topics": topics,
-            "learning_objectives": objectives,
-            "objective_standards": objective_codes,
-            "standards_addressed": codes,
-            "key_vocabulary": _find_vocabulary(block)[:24],
-        }
-
-    if headings:
-        for i, (start, _num, remainder) in enumerate(headings):
-            end = headings[i + 1][0] if i + 1 < len(headings) else len(text)
-            block = text[start:end]
-            first_line_end = block.find("\n")
-            body = block[first_line_end + 1 :] if first_line_end != -1 else ""
-            title = _title_from_heading(remainder)
-            units.append(
-                unit(
-                    (title or f"Week {_num}").strip()[:200],
-                    _duration_weeks(block),
-                    _find_topics(body, title)[:12],
-                    block,
-                )
-            )
-    elif text.strip():
-        # No week markers — treat the whole document as one unit so the
-        # caller still gets a usable (if coarse) scope rather than nothing.
-        units.append(unit("Term overview", 1, _find_topics(text, "")[:12], text))
-
-    _resolve_fragments(units)
-    return _assemble_scope(units, subject=subject, term_count=term_count)
+    parsed = _parse_document(text)
+    _resolve_fragments(parsed["units"])
+    return _assemble_scope(
+        parsed["units"],
+        subject=subject,
+        term_count=term_count,
+        terms=parsed["terms"],
+        document_constraints=parsed["document_constraints"],
+        omitted=parsed["omitted"],
+        chars_total=len(text),
+    )
 
 
-def _assemble_scope(units: list[dict], *, subject: str | None, term_count: int) -> dict:
-    """Distribute ordered units across ``term_count`` terms."""
+_UNIT_DEFAULTS: dict = {
+    "objective_standards": [],
+    "teacher_constraints": [],
+    "source_span": None,
+    "heading": None,
+    "start_date": None,
+    "end_date": None,
+    "dates_text": None,
+}
+
+
+def _public_unit(unit: dict, document_constraints: list[str]) -> dict:
+    """The unit as returned: internal keys dropped, the additive fields
+    always present, document-wide constraints after the unit's own."""
+    out = {k: v for k, v in unit.items() if not k.startswith("_")}
+    for key, default in _UNIT_DEFAULTS.items():
+        out.setdefault(key, list(default) if isinstance(default, list) else default)
+    anchors = list(out.get("objective_anchors") or [])
+    count = len(out.get("learning_objectives") or [])
+    out["objective_anchors"] = (anchors + [None] * count)[:count]
+    out["teacher_constraints"] = _dedupe([*out["teacher_constraints"], *document_constraints])[
+        :MAX_CONSTRAINTS_PER_UNIT
+    ]
+    return out
+
+
+def _assemble_scope(
+    units: list[dict],
+    *,
+    subject: str | None,
+    term_count: int,
+    terms: list[dict] | None = None,
+    document_constraints: list[str] | None = None,
+    omitted: list[dict] | None = None,
+    chars_total: int | None = None,
+) -> dict:
+    """Group ordered units into terms.
+
+    With ``terms`` (the headings the document states) every unit stays in
+    the term it is written under, in document order — unequal terms stay
+    unequal and ``term_count`` is ignored. Units written before the first
+    term heading form an unlabelled leading term. Without stated terms the
+    units are split evenly, in order, across ``term_count``."""
     term_count = max(1, term_count)
-    terms: list[dict] = []
-    if units:
-        # Even, order-preserving split across terms.
-        per_term = max(1, -(-len(units) // term_count))  # ceil division
-        for ti in range(term_count):
-            chunk = units[ti * per_term : (ti + 1) * per_term]
-            if not chunk and ti > 0:
-                continue
-            terms.append({"term_number": ti + 1, "title": f"Term {ti + 1}", "units": chunk})
+    doc_constraints = list(document_constraints or [])
+    ledger = list(omitted or [])
+    out_terms: list[dict] = []
+    if terms:
+        boundaries = "explicit"
+        groups: list[tuple[dict | None, list[dict]]] = []
+        leading = [u for u in units if u.get("_term") is None]
+        if leading:
+            groups.append((None, leading))
+        for i, t in enumerate(terms):
+            groups.append((t, [u for u in units if u.get("_term") == i]))
+        stated: list[int | None] = [t["number"] if t else None for t, _ in groups]
+        if groups and groups[0][0] is None and len(stated) > 1 and stated[1]:
+            stated[0] = stated[1] - 1
+        numbers = [n for n in stated if isinstance(n, int) and n >= 1]
+        numbered = len(numbers) == len(stated) and all(
+            a < b for a, b in itertools.pairwise(numbers)
+        )
+        for i, (group_term, members) in enumerate(groups):
+            label = group_term["label"] if group_term else None
+            start_date, end_date, dates_text = (
+                _stated_dates(label, labelled=False) if label else (None, None, None)
+            )
+            if group_term and not members:
+                _add_omitted(ledger, label or f"Term {i + 1}", "term_without_units")
+            out_terms.append(
+                {
+                    "term_number": stated[i] if numbered else i + 1,
+                    "title": label or f"Term {i + 1}",
+                    "label": label,
+                    "explicit": group_term is not None,
+                    "start_date": start_date,
+                    "end_date": end_date,
+                    "dates_text": dates_text,
+                    "units": [_public_unit(u, doc_constraints) for u in members],
+                }
+            )
+    else:
+        boundaries = "inferred" if term_count > 1 and len(units) > 1 else "single"
+        if units:
+            # Even, order-preserving split across terms (no stated terms).
+            per_term = max(1, -(-len(units) // term_count))  # ceil division
+            for ti in range(term_count):
+                chunk = units[ti * per_term : (ti + 1) * per_term]
+                if not chunk and ti > 0:
+                    continue
+                out_terms.append(
+                    {
+                        "term_number": ti + 1,
+                        "title": f"Term {ti + 1}",
+                        "label": None,
+                        "explicit": False,
+                        "start_date": None,
+                        "end_date": None,
+                        "dates_text": None,
+                        "units": [_public_unit(u, doc_constraints) for u in chunk],
+                    }
+                )
     return {
         "subject": subject,
         "source": "uploaded_term_syllabus",
-        "total_terms": len(terms),
-        "terms": terms,
+        "total_terms": len(out_terms),
+        "terms": out_terms,
+        "term_boundaries": boundaries,
+        "document_constraints": doc_constraints,
+        "parser_version": TERM_PARSER_VERSION,
+        "coverage": {
+            "chars_total": chars_total,
+            "chunks_total": None,
+            "chunks_model": None,
+            "chunks_heuristic": None,
+            "omitted": ledger,
+        },
     }
 
 
@@ -797,23 +1326,30 @@ def split_into_chunks(
     cutting on week/unit boundaries so no unit is split and **no text is
     dropped** (the concatenation of chunks reproduces the input).
 
+    A term heading the document states always starts a new chunk, so one
+    chunk never holds units of two terms.
+
     ``measure`` sizes a piece of text — ``len`` (characters) by default;
     the model path passes ``utf8_len`` so a chunk's size is what the plane's
     admission counts."""
     text = _normalize(text)
-    if measure(text) <= max_chars:
+    term_starts = {t["start"] for t in _term_sections(text)} - {0}
+    if measure(text) <= max_chars and not term_starts:
         return [text] if text else []
 
     headings = _heading_positions(text)
     # Boundaries are heading starts (plus 0 and len). Build segments, then
     # greedily pack segments into <= max_chars chunks.
-    bounds = [0] + [h[0] for h in headings if h[0] > 0] + [len(text)]
+    bounds = [0] + [h[0] for h in headings if h[0] > 0] + list(term_starts) + [len(text)]
     bounds = sorted(set(bounds))
-    segments = [text[bounds[i] : bounds[i + 1]] for i in range(len(bounds) - 1)]
+    segments = [(bounds[i], text[bounds[i] : bounds[i + 1]]) for i in range(len(bounds) - 1)]
 
     chunks: list[str] = []
     current = ""
-    for seg in segments:
+    for seg_start, seg in segments:
+        if seg_start in term_starts and current:
+            chunks.append(current)
+            current = ""
         if measure(seg) > max_chars:
             # A single oversized segment — flush current, then hard-split it
             # on lines so we never drop characters.
@@ -1003,6 +1539,137 @@ def _safe_int(v, default: int) -> int:
         return default
 
 
+def _norm_words(text: str) -> str:
+    return " ".join(re.findall(r"[^\W_]+", (text or "").casefold()))
+
+
+def _titles_match(model_title: str, source_unit: dict) -> bool:
+    """A model unit is the source unit whose heading holds its title (or
+    whose own title it holds)."""
+    a = _norm_words(model_title)
+    b = _norm_words(source_unit.get("title") or "")
+    heading = _norm_words(source_unit.get("heading") or "")
+    if not a:
+        return False
+    if a == b:
+        return True
+    return (len(a) >= 4 and a in heading) or (len(b) >= 4 and b in a)
+
+
+def _locate(text: str, start: int, end: int, phrase: str) -> dict | None:
+    """Where ``phrase`` is written inside ``text[start:end]`` (case and
+    whitespace insensitive) — only when it occurs exactly once; a phrase the
+    model reworded, or one written twice, has no anchor (never guessed)."""
+    words = re.findall(r"\S+", phrase or "")
+    if not words:
+        return None
+    pattern = re.compile(r"\s+".join(re.escape(w) for w in words), re.IGNORECASE)
+    hits = list(pattern.finditer(text, start, end))
+    if len(hits) != 1:
+        return None
+    return {"char_start": hits[0].start(), "char_end": hits[0].end()}
+
+
+def _extend_at_bound(target: list[str], source: list[str], bound: int) -> list[str]:
+    """A model list that reached its schema bound may have been cut there:
+    add the source's own items it does not already hold."""
+    if len(target) < bound:
+        return target
+    held = [_norm_words(t) for t in target]
+    out = list(target)
+    for item in source:
+        n = _norm_words(item)
+        if n and not any(n in h or h in n for h in held if h):
+            out.append(item)
+            held.append(n)
+    return out
+
+
+def _reconcile_chunk(
+    text: str,
+    start: int,
+    end: int,
+    model_units: list[dict],
+    source_units: list[dict],
+    terms: list[dict],
+    ledger: list[dict],
+) -> None:
+    """Tie one chunk's model units back to the source (in place).
+
+    A model unit paired with a source unit (by title, in order) takes that
+    unit's span, heading, stated dates and constraints; its objectives are
+    anchored where they are written; a list that reached the model's bound
+    is completed from the source's own lines. An unpaired model unit keeps
+    the chunk's term (a chunk never spans two terms) and anchors found in
+    the chunk. Source units the model left out, and constraints that could
+    not be tied to a unit, are written to ``ledger`` — never dropped."""
+    chunk_term = _term_index_at(terms, start)
+    paired: dict[int, dict] = {}
+    if len(model_units) == 1 and len(source_units) == 1:
+        paired[0] = source_units[0]
+    else:
+        nxt = 0
+        for i, mu in enumerate(model_units):
+            for j in range(nxt, len(source_units)):
+                if _titles_match(str(mu.get("title") or ""), source_units[j]):
+                    paired[i] = source_units[j]
+                    nxt = j + 1
+                    break
+    used = {id(u) for u in paired.values()}
+    for i, mu in enumerate(model_units):
+        su = paired.get(i)
+        span = (
+            (su["source_span"]["char_start"], su["source_span"]["char_end"]) if su else (start, end)
+        )
+        objectives = list(mu.get("learning_objectives") or [])
+        anchors = [_locate(text, span[0], span[1], o) for o in objectives]
+        hit_bound = len(objectives) >= MODEL_MAX_OBJECTIVES
+        if su:
+            if hit_bound:
+                held = [_norm_words(o) for o in objectives]
+                for o, anchor in zip(
+                    su["learning_objectives"], su["objective_anchors"], strict=True
+                ):
+                    n = _norm_words(o)
+                    if n and not any(n in h or h in n for h in held if h):
+                        objectives.append(o)
+                        anchors.append(anchor)
+                        held.append(n)
+            mu["topics"] = _extend_at_bound(mu.get("topics") or [], su["topics"], MODEL_MAX_TOPICS)
+            mu["standards_addressed"] = _extend_at_bound(
+                mu.get("standards_addressed") or [], su["standards_addressed"], MODEL_MAX_CODES
+            )
+            mu["key_vocabulary"] = _extend_at_bound(
+                mu.get("key_vocabulary") or [], su["key_vocabulary"], MODEL_MAX_VOCABULARY
+            )
+            mu["teacher_constraints"] = list(su["teacher_constraints"])
+            mu["source_span"] = dict(su["source_span"])
+            mu["heading"] = su["heading"]
+            mu["start_date"], mu["end_date"], mu["dates_text"] = (
+                su["start_date"],
+                su["end_date"],
+                su["dates_text"],
+            )
+            mu["_term"] = su["_term"]
+        else:
+            mu["_term"] = chunk_term
+            if hit_bound:
+                _add_omitted(ledger, str(mu.get("title") or "Unit"), "model_output_cap_reached")
+        mu["learning_objectives"] = objectives
+        mu["objective_anchors"] = anchors
+        mu["_from_heading"] = False
+    unpaired = [u for u in source_units if id(u) not in used]
+    weeks = sum(max(1, _safe_int(mu.get("duration_weeks"), 1)) for mu in model_units)
+    for su in unpaired:
+        # Fewer model units than source headings is fine when the model
+        # merged weeks (its durations cover them); otherwise a source unit
+        # is missing from the output and the reviewer is told which.
+        if weeks < len(source_units):
+            _add_omitted(ledger, su["heading"] or su["title"], "source_unit_not_in_model_output")
+        for constraint in su["teacher_constraints"]:
+            _add_omitted(ledger, constraint, "constraint_unattributed")
+
+
 def _default_self_hosted_completion():
     """The production completion function: the AIVO-only ladder.
 
@@ -1081,14 +1748,25 @@ async def parse_term_syllabus(
         if max_chars_per_chunk is not None:
             chunk_bytes = max(1, min(chunk_bytes, max_chars_per_chunk))
         try:
+            parsed_doc = _parse_document(text)
+            heading_units = [u for u in parsed_doc["units"] if u["_from_heading"]]
+            ledger: list[dict] = list(parsed_doc["omitted"])
             units: list[dict] = []
+            model_unit_count = 0
+            chunks_model = 0
+            chunks_heuristic = 0
             # A chunk identical to an earlier one (repeated boilerplate that
             # the splitter cut out on its own) is parsed ONCE: the plane
             # refuses a 6th identical request within a minute as a runaway
             # loop (request_controls runaway_repeat_threshold), which would
             # otherwise fail the whole model parse.
             parsed_chunks: dict[str, list[dict]] = {}
-            for chunk in split_into_chunks(text, chunk_bytes, measure=utf8_len):
+            chunks = split_into_chunks(text, chunk_bytes, measure=utf8_len)
+            unanswered: list[tuple[int, int]] = []
+            offset = 0
+            for chunk in chunks:
+                start, end = offset, offset + len(chunk)
+                offset = end
                 if chunk not in parsed_chunks:
                     parsed_chunks[chunk] = await _parse_chunk_with_llm(
                         chunk,
@@ -1096,9 +1774,51 @@ async def parse_term_syllabus(
                         tenant_id=tenant,
                         served_models=served_models,
                     )
-                units.extend(dict(u) for u in parsed_chunks[chunk])
-            if units:
-                scope = _assemble_scope(units, subject=subject, term_count=term_count)
+                model_units = [dict(u) for u in parsed_chunks[chunk]]
+                source_units = [
+                    u for u in heading_units if start <= u["source_span"]["char_start"] < end
+                ]
+                if model_units:
+                    chunks_model += 1
+                    model_unit_count += len(model_units)
+                    _reconcile_chunk(
+                        text, start, end, model_units, source_units, parsed_doc["terms"], ledger
+                    )
+                    units.extend(model_units)
+                elif source_units:
+                    # The model returned nothing for a chunk that holds
+                    # week/unit headings: the deterministic reading of those
+                    # units stands in, so none of them is lost.
+                    chunks_heuristic += 1
+                    units.extend(dict(u) for u in source_units)
+                elif chunk.strip():
+                    unanswered.append((start, end))
+            if model_unit_count:
+                first_heading = (
+                    heading_units[0]["source_span"]["char_start"] if heading_units else None
+                )
+                for start, end in unanswered:
+                    # Text before the first unit heading is front matter; any
+                    # other chunk the model returned nothing for is reported.
+                    if first_heading is not None and end <= first_heading:
+                        continue
+                    _add_omitted(ledger, f"Characters {start}-{end}", "model_returned_no_units")
+                # Only the units the deterministic reading filled in.
+                _resolve_fragments([u for u in units if u.get("_from_heading")])
+                scope = _assemble_scope(
+                    units,
+                    subject=subject,
+                    term_count=term_count,
+                    terms=parsed_doc["terms"],
+                    document_constraints=parsed_doc["document_constraints"],
+                    omitted=ledger,
+                    chars_total=len(text),
+                )
+                scope["coverage"].update(
+                    chunks_total=len(chunks),
+                    chunks_model=chunks_model,
+                    chunks_heuristic=chunks_heuristic,
+                )
                 scope["parser"] = PARSER_LLM
                 scope["parse_mode"] = PARSE_MODE_MODEL
                 scope["parse_model"] = served_models[-1] if served_models else None

@@ -23,6 +23,7 @@ import { gradeBandIndex, normalizeGradeBand } from "@aivo/scoring";
 import type {
   CurriculumObjectiveBinding,
   CurriculumSource,
+  CurriculumSourceAnchor,
   CurriculumTarget,
   CurriculumTargetRemediation,
   CurriculumTargetStatus,
@@ -91,6 +92,68 @@ export interface CanonicalCurriculumTargetLike {
    * skill and never `validated` — the default walk is honest practice.
    */
   unboundReason?: typeof TEACHER_OBJECTIVE_UNBOUND | null;
+  /**
+   * SG08: method/material lines the class source requires for THIS objective
+   * (wire contract §2 `teacherConstraints`). Untrusted source text — it is
+   * normalised here and only ever rendered as quoted data.
+   */
+  teacherConstraints?: readonly string[] | null;
+  /** SG08: where THIS objective sits in the class source (contract §2). */
+  sourceAnchor?: { label?: unknown; page?: unknown; locator?: unknown } | null;
+}
+
+/** SG08 bounds: a constraint is a short source line, not a document. */
+export const TEACHER_CONSTRAINT_MAX_CHARS = 300;
+export const TEACHER_CONSTRAINTS_MAX = 8;
+
+function oneLine(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const text = value.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " ").replace(/\s{2,}/g, " ").trim();
+  if (!text) return null;
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+}
+
+/**
+ * SG08: normalise untrusted teacher-constraint lines — strings only, one
+ * line each, bounded, de-duplicated, order preserved (the source's order is
+ * meaningful). Anything else is dropped rather than guessed at.
+ */
+export function normalizeTeacherConstraints(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const out: string[] = [];
+  for (const item of raw) {
+    const line = oneLine(item, TEACHER_CONSTRAINT_MAX_CHARS);
+    if (line && !out.includes(line)) out.push(line);
+    if (out.length >= TEACHER_CONSTRAINTS_MAX) break;
+  }
+  return out;
+}
+
+/**
+ * SG08: accept ONLY the wire-contract anchor shape `{ label, page, locator }`
+ * with a non-empty label. Legacy anchors of other shapes (`{ line }`,
+ * `{ start, end }`) are not a displayable source position → null.
+ */
+export function normalizeSourceAnchor(raw: unknown): CurriculumSourceAnchor | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const a = raw as Record<string, unknown>;
+  const label = oneLine(a.label, 160);
+  if (!label) return null;
+  const page = typeof a.page === "number" && Number.isInteger(a.page) && a.page > 0 ? a.page : null;
+  return { label, page, locator: oneLine(a.locator, 160) };
+}
+
+/** The class-source fields a target carries when the class objective is in
+ *  play. Absent keys (not empty values) keep legacy targets byte-identical. */
+function classSourceFields(
+  canonical: CanonicalCurriculumTargetLike,
+): Pick<CurriculumTarget, "teacherConstraints" | "sourceAnchor"> {
+  const teacherConstraints = normalizeTeacherConstraints(canonical.teacherConstraints);
+  const sourceAnchor = normalizeSourceAnchor(canonical.sourceAnchor);
+  return {
+    ...(teacherConstraints.length > 0 ? { teacherConstraints } : {}),
+    ...(sourceAnchor ? { sourceAnchor } : {}),
+  };
 }
 
 /** Resolver source vocabulary → pedagogy CurriculumSource. Unknown values
@@ -286,6 +349,8 @@ export function resolveCurriculumTarget(input: ResolveCurriculumTargetInput): Cu
     creditsTargetGrade: targetStatus === "validated",
     remediation,
     ...(binding ? { objectiveBinding: binding } : {}),
+    // SG08: only when the canonical objective IS the lesson objective.
+    ...(canonicalUsable && canonical?.objectiveText ? classSourceFields(canonical) : {}),
   };
 }
 
@@ -326,6 +391,9 @@ function resolveDetachedTarget(
       creditsTargetGrade: false,
       remediation: null,
       objectiveBinding: binding,
+      // SG08: the destination objective's source requirements travel with
+      // the bridge so the bridge never contradicts them.
+      ...classSourceFields(canonical),
     };
   }
   // Unbound: resolve exactly as if no canonical objective were supplied …

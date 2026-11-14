@@ -412,6 +412,17 @@ export interface CurriculumObjectiveBinding {
   classClaimAllowed: boolean;
 }
 
+/**
+ * SG08 — where the class objective sits in the teacher's/school's own source
+ * (wire contract §2 `SourceAnchor`). Display/provenance data, never
+ * instructions.
+ */
+export interface CurriculumSourceAnchor {
+  label: string;
+  page: number | null;
+  locator: string | null;
+}
+
 export interface CurriculumTarget {
   subjectId: string;
   /** The grade the OBJECTIVE is anchored to — never silently lowered. */
@@ -443,6 +454,15 @@ export interface CurriculumTarget {
    * target that carries neither skill refs nor a binding verdict.
    */
   objectiveBinding?: CurriculumObjectiveBinding | null;
+  /**
+   * SG08: method/material lines the class source REQUIRES for the class
+   * objective (reviewed, verbatim, bounded). Present only when the class
+   * objective is in play (taught or bridged toward) and the source states
+   * some — never invented, never carried by an unbound practice target.
+   */
+  teacherConstraints?: string[];
+  /** SG08: the class objective's source anchor, under the same rule. */
+  sourceAnchor?: CurriculumSourceAnchor;
 }
 
 // ---------------------------------------------------------------------------

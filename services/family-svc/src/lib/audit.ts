@@ -180,6 +180,7 @@ export type FamilyAuditEventType =
   | "WEEKLY_PLAN_CORRECTED"
   | "WEEKLY_PLAN_WITHDRAWN"
   | "WEEKLY_PLAN_CONFLICT_RESOLVED"
+  | "WEEKLY_PLAN_RETRIED"
   | "CURRICULUM_ASSIGNMENT_CREATED"
   | "CURRICULUM_ASSIGNMENT_ENDED"
   // Holiday-learning plans (syllabus-sync WS10/11) — parent-approved break

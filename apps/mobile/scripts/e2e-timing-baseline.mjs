@@ -413,6 +413,18 @@ export const COMPOSED_FLOW_BOUNDS = {
     of: ["teacher-journey"],
     why: "the measured teacher role journey bounds the teacher weekly freshness card and web handoff",
   },
+  "teacher-curriculum-dirty-publish-blocked": {
+    of: ["teacher-journey", "login-teacher"],
+    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for opening the seeded version, editing one objective and asserting the publish gate",
+  },
+  "teacher-curriculum-revision-publish": {
+    of: ["teacher-journey", "login-teacher"],
+    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for the save, check and publish round trips on the seeded version",
+  },
+  "teacher-curriculum-web-handoff": {
+    of: ["teacher-journey", "login-teacher"],
+    why: "the measured teacher sign-in and shell navigation of teacher-journey, plus a login-teacher-sized allowance for the source view and the web handoff open/return",
+  },
 };
 
 /**

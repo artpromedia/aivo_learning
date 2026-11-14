@@ -26,6 +26,7 @@ import {
   auditEvents,
 } from "@aivo/db";
 import { registerAgentSessionRoutes } from "../src/routes/agentSession.js";
+import { AGENT_OPEN_DEGRADED_REASONS, agentOpenClaim } from "../src/lib/agent-open-binding.js";
 import { _resetAgenticGateForTest } from "../src/agent/eval-gate.js";
 import {
   rolloutAdmits,
@@ -581,7 +582,10 @@ describe("POST /api/tutor/agent/session/open", () => {
     assert.equal(body.sessionId, SESSION);
     assert.equal(body.tutorKey, "nova");
     assert.equal(body.negotiatedLevel, "STANDARD");
-    assert.equal(body.rung, "full");
+    // SG12: "run-1" is no real lesson run, so no plan is bound — the open
+    // says so instead of the unconditional "full" it used to return.
+    assert.equal(body.rung, "conversation");
+    assert.equal(body.degradedReason, "lesson_run_not_found");
 
     assert.equal(captured.sessionInserts.length, 1);
     const inserted = captured.sessionInserts[0] as {
@@ -824,6 +828,113 @@ describe("POST /api/tutor/agent/session/open", () => {
       "plan creation audited",
     );
     assert.deepEqual(openedAudit(captured)!.details.planBinding, { outcome: "created" });
+    // SG12: a plan bound to the lesson run's own objective is the ONLY open
+    // that reports the full rung with a lesson-objective binding.
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.rung, "full");
+    assert.equal(body.degradedReason, null);
+    assert.deepEqual(body.binding, {
+      state: "lesson_objective",
+      planBound: true,
+      lessonRunId: LESSON_RUN,
+      recoverable: false,
+    });
+    const audit = openedAudit(captured)!.details;
+    assert.equal(audit.openRung, "full");
+    assert.equal(audit.openBindingState, "lesson_objective");
+    assert.equal(audit.degradedReason, null);
+  });
+
+  it("SG12: a client-sent objective never earns the full rung when the lesson run is not the learner's", async () => {
+    // The reviewed pack CAN teach the client's requested skill, but the
+    // session was opened for a lesson run that resolves to nothing. The
+    // tutor must not bind another objective and call the session full.
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage", lessonRunId: LESSON_RUN, objectiveSkillIds: ["ccss-ela.K.RF.2"] }),
+    });
+    assert.equal(res.statusCode, 200, "the session still opens");
+    assert.equal(captured.planInserts.length, 0);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.rung, "conversation");
+    assert.equal(body.degradedReason, "lesson_run_not_found");
+    assert.deepEqual(body.binding, {
+      state: "conversation_only",
+      planBound: false,
+      lessonRunId: null,
+      recoverable: false,
+    });
+  });
+
+  it("SG12: a lesson run whose plan row is not written yet is degraded AND recoverable", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+      lessonRunRows,
+      lessonPlanRows: [],
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage", lessonRunId: LESSON_RUN }),
+    });
+    assert.equal(res.statusCode, 200);
+    const body = res.json() as { rung: string; degradedReason: string; binding: { recoverable: boolean; state: string } };
+    assert.equal(body.rung, "conversation");
+    assert.equal(body.degradedReason, "lesson_plan_not_ready");
+    assert.equal(body.binding.state, "conversation_only");
+    assert.equal(body.binding.recoverable, true);
+  });
+
+  it("SG12: a lesson objective outside the tutor's graphs is reported, never substituted", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+      lessonRunRows,
+      lessonPlanRows: lessonPlanRows("ccss-math.4.OA.A.3"),
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: openPayload({ gradeBand: "K", tutorKey: "sage", lessonRunId: LESSON_RUN }),
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(captured.planInserts.length, 0);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.rung, "conversation");
+    assert.equal(body.degradedReason, "lesson_objective_outside_tutor");
+    assert.equal(openedAudit(captured)!.details.degradedReason, "lesson_objective_outside_tutor");
+  });
+
+  it("SG12: tutoring opened without a lesson run binds a tutor plan and makes no lesson claim", async () => {
+    const app = makeApp({
+      sessionRow: null,
+      captured,
+      aiScript: [],
+      brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+    });
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/agent/session/open",
+      payload: { learnerId: LEARNER, tutorKey: "sage", gradeBand: "K", objectiveSkillIds: ["ccss-ela.K.RF.2"] },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(captured.planInserts.length, 1);
+    const body = res.json() as Record<string, unknown>;
+    assert.equal(body.rung, "full");
+    assert.equal(body.degradedReason, null);
+    assert.deepEqual(body.binding, { state: "tutor_plan", planBound: true, lessonRunId: null, recoverable: false });
   });
 
   it("open binds NO plan when the lesson run's objective is unknown to the tutor; the session still opens", async () => {
@@ -844,6 +955,8 @@ describe("POST /api/tutor/agent/session/open", () => {
       outcome: "objective_unmapped",
       reason: "lesson_run_not_found",
     });
+    assert.equal(openedAudit(captured)!.details.openRung, "conversation");
+    assert.equal(openedAudit(captured)!.details.openBindingState, "conversation_only");
   });
 
   it("open still serves when no reviewed pack matches the pinned band (no plan, no refusal)", async () => {
@@ -856,6 +969,53 @@ describe("POST /api/tutor/agent/session/open", () => {
     });
     assert.equal(res.statusCode, 200);
     assert.equal(captured.planInserts.length, 0);
+    // SG12: served, and said to be conversation only.
+    assert.equal(res.json().rung, "conversation");
+    assert.equal(res.json().binding.planBound, false);
+    assert.notEqual(res.json().degradedReason, null);
+  });
+});
+
+describe("SG12: agentOpenClaim — the open claim is derived, closed and fails closed", () => {
+  it("only a bound plan earns the full rung", () => {
+    for (const outcome of ["created", "existing"]) {
+      assert.deepEqual(agentOpenClaim({ outcome }, { lessonRunId: "run" }), {
+        rung: "full",
+        degradedReason: null,
+        binding: { state: "lesson_objective", planBound: true, lessonRunId: "run", recoverable: false },
+      });
+      assert.equal(agentOpenClaim({ outcome }, { lessonRunId: null }).binding.state, "tutor_plan");
+      assert.equal(agentOpenClaim({ outcome }, { lessonRunId: "" }).binding.state, "tutor_plan");
+    }
+  });
+
+  it("every non-bound outcome is conversation only with a closed reason", () => {
+    const cases: Array<[{ outcome: string; reason?: string }, string, boolean]> = [
+      [{ outcome: "objective_unmapped", reason: "lesson_run_not_found" }, "lesson_run_not_found", false],
+      [{ outcome: "objective_unmapped", reason: "no_lesson_plan" }, "lesson_plan_not_ready", true],
+      [{ outcome: "objective_unmapped", reason: "no_target_skill" }, "lesson_objective_missing", false],
+      [{ outcome: "objective_unmapped", reason: "skill_not_in_tutor_graphs" }, "lesson_objective_outside_tutor", false],
+      [{ outcome: "objective_unmapped", reason: "a reason from a newer build" }, "lesson_objective_missing", false],
+      [{ outcome: "not_plannable" }, "tutor_not_plannable", false],
+      [{ outcome: "content_unavailable" }, "content_unavailable", false],
+      [{ outcome: "no_usable_content" }, "content_unavailable", false],
+      [{ outcome: "error" }, "plan_unavailable", true],
+      [{ outcome: "not_attempted" }, "plan_unavailable", true],
+      [{ outcome: "some_future_outcome" }, "plan_unavailable", true],
+      [{ outcome: "" }, "plan_unavailable", true],
+    ];
+    for (const [planBinding, reason, recoverable] of cases) {
+      const claim = agentOpenClaim(planBinding, { lessonRunId: "run" });
+      assert.equal(claim.rung, "conversation", JSON.stringify(planBinding));
+      assert.equal(claim.degradedReason, reason, JSON.stringify(planBinding));
+      assert.ok((AGENT_OPEN_DEGRADED_REASONS as readonly string[]).includes(claim.degradedReason!));
+      assert.deepEqual(claim.binding, {
+        state: "conversation_only",
+        planBound: false,
+        lessonRunId: null,
+        recoverable,
+      });
+    }
   });
 });
 

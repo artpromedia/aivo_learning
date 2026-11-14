@@ -4451,6 +4451,97 @@
         "addClose": "Close",
         "addCta": "+ Add a syllabus or weekly plan — PDF, photo, or doc. No school account needed."
       },
+      "effectiveSources": {
+        "loading": "Checking what this week's lessons follow…",
+        "degradedTitle": "We couldn't check every subject",
+        "degradedBody": "We couldn't confirm what {name}'s lessons follow this week. Your saved plans and the curriculum details on this page are unchanged.",
+        "degradedPartial": "Some subjects couldn't be checked, so they aren't shown. The subjects below are confirmed.",
+        "retry": "Check again",
+        "kind": {
+          "class_source": "Class plan",
+          "class_source_named": "Class plan · {classroom}",
+          "parent_weekly_plan": "Weekly plan",
+          "none": "No plan this week",
+          "unknown": "Source not recognised"
+        },
+        "reason": {
+          "class_assignment_active": "{name}'s class has a published plan for this subject, so lessons follow it.",
+          "parent_plan_this_week": "A weekly plan saved for {name} covers this week, so lessons follow it.",
+          "class_overrides_parent_plan": "The class plan leads this week. The weekly plan saved for {name} is kept, but lessons don't follow it while the class plan is active.",
+          "no_published_source": "No class plan or weekly plan covers this subject this week. Lessons continue with the selected curriculum.",
+          "plan_needs_correction": "A weekly plan for this subject needs a detail before lessons can follow it.",
+          "plan_in_conflict": "Two weekly plans cover this week and one has to be chosen.",
+          "outside_effective_window": "The plan saved for this subject doesn't cover this week.",
+          "unknown": "We can't explain this subject's source yet."
+        },
+        "planRevision": "Plan revision {revision}",
+        "seePlans": "Go to weekly plans",
+        "addPlan": "Add a weekly plan",
+        "showAll": "Show all {count} goals",
+        "showFewer": "Show fewer",
+        "noSubjects": "No subjects are set up for this week.",
+        "comingNextKicker": "Coming next",
+        "comingNextItem": "{title} — starts {date}",
+        "comingNextUntitled": "New plan"
+      },
+      "weeklyPlans": {
+        "title": "Weekly plans",
+        "empty": "No weekly plans are saved for {name}.",
+        "status": {
+          "processing": "Reading the file",
+          "needs_correction": "Needs a detail",
+          "ready": "Saved",
+          "active": "Covers this week",
+          "scheduled": "Starts later",
+          "expired": "Past week",
+          "conflict": "Choice needed",
+          "superseded": "Replaced",
+          "withdrawn": "Withdrawn",
+          "unknown": "Status not recognised"
+        },
+        "inUse": "In use this week",
+        "revision": "Revision {revision}",
+        "weekNotSet": "Week not set",
+        "justSaved": "Plan saved",
+        "processingBody": "We're reading the file. Goals appear here when it's done — this can take a minute.",
+        "needsWeekTitle": "Which week is this plan for?",
+        "needsWeekBody": "We couldn't find the week in this plan. Pick any day in that week.",
+        "needsGoalsBody": "We couldn't find goals in this plan. Type them below, one per line.",
+        "needsDetailTitle": "This plan needs a detail",
+        "needsDetailBody": "This plan can't be used yet, and the missing detail can't be added here.",
+        "weekLabel": "Any day in the week",
+        "goalsLabel": "Goals for the week, one per line",
+        "save": "Save",
+        "saving": "Saving…",
+        "readAgain": "Read the file again",
+        "replaceFile": "Upload a clearer copy",
+        "tooLarge": "That file is larger than 20 MB. Choose a smaller one.",
+        "badDate": "That isn't a calendar date. Check the day and month.",
+        "stale": "This plan changed while you had it open, so nothing was saved. The latest version is shown — check it and try again.",
+        "readAgainUnavailable": "Reading the file again isn't available yet. You can type the goals instead.",
+        "failed": "That didn't go through. Nothing was changed — try again.",
+        "showGoals": "Show goals ({count})",
+        "hideGoals": "Hide goals",
+        "showEarlier": "Show earlier plans ({count})",
+        "hideEarlier": "Hide earlier plans",
+        "withdraw": "Withdraw this plan",
+        "withdrawTitle": "Withdraw this weekly plan?",
+        "withdrawBody": "{name}'s lessons will stop following this plan. It stays in your earlier plans.",
+        "withdrawConfirm": "Withdraw",
+        "cancel": "Cancel",
+        "conflict": {
+          "title": "Two plans cover the same week",
+          "lead": "Choose which plan {name}'s lessons should follow. Nothing changes until you choose.",
+          "leadReadOnly": "Someone who manages {name}'s plans needs to choose which one to follow. Nothing changes until then.",
+          "newer": "Newer plan",
+          "existing": "Plan already covering this week",
+          "useNewer": "Use the newer plan",
+          "useExisting": "Keep the existing plan",
+          "noGoals": "No goals listed",
+          "otherMissing": "We couldn't load the other plan, so you can't choose yet.",
+          "otherMissingReadOnly": "We couldn't load the other plan."
+        }
+      },
       "readOnly": "You have view-only access. Ask {name}'s parent to make changes.",
       "whyThis": "Why this?",
       "sources": {
@@ -10318,6 +10409,9 @@
         "published": "Published"
       },
       "inbox": {
+        "continue": "Continue the plan",
+        "reviewDraft": "Review the draft",
+        "viewPublished": "View the published plan",
         "empty": "No curriculum requests right now.",
         "from": "Requested by {parent} for {learner}",
         "accept": "Accept",
@@ -10327,6 +10421,8 @@
         "acceptedToast": "Request accepted",
         "declinedToast": "Request declined",
         "status": {
+          "cancelled": "Cancelled",
+          "unknown": "Status not reported",
           "new": "New",
           "accepted": "Accepted",
           "inProgress": "In progress",
@@ -10339,6 +10435,7 @@
         "expires": "Expires {date}"
       },
       "intake": {
+        "statusUnavailable": "We can't check on this file right now. It may still be processing.",
         "title": "Add curriculum",
         "upload": "Upload a file",
         "paste": "Paste text",
@@ -10364,6 +10461,23 @@
         }
       },
       "review": {
+        "needsUnit": "Add at least one unit before saving.",
+        "saveAndCheck": "Save & check",
+        "unsavedBanner": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. The saved copy is rev {revision}. Publish uses the saved copy, so save first.",
+        "unsavedBannerNoRevision": "{count, plural, one {# unsaved edit} other {# unsaved edits}}. Save to keep them.",
+        "keptLocally": "They are also kept on this device until you save.",
+        "notKeptLocally": "They can't be kept on this device, so save before you leave.",
+        "savedRevision": "Saved copy: rev {revision}, saved {date}",
+        "savedRevisionNoDate": "Saved copy: rev {revision}",
+        "savedRevisionToast": "Saved as rev {revision}",
+        "checkedOnRevision": "Standards checked on rev {revision}",
+        "notCheckedOnRevision": "Standards not checked on rev {revision} yet",
+        "publishHintDirty": "Save your edits first",
+        "noRevision": "The server didn't say which saved copy this is, so checking and publishing are off. Saving still works.",
+        "notSavedTitle": "Not saved.",
+        "saveFailed": "Your edits are still here. Try saving again.",
+        "saveUnacknowledged": "The server didn't confirm the save, so your edits are still marked unsaved. Try again.",
+        "statusesStale": "The check ran, but the latest statuses couldn't be loaded. Reload the page to see them.",
         "title": "Review the parsed plan",
         "banner": "Draft saved — not teaching yet. Publish when it looks right.",
         "confidence": "Parse confidence",
@@ -10391,6 +10505,9 @@
         "empty": "Nothing waiting for review."
       },
       "publish": {
+        "revisionLine": "You are publishing rev {revision}, saved {date}.",
+        "revisionLineNoDate": "You are publishing rev {revision}.",
+        "receiptToast": "Published. Open the version to see who it applies to and when.",
         "cta": "Publish",
         "title": "Publish this plan",
         "scopeLearners": "Students",
@@ -10421,6 +10538,7 @@
         "emptyBody": "Published plans will appear here."
       },
       "documents": {
+        "statusUnknown": "Status not reported",
         "title": "Source documents",
         "parseFailed": "Couldn't read this file",
         "retryParse": "Try parsing again",
@@ -10430,6 +10548,147 @@
         "infected": "Failed malware scan",
         "download": "Download",
         "empty": "No source documents yet."
+      },
+      "conflict": {
+        "title": "Which version do you want?",
+        "changedElsewhere": "This draft was saved somewhere else. The saved copy is now rev {revision}, and your edits were not saved.",
+        "mine": "Here",
+        "theirs": "Rev {revision}",
+        "absent": "Not present",
+        "keepMine": "Keep mine on top of rev {revision}",
+        "takeTheirs": "Take rev {revision}, discard mine",
+        "blocked": "Save, check and publish stay off until you choose.",
+        "noDiff": "No differences were found in the title, units or objectives.",
+        "loadingStored": "Loading rev {revision} to compare…",
+        "storedUnavailable": "Rev {revision} couldn't be loaded to compare.",
+        "fieldUnit": "Unit {n}",
+        "fieldTerm": "Term",
+        "fieldObjective": "Unit {unit}, objective {n}"
+      },
+      "leave": {
+        "title": "Save your {count, plural, one {# edit} other {# edits}} first?",
+        "bodyKept": "Save them or discard them. If you close this page instead, they stay on this device as an unsaved copy of rev {revision}.",
+        "bodyNotKept": "Save them or discard them. They are not kept anywhere else.",
+        "saveAndLeave": "Save and leave",
+        "stay": "Stay",
+        "discard": "Discard edits"
+      },
+      "localDraft": {
+        "title": "You have unsaved edits from {date}",
+        "bodySame": "They were made on rev {revision}, which is still the saved copy.",
+        "bodyMoved": "They were made on rev {base}. The saved copy is now rev {current}.",
+        "restore": "Restore my edits",
+        "discard": "Discard them",
+        "blocked": "Editing, saving and publishing stay off until you choose."
+      },
+      "source": {
+        "textUnavailable": "The text at this place in your file couldn't be read.",
+        "reason": {
+          "no_text_found": "No text was found",
+          "ocr_failed": "Reading the image failed",
+          "ocr_unavailable": "Image reading wasn't available",
+          "images_not_read": "Images inside the file were not read",
+          "char_limit": "Past the length limit",
+          "page_limit": "Past the page limit",
+          "time_limit": "Not reached in the time allowed",
+          "unsupported_format": "File type can't be read",
+          "unreadable_file": "The file couldn't be opened",
+          "omitted_list_truncated": "More were left out than are listed here",
+          "term_without_units": "No units were found for this term",
+          "source_unit_not_in_model_output": "Not carried into the draft",
+          "model_returned_no_units": "No units were produced from this part",
+          "model_output_cap_reached": "Past the draft size limit",
+          "constraint_unattributed": "Couldn't be tied to an objective",
+          "objective_limit": "Past the limit of objectives per unit",
+          "standards_limit": "Past the standards limit",
+          "topics_limit": "Past the topics limit",
+          "vocabulary_limit": "Past the vocabulary limit",
+          "constraints_limit": "Past the limit for method and material notes",
+          "other": "Reason not reported"
+        },
+        "title": "From your file",
+        "noFile": "No file name was reported",
+        "documentId": "Document ID {id}",
+        "status": {
+          "full": "Whole file read",
+          "partial": "Only part of the file was read",
+          "unreadable": "File couldn't be read",
+          "unknown": "Read status not reported"
+        },
+        "origin": {
+          "text": "Read as text",
+          "ocr": "Read from a scan or photo",
+          "none": "No text was read"
+        },
+        "coverage": "{read} of {total} {unit, select, page {pages} sheet {sheets} char {characters} other {parts}} read",
+        "coverageUnknown": "How much was read wasn't reported",
+        "omittedTitle": "{count, plural, one {# section left out} other {# sections left out}}",
+        "unreadableBody": "Nothing could be read from this file, so no units or objectives were taken from it. The file name is not treated as its content.",
+        "anchor": "From your file · <mono>{anchor}</mono>",
+        "noAnchor": "No place in your file is recorded for this objective.",
+        "see": "See where this came from",
+        "hide": "Hide the source text",
+        "excerptNote": "Shown as it was read from your file. It is quoted text only.",
+        "unavailable": "The source text couldn't be loaded.",
+        "constraints": "Your file asks for",
+        "statedInFile": "In your file:"
+      },
+      "status": {
+        "catalogueLabel": "Standards catalogue",
+        "skillLabel": "Teachable skill",
+        "edited": "Edited — save to check it again",
+        "catalogue": {
+          "valid": "In the catalogue",
+          "invalid": "Not in the catalogue",
+          "pending": "Not checked yet",
+          "unknown": "Status not reported"
+        },
+        "skill": {
+          "matched": "Skill confirmed",
+          "needs_review": "Skill suggested — needs your review",
+          "unmatched": "Not matched to a skill",
+          "unknown": "Status not reported"
+        }
+      },
+      "published": {
+        "view": "View",
+        "readOnly": "Read only",
+        "revision": "Rev {revision}",
+        "lineageTitle": "Where this version stands",
+        "lineageUnavailable": "Publication and assignment details weren't reported for this version.",
+        "publishedAt": "Published {date}",
+        "openSuperseded": "Open the version this replaced",
+        "openSuperseding": "Open the version that replaced this",
+        "assignmentsTitle": "Who it applies to",
+        "noAssignments": "No assignments are recorded for this version.",
+        "assignment": {
+          "active": "In effect",
+          "scheduled": "Scheduled",
+          "ended": "Ended",
+          "revoked": "Withdrawn",
+          "unknown": "Status not reported"
+        },
+        "scope": {
+          "classroom": "Class",
+          "learner": "Student",
+          "school": "School",
+          "district": "District",
+          "unknown": "Other scope"
+        },
+        "pacingTitle": "Pacing",
+        "pacing": {
+          "applied": "Pacing updated",
+          "pending": "Pacing update pending",
+          "failed": "Pacing update failed",
+          "unknown": "Pacing status not reported",
+          "unavailable": "Pacing status couldn't be loaded"
+        },
+        "pacingAppliedAt": "Updated {date}",
+        "receipt": "Receipt {id}",
+        "pacingNote": "Publishing a plan does not by itself update pacing. This shows what was actually applied.",
+        "unavailableTitle": "This version can't be opened",
+        "unavailableBody": "It may have been removed, or your account may not have access to it. Nothing else was opened in its place.",
+        "backToList": "Back to curriculum"
       },
       "subjects": {
         "math": "Math",
@@ -10824,6 +11083,7 @@
         "keepNew": "Use the new plan",
         "keepExisting": "Keep the existing plan",
         "existingUnknown": "The plan already covering this week",
+        "existingUnavailable": "We couldn't load the other plan. Refresh the list and check again before resolving this conflict.",
         "failed": "That didn't save. Nothing changed — try again."
       },
       "listTitle": "Weekly plans",

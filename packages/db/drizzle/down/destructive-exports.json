@@ -1,4 +1,63 @@
 {
+  "0399_pacing_application_receipts": [
+    {
+      "table": "pacing_application_receipts"
+    }
+  ],
+  "0397_curriculum_link_intents": [
+    {
+      "table": "curriculum_link_intents"
+    }
+  ],
+  "0396_curriculum_ingestion_fidelity": [
+    {
+      "table": "curriculum_documents",
+      "columns": [
+        "id",
+        "extraction_fidelity",
+        "extraction_origin",
+        "extraction_coverage",
+        "extraction_omitted",
+        "extractor_version"
+      ],
+      "where": "extraction_fidelity <> 'unknown' OR extraction_origin IS NOT NULL"
+    },
+    {
+      "table": "curriculum_version_units",
+      "columns": [
+        "id",
+        "version_id",
+        "term_label",
+        "source_start_date",
+        "source_end_date",
+        "teacher_constraints"
+      ],
+      "where": "term_label IS NOT NULL OR source_start_date IS NOT NULL OR source_end_date IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
+    },
+    {
+      "table": "curriculum_unit_objectives",
+      "columns": [
+        "id",
+        "unit_id",
+        "source_anchor",
+        "teacher_constraints"
+      ],
+      "where": "source_anchor IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
+    }
+  ],
+  "0395_curriculum_version_revision": [
+    {
+      "table": "curriculum_versions",
+      "columns": [
+        "id",
+        "revision",
+        "content_hash",
+        "revision_saved_at",
+        "validated_revision"
+      ],
+      "where": "revision > 1 OR content_hash IS NOT NULL OR validated_revision IS NOT NULL"
+    }
+  ],
   "0394_baseline_finalization_state": [
     {
       "table": "adaptive_baseline_session_state_reconciliations"

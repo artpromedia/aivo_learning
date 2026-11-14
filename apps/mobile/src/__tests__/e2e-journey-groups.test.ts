@@ -29,6 +29,7 @@ import {
   declarationProblems,
   groupOf,
   leaseDomainsForFlows,
+  packUnits,
   packShards,
   preflightAliasesForFlows,
   splitDeviceSegment,
@@ -42,7 +43,7 @@ import { manifest } from "../../scripts/maestro-fixture-manifest.mjs";
 import { plan } from "../../scripts/e2e-plan.mjs";
 
 type Group = { mutates: string[]; reads: string[]; flows: string[]; readOnlyFlows?: string[] };
-type Unit = { name: string; groups: string[]; flows: string[]; mutates: Set<string>; reads: Set<string> };
+type Unit = { name: string; groups: string[]; flows: string[]; mutates: Set<string>; reads: Set<string>; dedicatedShard?: boolean };
 const GROUPS = JOURNEY_GROUPS as Record<string, Group>;
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -257,6 +258,15 @@ test("groups with overlapping mutation domains land in the SAME shard", () => {
 test("unmapped flows fail packing and lease derivation loudly (never silently scheduled)", () => {
   assert.throws(() => packShards(["not-a-real-flow"], 2), /unmapped flows/);
   assert.throws(() => leaseDomainsForFlows(["not-a-real-flow.yaml"]), /unmapped flows/);
+});
+
+test("dedicated curriculum units keep a shard to themselves", () => {
+  const units = buildUnits(["teacher-curriculum-dirty-publish-blocked", "login-parent"]) as Unit[];
+  const shards = packUnits(units, 2, () => 100);
+  const curriculum = shards.find((shard) => shard.flows.includes("teacher-curriculum-dirty-publish-blocked"));
+  assert.ok(curriculum);
+  assert.deepEqual(curriculum.groups, ["teacher-curriculum"]);
+  assert.equal(curriculum.units.length, 1);
 });
 
 test("CLI lease helpers print the derived scopes for the workflow (comma-joined, empty = none)", () => {
