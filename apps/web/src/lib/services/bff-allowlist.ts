@@ -395,6 +395,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/teacher/curriculum/documents/:param/parse" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param" },
+    // Syllabus→classroom alignment §3: the inert source excerpt behind one objective.
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/objectives/:param/source" },
     { method: "PATCH", pattern: "/api/teacher/curriculum/versions/:param" },
     // Syllabus→classroom alignment §6: pacing application receipts for a published version.
@@ -408,8 +409,6 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // FX-backend §14 (FX06 items 1 + 4): suggestions now, the skill picker, read-again.
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/mappings/run" },
     // FX-backend §15 (FX06 item 2): the pacing calendar.
-    // Syllabus→classroom alignment §3: the inert source excerpt behind one objective.
-    { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/objectives/:param/source" },
     { method: "GET", pattern: "/api/teacher/curriculum/versions/:param/pacing" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/pacing/acknowledge" },
     { method: "POST", pattern: "/api/teacher/curriculum/versions/:param/publish" },
