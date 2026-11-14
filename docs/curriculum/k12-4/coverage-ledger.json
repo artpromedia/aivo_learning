@@ -16,6 +16,7 @@
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-k-fall-2026",
+            "math-k-lessons-fall-2026",
             "math-1-fall-2026",
             "math-2-fall-2026"
           ],
@@ -31,13 +32,15 @@
           "gradeBand": "K",
           "packIds": [
             "math-k-fall-2026",
+            "math-k-lessons-fall-2026",
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-1-fall-2026",
             "math-2-fall-2026"
           ],
           "exactPackIds": [
-            "math-k-fall-2026"
+            "math-k-fall-2026",
+            "math-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "nova-math-k-starter"
@@ -50,6 +53,7 @@
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-k-fall-2026",
+            "math-k-lessons-fall-2026",
             "math-2-fall-2026"
           ],
           "exactPackIds": [
@@ -66,6 +70,7 @@
             "math-prek-fall-2026",
             "math-prek-protocols-fall-2026",
             "math-k-fall-2026",
+            "math-k-lessons-fall-2026",
             "math-1-fall-2026"
           ],
           "exactPackIds": [
@@ -215,9 +220,11 @@
             "writing-prek-fall-2026",
             "writing-prek-protocols-fall-2026",
             "ela-k-fall-2026",
+            "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
             "ela-2-fall-2026",
-            "writing-k-fall-2026"
+            "writing-k-fall-2026",
+            "writing-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-prek-fall-2026",
@@ -233,7 +240,9 @@
           "gradeBand": "K",
           "packIds": [
             "ela-k-fall-2026",
+            "ela-k-lessons-fall-2026",
             "writing-k-fall-2026",
+            "writing-k-lessons-fall-2026",
             "ela-prek-fall-2026",
             "ela-prek-protocols-fall-2026",
             "writing-prek-fall-2026",
@@ -243,7 +252,9 @@
           ],
           "exactPackIds": [
             "ela-k-fall-2026",
-            "writing-k-fall-2026"
+            "ela-k-lessons-fall-2026",
+            "writing-k-fall-2026",
+            "writing-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "sage-ela-k-starter"
@@ -258,8 +269,10 @@
             "writing-prek-fall-2026",
             "writing-prek-protocols-fall-2026",
             "ela-k-fall-2026",
+            "ela-k-lessons-fall-2026",
             "ela-2-fall-2026",
-            "writing-k-fall-2026"
+            "writing-k-fall-2026",
+            "writing-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-1-fall-2026"
@@ -277,8 +290,10 @@
             "writing-prek-fall-2026",
             "writing-prek-protocols-fall-2026",
             "ela-k-fall-2026",
+            "ela-k-lessons-fall-2026",
             "ela-1-fall-2026",
-            "writing-k-fall-2026"
+            "writing-k-fall-2026",
+            "writing-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "ela-2-fall-2026"
@@ -428,7 +443,8 @@
             "science-prek-fall-2026",
             "science-prek-protocols-fall-2026",
             "science-k-fall-2026",
-            "science-k2-fall-2026"
+            "science-k2-fall-2026",
+            "science-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "science-prek-fall-2026",
@@ -443,12 +459,14 @@
           "packIds": [
             "science-k-fall-2026",
             "science-k2-fall-2026",
+            "science-k-lessons-fall-2026",
             "science-prek-fall-2026",
             "science-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
             "science-k-fall-2026",
-            "science-k2-fall-2026"
+            "science-k2-fall-2026",
+            "science-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "spark-science-k2-starter"
@@ -460,7 +478,8 @@
             "science-prek-fall-2026",
             "science-prek-protocols-fall-2026",
             "science-k-fall-2026",
-            "science-k2-fall-2026"
+            "science-k2-fall-2026",
+            "science-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -473,7 +492,8 @@
             "science-prek-fall-2026",
             "science-prek-protocols-fall-2026",
             "science-k-fall-2026",
-            "science-k2-fall-2026"
+            "science-k2-fall-2026",
+            "science-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -607,7 +627,8 @@
           "packIds": [
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
-            "social-studies-k-fall-2026"
+            "social-studies-k-fall-2026",
+            "social-studies-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "social-studies-prek-fall-2026",
@@ -621,11 +642,13 @@
           "gradeBand": "K",
           "packIds": [
             "social-studies-k-fall-2026",
+            "social-studies-k-lessons-fall-2026",
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
-            "social-studies-k-fall-2026"
+            "social-studies-k-fall-2026",
+            "social-studies-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "chrono-history-k2-starter"
@@ -636,7 +659,8 @@
           "packIds": [
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
-            "social-studies-k-fall-2026"
+            "social-studies-k-fall-2026",
+            "social-studies-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -648,7 +672,8 @@
           "packIds": [
             "social-studies-prek-fall-2026",
             "social-studies-prek-protocols-fall-2026",
-            "social-studies-k-fall-2026"
+            "social-studies-k-fall-2026",
+            "social-studies-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -783,6 +808,7 @@
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-k2-fall-2026",
+            "coding-k-lessons-fall-2026",
             "coding-1-fall-2026",
             "coding-2-fall-2026"
           ],
@@ -798,13 +824,15 @@
           "gradeBand": "K",
           "packIds": [
             "coding-k2-fall-2026",
+            "coding-k-lessons-fall-2026",
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-1-fall-2026",
             "coding-2-fall-2026"
           ],
           "exactPackIds": [
-            "coding-k2-fall-2026"
+            "coding-k2-fall-2026",
+            "coding-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "pixel-coding-k2-starter"
@@ -817,6 +845,7 @@
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-k2-fall-2026",
+            "coding-k-lessons-fall-2026",
             "coding-2-fall-2026"
           ],
           "exactPackIds": [
@@ -833,6 +862,7 @@
             "coding-prek-fall-2026",
             "coding-prek-protocols-fall-2026",
             "coding-k2-fall-2026",
+            "coding-k-lessons-fall-2026",
             "coding-1-fall-2026"
           ],
           "exactPackIds": [
@@ -970,7 +1000,8 @@
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-early-fall-2026",
-            "speech-k-fall-2026"
+            "speech-k-fall-2026",
+            "speech-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "speech-prek-fall-2026",
@@ -985,12 +1016,14 @@
           "gradeBand": "K",
           "packIds": [
             "speech-k-fall-2026",
+            "speech-k-lessons-fall-2026",
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-early-fall-2026"
           ],
           "exactPackIds": [
-            "speech-k-fall-2026"
+            "speech-k-fall-2026",
+            "speech-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "echo-speech-early-starter"
@@ -1002,6 +1035,7 @@
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-k-fall-2026",
+            "speech-k-lessons-fall-2026",
             "speech-early-fall-2026"
           ],
           "exactPackIds": [],
@@ -1015,6 +1049,7 @@
             "speech-prek-fall-2026",
             "speech-prek-protocols-fall-2026",
             "speech-k-fall-2026",
+            "speech-k-lessons-fall-2026",
             "speech-early-fall-2026"
           ],
           "exactPackIds": [],
@@ -1150,7 +1185,8 @@
             "sel-prek-fall-2026",
             "sel-prek-protocols-fall-2026",
             "sel-k-fall-2026",
-            "sel-k2-fall-2026"
+            "sel-k2-fall-2026",
+            "sel-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "sel-prek-fall-2026",
@@ -1165,12 +1201,14 @@
           "packIds": [
             "sel-k-fall-2026",
             "sel-k2-fall-2026",
+            "sel-k-lessons-fall-2026",
             "sel-prek-fall-2026",
             "sel-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
             "sel-k-fall-2026",
-            "sel-k2-fall-2026"
+            "sel-k2-fall-2026",
+            "sel-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "harmony-sel-k2-starter"
@@ -1182,7 +1220,8 @@
             "sel-prek-fall-2026",
             "sel-prek-protocols-fall-2026",
             "sel-k-fall-2026",
-            "sel-k2-fall-2026"
+            "sel-k2-fall-2026",
+            "sel-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1195,7 +1234,8 @@
             "sel-prek-fall-2026",
             "sel-prek-protocols-fall-2026",
             "sel-k-fall-2026",
-            "sel-k2-fall-2026"
+            "sel-k2-fall-2026",
+            "sel-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1330,7 +1370,8 @@
             "geography-prek-fall-2026",
             "geography-prek-protocols-fall-2026",
             "geography-k-fall-2026",
-            "geography-k2-fall-2026"
+            "geography-k2-fall-2026",
+            "geography-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "geography-prek-fall-2026",
@@ -1345,12 +1386,14 @@
           "packIds": [
             "geography-k-fall-2026",
             "geography-k2-fall-2026",
+            "geography-k-lessons-fall-2026",
             "geography-prek-fall-2026",
             "geography-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
             "geography-k-fall-2026",
-            "geography-k2-fall-2026"
+            "geography-k2-fall-2026",
+            "geography-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "atlas-geography-k2-starter"
@@ -1362,7 +1405,8 @@
             "geography-prek-fall-2026",
             "geography-prek-protocols-fall-2026",
             "geography-k-fall-2026",
-            "geography-k2-fall-2026"
+            "geography-k2-fall-2026",
+            "geography-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1375,7 +1419,8 @@
             "geography-prek-fall-2026",
             "geography-prek-protocols-fall-2026",
             "geography-k-fall-2026",
-            "geography-k2-fall-2026"
+            "geography-k2-fall-2026",
+            "geography-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1510,7 +1555,8 @@
             "music-prek-fall-2026",
             "music-prek-protocols-fall-2026",
             "music-k-fall-2026",
-            "music-k2-fall-2026"
+            "music-k2-fall-2026",
+            "music-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "music-prek-fall-2026",
@@ -1525,12 +1571,14 @@
           "packIds": [
             "music-k-fall-2026",
             "music-k2-fall-2026",
+            "music-k-lessons-fall-2026",
             "music-prek-fall-2026",
             "music-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
             "music-k-fall-2026",
-            "music-k2-fall-2026"
+            "music-k2-fall-2026",
+            "music-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "cadence-music-k2-starter"
@@ -1542,7 +1590,8 @@
             "music-prek-fall-2026",
             "music-prek-protocols-fall-2026",
             "music-k-fall-2026",
-            "music-k2-fall-2026"
+            "music-k2-fall-2026",
+            "music-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1555,7 +1604,8 @@
             "music-prek-fall-2026",
             "music-prek-protocols-fall-2026",
             "music-k-fall-2026",
-            "music-k2-fall-2026"
+            "music-k2-fall-2026",
+            "music-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1690,7 +1740,8 @@
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026",
             "pe-health-k-fall-2026",
-            "pe-health-k2-fall-2026"
+            "pe-health-k2-fall-2026",
+            "pe-health-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "pe-health-prek-fall-2026",
@@ -1705,12 +1756,14 @@
           "packIds": [
             "pe-health-k-fall-2026",
             "pe-health-k2-fall-2026",
+            "pe-health-k-lessons-fall-2026",
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
             "pe-health-k-fall-2026",
-            "pe-health-k2-fall-2026"
+            "pe-health-k2-fall-2026",
+            "pe-health-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "vigor-pe-health-k2-starter"
@@ -1722,7 +1775,8 @@
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026",
             "pe-health-k-fall-2026",
-            "pe-health-k2-fall-2026"
+            "pe-health-k2-fall-2026",
+            "pe-health-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1735,7 +1789,8 @@
             "pe-health-prek-fall-2026",
             "pe-health-prek-protocols-fall-2026",
             "pe-health-k-fall-2026",
-            "pe-health-k2-fall-2026"
+            "pe-health-k2-fall-2026",
+            "pe-health-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -1869,7 +1924,8 @@
           "packIds": [
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026",
-            "world-languages-k-fall-2026"
+            "world-languages-k-fall-2026",
+            "world-languages-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "world-languages-prek-fall-2026",
@@ -1881,11 +1937,13 @@
           "gradeBand": "K",
           "packIds": [
             "world-languages-k-fall-2026",
+            "world-languages-k-lessons-fall-2026",
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
-            "world-languages-k-fall-2026"
+            "world-languages-k-fall-2026",
+            "world-languages-k-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -1894,7 +1952,8 @@
           "packIds": [
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026",
-            "world-languages-k-fall-2026"
+            "world-languages-k-fall-2026",
+            "world-languages-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -1904,7 +1963,8 @@
           "packIds": [
             "world-languages-prek-fall-2026",
             "world-languages-prek-protocols-fall-2026",
-            "world-languages-k-fall-2026"
+            "world-languages-k-fall-2026",
+            "world-languages-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2042,7 +2102,8 @@
           "packIds": [
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "stem-engineering-prek-fall-2026",
@@ -2054,11 +2115,13 @@
           "gradeBand": "K",
           "packIds": [
             "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026",
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -2067,7 +2130,8 @@
           "packIds": [
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2077,7 +2141,8 @@
           "packIds": [
             "stem-engineering-prek-fall-2026",
             "stem-engineering-prek-protocols-fall-2026",
-            "stem-engineering-k-fall-2026"
+            "stem-engineering-k-fall-2026",
+            "stem-engineering-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2218,7 +2283,9 @@
             "executive-function-prek-fall-2026",
             "executive-function-prek-protocols-fall-2026",
             "life-skills-k-fall-2026",
-            "executive-function-k-fall-2026"
+            "life-skills-k-lessons-fall-2026",
+            "executive-function-k-fall-2026",
+            "executive-function-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "life-skills-prek-fall-2026",
@@ -2232,7 +2299,9 @@
           "gradeBand": "K",
           "packIds": [
             "life-skills-k-fall-2026",
+            "life-skills-k-lessons-fall-2026",
             "executive-function-k-fall-2026",
+            "executive-function-k-lessons-fall-2026",
             "life-skills-prek-fall-2026",
             "life-skills-prek-protocols-fall-2026",
             "executive-function-prek-fall-2026",
@@ -2240,7 +2309,9 @@
           ],
           "exactPackIds": [
             "life-skills-k-fall-2026",
-            "executive-function-k-fall-2026"
+            "life-skills-k-lessons-fall-2026",
+            "executive-function-k-fall-2026",
+            "executive-function-k-lessons-fall-2026"
           ],
           "starterPackIds": []
         },
@@ -2252,7 +2323,9 @@
             "executive-function-prek-fall-2026",
             "executive-function-prek-protocols-fall-2026",
             "life-skills-k-fall-2026",
-            "executive-function-k-fall-2026"
+            "life-skills-k-lessons-fall-2026",
+            "executive-function-k-fall-2026",
+            "executive-function-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2265,7 +2338,9 @@
             "executive-function-prek-fall-2026",
             "executive-function-prek-protocols-fall-2026",
             "life-skills-k-fall-2026",
-            "executive-function-k-fall-2026"
+            "life-skills-k-lessons-fall-2026",
+            "executive-function-k-fall-2026",
+            "executive-function-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": []
@@ -2426,7 +2501,8 @@
             "creative-arts-prek-fall-2026",
             "creative-arts-prek-protocols-fall-2026",
             "creative-arts-k-fall-2026",
-            "creative-arts-k2-fall-2026"
+            "creative-arts-k2-fall-2026",
+            "creative-arts-k-lessons-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-prek-fall-2026",
@@ -2441,12 +2517,14 @@
           "packIds": [
             "creative-arts-k-fall-2026",
             "creative-arts-k2-fall-2026",
+            "creative-arts-k-lessons-fall-2026",
             "creative-arts-prek-fall-2026",
             "creative-arts-prek-protocols-fall-2026"
           ],
           "exactPackIds": [
             "creative-arts-k-fall-2026",
-            "creative-arts-k2-fall-2026"
+            "creative-arts-k2-fall-2026",
+            "creative-arts-k-lessons-fall-2026"
           ],
           "starterPackIds": [
             "muse-creative-arts-k2-starter"
@@ -2458,7 +2536,8 @@
             "creative-arts-prek-fall-2026",
             "creative-arts-prek-protocols-fall-2026",
             "creative-arts-k-fall-2026",
-            "creative-arts-k2-fall-2026"
+            "creative-arts-k2-fall-2026",
+            "creative-arts-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [
@@ -2471,7 +2550,8 @@
             "creative-arts-prek-fall-2026",
             "creative-arts-prek-protocols-fall-2026",
             "creative-arts-k-fall-2026",
-            "creative-arts-k2-fall-2026"
+            "creative-arts-k2-fall-2026",
+            "creative-arts-k-lessons-fall-2026"
           ],
           "exactPackIds": [],
           "starterPackIds": [

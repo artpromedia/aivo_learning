@@ -26,6 +26,9 @@ test("a saved card is replaced by the persisted copy so the next write uses the 
 });
 
 test("goal update and revoke failures are surfaced, not ignored", () => {
-  assert.match(src, /else setMessage\(result\.kind === "conflict" \? t\("voice\.goalConflict"\) : t\("voice\.goalUpdateFailed"\)\)/);
+  // B14 typed outcomes: stale → goalStale (and the live goals reload), unavailable/offline →
+  // serviceUnavailable, forbidden → notAllowed, anything else → goalUpdateFailed.
+  assert.match(src, /setMessage\(describeFailure\(result, t\("voice\.goalUpdateFailed"\), t\("voice\.goalStale"\)\)\)/);
+  assert.match(src, /if \(result\.error === "stale_version" \|\| result\.kind === "conflict"\) \{ const g = await getLearnerGoals\(learnerId\); if \(g\.ok\) setGoals\(g\.data\.goals\); \}/);
   assert.match(src, /else setMessage\(t\("voice\.revokeFailed"\)\)/);
 });

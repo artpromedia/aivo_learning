@@ -1,0 +1,422 @@
+/**
+ * K lesson steps (contract K2, docs/backend-prek12-adaptive-2026-11-08/
+ * contracts-k1-k6.md) — the PURE half of the kindergarten serving path:
+ *
+ *   - `projectKSteps`: the plan's segments × their pinned-pack activities →
+ *     the `KStep` projection the K screens render. Never carries a key: the
+ *     `correct` flag, `value` and `expectedAnswer` are stripped at the
+ *     boundary, inline SVG assets are served only when their SHA-256 matches
+ *     the pack's checksum, and the prompt/supports come from the authored
+ *     variant for the session's functioning level.
+ *   - `scoreKAnswer`: the server verdict against the pack (the only place the
+ *     key is read).
+ *   - `resultFor` / `nextStepAfter`: the result vocabulary the screens expect
+ *     (a miss on guided practice is "support", never "incorrect") and the
+ *     server-decided routing (a miss on practice/check → the skill's reteach
+ *     step once, then resume after the step that missed).
+ *
+ * Nothing here touches the database or a model.
+ */
+import { createHash } from "node:crypto";
+import type { Activity, Asset, ContentPack, ResponseMode } from "@aivo/content-pack";
+import type { TutorLearningPlanV2, TutorPlanSegment } from "@aivo/aivo-intelligence-contracts";
+import { getSeedGraph } from "@aivo/skill-graphs";
+
+/* ----------------------------- vocabulary ----------------------------- */
+
+export const K_FUNCTIONING_LEVELS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+export type KFunctioningLevel = (typeof K_FUNCTIONING_LEVELS)[number];
+
+export type KPhase = NonNullable<Activity["phase"]>;
+export type KInteraction = "multiple_choice" | "tap" | "voice" | "narration" | "draw" | "drag_drop";
+export type KStepResultKind = "correct" | "incorrect" | "support";
+export type KStoredResult = KStepResultKind | "skipped";
+
+export interface KChoice {
+  id: string;
+  label: string;
+}
+
+export interface KAsset {
+  id: string;
+  alt: string;
+  svg?: string;
+}
+
+/** The served step — mirrors `KStep` in apps/web/src/components/learner/kindergarten/kModel.ts. */
+export interface KStep {
+  stepId: string;
+  taskId: string;
+  taskVersion: number;
+  phase: KPhase;
+  interaction: KInteraction;
+  functioningLevel: KFunctioningLevel;
+  prompt: string;
+  supports: string[];
+  assets: KAsset[];
+  choices: KChoice[];
+  countTargets?: KChoice[];
+  bins?: KChoice[];
+  readAloudSuppressed?: boolean;
+}
+
+/** Server-side companion of a served step (never serialised to the learner). */
+export interface KServedStep {
+  step: KStep;
+  segmentId: string;
+  segment: TutorPlanSegment;
+  activity: Activity;
+  skillId: string;
+  /** Position in the main sequence; null for a routed-only reteach step. */
+  order: number | null;
+  /** The authored response mode of the variant served (or the type's default). */
+  responseMode: ResponseMode | null;
+}
+
+export interface KProjection {
+  /** Every step the session may serve: the main sequence first, then routed-only reteach steps. */
+  steps: KServedStep[];
+  /** The main sequence in plan order. */
+  sequence: KServedStep[];
+  /** `reteach` steps by skill id (routed to on a miss; never in the main sequence). */
+  reteachBySkill: Map<string, KServedStep>;
+  byId: Map<string, KServedStep>;
+  /** Assets dropped because their checksum did not verify (logged by the caller). */
+  droppedAssets: Array<{ activityId: string; assetId: string; reason: "checksum_mismatch" | "missing_checksum" | "unknown_asset" }>;
+}
+
+/* ------------------------------ helpers ------------------------------- */
+
+export function sha256Hex(input: string): string {
+  return createHash("sha256").update(input, "utf8").digest("hex");
+}
+
+export function kInteractionOf(activity: Pick<Activity, "type">): KInteraction {
+  switch (activity.type) {
+    case "match":
+      return "drag_drop";
+    case "audio":
+    case "video":
+      return "narration";
+    case "drag_drop":
+      return "drag_drop";
+    case "multiple_choice":
+    case "tap":
+    case "voice":
+    case "narration":
+    case "draw":
+      return activity.type;
+  }
+  return "narration";
+}
+
+export function isKFunctioningLevel(raw: unknown): raw is KFunctioningLevel {
+  return typeof raw === "string" && (K_FUNCTIONING_LEVELS as readonly string[]).includes(raw);
+}
+
+function variantOf(activity: Activity, level: KFunctioningLevel) {
+  return activity.adaptations?.variants?.[level];
+}
+
+/** The distinct `value`s of a match / drag_drop activity, in first-appearance order → bins. */
+export function binsOf(activity: Pick<Activity, "choices">): KChoice[] {
+  const values: string[] = [];
+  for (const c of activity.choices ?? []) {
+    if (typeof c.value === "string" && c.value.length > 0 && !values.includes(c.value)) values.push(c.value);
+  }
+  return values.map((value, i) => ({ id: `bin-${i + 1}`, label: value }));
+}
+
+/** Letter-sound / decoding items are never read aloud (the construct IS reading them). */
+export function readAloudSuppressedFor(activity: Pick<Activity, "tags" | "skillId">, pack: Pick<ContentPack, "skillGraphRefs">): boolean {
+  if ((activity.tags ?? []).includes("construct:decoding")) return true;
+  for (const graphId of pack.skillGraphRefs) {
+    const graph = getSeedGraph(graphId);
+    const skill = graph?.skills.find((s) => s.id === activity.skillId);
+    const sub = skill?.subDomain?.toLowerCase() ?? "";
+    if (sub.startsWith("phonics") || sub.startsWith("print-concepts") || sub.startsWith("print_concepts")) return true;
+  }
+  return false;
+}
+
+function resolveAssets(
+  activity: Activity,
+  pack: Pick<ContentPack, "assets">,
+  dropped: KProjection["droppedAssets"],
+): KAsset[] {
+  const byId = new Map<string, Asset>(pack.assets.map((a) => [a.id, a]));
+  const out: KAsset[] = [];
+  for (const ref of activity.assetRefs ?? []) {
+    const asset = byId.get(ref);
+    if (!asset) {
+      dropped.push({ activityId: activity.id, assetId: ref, reason: "unknown_asset" });
+      continue;
+    }
+    if (asset.kind === "inline_svg") {
+      if (!asset.checksum) {
+        dropped.push({ activityId: activity.id, assetId: ref, reason: "missing_checksum" });
+        continue;
+      }
+      if (sha256Hex(asset.src) !== asset.checksum.toLowerCase()) {
+        dropped.push({ activityId: activity.id, assetId: ref, reason: "checksum_mismatch" });
+        continue;
+      }
+      out.push({ id: asset.id, alt: asset.alt ?? "", svg: asset.src });
+      continue;
+    }
+    // CDN-hosted blobs are never served through this path; the alt text is.
+    if (asset.kind === "image" || asset.kind === "video") out.push({ id: asset.id, alt: asset.alt ?? "" });
+  }
+  return out;
+}
+
+/** The authored variant's response mode, or the type's default. */
+export function responseModeOf(activity: Activity, level: KFunctioningLevel): ResponseMode | null {
+  const variant = variantOf(activity, level);
+  if (variant?.responseMode) return variant.responseMode;
+  switch (activity.type) {
+    case "multiple_choice":
+    case "tap":
+    case "match":
+      return "selection";
+    case "drag_drop":
+      return "manipulation";
+    case "voice":
+      return "verbal";
+    case "draw":
+      return "drawing";
+    default:
+      return null;
+  }
+}
+
+/* ----------------------------- projection ----------------------------- */
+
+export function projectKStep(
+  segment: TutorPlanSegment,
+  activity: Activity,
+  pack: Pick<ContentPack, "assets" | "levelAdaptations" | "skillGraphRefs">,
+  level: KFunctioningLevel,
+  planVersion: number,
+  dropped: KProjection["droppedAssets"] = [],
+  stepId = `${segment.segmentId}:${activity.id}`,
+): KStep {
+  const variant = variantOf(activity, level);
+  const interaction = kInteractionOf(activity);
+  const choices: KChoice[] = (activity.choices ?? []).map((c) => ({ id: c.id, label: c.label }));
+  const phase: KPhase = activity.phase ?? "instruction";
+  const step: KStep = {
+    stepId,
+    taskId: activity.id,
+    taskVersion: planVersion,
+    phase,
+    interaction,
+    functioningLevel: level,
+    prompt: variant?.prompt ?? activity.prompt,
+    supports: [...(variant?.supports ?? pack.levelAdaptations?.[level]?.supports ?? [])],
+    assets: resolveAssets(activity, pack, dropped),
+    choices,
+  };
+  if (interaction === "drag_drop") step.bins = binsOf(activity);
+  if ((level === "NON_VERBAL" || level === "LOW_VERBAL") && activity.type === "tap" && choices.length >= 2) {
+    step.countTargets = choices.map((c) => ({ ...c }));
+  }
+  if (readAloudSuppressedFor(activity, pack)) step.readAloudSuppressed = true;
+  return step;
+}
+
+/**
+ * Project a plan over its pinned pack. One step per (segment, activity) in
+ * plan order — an activity a LATER segment cites again (the planner lets
+ * concept/context or application/reflection share one item) is served once,
+ * at its first segment, never re-asked; a `reteach` activity of an objective
+ * skill that no segment cites is appended as a routed-only step attached to
+ * the skill's concept segment (content phase `reteach` honestly backs a
+ * `concept` segment).
+ */
+export function projectKSteps(
+  plan: Pick<TutorLearningPlanV2, "segments" | "planVersion" | "objective">,
+  pack: Pick<ContentPack, "activities" | "assets" | "levelAdaptations" | "skillGraphRefs">,
+  level: KFunctioningLevel,
+): KProjection {
+  const activities = new Map(pack.activities.map((a) => [a.id, a]));
+  const dropped: KProjection["droppedAssets"] = [];
+  const sequence: KServedStep[] = [];
+  const cited = new Set<string>();
+  for (const segment of plan.segments) {
+    for (const ref of segment.activityRefs) {
+      const activity = activities.get(ref);
+      if (!activity || cited.has(activity.id)) continue;
+      cited.add(activity.id);
+      const step = projectKStep(segment, activity, pack, level, plan.planVersion, dropped);
+      sequence.push({
+        step,
+        segmentId: segment.segmentId,
+        segment,
+        activity,
+        skillId: activity.skillId,
+        order: sequence.length,
+        responseMode: responseModeOf(activity, level),
+      });
+    }
+  }
+  const reteachBySkill = new Map<string, KServedStep>();
+  // A reteach step already in the sequence serves as the skill's reteach.
+  for (const served of sequence) {
+    if (served.activity.phase === "reteach" && !reteachBySkill.has(served.skillId)) reteachBySkill.set(served.skillId, served);
+  }
+  const extra: KServedStep[] = [];
+  for (const skillId of plan.objective.skillIds) {
+    if (reteachBySkill.has(skillId)) continue;
+    const concept = plan.segments.find((s) => s.skillId === skillId && s.phase === "concept") ?? plan.segments.find((s) => s.skillId === skillId);
+    if (!concept) continue;
+    const reteach = pack.activities.find(
+      (a) => a.skillId === skillId && a.phase === "reteach" && !cited.has(a.id) && servesLevel(a, level),
+    );
+    if (!reteach) continue;
+    const step = projectKStep(concept, reteach, pack, level, plan.planVersion, dropped, `reteach:${reteach.id}`);
+    const served: KServedStep = {
+      step,
+      segmentId: concept.segmentId,
+      segment: concept,
+      activity: reteach,
+      skillId,
+      order: null,
+      responseMode: responseModeOf(reteach, level),
+    };
+    reteachBySkill.set(skillId, served);
+    extra.push(served);
+  }
+  const steps = [...sequence, ...extra];
+  return { steps, sequence, reteachBySkill, byId: new Map(steps.map((s) => [s.step.stepId, s])), droppedAssets: dropped };
+}
+
+function servesLevel(activity: Activity, level: KFunctioningLevel): boolean {
+  const levels = activity.adaptations?.functioningLevels ?? [];
+  return levels.length === 0 ? level === "STANDARD" : levels.includes(level);
+}
+
+/* ------------------------------- scoring ------------------------------ */
+
+export interface KAnswerBody {
+  choiceId?: string | null;
+  placements?: Record<string, string>;
+  touchTrace?: Array<{ targetId: string; at: number }>;
+}
+
+export type KScore =
+  | { ok: true; isCorrect: boolean }
+  | { ok: false; code: "interaction_unsupported" | "answer_required"; detail: string };
+
+/** The only place the key is read. */
+export function scoreKAnswer(served: Pick<KServedStep, "activity" | "step">, body: KAnswerBody): KScore {
+  const { activity, step } = served;
+  switch (step.interaction) {
+    case "narration":
+      return { ok: true, isCorrect: true };
+    case "draw":
+      // Rubric-only: the adult reviews it; the learner's result is "support".
+      return { ok: true, isCorrect: false };
+    case "voice":
+      return { ok: false, code: "interaction_unsupported", detail: "voice items are not scored by the K lesson path; skip the step when speech capture is unavailable" };
+    case "multiple_choice":
+    case "tap": {
+      if (typeof body.choiceId !== "string" || body.choiceId.length === 0) {
+        return { ok: false, code: "answer_required", detail: "choiceId is required" };
+      }
+      const chosen = (activity.choices ?? []).find((c) => c.id === body.choiceId);
+      if (!chosen) return { ok: true, isCorrect: false };
+      return { ok: true, isCorrect: chosen.correct === true };
+    }
+    case "drag_drop": {
+      const bins = binsOf(activity);
+      if (bins.length === 0) {
+        return { ok: false, code: "interaction_unsupported", detail: "this drag_drop item declares no bins (values) to score against" };
+      }
+      const placements = body.placements ?? {};
+      if (Object.keys(placements).length === 0) return { ok: false, code: "answer_required", detail: "placements are required" };
+      const binLabel = new Map(bins.map((b) => [b.id, b.label]));
+      let allPlaced = true;
+      for (const c of activity.choices ?? []) {
+        if (typeof c.value !== "string" || c.value.length === 0) continue;
+        const bin = placements[c.id];
+        if (!bin || binLabel.get(bin) !== c.value) {
+          allPlaced = false;
+          break;
+        }
+      }
+      return { ok: true, isCorrect: allPlaced };
+    }
+  }
+  return { ok: false, code: "interaction_unsupported", detail: `unknown interaction ${String(step.interaction)}` };
+}
+
+/** The learner-facing result vocabulary (kModel): a guided miss is support, never wrong. */
+export function resultFor(phase: KPhase, isCorrect: boolean, interaction: KInteraction): KStepResultKind {
+  if (interaction === "draw") return "support";
+  if (isCorrect) return "correct";
+  return phase === "guided_practice" ? "support" : "incorrect";
+}
+
+/* ------------------------------- routing ------------------------------ */
+
+const RETEACH_ROUTED_PHASES: ReadonlySet<KPhase> = new Set(["guided_practice", "independent_practice", "formative_check"]);
+
+export interface KRoutingHistory {
+  /** Step ids already served (an answer or skip row exists) in this session. */
+  servedStepIds: ReadonlySet<string>;
+  /** The most recently answered MAIN-sequence step id (for resuming after a reteach). */
+  lastMainStepId: string | null;
+}
+
+/**
+ * Server-decided next step. Plan order, except a miss on practice / check
+ * routes to the skill's reteach step when one exists and has not been
+ * served yet; after the reteach, the sequence resumes after the step that
+ * missed. The last step → null.
+ */
+export function nextStepAfter(
+  projection: Pick<KProjection, "sequence" | "reteachBySkill" | "byId">,
+  current: KServedStep,
+  result: KStoredResult,
+  history: KRoutingHistory,
+): string | null {
+  const after = (served: KServedStep | null | undefined): string | null => {
+    if (!served || served.order === null) return projection.sequence[0]?.step.stepId ?? null;
+    return projection.sequence[served.order + 1]?.step.stepId ?? null;
+  };
+  if (current.order === null) {
+    // A routed reteach: resume after the step that missed.
+    const missed = history.lastMainStepId ? projection.byId.get(history.lastMainStepId) : null;
+    if (missed) return after(missed);
+    const firstUnserved = projection.sequence.find((s) => !history.servedStepIds.has(s.step.stepId));
+    return firstUnserved?.step.stepId ?? null;
+  }
+  if (result === "incorrect" || result === "support") {
+    if (RETEACH_ROUTED_PHASES.has(current.step.phase) && current.activity.phase !== "reteach") {
+      const reteach = projection.reteachBySkill.get(current.skillId);
+      if (reteach && reteach.step.stepId !== current.step.stepId && !history.servedStepIds.has(reteach.step.stepId)) {
+        return reteach.step.stepId;
+      }
+    }
+  }
+  return after(current);
+}
+
+/** Canonical JSON digest of the learner's response (only identity-free work). */
+export function responseDigestOf(body: KAnswerBody): string {
+  const canonical = JSON.stringify({
+    choiceId: body.choiceId ?? null,
+    placements: body.placements
+      ? Object.fromEntries(Object.entries(body.placements).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)))
+      : null,
+    touchTrace: body.touchTrace ?? null,
+  });
+  return sha256Hex(canonical);
+}
+
+/** The setting part of a K lesson title ("Skill: on the gym floor" → "on the gym floor"). */
+export function titleSettingPart(title: string): string {
+  const idx = title.lastIndexOf(": ");
+  return idx >= 0 ? title.slice(idx + 2).trim() || title : title;
+}

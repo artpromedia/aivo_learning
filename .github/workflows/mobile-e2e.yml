@@ -65,6 +65,7 @@ name: Mobile E2E
 #   MAESTRO_LEARNER2_ID               learner TWO's id (needs ≥1 not-started lesson run for the PIN-handoff flow)
 #   MAESTRO_QUIZ_ID                   a PUBLISHED, not-yet-submitted quiz assigned to MAESTRO_LEARNER_NAME
 #   MAESTRO_ASSIGNMENT_ID             a READY (ingested) homework assignment for MAESTRO_LEARNER_NAME
+#   MAESTRO_CURRICULUM_VERSION_ID     seeded teacher-owned curriculum version used by curriculum flows
 #   MAESTRO_RESOURCE_SLUG             a resource guide slug WITH a written article (e.g. building-reading-stamina-at-home)
 #   MAESTRO_PRO_SUBJECT               eligible, currently unselected Pro subject (e.g. Science; full suite).
 #                                     The per-platform mutable-fixture preflight RE-ARMS this before the flow
@@ -627,6 +628,7 @@ jobs:
           MAESTRO_LEARNER2_ID: ${{ vars.MAESTRO_LEARNER2_ID }}
           MAESTRO_QUIZ_ID: ${{ vars.MAESTRO_QUIZ_ID }}
           MAESTRO_ASSIGNMENT_ID: ${{ vars.MAESTRO_ASSIGNMENT_ID }}
+          MAESTRO_CURRICULUM_VERSION_ID: ${{ vars.MAESTRO_CURRICULUM_VERSION_ID }}
           MAESTRO_RESOURCE_SLUG: ${{ vars.MAESTRO_RESOURCE_SLUG }}
           MAESTRO_PRO_SUBJECT: ${{ vars.MAESTRO_PRO_SUBJECT }}
           MAESTRO_CAREGIVER_UNGRANTED_SECTION: ${{ vars.MAESTRO_CAREGIVER_UNGRANTED_SECTION }}
@@ -1708,6 +1710,7 @@ jobs:
     env:
       MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_ANDROID_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
+      MAESTRO_CURRICULUM_VERSION_ID: ${{ vars.MAESTRO_CURRICULUM_VERSION_ID }}
     steps:
       - name: Capture app artifact attempt for certification
         id: capture_app_attempt
@@ -3519,6 +3522,7 @@ jobs:
     env:
       MAESTRO_CLERK_EMAIL: ${{ vars.MAESTRO_IOS_CLERK_EMAIL || vars.MAESTRO_CLERK_EMAIL || 'e2e+clerk_test@aivolearning.com' }}
       MAESTRO_CLERK_OTP: "424242"
+      MAESTRO_CURRICULUM_VERSION_ID: ${{ vars.MAESTRO_CURRICULUM_VERSION_ID }}
     steps:
       - name: Capture app artifact attempt for certification
         id: capture_app_attempt

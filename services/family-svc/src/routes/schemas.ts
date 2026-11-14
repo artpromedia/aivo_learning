@@ -1696,6 +1696,94 @@ export const getCurriculumVersionSchema = {
   },
 } as const;
 
+// SG05 (contract §1): a 409 from these routes is either the plain
+// "version is immutable" error or a `RevisionConflict`
+// ({ code: "revision_conflict", currentRevision, diff, version, units }) —
+// passthrough so the conflict payload is never stripped.
+export const getCurriculumObjectiveSourceSchema = {
+  tags: ["Curriculum"],
+  operationId: "getCurriculumObjectiveSource",
+  summary: "GET /api/teacher/curriculum/versions/:versionId/objectives/:objectiveId/source",
+  params: {
+    type: "object",
+    required: ["versionId", "objectiveId"],
+    additionalProperties: true,
+    properties: { versionId: { type: "string" }, objectiveId: { type: "string" } },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: passthroughObject,
+  },
+} as const;
+
+export const saveCurriculumVersionContentSchema = {
+  tags: ["Curriculum"],
+  operationId: "saveCurriculumVersionContent",
+  summary: "PUT /api/teacher/curriculum/versions/:versionId/content",
+  params: versionIdParams,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: passthroughObject,
+    428: passthroughObject,
+  },
+} as const;
+
+const pacingApplicationStatusEnum = { type: "string", enum: ["applied", "pending", "failed", "unknown"] } as const;
+
+export const getCurriculumApplicationStatusSchema = {
+  tags: ["Curriculum"],
+  operationId: "getCurriculumApplicationStatus",
+  summary: "GET /api/teacher/curriculum/versions/:versionId/application-status",
+  params: versionIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["versionId", "pacing", "scopes"],
+      additionalProperties: false,
+      properties: {
+        versionId: { type: "string" },
+        pacing: {
+          type: "object",
+          required: ["status", "receiptId", "appliedAt"],
+          additionalProperties: false,
+          properties: {
+            status: pacingApplicationStatusEnum,
+            receiptId: { type: ["string", "null"] },
+            appliedAt: { type: ["string", "null"] },
+          },
+        },
+        scopes: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["scopeType", "scopeId", "status", "receiptId"],
+            additionalProperties: false,
+            properties: {
+              scopeType: { type: "string" },
+              scopeId: { type: "string" },
+              status: pacingApplicationStatusEnum,
+              receiptId: { type: ["string", "null"] },
+              detail: { type: ["string", "null"] },
+            },
+          },
+        },
+      },
+    },
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
 export const updateCurriculumVersionMetaSchema = {
   tags: ["Curriculum"],
   operationId: "updateCurriculumVersionMeta",
@@ -1707,7 +1795,7 @@ export const updateCurriculumVersionMetaSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    409: errorResponse,
+    409: passthroughObject,
   },
 } as const;
 
@@ -1722,7 +1810,7 @@ export const saveCurriculumVersionUnitsSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    409: errorResponse,
+    409: passthroughObject,
   },
 } as const;
 
@@ -1737,6 +1825,7 @@ export const validateCurriculumStandardsSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    409: passthroughObject,
     503: errorResponse,
   },
 } as const;
@@ -1752,8 +1841,9 @@ export const publishCurriculumVersionSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
-    409: errorResponse,
+    409: passthroughObject,
     422: errorResponse,
+    428: passthroughObject,
   },
 } as const;
 
@@ -3192,6 +3282,71 @@ export const listContinuityLinksSchema = {
             },
           },
         },
+        source: continuitySource,
+        asOf: { type: "string" },
+      },
+    },
+    ...continuityErrors,
+  },
+} as const;
+
+export const listContinuityDestinationsSchema = {
+  tags: ["Continuity"],
+  operationId: "listContinuityDestinations",
+  summary: "GET /api/family/continuity/destinations?learnerId=&q=&kind=",
+  querystring: {
+    type: "object",
+    required: ["learnerId", "q"],
+    additionalProperties: true,
+    // Shape only: the handler answers every bad value with the typed
+    // `400 VALIDATION_FAILED { fields }` envelope (q 2–120 chars, kind in
+    // {family_to_school_link, school_change}, cursor minted here); `limit`
+    // is clamped to 1–20 rather than refused.
+    properties: {
+      learnerId: { type: "string" },
+      q: { type: "string" },
+      kind: { type: "string" },
+      limit: { type: "integer" },
+      cursor: { type: "string" },
+    },
+  },
+  response: {
+    200: {
+      type: "object",
+      required: ["destinations", "kind", "hasMore", "nextCursor", "source", "asOf"],
+      additionalProperties: true,
+      properties: {
+        destinations: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["tenantId", "name", "kind", "current", "schools"],
+            additionalProperties: false,
+            properties: {
+              tenantId: { type: "string" },
+              name: { type: "string" },
+              kind: { type: "string", enum: ["district", "school"] },
+              current: { type: "boolean" },
+              schools: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["id", "name"],
+                  additionalProperties: false,
+                  properties: {
+                    id: { type: "string" },
+                    name: { type: "string" },
+                    city: { type: ["string", "null"] },
+                    state: { type: ["string", "null"] },
+                  },
+                },
+              },
+            },
+          },
+        },
+        kind: { type: "string", enum: ["family_to_school_link", "school_change"] },
+        hasMore: { type: "boolean" },
+        nextCursor: { type: ["string", "null"] },
         source: continuitySource,
         asOf: { type: "string" },
       },

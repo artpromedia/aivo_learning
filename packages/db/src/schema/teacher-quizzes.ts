@@ -4,7 +4,8 @@
  * classic teacher quiz: author questions with an answer key, learners submit, objective
  * questions are graded on the server (never trusting a client-sent `correct` flag).
  */
-import { pgTable, uuid, varchar, text, timestamp, real, integer, jsonb, boolean, index } from "drizzle-orm/pg-core";
+import { pgTable, uuid, varchar, text, timestamp, real, integer, jsonb, boolean, index, uniqueIndex } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { tenants } from "./tenants.js";
 import { users } from "./users.js";
 import { learners } from "./learners.js";
@@ -56,8 +57,18 @@ export const quizSubmissions = pgTable(
     startedAt: timestamp("started_at").defaultNow().notNull(),
     submittedAt: timestamp("submitted_at"),
     gradedAt: timestamp("graded_at"),
+    /**
+     * 0395: the Idempotency-Key the client sent on submit. Null for legacy
+     * rows / callers without a key. Unique per (tenant, quiz, learner, key)
+     * so a retried submit replays its receipt instead of grading twice.
+     */
+    submissionKey: varchar("submission_key", { length: 200 }),
   },
-  (t) => [index("idx_quiz_submissions_quiz").on(t.quizId)],
+  (t) => [
+    index("idx_quiz_submissions_quiz").on(t.quizId),
+    index("idx_quiz_submissions_learner").on(t.tenantId, t.learnerId),
+    uniqueIndex("uq_quiz_submissions_submission_key").on(t.tenantId, t.quizId, t.learnerId, t.submissionKey).where(sql`submission_key IS NOT NULL`),
+  ],
 );
 
 export const quizResponses = pgTable(
@@ -72,5 +83,10 @@ export const quizResponses = pgTable(
     pointsEarned: real("points_earned").notNull().default(0),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
-  (t) => [index("idx_quiz_responses_submission").on(t.submissionId)],
+  (t) => [
+    index("idx_quiz_responses_submission").on(t.submissionId),
+    // 0395: one response row per (submission, question) — a repeated answer
+    // can never be graded twice (B02).
+    uniqueIndex("uq_quiz_responses_submission_question").on(t.submissionId, t.questionId),
+  ],
 );

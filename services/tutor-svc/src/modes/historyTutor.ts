@@ -28,6 +28,8 @@ export const historyTutor: TutorDefinition = defineTutor({
   gradeBands: ["PRE_K", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"],
   functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
   skillGraphRefs: [
+    // K12-6: the reviewed K-8 graph the kindergarten skill lessons teach.
+    "k12w1-social-studies-k-8",
     // K12-5 PreK repair graph(s), owner-approved 2026-11-08.
     "k12w5-prek-social-studies",
     "prek-social-studies-foundations",
@@ -41,6 +43,8 @@ export const historyTutor: TutorDefinition = defineTutor({
     // the in-group fallback and are never relabelled as PreK.
     "social-studies-prek-fall-2026", "social-studies-prek-protocols-fall-2026",
     "social-studies-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "social-studies-k-lessons-fall-2026",
     "history-3-5-fall-2026",
     "social-studies-6-8-fall-2026",
     "social-studies-9-12-fall-2026",

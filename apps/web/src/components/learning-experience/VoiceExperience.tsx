@@ -188,11 +188,17 @@ export function VoiceExperience({
       setGoals((previous) => previous?.map((item) => item.id === goal.id ? result.data!.goal : item) ?? null);
       setEditingGoal(null);
     } else {
-      setNotice(result.error?.code === "stale_version"
-        ? t("voice.goalConflict")
-        : result.error?.code === "illegal_transition"
+      const code = result.error?.code;
+      setNotice(code === "stale_version"
+        ? t("voice.goalStale")
+        : code === "illegal_transition"
           ? t("voice.goalStateUnavailable")
-          : t("voice.goalSaveFailed"));
+          : code === "SERVICE_UNREACHABLE" || code === "SERVICE_UNCONFIGURED" || code === "feature_disabled"
+            ? t("voice.serviceUnavailable")
+            : t("voice.goalUpdateFailed"));
+      // B14: a stale goal reloads the live version instead of keeping the
+      // one this screen was editing against.
+      if (code === "stale_version") void reload();
     }
   };
 
@@ -218,7 +224,28 @@ export function VoiceExperience({
       ...supportCardInput(fields),
     });
     if (result.status !== "success" || !result.data) {
-      setNotice(result.error?.code === "stale_version" ? t("voice.cardSaveFailed") : t("voice.cardSaveFailed"));
+      // B14: every failure is a typed, visible state. A stale version means
+      // another device saved first: show it and reload the live card — the
+      // learner's chips stay in the fields; nothing is overwritten.
+      const code = result.error?.code;
+      setNotice(code === "stale_version"
+        ? t("voice.cardStale")
+        : code === "SERVICE_UNREACHABLE" || code === "SERVICE_UNCONFIGURED" || code === "feature_disabled"
+          ? t("voice.serviceUnavailable")
+          : code === "relationship_required" || code === "learner_token_required"
+            ? t("voice.notAllowed")
+            : t("voice.cardSaveFailed"));
+      if (code === "stale_version") {
+        setPendingCardKey(null);
+        const live = await getLearnerSupportCard();
+        if (live.status === "success" && live.data) {
+          const liveCard = live.data.card
+            ? { ...live.data.card, shares: card.shares ?? [] }
+            : { revisionId: null, revision: live.data.currentRevision, strengths: [], preferences: [], usefulSupports: [], requests: [], shares: card.shares ?? [] };
+          // Keep what the learner typed; adopt the live revision so the next save echoes it.
+          setCard(liveCard);
+        }
+      }
       return null;
     }
     const nextCard = { ...result.data.card, revisionId: result.data.revisionId, shares: card.shares ?? [] };
@@ -228,6 +255,8 @@ export function VoiceExperience({
     setPendingCardKey(null);
     setPendingShareKey(null);
     setPreview(null);
+    // B14: the version advanced — say so with the number the next save must echo.
+    setNotice(t("voice.cardSavedVersion", { version: nextCard.revision }));
     const conflict = result.data.conflicts.find((item) => item.learnerMessage);
     if (conflict) setPolicyMessage(conflict.learnerMessage);
     return nextCard;
@@ -451,7 +480,7 @@ export function VoiceExperience({
             <ul className="mt-2 space-y-2">
               {card.shares.map((share) => (
                 <li key={share.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-subtle p-3">
-                  <span className="text-sm">{t(`supportRequests.audiences.${share.audience}`)} · {t(`voice.shareStates.${share.status === "revoked" ? "revoked" : share.ackStatus === "pending" ? "sent" : share.ackStatus}`)}</span>
+                  <span className="text-sm">{t(`supportRequests.audiences.${share.audience}`)} · {t(`voice.shareStates.${share.reviewState ?? (share.status === "revoked" ? "revoked" : share.ackStatus === "pending" ? "sent" : share.ackStatus)}`)}</span>
                   {share.status === "active" ? <Button className="min-h-12" size="sm" variant="ghost" onClick={async () => {
                     const result = await revokeLearnerVoiceShare(share.id);
                     if (result.status === "success") void reload();

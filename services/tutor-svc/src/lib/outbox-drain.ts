@@ -29,7 +29,9 @@
  *
  * No model calls.
  */
+import { and, asc, eq } from "drizzle-orm";
 import {
+  adaptiveEventOutbox,
   drainAdaptiveOutboxOnce,
   requeueStaleDeliveries,
   type DrainStats,
@@ -43,14 +45,35 @@ export const TUTOR_OUTBOX_JOB = "tutor-outbox-drain";
 export const TUTOR_OUTBOX_PERIOD_MS = 60_000;
 export const TUTOR_OUTBOX_CLAIM_LEASE_MS = 5 * 60_000;
 const DEV_INTEGRATION_SVC_URL = "http://localhost:3068";
+const DEV_ASSESSMENT_SVC_URL = "http://localhost:3012";
+/** learning-svc's `PORT` default. */
+const DEV_LEARNING_SVC_URL = "http://localhost:3005";
+/** B07: PreK first-lesson probe observations (src/lib/prek-probe-observations.ts). */
+export const ASSESSMENT_AUDIENCE = "assessment-svc" as const;
+/** K3: kindergarten summative answers → learning-svc's rubric review intake (src/lib/k-summative-intake.ts). */
+export const LEARNING_AUDIENCE = "learning-svc" as const;
 
 type Env = Record<string, string | undefined>;
+
+/** learning-svc base URL, read per delivery; null = production fail-closed. */
+export function learningSvcBaseUrl(env: Env = process.env): string | null {
+  const configured = env.LEARNING_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return env.NODE_ENV === "production" ? null : DEV_LEARNING_SVC_URL;
+}
 
 /** integration-svc base URL, read per delivery; null = production fail-closed. */
 export function integrationSvcBaseUrl(env: Env = process.env): string | null {
   const configured = env.INTEGRATION_SVC_URL?.trim();
   if (configured) return configured.replace(/\/+$/, "");
   return env.NODE_ENV === "production" ? null : DEV_INTEGRATION_SVC_URL;
+}
+
+/** assessment-svc base URL, read per delivery; null = production fail-closed. */
+export function assessmentSvcBaseUrl(env: Env = process.env): string | null {
+  const configured = env.ASSESSMENT_SVC_URL?.trim();
+  if (configured) return configured.replace(/\/+$/, "");
+  return env.NODE_ENV === "production" ? null : DEV_ASSESSMENT_SVC_URL;
 }
 
 /**
@@ -72,12 +95,17 @@ export async function deliverTutorOutboxRow(
   row: OutboxDeliveryRow,
   options: DeliverOptions = {},
 ): Promise<OutboxDeliveryResult> {
-  if (row.audience !== LMS_EVENTS_AUDIENCE) {
+  if (row.audience !== LMS_EVENTS_AUDIENCE && row.audience !== ASSESSMENT_AUDIENCE && row.audience !== LEARNING_AUDIENCE) {
     return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
-  const baseUrl = integrationSvcBaseUrl();
+  const baseUrl =
+    row.audience === ASSESSMENT_AUDIENCE
+      ? assessmentSvcBaseUrl()
+      : row.audience === LEARNING_AUDIENCE
+        ? learningSvcBaseUrl()
+        : integrationSvcBaseUrl();
   if (!baseUrl) {
-    return { ok: false, error: `unroutable_audience:${LMS_EVENTS_AUDIENCE}`, retryable: false };
+    return { ok: false, error: `unroutable_audience:${row.audience}`, retryable: false };
   }
   if (!row.targetPath) {
     return { ok: false, error: "missing_target_path", retryable: false };
@@ -88,7 +116,7 @@ export async function deliverTutorOutboxRow(
   }
   const result = await callInternalService({
     serviceName: TUTOR_OUTBOX_SOURCE,
-    audience: LMS_EVENTS_AUDIENCE,
+    audience: row.audience,
     url: `${baseUrl}${row.targetPath}`,
     tenantId: row.tenantId,
     correlationId: row.correlationId ?? undefined,
@@ -158,4 +186,84 @@ export function startTutorOutboxDrain(
   const handle = setInterval(() => void tick(), periodMs);
   handle.unref?.();
   return () => clearInterval(handle);
+}
+
+/* ---------------------- delivery freshness (K2 receipt) ---------------------- */
+
+export type TutorOutboxDeliveryState = "none" | "pending" | "retrying" | "dead_letter" | "delivered";
+
+export interface TutorOutboxDeliveryRowFreshness {
+  key: string;
+  eventType: string;
+  audience: string;
+  /** adaptive_event_outbox.status: pending | delivering | failed | delivered | dead_letter */
+  status: string;
+  attempts: number;
+  maxAttempts: number;
+  deliveredAt: string | null;
+  nextAttemptAt: string | null;
+  /** Closed error class of the last failure (http_<status>, network, unroutable, …), never a body. */
+  lastErrorClass: string | null;
+}
+
+export interface TutorOutboxDeliveryFreshness {
+  state: TutorOutboxDeliveryState;
+  rows: number;
+  delivered: number;
+  pending: number;
+  retrying: number;
+  deadLetter: number;
+  outbox: TutorOutboxDeliveryRowFreshness[];
+}
+
+function errorClassOf(lastError: unknown): string | null {
+  if (typeof lastError !== "string" || lastError.length === 0) return null;
+  const http = lastError.match(/^(?:comms_)?http_(\d{3})/);
+  if (http) return `http_${http[1]}`;
+  if (lastError.startsWith("unroutable_audience")) return "unroutable";
+  if (/_unset$/.test(lastError)) return "misconfigured";
+  if (/fetch failed|ECONN|ENOTFOUND|abort|timeout/i.test(lastError)) return "network";
+  return "other";
+}
+
+/**
+ * Every tutor-svc outbox row a session produced (aggregate_id = the
+ * session) with its delivery status — the same shape as learning-svc's
+ * `outboxDeliveryFreshness`. `none` means nothing was enqueued (the K
+ * completion screen shows that as saved). Counts and closed codes only.
+ */
+export async function tutorOutboxDeliveryFreshness(db: any, sessionId: string): Promise<TutorOutboxDeliveryFreshness> {
+  const rows = (await db
+    .select({
+      idempotencyKey: adaptiveEventOutbox.idempotencyKey,
+      eventType: adaptiveEventOutbox.eventType,
+      audience: adaptiveEventOutbox.audience,
+      status: adaptiveEventOutbox.status,
+      attempts: adaptiveEventOutbox.attempts,
+      maxAttempts: adaptiveEventOutbox.maxAttempts,
+      deliveredAt: adaptiveEventOutbox.deliveredAt,
+      nextAttemptAt: adaptiveEventOutbox.nextAttemptAt,
+      lastError: adaptiveEventOutbox.lastError,
+    })
+    .from(adaptiveEventOutbox)
+    .where(and(eq(adaptiveEventOutbox.sourceService, TUTOR_OUTBOX_SOURCE), eq(adaptiveEventOutbox.aggregateId, sessionId)))
+    .orderBy(asc(adaptiveEventOutbox.createdAt), asc(adaptiveEventOutbox.idempotencyKey))) as Array<Record<string, unknown>>;
+  const outbox: TutorOutboxDeliveryRowFreshness[] = rows.map((r) => ({
+    key: String(r.idempotencyKey),
+    eventType: String(r.eventType),
+    audience: String(r.audience),
+    status: String(r.status),
+    attempts: Number(r.attempts ?? 0),
+    maxAttempts: Number(r.maxAttempts ?? 0),
+    deliveredAt: r.deliveredAt ? new Date(r.deliveredAt as string | Date).toISOString() : null,
+    nextAttemptAt: r.nextAttemptAt ? new Date(r.nextAttemptAt as string | Date).toISOString() : null,
+    lastErrorClass: errorClassOf(r.lastError),
+  }));
+  const delivered = outbox.filter((r) => r.status === "delivered").length;
+  const retrying = outbox.filter((r) => r.status === "failed").length;
+  const deadLetter = outbox.filter((r) => r.status === "dead_letter").length;
+  const pending = outbox.filter((r) => r.status === "pending" || r.status === "delivering").length;
+  const state: TutorOutboxDeliveryState =
+    outbox.length === 0 ? "none" : deadLetter > 0 ? "dead_letter" : retrying > 0 ? "retrying" : pending > 0 ? "pending" : "delivered";
+  return { state, rows: outbox.length, delivered, pending, retrying, deadLetter, outbox };
 }

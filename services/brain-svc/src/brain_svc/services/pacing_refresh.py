@@ -1144,13 +1144,21 @@ async def refresh_learners_pacing(
     subject: str | None = None,
     limit: int = 2000,
     fetch_units: FetchUnits | None = None,
+    outcomes: dict[str, str] | None = None,
 ) -> dict:
     """Refresh many learners, one session + transaction each, OFF the event
     loop (a worker thread per learner, the loop yields between learners).
     A failing learner is rolled back, counted in ``failed`` and never stops
     the batch. Learners beyond ``limit`` are ``deferred`` (not refreshed
     here). Returns aggregate counts (``refreshed`` = learners with a plan
-    created or re-laid)."""
+    created or re-laid).
+
+    ``outcomes`` (SG11), when given, is filled per learner AFTER that
+    learner's transaction settled: ``"applied"`` (a plan was created,
+    re-laid or already current), ``"skipped"`` (the refresh committed but
+    there is no plan to lay — no term calendar, not school-bound, no
+    deterministic scope) or ``"failed"`` (rolled back). A deferred learner
+    gets no entry. This is what a pacing application receipt is built from."""
     if reason not in REFRESH_REASONS:
         raise ValueError(f"unknown pacing refresh reason: {reason}")
     ids = list(dict.fromkeys(str(i) for i in learner_ids or [] if i))
@@ -1172,11 +1180,16 @@ async def refresh_learners_pacing(
             )
         except Exception as exc:
             agg["failed"] += 1
+            if outcomes is not None:
+                outcomes[lid] = "failed"
             logger.warning(
                 "pacing refresh failed for learner",
                 extra={"learner_id": lid, "reason": reason, "error": type(exc).__name__},
             )
             continue
+        if outcomes is not None:
+            laid = out["created"] or out["relaid"] or out["unchanged"]
+            outcomes[lid] = "applied" if laid or not out["skipped"] else "skipped"
         agg["created"] += len(out["created"])
         agg["relaid"] += len(out["relaid"])
         agg["unchanged"] += len(out["unchanged"])

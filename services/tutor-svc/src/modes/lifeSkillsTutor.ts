@@ -49,7 +49,11 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "life-skills-prek-fall-2026", "life-skills-prek-protocols-fall-2026",
     "executive-function-prek-fall-2026", "executive-function-prek-protocols-fall-2026",
     "life-skills-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "life-skills-k-lessons-fall-2026",
     "executive-function-k-fall-2026",
+    // K12-6: generated kindergarten skill lessons for the K-8 graph skills.
+    "executive-function-k-lessons-fall-2026",
     "life-skills-6-plus-fall-2026",
     "executive-function-6-8-fall-2026",
     "life-skills-3-5-fall-2026",

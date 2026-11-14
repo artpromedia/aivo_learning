@@ -197,7 +197,8 @@ export interface KSkillProgress {
 export interface KRubricCriterion {
   id: string;
   description: string;
-  levels: { score: 1 | 2 | 3; label: string; descriptor: string }[];
+  /** The pack's level scores (the K lesson rubrics use 0 | 1 | 2); the top score is the criterion's top level. */
+  levels: { score: number; label: string; descriptor: string }[];
 }
 
 /** A rubric decision is complete only when every criterion has a score. */

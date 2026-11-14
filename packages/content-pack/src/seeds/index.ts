@@ -120,6 +120,23 @@ import { musicPreKProtocolsFall2026 } from "./music-prek-protocols-fall-2026.js"
 import { peHealthPreKProtocolsFall2026 } from "./pe-health-prek-protocols-fall-2026.js";
 import { worldLanguagesPreKProtocolsFall2026 } from "./world-languages-prek-protocols-fall-2026.js";
 import { stemEngineeringPreKProtocolsFall2026 } from "./stem-engineering-prek-protocols-fall-2026.js";
+// K12-6: generated kindergarten skill-lesson packs (scripts/curriculum/k12-6-k-lesson-packs.mjs).
+import { stemEngineeringKLessonsFall2026 } from "./stem-engineering-k-lessons-fall-2026.js";
+import { worldLanguagesKLessonsFall2026 } from "./world-languages-k-lessons-fall-2026.js";
+import { codingKLessonsFall2026 } from "./coding-k-lessons-fall-2026.js";
+import { creativeArtsKLessonsFall2026 } from "./creative-arts-k-lessons-fall-2026.js";
+import { executiveFunctionKLessonsFall2026 } from "./executive-function-k-lessons-fall-2026.js";
+import { geographyKLessonsFall2026 } from "./geography-k-lessons-fall-2026.js";
+import { lifeSkillsKLessonsFall2026 } from "./life-skills-k-lessons-fall-2026.js";
+import { elaKLessonsFall2026 } from "./ela-k-lessons-fall-2026.js";
+import { musicKLessonsFall2026 } from "./music-k-lessons-fall-2026.js";
+import { peHealthKLessonsFall2026 } from "./pe-health-k-lessons-fall-2026.js";
+import { scienceKLessonsFall2026 } from "./science-k-lessons-fall-2026.js";
+import { selKLessonsFall2026 } from "./sel-k-lessons-fall-2026.js";
+import { socialStudiesKLessonsFall2026 } from "./social-studies-k-lessons-fall-2026.js";
+import { writingKLessonsFall2026 } from "./writing-k-lessons-fall-2026.js";
+import { mathKLessonsFall2026 } from "./math-k-lessons-fall-2026.js";
+import { speechKLessonsFall2026 } from "./speech-k-lessons-fall-2026.js";
 import { executiveFunctionPreKProtocolsFall2026 } from "./executive-function-prek-protocols-fall-2026.js";
 import { lifeSkillsPreKProtocolsFall2026 } from "./life-skills-prek-protocols-fall-2026.js";
 import { creativeArtsPreKProtocolsFall2026 } from "./creative-arts-prek-protocols-fall-2026.js";
@@ -242,9 +259,25 @@ export const SEEDED_PACKS: Readonly<Record<string, ContentPack>> = {
   [peHealthPreKProtocolsFall2026.id]: peHealthPreKProtocolsFall2026,
   [worldLanguagesPreKProtocolsFall2026.id]: worldLanguagesPreKProtocolsFall2026,
   [stemEngineeringPreKProtocolsFall2026.id]: stemEngineeringPreKProtocolsFall2026,
+  [stemEngineeringKLessonsFall2026.id]: stemEngineeringKLessonsFall2026,
   [executiveFunctionPreKProtocolsFall2026.id]: executiveFunctionPreKProtocolsFall2026,
   [lifeSkillsPreKProtocolsFall2026.id]: lifeSkillsPreKProtocolsFall2026,
   [creativeArtsPreKProtocolsFall2026.id]: creativeArtsPreKProtocolsFall2026,
+  [worldLanguagesKLessonsFall2026.id]: worldLanguagesKLessonsFall2026,
+  [codingKLessonsFall2026.id]: codingKLessonsFall2026,
+  [creativeArtsKLessonsFall2026.id]: creativeArtsKLessonsFall2026,
+  [executiveFunctionKLessonsFall2026.id]: executiveFunctionKLessonsFall2026,
+  [geographyKLessonsFall2026.id]: geographyKLessonsFall2026,
+  [lifeSkillsKLessonsFall2026.id]: lifeSkillsKLessonsFall2026,
+  [elaKLessonsFall2026.id]: elaKLessonsFall2026,
+  [musicKLessonsFall2026.id]: musicKLessonsFall2026,
+  [peHealthKLessonsFall2026.id]: peHealthKLessonsFall2026,
+  [scienceKLessonsFall2026.id]: scienceKLessonsFall2026,
+  [selKLessonsFall2026.id]: selKLessonsFall2026,
+  [socialStudiesKLessonsFall2026.id]: socialStudiesKLessonsFall2026,
+  [writingKLessonsFall2026.id]: writingKLessonsFall2026,
+  [mathKLessonsFall2026.id]: mathKLessonsFall2026,
+  [speechKLessonsFall2026.id]: speechKLessonsFall2026,
 };
 
 

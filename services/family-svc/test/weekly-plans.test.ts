@@ -293,7 +293,9 @@ test("missing week → NEEDS_CORRECTION naming ONLY weekOf; correcting it activa
   assert.equal(res.statusCode, 201);
   const plan = res.json().plan;
   assert.equal(plan.state, "NEEDS_CORRECTION");
-  assert.deepEqual(plan.needsCorrection, { missing: ["weekOf"] });
+  // Contract §5: the missing field AND the named reason; a week is never invented.
+  assert.deepEqual(plan.needsCorrection, { missing: ["weekOf"], reason: "missing_week" });
+  assert.equal(plan.weekStart, null);
 
   const fixed = await app.inject({
     method: "PATCH",
@@ -328,11 +330,30 @@ test("overlap lands CONFLICT and resolves ONLY by an explicit pick", { skip: SKI
   assert.equal(plan.state, "CONFLICT");
   assert.ok(plan.conflictWithId, "names the plan it collided with");
 
-  const resolved = await app.inject({
+  // Contract §5: the pick names BOTH plans and the revision of each. The
+  // pre-contract one-sided `{ keep }` body is refused, never guessed at.
+  const legacy = await app.inject({
     method: "POST",
     url: `/api/teacher/weekly-plans/${plan.id}/resolve-conflict`,
     headers: { authorization: `Bearer ${ids.teacherToken}` },
     payload: { keep: "this" },
+  });
+  assert.equal(legacy.statusCode, 400);
+  const existing = await app.inject({
+    method: "GET",
+    url: `/api/teacher/weekly-plans/${plan.conflictWithId}`,
+    headers: { authorization: `Bearer ${ids.teacherToken}` },
+  });
+  assert.equal(existing.statusCode, 200);
+  const resolved = await app.inject({
+    method: "POST",
+    url: `/api/teacher/weekly-plans/${plan.id}/resolve-conflict`,
+    headers: { authorization: `Bearer ${ids.teacherToken}` },
+    payload: {
+      keepPlanId: plan.id,
+      otherPlanId: plan.conflictWithId,
+      expectedRevisions: { [plan.id]: plan.revision, [plan.conflictWithId]: existing.json().plan.revision },
+    },
   });
   assert.equal(resolved.statusCode, 200);
   assert.equal(resolved.json().plan.state, "READY");

@@ -19,13 +19,104 @@
  *   exactly once (the lesson_completed row is best-effort by design, so it
  *   is allowed to be absent but never duplicated) and no expected outbox
  *   key is missing.
+ * delivery — B11: the HONEST freshness of the completion's downstream hops.
+ *   Presence of an outbox row is not delivery: the row is `pending` until
+ *   the drain worker's authenticated call succeeded (`delivered`), `failed`
+ *   while it retries with backoff (`retrying`), or `dead_letter` once the
+ *   bounded attempts are exhausted or the owner refused it. The completion
+ *   response carries the same block so no client renders a pending hop as
+ *   landed.
  */
-import { sql } from "drizzle-orm";
-import { splitIndependentEvidence, type LessonShellState } from "@aivo/lesson-shell";
-import { expectedOutboxKeys } from "./completion-reconciler.js";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { adaptiveEventOutbox } from "@aivo/db";
+import type { LessonShellState } from "@aivo/lesson-shell";
+import { completionEvidenceCounts, expectedOutboxKeys } from "./completion-reconciler.js";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type DbLike = any;
+
+/** Closed vocabulary for the state of a session's downstream hops. */
+export type OutboxDeliveryState = "none" | "pending" | "retrying" | "dead_letter" | "delivered";
+
+export interface OutboxDeliveryRowFreshness {
+  key: string;
+  eventType: string;
+  audience: string;
+  /** adaptive_event_outbox.status: pending | delivering | failed | delivered | dead_letter */
+  status: string;
+  attempts: number;
+  maxAttempts: number;
+  deliveredAt: string | null;
+  nextAttemptAt: string | null;
+  /** Closed error class of the last failure (http_<status>, network, unroutable, …), never a body. */
+  lastErrorClass: string | null;
+}
+
+export interface OutboxDeliveryFreshness {
+  state: OutboxDeliveryState;
+  rows: number;
+  delivered: number;
+  pending: number;
+  retrying: number;
+  deadLetter: number;
+  outbox: OutboxDeliveryRowFreshness[];
+}
+
+function errorClassOf(lastError: unknown): string | null {
+  if (typeof lastError !== "string" || lastError.length === 0) return null;
+  const http = lastError.match(/^(?:comms_)?http_(\d{3})/);
+  if (http) return `http_${http[1]}`;
+  if (lastError.startsWith("unroutable_audience")) return "unroutable";
+  if (/_unset$/.test(lastError)) return "misconfigured";
+  if (/fetch failed|ECONN|ENOTFOUND|abort|timeout/i.test(lastError)) return "network";
+  return "other";
+}
+
+/**
+ * Every learning-svc outbox row this session produced (aggregate_id = the
+ * session), with its delivery status — the completion's mastery signals and
+ * observations, the brain fold and scaffold commands, the lesson-completed
+ * award and LMS events, the serve-provenance event. Counts and closed codes
+ * only.
+ */
+export async function outboxDeliveryFreshness(db: DbLike, sessionId: string): Promise<OutboxDeliveryFreshness> {
+  // Typed builder (not raw SQL): the completion route's unit harness fakes
+  // the drizzle select chain, and the same read must work on it and on the
+  // real pool alike.
+  const rows = (await db
+    .select({
+      idempotencyKey: adaptiveEventOutbox.idempotencyKey,
+      eventType: adaptiveEventOutbox.eventType,
+      audience: adaptiveEventOutbox.audience,
+      status: adaptiveEventOutbox.status,
+      attempts: adaptiveEventOutbox.attempts,
+      maxAttempts: adaptiveEventOutbox.maxAttempts,
+      deliveredAt: adaptiveEventOutbox.deliveredAt,
+      nextAttemptAt: adaptiveEventOutbox.nextAttemptAt,
+      lastError: adaptiveEventOutbox.lastError,
+    })
+    .from(adaptiveEventOutbox)
+    .where(and(eq(adaptiveEventOutbox.sourceService, "learning-svc"), eq(adaptiveEventOutbox.aggregateId, sessionId)))
+    .orderBy(asc(adaptiveEventOutbox.createdAt), asc(adaptiveEventOutbox.idempotencyKey))) as Array<Record<string, unknown>>;
+  const outbox: OutboxDeliveryRowFreshness[] = rows.map((r) => ({
+    key: String(r.idempotencyKey),
+    eventType: String(r.eventType),
+    audience: String(r.audience),
+    status: String(r.status),
+    attempts: Number(r.attempts ?? 0),
+    maxAttempts: Number(r.maxAttempts ?? 0),
+    deliveredAt: r.deliveredAt ? new Date(r.deliveredAt as string | Date).toISOString() : null,
+    nextAttemptAt: r.nextAttemptAt ? new Date(r.nextAttemptAt as string | Date).toISOString() : null,
+    lastErrorClass: errorClassOf(r.lastError),
+  }));
+  const delivered = outbox.filter((r) => r.status === "delivered").length;
+  const retrying = outbox.filter((r) => r.status === "failed").length;
+  const deadLetter = outbox.filter((r) => r.status === "dead_letter").length;
+  const pending = outbox.filter((r) => r.status === "pending" || r.status === "delivering").length;
+  const state: OutboxDeliveryState =
+    outbox.length === 0 ? "none" : deadLetter > 0 ? "dead_letter" : retrying > 0 ? "retrying" : pending > 0 ? "pending" : "delivered";
+  return { state, rows: outbox.length, delivered, pending, retrying, deadLetter, outbox };
+}
 
 export interface CompletionReceipt {
   sessionId: string;
@@ -45,6 +136,8 @@ export interface CompletionReceipt {
     evidenceDuplicateSkills: number;
   };
   outbox: { expected: number; present: number; missing: string[] };
+  /** B11: delivery freshness of every outbox hop this session produced. */
+  delivery: OutboxDeliveryFreshness;
   exactlyOnce: boolean;
   complete: boolean;
   /** Closed-vocabulary problem codes (never free text). */
@@ -69,7 +162,13 @@ export async function completionReceipt(db: DbLike, sessionId: string): Promise<
         from lesson_sessions where id = ${sessionId}`),
   );
   if (!row || !row.shell) return null;
-  const shell = row.shell as { state?: LessonShellState };
+  const shell = row.shell as {
+    state?: LessonShellState;
+    lesson?: { skillCode: string; steps: unknown[] };
+    templateId?: string;
+    graphSkillIds?: string[] | null;
+    evidenceRole?: "graph" | "practice_only" | null;
+  };
   const state = shell.state;
   const learnerId = String(row.learner_id);
 
@@ -100,8 +199,14 @@ export async function completionReceipt(db: DbLike, sessionId: string): Promise<
 
   const status = String(row.status);
   const claimed = status === "COMPLETED";
-  const graded = state?.outcomes ? splitIndependentEvidence(state.outcomes).independent.length : 0;
-  const expected = claimed ? expectedOutboxKeys({ id: sessionId, learnerId, subject: String(row.subject) }, graded) : [];
+  // The SAME evidence facts (graded / independent / practice_only) the route
+  // and the reconciler derive — the expected keys can never disagree.
+  const evidence =
+    state?.outcomes && shell.lesson
+      ? completionEvidenceCounts({ state, lesson: shell.lesson, templateId: shell.templateId, graphSkillIds: shell.graphSkillIds, evidenceRole: shell.evidenceRole })
+      : { graded: 0, independent: 0, practiceOnly: false };
+  const expected = claimed ? expectedOutboxKeys({ id: sessionId, learnerId, subject: String(row.subject) }, evidence) : [];
+  const delivery = await outboxDeliveryFreshness(db, sessionId);
   const presentRows =
     expected.length > 0
       ? rowsOf(
@@ -138,6 +243,7 @@ export async function completionReceipt(db: DbLike, sessionId: string): Promise<
     finishedAllSteps: Boolean(state?.completedAt),
     counts: { summaries, policyOutcomes, milestones, completedEvents, usageCommits, evidenceRows, evidenceDuplicateSkills },
     outbox: { expected: expected.length, present: expected.length - missing.length, missing },
+    delivery,
     exactlyOnce,
     complete: exactlyOnce && problems.length === 0,
     problems,

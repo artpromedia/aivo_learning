@@ -4252,510 +4252,6 @@
    "rows": [
     {
      "subject": "geography",
-     "level": "K",
-     "subDomain": "environment-society",
-     "universeEntry": "u.geography.aivo.environment-society.k.show-water-uses",
-     "skillId": "aivo.geography.k.show-water-uses",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Match three water-action cards to a cup, a wash basin, and a dry plant by pointing, placing, or device selection.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "environment-society",
-     "universeEntry": "u.geography.aivo.environment-society.k.sort-reuse-throw",
-     "skillId": "aivo.geography.k.sort-reuse-throw",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sort a clean jar, a usable scrap of paper, and two unusable-item pictures by placing or selecting the correct tray.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "environment-society",
-     "universeEntry": "u.geography.aivo.environment-society.k.tend-class-garden",
-     "skillId": "aivo.geography.k.tend-class-garden",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With adult support, place a seed in a prepared pot, match the water step to the pot, and pass the turn card when finished.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "human-systems",
-     "universeEntry": "u.geography.aivo.human-systems.k.match-food-source",
-     "skillId": "aivo.geography.k.match-food-source",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Match milk to a dairy farm, an apple to an orchard, and bread to a bakery using picture or object cards.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "human-systems",
-     "universeEntry": "u.geography.aivo.human-systems.k.sort-home-types",
-     "skillId": "aivo.geography.k.sort-home-types",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sort pictured apartments and houses by a visible feature and match one to a familiar or teacher-supplied home without sharing a home address.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "human-systems",
-     "universeEntry": "u.geography.aivo.human-systems.k.sort-transport-modes",
-     "skillId": "aivo.geography.k.sort-transport-modes",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Place a bus, ferry, and airplane model on their matching scene or select three paired symbols.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "physical-systems",
-     "universeEntry": "u.geography.aivo.physical-systems.k.chart-daily-weather",
-     "skillId": "aivo.geography.k.chart-daily-weather",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Place one agreed weather symbol in the correct space on each of five observed days, using touch, point, or device selection.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "physical-systems",
-     "universeEntry": "u.geography.aivo.physical-systems.k.sort-hot-cold-places",
-     "skillId": "aivo.geography.k.sort-hot-cold-places",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sort four labeled or tactile scenes using a visible or supplied clue such as ice or a measured temperature; select one clue card.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "physical-systems",
-     "universeEntry": "u.geography.aivo.physical-systems.k.sort-landform-water",
-     "skillId": "aivo.geography.k.sort-landform-water",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "For four models or pictures, point to the named feature and place its marker with ground or water; use the feature marker rather than sorting the entire scene.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "places-regions",
-     "universeEntry": "u.geography.aivo.places-regions.k.sort-land-water",
-     "skillId": "aivo.geography.k.sort-land-water",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Sort four scene cards by their main surface, including one of each with a small area of the other, by placement or selection.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "places-regions",
-     "universeEntry": "u.geography.aivo.places-regions.k.spot-neighborhood-places",
-     "skillId": "aivo.geography.k.spot-neighborhood-places",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Select the matching photo or model for three named public places, using pictures with visible place clues and no home addresses.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "places-regions",
-     "universeEntry": "u.geography.aivo.places-regions.k.touch-globe-land-water",
-     "skillId": "aivo.geography.k.touch-globe-land-water",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "On a colored or textured globe, identify two land points and two water points by touch, pointer, or selected symbols.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "uses-of-geography",
-     "universeEntry": "u.geography.aivo.uses-of-geography.k.find-with-class-map",
-     "skillId": "aivo.geography.k.find-with-class-map",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Find a marked object in a safe classroom or tabletop setup by matching the map location and indicating the corresponding place.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "uses-of-geography",
-     "universeEntry": "u.geography.aivo.uses-of-geography.k.move-story-route",
-     "skillId": "aivo.geography.k.move-story-route",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "From a short story with two stops, move a token in the correct order or select the matching map path.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "uses-of-geography",
-     "universeEntry": "u.geography.aivo.uses-of-geography.k.sequence-daily-places",
-     "skillId": "aivo.geography.k.sequence-daily-places",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Arrange three picture cards from a supplied routine in time order and point to the place that comes next.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "world-in-spatial-terms",
-     "universeEntry": "u.geography.aivo.world-in-spatial-terms.k.build-room-model",
-     "skillId": "aivo.geography.k.build-room-model",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Place three furniture pieces relative to fixed doorway or wall markers, or select their locations on a tactile plan.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "world-in-spatial-terms",
-     "universeEntry": "u.geography.aivo.world-in-spatial-terms.k.follow-two-step-route",
-     "skillId": "aivo.geography.k.follow-two-step-route",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "With adult support or a model, indicate the first and second landmarks in order while traveling or moving a token.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
-     "level": "K",
-     "subDomain": "world-in-spatial-terms",
-     "universeEntry": "u.geography.aivo.world-in-spatial-terms.k.place-beside-between",
-     "skillId": "aivo.geography.k.place-beside-between",
-     "graphStatus": "reviewed",
-     "classification": "mapping_only",
-     "evidence": [
-      {
-       "index": 0,
-       "text": "Place or select a target in three requested positions using stable reference objects and a modeled gesture if needed.",
-       "slotsMissing": []
-      }
-     ],
-     "missing": [
-      "reviewed teaching activities for the covering skill (no pack, no template)"
-     ],
-     "reviewedTeachingPacks": [],
-     "boundPackIds": [
-      "geography-k-fall-2026",
-      "geography-k2-fall-2026",
-      "geography-prek-fall-2026",
-      "geography-prek-protocols-fall-2026",
-      "atlas-geography-k2-starter"
-     ],
-     "templates": []
-    },
-    {
-     "subject": "geography",
      "level": "1",
      "subDomain": "environment-society",
      "universeEntry": "u.geography.aivo.environment-society.1.do-conservation-action",
@@ -4778,6 +4274,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4806,6 +4303,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4834,6 +4332,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4862,6 +4361,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4890,6 +4390,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4918,6 +4419,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4946,6 +4448,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -4974,6 +4477,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5002,6 +4506,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5030,6 +4535,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5058,6 +4564,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5086,6 +4593,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5114,6 +4622,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5142,6 +4651,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5170,6 +4680,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5198,6 +4709,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5226,6 +4738,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5254,6 +4767,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5282,6 +4796,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5310,6 +4825,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5338,6 +4854,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5366,6 +4883,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5394,6 +4912,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5422,6 +4941,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5450,6 +4970,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5478,6 +4999,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5506,6 +5028,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5534,6 +5057,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5562,6 +5086,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5590,6 +5115,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5618,6 +5144,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5646,6 +5173,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5674,6 +5202,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5702,6 +5231,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5730,6 +5260,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []
@@ -5758,6 +5289,7 @@
       "geography-prek-protocols-fall-2026",
       "geography-k-fall-2026",
       "geography-k2-fall-2026",
+      "geography-k-lessons-fall-2026",
       "atlas-geography-k2-starter"
      ],
      "templates": []

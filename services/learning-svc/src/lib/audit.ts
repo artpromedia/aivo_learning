@@ -38,6 +38,10 @@ export type LessonRunAuditEventType =
   | "SCRATCH_PAD_REVIEW_ACCESSED"
   | "SCRATCH_PAD_EXPORTED"
   | "WORK_SURFACE_SUBMITTED"
+  // B12 math surface: attempt opened (resolved or assignment launch), answered, ink artifact saved.
+  | "MATH_SURFACE_ATTEMPT_OPENED"
+  | "MATH_SURFACE_ANSWERED"
+  | "MATH_SURFACE_ARTIFACT_SAVED"
   | "USAGE_SESSION_AUTHORIZED"
   | "USAGE_SESSION_COMPLETED"
   | "SETTLEMENT_COMMAND_RECORDED"

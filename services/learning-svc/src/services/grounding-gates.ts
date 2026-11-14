@@ -28,6 +28,7 @@
 import type { Lesson } from "@aivo/lesson-shell";
 import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
 import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-gate.js";
+import { runObjectiveAlignmentGate } from "./objective-alignment-gate.js";
 
 /**
  * Version pin for this gate chain. Kept as a plain exported literal (no
@@ -47,7 +48,11 @@ import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-ga
 // BX03 item 6 bumped /1 → /2: the scaffold-rungs HARD gate joined the set, so
 // scripts cached under /1 (no rung requirement) key differently and honestly
 // regenerate instead of serving without the support ladder.
-export const GROUNDING_GATES_VERSION = "grounding-gates/2";
+// SG13 bumped /2 → /3: the objective-alignment HARD gate joined the set (a
+// lesson whose content is a different concept than the requested objective is
+// rejected even when it echoes the ids), so scripts cached under /2 key
+// differently and regenerate under the new requirement.
+export const GROUNDING_GATES_VERSION = "grounding-gates/3";
 
 export type GateVerdict = "pass" | "fail" | "not-run";
 
@@ -69,6 +74,10 @@ const HARD_GATE_KEYS: ReadonlySet<string> = new Set([
   // withdraws support through (simplePrompt / reduced / a hint to synthesize
   // anotherWay from) cannot serve a supported learner honestly — reject it.
   "scaffold-rungs",
+  // SG13: content of a different concept than the requested objective. Only
+  // a positive wrong-concept finding fails; "could not decide" is not-run
+  // (unverified) and never blocks.
+  "objective-alignment",
 ]);
 
 export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
@@ -541,6 +550,13 @@ export interface RunGroundingGatesInput {
   requestedReadingDemand?: string | null;
   pinnedSources: readonly PinnedSourceChunk[];
   citedSourceChunkIds: readonly CitedSourceChunk[];
+  /**
+   * SG13: the WORDS the request asked the lesson to teach (objective text,
+   * target/bridge skill title, topic anchor) and the lesson's language. When
+   * omitted the objective-alignment verdict is `not-run` (unverified) — an
+   * id match is never promoted to semantic alignment.
+   */
+  objectiveReference?: { texts: readonly (string | null | undefined)[]; locale?: string | null } | null;
 }
 
 export interface RunGroundingGatesResult {
@@ -564,6 +580,12 @@ export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGa
     runSourceIntegrityGate({
       pinnedSources: input.pinnedSources,
       citedSourceChunkIds: input.citedSourceChunkIds,
+    }),
+    runObjectiveAlignmentGate({
+      lesson: input.lesson,
+      referenceTexts: input.objectiveReference?.texts ?? [],
+      locale: input.objectiveReference?.locale ?? null,
+      version: GROUNDING_GATES_VERSION,
     }),
   ];
   return { verdicts, hardFailure: hasHardFailure(verdicts) };

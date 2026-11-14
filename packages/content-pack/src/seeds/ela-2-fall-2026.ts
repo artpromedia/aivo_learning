@@ -413,6 +413,32 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "ela-2-reteach-03",
+      title: "Scoop the words into groups",
+      skillId: "ccss-ela.2.RF.4",
+      type: "narration",
+      phase: "reteach",
+      prompt:
+        "If your reading still sounds like a robot, try scooping. Draw a little rainbow under two or three words that go together: 'The little fox' — scoop. 'slept under' — scoop. 'the tall tree.' — scoop. Read each scoop in one smooth breath, then take a tiny pause. Scoops turn word-by-word reading into talking. I'll scoop the sentence with you first, then you scoop it on your own.",
+      difficulty: "intro",
+      assetRefs: ["img-fluency-meter"],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Scoop two or three words. Read the scoop in one breath. Point under each scoop as the smooth voice reads it.",
+            responseMode: "pointing",
+            supports: ["scoop arcs drawn under the sentence", "one scoop of audio at a time"],
+          },
+          NON_VERBAL: {
+            prompt: "Watch each scoop glow while the smooth voice reads it. Tap the scoop that glows.",
+            responseMode: "pointing",
+            supports: ["tap-along scoop highlighting", "no spoken response required"],
+          },
+        },
+      },
+    },
     // ──────────────────────── independent practice ──────────────────────
     {
       id: "ela-2-ind-01",
@@ -630,6 +656,37 @@ const draft: Omit<ContentPack, "review"> = {
         },
       },
     },
+    {
+      id: "ela-2-transfer-03",
+      title: "Fluent reading on a real recipe card",
+      skillId: "ccss-ela.2.RF.4",
+      type: "tap",
+      phase: "transfer",
+      prompt:
+        "Here is a recipe card from a kitchen, not a reading book: 'Stir the batter. Pour it in the pan. Wait, is it bubbling? Flip it!' Listen to three readers. Tap the reader who reads it fluently: smooth scoops, a just-right speed, a voice that goes UP for the question and gets excited for 'Flip it!'",
+      difficulty: "stretch",
+      assetRefs: ["img-punctuation-cards"],
+      choices: [
+        { id: "robot", label: "Reader 1: one. word. at. a. time, the same flat voice for every sentence", correct: false },
+        { id: "racer", label: "Reader 2: all four sentences in one rushed breath, no stop at the periods", correct: false },
+        { id: "fluent", label: "Reader 3: smooth phrases, a pause at each period, voice up on the question and lively on 'Flip it!'", correct: true },
+      ],
+      adaptations: {
+        functioningLevels: ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL"],
+        variants: {
+          LOW_VERBAL: {
+            prompt: "Three readers read the recipe. Tap the smooth one.",
+            responseMode: "selection",
+            supports: ["each reader plays on touch", "answer cards read aloud"],
+          },
+          NON_VERBAL: {
+            prompt: "Tap the reader card that sounds like talking.",
+            responseMode: "selection",
+            supports: ["reader cards stay in fixed places", "no spoken response required"],
+          },
+        },
+      },
+    },
     // ─────────────────────────────── summative ──────────────────────────
     {
       id: "ela-2-summ-01",
@@ -837,5 +894,5 @@ export const ela2Fall2026: ContentPack = sealAuthoredPack(draft, {
   reviewedAt: "2026-07-01T00:00:00Z",
   standards: ["ccss-ela.2.RI.2", "ccss-ela.2.L.4", "ccss-ela.2.RF.4"],
   releaseNotes:
-    "Version 2.0.0: replaces the 5-item placeholder with a complete grade-2 instructional sequence (21 activities: instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) across main topic (2.RI.2), context clues (2.L.4), and fluency (2.RF.4), with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and six checksum-verified inline-SVG assets.",
+    "Version 2.0.0: replaces the 5-item placeholder with a complete grade-2 instructional sequence (23 activities: instruction, guided practice, formative checks, reteaching, independent practice, transfer, summative evidence) across main topic (2.RI.2), context clues (2.L.4), and fluency (2.RF.4), with explicit five-level adaptations, authored low-communication variants, rubrics for constructed-response evidence, and six checksum-verified inline-SVG assets.",
 });

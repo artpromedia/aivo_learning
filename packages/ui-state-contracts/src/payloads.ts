@@ -56,13 +56,38 @@ export interface BaselinePlacementsPayload {
   /** ISO instant of the run's own completion; null before any baseline. */
   baselineCompletedAt: string | null;
   placements: BaselineSubjectPlacement[];
+  /**
+   * K1 (additive): the band the learner was MEASURED at —
+   * `measured_band_extended ?? delivery_level ?? gradeBand`. "PRE_K" while
+   * the PreK observational interim serves K; the grade band once a
+   * school-grade baseline replaced it.
+   */
+  measuredBand: string | null;
+  /** K1: the per-subject placement status map as stored (`delivery_levels_status`). */
+  deliveryLevelsStatus: Record<string, string>;
+  /** K1: set once a school-grade finalize replaced the PreK interim; null otherwise. */
+  transitionedFromPreK: { at: string; prekObservationStatuses: Record<string, string> } | null;
+  /** K1: `delivery_level_source` ("baseline_theta", "prek_observational_interim", …); null before any placement. */
+  placementSource: string | null;
 }
 
-/** Frozen by IX01 — GET /api/baseline/:learnerId/placements (BX02). */
+/** Frozen by IX01 — GET /api/baseline/:learnerId/placements (BX02; K1 additive fields). */
 export const FIXTURE_BASELINE_PLACEMENTS: BaselinePlacementsPayload = {
   learnerId: "11111111-1111-4111-8111-111111111111",
   gradeBand: "4",
   baselineCompletedAt: "2026-10-01T15:04:05.000Z",
+  measuredBand: "4",
+  deliveryLevelsStatus: {
+    math: "placed",
+    reading: "placed",
+    writing: "insufficient_items",
+    science: "placed",
+    coding: "not_measured",
+    social: "observation",
+    speech: "not_measured",
+  },
+  transitionedFromPreK: null,
+  placementSource: "baseline_theta",
   placements: [
     // K-T4: math measured in Spanish (its items reviewed in es); the others in English.
     { subjectKey: "math", tutorSlug: "nova", status: "placed", deliveryBand: "3", confidence: 0.72, itemsSeen: 9, measuredInLanguage: "es" },

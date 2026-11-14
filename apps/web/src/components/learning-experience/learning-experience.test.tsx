@@ -788,6 +788,57 @@ describe("reflection and portfolio sharing", () => {
     expect(container!.textContent).toContain("More time");
   });
 
+  it("LearnerVoice shows errors and advances version after save (B14)", async () => {
+    // First save succeeds at revision 5; the next save must echo 5, and a
+    // stale answer is named and reloads the live card instead of overwriting.
+    lxMocks.createSupportCardRevision
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { card: { ...supportCard, revisionId: "card-revision-5", revision: 5 }, revisionId: "card-revision-5", conflicts: [], authoritativeSupportsChanged: false },
+      })
+      .mockResolvedValueOnce({
+        status: "error",
+        error: { code: "stale_version", message: "not rendered", details: { currentVersion: 7, retryable: true } },
+      })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { card: { ...supportCard, revisionId: "card-revision-8", revision: 8 }, revisionId: "card-revision-8", conflicts: [], authoritativeSupportsChanged: false },
+      });
+    lxMocks.getLearnerSupportCard
+      .mockResolvedValueOnce({ status: "success", data: { card: supportCard, currentRevision: 4 } })
+      .mockResolvedValueOnce({ status: "success", data: { card: { ...supportCard, revisionId: "card-revision-7", revision: 7 }, currentRevision: 7 } });
+    render(<VoiceExperience learnerId="account-1" enabled />);
+    await settle();
+
+    click("Save my card");
+    await settle();
+    expect(lxMocks.createSupportCardRevision).toHaveBeenLastCalledWith(expect.objectContaining({ expectedRevision: 4 }));
+    expect(container!.textContent).toContain("Your support card is saved (version 5).");
+
+    click("Save my card");
+    await settle();
+    expect(lxMocks.createSupportCardRevision).toHaveBeenLastCalledWith(expect.objectContaining({ expectedRevision: 5 }));
+    expect(container!.textContent).toContain("Your support card changed on another device.");
+    // The learner's chips are still there; the live revision was adopted.
+    expect(container!.textContent).toContain("I notice details");
+    expect(lxMocks.getLearnerSupportCard).toHaveBeenCalledTimes(2);
+
+    click("Save my card");
+    await settle();
+    expect(lxMocks.createSupportCardRevision).toHaveBeenLastCalledWith(expect.objectContaining({ expectedRevision: 7 }));
+    expect(container!.textContent).toContain("Your support card is saved (version 8).");
+
+    // An unreachable service and a disallowed write each get their own words.
+    lxMocks.createSupportCardRevision.mockResolvedValueOnce({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down" } });
+    click("Save my card");
+    await settle();
+    expect(container!.textContent).toContain("isn\u2019t reachable right now");
+    lxMocks.createSupportCardRevision.mockResolvedValueOnce({ status: "error", error: { code: "learner_token_required", message: "no" } });
+    click("Save my card");
+    await settle();
+    expect(container!.textContent).toContain("You can\u2019t change this from here.");
+  });
+
   it("revokes an active support-card share", async () => {
     const activeShare = {
       id: "share-1",

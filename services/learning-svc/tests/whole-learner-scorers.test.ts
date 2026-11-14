@@ -15,7 +15,7 @@ test("P8: all 23 whole-learner schemas are registered next to the existing famil
   assert.equal(WHOLE_LEARNER_SCHEMAS.length, 23);
   for (const schema of WHOLE_LEARNER_SCHEMAS) assert.ok(domainScorerFor(schema), `missing scorer for ${schema}`);
   for (const schema of ["CHR-SEQ@v1", "ATL-MAP@v1", "CAD-BEAT@v1", "CAD-NOTE@v1", "NOVA-RATIO@v1", "SAGE-COMP@v1", "HAR-ID@v1", "ECHO-COMM@v1"]) assert.ok(DOMAIN_SCORERS[schema], schema);
-  assert.equal(SCORER_VERSION, "domain-scorer@v2");
+  assert.equal(SCORER_VERSION, "domain-scorer@v3");
 });
 
 test("P8: scored exemplars grade correct; reflective/participation exemplars stay inconclusive", () => {

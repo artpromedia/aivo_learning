@@ -106,6 +106,10 @@ export type AssessmentAuditEventType =
   | "PROFILE_REVISION_APPROVED"
   | "PROFILE_REVISION_PRESENTATION_APPROVED"
   | "BASELINE_PREK_OBSERVATIONAL_COMPLETED"
+  // B07: adult-assisted / probe PreK observation evidence recorded on the ladder.
+  | "PREK_OBSERVATIONS_RECORDED"
+  // K6: kindergarten facilitator observations (same table, grade_band K; never the alignment).
+  | "K_OBSERVATIONS_RECORDED"
   | "PROFILE_REVISION_REJECTED"
   | "IEP_EVALUATION_EVIDENCE_SUMMARIZED"
   // Care-team baseline readiness (ADR 0014): requirement policy lifecycle +
@@ -120,6 +124,10 @@ export type AssessmentAuditEventType =
   // guardian consent is not effective: the run was parked with every response
   // preserved and nothing more was scored (migration 0394).
   | "BASELINE_COLLECTION_PARKED"
+  // B14: every write (and every refusal) of the learner's baseline access
+  // preferences — response mode / read-aloud, with the version compared and
+  // the mode state that admitted or refused the choice.
+  | "BASELINE_ACCESS_PREFERENCES_UPDATED"
   // District/school policy templates (ADR 0014, migration 0189): every
   // template lifecycle action is traceable, and PLATFORM_ADMIN reads of
   // tenant-scoped aggregates are audited too.
@@ -131,7 +139,12 @@ export type AssessmentAuditEventType =
   | "BASELINE_POLICY_TEMPLATE_AUDIT_VIEWED"
   | "BASELINE_POLICY_EXCEPTION_REQUESTED"
   | "BASELINE_POLICY_EXCEPTION_APPROVED"
-  | "BASELINE_POLICY_EXCEPTION_DENIED";
+  | "BASELINE_POLICY_EXCEPTION_DENIED"
+  // B10: Speech Discovery educational probes — recorded (source
+  // educational_probe) and specialist-reviewed (provenance unchanged).
+  | "SPEECH_PROBE_RECORDED"
+  | "SPEECH_PROBE_REVIEWED"
+  | "SPEECH_PROBE_RELABEL_REFUSED";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

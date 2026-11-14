@@ -119,6 +119,20 @@ jest.mock("@mobile/shared", () => {
   };
 });
 
+// 5d/5e sections live in this tab now; these suites are about the hub, so
+// both reads answer quietly (no sources, no plans). Their own behaviour is
+// covered in curriculum-tab-alignment.test.tsx.
+jest.mock("@/lib/api/curriculum-effective-sources", () => ({
+  getEffectiveSources: jest.fn(async () => ({
+    status: "success",
+    data: { learnerId: "l1", weekStart: "2026-11-09", weekEnd: "2026-11-15", degraded: false, readOnly: false, sources: [] },
+  })),
+}));
+jest.mock("@/lib/api/weekly-plans", () => ({
+  ...jest.requireActual("@/lib/api/weekly-plans"),
+  listWeeklyPlansWithAccess: jest.fn(async () => ({ status: "success", data: { plans: [], readOnly: false } })),
+}));
+
 import { CurriculumTab } from "@mobile/components/CurriculumTab";
 
 describe("CurriculumTab (parent curriculum hub)", () => {

@@ -29,7 +29,7 @@ import {
   type LearnerContinuityTransitionKind,
   type LearnerContinuityTransitionStatus,
 } from "@aivo/db";
-import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
+import { authenticateRequest, isUuid, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit, type FamilyAuditEventType } from "../lib/audit.js";
 import {
   cancelContinuityTransitionSchema,
@@ -39,6 +39,7 @@ import {
   decideContinuityTransitionSchema,
   discoverContinuityDuplicatesSchema,
   getContinuityTransitionSchema,
+  listContinuityDestinationsSchema,
   listContinuityInboxSchema,
   listContinuityLinksSchema,
   listContinuityTransitionsSchema,
@@ -66,6 +67,15 @@ import {
   type ReceiptView,
 } from "../services/continuity/effects.js";
 import { discoverDuplicates, normalizeSignals } from "../services/continuity/duplicates.js";
+import {
+  DESTINATION_PAGE_MAX,
+  DESTINATION_QUERY_MAX,
+  DESTINATION_QUERY_MIN,
+  LINKABLE_TENANT_TYPES,
+  decodeDestinationCursor,
+  isDestinationLookupKind,
+  searchDestinations,
+} from "../services/continuity/destinations.js";
 import {
   createDefaultContinuityTransport,
   type ContinuityTransport,
@@ -544,6 +554,59 @@ export async function registerContinuityRoutes(
         if (destinationTenantId) {
           const dest = await loadTenantSummary(db, destinationTenantId);
           if (!dest) throw new ContinuityError(400, "VALIDATION_FAILED", "destinationTenantId is unknown");
+          if (kind === "family_to_school_link" || kind === "school_change") {
+            // B16 — only a school / district programme can receive a learner
+            // link; a family or sponsor tenant named as the destination is a
+            // typed refusal, never a silently useless row.
+            if (!(LINKABLE_TENANT_TYPES as readonly string[]).includes(dest.type)) {
+              throw await refused(
+                request,
+                claims,
+                learnerId,
+                null,
+                new ContinuityError(400, "VALIDATION_FAILED", "destinationTenantId cannot receive a school programme link", false, [
+                  { field: "destinationTenantId", message: "tenant is not a school or district" },
+                ]),
+                { destinationTenantId, destinationTenantType: dest.type },
+              );
+            }
+            if (dest.status && dest.status !== "active") {
+              throw new ContinuityError(400, "VALIDATION_FAILED", "destination tenant is not active", false, [
+                { field: "destinationTenantId", message: `tenant status is ${dest.status}` },
+              ]);
+            }
+          }
+        }
+        if (kind === "family_to_school_link") {
+          // B16 — staff named for programme grants must be ACTIVE members of
+          // the destination tenant. Anything else is CROSS_TENANT_DENIED at
+          // draft time (the preview would otherwise only list them as
+          // unavailable, and a grant into a foreign tenant must never be
+          // drafted at all).
+          const named = storedRequest.staffUserIds as string[];
+          if (named.length > 0) {
+            const staff = await loadStaffUsers(db, named);
+            const foreign = named.filter((id) => {
+              const u = staff.find((row) => row.id === id);
+              return !u || !!u.deactivatedAt || u.tenantId !== destinationTenantId;
+            });
+            if (foreign.length > 0) {
+              throw await refused(
+                request,
+                claims,
+                learnerId,
+                null,
+                new ContinuityError(
+                  403,
+                  "CROSS_TENANT_DENIED",
+                  "request.staffUserIds must name active members of the destination tenant",
+                  false,
+                  foreign.map((id) => ({ field: "request.staffUserIds", message: `${id} is not an active member of the destination tenant` })),
+                ),
+                { destinationTenantId, foreignStaffCount: foreign.length },
+              );
+            }
+          }
         }
         if (destinationSchoolId) {
           if (!isUuid(destinationSchoolId)) throw new ContinuityError(400, "VALIDATION_FAILED", "destinationSchoolId must be a uuid");
@@ -694,9 +757,6 @@ export async function registerContinuityRoutes(
         const party = String(body.party ?? "") as ContinuityParty;
         const decision = body.decision === "reject" ? "reject" : body.decision === "approve" ? "approve" : null;
         if (!decision) throw new ContinuityError(400, "VALIDATION_FAILED", "decision must be approve or reject");
-        assertTransition(t.status, "awaiting_decisions");
-        if (t.previewVersion < 1) throw new ContinuityError(409, "ILLEGAL_TRANSITION", "Preview the transition before deciding");
-        const expectedVersion = requireVersion(t, body.expectedVersion);
         const required = (t.requiredDecisions ?? []) as unknown as RequiredDecision[];
         if (!partiesRequired(required).has(party)) {
           throw await refused(request, claims, loaded.learner.id, t.id, new ContinuityError(409, "PARTY_NOT_REQUIRED", `This transition does not require a ${party || "(unnamed)"} decision`), { party });
@@ -705,6 +765,30 @@ export async function registerContinuityRoutes(
           throw await refused(request, claims, loaded.learner.id, t.id, new ContinuityError(403, "FORBIDDEN", `You do not hold the ${party} party for this learner`), { party });
         }
         const cited = Number(body.previewVersion);
+        // B16 — idempotent replay: the SAME actor re-sending the SAME decision
+        // for the SAME preview gets the recorded state back (200, replayed),
+        // whatever the transition has moved to since (a retried last approval
+        // finds the row `authorized`; a retried decline finds it `cancelled`),
+        // and whatever expectedVersion the retry still carries. Anything else
+        // that collides with the recorded decision is 409
+        // DECISION_ALREADY_RECORDED. Authorization above runs first: a
+        // non-party never learns a decision exists.
+        const priorDecisions = await loadDecisions(t.id);
+        const recorded = priorDecisions.find((d) => d.party === party);
+        if (recorded) {
+          const identical =
+            recorded.actorId === claims.sub &&
+            recorded.decision === decision &&
+            recorded.previewVersion === t.previewVersion &&
+            cited === recorded.previewVersion;
+          if (identical) {
+            return reply.send(envelope({ transition: json(t), decisions: json(priorDecisions), replayed: true }));
+          }
+          throw new ContinuityError(409, "DECISION_ALREADY_RECORDED", `A ${party} decision is already recorded`);
+        }
+        assertTransition(t.status, "awaiting_decisions");
+        if (t.previewVersion < 1) throw new ContinuityError(409, "ILLEGAL_TRANSITION", "Preview the transition before deciding");
+        const expectedVersion = requireVersion(t, body.expectedVersion);
         if (!Number.isInteger(cited) || cited !== t.previewVersion) {
           throw new ContinuityError(409, "STALE_PREVIEW", `The decision cites preview ${cited}; the current preview is ${t.previewVersion}`);
         }
@@ -761,7 +845,7 @@ export async function registerContinuityRoutes(
         } else if (result.transition.status === "cancelled") {
           await audit(request, "CONTINUITY_TRANSITION_CANCELLED", claims, loaded.learner.tenantId, loaded.learner.id, t.id, { reason: `rejected_by_${party}` });
         }
-        return reply.send(envelope({ transition: json(result.transition), decisions: json(result.decisions) }));
+        return reply.send(envelope({ transition: json(result.transition), decisions: json(result.decisions), replayed: false }));
       } catch (err) {
         if (err instanceof ContinuityError) return sendError(reply, err);
         throw err;
@@ -1125,6 +1209,82 @@ export async function registerContinuityRoutes(
       return reply.send(envelope({ transitions }));
     },
   );
+
+  // ── GET /destinations?learnerId=&q=&kind= ──────────────────────────────
+  // B16 — the destination-school lookup a guardian needs to draft a
+  // family_to_school_link / school_change. Readers: the learner's primary
+  // guardian (parent ownership), an ACCEPTED/ACTIVE co-parent seat, or a live
+  // platform reviewer. Nobody else — a stranger in the tenant is 403, a
+  // caller from another tenant never learns the learner exists (404).
+  app.get(
+    "/api/family/continuity/destinations",
+    { schema: listContinuityDestinationsSchema },
+    async (request, reply) => {
+      const claims = await authenticateRequest(request, reply);
+      if (!claims) return;
+      const query = request.query as { learnerId?: string; q?: string; kind?: string; limit?: number; cursor?: string };
+      try {
+        if (!isUuid(query.learnerId)) throw new ContinuityError(404, "NOT_FOUND", "Learner not found");
+        const learner = await loadLearnerSummary(db, query.learnerId);
+        if (!learner) throw new ContinuityError(404, "NOT_FOUND", "Learner not found");
+        const kind = query.kind ?? "family_to_school_link";
+        if (!isDestinationLookupKind(kind)) {
+          throw new ContinuityError(400, "VALIDATION_FAILED", "kind must be family_to_school_link or school_change", false, [
+            { field: "kind", message: "unsupported kind" },
+          ]);
+        }
+        const q = String(query.q ?? "").trim();
+        if (q.length < DESTINATION_QUERY_MIN || q.length > DESTINATION_QUERY_MAX) {
+          throw new ContinuityError(400, "VALIDATION_FAILED", `q must be ${DESTINATION_QUERY_MIN}-${DESTINATION_QUERY_MAX} characters`, false, [
+            { field: "q", message: `${DESTINATION_QUERY_MIN}-${DESTINATION_QUERY_MAX} characters required` },
+          ]);
+        }
+        const offset = decodeDestinationCursor(query.cursor);
+        if (offset === null) {
+          throw new ContinuityError(400, "VALIDATION_FAILED", "cursor is not valid", false, [{ field: "cursor", message: "invalid" }]);
+        }
+        await requireDestinationReader(request, claims, learner);
+        const page = await searchDestinations(db, {
+          kind,
+          query: q,
+          learnerTenantId: learner.tenantId,
+          limit: Math.min(DESTINATION_PAGE_MAX, Math.max(1, Number(query.limit) || DESTINATION_PAGE_MAX)),
+          offset,
+        });
+        reply.header("cache-control", "private, no-store");
+        return reply.send(envelope({ ...page, kind, learnerId: learner.id }));
+      } catch (err) {
+        if (err instanceof ContinuityError) return sendError(reply, err);
+        throw err;
+      }
+    },
+  );
+
+  async function requireDestinationReader(
+    request: FastifyRequest,
+    claims: AuthUser,
+    learner: LearnerSummary,
+  ): Promise<ContinuityParty> {
+    const role = normalizeRole(claims.role);
+    const live = await loadActorUser(db, claims.sub);
+    const liveRole = live && !live.deactivatedAt ? normalizeRole(live.role) : "";
+    if (PLATFORM_ROLES.has(role) && PLATFORM_ROLES.has(liveRole)) return "platform_reviewer";
+    if (claims.tenantId === learner.tenantId) {
+      if (await verifyParentOwnership(db, claims.tenantId ?? "", claims.sub, learner.id)) return "source_guardian";
+      const seats = await loadActiveSeats(db, learner.id);
+      if (seats.some((s) => s.userId === claims.sub)) return "second_guardian";
+    }
+    throw await refused(
+      request,
+      claims,
+      learner.id,
+      null,
+      claims.tenantId === learner.tenantId
+        ? new ContinuityError(403, "FORBIDDEN", "Only the learner's guardians may search destination schools")
+        : new ContinuityError(404, "NOT_FOUND", "Learner not found"),
+      { surface: "destinations" },
+    );
+  }
 
   // ── GET /links?learnerId= ──────────────────────────────────────────────
   app.get("/api/family/continuity/links", { schema: listContinuityLinksSchema }, async (request, reply) => {

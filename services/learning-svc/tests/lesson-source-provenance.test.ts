@@ -570,7 +570,10 @@ test("generated serve persists full provenance + source event; second learner hi
   assert.equal(receipt.gradeTarget, "9");
   assert.ok(Array.isArray(receipt.validatorVerdicts) && receipt.validatorVerdicts.length >= 5);
   const verdictKeys = receipt.validatorVerdicts.map((v: any) => v.validatorKey).sort();
-  assert.deepEqual(verdictKeys, ["answer-key-arithmetic", "answer-key-structure", "exact-target", "readability-heuristic", "scaffold-rungs", "source-integrity"]);
+  // SG13 added "objective-alignment": the content-vs-objective verdict rides
+  // every receipt, and the receipt states what it established.
+  assert.deepEqual(verdictKeys, ["answer-key-arithmetic", "answer-key-structure", "exact-target", "objective-alignment", "readability-heuristic", "scaffold-rungs", "source-integrity"]);
+  assert.ok(["consistent", "unverified"].includes(receipt.semanticAlignment), "a served receipt is consistent or honestly unverified, never a mismatch");
   // Workstream 9 — the resolved LanguageContext rides the same real row;
   // this family set no language preference, so it is the honest
   // "no preference resolved -> explicit English default" record, never a

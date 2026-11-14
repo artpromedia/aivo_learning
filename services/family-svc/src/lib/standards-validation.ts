@@ -556,7 +556,19 @@ export async function validateVersionStandards(
     gradeLevel: string | null;
     standards: ReadonlyArray<StandardRow>;
   },
-  opts: { fetchImpl?: FetchLike; baseUrl?: string; token?: string; now?: Date } = {},
+  opts: {
+    fetchImpl?: FetchLike;
+    baseUrl?: string;
+    token?: string;
+    now?: Date;
+    /**
+     * Runs the verdict writes (all of them, after every catalogue call has
+     * returned). The caller decides where: e.g. in a transaction holding the
+     * version row, and not at all when the draft changed while the catalogue
+     * was answering. Default: write on `db` directly.
+     */
+    persist?: (write: (target: any) => Promise<void>) => Promise<void>;
+  } = {},
 ): Promise<StandardsValidationOutcome> {
   const fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   const baseUrl = opts.baseUrl ?? (process.env.CURRICULUM_SVC_URL || "http://localhost:3013");
@@ -652,6 +664,7 @@ export async function validateVersionStandards(
   let invalid = 0;
   let pending = 0;
   const cache = new Map<string, Verdict>();
+  const writes: Array<{ id: string; validationStatus: "valid" | "invalid"; validationEvidence: Record<string, unknown> }> = [];
   for (const s of input.standards) {
     const sibling = siblingOf.get(s.id);
     const key = sibling ? sibling.code : s.code;
@@ -666,11 +679,22 @@ export async function validateVersionStandards(
     }
     if (v.status === "valid") valid++;
     else invalid++;
-    await db
-      .update(curriculumObjectiveStandards)
-      .set({ validationStatus: v.status, validationEvidence: { ...(v.evidence ?? {}), ...keptEvidence(s.validationEvidence) } })
-      .where(eq(curriculumObjectiveStandards.id, s.id));
+    writes.push({
+      id: s.id,
+      validationStatus: v.status,
+      validationEvidence: { ...(v.evidence ?? {}), ...keptEvidence(s.validationEvidence) },
+    });
   }
+  const write = async (target: any) => {
+    for (const w of writes) {
+      await target
+        .update(curriculumObjectiveStandards)
+        .set({ validationStatus: w.validationStatus, validationEvidence: w.validationEvidence })
+        .where(eq(curriculumObjectiveStandards.id, w.id));
+    }
+  };
+  if (opts.persist) await opts.persist(write);
+  else await write(db);
 
   const bands = [...answers.values()].map((a) => a.outcome);
   const catalogueAvailable = bands.some((b) => b.state === "resolved");

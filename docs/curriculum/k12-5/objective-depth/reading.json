@@ -29,9 +29,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -76,7 +78,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -110,9 +141,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -157,7 +190,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -191,9 +253,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -238,7 +302,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -272,9 +365,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -319,7 +414,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -353,9 +477,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -400,7 +526,35 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -434,9 +588,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -481,7 +637,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -513,9 +698,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -560,7 +747,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -595,9 +811,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -642,7 +860,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -676,9 +923,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -723,7 +972,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -757,9 +1035,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -804,7 +1084,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -836,9 +1145,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -883,7 +1194,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -917,9 +1257,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -964,7 +1306,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -996,9 +1367,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -1043,7 +1416,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -1077,9 +1479,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -1124,7 +1528,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1158,9 +1591,11 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -1205,7 +1640,36 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "PRE_K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -1236,7 +1700,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1252,16 +1718,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-1",
@@ -1283,7 +1810,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1299,16 +1828,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-10",
@@ -1330,7 +1920,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1346,16 +1938,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.10",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-2",
@@ -1379,7 +2032,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1395,16 +2050,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-3",
@@ -1428,7 +2144,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1444,16 +2162,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-4",
@@ -1477,7 +2256,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1493,16 +2274,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-5",
@@ -1524,7 +2366,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1540,16 +2384,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.5",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-6",
@@ -1573,7 +2478,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1589,16 +2496,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.6",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-7",
@@ -1622,7 +2590,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1638,16 +2608,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.7",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-8",
@@ -1671,7 +2702,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1687,16 +2720,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.8",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.ri-k-9",
@@ -1720,7 +2814,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1736,16 +2832,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.ri.9",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-1",
@@ -1769,7 +2926,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1786,12 +2945,17 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
      "ela-k-fall-2026",
+     "ela-k-lessons-fall-2026",
      "sage-ela-k-starter"
     ],
     "draftPhases": [],
@@ -1806,7 +2970,84 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 2
+      }
+     },
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      },
      {
       "packId": "sage-ela-k-starter",
@@ -1819,15 +3060,38 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 3,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 1,
+       "activities": 4
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-10",
@@ -1849,7 +3113,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1865,16 +3131,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.10",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-2",
@@ -1898,7 +3225,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1914,16 +3243,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.2",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-3",
@@ -1945,7 +3335,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -1961,16 +3353,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-4",
@@ -1992,7 +3445,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2008,16 +3463,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-5",
@@ -2039,7 +3555,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2055,16 +3573,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.5",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-6",
@@ -2088,7 +3667,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2104,16 +3685,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.6",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-7",
@@ -2137,7 +3779,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2153,16 +3797,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.7",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rl-k-9",
@@ -2186,7 +3891,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2202,16 +3909,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rl.9",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-3",
@@ -2236,7 +4004,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2253,6 +4023,7 @@
    },
    "teaching": {
     "reviewedPhasesAnywhere": [
+     "instruction",
      "guided_practice",
      "independent_practice",
      "formative_check",
@@ -2262,6 +4033,7 @@
     ],
     "reviewedPacksAnywhere": [
      "ela-k-fall-2026",
+     "ela-k-lessons-fall-2026",
      "sage-ela-k-starter"
     ],
     "draftPhases": [],
@@ -2279,7 +4051,87 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 1,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 6
+      }
+     },
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.3",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      },
      {
       "packId": "sage-ela-k-starter",
@@ -2292,15 +4144,38 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 2,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-3a",
@@ -2324,7 +4199,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2340,16 +4217,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.3a",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-3b",
@@ -2373,7 +4311,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2389,16 +4329,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.3b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-3c",
@@ -2422,7 +4423,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2438,16 +4441,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.3c",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-3d",
@@ -2472,7 +4536,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2488,16 +4554,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.3d",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-2",
@@ -2521,7 +4648,9 @@
    ],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2566,7 +4695,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 1,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      },
      {
       "packId": "sage-ela-k-starter",
@@ -2585,7 +4741,36 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 8
+      }
      }
     ]
    },
@@ -2613,7 +4798,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2629,16 +4816,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.2a",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-2b",
@@ -2662,7 +4910,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2678,16 +4928,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.2b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-2c",
@@ -2711,7 +5022,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2727,16 +5040,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.2c",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-2d",
@@ -2760,7 +5134,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2776,16 +5152,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.2d",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-2e",
@@ -2809,7 +5246,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2825,16 +5264,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.2e",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-1",
@@ -2856,7 +5356,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2875,12 +5377,15 @@
     "reviewedPhasesAnywhere": [
      "instruction",
      "guided_practice",
+     "independent_practice",
      "formative_check",
      "reteach",
-     "transfer"
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "ela-k-fall-2026",
+     "ela-k-lessons-fall-2026",
      "sage-ela-k-starter"
     ],
     "draftPhases": [],
@@ -2897,7 +5402,86 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 4
+      }
+     },
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      },
      {
       "packId": "sage-ela-k-starter",
@@ -2911,15 +5495,40 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 4
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-1a",
@@ -2941,7 +5550,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -2960,12 +5571,15 @@
     "reviewedPhasesAnywhere": [
      "instruction",
      "guided_practice",
+     "independent_practice",
      "formative_check",
      "reteach",
-     "transfer"
+     "transfer",
+     "summative"
     ],
     "reviewedPacksAnywhere": [
      "ela-k-fall-2026",
+     "ela-k-lessons-fall-2026",
      "sage-ela-k-starter"
     ],
     "draftPhases": [],
@@ -2982,7 +5596,86 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 4
+      }
+     },
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.1",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      },
      {
       "packId": "sage-ela-k-starter",
@@ -2996,15 +5689,40 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 4
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-k-fall-2026:no_usable_content; sage-ela-k-starter:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-1b",
@@ -3026,7 +5744,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3042,16 +5762,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.1b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-1c",
@@ -3075,7 +5856,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3091,16 +5874,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.1c",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-k-1d",
@@ -3122,7 +5966,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3138,16 +5984,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.rf.1d",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-4",
@@ -3172,7 +6079,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3188,16 +6097,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.4",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-4a",
@@ -3219,7 +6189,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3235,16 +6207,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.4a",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-4b",
@@ -3268,7 +6301,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3284,16 +6319,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.4b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-5",
@@ -3318,7 +6414,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3334,16 +6432,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.5",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-5a",
@@ -3365,7 +6524,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3381,16 +6542,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.5a",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-5b",
@@ -3414,7 +6636,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3430,16 +6654,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.5b",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-5c",
@@ -3463,7 +6748,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3479,16 +6766,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.5c",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-5d",
@@ -3512,7 +6860,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3528,16 +6878,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.5d",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.l-k-6",
@@ -3561,7 +6972,9 @@
    "templates": [],
    "boundPackIds": [
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "ela-prek-fall-2026",
     "ela-prek-protocols-fall-2026",
     "writing-prek-fall-2026",
@@ -3577,16 +6990,77 @@
     "missingCount": 0
    },
    "teaching": {
-    "reviewedPhasesAnywhere": [],
-    "reviewedPacksAnywhere": [],
+    "reviewedPhasesAnywhere": [
+     "instruction",
+     "guided_practice",
+     "independent_practice",
+     "formative_check",
+     "reteach",
+     "transfer",
+     "summative"
+    ],
+    "reviewedPacksAnywhere": [
+     "ela-k-lessons-fall-2026"
+    ],
     "draftPhases": [],
-    "boundPackLoops": []
+    "boundPackLoops": [
+     {
+      "packId": "ela-k-lessons-fall-2026",
+      "source": "default:ela-k-lessons-fall-2026",
+      "skillId": "ccss.ela.k.l.6",
+      "phases": [
+       "instruction",
+       "guided_practice",
+       "independent_practice",
+       "formative_check",
+       "reteach",
+       "transfer",
+       "summative"
+      ],
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED",
+       "LOW_VERBAL",
+       "NON_VERBAL",
+       "PRE_SYMBOLIC"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "K",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-08T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
+     }
+    ]
    },
    "graphServable": true,
-   "classification": "mapping_only",
-   "missing": [
-    "reviewed teaching activities for the covering skill (no pack, no template)"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-1-4",
@@ -3627,8 +7101,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3677,8 +7153,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3726,8 +7204,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3775,8 +7255,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3824,8 +7306,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3874,8 +7358,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3923,8 +7409,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -3972,8 +7460,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4021,8 +7511,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4070,8 +7562,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4119,8 +7613,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4169,8 +7665,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4218,8 +7716,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4267,8 +7767,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4316,8 +7818,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4366,8 +7870,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4413,8 +7919,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4456,7 +7964,36 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "draw",
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 3,
+       "voiceKeyed": 0,
+       "rubric": 3,
+       "freeForm": 1,
+       "activities": 8
+      }
      }
     ]
    },
@@ -4491,8 +8028,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4540,8 +8079,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4589,8 +8130,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4638,8 +8181,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4688,8 +8233,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4737,8 +8284,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4784,8 +8333,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4828,7 +8379,34 @@
        "SUPPORTED",
        "LOW_VERBAL"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "1",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 1,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -4863,8 +8441,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4913,8 +8493,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -4962,8 +8544,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5012,8 +8596,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5062,8 +8648,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5111,8 +8699,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5160,8 +8750,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5210,8 +8802,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5259,8 +8853,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5308,8 +8904,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5357,8 +8955,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5407,8 +9007,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5456,8 +9058,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5505,8 +9109,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5556,8 +9162,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5605,8 +9213,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5654,8 +9264,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5703,8 +9315,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5753,8 +9367,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5802,8 +9418,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5851,8 +9469,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5900,8 +9520,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5949,8 +9571,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -5998,8 +9622,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-2-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6047,8 +9673,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6063,6 +9691,8 @@
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -6079,19 +9709,47 @@
        "guided_practice",
        "independent_practice",
        "formative_check",
+       "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 3,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-2-4a",
@@ -6120,8 +9778,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6182,8 +9842,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6198,6 +9860,8 @@
      "guided_practice",
      "independent_practice",
      "formative_check",
+     "reteach",
+     "transfer",
      "summative"
     ],
     "reviewedPacksAnywhere": [
@@ -6214,19 +9878,47 @@
        "guided_practice",
        "independent_practice",
        "formative_check",
+       "reteach",
+       "transfer",
        "summative"
       ],
-      "sevenPhases": false,
-      "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "sevenPhases": true,
+      "plannerLoopLevels": [
+       "STANDARD",
+       "SUPPORTED"
+      ],
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "narration",
+       "tap",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 3,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
    "graphServable": true,
-   "classification": "partial_loop",
-   "missing": [
-    "bound pack lacks a full planner loop: ela-2-fall-2026:no_usable_content"
-   ]
+   "classification": "complete",
+   "missing": []
   },
   {
    "id": "u.reading.ccss.rf-2-4c",
@@ -6255,8 +9947,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6304,8 +9998,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6353,8 +10049,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6411,8 +10109,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6456,7 +10156,34 @@
        "LOW_VERBAL",
        "NON_VERBAL"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 4,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 1,
+       "activities": 8
+      }
      }
     ]
    },
@@ -6491,8 +10218,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6540,8 +10269,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6589,8 +10320,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6638,8 +10371,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6687,8 +10422,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6736,8 +10473,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6785,8 +10524,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6834,8 +10575,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6883,8 +10626,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6932,8 +10677,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -6981,8 +10728,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7030,8 +10779,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7079,8 +10830,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7128,8 +10881,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7177,8 +10932,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7226,8 +10983,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7277,8 +11036,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7327,8 +11088,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7376,8 +11139,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7426,8 +11191,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7475,8 +11242,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7524,8 +11293,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7573,8 +11344,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7634,8 +11407,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7678,7 +11453,32 @@
        "SUPPORTED",
        "LOW_VERBAL"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -7711,8 +11511,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7755,7 +11557,32 @@
        "SUPPORTED",
        "LOW_VERBAL"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "2",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-07-01T00:00:00Z"
+      },
+      "responseModes": [
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 6,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -7790,8 +11617,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7839,8 +11668,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7888,8 +11719,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7937,8 +11770,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -7987,8 +11822,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -8036,8 +11873,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -8085,8 +11924,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -8134,8 +11975,10 @@
     "writing-prek-fall-2026",
     "writing-prek-protocols-fall-2026",
     "ela-k-fall-2026",
+    "ela-k-lessons-fall-2026",
     "ela-1-fall-2026",
     "writing-k-fall-2026",
+    "writing-k-lessons-fall-2026",
     "sage-ela-k-starter"
    ],
    "boundExactGrade": true,
@@ -8697,7 +12540,31 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
@@ -10608,7 +14475,31 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
@@ -11876,7 +15767,31 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 7
+      }
      }
     ]
    },
@@ -12244,7 +16159,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "3",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-06T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -12859,7 +16799,31 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 0,
+       "voiceKeyed": 1,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 1
+      }
      }
     ]
    },
@@ -12965,7 +16929,37 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "drag_drop",
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 4
+      }
      }
     ]
    },
@@ -13246,7 +17240,37 @@
        "STANDARD",
        "SUPPORTED"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "match",
+       "multiple_choice",
+       "narration",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 6
+      }
      }
     ]
    },
@@ -13613,7 +17637,36 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 4
+      }
      }
     ]
    },
@@ -14351,7 +18404,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 3
+      }
      }
     ]
    },
@@ -15045,7 +19125,33 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 3
+      }
      }
     ]
    },
@@ -15442,7 +19548,32 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "single_word",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 0,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -15714,7 +19845,32 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "manipulation",
+       "pointing",
+       "selection",
+       "verbal"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "voice"
+      ],
+      "scorers": {
+       "choiceKeyed": 2,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 1,
+       "activities": 3
+      }
      }
     ]
    },
@@ -15816,7 +19972,34 @@
       ],
       "sevenPhases": false,
       "plannerLoopLevels": [],
-      "plannerStandard": "no_usable_content"
+      "plannerStandard": "no_usable_content",
+      "packGradeBand": "6",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "aac_symbol",
+       "drawing",
+       "eye_gaze",
+       "gesture",
+       "manipulation",
+       "pointing",
+       "selection",
+       "verbal"
+      ],
+      "activityTypes": [
+       "draw",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 1,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 2
+      }
      }
     ]
    },
@@ -17167,7 +21350,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -17379,7 +21587,31 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": true,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 1,
+       "freeForm": 0,
+       "activities": 8
+      }
      }
     ]
    },
@@ -18398,7 +22630,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
@@ -18711,7 +22968,32 @@
        "NON_VERBAL",
        "PRE_SYMBOLIC"
       ],
-      "plannerStandard": "bound"
+      "plannerStandard": "bound",
+      "packGradeBand": "9",
+      "exactGrade": false,
+      "review": {
+       "reviewerId": "curriculum-review@aivolearning.com",
+       "reviewedAt": "2026-11-07T00:00:00Z"
+      },
+      "responseModes": [
+       "drawing",
+       "eye_gaze",
+       "pointing",
+       "selection"
+      ],
+      "activityTypes": [
+       "draw",
+       "multiple_choice",
+       "narration",
+       "tap"
+      ],
+      "scorers": {
+       "choiceKeyed": 5,
+       "voiceKeyed": 0,
+       "rubric": 2,
+       "freeForm": 0,
+       "activities": 9
+      }
      }
     ]
    },
