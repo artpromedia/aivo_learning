@@ -2864,13 +2864,6 @@
       "when": 1794672006000,
       "tag": "0408_shadowed_constraint_reassert",
       "breakpoints": true
-    },
-    {
-      "idx": 409,
-      "version": "7",
-      "when": 1794672007000,
-      "tag": "0409_hot_table_learner_indexes",
-      "breakpoints": true
     }
   ]
 }
