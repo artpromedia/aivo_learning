@@ -57,10 +57,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ap-09","steps"],
     prompt: "A computer keeps numbers in a memory box so it does not forget them. This shoebox says Score on the front. The card inside is the score right now. Watch: before anyone throws, I put the 0 card in the box, because nobody has scored yet. Teddy throws the beanbag and it lands in the bucket. The score goes up by one, so I take the 0 card out and put the 1 card in. The box only ever holds the newest number. When the game asks what the score is, it looks in the box and reads the one card sitting there.",
   }, [
-    "A computer keeps numbers in a memory box so it does not forget them. One idea at a time: I show one example, then we look at it again together.",
-    "A computer keeps numbers in a memory box so it does not forget them. Watch and listen; point to what I name.",
-    "A computer keeps numbers in a memory box so it does not forget them. Watch the picture; point to or look at what I name.",
-    "show it with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A computer keeps numbers in a memory box so it does not forget them. This shoebox says Score on the front. The card inside is the score right now. Watch: before anyone throws, I put the 0 card in the box, because nobody has scored yet. Teddy throws the beanbag and it lands in the bucket. The score goes up by one, so I take the 0 card out and put the 1 card in. The box only ever holds the newest number. When the game asks what the score is, it looks in the box and reads the one card sitting there. One idea at a time: I show one example, then we look at it again together.",
+    "A computer keeps numbers in a memory box so it does not forget them. This shoebox says Score on the front. The card inside is the score right now. Watch: before anyone throws, I put the 0 card in the box, because nobody has scored yet. Teddy throws the beanbag and it lands in the bucket. The score goes up by one, so I take the 0 card out and put the 1 card in. The box only ever holds the newest number. When the game asks what the score is, it looks in the box and reads the one card sitting there. Watch and listen; point to what I name.",
+    "A computer keeps numbers in a memory box so it does not forget them. This shoebox says Score on the front. The card inside is the score right now. Watch: before anyone throws, I put the 0 card in the box, because nobody has scored yet. Teddy throws the beanbag and it lands in the bucket. The score goes up by one, so I take the 0 card out and put the 1 card in. The box only ever holds the newest number. When the game asks what the score is, it looks in the box and reads the one card sitting there. Watch the picture; point to or look at what I name.",
+    "show it with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A computer keeps numbers in a memory box so it does not forget them. This shoebox says Score on the front. The card inside is the score right now. Watch: before anyone throws, I put the 0 card in the box, because nobody has scored yet. Teddy throws the beanbag and it lands in the bucket. The score goes up by one, so I take the 0 card out and put the 1 card in. The box only ever holds the newest number. When the game asks what the score is, it looks in the box and reads the one card sitting there.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ap-09-guided", title: "Keep a toy score in a memory box: try it together",
@@ -69,10 +69,10 @@ const activities: Activity[] = [
     prompt: "The Score box holds the 2 card. Teddy throws again and the beanbag lands in the bucket. Which card should go into the box now? Hint: Count up one from the card that is in the box right now.",
     choices: kChoices(["The 3 card, because the score went up by one","Another 2 card next to the first one","The 0 card to start over"], 0),
   }, [
-    "The Score box holds the 2 card. One step at a time: I show one, then you try one.",
-    "The Score box holds the 2 card. Point to it or say one word.",
-    "The Score box holds the 2 card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, the Score box holds the 2 card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The Score box holds the 2 card. Teddy throws again and the beanbag lands in the bucket. Which card should go into the box now? One step at a time: I show one, then you try one.",
+    "The Score box holds the 2 card. Teddy throws again and the beanbag lands in the bucket. Which card should go into the box now? Point to it or say one word.",
+    "The Score box holds the 2 card. Teddy throws again and the beanbag lands in the bucket. Which card should go into the box now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, the Score box holds the 2 card. Teddy throws again and the beanbag lands in the bucket. Which card should go into the box now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ap-09-independent", title: "Keep a toy score in a memory box: your turn",
@@ -81,10 +81,10 @@ const activities: Activity[] = [
     prompt: "Now the box is labeled Stars. Inside sits the 4 card. The pretend game asks how many stars we have. Where does it look to find out?",
     choices: kChoices(["It counts the stars on the ceiling","It reads the 4 card inside the Stars box","It asks the child who threw last"], 1),
   }, [
-    "Now the box is labeled Stars. One step at a time: I show one, then you try one.",
-    "Now the box is labeled Stars. Point to it or say one word.",
-    "Now the box is labeled Stars. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, now the box is labeled Stars. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the box is labeled Stars. Inside sits the 4 card. The pretend game asks how many stars we have. Where does it look to find out? One step at a time: I show one, then you try one.",
+    "Now the box is labeled Stars. Inside sits the 4 card. The pretend game asks how many stars we have. Where does it look to find out? Point to it or say one word.",
+    "Now the box is labeled Stars. Inside sits the 4 card. The pretend game asks how many stars we have. Where does it look to find out? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, now the box is labeled Stars. Inside sits the 4 card. The pretend game asks how many stars we have. Where does it look to find out? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ap-09-match", title: "Keep a toy score in a memory box: match them up",
@@ -110,10 +110,10 @@ const activities: Activity[] = [
     prompt: "The Score box has the 3 card. A friend puts a 4 card in but leaves the 3 card in there too. What is the problem for the pretend program?",
     choices: kChoices(["The cards are the wrong color","There are no beanbags left","The box holds two numbers, so the program cannot tell which score to read"], 2),
   }, [
-    "The Score box has the 3 card. One step at a time: I show one, then you try one.",
-    "The Score box has the 3 card. Point to it or say one word.",
-    "The Score box has the 3 card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, the Score box has the 3 card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The Score box has the 3 card. A friend puts a 4 card in but leaves the 3 card in there too. What is the problem for the pretend program? One step at a time: I show one, then you try one.",
+    "The Score box has the 3 card. A friend puts a 4 card in but leaves the 3 card in there too. What is the problem for the pretend program? Point to it or say one word.",
+    "The Score box has the 3 card. A friend puts a 4 card in but leaves the 3 card in there too. What is the problem for the pretend program? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, the Score box has the 3 card. A friend puts a 4 card in but leaves the 3 card in there too. What is the problem for the pretend program? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ap-09-reteach", title: "Keep a toy score in a memory box: another way in",
@@ -121,10 +121,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ap-09","steps"],
     prompt: "Let's be the memory box with our hands. Hold out one hand flat like the box. I put the 0 card on your hand. Only one card fits, so your hand always shows the score. Teddy throws and scores. Take the 0 card off, set it in the used pile, and put the 1 card on your hand. Throw, score, take off the 1, put on the 2. Say it with me each time: old card out, new card in. Now you do the swap for the next throw.",
   }, [
-    "Let's be the memory box with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's be the memory box with our hands. Watch and listen; point to what I name.",
-    "Let's be the memory box with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's be the memory box with our hands. Hold out one hand flat like the box. I put the 0 card on your hand. Only one card fits, so your hand always shows the score. Teddy throws and scores. Take the 0 card off, set it in the used pile, and put the 1 card on your hand. Throw, score, take off the 1, put on the 2. Say it with me each time: old card out, new card in. Now you do the swap for the next throw. One idea at a time: I show one example, then we look at it again together.",
+    "Let's be the memory box with our hands. Hold out one hand flat like the box. I put the 0 card on your hand. Only one card fits, so your hand always shows the score. Teddy throws and scores. Take the 0 card off, set it in the used pile, and put the 1 card on your hand. Throw, score, take off the 1, put on the 2. Say it with me each time: old card out, new card in. Now you do the swap for the next throw. Watch and listen; point to what I name.",
+    "Let's be the memory box with our hands. Hold out one hand flat like the box. I put the 0 card on your hand. Only one card fits, so your hand always shows the score. Teddy throws and scores. Take the 0 card off, set it in the used pile, and put the 1 card on your hand. Throw, score, take off the 1, put on the 2. Say it with me each time: old card out, new card in. Now you do the swap for the next throw. Watch the picture; point to or look at what I name.",
+    "show it with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's be the memory box with our hands. Hold out one hand flat like the box. I put the 0 card on your hand. Only one card fits, so your hand always shows the score. Teddy throws and scores. Take the 0 card off, set it in the used pile, and put the 1 card on your hand. Throw, score, take off the 1, put on the 2. Say it with me each time: old card out, new card in. Now you do the swap for the next throw.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ap-09-transfer", title: "Keep a toy score in a memory box: at the ring toss",
@@ -134,10 +134,10 @@ const activities: Activity[] = [
     prompt: "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. A blue ring lands on the peg. Which box gets a new card?",
     choices: kChoices(["Both boxes at the same time","The Blue Team box, swapped for one number higher","The Red Team box, swapped for one number lower"], 1),
   }, [
-    "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. One step at a time: I show one, then you try one.",
-    "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. Point to it or say one word.",
-    "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, at the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. A blue ring lands on the peg. Which box gets a new card? One step at a time: I show one, then you try one.",
+    "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. A blue ring lands on the peg. Which box gets a new card? Point to it or say one word.",
+    "At the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. A blue ring lands on the peg. Which box gets a new card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, at the ring toss there are two boxes: one labeled Red Team and one labeled Blue Team. A blue ring lands on the peg. Which box gets a new card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ap-09-show", title: "Keep a toy score in a memory box: show what you know",
@@ -147,10 +147,10 @@ const activities: Activity[] = [
     choices: kChoices(["The box holding only the 2 card","The box holding the 1, 2 and 3 cards together","The box holding the 3 card"], 0),
     rubric: kRubric("kept one number card in the labeled memory box, swapped it after each scoring throw, and pointed to the card the program reads next", "Leaves the 0 card in the box after a score, or piles several cards in the box at once.", "Swaps the card correctly when the adult says the score changed, or needs a reminder to take the old card out.", "After each throw, takes the old card out and puts the new number in without a reminder, and points to the box when asked where the score lives."),
   }, [
-    "Play three beanbag throws with the Score box. One step at a time: I show one, then you try one.",
-    "Play three beanbag throws with the Score box. Point to it or say one word.",
-    "Play three beanbag throws with the Score box. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, play three beanbag throws with the Score box. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Play three beanbag throws with the Score box. After each throw, make the box right. Which picture shows the box after two of the three throws landed in the bucket? One step at a time: I show one, then you try one.",
+    "Play three beanbag throws with the Score box. After each throw, make the box right. Which picture shows the box after two of the three throws landed in the bucket? Point to it or say one word.",
+    "Play three beanbag throws with the Score box. After each throw, make the box right. Which picture shows the box after two of the three throws landed in the bucket? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a shoebox labeled Score, number cards 0 to 5 and a beanbag toss bucket on the table, play three beanbag throws with the Score box. After each throw, make the box right. Which picture shows the box after two of the three throws landed in the bucket? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-instruction", title: "Choose a tool that fits the task: watch and listen",
@@ -158,10 +158,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-cs-01-software","steps"],
     prompt: "Different tools are for different jobs. On this tablet there are two app pictures: the paintbrush opens the drawing tool, and the drum opens the sound tool. Here is a goal card showing a rainbow. I want to make a rainbow picture, so I tap the paintbrush and drag my finger to make colored lines. Here is a goal card with music notes. For a song I tap the drum and press the pads to make sounds. Some friends like big buttons they can press easily, so I can turn on the big-button setting and the pads grow larger. That is a choice that helps the person using it.",
   }, [
-    "Different tools are for different jobs. One idea at a time: I show one example, then we look at it again together.",
-    "Different tools are for different jobs. Watch and listen; point to what I name.",
-    "Different tools are for different jobs. Watch the picture; point to or look at what I name.",
-    "show it with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Different tools are for different jobs. On this tablet there are two app pictures: the paintbrush opens the drawing tool, and the drum opens the sound tool. Here is a goal card showing a rainbow. I want to make a rainbow picture, so I tap the paintbrush and drag my finger to make colored lines. Here is a goal card with music notes. For a song I tap the drum and press the pads to make sounds. Some friends like big buttons they can press easily, so I can turn on the big-button setting and the pads grow larger. That is a choice that helps the person using it. One idea at a time: I show one example, then we look at it again together.",
+    "Different tools are for different jobs. On this tablet there are two app pictures: the paintbrush opens the drawing tool, and the drum opens the sound tool. Here is a goal card showing a rainbow. I want to make a rainbow picture, so I tap the paintbrush and drag my finger to make colored lines. Here is a goal card with music notes. For a song I tap the drum and press the pads to make sounds. Some friends like big buttons they can press easily, so I can turn on the big-button setting and the pads grow larger. That is a choice that helps the person using it. Watch and listen; point to what I name.",
+    "Different tools are for different jobs. On this tablet there are two app pictures: the paintbrush opens the drawing tool, and the drum opens the sound tool. Here is a goal card showing a rainbow. I want to make a rainbow picture, so I tap the paintbrush and drag my finger to make colored lines. Here is a goal card with music notes. For a song I tap the drum and press the pads to make sounds. Some friends like big buttons they can press easily, so I can turn on the big-button setting and the pads grow larger. That is a choice that helps the person using it. Watch the picture; point to or look at what I name.",
+    "show it with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Different tools are for different jobs. On this tablet there are two app pictures: the paintbrush opens the drawing tool, and the drum opens the sound tool. Here is a goal card showing a rainbow. I want to make a rainbow picture, so I tap the paintbrush and drag my finger to make colored lines. Here is a goal card with music notes. For a song I tap the drum and press the pads to make sounds. Some friends like big buttons they can press easily, so I can turn on the big-button setting and the pads grow larger. That is a choice that helps the person using it.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-guided", title: "Choose a tool that fits the task: try it together",
@@ -170,10 +170,10 @@ const activities: Activity[] = [
     prompt: "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? Hint: Is a song something you see or something you hear?.",
     choices: kChoices(["The paintbrush, because it makes colors","The drum, because it makes sounds","The camera, because it takes photos"], 1),
   }, [
-    "Here is the goal card: a birthday song for the class. One step at a time: I show one, then you try one.",
-    "Here is the goal card: a birthday song for the class. Point to it or say one word.",
-    "Here is the goal card: a birthday song for the class. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, here is the goal card: a birthday song for the class. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? One step at a time: I show one, then you try one.",
+    "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? Point to it or say one word.",
+    "Here is the goal card: a birthday song for the class. Which app picture should we tap to make it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, here is the goal card: a birthday song for the class. Which app picture should we tap to make it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-independent", title: "Choose a tool that fits the task: your turn",
@@ -182,10 +182,10 @@ const activities: Activity[] = [
     prompt: "Maya wants to make a picture of her dog to hang on the wall. Which app icon fits her goal?",
     choices: kChoices(["The paintbrush drawing tool","The drum sound tool","The clock timer tool"], 0),
   }, [
-    "Maya wants to make a picture of her dog to hang on the wall. One step at a time: I show one, then you try one.",
-    "Maya wants to make a picture of her dog to hang on the wall. Point to it or say one word.",
-    "Maya wants to make a picture of her dog to hang on the wall. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, maya wants to make a picture of her dog to hang on the wall. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Maya wants to make a picture of her dog to hang on the wall. Which app icon fits her goal? One step at a time: I show one, then you try one.",
+    "Maya wants to make a picture of her dog to hang on the wall. Which app icon fits her goal? Point to it or say one word.",
+    "Maya wants to make a picture of her dog to hang on the wall. Which app icon fits her goal? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, maya wants to make a picture of her dog to hang on the wall. Which app icon fits her goal? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-match", title: "Choose a tool that fits the task: match them up",
@@ -211,10 +211,10 @@ const activities: Activity[] = [
     prompt: "Leo turned on big buttons and the sound pads got huge. Sam says the pads are now too big and cover the whole screen. What does this show us?",
     choices: kChoices(["Big buttons are always the best setting","Different people may like different settings","Sam should use the paint tool instead"], 1),
   }, [
-    "Leo turned on big buttons and the sound pads got huge. One step at a time: I show one, then you try one.",
-    "Leo turned on big buttons and the sound pads got huge. Point to it or say one word.",
-    "Leo turned on big buttons and the sound pads got huge. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, leo turned on big buttons and the sound pads got huge. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Leo turned on big buttons and the sound pads got huge. Sam says the pads are now too big and cover the whole screen. What does this show us? One step at a time: I show one, then you try one.",
+    "Leo turned on big buttons and the sound pads got huge. Sam says the pads are now too big and cover the whole screen. What does this show us? Point to it or say one word.",
+    "Leo turned on big buttons and the sound pads got huge. Sam says the pads are now too big and cover the whole screen. What does this show us? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, leo turned on big buttons and the sound pads got huge. Sam says the pads are now too big and cover the whole screen. What does this show us? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-reteach", title: "Choose a tool that fits the task: another way in",
@@ -222,10 +222,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-cs-01-software","steps"],
     prompt: "Let's look at the goals one at a time. Hold the rainbow card. A rainbow is something we see, so point to the tool with the paintbrush. Tap it and make one line. Now hold the music-notes card. Music is something we hear, so point to the tool with the drum. Tap it and press one pad. Eyes go with the paintbrush, ears go with the drum. Now let's try one helper setting: flip the big-button switch and watch the pads grow. Press a pad and listen. Now you pick the app for the next goal card.",
   }, [
-    "Let's look at the goals one at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's look at the goals one at a time. Watch and listen; point to what I name.",
-    "Let's look at the goals one at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's look at the goals one at a time. Hold the rainbow card. A rainbow is something we see, so point to the tool with the paintbrush. Tap it and make one line. Now hold the music-notes card. Music is something we hear, so point to the tool with the drum. Tap it and press one pad. Eyes go with the paintbrush, ears go with the drum. Now let's try one helper setting: flip the big-button switch and watch the pads grow. Press a pad and listen. Now you pick the app for the next goal card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's look at the goals one at a time. Hold the rainbow card. A rainbow is something we see, so point to the tool with the paintbrush. Tap it and make one line. Now hold the music-notes card. Music is something we hear, so point to the tool with the drum. Tap it and press one pad. Eyes go with the paintbrush, ears go with the drum. Now let's try one helper setting: flip the big-button switch and watch the pads grow. Press a pad and listen. Now you pick the app for the next goal card. Watch and listen; point to what I name.",
+    "Let's look at the goals one at a time. Hold the rainbow card. A rainbow is something we see, so point to the tool with the paintbrush. Tap it and make one line. Now hold the music-notes card. Music is something we hear, so point to the tool with the drum. Tap it and press one pad. Eyes go with the paintbrush, ears go with the drum. Now let's try one helper setting: flip the big-button switch and watch the pads grow. Press a pad and listen. Now you pick the app for the next goal card. Watch the picture; point to or look at what I name.",
+    "show it with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's look at the goals one at a time. Hold the rainbow card. A rainbow is something we see, so point to the tool with the paintbrush. Tap it and make one line. Now hold the music-notes card. Music is something we hear, so point to the tool with the drum. Tap it and press one pad. Eyes go with the paintbrush, ears go with the drum. Now let's try one helper setting: flip the big-button switch and watch the pads grow. Press a pad and listen. Now you pick the app for the next goal card.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-transfer", title: "Choose a tool that fits the task: in the library corner",
@@ -235,10 +235,10 @@ const activities: Activity[] = [
     prompt: "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Which tool and setting fit a friend who presses with one switch?",
     choices: kChoices(["The drawing tool with a tiny brush","The sound tool with switch selection turned on","The drawing tool with big buttons"], 1),
   }, [
-    "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. One step at a time: I show one, then you try one.",
-    "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Point to it or say one word.",
-    "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, in the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Which tool and setting fit a friend who presses with one switch? One step at a time: I show one, then you try one.",
+    "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Which tool and setting fit a friend who presses with one switch? Point to it or say one word.",
+    "In the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Which tool and setting fit a friend who presses with one switch? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, in the library corner, the class wants a recording of everyone saying good morning to send to the teacher who is home sick. Which tool and setting fit a friend who presses with one switch? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-01-software-show", title: "Choose a tool that fits the task: show what you know",
@@ -248,10 +248,10 @@ const activities: Activity[] = [
     choices: kChoices(["Tree with the drum, lullaby with the paintbrush","Tree with the camera, lullaby with the drum","Tree with the paintbrush, lullaby with the drum"], 2),
     rubric: kRubric("matched a picture goal and a sound goal to the fitting tools, made each produce output, and tried one access setting", "Taps the same tool for both goals, or opens a tool without making a line or a sound.", "Opens the right tool for one goal alone and the other after the adult asks whether the goal is seen or heard.", "Opens the fitting tool for each goal, makes a line and a sound, and tries a setting such as big buttons, pointing to who it might help."),
   }, [
-    "Here are two goal cards: a picture of a tree and a lullaby. One step at a time: I show one, then you try one.",
-    "Here are two goal cards: a picture of a tree and a lullaby. Point to it or say one word.",
-    "Here are two goal cards: a picture of a tree and a lullaby. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, here are two goal cards: a picture of a tree and a lullaby. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two goal cards: a picture of a tree and a lullaby. Open the tool for each one and make it work. Then pick the picture that shows the right pair. One step at a time: I show one, then you try one.",
+    "Here are two goal cards: a picture of a tree and a lullaby. Open the tool for each one and make it work. Then pick the picture that shows the right pair. Point to it or say one word.",
+    "Here are two goal cards: a picture of a tree and a lullaby. Open the tool for each one and make it work. Then pick the picture that shows the right pair. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a paintbrush app icon and a drum app icon, a big-button setting switch, a picture goal card and a sound goal card on the table, here are two goal cards: a picture of a tree and a lullaby. Open the tool for each one and make it work. Then pick the picture that shows the right pair. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-instruction", title: "Match a computer part to its job: watch and listen",
@@ -259,10 +259,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-cs-02","steps"],
     prompt: "A computer is made of parts, and each part has one job. This flat part is the screen; it shows us pictures and words. This part with lots of buttons is the keyboard; we press it to type letters or choose things. This big round button is a switch; one press tells the computer yes or go. This part with the little holes is the speaker; sound comes out of it. When I press the letter M on the keyboard, the screen shows the M, and the speaker says its sound. Pressing parts put things in; the screen and the speaker put things out.",
   }, [
-    "A computer is made of parts, and each part has one job. One idea at a time: I show one example, then we look at it again together.",
-    "A computer is made of parts, and each part has one job. Watch and listen; point to what I name.",
-    "A computer is made of parts, and each part has one job. Watch the picture; point to or look at what I name.",
-    "show it with the real a screen, a keyboard, a big round switch, a speaker and four picture labels while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A computer is made of parts, and each part has one job. This flat part is the screen; it shows us pictures and words. This part with lots of buttons is the keyboard; we press it to type letters or choose things. This big round button is a switch; one press tells the computer yes or go. This part with the little holes is the speaker; sound comes out of it. When I press the letter M on the keyboard, the screen shows the M, and the speaker says its sound. Pressing parts put things in; the screen and the speaker put things out. One idea at a time: I show one example, then we look at it again together.",
+    "A computer is made of parts, and each part has one job. This flat part is the screen; it shows us pictures and words. This part with lots of buttons is the keyboard; we press it to type letters or choose things. This big round button is a switch; one press tells the computer yes or go. This part with the little holes is the speaker; sound comes out of it. When I press the letter M on the keyboard, the screen shows the M, and the speaker says its sound. Pressing parts put things in; the screen and the speaker put things out. Watch and listen; point to what I name.",
+    "A computer is made of parts, and each part has one job. This flat part is the screen; it shows us pictures and words. This part with lots of buttons is the keyboard; we press it to type letters or choose things. This big round button is a switch; one press tells the computer yes or go. This part with the little holes is the speaker; sound comes out of it. When I press the letter M on the keyboard, the screen shows the M, and the speaker says its sound. Pressing parts put things in; the screen and the speaker put things out. Watch the picture; point to or look at what I name.",
+    "show it with the real a screen, a keyboard, a big round switch, a speaker and four picture labels while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A computer is made of parts, and each part has one job. This flat part is the screen; it shows us pictures and words. This part with lots of buttons is the keyboard; we press it to type letters or choose things. This big round button is a switch; one press tells the computer yes or go. This part with the little holes is the speaker; sound comes out of it. When I press the letter M on the keyboard, the screen shows the M, and the speaker says its sound. Pressing parts put things in; the screen and the speaker put things out.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-guided", title: "Match a computer part to its job: try it together",
@@ -271,10 +271,10 @@ const activities: Activity[] = [
     prompt: "Pixel the robot says a song is about to play. Point to the part where the music will come out. Hint: Which part is for hearing, not for seeing or pressing?.",
     choices: kChoices(["The keyboard with all the buttons","The speaker with the little holes","The flat screen"], 1),
   }, [
-    "Pixel the robot says a song is about to play. One step at a time: I show one, then you try one.",
-    "Pixel the robot says a song is about to play. Point to it or say one word.",
-    "Pixel the robot says a song is about to play. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, pixel the robot says a song is about to play. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pixel the robot says a song is about to play. Point to the part where the music will come out. One step at a time: I show one, then you try one.",
+    "Pixel the robot says a song is about to play. Point to the part where the music will come out. Point to it or say one word.",
+    "Pixel the robot says a song is about to play. Point to the part where the music will come out. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, pixel the robot says a song is about to play. Point to the part where the music will come out. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-independent", title: "Match a computer part to its job: your turn",
@@ -283,10 +283,10 @@ const activities: Activity[] = [
     prompt: "The class game asks everyone to pick a color by pressing one big button. Which part do we press to make our choice?",
     choices: kChoices(["The screen, by looking at it","The speaker, by talking into it","The switch, by pressing it once"], 2),
   }, [
-    "The class game asks everyone to pick a color by pressing one big button. One step at a time: I show one, then you try one.",
-    "The class game asks everyone to pick a color by pressing one big button. Point to it or say one word.",
-    "The class game asks everyone to pick a color by pressing one big button. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, the class game asks everyone to pick a color by pressing one big button. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The class game asks everyone to pick a color by pressing one big button. Which part do we press to make our choice? One step at a time: I show one, then you try one.",
+    "The class game asks everyone to pick a color by pressing one big button. Which part do we press to make our choice? Point to it or say one word.",
+    "The class game asks everyone to pick a color by pressing one big button. Which part do we press to make our choice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, the class game asks everyone to pick a color by pressing one big button. Which part do we press to make our choice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-match", title: "Match a computer part to its job: match them up",
@@ -312,10 +312,10 @@ const activities: Activity[] = [
     prompt: "You press the cat picture key on the keyboard and the computer meows. Which two parts did the job: one to put your choice in, one to play the answer out?",
     choices: kChoices(["The keyboard put the choice in and the speaker played the meow","The screen put the choice in and the keyboard played the meow","The speaker put the choice in and the switch played the meow"], 0),
   }, [
-    "You press the cat picture key on the keyboard and the computer meows. One step at a time: I show one, then you try one.",
-    "You press the cat picture key on the keyboard and the computer meows. Point to it or say one word.",
-    "You press the cat picture key on the keyboard and the computer meows. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, you press the cat picture key on the keyboard and the computer meows. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You press the cat picture key on the keyboard and the computer meows. Which two parts did the job: one to put your choice in, one to play the answer out? One step at a time: I show one, then you try one.",
+    "You press the cat picture key on the keyboard and the computer meows. Which two parts did the job: one to put your choice in, one to play the answer out? Point to it or say one word.",
+    "You press the cat picture key on the keyboard and the computer meows. Which two parts did the job: one to put your choice in, one to play the answer out? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, you press the cat picture key on the keyboard and the computer meows. Which two parts did the job: one to put your choice in, one to play the answer out? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-reteach", title: "Match a computer part to its job: another way in",
@@ -323,10 +323,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-cs-02","steps"],
     prompt: "Let's touch each part and say its job. Touch the screen. It is flat and it shows. Say show. Touch the keyboard. It has buttons and we press it to put letters in. Say press. Touch the switch. One big button, one press, yes. Say yes. Touch the speaker. Hold your hand near the holes and feel the buzz when the music plays. Say hear. Show, press, yes, hear. Now you touch the part that plays sound and put its picture label on it.",
   }, [
-    "Let's touch each part and say its job. One idea at a time: I show one example, then we look at it again together.",
-    "Let's touch each part and say its job. Watch and listen; point to what I name.",
-    "Let's touch each part and say its job. Watch the picture; point to or look at what I name.",
-    "show it with the real a screen, a keyboard, a big round switch, a speaker and four picture labels while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's touch each part and say its job. Touch the screen. It is flat and it shows. Say show. Touch the keyboard. It has buttons and we press it to put letters in. Say press. Touch the switch. One big button, one press, yes. Say yes. Touch the speaker. Hold your hand near the holes and feel the buzz when the music plays. Say hear. Show, press, yes, hear. Now you touch the part that plays sound and put its picture label on it. One idea at a time: I show one example, then we look at it again together.",
+    "Let's touch each part and say its job. Touch the screen. It is flat and it shows. Say show. Touch the keyboard. It has buttons and we press it to put letters in. Say press. Touch the switch. One big button, one press, yes. Say yes. Touch the speaker. Hold your hand near the holes and feel the buzz when the music plays. Say hear. Show, press, yes, hear. Now you touch the part that plays sound and put its picture label on it. Watch and listen; point to what I name.",
+    "Let's touch each part and say its job. Touch the screen. It is flat and it shows. Say show. Touch the keyboard. It has buttons and we press it to put letters in. Say press. Touch the switch. One big button, one press, yes. Say yes. Touch the speaker. Hold your hand near the holes and feel the buzz when the music plays. Say hear. Show, press, yes, hear. Now you touch the part that plays sound and put its picture label on it. Watch the picture; point to or look at what I name.",
+    "show it with the real a screen, a keyboard, a big round switch, a speaker and four picture labels while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's touch each part and say its job. Touch the screen. It is flat and it shows. Say show. Touch the keyboard. It has buttons and we press it to put letters in. Say press. Touch the switch. One big button, one press, yes. Say yes. Touch the speaker. Hold your hand near the holes and feel the buzz when the music plays. Say hear. Show, press, yes, hear. Now you touch the part that plays sound and put its picture label on it.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-transfer", title: "Match a computer part to its job: at the story station",
@@ -336,10 +336,10 @@ const activities: Activity[] = [
     prompt: "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. The story's words come through the headphones. Which part is doing the speaker's job?",
     choices: kChoices(["The mouse","The headphones","The screen"], 1),
   }, [
-    "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. One step at a time: I show one, then you try one.",
-    "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. Point to it or say one word.",
-    "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, at the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. The story's words come through the headphones. Which part is doing the speaker's job? One step at a time: I show one, then you try one.",
+    "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. The story's words come through the headphones. Which part is doing the speaker's job? Point to it or say one word.",
+    "At the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. The story's words come through the headphones. Which part is doing the speaker's job? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, at the story station there is a different computer with a screen, a mouse, and headphones instead of a speaker. The story's words come through the headphones. Which part is doing the speaker's job? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-02-show", title: "Match a computer part to its job: show what you know",
@@ -349,10 +349,10 @@ const activities: Activity[] = [
     choices: kChoices(["Press the keyboard or switch; the screen shows the result","Press the screen; the keyboard shows the result","Press the speaker; the switch shows the result"], 0),
     rubric: kRubric("paired the screen, keyboard, switch and speaker with their labels and chose the input part and the output part for an activity", "Places labels on parts without matching, or points to the same part for entering and for showing.", "Matches most labels and names the input or output part after the adult asks which one we press.", "Matches all four labels and, for the activity, points to the pressing part and the showing or playing part without prompting."),
   }, [
-    "Here are the four parts and four picture labels. One step at a time: I show one, then you try one.",
-    "Here are the four parts and four picture labels. Point to it or say one word.",
-    "Here are the four parts and four picture labels. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, here are the four parts and four picture labels. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the four parts and four picture labels. Put each label on its part. Then point to the part we press to enter a choice and the part that shows the result. One step at a time: I show one, then you try one.",
+    "Here are the four parts and four picture labels. Put each label on its part. Then point to the part we press to enter a choice and the part that shows the result. Point to it or say one word.",
+    "Here are the four parts and four picture labels. Put each label on its part. Then point to the part we press to enter a choice and the part that shows the result. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a screen, a keyboard, a big round switch, a speaker and four picture labels on the table, here are the four parts and four picture labels. Put each label on its part. Then point to the part we press to enter a choice and the part that shows the result. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-instruction", title: "Show a helper what went wrong: watch and listen",
@@ -360,10 +360,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-cs-03","steps"],
     prompt: "When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch: I tap the play button and no sound comes out of the speaker. I do not guess why. I point to the speaker, and I pick the help card that says speaker is silent. Then I show what I did: I tapped play, and then nothing played. That is all the helper needs: the part, what I tried, and what happened. If the drawing app freezes when I drag my finger, I point to the tablet screen and pick the card that says drawing program is not responding.",
   }, [
-    "When a computer part stops working, a helper can fix it faster if we show exactly what happened. One idea at a time: I show one example, then we look at it again together.",
-    "When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch and listen; point to what I name.",
-    "When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch: I tap the play button and no sound comes out of the speaker. I do not guess why. I point to the speaker, and I pick the help card that says speaker is silent. Then I show what I did: I tapped play, and then nothing played. That is all the helper needs: the part, what I tried, and what happened. If the drawing app freezes when I drag my finger, I point to the tablet screen and pick the card that says drawing program is not responding. One idea at a time: I show one example, then we look at it again together.",
+    "When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch: I tap the play button and no sound comes out of the speaker. I do not guess why. I point to the speaker, and I pick the help card that says speaker is silent. Then I show what I did: I tapped play, and then nothing played. That is all the helper needs: the part, what I tried, and what happened. If the drawing app freezes when I drag my finger, I point to the tablet screen and pick the card that says drawing program is not responding. Watch and listen; point to what I name.",
+    "When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch: I tap the play button and no sound comes out of the speaker. I do not guess why. I point to the speaker, and I pick the help card that says speaker is silent. Then I show what I did: I tapped play, and then nothing played. That is all the helper needs: the part, what I tried, and what happened. If the drawing app freezes when I drag my finger, I point to the tablet screen and pick the card that says drawing program is not responding. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When a computer part stops working, a helper can fix it faster if we show exactly what happened. Watch: I tap the play button and no sound comes out of the speaker. I do not guess why. I point to the speaker, and I pick the help card that says speaker is silent. Then I show what I did: I tapped play, and then nothing played. That is all the helper needs: the part, what I tried, and what happened. If the drawing app freezes when I drag my finger, I point to the tablet screen and pick the card that says drawing program is not responding.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-guided", title: "Show a helper what went wrong: try it together",
@@ -372,10 +372,10 @@ const activities: Activity[] = [
     prompt: "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? Hint: Which part did not do its job, and what did it not do?.",
     choices: kChoices(["The card that says screen is dark","The card that says speaker is silent","The card that says keyboard is sticky"], 1),
   }, [
-    "You press the song button and the speaker makes no sound at all. One step at a time: I show one, then you try one.",
-    "You press the song button and the speaker makes no sound at all. Point to it or say one word.",
-    "You press the song button and the speaker makes no sound at all. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, you press the song button and the speaker makes no sound at all. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? One step at a time: I show one, then you try one.",
+    "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? Point to it or say one word.",
+    "You press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, you press the song button and the speaker makes no sound at all. Which help card tells the helper what happened? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-independent", title: "Show a helper what went wrong: your turn",
@@ -384,10 +384,10 @@ const activities: Activity[] = [
     prompt: "You drag your finger across the drawing app and no line appears; the screen just stays still. Which card goes to the helper?",
     choices: kChoices(["The card that says drawing program is not responding","The card that says speaker is too loud","The card that says the tablet is lost"], 0),
   }, [
-    "You drag your finger across the drawing app and no line appears; the screen just stays still. One step at a time: I show one, then you try one.",
-    "You drag your finger across the drawing app and no line appears; the screen just stays still. Point to it or say one word.",
-    "You drag your finger across the drawing app and no line appears; the screen just stays still. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, you drag your finger across the drawing app and no line appears; the screen just stays still. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You drag your finger across the drawing app and no line appears; the screen just stays still. Which card goes to the helper? One step at a time: I show one, then you try one.",
+    "You drag your finger across the drawing app and no line appears; the screen just stays still. Which card goes to the helper? Point to it or say one word.",
+    "You drag your finger across the drawing app and no line appears; the screen just stays still. Which card goes to the helper? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, you drag your finger across the drawing app and no line appears; the screen just stays still. Which card goes to the helper? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-match", title: "Show a helper what went wrong: match them up",
@@ -413,10 +413,10 @@ const activities: Activity[] = [
     prompt: "The screen went dark. Ava says a ghost broke it. Ben points to the screen, shows that he pressed the power button, and holds up the screen is dark card. Who is showing the helper what really happened?",
     choices: kChoices(["Ava, because her story is exciting","Neither, they should keep pressing buttons","Ben, because he showed the part, what he tried and what he saw"], 2),
   }, [
-    "The screen went dark. One step at a time: I show one, then you try one.",
-    "The screen went dark. Point to it or say one word.",
-    "The screen went dark. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, the screen went dark. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The screen went dark. Ava says a ghost broke it. Ben points to the screen, shows that he pressed the power button, and holds up the screen is dark card. Who is showing the helper what really happened? One step at a time: I show one, then you try one.",
+    "The screen went dark. Ava says a ghost broke it. Ben points to the screen, shows that he pressed the power button, and holds up the screen is dark card. Who is showing the helper what really happened? Point to it or say one word.",
+    "The screen went dark. Ava says a ghost broke it. Ben points to the screen, shows that he pressed the power button, and holds up the screen is dark card. Who is showing the helper what really happened? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, the screen went dark. Ava says a ghost broke it. Ben points to the screen, shows that he pressed the power button, and holds up the screen is dark card. Who is showing the helper what really happened? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-reteach", title: "Show a helper what went wrong: another way in",
@@ -424,10 +424,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-cs-03","steps"],
     prompt: "Let's make three picture cards into a little story. First card: the part that has the trouble. Pick up the speaker picture. Second card: what you tried. Pick up the finger-pressing-play picture. Third card: what you saw or heard. Pick up the picture with no sound lines. Put them in a row: speaker, pressed play, nothing. That row is the whole message. We never add a fourth card that guesses why, because we do not know yet. Now you build the row for a drawing app that stopped responding.",
   }, [
-    "Let's make three picture cards into a little story. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make three picture cards into a little story. Watch and listen; point to what I name.",
-    "Let's make three picture cards into a little story. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make three picture cards into a little story. First card: the part that has the trouble. Pick up the speaker picture. Second card: what you tried. Pick up the finger-pressing-play picture. Third card: what you saw or heard. Pick up the picture with no sound lines. Put them in a row: speaker, pressed play, nothing. That row is the whole message. We never add a fourth card that guesses why, because we do not know yet. Now you build the row for a drawing app that stopped responding. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make three picture cards into a little story. First card: the part that has the trouble. Pick up the speaker picture. Second card: what you tried. Pick up the finger-pressing-play picture. Third card: what you saw or heard. Pick up the picture with no sound lines. Put them in a row: speaker, pressed play, nothing. That row is the whole message. We never add a fourth card that guesses why, because we do not know yet. Now you build the row for a drawing app that stopped responding. Watch and listen; point to what I name.",
+    "Let's make three picture cards into a little story. First card: the part that has the trouble. Pick up the speaker picture. Second card: what you tried. Pick up the finger-pressing-play picture. Third card: what you saw or heard. Pick up the picture with no sound lines. Put them in a row: speaker, pressed play, nothing. That row is the whole message. We never add a fourth card that guesses why, because we do not know yet. Now you build the row for a drawing app that stopped responding. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make three picture cards into a little story. First card: the part that has the trouble. Pick up the speaker picture. Second card: what you tried. Pick up the finger-pressing-play picture. Third card: what you saw or heard. Pick up the picture with no sound lines. Put them in a row: speaker, pressed play, nothing. That row is the whole message. We never add a fourth card that guesses why, because we do not know yet. Now you build the row for a drawing app that stopped responding.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-transfer", title: "Show a helper what went wrong: at the listening center",
@@ -437,10 +437,10 @@ const activities: Activity[] = [
     prompt: "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. What should you show the helper?",
     choices: kChoices(["Point to the headphones, show you pressed play, and pick the no sound card","Point to the screen and say the story is boring","Say the batteries must be dead and walk away"], 0),
   }, [
-    "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. One step at a time: I show one, then you try one.",
-    "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. Point to it or say one word.",
-    "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, at the listening center, the story player's screen is bright but the headphones stay quiet after you press play. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. What should you show the helper? One step at a time: I show one, then you try one.",
+    "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. What should you show the helper? Point to it or say one word.",
+    "At the listening center, the story player's screen is bright but the headphones stay quiet after you press play. What should you show the helper? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, at the listening center, the story player's screen is bright but the headphones stay quiet after you press play. What should you show the helper? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-cs-03-show", title: "Show a helper what went wrong: show what you know",
@@ -450,10 +450,10 @@ const activities: Activity[] = [
     choices: kChoices(["Screen is dark, then keyboard is not typing","Speaker is silent, then drawing program is not responding","Speaker is too loud, then tablet is lost"], 1),
     rubric: kRubric("pointed to the affected part in two simulated problems, chose an accurate help message, and showed the action tried and the result without guessing a cause", "Points to a part not involved, picks a card that names a different problem, or explains why it broke instead of what happened.", "Points to the right part and chooses the accurate card for one problem alone and for the second after the adult asks what did not happen.", "For both problems, points to the right part, chooses the matching card, and shows what was tried and what was seen, with no guessed cause."),
   }, [
-    "Two pretend problems: first the speaker stops making sound, then the drawing app stops responding. One step at a time: I show one, then you try one.",
-    "Two pretend problems: first the speaker stops making sound, then the drawing app stops responding. Point to it or say one word.",
-    "Two pretend problems: first the speaker stops making sound, then the drawing app stops responding. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, two pretend problems: first the speaker stops making sound, then the drawing app stops responding. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two pretend problems: first the speaker stops making sound, then the drawing app stops responding. For each, point to the part and pick the help card. Which pair of cards is right? One step at a time: I show one, then you try one.",
+    "Two pretend problems: first the speaker stops making sound, then the drawing app stops responding. For each, point to the part and pick the help card. Which pair of cards is right? Point to it or say one word.",
+    "Two pretend problems: first the speaker stops making sound, then the drawing app stops responding. For each, point to the part and pick the help card. Which pair of cards is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend tablet with a drawing app, a speaker and a set of help-message picture cards on the table, two pretend problems: first the speaker stops making sound, then the drawing app stops responding. For each, point to the part and pick the help card. Which pair of cards is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-05-file-actions-instruction", title: "Keep a copy and clear a practice file: watch and listen",
@@ -461,10 +461,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-da-05-file-actions","steps"],
     prompt: "Files are like pictures kept in a folder. In our practice folder there are three: a boat, a kite, and a scribble file that the teacher marked Practice, which we are allowed to throw away. Sometimes I want a second boat to color differently. I tap the boat, then tap Make a Copy. Now there are two boats, and the first one did not change at all. When I am finished with the Practice scribble, I check its name and its little picture first to be sure it is the one I may remove, then I tap Trash. The boat and the kite are still there afterward.",
   }, [
-    "Files are like pictures kept in a folder. One idea at a time: I show one example, then we look at it again together.",
-    "Files are like pictures kept in a folder. Watch and listen; point to what I name.",
-    "Files are like pictures kept in a folder. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Files are like pictures kept in a folder. In our practice folder there are three: a boat, a kite, and a scribble file that the teacher marked Practice, which we are allowed to throw away. Sometimes I want a second boat to color differently. I tap the boat, then tap Make a Copy. Now there are two boats, and the first one did not change at all. When I am finished with the Practice scribble, I check its name and its little picture first to be sure it is the one I may remove, then I tap Trash. The boat and the kite are still there afterward. One idea at a time: I show one example, then we look at it again together.",
+    "Files are like pictures kept in a folder. In our practice folder there are three: a boat, a kite, and a scribble file that the teacher marked Practice, which we are allowed to throw away. Sometimes I want a second boat to color differently. I tap the boat, then tap Make a Copy. Now there are two boats, and the first one did not change at all. When I am finished with the Practice scribble, I check its name and its little picture first to be sure it is the one I may remove, then I tap Trash. The boat and the kite are still there afterward. Watch and listen; point to what I name.",
+    "Files are like pictures kept in a folder. In our practice folder there are three: a boat, a kite, and a scribble file that the teacher marked Practice, which we are allowed to throw away. Sometimes I want a second boat to color differently. I tap the boat, then tap Make a Copy. Now there are two boats, and the first one did not change at all. When I am finished with the Practice scribble, I check its name and its little picture first to be sure it is the one I may remove, then I tap Trash. The boat and the kite are still there afterward. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Files are like pictures kept in a folder. In our practice folder there are three: a boat, a kite, and a scribble file that the teacher marked Practice, which we are allowed to throw away. Sometimes I want a second boat to color differently. I tap the boat, then tap Make a Copy. Now there are two boats, and the first one did not change at all. When I am finished with the Practice scribble, I check its name and its little picture first to be sure it is the one I may remove, then I tap Trash. The boat and the kite are still there afterward.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-05-file-actions-guided", title: "Keep a copy and clear a practice file: try it together",
@@ -473,10 +473,10 @@ const activities: Activity[] = [
     prompt: "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? Hint: We want more kites, not fewer. Which button makes another one?.",
     choices: kChoices(["Trash, to clear space","Make a Copy, so a second kite appears","The boat, to open a different file"], 1),
   }, [
-    "You want two kite pictures so you can color one red and one blue. One step at a time: I show one, then you try one.",
-    "You want two kite pictures so you can color one red and one blue. Point to it or say one word.",
-    "You want two kite pictures so you can color one red and one blue. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, you want two kite pictures so you can color one red and one blue. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? One step at a time: I show one, then you try one.",
+    "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? Point to it or say one word.",
+    "You want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, you want two kite pictures so you can color one red and one blue. Which button do you tap after choosing the kite? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-05-file-actions-independent", title: "Keep a copy and clear a practice file: your turn",
@@ -514,10 +514,10 @@ const activities: Activity[] = [
     prompt: "A friend is about to tap Trash but has selected the kite, not the Practice scribble. What is the careful step before pressing?",
     choices: kChoices(["Press Trash quickly before anyone sees","Look at the name and little picture to check it is the Practice file","Make a copy of the kite first and then trash both"], 1),
   }, [
-    "A friend is about to tap Trash but has selected the kite, not the Practice scribble. One step at a time: I show one, then you try one.",
-    "A friend is about to tap Trash but has selected the kite, not the Practice scribble. Point to it or say one word.",
-    "A friend is about to tap Trash but has selected the kite, not the Practice scribble. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, a friend is about to tap Trash but has selected the kite, not the Practice scribble. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend is about to tap Trash but has selected the kite, not the Practice scribble. What is the careful step before pressing? One step at a time: I show one, then you try one.",
+    "A friend is about to tap Trash but has selected the kite, not the Practice scribble. What is the careful step before pressing? Point to it or say one word.",
+    "A friend is about to tap Trash but has selected the kite, not the Practice scribble. What is the careful step before pressing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, a friend is about to tap Trash but has selected the kite, not the Practice scribble. What is the careful step before pressing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-05-file-actions-reteach", title: "Keep a copy and clear a practice file: another way in",
@@ -525,10 +525,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-da-05-file-actions","steps"],
     prompt: "Let's do it with paper first. Here is a paper folder with a boat, a kite, and a scribble labeled Practice. To copy the boat, I trace it onto a new paper and put both back in the folder. Count the boats: two. The first one did not change. To clear the Practice scribble, pick it up, look at the word and the picture, say Practice, yes, and drop it in the paper trash can. Look in the folder: boat and kite are still there. Now you do the Practice scribble on the tablet, checking its name first.",
   }, [
-    "Let's do it with paper first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do it with paper first. Watch and listen; point to what I name.",
-    "Let's do it with paper first. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do it with paper first. Here is a paper folder with a boat, a kite, and a scribble labeled Practice. To copy the boat, I trace it onto a new paper and put both back in the folder. Count the boats: two. The first one did not change. To clear the Practice scribble, pick it up, look at the word and the picture, say Practice, yes, and drop it in the paper trash can. Look in the folder: boat and kite are still there. Now you do the Practice scribble on the tablet, checking its name first. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do it with paper first. Here is a paper folder with a boat, a kite, and a scribble labeled Practice. To copy the boat, I trace it onto a new paper and put both back in the folder. Count the boats: two. The first one did not change. To clear the Practice scribble, pick it up, look at the word and the picture, say Practice, yes, and drop it in the paper trash can. Look in the folder: boat and kite are still there. Now you do the Practice scribble on the tablet, checking its name first. Watch and listen; point to what I name.",
+    "Let's do it with paper first. Here is a paper folder with a boat, a kite, and a scribble labeled Practice. To copy the boat, I trace it onto a new paper and put both back in the folder. Count the boats: two. The first one did not change. To clear the Practice scribble, pick it up, look at the word and the picture, say Practice, yes, and drop it in the paper trash can. Look in the folder: boat and kite are still there. Now you do the Practice scribble on the tablet, checking its name first. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do it with paper first. Here is a paper folder with a boat, a kite, and a scribble labeled Practice. To copy the boat, I trace it onto a new paper and put both back in the folder. Count the boats: two. The first one did not change. To clear the Practice scribble, pick it up, look at the word and the picture, say Practice, yes, and drop it in the paper trash can. Look in the folder: boat and kite are still there. Now you do the Practice scribble on the tablet, checking its name first.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-05-file-actions-transfer", title: "Keep a copy and clear a practice file: in the music folder",
@@ -538,10 +538,10 @@ const activities: Activity[] = [
     prompt: "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. You want a second drum sound to make louder, and the buzz can go. Which two actions are right?",
     choices: kChoices(["Trash the drum and copy the buzz","Copy the bells and trash the drum","Copy the drum and trash the buzz after checking its name"], 2),
   }, [
-    "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. One step at a time: I show one, then you try one.",
-    "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. Point to it or say one word.",
-    "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, in the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. You want a second drum sound to make louder, and the buzz can go. Which two actions are right? One step at a time: I show one, then you try one.",
+    "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. You want a second drum sound to make louder, and the buzz can go. Which two actions are right? Point to it or say one word.",
+    "In the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. You want a second drum sound to make louder, and the buzz can go. Which two actions are right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, in the music folder there are a bells sound, a drum sound, and a buzz file marked Practice. You want a second drum sound to make louder, and the buzz can go. Which two actions are right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-05-file-actions-show", title: "Keep a copy and clear a practice file: show what you know",
@@ -551,10 +551,10 @@ const activities: Activity[] = [
     choices: kChoices(["Two kites, one boat, and no Practice scribble","One kite, no boat, and the Practice scribble","Two scribbles and no kite"], 0),
     rubric: kRubric("duplicated a picture file so two copies exist with the original unchanged, and deleted only the designated Practice file after checking its name or thumbnail", "Taps Trash on a file without looking at it, or cannot point to the two copies after copying.", "Copies the file alone and checks the Practice file's name after the adult asks which one it is.", "Copies the file, points to both copies and the unchanged original, checks the Practice file's name or picture, deletes it, and points to a file that remains."),
   }, [
-    "Copy the kite, then clear away the Practice scribble, then show me a file that is still here. One step at a time: I show one, then you try one.",
-    "Copy the kite, then clear away the Practice scribble, then show me a file that is still here. Point to it or say one word.",
-    "Copy the kite, then clear away the Practice scribble, then show me a file that is still here. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, copy the kite, then clear away the Practice scribble, then show me a file that is still here. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Copy the kite, then clear away the Practice scribble, then show me a file that is still here. Which folder picture shows the job done right? One step at a time: I show one, then you try one.",
+    "Copy the kite, then clear away the Practice scribble, then show me a file that is still here. Which folder picture shows the job done right? Point to it or say one word.",
+    "Copy the kite, then clear away the Practice scribble, then show me a file that is still here. Which folder picture shows the job done right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend practice folder with three picture files (a boat, a kite and a scribble marked Practice), a Make a Copy button and a Trash button on the table, copy the kite, then clear away the Practice scribble, then show me a file that is still here. Which folder picture shows the job done right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-instruction", title: "Show one collection two ways: watch and listen",
@@ -562,10 +562,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-da-06","steps"],
     prompt: "When we ask everyone the same question, we can show the answers as a picture. Today's question is: which toy do you want at choice time, the ball, the blocks, or the puppet? Each friend answers by pointing, signing or tapping their talker, and for each answer I stick one dot under that toy's card. One friend, one dot. When everyone has answered, I count the dots under each toy. Then I build the same story a second way: one linking cube for each dot, in a tower under each toy. If the ball has four dots, the ball tower has four cubes. Both pictures must tell the same counts.",
   }, [
-    "When we ask everyone the same question, we can show the answers as a picture. One idea at a time: I show one example, then we look at it again together.",
-    "When we ask everyone the same question, we can show the answers as a picture. Watch and listen; point to what I name.",
-    "When we ask everyone the same question, we can show the answers as a picture. Watch the picture; point to or look at what I name.",
-    "show it with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we ask everyone the same question, we can show the answers as a picture. Today's question is: which toy do you want at choice time, the ball, the blocks, or the puppet? Each friend answers by pointing, signing or tapping their talker, and for each answer I stick one dot under that toy's card. One friend, one dot. When everyone has answered, I count the dots under each toy. Then I build the same story a second way: one linking cube for each dot, in a tower under each toy. If the ball has four dots, the ball tower has four cubes. Both pictures must tell the same counts. One idea at a time: I show one example, then we look at it again together.",
+    "When we ask everyone the same question, we can show the answers as a picture. Today's question is: which toy do you want at choice time, the ball, the blocks, or the puppet? Each friend answers by pointing, signing or tapping their talker, and for each answer I stick one dot under that toy's card. One friend, one dot. When everyone has answered, I count the dots under each toy. Then I build the same story a second way: one linking cube for each dot, in a tower under each toy. If the ball has four dots, the ball tower has four cubes. Both pictures must tell the same counts. Watch and listen; point to what I name.",
+    "When we ask everyone the same question, we can show the answers as a picture. Today's question is: which toy do you want at choice time, the ball, the blocks, or the puppet? Each friend answers by pointing, signing or tapping their talker, and for each answer I stick one dot under that toy's card. One friend, one dot. When everyone has answered, I count the dots under each toy. Then I build the same story a second way: one linking cube for each dot, in a tower under each toy. If the ball has four dots, the ball tower has four cubes. Both pictures must tell the same counts. Watch the picture; point to or look at what I name.",
+    "show it with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we ask everyone the same question, we can show the answers as a picture. Today's question is: which toy do you want at choice time, the ball, the blocks, or the puppet? Each friend answers by pointing, signing or tapping their talker, and for each answer I stick one dot under that toy's card. One friend, one dot. When everyone has answered, I count the dots under each toy. Then I build the same story a second way: one linking cube for each dot, in a tower under each toy. If the ball has four dots, the ball tower has four cubes. Both pictures must tell the same counts.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-guided", title: "Show one collection two ways: try it together",
@@ -574,10 +574,10 @@ const activities: Activity[] = [
     prompt: "Jamal points to the puppet card. What do we do to record his choice? Hint: One friend chose one toy. How many dots is that, and where do they go?.",
     choices: kChoices(["Stick one dot under the puppet card","Stick one dot under every card","Wait until two friends choose the puppet before sticking a dot"], 0),
   }, [
-    "Jamal points to the puppet card. One step at a time: I show one, then you try one.",
-    "Jamal points to the puppet card. Point to it or say one word.",
-    "Jamal points to the puppet card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, jamal points to the puppet card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Jamal points to the puppet card. What do we do to record his choice? One step at a time: I show one, then you try one.",
+    "Jamal points to the puppet card. What do we do to record his choice? Point to it or say one word.",
+    "Jamal points to the puppet card. What do we do to record his choice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, jamal points to the puppet card. What do we do to record his choice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-independent", title: "Show one collection two ways: your turn",
@@ -586,10 +586,10 @@ const activities: Activity[] = [
     prompt: "The dots show ball 3, blocks 5, puppet 2. We build cube towers to match. How many cubes go in the blocks tower?",
     choices: kChoices(["Three cubes","Five cubes","Two cubes"], 1),
   }, [
-    "The dots show ball 3, blocks 5, puppet 2. One step at a time: I show one, then you try one.",
-    "The dots show ball 3, blocks 5, puppet 2. Point to it or say one word.",
-    "The dots show ball 3, blocks 5, puppet 2. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, the dots show ball 3, blocks 5, puppet 2. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The dots show ball 3, blocks 5, puppet 2. We build cube towers to match. How many cubes go in the blocks tower? One step at a time: I show one, then you try one.",
+    "The dots show ball 3, blocks 5, puppet 2. We build cube towers to match. How many cubes go in the blocks tower? Point to it or say one word.",
+    "The dots show ball 3, blocks 5, puppet 2. We build cube towers to match. How many cubes go in the blocks tower? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, the dots show ball 3, blocks 5, puppet 2. We build cube towers to match. How many cubes go in the blocks tower? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-match", title: "Show one collection two ways: match them up",
@@ -614,10 +614,10 @@ const activities: Activity[] = [
     prompt: "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. Do the two pictures tell the same story?",
     choices: kChoices(["Yes, towers are always taller than dots","Yes, because both are about the puppet","No, the tower needs 2 cubes to match the 2 dots"], 2),
   }, [
-    "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. One step at a time: I show one, then you try one.",
-    "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. Point to it or say one word.",
-    "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, the puppet row has 2 dots, but the puppet cube tower has 4 cubes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. Do the two pictures tell the same story? One step at a time: I show one, then you try one.",
+    "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. Do the two pictures tell the same story? Point to it or say one word.",
+    "The puppet row has 2 dots, but the puppet cube tower has 4 cubes. Do the two pictures tell the same story? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, the puppet row has 2 dots, but the puppet cube tower has 4 cubes. Do the two pictures tell the same story? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-reteach", title: "Show one collection two ways: another way in",
@@ -625,10 +625,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-da-06","steps"],
     prompt: "Let's move one answer at a time so nothing gets lost. Ask the first friend. They point to the ball. Put one dot under the ball and one blue cube in the ball tower at the same time. The next friend points to the blocks. One dot under blocks, one red cube in the blocks tower. Every answer gets one dot and one cube, like twins. When everyone has answered, count the dots under the ball and count the cubes in the ball tower. Same number? Then the two pictures agree. Now you record the next friend's answer with a dot and a cube.",
   }, [
-    "Let's move one answer at a time so nothing gets lost. One idea at a time: I show one example, then we look at it again together.",
-    "Let's move one answer at a time so nothing gets lost. Watch and listen; point to what I name.",
-    "Let's move one answer at a time so nothing gets lost. Watch the picture; point to or look at what I name.",
-    "show it with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's move one answer at a time so nothing gets lost. Ask the first friend. They point to the ball. Put one dot under the ball and one blue cube in the ball tower at the same time. The next friend points to the blocks. One dot under blocks, one red cube in the blocks tower. Every answer gets one dot and one cube, like twins. When everyone has answered, count the dots under the ball and count the cubes in the ball tower. Same number? Then the two pictures agree. Now you record the next friend's answer with a dot and a cube. One idea at a time: I show one example, then we look at it again together.",
+    "Let's move one answer at a time so nothing gets lost. Ask the first friend. They point to the ball. Put one dot under the ball and one blue cube in the ball tower at the same time. The next friend points to the blocks. One dot under blocks, one red cube in the blocks tower. Every answer gets one dot and one cube, like twins. When everyone has answered, count the dots under the ball and count the cubes in the ball tower. Same number? Then the two pictures agree. Now you record the next friend's answer with a dot and a cube. Watch and listen; point to what I name.",
+    "Let's move one answer at a time so nothing gets lost. Ask the first friend. They point to the ball. Put one dot under the ball and one blue cube in the ball tower at the same time. The next friend points to the blocks. One dot under blocks, one red cube in the blocks tower. Every answer gets one dot and one cube, like twins. When everyone has answered, count the dots under the ball and count the cubes in the ball tower. Same number? Then the two pictures agree. Now you record the next friend's answer with a dot and a cube. Watch the picture; point to or look at what I name.",
+    "show it with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's move one answer at a time so nothing gets lost. Ask the first friend. They point to the ball. Put one dot under the ball and one blue cube in the ball tower at the same time. The next friend points to the blocks. One dot under blocks, one red cube in the blocks tower. Every answer gets one dot and one cube, like twins. When everyone has answered, count the dots under the ball and count the cubes in the ball tower. Same number? Then the two pictures agree. Now you record the next friend's answer with a dot and a cube.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-transfer", title: "Show one collection two ways: at the snack table",
@@ -638,10 +638,10 @@ const activities: Activity[] = [
     prompt: "At the snack table we ask which fruit is best: apple, banana or grapes. Six friends sign apple, two tap banana on their talkers, and one points to grapes. Which cube towers tell the same story as the dots?",
     choices: kChoices(["Apple 6, banana 2, grapes 1","Apple 2, banana 6, grapes 1","Apple 6, banana 1, grapes 2"], 0),
   }, [
-    "At the snack table we ask which fruit is best: apple, banana or grapes. One step at a time: I show one, then you try one.",
-    "At the snack table we ask which fruit is best: apple, banana or grapes. Point to it or say one word.",
-    "At the snack table we ask which fruit is best: apple, banana or grapes. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, at the snack table we ask which fruit is best: apple, banana or grapes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the snack table we ask which fruit is best: apple, banana or grapes. Six friends sign apple, two tap banana on their talkers, and one points to grapes. Which cube towers tell the same story as the dots? One step at a time: I show one, then you try one.",
+    "At the snack table we ask which fruit is best: apple, banana or grapes. Six friends sign apple, two tap banana on their talkers, and one points to grapes. Which cube towers tell the same story as the dots? Point to it or say one word.",
+    "At the snack table we ask which fruit is best: apple, banana or grapes. Six friends sign apple, two tap banana on their talkers, and one points to grapes. Which cube towers tell the same story as the dots? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, at the snack table we ask which fruit is best: apple, banana or grapes. Six friends sign apple, two tap banana on their talkers, and one points to grapes. Which cube towers tell the same story as the dots? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-06-show", title: "Show one collection two ways: show what you know",
@@ -651,10 +651,10 @@ const activities: Activity[] = [
     choices: kChoices(["Ball 2, blocks 2, puppet 1","Ball 1, blocks 2, puppet 2","Ball 2, blocks 1, puppet 2"], 2),
     rubric: kRubric("recorded each survey choice with one mark and rebuilt the counts as a picture display and a block chart with every count preserved", "Adds dots without a matching answer, or builds towers that do not match the dot counts.", "Records each answer with one dot alone and corrects a tower count after the adult asks to count the dots again.", "Records one dot per answer, builds towers that match every category, and checks both displays by counting without being told."),
   }, [
-    "Ask five friends which toy they want, put one dot for each answer, then build the cube towers. One step at a time: I show one, then you try one.",
-    "Ask five friends which toy they want, put one dot for each answer, then build the cube towers. Point to it or say one word.",
-    "Ask five friends which toy they want, put one dot for each answer, then build the cube towers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, ask five friends which toy they want, put one dot for each answer, then build the cube towers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Ask five friends which toy they want, put one dot for each answer, then build the cube towers. Which set of towers matches dots showing ball 2, blocks 1, puppet 2? One step at a time: I show one, then you try one.",
+    "Ask five friends which toy they want, put one dot for each answer, then build the cube towers. Which set of towers matches dots showing ball 2, blocks 1, puppet 2? Point to it or say one word.",
+    "Ask five friends which toy they want, put one dot for each answer, then build the cube towers. Which set of towers matches dots showing ball 2, blocks 1, puppet 2? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three toy picture cards (ball, blocks, puppet), a sheet of sticker dots and a bin of linking cubes in three colors on the table, ask five friends which toy they want, put one dot for each answer, then build the cube towers. Which set of towers matches dots showing ball 2, blocks 1, puppet 2? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-instruction", title: "Make a guess from a chart: watch and listen",
@@ -662,10 +662,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-da-07","steps"],
     prompt: "A picture chart helps us make a careful guess. This chart shows the weather for ten school days, one sticker each day. The sun row has six stickers, the cloud row has three, and the rain row has one. The sun row is the longest, so sunny days happened most. I can point to the six sun stickers to show how I know. If someone asks what tomorrow might be, I put the pointer on sun, because sun has the most. But a guess is not a promise. I also hold up the could-be-different card, because tomorrow might be cloudy or rainy even though sun is most likely.",
   }, [
-    "A picture chart helps us make a careful guess. One idea at a time: I show one example, then we look at it again together.",
-    "A picture chart helps us make a careful guess. Watch and listen; point to what I name.",
-    "A picture chart helps us make a careful guess. Watch the picture; point to or look at what I name.",
-    "show it with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A picture chart helps us make a careful guess. This chart shows the weather for ten school days, one sticker each day. The sun row has six stickers, the cloud row has three, and the rain row has one. The sun row is the longest, so sunny days happened most. I can point to the six sun stickers to show how I know. If someone asks what tomorrow might be, I put the pointer on sun, because sun has the most. But a guess is not a promise. I also hold up the could-be-different card, because tomorrow might be cloudy or rainy even though sun is most likely. One idea at a time: I show one example, then we look at it again together.",
+    "A picture chart helps us make a careful guess. This chart shows the weather for ten school days, one sticker each day. The sun row has six stickers, the cloud row has three, and the rain row has one. The sun row is the longest, so sunny days happened most. I can point to the six sun stickers to show how I know. If someone asks what tomorrow might be, I put the pointer on sun, because sun has the most. But a guess is not a promise. I also hold up the could-be-different card, because tomorrow might be cloudy or rainy even though sun is most likely. Watch and listen; point to what I name.",
+    "A picture chart helps us make a careful guess. This chart shows the weather for ten school days, one sticker each day. The sun row has six stickers, the cloud row has three, and the rain row has one. The sun row is the longest, so sunny days happened most. I can point to the six sun stickers to show how I know. If someone asks what tomorrow might be, I put the pointer on sun, because sun has the most. But a guess is not a promise. I also hold up the could-be-different card, because tomorrow might be cloudy or rainy even though sun is most likely. Watch the picture; point to or look at what I name.",
+    "show it with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A picture chart helps us make a careful guess. This chart shows the weather for ten school days, one sticker each day. The sun row has six stickers, the cloud row has three, and the rain row has one. The sun row is the longest, so sunny days happened most. I can point to the six sun stickers to show how I know. If someone asks what tomorrow might be, I put the pointer on sun, because sun has the most. But a guess is not a promise. I also hold up the could-be-different card, because tomorrow might be cloudy or rainy even though sun is most likely.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-guided", title: "Make a guess from a chart: try it together",
@@ -674,10 +674,10 @@ const activities: Activity[] = [
     prompt: "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? Hint: Which row of stickers is the longest?.",
     choices: kChoices(["Rain, because it is at the bottom","Cloud, because it is in the middle","Sun, because its row has the most stickers"], 2),
   }, [
-    "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. One step at a time: I show one, then you try one.",
-    "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Point to it or say one word.",
-    "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, look at the chart: six sun stickers, three cloud stickers, one rain sticker. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? One step at a time: I show one, then you try one.",
+    "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? Point to it or say one word.",
+    "Look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, look at the chart: six sun stickers, three cloud stickers, one rain sticker. Which weather happened most often? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-independent", title: "Make a guess from a chart: your turn",
@@ -686,10 +686,10 @@ const activities: Activity[] = [
     prompt: "A new chart for lunch drinks shows milk with seven stickers and juice with two. Which stickers do you point to as proof that milk was chosen most?",
     choices: kChoices(["The seven milk stickers","The two juice stickers","The empty space at the end of the juice row"], 0),
   }, [
-    "A new chart for lunch drinks shows milk with seven stickers and juice with two. One step at a time: I show one, then you try one.",
-    "A new chart for lunch drinks shows milk with seven stickers and juice with two. Point to it or say one word.",
-    "A new chart for lunch drinks shows milk with seven stickers and juice with two. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, a new chart for lunch drinks shows milk with seven stickers and juice with two. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A new chart for lunch drinks shows milk with seven stickers and juice with two. Which stickers do you point to as proof that milk was chosen most? One step at a time: I show one, then you try one.",
+    "A new chart for lunch drinks shows milk with seven stickers and juice with two. Which stickers do you point to as proof that milk was chosen most? Point to it or say one word.",
+    "A new chart for lunch drinks shows milk with seven stickers and juice with two. Which stickers do you point to as proof that milk was chosen most? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, a new chart for lunch drinks shows milk with seven stickers and juice with two. Which stickers do you point to as proof that milk was chosen most? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-match", title: "Make a guess from a chart: match them up",
@@ -715,10 +715,10 @@ const activities: Activity[] = [
     prompt: "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. What is missing from her guess?",
     choices: kChoices(["She needs to point to the rain row instead","The could-be-different card, because a guess is not a promise","She needs to guess cloud because it is in the middle"], 1),
   }, [
-    "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. One step at a time: I show one, then you try one.",
-    "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. Point to it or say one word.",
-    "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. What is missing from her guess? One step at a time: I show one, then you try one.",
+    "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. What is missing from her guess? Point to it or say one word.",
+    "Nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. What is missing from her guess? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, nia uses the chart to guess that tomorrow will be sunny, then says sunny is for sure. What is missing from her guess? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-reteach", title: "Make a guess from a chart: another way in",
@@ -726,10 +726,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-da-07","steps"],
     prompt: "Let's lay the stickers flat in rows so we can see the lengths. Put the sun stickers in a line and touch each one as we count: one, two, three, four, five, six. Put the clouds in a line below: one, two, three. Rain: one. Run your finger along each line. The longest line happened most. Now put the pointer card on sun to guess tomorrow. Then pick up the could-be-different card and set it right beside the pointer, because the sky does not have to copy the chart. Now you place both cards for a new chart.",
   }, [
-    "Let's lay the stickers flat in rows so we can see the lengths. One idea at a time: I show one example, then we look at it again together.",
-    "Let's lay the stickers flat in rows so we can see the lengths. Watch and listen; point to what I name.",
-    "Let's lay the stickers flat in rows so we can see the lengths. Watch the picture; point to or look at what I name.",
-    "show it with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's lay the stickers flat in rows so we can see the lengths. Put the sun stickers in a line and touch each one as we count: one, two, three, four, five, six. Put the clouds in a line below: one, two, three. Rain: one. Run your finger along each line. The longest line happened most. Now put the pointer card on sun to guess tomorrow. Then pick up the could-be-different card and set it right beside the pointer, because the sky does not have to copy the chart. Now you place both cards for a new chart. One idea at a time: I show one example, then we look at it again together.",
+    "Let's lay the stickers flat in rows so we can see the lengths. Put the sun stickers in a line and touch each one as we count: one, two, three, four, five, six. Put the clouds in a line below: one, two, three. Rain: one. Run your finger along each line. The longest line happened most. Now put the pointer card on sun to guess tomorrow. Then pick up the could-be-different card and set it right beside the pointer, because the sky does not have to copy the chart. Now you place both cards for a new chart. Watch and listen; point to what I name.",
+    "Let's lay the stickers flat in rows so we can see the lengths. Put the sun stickers in a line and touch each one as we count: one, two, three, four, five, six. Put the clouds in a line below: one, two, three. Rain: one. Run your finger along each line. The longest line happened most. Now put the pointer card on sun to guess tomorrow. Then pick up the could-be-different card and set it right beside the pointer, because the sky does not have to copy the chart. Now you place both cards for a new chart. Watch the picture; point to or look at what I name.",
+    "show it with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's lay the stickers flat in rows so we can see the lengths. Put the sun stickers in a line and touch each one as we count: one, two, three, four, five, six. Put the clouds in a line below: one, two, three. Rain: one. Run your finger along each line. The longest line happened most. Now put the pointer card on sun to guess tomorrow. Then pick up the could-be-different card and set it right beside the pointer, because the sky does not have to copy the chart. Now you place both cards for a new chart.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-transfer", title: "Make a guess from a chart: at the class pet cage",
@@ -739,10 +739,10 @@ const activities: Activity[] = [
     prompt: "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Which pair shows a careful guess for tonight?",
     choices: kChoices(["Pointer on the wheel and the could-be-different card","Pointer on the tube with no other card","Pointer on the tube and the could-be-different card"], 2),
   }, [
-    "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. One step at a time: I show one, then you try one.",
-    "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Point to it or say one word.",
-    "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, at the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Which pair shows a careful guess for tonight? One step at a time: I show one, then you try one.",
+    "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Which pair shows a careful guess for tonight? Point to it or say one word.",
+    "At the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Which pair shows a careful guess for tonight? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, at the class pet cage, a chart shows where the hamster slept each night: in the tube eight times, in the wheel twice. Which pair shows a careful guess for tonight? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-da-07-show", title: "Make a guess from a chart: show what you know",
@@ -752,10 +752,10 @@ const activities: Activity[] = [
     choices: kChoices(["Pointer on black, pointing to the five black marks, with the could-be-different card","Pointer on white because white is clean","Pointer on black and saying it is for sure black"], 0),
     rubric: kRubric("pointed to the most common result and its supporting marks, selected a plausible next result, and selected the could-be-different card", "Points to a row without looking at its length, or picks a next result that the chart does not support.", "Points to the longest row and its marks alone, and reaches for the could-be-different card after the adult asks whether the guess is a promise.", "Points to the longest row and counts its marks, places the pointer on it for the next result, and holds up the could-be-different card without a reminder."),
   }, [
-    "Here is a chart of our shoe colors: black 5, red 3, white 2. One step at a time: I show one, then you try one.",
-    "Here is a chart of our shoe colors: black 5, red 3, white 2. Point to it or say one word.",
-    "Here is a chart of our shoe colors: black 5, red 3, white 2. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, here is a chart of our shoe colors: black 5, red 3, white 2. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a chart of our shoe colors: black 5, red 3, white 2. Point to the most common color and its marks, then make a guess for the next friend who walks in. Which answer shows a careful guess? One step at a time: I show one, then you try one.",
+    "Here is a chart of our shoe colors: black 5, red 3, white 2. Point to the most common color and its marks, then make a guess for the next friend who walks in. Which answer shows a careful guess? Point to it or say one word.",
+    "Here is a chart of our shoe colors: black 5, red 3, white 2. Point to the most common color and its marks, then make a guess for the next friend who walks in. Which answer shows a careful guess? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a weather picture chart with sun, cloud and rain stickers for ten school days, a next-day pointer card and a could-be-different card on the table, here is a chart of our shoe colors: black 5, red 3, white 2. Point to the most common color and its marks, then make a guess for the next friend who walks in. Which answer shows a careful guess? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-instruction", title: "Show what changed when a tool arrived: watch and listen",
@@ -763,10 +763,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ic-16","steps"],
     prompt: "New tools change how people do things. Here are two scene cards of the same kitchen. In the before card, Grandma writes a letter at the table, puts a stamp on it, and waits many days for the mail. In the after card, the family has a tablet, and Grandma sees the children on a video call right away. I put the before card on the left and the after card on the right, and I put the marker on what changed: writing a letter turned into talking on a screen. The convenience is seeing each other today. The new need is that the tablet must be charged. And look, a stamped letter is still on the shelf; people can still send letters too.",
   }, [
-    "New tools change how people do things. One idea at a time: I show one example, then we look at it again together.",
-    "New tools change how people do things. Watch and listen; point to what I name.",
-    "New tools change how people do things. Watch the picture; point to or look at what I name.",
-    "show it with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "New tools change how people do things. Here are two scene cards of the same kitchen. In the before card, Grandma writes a letter at the table, puts a stamp on it, and waits many days for the mail. In the after card, the family has a tablet, and Grandma sees the children on a video call right away. I put the before card on the left and the after card on the right, and I put the marker on what changed: writing a letter turned into talking on a screen. The convenience is seeing each other today. The new need is that the tablet must be charged. And look, a stamped letter is still on the shelf; people can still send letters too. One idea at a time: I show one example, then we look at it again together.",
+    "New tools change how people do things. Here are two scene cards of the same kitchen. In the before card, Grandma writes a letter at the table, puts a stamp on it, and waits many days for the mail. In the after card, the family has a tablet, and Grandma sees the children on a video call right away. I put the before card on the left and the after card on the right, and I put the marker on what changed: writing a letter turned into talking on a screen. The convenience is seeing each other today. The new need is that the tablet must be charged. And look, a stamped letter is still on the shelf; people can still send letters too. Watch and listen; point to what I name.",
+    "New tools change how people do things. Here are two scene cards of the same kitchen. In the before card, Grandma writes a letter at the table, puts a stamp on it, and waits many days for the mail. In the after card, the family has a tablet, and Grandma sees the children on a video call right away. I put the before card on the left and the after card on the right, and I put the marker on what changed: writing a letter turned into talking on a screen. The convenience is seeing each other today. The new need is that the tablet must be charged. And look, a stamped letter is still on the shelf; people can still send letters too. Watch the picture; point to or look at what I name.",
+    "show it with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: New tools change how people do things. Here are two scene cards of the same kitchen. In the before card, Grandma writes a letter at the table, puts a stamp on it, and waits many days for the mail. In the after card, the family has a tablet, and Grandma sees the children on a video call right away. I put the before card on the left and the after card on the right, and I put the marker on what changed: writing a letter turned into talking on a screen. The convenience is seeing each other today. The new need is that the tablet must be charged. And look, a stamped letter is still on the shelf; people can still send letters too.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-guided", title: "Show what changed when a tool arrived: try it together",
@@ -775,10 +775,10 @@ const activities: Activity[] = [
     prompt: "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? Hint: Which card shows the way things were done before the computer tool arrived?.",
     choices: kChoices(["The card with the worker sorting by hand","The card with the machine reading addresses","Both cards go on the after side"], 0),
   }, [
-    "Here are two cards of the same post office. One step at a time: I show one, then you try one.",
-    "Here are two cards of the same post office. Point to it or say one word.",
-    "Here are two cards of the same post office. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, here are two cards of the same post office. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? One step at a time: I show one, then you try one.",
+    "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? Point to it or say one word.",
+    "Here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, here are two cards of the same post office. In one, a worker sorts letters by hand into little boxes. In the other, a machine reads the addresses and sorts them. Which card goes on the before side? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-independent", title: "Show what changed when a tool arrived: your turn",
@@ -787,10 +787,10 @@ const activities: Activity[] = [
     prompt: "In the kitchen cards, Grandma used to write letters and now she video calls. Where does the changed-action marker go?",
     choices: kChoices(["On the kitchen table, because it is in both cards","On the letter in the before card and the video call in the after card","On the window, because the weather changed"], 1),
   }, [
-    "In the kitchen cards, Grandma used to write letters and now she video calls. One step at a time: I show one, then you try one.",
-    "In the kitchen cards, Grandma used to write letters and now she video calls. Point to it or say one word.",
-    "In the kitchen cards, Grandma used to write letters and now she video calls. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, in the kitchen cards, Grandma used to write letters and now she video calls. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the kitchen cards, Grandma used to write letters and now she video calls. Where does the changed-action marker go? One step at a time: I show one, then you try one.",
+    "In the kitchen cards, Grandma used to write letters and now she video calls. Where does the changed-action marker go? Point to it or say one word.",
+    "In the kitchen cards, Grandma used to write letters and now she video calls. Where does the changed-action marker go? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, in the kitchen cards, Grandma used to write letters and now she video calls. Where does the changed-action marker go? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-match", title: "Show what changed when a tool arrived: match them up",
@@ -816,10 +816,10 @@ const activities: Activity[] = [
     prompt: "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Look at the after card with the stamped letter on the shelf. What does the card show?",
     choices: kChoices(["Letters disappeared from the world","The tablet writes the letters now","People can still use the older way when they want to"], 2),
   }, [
-    "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. One step at a time: I show one, then you try one.",
-    "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Point to it or say one word.",
-    "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, a friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Look at the after card with the stamped letter on the shelf. What does the card show? One step at a time: I show one, then you try one.",
+    "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Look at the after card with the stamped letter on the shelf. What does the card show? Point to it or say one word.",
+    "A friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Look at the after card with the stamped letter on the shelf. What does the card show? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, a friend says that after the family got the tablet, nobody anywhere can ever send a paper letter again. Look at the after card with the stamped letter on the shelf. What does the card show? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-reteach", title: "Show what changed when a tool arrived: another way in",
@@ -827,10 +827,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ic-16","steps"],
     prompt: "Let's act the two scenes with our hands. Before: pretend to write a letter, lick a stamp, and put it in the mailbox. Now wait, wait, wait, many days. After: pretend to tap the tablet and wave at Grandma on the screen. That was quick. The thing that changed was how we talk to Grandma, so put the marker on the writing and on the screen. Good thing: we see her today. New thing we need: plug in the tablet so it has power. And the old mailbox is still outside, so we can still send a letter. Now you put the marker on the changed action for the post office cards.",
   }, [
-    "Let's act the two scenes with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's act the two scenes with our hands. Watch and listen; point to what I name.",
-    "Let's act the two scenes with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's act the two scenes with our hands. Before: pretend to write a letter, lick a stamp, and put it in the mailbox. Now wait, wait, wait, many days. After: pretend to tap the tablet and wave at Grandma on the screen. That was quick. The thing that changed was how we talk to Grandma, so put the marker on the writing and on the screen. Good thing: we see her today. New thing we need: plug in the tablet so it has power. And the old mailbox is still outside, so we can still send a letter. Now you put the marker on the changed action for the post office cards. One idea at a time: I show one example, then we look at it again together.",
+    "Let's act the two scenes with our hands. Before: pretend to write a letter, lick a stamp, and put it in the mailbox. Now wait, wait, wait, many days. After: pretend to tap the tablet and wave at Grandma on the screen. That was quick. The thing that changed was how we talk to Grandma, so put the marker on the writing and on the screen. Good thing: we see her today. New thing we need: plug in the tablet so it has power. And the old mailbox is still outside, so we can still send a letter. Now you put the marker on the changed action for the post office cards. Watch and listen; point to what I name.",
+    "Let's act the two scenes with our hands. Before: pretend to write a letter, lick a stamp, and put it in the mailbox. Now wait, wait, wait, many days. After: pretend to tap the tablet and wave at Grandma on the screen. That was quick. The thing that changed was how we talk to Grandma, so put the marker on the writing and on the screen. Good thing: we see her today. New thing we need: plug in the tablet so it has power. And the old mailbox is still outside, so we can still send a letter. Now you put the marker on the changed action for the post office cards. Watch the picture; point to or look at what I name.",
+    "show it with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's act the two scenes with our hands. Before: pretend to write a letter, lick a stamp, and put it in the mailbox. Now wait, wait, wait, many days. After: pretend to tap the tablet and wave at Grandma on the screen. That was quick. The thing that changed was how we talk to Grandma, so put the marker on the writing and on the screen. Good thing: we see her today. New thing we need: plug in the tablet so it has power. And the old mailbox is still outside, so we can still send a letter. Now you put the marker on the changed action for the post office cards.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-transfer", title: "Show what changed when a tool arrived: at the pretend bakery",
@@ -840,10 +840,10 @@ const activities: Activity[] = [
     prompt: "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Which pair is one convenience and one new need?",
     choices: kChoices(["Orders arrive without a phone call, and the screen needs electricity","The bread tastes better, and the baker needs a bigger oven","The baker gets a new hat, and the notebook is thrown away"], 0),
   }, [
-    "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. One step at a time: I show one, then you try one.",
-    "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Point to it or say one word.",
-    "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, at the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Which pair is one convenience and one new need? One step at a time: I show one, then you try one.",
+    "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Which pair is one convenience and one new need? Point to it or say one word.",
+    "At the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Which pair is one convenience and one new need? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, at the pretend bakery, the before card shows the baker writing each order in a notebook; the after card shows orders arriving on a computer screen. Which pair is one convenience and one new need? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-16-show", title: "Show what changed when a tool arrived: show what you know",
@@ -853,10 +853,10 @@ const activities: Activity[] = [
     choices: kChoices(["Marker on the chalk and the screen; convenience is saving the drawing; new need is plugging it in","Marker on the desks; convenience is a bigger room; new need is more chalk","Marker on the teacher; convenience is new shoes; new need is a window"], 0),
     rubric: kRubric("arranged before-and-after scenes around a computing tool, marked a changed action, and matched one convenience and one changed need while recognizing the older tool may still be used", "Places the scenes in either order, or marks an object that is the same in both cards.", "Orders the scenes and marks the changed action alone, and picks the convenience or the need after the adult asks what is easier now or what is needed now.", "Orders the scenes, marks the changed action, points to a convenience and a new need, and points to the older tool still in use without prompting."),
   }, [
-    "Here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. One step at a time: I show one, then you try one.",
-    "Here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Point to it or say one word.",
-    "Here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Arrange them, mark the changed action, and pick one convenience and one new need. Which answer fits? One step at a time: I show one, then you try one.",
+    "Here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Arrange them, mark the changed action, and pick one convenience and one new need. Which answer fits? Point to it or say one word.",
+    "Here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Arrange them, mark the changed action, and pick one convenience and one new need. Which answer fits? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real before-and-after scene cards for a family kitchen, a video-call tablet picture, a changed-action marker, a convenience card and a new-need card on the table, here are before-and-after cards for a classroom: the teacher used a chalkboard, and now she uses a big touch screen. Arrange them, mark the changed action, and pick one convenience and one new need. Which answer fits? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-instruction", title: "Share kindly in a class message space: watch and listen",
@@ -864,10 +864,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ic-17","steps"],
     prompt: "Our class message board is where we share work and reply to friends. When Priya posts her painting of a tiger, I pick a reply that is kind and about her work, like the heart card, or a tap on my talker that says I like the stripes. Kind replies make friends want to share more. Sometimes a message is upsetting, or someone wants to post a picture of another person. We do not post it or pass it along. For a friend's picture, we show the permission card and ask them first. For an upsetting message, we press the tell-a-grown-up card so a teacher sees it.",
   }, [
-    "Our class message board is where we share work and reply to friends. One idea at a time: I show one example, then we look at it again together.",
-    "Our class message board is where we share work and reply to friends. Watch and listen; point to what I name.",
-    "Our class message board is where we share work and reply to friends. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our class message board is where we share work and reply to friends. When Priya posts her painting of a tiger, I pick a reply that is kind and about her work, like the heart card, or a tap on my talker that says I like the stripes. Kind replies make friends want to share more. Sometimes a message is upsetting, or someone wants to post a picture of another person. We do not post it or pass it along. For a friend's picture, we show the permission card and ask them first. For an upsetting message, we press the tell-a-grown-up card so a teacher sees it. One idea at a time: I show one example, then we look at it again together.",
+    "Our class message board is where we share work and reply to friends. When Priya posts her painting of a tiger, I pick a reply that is kind and about her work, like the heart card, or a tap on my talker that says I like the stripes. Kind replies make friends want to share more. Sometimes a message is upsetting, or someone wants to post a picture of another person. We do not post it or pass it along. For a friend's picture, we show the permission card and ask them first. For an upsetting message, we press the tell-a-grown-up card so a teacher sees it. Watch and listen; point to what I name.",
+    "Our class message board is where we share work and reply to friends. When Priya posts her painting of a tiger, I pick a reply that is kind and about her work, like the heart card, or a tap on my talker that says I like the stripes. Kind replies make friends want to share more. Sometimes a message is upsetting, or someone wants to post a picture of another person. We do not post it or pass it along. For a friend's picture, we show the permission card and ask them first. For an upsetting message, we press the tell-a-grown-up card so a teacher sees it. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our class message board is where we share work and reply to friends. When Priya posts her painting of a tiger, I pick a reply that is kind and about her work, like the heart card, or a tap on my talker that says I like the stripes. Kind replies make friends want to share more. Sometimes a message is upsetting, or someone wants to post a picture of another person. We do not post it or pass it along. For a friend's picture, we show the permission card and ask them first. For an upsetting message, we press the tell-a-grown-up card so a teacher sees it.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-guided", title: "Share kindly in a class message space: try it together",
@@ -876,10 +876,10 @@ const activities: Activity[] = [
     prompt: "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? Hint: Which reply would make Omar glad that he shared?.",
     choices: kChoices(["The thumbs-up card with a message that the tower is tall","No reply, just scroll past","A card that says my tower is better"], 0),
   }, [
-    "Omar posts a photo of his block tower on the class board. One step at a time: I show one, then you try one.",
-    "Omar posts a photo of his block tower on the class board. Point to it or say one word.",
-    "Omar posts a photo of his block tower on the class board. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, omar posts a photo of his block tower on the class board. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? One step at a time: I show one, then you try one.",
+    "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? Point to it or say one word.",
+    "Omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, omar posts a photo of his block tower on the class board. Which reply card is a kind one to send? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-independent", title: "Share kindly in a class message space: your turn",
@@ -888,10 +888,10 @@ const activities: Activity[] = [
     prompt: "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. What do you tap?",
     choices: kChoices(["The heart card on the mean message","The tell-a-grown-up card so the teacher can see it","Copy the mean words into a new post so everyone sees"], 1),
   }, [
-    "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. One step at a time: I show one, then you try one.",
-    "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. Point to it or say one word.",
-    "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, you see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. What do you tap? One step at a time: I show one, then you try one.",
+    "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. What do you tap? Point to it or say one word.",
+    "You see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. What do you tap? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, you see a message on the board that says mean words about Lily's drawing, and it makes you feel bad. What do you tap? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-match", title: "Share kindly in a class message space: match them up",
@@ -917,10 +917,10 @@ const activities: Activity[] = [
     prompt: "Kai wants to post a picture he took of Mia making a funny face at lunch. Mia is not here right now. What is the agreed step?",
     choices: kChoices(["Post it now and ask Mia later","Wait and show Mia the permission card to ask her before posting","Send the picture to three friends instead of the board"], 1),
   }, [
-    "Kai wants to post a picture he took of Mia making a funny face at lunch. One step at a time: I show one, then you try one.",
-    "Kai wants to post a picture he took of Mia making a funny face at lunch. Point to it or say one word.",
-    "Kai wants to post a picture he took of Mia making a funny face at lunch. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, kai wants to post a picture he took of Mia making a funny face at lunch. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Kai wants to post a picture he took of Mia making a funny face at lunch. Mia is not here right now. What is the agreed step? One step at a time: I show one, then you try one.",
+    "Kai wants to post a picture he took of Mia making a funny face at lunch. Mia is not here right now. What is the agreed step? Point to it or say one word.",
+    "Kai wants to post a picture he took of Mia making a funny face at lunch. Mia is not here right now. What is the agreed step? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, kai wants to post a picture he took of Mia making a funny face at lunch. Mia is not here right now. What is the agreed step? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-reteach", title: "Share kindly in a class message space: another way in",
@@ -928,10 +928,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ic-17","steps"],
     prompt: "Let's hold the cards in our hands and sort them slowly. Look at Priya's tiger painting. Think: how would I feel if I shared this? I would want a smile back. So pick up the heart card and place it under her tiger. Now look at this pretend message with mean words. It makes a hurt feeling inside. We do not copy it. We pick up the tell-a-grown-up card and place it on the message. Last one: a photo of a friend. Pick up the permission card and ask, may I post this? Now you pick the card for the next post.",
   }, [
-    "Let's hold the cards in our hands and sort them slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold the cards in our hands and sort them slowly. Watch and listen; point to what I name.",
-    "Let's hold the cards in our hands and sort them slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold the cards in our hands and sort them slowly. Look at Priya's tiger painting. Think: how would I feel if I shared this? I would want a smile back. So pick up the heart card and place it under her tiger. Now look at this pretend message with mean words. It makes a hurt feeling inside. We do not copy it. We pick up the tell-a-grown-up card and place it on the message. Last one: a photo of a friend. Pick up the permission card and ask, may I post this? Now you pick the card for the next post. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold the cards in our hands and sort them slowly. Look at Priya's tiger painting. Think: how would I feel if I shared this? I would want a smile back. So pick up the heart card and place it under her tiger. Now look at this pretend message with mean words. It makes a hurt feeling inside. We do not copy it. We pick up the tell-a-grown-up card and place it on the message. Last one: a photo of a friend. Pick up the permission card and ask, may I post this? Now you pick the card for the next post. Watch and listen; point to what I name.",
+    "Let's hold the cards in our hands and sort them slowly. Look at Priya's tiger painting. Think: how would I feel if I shared this? I would want a smile back. So pick up the heart card and place it under her tiger. Now look at this pretend message with mean words. It makes a hurt feeling inside. We do not copy it. We pick up the tell-a-grown-up card and place it on the message. Last one: a photo of a friend. Pick up the permission card and ask, may I post this? Now you pick the card for the next post. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold the cards in our hands and sort them slowly. Look at Priya's tiger painting. Think: how would I feel if I shared this? I would want a smile back. So pick up the heart card and place it under her tiger. Now look at this pretend message with mean words. It makes a hurt feeling inside. We do not copy it. We pick up the tell-a-grown-up card and place it on the message. Last one: a photo of a friend. Pick up the permission card and ask, may I post this? Now you pick the card for the next post.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-transfer", title: "Share kindly in a class message space: on the hallway photo wall",
@@ -941,10 +941,10 @@ const activities: Activity[] = [
     prompt: "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Dev is standing right there. What do you do first?",
     choices: kChoices(["Pin it up and point to it proudly","Hide the photo in your cubby","Show Dev the photo and ask with the permission card if it is okay"], 2),
   }, [
-    "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. One step at a time: I show one, then you try one.",
-    "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Point to it or say one word.",
-    "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, on the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Dev is standing right there. What do you do first? One step at a time: I show one, then you try one.",
+    "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Dev is standing right there. What do you do first? Point to it or say one word.",
+    "On the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Dev is standing right there. What do you do first? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, on the hallway photo wall, you want to pin up a photo of your friend Dev building in the sand. Dev is standing right there. What do you do first? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-17-show", title: "Share kindly in a class message space: show what you know",
@@ -954,10 +954,10 @@ const activities: Activity[] = [
     choices: kChoices(["Heart for all three","Kind reply for the painting, tell-a-grown-up for the upsetting message, permission card for the classmate photo","Tell-a-grown-up for the painting, heart for the upsetting message, post the photo"], 1),
     rubric: kRubric("chose a respectful response to a peer's post and selected the permission or adult-help step for someone else's picture or an upsetting message instead of reposting", "Taps the same card for every post, or reposts the upsetting message or the classmate's photo.", "Chooses a kind reply alone and reaches for the tell-a-grown-up or permission card after the adult asks how the other person might feel.", "Chooses a kind reply for the peer's work and the permission or adult-help card for the picture and the upsetting message without a reminder."),
   }, [
-    "Three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. One step at a time: I show one, then you try one.",
-    "Three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Point to it or say one word.",
-    "Three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Pick a card for each. Which set of cards is right? One step at a time: I show one, then you try one.",
+    "Three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Pick a card for each. Which set of cards is right? Point to it or say one word.",
+    "Three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Pick a card for each. Which set of cards is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend class message board with picture posts, reply symbol cards (heart, thumbs up, tell-a-grown-up) and a permission card on the table, three posts appear on the class board: Priya's painting, an upsetting message, and a request to share a photo of a classmate. Pick a card for each. Which set of cards is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-instruction", title: "Finish a pretend sign-in safely: watch and listen",
@@ -965,10 +965,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ic-18-privacy","steps"],
     prompt: "A sign-in card is like a key: it opens only my turn on the tablet. This practice card has a pretend name, Robot Rosie, and a star code. The card lives in my private pocket box with the lid closed; it never sits out on the table. If a friend asks to copy my card, I shake my head or tap no on my talker and say you have your own card. When my turn ends, I press Sign Out and look for the goodbye screen with the empty name spot before I hand the tablet to the next person. Then my turn is closed and their turn can start.",
   }, [
-    "A sign-in card is like a key: it opens only my turn on the tablet. One idea at a time: I show one example, then we look at it again together.",
-    "A sign-in card is like a key: it opens only my turn on the tablet. Watch and listen; point to what I name.",
-    "A sign-in card is like a key: it opens only my turn on the tablet. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A sign-in card is like a key: it opens only my turn on the tablet. This practice card has a pretend name, Robot Rosie, and a star code. The card lives in my private pocket box with the lid closed; it never sits out on the table. If a friend asks to copy my card, I shake my head or tap no on my talker and say you have your own card. When my turn ends, I press Sign Out and look for the goodbye screen with the empty name spot before I hand the tablet to the next person. Then my turn is closed and their turn can start. One idea at a time: I show one example, then we look at it again together.",
+    "A sign-in card is like a key: it opens only my turn on the tablet. This practice card has a pretend name, Robot Rosie, and a star code. The card lives in my private pocket box with the lid closed; it never sits out on the table. If a friend asks to copy my card, I shake my head or tap no on my talker and say you have your own card. When my turn ends, I press Sign Out and look for the goodbye screen with the empty name spot before I hand the tablet to the next person. Then my turn is closed and their turn can start. Watch and listen; point to what I name.",
+    "A sign-in card is like a key: it opens only my turn on the tablet. This practice card has a pretend name, Robot Rosie, and a star code. The card lives in my private pocket box with the lid closed; it never sits out on the table. If a friend asks to copy my card, I shake my head or tap no on my talker and say you have your own card. When my turn ends, I press Sign Out and look for the goodbye screen with the empty name spot before I hand the tablet to the next person. Then my turn is closed and their turn can start. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A sign-in card is like a key: it opens only my turn on the tablet. This practice card has a pretend name, Robot Rosie, and a star code. The card lives in my private pocket box with the lid closed; it never sits out on the table. If a friend asks to copy my card, I shake my head or tap no on my talker and say you have your own card. When my turn ends, I press Sign Out and look for the goodbye screen with the empty name spot before I hand the tablet to the next person. Then my turn is closed and their turn can start.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-guided", title: "Finish a pretend sign-in safely: try it together",
@@ -977,10 +977,10 @@ const activities: Activity[] = [
     prompt: "Your turn on the tablet is over and the next person is waiting. Which button do you press first? Hint: Before we hand it over, our name should be gone from the screen. Which button does that?.",
     choices: kChoices(["The paint app, to finish a picture","The volume button, to turn it up","Sign Out, and then check for the goodbye screen"], 2),
   }, [
-    "Your turn on the tablet is over and the next person is waiting. One step at a time: I show one, then you try one.",
-    "Your turn on the tablet is over and the next person is waiting. Point to it or say one word.",
-    "Your turn on the tablet is over and the next person is waiting. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, your turn on the tablet is over and the next person is waiting. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your turn on the tablet is over and the next person is waiting. Which button do you press first? One step at a time: I show one, then you try one.",
+    "Your turn on the tablet is over and the next person is waiting. Which button do you press first? Point to it or say one word.",
+    "Your turn on the tablet is over and the next person is waiting. Which button do you press first? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, your turn on the tablet is over and the next person is waiting. Which button do you press first? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-independent", title: "Finish a pretend sign-in safely: your turn",
@@ -989,10 +989,10 @@ const activities: Activity[] = [
     prompt: "Theo whispers: can I copy your star code? What do we do with our pretend sign-in card?",
     choices: kChoices(["Keep it in the private pocket box and tap no, you have your own card","Show him the code just once","Draw the code on his hand so he remembers"], 0),
   }, [
-    "Theo whispers: can I copy your star code? One step at a time: I show one, then you try one.",
-    "Theo whispers: can I copy your star code? Point to it or say one word.",
-    "Theo whispers: can I copy your star code? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, theo whispers: can I copy your star code? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Theo whispers: can I copy your star code? What do we do with our pretend sign-in card? One step at a time: I show one, then you try one.",
+    "Theo whispers: can I copy your star code? What do we do with our pretend sign-in card? Point to it or say one word.",
+    "Theo whispers: can I copy your star code? What do we do with our pretend sign-in card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, theo whispers: can I copy your star code? What do we do with our pretend sign-in card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-match", title: "Finish a pretend sign-in safely: match them up",
@@ -1018,10 +1018,10 @@ const activities: Activity[] = [
     prompt: "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Is the tablet ready to hand over?",
     choices: kChoices(["Yes, pressing the button once is enough","No, the name is still there, so press Sign Out again and wait for the goodbye screen","Yes, the next person can just sign in on top"], 1),
   }, [
-    "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. One step at a time: I show one, then you try one.",
-    "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Point to it or say one word.",
-    "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, you pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Is the tablet ready to hand over? One step at a time: I show one, then you try one.",
+    "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Is the tablet ready to hand over? Point to it or say one word.",
+    "You pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Is the tablet ready to hand over? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, you pressed Sign Out, but the screen still shows Robot Rosie's name at the top. Is the tablet ready to hand over? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-reteach", title: "Finish a pretend sign-in safely: another way in",
@@ -1029,10 +1029,10 @@ const activities: Activity[] = [
     assetRefs: ["board-csta-1a-ic-18-privacy","steps"],
     prompt: "Let's walk the card through its whole day. Open the lid, take out Robot Rosie's card, and sign in. Close the lid and put the box back. Pretend a friend asks for the code: shake your head, tap no, point to their own box. Now your turn is done. Press Sign Out. Look at the screen: is the name gone? Is the goodbye picture showing? Yes. Now hand the tablet over. Card in the box, no to copying, sign out, check the screen, hand over. Now you do the sign out and show me the goodbye screen.",
   }, [
-    "Let's walk the card through its whole day. One idea at a time: I show one example, then we look at it again together.",
-    "Let's walk the card through its whole day. Watch and listen; point to what I name.",
-    "Let's walk the card through its whole day. Watch the picture; point to or look at what I name.",
-    "show it with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's walk the card through its whole day. Open the lid, take out Robot Rosie's card, and sign in. Close the lid and put the box back. Pretend a friend asks for the code: shake your head, tap no, point to their own box. Now your turn is done. Press Sign Out. Look at the screen: is the name gone? Is the goodbye picture showing? Yes. Now hand the tablet over. Card in the box, no to copying, sign out, check the screen, hand over. Now you do the sign out and show me the goodbye screen. One idea at a time: I show one example, then we look at it again together.",
+    "Let's walk the card through its whole day. Open the lid, take out Robot Rosie's card, and sign in. Close the lid and put the box back. Pretend a friend asks for the code: shake your head, tap no, point to their own box. Now your turn is done. Press Sign Out. Look at the screen: is the name gone? Is the goodbye picture showing? Yes. Now hand the tablet over. Card in the box, no to copying, sign out, check the screen, hand over. Now you do the sign out and show me the goodbye screen. Watch and listen; point to what I name.",
+    "Let's walk the card through its whole day. Open the lid, take out Robot Rosie's card, and sign in. Close the lid and put the box back. Pretend a friend asks for the code: shake your head, tap no, point to their own box. Now your turn is done. Press Sign Out. Look at the screen: is the name gone? Is the goodbye picture showing? Yes. Now hand the tablet over. Card in the box, no to copying, sign out, check the screen, hand over. Now you do the sign out and show me the goodbye screen. Watch the picture; point to or look at what I name.",
+    "show it with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's walk the card through its whole day. Open the lid, take out Robot Rosie's card, and sign in. Close the lid and put the box back. Pretend a friend asks for the code: shake your head, tap no, point to their own box. Now your turn is done. Press Sign Out. Look at the screen: is the name gone? Is the goodbye picture showing? Yes. Now hand the tablet over. Card in the box, no to copying, sign out, check the screen, hand over. Now you do the sign out and show me the goodbye screen.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-transfer", title: "Finish a pretend sign-in safely: at the pretend library desk",
@@ -1042,10 +1042,10 @@ const activities: Activity[] = [
     prompt: "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Your friend asks to borrow the card to check out her own book. What is the safe choice?",
     choices: kChoices(["Hand her the card so she can use your code","Say no, keep your card in its pocket, and show her where to get her own card","Leave the card on the desk for anyone"], 1),
   }, [
-    "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. One step at a time: I show one, then you try one.",
-    "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Point to it or say one word.",
-    "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, at the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Your friend asks to borrow the card to check out her own book. What is the safe choice? One step at a time: I show one, then you try one.",
+    "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Your friend asks to borrow the card to check out her own book. What is the safe choice? Point to it or say one word.",
+    "At the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Your friend asks to borrow the card to check out her own book. What is the safe choice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, at the pretend library desk, you used a pretend library card with a code to check out a book on the screen. Your friend asks to borrow the card to check out her own book. What is the safe choice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
   lesson({
     id: "coding-k-csta-1a-ic-18-privacy-show", title: "Finish a pretend sign-in safely: show what you know",
@@ -1055,10 +1055,10 @@ const activities: Activity[] = [
     choices: kChoices(["The screen still showing Robot Rosie's name and picture","The goodbye screen with the empty name spot","The paint app open with a half-finished drawing"], 1),
     rubric: kRubric("kept the pretend sign-in card in its private place, declined a request to copy it, used the sign-out control, and checked for the signed-out view before handing over the device", "Leaves the card on the table, shows the code when asked, or hands the tablet over with the name still on the screen.", "Keeps the card private and says no alone, but presses Sign Out or checks the goodbye screen after the adult reminds them.", "Keeps the card in its box, declines to share it, presses Sign Out and points to the goodbye screen before handing over, without a reminder."),
   }, [
-    "Do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. One step at a time: I show one, then you try one.",
-    "Do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Point to it or say one word.",
-    "Do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Which picture shows the tablet ready for the next person? One step at a time: I show one, then you try one.",
+    "Do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Which picture shows the tablet ready for the next person? Point to it or say one word.",
+    "Do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Which picture shows the tablet ready for the next person? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pretend sign-in card with a made-up name and star code, a lidded private-pocket box, a practice sign-in screen with a Sign Out button and a shared tablet on the table, do the whole pretend turn: take the card from its box, sign in, say no to a friend who wants to copy it, sign out, check the screen, and hand over the tablet. Which picture shows the tablet ready for the next person? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "coding-k-lessons"),
 ];
 

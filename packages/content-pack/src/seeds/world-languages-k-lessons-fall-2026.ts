@@ -57,10 +57,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-answer-by-showing","steps"],
     prompt: "When a friend asks for something in Spanish, you can answer by handing them the thing. The Lingua puppet is going to ask for one thing on the tray. Listen for the one word you know. Puppet says: Dame el gato, por favor. Gato means cat. I hear gato, so I pick up the toy cat and hand it to the puppet. Now the puppet changes the clue: Dame el rojo, por favor. Rojo means red. The cat is grey, so I put it down and hand over the red ball instead. One clue word, one thing in my hand.",
   }, [
-    "When a friend asks for something in Spanish, you can answer by handing them the thing. One idea at a time: I show one example, then we look at it again together.",
-    "When a friend asks for something in Spanish, you can answer by handing them the thing. Watch and listen; point to what I name.",
-    "When a friend asks for something in Spanish, you can answer by handing them the thing. Watch the picture; point to or look at what I name.",
-    "show it with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When a friend asks for something in Spanish, you can answer by handing them the thing. The Lingua puppet is going to ask for one thing on the tray. Listen for the one word you know. Puppet says: Dame el gato, por favor. Gato means cat. I hear gato, so I pick up the toy cat and hand it to the puppet. Now the puppet changes the clue: Dame el rojo, por favor. Rojo means red. The cat is grey, so I put it down and hand over the red ball instead. One clue word, one thing in my hand. One idea at a time: I show one example, then we look at it again together.",
+    "When a friend asks for something in Spanish, you can answer by handing them the thing. The Lingua puppet is going to ask for one thing on the tray. Listen for the one word you know. Puppet says: Dame el gato, por favor. Gato means cat. I hear gato, so I pick up the toy cat and hand it to the puppet. Now the puppet changes the clue: Dame el rojo, por favor. Rojo means red. The cat is grey, so I put it down and hand over the red ball instead. One clue word, one thing in my hand. Watch and listen; point to what I name.",
+    "When a friend asks for something in Spanish, you can answer by handing them the thing. The Lingua puppet is going to ask for one thing on the tray. Listen for the one word you know. Puppet says: Dame el gato, por favor. Gato means cat. I hear gato, so I pick up the toy cat and hand it to the puppet. Now the puppet changes the clue: Dame el rojo, por favor. Rojo means red. The cat is grey, so I put it down and hand over the red ball instead. One clue word, one thing in my hand. Watch the picture; point to or look at what I name.",
+    "show it with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When a friend asks for something in Spanish, you can answer by handing them the thing. The Lingua puppet is going to ask for one thing on the tray. Listen for the one word you know. Puppet says: Dame el gato, por favor. Gato means cat. I hear gato, so I pick up the toy cat and hand it to the puppet. Now the puppet changes the clue: Dame el rojo, por favor. Rojo means red. The cat is grey, so I put it down and hand over the red ball instead. One clue word, one thing in my hand.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-guided", title: "Hand over the object a partner asks about: try it together",
@@ -69,10 +69,10 @@ const activities: Activity[] = [
     prompt: "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? Hint: Gato means cat. Which thing on the tray is an animal?.",
     choices: kChoices(["The toy cat","The red ball","The blue cup"], 0),
   }, [
-    "The tray has the red ball, the blue cup and the toy cat. One step at a time: I show one, then you try one.",
-    "The tray has the red ball, the blue cup and the toy cat. Point to it or say one word.",
-    "The tray has the red ball, the blue cup and the toy cat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, the tray has the red ball, the blue cup and the toy cat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? One step at a time: I show one, then you try one.",
+    "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? Point to it or say one word.",
+    "The tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, the tray has the red ball, the blue cup and the toy cat. The puppet says: Dame el gato, por favor (give me the cat, please). Which thing do you hand to the puppet? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-independent", title: "Hand over the object a partner asks about: your turn",
@@ -81,10 +81,10 @@ const activities: Activity[] = [
     prompt: "Now the tray has a red ball, a blue cup and a yellow block. The puppet says: Dame el azul (give me the blue one). Which thing goes into the puppet's hands?",
     choices: kChoices(["The red ball","The blue cup","The yellow block"], 1),
   }, [
-    "Now the tray has a red ball, a blue cup and a yellow block. One step at a time: I show one, then you try one.",
-    "Now the tray has a red ball, a blue cup and a yellow block. Point to it or say one word.",
-    "Now the tray has a red ball, a blue cup and a yellow block. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, now the tray has a red ball, a blue cup and a yellow block. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the tray has a red ball, a blue cup and a yellow block. The puppet says: Dame el azul (give me the blue one). Which thing goes into the puppet's hands? One step at a time: I show one, then you try one.",
+    "Now the tray has a red ball, a blue cup and a yellow block. The puppet says: Dame el azul (give me the blue one). Which thing goes into the puppet's hands? Point to it or say one word.",
+    "Now the tray has a red ball, a blue cup and a yellow block. The puppet says: Dame el azul (give me the blue one). Which thing goes into the puppet's hands? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, now the tray has a red ball, a blue cup and a yellow block. The puppet says: Dame el azul (give me the blue one). Which thing goes into the puppet's hands? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-match", title: "Hand over the object a partner asks about: match them up",
@@ -110,10 +110,10 @@ const activities: Activity[] = [
     prompt: "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Now the puppet says: Dame el pequeño (give me the small one). What do you do?",
     choices: kChoices(["Hand over the same big ball again","Hand over nothing and wait","Put the big ball down and hand over the small block"], 2),
   }, [
-    "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. One step at a time: I show one, then you try one.",
-    "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Point to it or say one word.",
-    "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, first the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Now the puppet says: Dame el pequeño (give me the small one). What do you do? One step at a time: I show one, then you try one.",
+    "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Now the puppet says: Dame el pequeño (give me the small one). What do you do? Point to it or say one word.",
+    "First the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Now the puppet says: Dame el pequeño (give me the small one). What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, first the puppet said: Dame el grande (give me the big one), and you handed over the big ball. Now the puppet says: Dame el pequeño (give me the small one). What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-reteach", title: "Hand over the object a partner asks about: another way in",
@@ -121,10 +121,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-answer-by-showing","steps"],
     prompt: "Let's use just two things so it is easy. Here is the toy cat and here is the red ball. Touch the cat. Say or sign cat with me: gato. Touch the ball. Rojo means red, and this ball is red. Now I will be the puppet. Dame el gato. Which one did I say? You can point to it or pick it up; pointing is a whole answer. Good, the cat. Now I change my word: Dame el rojo. Point to or pick up the red one. You try one more: Dame el gato.",
   }, [
-    "Let's use just two things so it is easy. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use just two things so it is easy. Watch and listen; point to what I name.",
-    "Let's use just two things so it is easy. Watch the picture; point to or look at what I name.",
-    "show it with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use just two things so it is easy. Here is the toy cat and here is the red ball. Touch the cat. Say or sign cat with me: gato. Touch the ball. Rojo means red, and this ball is red. Now I will be the puppet. Dame el gato. Which one did I say? You can point to it or pick it up; pointing is a whole answer. Good, the cat. Now I change my word: Dame el rojo. Point to or pick up the red one. You try one more: Dame el gato. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use just two things so it is easy. Here is the toy cat and here is the red ball. Touch the cat. Say or sign cat with me: gato. Touch the ball. Rojo means red, and this ball is red. Now I will be the puppet. Dame el gato. Which one did I say? You can point to it or pick it up; pointing is a whole answer. Good, the cat. Now I change my word: Dame el rojo. Point to or pick up the red one. You try one more: Dame el gato. Watch and listen; point to what I name.",
+    "Let's use just two things so it is easy. Here is the toy cat and here is the red ball. Touch the cat. Say or sign cat with me: gato. Touch the ball. Rojo means red, and this ball is red. Now I will be the puppet. Dame el gato. Which one did I say? You can point to it or pick it up; pointing is a whole answer. Good, the cat. Now I change my word: Dame el rojo. Point to or pick up the red one. You try one more: Dame el gato. Watch the picture; point to or look at what I name.",
+    "show it with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use just two things so it is easy. Here is the toy cat and here is the red ball. Touch the cat. Say or sign cat with me: gato. Touch the ball. Rojo means red, and this ball is red. Now I will be the puppet. Dame el gato. Which one did I say? You can point to it or pick it up; pointing is a whole answer. Good, the cat. Now I change my word: Dame el rojo. Point to or pick up the red one. You try one more: Dame el gato.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-transfer", title: "Hand over the object a partner asks about: at the snack table",
@@ -134,10 +134,10 @@ const activities: Activity[] = [
     prompt: "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. The friend says: Dame el agua, por favor (give me the water, please). Which thing do you pass?",
     choices: kChoices(["The cracker","The cup of water","The apple"], 1),
   }, [
-    "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. One step at a time: I show one, then you try one.",
-    "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. Point to it or say one word.",
-    "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, at snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. The friend says: Dame el agua, por favor (give me the water, please). Which thing do you pass? One step at a time: I show one, then you try one.",
+    "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. The friend says: Dame el agua, por favor (give me the water, please). Which thing do you pass? Point to it or say one word.",
+    "At snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. The friend says: Dame el agua, por favor (give me the water, please). Which thing do you pass? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, at snack, a friend plays the asking game with real food: an apple, a cup of water and a cracker. The friend says: Dame el agua, por favor (give me the water, please). Which thing do you pass? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-answer-by-showing-show", title: "Hand over the object a partner asks about: show what you know",
@@ -147,10 +147,10 @@ const activities: Activity[] = [
     choices: kChoices(["The small car, then the toy dog","The toy dog, then the big blue truck","The big blue truck, then the small car"], 1),
     rubric: kRubric("handed over the object that matched the Spanish color, size or object word, then a different object when the clue changed", "Hands over a toy before the puppet speaks, or keeps offering the same toy when the clue changes.", "Hands over the first object on their own and the second only after the adult repeats the new word in English.", "Passes the matching object for the first clue and switches to a different matching object when the clue changes, by hand or by pointing, without an English repeat."),
   }, [
-    "Three toys are on the tray: a big blue truck, a small blue car and a toy dog. One step at a time: I show one, then you try one.",
-    "Three toys are on the tray: a big blue truck, a small blue car and a toy dog. Point to it or say one word.",
-    "Three toys are on the tray: a big blue truck, a small blue car and a toy dog. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, three toys are on the tray: a big blue truck, a small blue car and a toy dog. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three toys are on the tray: a big blue truck, a small blue car and a toy dog. The puppet asks for el perro (the dog), then changes to el grande (the big one). Which two things do you hand over, in that order? One step at a time: I show one, then you try one.",
+    "Three toys are on the tray: a big blue truck, a small blue car and a toy dog. The puppet asks for el perro (the dog), then changes to el grande (the big one). Which two things do you hand over, in that order? Point to it or say one word.",
+    "Three toys are on the tray: a big blue truck, a small blue car and a toy dog. The puppet asks for el perro (the dog), then changes to el grande (the big one). Which two things do you hand over, in that order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray with a red ball, a blue cup and a toy cat, and the Lingua hand puppet on the table, three toys are on the tray: a big blue truck, a small blue car and a toy dog. The puppet asks for el perro (the dog), then changes to el grande (the big one). Which two things do you hand over, in that order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-instruction", title: "Find the color or set named in a game: watch and listen",
@@ -158,10 +158,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-count-colors-crossover","steps"],
     prompt: "At the easel we play the paint game in Spanish. There are four paint pots. Rojo is red, azul is blue, amarillo is yellow, verde is green. When I call a color, you point to that pot or dip your brush in it. Listen: amarillo. Yellow! I point to the yellow pot. Then we play the block game. Three plates: one block, two blocks, three blocks. Uno is one, dos is two, tres is three. I call tres, I count the blocks on each plate with my finger, and I pick the plate with three.",
   }, [
-    "At the easel we play the paint game in Spanish. One idea at a time: I show one example, then we look at it again together.",
-    "At the easel we play the paint game in Spanish. Watch and listen; point to what I name.",
-    "At the easel we play the paint game in Spanish. Watch the picture; point to or look at what I name.",
-    "show it with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "At the easel we play the paint game in Spanish. There are four paint pots. Rojo is red, azul is blue, amarillo is yellow, verde is green. When I call a color, you point to that pot or dip your brush in it. Listen: amarillo. Yellow! I point to the yellow pot. Then we play the block game. Three plates: one block, two blocks, three blocks. Uno is one, dos is two, tres is three. I call tres, I count the blocks on each plate with my finger, and I pick the plate with three. One idea at a time: I show one example, then we look at it again together.",
+    "At the easel we play the paint game in Spanish. There are four paint pots. Rojo is red, azul is blue, amarillo is yellow, verde is green. When I call a color, you point to that pot or dip your brush in it. Listen: amarillo. Yellow! I point to the yellow pot. Then we play the block game. Three plates: one block, two blocks, three blocks. Uno is one, dos is two, tres is three. I call tres, I count the blocks on each plate with my finger, and I pick the plate with three. Watch and listen; point to what I name.",
+    "At the easel we play the paint game in Spanish. There are four paint pots. Rojo is red, azul is blue, amarillo is yellow, verde is green. When I call a color, you point to that pot or dip your brush in it. Listen: amarillo. Yellow! I point to the yellow pot. Then we play the block game. Three plates: one block, two blocks, three blocks. Uno is one, dos is two, tres is three. I call tres, I count the blocks on each plate with my finger, and I pick the plate with three. Watch the picture; point to or look at what I name.",
+    "show it with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: At the easel we play the paint game in Spanish. There are four paint pots. Rojo is red, azul is blue, amarillo is yellow, verde is green. When I call a color, you point to that pot or dip your brush in it. Listen: amarillo. Yellow! I point to the yellow pot. Then we play the block game. Three plates: one block, two blocks, three blocks. Uno is one, dos is two, tres is three. I call tres, I count the blocks on each plate with my finger, and I pick the plate with three.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-guided", title: "Find the color or set named in a game: try it together",
@@ -170,10 +170,10 @@ const activities: Activity[] = [
     prompt: "At the easel the four paint pots are red, blue, yellow and green. Lingua calls out: rojo (red). Which pot do you point to or dip your brush in? Hint: Rojo is the color of a stop sign and a strawberry.",
     choices: kChoices(["The yellow pot","The red pot","The green pot"], 1),
   }, [
-    "At the easel the four paint pots are red, blue, yellow and green. One step at a time: I show one, then you try one.",
-    "At the easel the four paint pots are red, blue, yellow and green. Point to it or say one word.",
-    "At the easel the four paint pots are red, blue, yellow and green. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, at the easel the four paint pots are red, blue, yellow and green. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the easel the four paint pots are red, blue, yellow and green. Lingua calls out: rojo (red). Which pot do you point to or dip your brush in? One step at a time: I show one, then you try one.",
+    "At the easel the four paint pots are red, blue, yellow and green. Lingua calls out: rojo (red). Which pot do you point to or dip your brush in? Point to it or say one word.",
+    "At the easel the four paint pots are red, blue, yellow and green. Lingua calls out: rojo (red). Which pot do you point to or dip your brush in? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, at the easel the four paint pots are red, blue, yellow and green. Lingua calls out: rojo (red). Which pot do you point to or dip your brush in? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-independent", title: "Find the color or set named in a game: your turn",
@@ -182,10 +182,10 @@ const activities: Activity[] = [
     prompt: "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. Lingua calls: tres (three). Which plate do you pick up?",
     choices: kChoices(["The plate with one block","The plate with two blocks","The plate with three blocks"], 2),
   }, [
-    "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. One step at a time: I show one, then you try one.",
-    "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. Point to it or say one word.",
-    "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, three plates sit on the table: one has one block, one has two blocks, one has three blocks. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. Lingua calls: tres (three). Which plate do you pick up? One step at a time: I show one, then you try one.",
+    "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. Lingua calls: tres (three). Which plate do you pick up? Point to it or say one word.",
+    "Three plates sit on the table: one has one block, one has two blocks, one has three blocks. Lingua calls: tres (three). Which plate do you pick up? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, three plates sit on the table: one has one block, one has two blocks, one has three blocks. Lingua calls: tres (three). Which plate do you pick up? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-match", title: "Find the color or set named in a game: match them up",
@@ -211,10 +211,10 @@ const activities: Activity[] = [
     prompt: "The paint pots are out again: red, blue and yellow this time. Lingua says: azul, por favor (blue, please). Which pot gets your brush?",
     choices: kChoices(["The blue pot","The red pot","The yellow pot"], 0),
   }, [
-    "The paint pots are out again: red, blue and yellow this time. One step at a time: I show one, then you try one.",
-    "The paint pots are out again: red, blue and yellow this time. Point to it or say one word.",
-    "The paint pots are out again: red, blue and yellow this time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, the paint pots are out again: red, blue and yellow this time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The paint pots are out again: red, blue and yellow this time. Lingua says: azul, por favor (blue, please). Which pot gets your brush? One step at a time: I show one, then you try one.",
+    "The paint pots are out again: red, blue and yellow this time. Lingua says: azul, por favor (blue, please). Which pot gets your brush? Point to it or say one word.",
+    "The paint pots are out again: red, blue and yellow this time. Lingua says: azul, por favor (blue, please). Which pot gets your brush? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, the paint pots are out again: red, blue and yellow this time. Lingua says: azul, por favor (blue, please). Which pot gets your brush? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-reteach", title: "Find the color or set named in a game: another way in",
@@ -222,10 +222,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-count-colors-crossover","steps"],
     prompt: "Let's start with two colors only. Here is the red pot and here is the blue pot. Touch red while I say rojo. Touch blue while I say azul. Now close your eyes and listen: rojo. Open your eyes and point. Yes, red. Next the blocks, just two plates: one block and two blocks. Touch each block and count with me: uno. Uno, dos. I say dos. Which plate has two? Point to it. Now you listen to one more color word and point to the pot.",
   }, [
-    "Let's start with two colors only. One idea at a time: I show one example, then we look at it again together.",
-    "Let's start with two colors only. Watch and listen; point to what I name.",
-    "Let's start with two colors only. Watch the picture; point to or look at what I name.",
-    "show it with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's start with two colors only. Here is the red pot and here is the blue pot. Touch red while I say rojo. Touch blue while I say azul. Now close your eyes and listen: rojo. Open your eyes and point. Yes, red. Next the blocks, just two plates: one block and two blocks. Touch each block and count with me: uno. Uno, dos. I say dos. Which plate has two? Point to it. Now you listen to one more color word and point to the pot. One idea at a time: I show one example, then we look at it again together.",
+    "Let's start with two colors only. Here is the red pot and here is the blue pot. Touch red while I say rojo. Touch blue while I say azul. Now close your eyes and listen: rojo. Open your eyes and point. Yes, red. Next the blocks, just two plates: one block and two blocks. Touch each block and count with me: uno. Uno, dos. I say dos. Which plate has two? Point to it. Now you listen to one more color word and point to the pot. Watch and listen; point to what I name.",
+    "Let's start with two colors only. Here is the red pot and here is the blue pot. Touch red while I say rojo. Touch blue while I say azul. Now close your eyes and listen: rojo. Open your eyes and point. Yes, red. Next the blocks, just two plates: one block and two blocks. Touch each block and count with me: uno. Uno, dos. I say dos. Which plate has two? Point to it. Now you listen to one more color word and point to the pot. Watch the picture; point to or look at what I name.",
+    "show it with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's start with two colors only. Here is the red pot and here is the blue pot. Touch red while I say rojo. Touch blue while I say azul. Now close your eyes and listen: rojo. Open your eyes and point. Yes, red. Next the blocks, just two plates: one block and two blocks. Touch each block and count with me: uno. Uno, dos. I say dos. Which plate has two? Point to it. Now you listen to one more color word and point to the pot.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-transfer", title: "Find the color or set named in a game: on the playground",
@@ -235,10 +235,10 @@ const activities: Activity[] = [
     prompt: "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Your teacher calls: dos (two). Which hoop do you run or roll to?",
     choices: kChoices(["The red hoop with one ball","The green hoop with three balls","The blue hoop with two balls"], 2),
   }, [
-    "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. One step at a time: I show one, then you try one.",
-    "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Point to it or say one word.",
-    "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, on the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Your teacher calls: dos (two). Which hoop do you run or roll to? One step at a time: I show one, then you try one.",
+    "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Your teacher calls: dos (two). Which hoop do you run or roll to? Point to it or say one word.",
+    "On the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Your teacher calls: dos (two). Which hoop do you run or roll to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, on the playground there are three hoops: a red hoop with one ball inside, a blue hoop with two balls, and a green hoop with three balls. Your teacher calls: dos (two). Which hoop do you run or roll to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-count-colors-crossover-show", title: "Find the color or set named in a game: show what you know",
@@ -248,10 +248,10 @@ const activities: Activity[] = [
     choices: kChoices(["The green pot, then the plate with one block","The red pot, then the plate with three blocks","The blue pot, then the plate with two blocks"], 0),
     rubric: kRubric("pointed to the named paint color and chose the plate with the called number of blocks from three choices", "Points to a favorite pot or plate no matter which word is called, or waits for the adult to point first.", "Finds the color or the number set on their own and the other one after the adult says the English word.", "Points to the named color and picks the plate with the called number for both Spanish words without an English translation."),
   }, [
-    "Lingua plays both games with you. One step at a time: I show one, then you try one.",
-    "Lingua plays both games with you. Point to it or say one word.",
-    "Lingua plays both games with you. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, lingua plays both games with you. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Lingua plays both games with you. First call: verde (green), with red, green and blue pots out. Second call: uno (one), with plates of one, two and three blocks. Which pair of answers is right? One step at a time: I show one, then you try one.",
+    "Lingua plays both games with you. First call: verde (green), with red, green and blue pots out. Second call: uno (one), with plates of one, two and three blocks. Which pair of answers is right? Point to it or say one word.",
+    "Lingua plays both games with you. First call: verde (green), with red, green and blue pots out. Second call: uno (one), with plates of one, two and three blocks. Which pair of answers is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four paint pots (red, blue, yellow, green) at the easel and three plates of blocks holding one, two and three blocks on the table, lingua plays both games with you. First call: verde (green), with red, green and blue pots out. Second call: uno (one), with plates of one, two and three blocks. Which pair of answers is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-instruction", title: "Start and end a greeting with a partner: watch and listen",
@@ -259,10 +259,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-exchange-greetings-goodbyes","steps"],
     prompt: "A greeting has two turns, like a ball going back and forth. The puppet comes to our door and says: Hola! That means hello. My turn: I wave and say hola back, or I press the hola button, or I sign hello. Any of those is a full greeting turn. Later the puppet picks up its bag and says: Adiós! That means goodbye. Now I give a goodbye turn: a wave, the word adiós, the adiós button, or a goodbye sign. Hello when they come, goodbye when they go.",
   }, [
-    "A greeting has two turns, like a ball going back and forth. One idea at a time: I show one example, then we look at it again together.",
-    "A greeting has two turns, like a ball going back and forth. Watch and listen; point to what I name.",
-    "A greeting has two turns, like a ball going back and forth. Watch the picture; point to or look at what I name.",
-    "show it with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A greeting has two turns, like a ball going back and forth. The puppet comes to our door and says: Hola! That means hello. My turn: I wave and say hola back, or I press the hola button, or I sign hello. Any of those is a full greeting turn. Later the puppet picks up its bag and says: Adiós! That means goodbye. Now I give a goodbye turn: a wave, the word adiós, the adiós button, or a goodbye sign. Hello when they come, goodbye when they go. One idea at a time: I show one example, then we look at it again together.",
+    "A greeting has two turns, like a ball going back and forth. The puppet comes to our door and says: Hola! That means hello. My turn: I wave and say hola back, or I press the hola button, or I sign hello. Any of those is a full greeting turn. Later the puppet picks up its bag and says: Adiós! That means goodbye. Now I give a goodbye turn: a wave, the word adiós, the adiós button, or a goodbye sign. Hello when they come, goodbye when they go. Watch and listen; point to what I name.",
+    "A greeting has two turns, like a ball going back and forth. The puppet comes to our door and says: Hola! That means hello. My turn: I wave and say hola back, or I press the hola button, or I sign hello. Any of those is a full greeting turn. Later the puppet picks up its bag and says: Adiós! That means goodbye. Now I give a goodbye turn: a wave, the word adiós, the adiós button, or a goodbye sign. Hello when they come, goodbye when they go. Watch the picture; point to or look at what I name.",
+    "show it with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A greeting has two turns, like a ball going back and forth. The puppet comes to our door and says: Hola! That means hello. My turn: I wave and say hola back, or I press the hola button, or I sign hello. Any of those is a full greeting turn. Later the puppet picks up its bag and says: Adiós! That means goodbye. Now I give a goodbye turn: a wave, the word adiós, the adiós button, or a goodbye sign. Hello when they come, goodbye when they go.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-guided", title: "Start and end a greeting with a partner: try it together",
@@ -271,10 +271,10 @@ const activities: Activity[] = [
     prompt: "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? Hint: The puppet just arrived. Is this a hello time or a goodbye time?.",
     choices: kChoices(["Wave and say or press hola","Turn around and walk away","Wave and say or press adiós"], 0),
   }, [
-    "The puppet pops up at the classroom door and says: Hola! One step at a time: I show one, then you try one.",
-    "The puppet pops up at the classroom door and says: Hola! Point to it or say one word.",
-    "The puppet pops up at the classroom door and says: Hola! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, the puppet pops up at the classroom door and says: Hola! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? One step at a time: I show one, then you try one.",
+    "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? Point to it or say one word.",
+    "The puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, the puppet pops up at the classroom door and says: Hola! (Hello!). It is your turn. Which answer gives the puppet a greeting back? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-independent", title: "Start and end a greeting with a partner: your turn",
@@ -283,10 +283,10 @@ const activities: Activity[] = [
     prompt: "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! (Goodbye, friends!). What is your turn now?",
     choices: kChoices(["Say or press hola and wave it in","Say or press adiós, or wave goodbye","Hand the puppet a toy"], 1),
   }, [
-    "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! One step at a time: I show one, then you try one.",
-    "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! Point to it or say one word.",
-    "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, after playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! (Goodbye, friends!). What is your turn now? One step at a time: I show one, then you try one.",
+    "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! (Goodbye, friends!). What is your turn now? Point to it or say one word.",
+    "After playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! (Goodbye, friends!). What is your turn now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, after playing, the puppet picks up its little bag, walks toward the door and says: Adiós, amigos! (Goodbye, friends!). What is your turn now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-match", title: "Start and end a greeting with a partner: match them up",
@@ -312,10 +312,10 @@ const activities: Activity[] = [
     prompt: "A new puppet friend comes in the morning and says: Buenos días! (Good morning!). Which turn fits what you heard?",
     choices: kChoices(["A goodbye wave","Say or press adiós","A hello wave, the hola button or a hello sign"], 2),
   }, [
-    "A new puppet friend comes in the morning and says: Buenos días! One step at a time: I show one, then you try one.",
-    "A new puppet friend comes in the morning and says: Buenos días! Point to it or say one word.",
-    "A new puppet friend comes in the morning and says: Buenos días! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, a new puppet friend comes in the morning and says: Buenos días! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A new puppet friend comes in the morning and says: Buenos días! (Good morning!). Which turn fits what you heard? One step at a time: I show one, then you try one.",
+    "A new puppet friend comes in the morning and says: Buenos días! (Good morning!). Which turn fits what you heard? Point to it or say one word.",
+    "A new puppet friend comes in the morning and says: Buenos días! (Good morning!). Which turn fits what you heard? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, a new puppet friend comes in the morning and says: Buenos días! (Good morning!). Which turn fits what you heard? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-reteach", title: "Start and end a greeting with a partner: another way in",
@@ -323,10 +323,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-exchange-greetings-goodbyes","steps"],
     prompt: "Let's make the two turns with our hands first. Hand near your face, wave in: that is our hello wave for hola. Hand out toward the door, wave away: that is our goodbye wave for adiós. Watch the puppet. It is coming toward us: Hola! Which wave? Hello wave, in. Good. Now the puppet picks up its bag and turns to the door: Adiós! Which wave? Goodbye wave, away. If a wave is hard today, you can nod for hello and blink twice for goodbye, or press the buttons. You try the goodbye turn when the puppet walks off.",
   }, [
-    "Let's make the two turns with our hands first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the two turns with our hands first. Watch and listen; point to what I name.",
-    "Let's make the two turns with our hands first. Watch the picture; point to or look at what I name.",
-    "show it with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the two turns with our hands first. Hand near your face, wave in: that is our hello wave for hola. Hand out toward the door, wave away: that is our goodbye wave for adiós. Watch the puppet. It is coming toward us: Hola! Which wave? Hello wave, in. Good. Now the puppet picks up its bag and turns to the door: Adiós! Which wave? Goodbye wave, away. If a wave is hard today, you can nod for hello and blink twice for goodbye, or press the buttons. You try the goodbye turn when the puppet walks off. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the two turns with our hands first. Hand near your face, wave in: that is our hello wave for hola. Hand out toward the door, wave away: that is our goodbye wave for adiós. Watch the puppet. It is coming toward us: Hola! Which wave? Hello wave, in. Good. Now the puppet picks up its bag and turns to the door: Adiós! Which wave? Goodbye wave, away. If a wave is hard today, you can nod for hello and blink twice for goodbye, or press the buttons. You try the goodbye turn when the puppet walks off. Watch and listen; point to what I name.",
+    "Let's make the two turns with our hands first. Hand near your face, wave in: that is our hello wave for hola. Hand out toward the door, wave away: that is our goodbye wave for adiós. Watch the puppet. It is coming toward us: Hola! Which wave? Hello wave, in. Good. Now the puppet picks up its bag and turns to the door: Adiós! Which wave? Goodbye wave, away. If a wave is hard today, you can nod for hello and blink twice for goodbye, or press the buttons. You try the goodbye turn when the puppet walks off. Watch the picture; point to or look at what I name.",
+    "show it with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the two turns with our hands first. Hand near your face, wave in: that is our hello wave for hola. Hand out toward the door, wave away: that is our goodbye wave for adiós. Watch the puppet. It is coming toward us: Hola! Which wave? Hello wave, in. Good. Now the puppet picks up its bag and turns to the door: Adiós! Which wave? Goodbye wave, away. If a wave is hard today, you can nod for hello and blink twice for goodbye, or press the buttons. You try the goodbye turn when the puppet walks off.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-transfer", title: "Start and end a greeting with a partner: with a classroom visitor",
@@ -336,10 +336,10 @@ const activities: Activity[] = [
     prompt: "A real visitor, our music teacher, comes into the room and says: Hola, clase! (Hello, class!). Then after the song she says: Adiós! and leaves. Which pair of turns do you give?",
     choices: kChoices(["Hello wave when she comes in, nothing when she leaves","Hello turn when she comes in, goodbye turn when she leaves","Goodbye turn when she comes in, hello turn when she leaves"], 1),
   }, [
-    "A real visitor, our music teacher, comes into the room and says: Hola, clase! One step at a time: I show one, then you try one.",
-    "A real visitor, our music teacher, comes into the room and says: Hola, clase! Point to it or say one word.",
-    "A real visitor, our music teacher, comes into the room and says: Hola, clase! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, a real visitor, our music teacher, comes into the room and says: Hola, clase! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A real visitor, our music teacher, comes into the room and says: Hola, clase! (Hello, class!). Then after the song she says: Adiós! and leaves. Which pair of turns do you give? One step at a time: I show one, then you try one.",
+    "A real visitor, our music teacher, comes into the room and says: Hola, clase! (Hello, class!). Then after the song she says: Adiós! and leaves. Which pair of turns do you give? Point to it or say one word.",
+    "A real visitor, our music teacher, comes into the room and says: Hola, clase! (Hello, class!). Then after the song she says: Adiós! and leaves. Which pair of turns do you give? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, a real visitor, our music teacher, comes into the room and says: Hola, clase! (Hello, class!). Then after the song she says: Adiós! and leaves. Which pair of turns do you give? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-exchange-greetings-goodbyes-show", title: "Start and end a greeting with a partner: show what you know",
@@ -349,10 +349,10 @@ const activities: Activity[] = [
     choices: kChoices(["Hola back, then adiós or a goodbye wave","Adiós first, then hola","Hola back, then hola again"], 0),
     rubric: kRubric("returned the partner's Spanish greeting and gave a fitting goodbye when the partner left, by gesture, sign, symbol, word or AAC", "Watches the puppet come and go without a wave, sign, word or button press at either turn.", "Gives one of the two turns on their own and the other after the adult models the wave or points to the button.", "Gives a hello turn on arrival and a goodbye turn on leaving, each in their own way, with no model from the adult."),
   }, [
-    "The puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. One step at a time: I show one, then you try one.",
-    "The puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Point to it or say one word.",
-    "The puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, the puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Show both of your turns. Which pair matches the puppet's two parts? One step at a time: I show one, then you try one.",
+    "The puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Show both of your turns. Which pair matches the puppet's two parts? Point to it or say one word.",
+    "The puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Show both of your turns. Which pair matches the puppet's two parts? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the Lingua greeting puppet, a small puppet bag, and a talk board with hola and adiós buttons on the table, the puppet visits you: it says hola, plays for a bit, then picks up its bag and says adiós. Show both of your turns. Which pair matches the puppet's two parts? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-instruction", title: "Move when you hear a classroom cue: watch and listen",
@@ -360,10 +360,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-follow-one-step-commands","steps"],
     prompt: "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Siéntate means sit down; my hand pats down toward the floor. Levántate means stand up; my palm lifts up. Aplaude means clap; I tap my hands together once. Escucha means listen; I cup my ear. When you hear the word and see the hand, you can do the move or tap its action card. Watch me: Aplaude, with the clapping hand. I clap, or I tap the clapping card.",
   }, [
-    "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. One idea at a time: I show one example, then we look at it again together.",
-    "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Watch and listen; point to what I name.",
-    "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Watch the picture; point to or look at what I name.",
-    "show it with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Siéntate means sit down; my hand pats down toward the floor. Levántate means stand up; my palm lifts up. Aplaude means clap; I tap my hands together once. Escucha means listen; I cup my ear. When you hear the word and see the hand, you can do the move or tap its action card. Watch me: Aplaude, with the clapping hand. I clap, or I tap the clapping card. One idea at a time: I show one example, then we look at it again together.",
+    "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Siéntate means sit down; my hand pats down toward the floor. Levántate means stand up; my palm lifts up. Aplaude means clap; I tap my hands together once. Escucha means listen; I cup my ear. When you hear the word and see the hand, you can do the move or tap its action card. Watch me: Aplaude, with the clapping hand. I clap, or I tap the clapping card. Watch and listen; point to what I name.",
+    "In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Siéntate means sit down; my hand pats down toward the floor. Levántate means stand up; my palm lifts up. Aplaude means clap; I tap my hands together once. Escucha means listen; I cup my ear. When you hear the word and see the hand, you can do the move or tap its action card. Watch me: Aplaude, with the clapping hand. I clap, or I tap the clapping card. Watch the picture; point to or look at what I name.",
+    "show it with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: In our classroom some cues are in Spanish, and each one comes with a hand signal so you always have two clues. Siéntate means sit down; my hand pats down toward the floor. Levántate means stand up; my palm lifts up. Aplaude means clap; I tap my hands together once. Escucha means listen; I cup my ear. When you hear the word and see the hand, you can do the move or tap its action card. Watch me: Aplaude, with the clapping hand. I clap, or I tap the clapping card.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-guided", title: "Move when you hear a classroom cue: try it together",
@@ -372,10 +372,10 @@ const activities: Activity[] = [
     prompt: "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? Hint: Look at my hands. What are they doing while I say the word?.",
     choices: kChoices(["The sit-down card, or sitting down","The clap card, or clapping your hands","The stand-up card, or standing up"], 1),
   }, [
-    "Lingua says: Aplaude! One step at a time: I show one, then you try one.",
-    "Lingua says: Aplaude! Point to it or say one word.",
-    "Lingua says: Aplaude! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, lingua says: Aplaude! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? One step at a time: I show one, then you try one.",
+    "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? Point to it or say one word.",
+    "Lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, lingua says: Aplaude! (Clap!) and taps two hands together. Three action cards are out: sit, stand and clap. Which card do you tap, or which move do you make? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-independent", title: "Move when you hear a classroom cue: your turn",
@@ -384,10 +384,10 @@ const activities: Activity[] = [
     prompt: "You are standing on the carpet. Lingua says: Siéntate (Sit down) and pats a palm down toward the floor. Which move or card fits the cue?",
     choices: kChoices(["Sit down on the carpet, or tap the sit card","Clap your hands, or tap the clap card","Cup your ear, or tap the listen card"], 0),
   }, [
-    "You are standing on the carpet. One step at a time: I show one, then you try one.",
-    "You are standing on the carpet. Point to it or say one word.",
-    "You are standing on the carpet. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, you are standing on the carpet. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are standing on the carpet. Lingua says: Siéntate (Sit down) and pats a palm down toward the floor. Which move or card fits the cue? One step at a time: I show one, then you try one.",
+    "You are standing on the carpet. Lingua says: Siéntate (Sit down) and pats a palm down toward the floor. Which move or card fits the cue? Point to it or say one word.",
+    "You are standing on the carpet. Lingua says: Siéntate (Sit down) and pats a palm down toward the floor. Which move or card fits the cue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, you are standing on the carpet. Lingua says: Siéntate (Sit down) and pats a palm down toward the floor. Which move or card fits the cue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-match", title: "Move when you hear a classroom cue: match them up",
@@ -413,10 +413,10 @@ const activities: Activity[] = [
     prompt: "Everyone is sitting for story time. Lingua says: Levántate (Stand up) and lifts a palm toward the ceiling. What do you do or which card do you choose?",
     choices: kChoices(["Clap, or tap the clap card","Cup your ear, or tap the listen card","Stand up or raise your arms, or tap the stand-up card"], 2),
   }, [
-    "Everyone is sitting for story time. One step at a time: I show one, then you try one.",
-    "Everyone is sitting for story time. Point to it or say one word.",
-    "Everyone is sitting for story time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, everyone is sitting for story time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Everyone is sitting for story time. Lingua says: Levántate (Stand up) and lifts a palm toward the ceiling. What do you do or which card do you choose? One step at a time: I show one, then you try one.",
+    "Everyone is sitting for story time. Lingua says: Levántate (Stand up) and lifts a palm toward the ceiling. What do you do or which card do you choose? Point to it or say one word.",
+    "Everyone is sitting for story time. Lingua says: Levántate (Stand up) and lifts a palm toward the ceiling. What do you do or which card do you choose? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, everyone is sitting for story time. Lingua says: Levántate (Stand up) and lifts a palm toward the ceiling. What do you do or which card do you choose? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-reteach", title: "Move when you hear a classroom cue: another way in",
@@ -424,10 +424,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-follow-one-step-commands","steps"],
     prompt: "Let's learn two cues with our bodies before the cards. Palm down, pat, pat: siéntate, and we sit. Palm up, lift: levántate, and we stand, or we stretch our arms up tall if standing is hard. Again, slowly, both together: siéntate, sit. Levántate, up. Now I will do only the hand and the word, and you do the move. Siéntate. Good. Now the cards: here is sitting, here is standing. I say levántate with my palm up; touch the card that shows it. You try the next cue.",
   }, [
-    "Let's learn two cues with our bodies before the cards. One idea at a time: I show one example, then we look at it again together.",
-    "Let's learn two cues with our bodies before the cards. Watch and listen; point to what I name.",
-    "Let's learn two cues with our bodies before the cards. Watch the picture; point to or look at what I name.",
-    "show it with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's learn two cues with our bodies before the cards. Palm down, pat, pat: siéntate, and we sit. Palm up, lift: levántate, and we stand, or we stretch our arms up tall if standing is hard. Again, slowly, both together: siéntate, sit. Levántate, up. Now I will do only the hand and the word, and you do the move. Siéntate. Good. Now the cards: here is sitting, here is standing. I say levántate with my palm up; touch the card that shows it. You try the next cue. One idea at a time: I show one example, then we look at it again together.",
+    "Let's learn two cues with our bodies before the cards. Palm down, pat, pat: siéntate, and we sit. Palm up, lift: levántate, and we stand, or we stretch our arms up tall if standing is hard. Again, slowly, both together: siéntate, sit. Levántate, up. Now I will do only the hand and the word, and you do the move. Siéntate. Good. Now the cards: here is sitting, here is standing. I say levántate with my palm up; touch the card that shows it. You try the next cue. Watch and listen; point to what I name.",
+    "Let's learn two cues with our bodies before the cards. Palm down, pat, pat: siéntate, and we sit. Palm up, lift: levántate, and we stand, or we stretch our arms up tall if standing is hard. Again, slowly, both together: siéntate, sit. Levántate, up. Now I will do only the hand and the word, and you do the move. Siéntate. Good. Now the cards: here is sitting, here is standing. I say levántate with my palm up; touch the card that shows it. You try the next cue. Watch the picture; point to or look at what I name.",
+    "show it with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's learn two cues with our bodies before the cards. Palm down, pat, pat: siéntate, and we sit. Palm up, lift: levántate, and we stand, or we stretch our arms up tall if standing is hard. Again, slowly, both together: siéntate, sit. Levántate, up. Now I will do only the hand and the word, and you do the move. Siéntate. Good. Now the cards: here is sitting, here is standing. I say levántate with my palm up; touch the card that shows it. You try the next cue.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-transfer", title: "Move when you hear a classroom cue: in the line at the door",
@@ -437,10 +437,10 @@ const activities: Activity[] = [
     prompt: "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Then: Para (Stop) with a flat hand held out. On Para, what do you do?",
     choices: kChoices(["Keep walking to the door","Stop and stand still, or tap the stop card","Clap your hands"], 1),
   }, [
-    "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. One step at a time: I show one, then you try one.",
-    "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Point to it or say one word.",
-    "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Then: Para (Stop) with a flat hand held out. On Para, what do you do? One step at a time: I show one, then you try one.",
+    "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Then: Para (Stop) with a flat hand held out. On Para, what do you do? Point to it or say one word.",
+    "Lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Then: Para (Stop) with a flat hand held out. On Para, what do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, lining up to go outside, the teacher uses a new Spanish cue with its hand signal: Camina (Walk) and two fingers walking forward. Then: Para (Stop) with a flat hand held out. On Para, what do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-follow-one-step-commands-show", title: "Move when you hear a classroom cue: show what you know",
@@ -450,10 +450,10 @@ const activities: Activity[] = [
     choices: kChoices(["Stand, sit, clap","Listen, clap, sit","Clap, listen, stand"], 1),
     rubric: kRubric("carried out or selected the named classroom action for three Spanish cues given with a hand signal", "Copies a neighbour or picks a card at random after the cue, with no link to the word or the hand signal.", "Acts on two of the three cues on their own and needs the adult to repeat the hand signal for the third.", "Makes the move or taps the matching card for all three cues using only the word and its hand signal."),
   }, [
-    "Lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. One step at a time: I show one, then you try one.",
-    "Lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. Point to it or say one word.",
-    "Lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. For each one, make the move or tap its card. Which order of actions matches the three cues? One step at a time: I show one, then you try one.",
+    "Lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. For each one, make the move or tap its card. Which order of actions matches the three cues? Point to it or say one word.",
+    "Lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. For each one, make the move or tap its card. Which order of actions matches the three cues? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four action cards (sit, stand, clap, listen) and the Lingua picture of each matching hand cue on the table, lingua gives three cues, each with its hand signal: Escucha, Aplaude, Siéntate. For each one, make the move or tap its card. Which order of actions matches the three cues? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-instruction", title: "Take a turn in a song or game: watch and listen",
@@ -461,10 +461,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-join-song-dance","steps"],
     prompt: "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Let's watch the class in the video. At pío, pío, pío, the chicks peep, so the children open and close their hands like little beaks. At cuando tienen hambre, when they are hungry, the children rub their tummies. At cuando tienen frío, when they are cold, they hug themselves and shiver. When we sing it, you take your turn by making the move, or by tapping the card for the move, or by pressing your switch at the right moment.",
   }, [
-    "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. One idea at a time: I show one example, then we look at it again together.",
-    "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Watch and listen; point to what I name.",
-    "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Watch the picture; point to or look at what I name.",
-    "show it with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Let's watch the class in the video. At pío, pío, pío, the chicks peep, so the children open and close their hands like little beaks. At cuando tienen hambre, when they are hungry, the children rub their tummies. At cuando tienen frío, when they are cold, they hug themselves and shiver. When we sing it, you take your turn by making the move, or by tapping the card for the move, or by pressing your switch at the right moment. One idea at a time: I show one example, then we look at it again together.",
+    "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Let's watch the class in the video. At pío, pío, pío, the chicks peep, so the children open and close their hands like little beaks. At cuando tienen hambre, when they are hungry, the children rub their tummies. At cuando tienen frío, when they are cold, they hug themselves and shiver. When we sing it, you take your turn by making the move, or by tapping the card for the move, or by pressing your switch at the right moment. Watch and listen; point to what I name.",
+    "Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Let's watch the class in the video. At pío, pío, pío, the chicks peep, so the children open and close their hands like little beaks. At cuando tienen hambre, when they are hungry, the children rub their tummies. At cuando tienen frío, when they are cold, they hug themselves and shiver. When we sing it, you take your turn by making the move, or by tapping the card for the move, or by pressing your switch at the right moment. Watch the picture; point to or look at what I name.",
+    "show it with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Children in many Spanish-speaking places sing Los pollitos dicen, the song about little chicks. Let's watch the class in the video. At pío, pío, pío, the chicks peep, so the children open and close their hands like little beaks. At cuando tienen hambre, when they are hungry, the children rub their tummies. At cuando tienen frío, when they are cold, they hug themselves and shiver. When we sing it, you take your turn by making the move, or by tapping the card for the move, or by pressing your switch at the right moment.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-guided", title: "Take a turn in a song or game: try it together",
@@ -473,10 +473,10 @@ const activities: Activity[] = [
     prompt: "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Which move or card is your turn right here? Hint: Pío is the sound the chicks make with their beaks.",
     choices: kChoices(["Hug yourself and shiver","Rub your tummy","Open and close your hands like little beaks"], 2),
   }, [
-    "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). One step at a time: I show one, then you try one.",
-    "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Point to it or say one word.",
-    "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, we are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Which move or card is your turn right here? One step at a time: I show one, then you try one.",
+    "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Which move or card is your turn right here? Point to it or say one word.",
+    "We are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Which move or card is your turn right here? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, we are singing Los pollitos dicen and we reach pío, pío, pío (peep, peep, peep). Which move or card is your turn right here? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-independent", title: "Take a turn in a song or game: your turn",
@@ -485,10 +485,10 @@ const activities: Activity[] = [
     prompt: "The song comes to cuando tienen frío (when they are cold). Which move do you make, or which card do you tap?",
     choices: kChoices(["Hug yourself and shiver","Open and close beak hands","Stomp your feet"], 0),
   }, [
-    "The song comes to cuando tienen frío (when they are cold). One step at a time: I show one, then you try one.",
-    "The song comes to cuando tienen frío (when they are cold). Point to it or say one word.",
-    "The song comes to cuando tienen frío (when they are cold). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, the song comes to cuando tienen frío (when they are cold). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The song comes to cuando tienen frío (when they are cold). Which move do you make, or which card do you tap? One step at a time: I show one, then you try one.",
+    "The song comes to cuando tienen frío (when they are cold). Which move do you make, or which card do you tap? Point to it or say one word.",
+    "The song comes to cuando tienen frío (when they are cold). Which move do you make, or which card do you tap? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, the song comes to cuando tienen frío (when they are cold). Which move do you make, or which card do you tap? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-match", title: "Take a turn in a song or game: match them up",
@@ -513,10 +513,10 @@ const activities: Activity[] = [
     prompt: "In the next verse we sing cuando tienen hambre (when they are hungry). Which card shows your part?",
     choices: kChoices(["The hug card","The tummy card","The beak card"], 1),
   }, [
-    "In the next verse we sing cuando tienen hambre (when they are hungry). One step at a time: I show one, then you try one.",
-    "In the next verse we sing cuando tienen hambre (when they are hungry). Point to it or say one word.",
-    "In the next verse we sing cuando tienen hambre (when they are hungry). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, in the next verse we sing cuando tienen hambre (when they are hungry). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the next verse we sing cuando tienen hambre (when they are hungry). Which card shows your part? One step at a time: I show one, then you try one.",
+    "In the next verse we sing cuando tienen hambre (when they are hungry). Which card shows your part? Point to it or say one word.",
+    "In the next verse we sing cuando tienen hambre (when they are hungry). Which card shows your part? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, in the next verse we sing cuando tienen hambre (when they are hungry). Which card shows your part? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-reteach", title: "Take a turn in a song or game: another way in",
@@ -524,10 +524,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-join-song-dance","steps"],
     prompt: "Let's learn one move at a time with the video paused. Pause on the children peeping: see their hands opening and shutting? Make a beak with me, open, shut, open, shut. That is the pío move. Play the video one line, pause again. Now they rub tummies, hungry. Rub with me, round and round. If arms are tired, you can tap the tummy card or press your switch when you see them rub. Play the next line: cold, hug and shiver. Now sing just pío, pío, pío and you do your beak.",
   }, [
-    "Let's learn one move at a time with the video paused. One idea at a time: I show one example, then we look at it again together.",
-    "Let's learn one move at a time with the video paused. Watch and listen; point to what I name.",
-    "Let's learn one move at a time with the video paused. Watch the picture; point to or look at what I name.",
-    "show it with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's learn one move at a time with the video paused. Pause on the children peeping: see their hands opening and shutting? Make a beak with me, open, shut, open, shut. That is the pío move. Play the video one line, pause again. Now they rub tummies, hungry. Rub with me, round and round. If arms are tired, you can tap the tummy card or press your switch when you see them rub. Play the next line: cold, hug and shiver. Now sing just pío, pío, pío and you do your beak. One idea at a time: I show one example, then we look at it again together.",
+    "Let's learn one move at a time with the video paused. Pause on the children peeping: see their hands opening and shutting? Make a beak with me, open, shut, open, shut. That is the pío move. Play the video one line, pause again. Now they rub tummies, hungry. Rub with me, round and round. If arms are tired, you can tap the tummy card or press your switch when you see them rub. Play the next line: cold, hug and shiver. Now sing just pío, pío, pío and you do your beak. Watch and listen; point to what I name.",
+    "Let's learn one move at a time with the video paused. Pause on the children peeping: see their hands opening and shutting? Make a beak with me, open, shut, open, shut. That is the pío move. Play the video one line, pause again. Now they rub tummies, hungry. Rub with me, round and round. If arms are tired, you can tap the tummy card or press your switch when you see them rub. Play the next line: cold, hug and shiver. Now sing just pío, pío, pío and you do your beak. Watch the picture; point to or look at what I name.",
+    "show it with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's learn one move at a time with the video paused. Pause on the children peeping: see their hands opening and shutting? Make a beak with me, open, shut, open, shut. That is the pío move. Play the video one line, pause again. Now they rub tummies, hungry. Rub with me, round and round. If arms are tired, you can tap the tummy card or press your switch when you see them rub. Play the next line: cold, hug and shiver. Now sing just pío, pío, pío and you do your beak.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-transfer", title: "Take a turn in a song or game: in the gym",
@@ -537,10 +537,10 @@ const activities: Activity[] = [
     prompt: "In the gym we try a game from the same video, La víbora de la mar (the sea snake). Two children make a bridge with their arms and the line walks under it. When the song says ¡Que se caigan! (let them fall!), the bridge drops. What is your turn when you hear that line?",
     choices: kChoices(["Keep walking in a circle","Duck down or lower your arms as the bridge falls","Open and close beak hands"], 1),
   }, [
-    "In the gym we try a game from the same video, La víbora de la mar (the sea snake). One step at a time: I show one, then you try one.",
-    "In the gym we try a game from the same video, La víbora de la mar (the sea snake). Point to it or say one word.",
-    "In the gym we try a game from the same video, La víbora de la mar (the sea snake). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, in the gym we try a game from the same video, La víbora de la mar (the sea snake). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the gym we try a game from the same video, La víbora de la mar (the sea snake). Two children make a bridge with their arms and the line walks under it. When the song says ¡Que se caigan! (let them fall!), the bridge drops. What is your turn when you hear that line? One step at a time: I show one, then you try one.",
+    "In the gym we try a game from the same video, La víbora de la mar (the sea snake). Two children make a bridge with their arms and the line walks under it. When the song says ¡Que se caigan! (let them fall!), the bridge drops. What is your turn when you hear that line? Point to it or say one word.",
+    "In the gym we try a game from the same video, La víbora de la mar (the sea snake). Two children make a bridge with their arms and the line walks under it. When the song says ¡Que se caigan! (let them fall!), the bridge drops. What is your turn when you hear that line? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, in the gym we try a game from the same video, La víbora de la mar (the sea snake). Two children make a bridge with their arms and the line walks under it. When the song says ¡Que se caigan! (let them fall!), the bridge drops. What is your turn when you hear that line? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-join-song-dance-show", title: "Take a turn in a song or game: show what you know",
@@ -550,10 +550,10 @@ const activities: Activity[] = [
     choices: kChoices(["Beak hands, then a shivery hug","Tummy rub, then beak hands","Shivery hug, then tummy rub"], 0),
     rubric: kRubric("showed or selected the actions at two points in a class performance of a song from another community after watching the demonstration", "Watches the performance, with no move, card tap or switch press at either song point.", "Shows the move at one of the two points on their own and at the other after the adult starts the move.", "Shows or selects the matching move at both song points, seated or standing, with no adult start."),
   }, [
-    "We perform Los pollitos dicen for the class next door. One step at a time: I show one, then you try one.",
-    "We perform Los pollitos dicen for the class next door. Point to it or say one word.",
-    "We perform Los pollitos dicen for the class next door. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, we perform Los pollitos dicen for the class next door. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We perform Los pollitos dicen for the class next door. Show your move or tap your card at pío, pío, pío and again at cuando tienen frío. Which pair of moves is right? One step at a time: I show one, then you try one.",
+    "We perform Los pollitos dicen for the class next door. Show your move or tap your card at pío, pío, pío and again at cuando tienen frío. Which pair of moves is right? Point to it or say one word.",
+    "We perform Los pollitos dicen for the class next door. Show your move or tap your card at pío, pío, pío and again at cuando tienen frío. Which pair of moves is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short video of a kindergarten class in Mexico singing Los pollitos dicen, and three move cards (beak, tummy, hug) on the table, we perform Los pollitos dicen for the class next door. Show your move or tap your card at pío, pío, pío and again at cuando tienen frío. Which pair of moves is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-instruction", title: "Match two objects used for the same job: watch and listen",
@@ -561,10 +561,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-match-culture-pictures","steps"],
     prompt: "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Each photo has a small label telling where it was taken. This one says Oaxaca: a round basket with a cloth, holding warm tortillas. This one says our town: a basket with a cloth, holding bread rolls. Both are for carrying food to the table, so they are a pair. The clue that helped me is the cloth over the top. I put the two photos together and point to the cloth.",
   }, [
-    "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. One idea at a time: I show one example, then we look at it again together.",
-    "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Watch and listen; point to what I name.",
-    "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Watch the picture; point to or look at what I name.",
-    "show it with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Each photo has a small label telling where it was taken. This one says Oaxaca: a round basket with a cloth, holding warm tortillas. This one says our town: a basket with a cloth, holding bread rolls. Both are for carrying food to the table, so they are a pair. The clue that helped me is the cloth over the top. I put the two photos together and point to the cloth. One idea at a time: I show one example, then we look at it again together.",
+    "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Each photo has a small label telling where it was taken. This one says Oaxaca: a round basket with a cloth, holding warm tortillas. This one says our town: a basket with a cloth, holding bread rolls. Both are for carrying food to the table, so they are a pair. The clue that helped me is the cloth over the top. I put the two photos together and point to the cloth. Watch and listen; point to what I name.",
+    "People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Each photo has a small label telling where it was taken. This one says Oaxaca: a round basket with a cloth, holding warm tortillas. This one says our town: a basket with a cloth, holding bread rolls. Both are for carrying food to the table, so they are a pair. The clue that helped me is the cloth over the top. I put the two photos together and point to the cloth. Watch the picture; point to or look at what I name.",
+    "show it with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: People everywhere do the same jobs, like serving food or keeping the sun off, but the things they use can look different. Each photo has a small label telling where it was taken. This one says Oaxaca: a round basket with a cloth, holding warm tortillas. This one says our town: a basket with a cloth, holding bread rolls. Both are for carrying food to the table, so they are a pair. The clue that helped me is the cloth over the top. I put the two photos together and point to the cloth.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-guided", title: "Match two objects used for the same job: try it together",
@@ -573,10 +573,10 @@ const activities: Activity[] = [
     prompt: "Here is the tortilla basket photo labeled Oaxaca. Which photo from our town goes with it because it does the same job, carrying food to the table? Hint: Look for something that also holds food and has a cloth over it.",
     choices: kChoices(["The bread basket with a cloth","The baseball cap","The plastic pitcher"], 0),
   }, [
-    "Here is the tortilla basket photo labeled Oaxaca. One step at a time: I show one, then you try one.",
-    "Here is the tortilla basket photo labeled Oaxaca. Point to it or say one word.",
-    "Here is the tortilla basket photo labeled Oaxaca. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, here is the tortilla basket photo labeled Oaxaca. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the tortilla basket photo labeled Oaxaca. Which photo from our town goes with it because it does the same job, carrying food to the table? One step at a time: I show one, then you try one.",
+    "Here is the tortilla basket photo labeled Oaxaca. Which photo from our town goes with it because it does the same job, carrying food to the table? Point to it or say one word.",
+    "Here is the tortilla basket photo labeled Oaxaca. Which photo from our town goes with it because it does the same job, carrying food to the table? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, here is the tortilla basket photo labeled Oaxaca. Which photo from our town goes with it because it does the same job, carrying food to the table? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-independent", title: "Match two objects used for the same job: your turn",
@@ -585,10 +585,10 @@ const activities: Activity[] = [
     prompt: "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Which photo from our town is its pair?",
     choices: kChoices(["The sombrero","The bread basket","The plastic pitcher with a handle and spout"], 2),
   }, [
-    "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). One step at a time: I show one, then you try one.",
-    "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Point to it or say one word.",
-    "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, this photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Which photo from our town is its pair? One step at a time: I show one, then you try one.",
+    "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Which photo from our town is its pair? Point to it or say one word.",
+    "This photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Which photo from our town is its pair? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, this photo labeled Guadalajara shows a clay jug with a handle and a spout for pouring agua (water). Which photo from our town is its pair? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-match", title: "Match two objects used for the same job: match them up",
@@ -614,10 +614,10 @@ const activities: Activity[] = [
     prompt: "You paired the sombrero from Puebla with the baseball cap from our town. Which detail would you point to as the clue that they do the same job?",
     choices: kChoices(["Both are red","Both have a brim that shades your face","Both are made of clay"], 1),
   }, [
-    "You paired the sombrero from Puebla with the baseball cap from our town. One step at a time: I show one, then you try one.",
-    "You paired the sombrero from Puebla with the baseball cap from our town. Point to it or say one word.",
-    "You paired the sombrero from Puebla with the baseball cap from our town. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, you paired the sombrero from Puebla with the baseball cap from our town. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You paired the sombrero from Puebla with the baseball cap from our town. Which detail would you point to as the clue that they do the same job? One step at a time: I show one, then you try one.",
+    "You paired the sombrero from Puebla with the baseball cap from our town. Which detail would you point to as the clue that they do the same job? Point to it or say one word.",
+    "You paired the sombrero from Puebla with the baseball cap from our town. Which detail would you point to as the clue that they do the same job? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, you paired the sombrero from Puebla with the baseball cap from our town. Which detail would you point to as the clue that they do the same job? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-reteach", title: "Match two objects used for the same job: another way in",
@@ -625,10 +625,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-match-culture-pictures","steps"],
     prompt: "Let's hold the real things instead of photos first. Here is a basket with a cloth, and here is a cup. Which one could carry rolls to the table? The basket, because the rolls fit inside. Now here is a second basket, a tortilla basket, with its own cloth. Put the two baskets side by side. Same job: carrying food. Touch the part that is the same on both: the cloth. Now look at the two photos of these baskets and put them together. You try: find the clue on the two hats.",
   }, [
-    "Let's hold the real things instead of photos first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold the real things instead of photos first. Watch and listen; point to what I name.",
-    "Let's hold the real things instead of photos first. Watch the picture; point to or look at what I name.",
-    "show it with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold the real things instead of photos first. Here is a basket with a cloth, and here is a cup. Which one could carry rolls to the table? The basket, because the rolls fit inside. Now here is a second basket, a tortilla basket, with its own cloth. Put the two baskets side by side. Same job: carrying food. Touch the part that is the same on both: the cloth. Now look at the two photos of these baskets and put them together. You try: find the clue on the two hats. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold the real things instead of photos first. Here is a basket with a cloth, and here is a cup. Which one could carry rolls to the table? The basket, because the rolls fit inside. Now here is a second basket, a tortilla basket, with its own cloth. Put the two baskets side by side. Same job: carrying food. Touch the part that is the same on both: the cloth. Now look at the two photos of these baskets and put them together. You try: find the clue on the two hats. Watch and listen; point to what I name.",
+    "Let's hold the real things instead of photos first. Here is a basket with a cloth, and here is a cup. Which one could carry rolls to the table? The basket, because the rolls fit inside. Now here is a second basket, a tortilla basket, with its own cloth. Put the two baskets side by side. Same job: carrying food. Touch the part that is the same on both: the cloth. Now look at the two photos of these baskets and put them together. You try: find the clue on the two hats. Watch the picture; point to or look at what I name.",
+    "show it with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold the real things instead of photos first. Here is a basket with a cloth, and here is a cup. Which one could carry rolls to the table? The basket, because the rolls fit inside. Now here is a second basket, a tortilla basket, with its own cloth. Put the two baskets side by side. Same job: carrying food. Touch the part that is the same on both: the cloth. Now look at the two photos of these baskets and put them together. You try: find the clue on the two hats.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-transfer", title: "Match two objects used for the same job: in the dress-up corner",
@@ -638,10 +638,10 @@ const activities: Activity[] = [
     prompt: "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Which two things do the same job, wrapping you warm, and what detail shows it?",
     choices: kChoices(["The rebozo and the winter scarf, both long and soft to wrap around you","The toy drum and the scarf, both round","The rebozo and the drum, both have patterns"], 0),
   }, [
-    "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. One step at a time: I show one, then you try one.",
-    "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Point to it or say one word.",
-    "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, in the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Which two things do the same job, wrapping you warm, and what detail shows it? One step at a time: I show one, then you try one.",
+    "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Which two things do the same job, wrapping you warm, and what detail shows it? Point to it or say one word.",
+    "In the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Which two things do the same job, wrapping you warm, and what detail shows it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, in the dress-up corner are real things, not photos: a rebozo, the long woven shawl from a Mexican market, a winter scarf, and a toy drum. Which two things do the same job, wrapping you warm, and what detail shows it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-match-culture-pictures-show", title: "Match two objects used for the same job: show what you know",
@@ -651,10 +651,10 @@ const activities: Activity[] = [
     choices: kChoices(["The jug and the pitcher, both with a spout for pouring","The sombrero and the bread basket, both round","The cap and the jug, both from our town"], 0),
     rubric: kRubric("paired two source-labeled photos by shared use and pointed to the detail that showed the match", "Puts photos together by color or by place label alone and does not point to a shared detail.", "Makes a true pair by use but names the detail only after the adult asks what is the same on both.", "Makes a true pair by use and points to the shared detail (spout, brim, cloth) with no adult question."),
   }, [
-    "Lay out the six labeled photos. One step at a time: I show one, then you try one.",
-    "Lay out the six labeled photos. Point to it or say one word.",
-    "Lay out the six labeled photos. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, lay out the six labeled photos. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Lay out the six labeled photos. Choose two that are used for the same job and point to the detail that helped you. Which answer is a true pair with a real clue? One step at a time: I show one, then you try one.",
+    "Lay out the six labeled photos. Choose two that are used for the same job and point to the detail that helped you. Which answer is a true pair with a real clue? Point to it or say one word.",
+    "Lay out the six labeled photos. Choose two that are used for the same job and point to the detail that helped you. Which answer is a true pair with a real clue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six labeled photos: tortilla basket (Oaxaca), bread basket (our town), clay jug (Guadalajara), plastic pitcher (our town), sombrero (Puebla), baseball cap (our town) on the table, lay out the six labeled photos. Choose two that are used for the same job and point to the detail that helped you. Which answer is a true pair with a real clue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-instruction", title: "Show your part in a class rhyme: watch and listen",
@@ -662,10 +662,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-perform-song-gestures","steps"],
     prompt: "Our class rhyme is Saco una manita, I take out a little hand. Everyone has a part at the cue points. Saco una manita: we bring one hand out from behind our back. La hago bailar: I make it dance, so the hand wiggles in the air. La cierro, la abro: I close it, I open it, a fist and then a star. Y la vuelvo a guardar: and I put it away again behind my back. You can take your part with the move, with a sign, by saying the words, or by pressing the button that says the line. All of those count.",
   }, [
-    "Our class rhyme is Saco una manita, I take out a little hand. One idea at a time: I show one example, then we look at it again together.",
-    "Our class rhyme is Saco una manita, I take out a little hand. Watch and listen; point to what I name.",
-    "Our class rhyme is Saco una manita, I take out a little hand. Watch the picture; point to or look at what I name.",
-    "show it with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our class rhyme is Saco una manita, I take out a little hand. Everyone has a part at the cue points. Saco una manita: we bring one hand out from behind our back. La hago bailar: I make it dance, so the hand wiggles in the air. La cierro, la abro: I close it, I open it, a fist and then a star. Y la vuelvo a guardar: and I put it away again behind my back. You can take your part with the move, with a sign, by saying the words, or by pressing the button that says the line. All of those count. One idea at a time: I show one example, then we look at it again together.",
+    "Our class rhyme is Saco una manita, I take out a little hand. Everyone has a part at the cue points. Saco una manita: we bring one hand out from behind our back. La hago bailar: I make it dance, so the hand wiggles in the air. La cierro, la abro: I close it, I open it, a fist and then a star. Y la vuelvo a guardar: and I put it away again behind my back. You can take your part with the move, with a sign, by saying the words, or by pressing the button that says the line. All of those count. Watch and listen; point to what I name.",
+    "Our class rhyme is Saco una manita, I take out a little hand. Everyone has a part at the cue points. Saco una manita: we bring one hand out from behind our back. La hago bailar: I make it dance, so the hand wiggles in the air. La cierro, la abro: I close it, I open it, a fist and then a star. Y la vuelvo a guardar: and I put it away again behind my back. You can take your part with the move, with a sign, by saying the words, or by pressing the button that says the line. All of those count. Watch the picture; point to or look at what I name.",
+    "show it with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our class rhyme is Saco una manita, I take out a little hand. Everyone has a part at the cue points. Saco una manita: we bring one hand out from behind our back. La hago bailar: I make it dance, so the hand wiggles in the air. La cierro, la abro: I close it, I open it, a fist and then a star. Y la vuelvo a guardar: and I put it away again behind my back. You can take your part with the move, with a sign, by saying the words, or by pressing the button that says the line. All of those count.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-guided", title: "Show your part in a class rhyme: try it together",
@@ -674,10 +674,10 @@ const activities: Activity[] = [
     prompt: "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? Hint: Bailar means dance. What does a dancing hand do?.",
     choices: kChoices(["Hide your hand behind your back","Wiggle your hand in the air, or press the dancing-line button","Make a fist and hold it still"], 1),
   }, [
-    "We say the rhyme together and reach la hago bailar (I make it dance). One step at a time: I show one, then you try one.",
-    "We say the rhyme together and reach la hago bailar (I make it dance). Point to it or say one word.",
-    "We say the rhyme together and reach la hago bailar (I make it dance). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, we say the rhyme together and reach la hago bailar (I make it dance). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? One step at a time: I show one, then you try one.",
+    "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? Point to it or say one word.",
+    "We say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, we say the rhyme together and reach la hago bailar (I make it dance). Which part do you give right here? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-independent", title: "Show your part in a class rhyme: your turn",
@@ -686,10 +686,10 @@ const activities: Activity[] = [
     prompt: "The rhyme comes to la cierro, la abro (I close it, I open it). What is your part at this cue?",
     choices: kChoices(["Fist, then open fingers wide, or sign close and open","Wave goodbye","Clap three times"], 0),
   }, [
-    "The rhyme comes to la cierro, la abro (I close it, I open it). One step at a time: I show one, then you try one.",
-    "The rhyme comes to la cierro, la abro (I close it, I open it). Point to it or say one word.",
-    "The rhyme comes to la cierro, la abro (I close it, I open it). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, the rhyme comes to la cierro, la abro (I close it, I open it). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The rhyme comes to la cierro, la abro (I close it, I open it). What is your part at this cue? One step at a time: I show one, then you try one.",
+    "The rhyme comes to la cierro, la abro (I close it, I open it). What is your part at this cue? Point to it or say one word.",
+    "The rhyme comes to la cierro, la abro (I close it, I open it). What is your part at this cue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, the rhyme comes to la cierro, la abro (I close it, I open it). What is your part at this cue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-match", title: "Show your part in a class rhyme: match them up",
@@ -715,10 +715,10 @@ const activities: Activity[] = [
     prompt: "We are at the last line, y la vuelvo a guardar (and I put it away again). Which part shows your turn, with your hand, a sign, a word or your button?",
     choices: kChoices(["Wiggle your hand high","Clap with a friend","Hide your hand behind your back or in the hiding box"], 2),
   }, [
-    "We are at the last line, y la vuelvo a guardar (and I put it away again). One step at a time: I show one, then you try one.",
-    "We are at the last line, y la vuelvo a guardar (and I put it away again). Point to it or say one word.",
-    "We are at the last line, y la vuelvo a guardar (and I put it away again). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, we are at the last line, y la vuelvo a guardar (and I put it away again). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are at the last line, y la vuelvo a guardar (and I put it away again). Which part shows your turn, with your hand, a sign, a word or your button? One step at a time: I show one, then you try one.",
+    "We are at the last line, y la vuelvo a guardar (and I put it away again). Which part shows your turn, with your hand, a sign, a word or your button? Point to it or say one word.",
+    "We are at the last line, y la vuelvo a guardar (and I put it away again). Which part shows your turn, with your hand, a sign, a word or your button? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, we are at the last line, y la vuelvo a guardar (and I put it away again). Which part shows your turn, with your hand, a sign, a word or your button? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-reteach", title: "Show your part in a class rhyme: another way in",
@@ -726,10 +726,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-perform-song-gestures","steps"],
     prompt: "Let's do the rhyme with only one hand and the hiding box. Hand in the box: that is our back. Saco una manita: hand comes out of the box. Make it bailar, dance: wiggle, wiggle. Cierro: squeeze it shut. Abro: fingers open like a star. Guardar: back in the box. Again, and this time I will stop before each cue so you can show me the part. Saco una... Good. If your hand is resting today, press the button or nod at each stop and I will move the hand. Now you lead the dance part.",
   }, [
-    "Let's do the rhyme with only one hand and the hiding box. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do the rhyme with only one hand and the hiding box. Watch and listen; point to what I name.",
-    "Let's do the rhyme with only one hand and the hiding box. Watch the picture; point to or look at what I name.",
-    "show it with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do the rhyme with only one hand and the hiding box. Hand in the box: that is our back. Saco una manita: hand comes out of the box. Make it bailar, dance: wiggle, wiggle. Cierro: squeeze it shut. Abro: fingers open like a star. Guardar: back in the box. Again, and this time I will stop before each cue so you can show me the part. Saco una... Good. If your hand is resting today, press the button or nod at each stop and I will move the hand. Now you lead the dance part. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do the rhyme with only one hand and the hiding box. Hand in the box: that is our back. Saco una manita: hand comes out of the box. Make it bailar, dance: wiggle, wiggle. Cierro: squeeze it shut. Abro: fingers open like a star. Guardar: back in the box. Again, and this time I will stop before each cue so you can show me the part. Saco una... Good. If your hand is resting today, press the button or nod at each stop and I will move the hand. Now you lead the dance part. Watch and listen; point to what I name.",
+    "Let's do the rhyme with only one hand and the hiding box. Hand in the box: that is our back. Saco una manita: hand comes out of the box. Make it bailar, dance: wiggle, wiggle. Cierro: squeeze it shut. Abro: fingers open like a star. Guardar: back in the box. Again, and this time I will stop before each cue so you can show me the part. Saco una... Good. If your hand is resting today, press the button or nod at each stop and I will move the hand. Now you lead the dance part. Watch the picture; point to or look at what I name.",
+    "show it with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do the rhyme with only one hand and the hiding box. Hand in the box: that is our back. Saco una manita: hand comes out of the box. Make it bailar, dance: wiggle, wiggle. Cierro: squeeze it shut. Abro: fingers open like a star. Guardar: back in the box. Again, and this time I will stop before each cue so you can show me the part. Saco una... Good. If your hand is resting today, press the button or nod at each stop and I will move the hand. Now you lead the dance part.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-transfer", title: "Show your part in a class rhyme: at family sharing time",
@@ -739,10 +739,10 @@ const activities: Activity[] = [
     prompt: "Families have come to watch. We perform Saco una manita for them, and this time you choose your way: move, sign, voice or button. At la hago bailar, what do you give the audience?",
     choices: kChoices(["Your dancing hand, a dance sign, the words, or the button line","A hidden hand behind your back","A long rest with no part"], 0),
   }, [
-    "Families have come to watch. One step at a time: I show one, then you try one.",
-    "Families have come to watch. Point to it or say one word.",
-    "Families have come to watch. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, families have come to watch. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Families have come to watch. We perform Saco una manita for them, and this time you choose your way: move, sign, voice or button. At la hago bailar, what do you give the audience? One step at a time: I show one, then you try one.",
+    "Families have come to watch. We perform Saco una manita for them, and this time you choose your way: move, sign, voice or button. At la hago bailar, what do you give the audience? Point to it or say one word.",
+    "Families have come to watch. We perform Saco una manita for them, and this time you choose your way: move, sign, voice or button. At la hago bailar, what do you give the audience? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, families have come to watch. We perform Saco una manita for them, and this time you choose your way: move, sign, voice or button. At la hago bailar, what do you give the audience? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-perform-song-gestures-show", title: "Show your part in a class rhyme: show what you know",
@@ -752,10 +752,10 @@ const activities: Activity[] = [
     choices: kChoices(["Hide the hand, then wiggle it","Wiggle the hand, then fist and open","Fist and open, then hide the hand"], 1),
     rubric: kRubric("delivered or selected the matching gesture, sign or line at two modeled cue points of a familiar Spanish rhyme", "Enjoys the rhyme but gives no move, sign, word or button press at either cue point.", "Gives the part at one cue point on their own and at the other after the adult starts the move or taps the button.", "Gives a matching part at both cue points in their own way, with no adult start."),
   }, [
-    "We say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. One step at a time: I show one, then you try one.",
-    "We say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Point to it or say one word.",
-    "We say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, we say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Give your part at each stop in your own way. Which pair is right? One step at a time: I show one, then you try one.",
+    "We say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Give your part at each stop in your own way. Which pair is right? Point to it or say one word.",
+    "We say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Give your part at each stop in your own way. Which pair is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class rhyme card for Saco una manita, a talk button that plays the line la hago bailar, and a hiding box on the table, we say the whole rhyme and I stop at two cue points: la hago bailar and la cierro, la abro. Give your part at each stop in your own way. Which pair is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-instruction", title: "Choose the picture a speaker names: watch and listen",
@@ -763,10 +763,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-point-named-pictures","steps"],
     prompt: "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Here are three animal cards: a cat, a dog and a bird. Listen: gato. Gato is cat. The dog and the bird are animals too, but the word I heard was gato, so I point to the cat. Now three face cards: nose, mouth, ear. Listen: la nariz. Nariz is nose. I point to the nose card. The word tells me which one; the picture shows me I was right.",
   }, [
-    "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. One idea at a time: I show one example, then we look at it again together.",
-    "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Watch and listen; point to what I name.",
-    "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Here are three animal cards: a cat, a dog and a bird. Listen: gato. Gato is cat. The dog and the bird are animals too, but the word I heard was gato, so I point to the cat. Now three face cards: nose, mouth, ear. Listen: la nariz. Nariz is nose. I point to the nose card. The word tells me which one; the picture shows me I was right. One idea at a time: I show one example, then we look at it again together.",
+    "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Here are three animal cards: a cat, a dog and a bird. Listen: gato. Gato is cat. The dog and the bird are animals too, but the word I heard was gato, so I point to the cat. Now three face cards: nose, mouth, ear. Listen: la nariz. Nariz is nose. I point to the nose card. The word tells me which one; the picture shows me I was right. Watch and listen; point to what I name.",
+    "When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Here are three animal cards: a cat, a dog and a bird. Listen: gato. Gato is cat. The dog and the bird are animals too, but the word I heard was gato, so I point to the cat. Now three face cards: nose, mouth, ear. Listen: la nariz. Nariz is nose. I point to the nose card. The word tells me which one; the picture shows me I was right. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When you hear a Spanish word you know, you can find its picture, even when the other pictures are almost the same kind of thing. Here are three animal cards: a cat, a dog and a bird. Listen: gato. Gato is cat. The dog and the bird are animals too, but the word I heard was gato, so I point to the cat. Now three face cards: nose, mouth, ear. Listen: la nariz. Nariz is nose. I point to the nose card. The word tells me which one; the picture shows me I was right.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-guided", title: "Choose the picture a speaker names: try it together",
@@ -775,10 +775,10 @@ const activities: Activity[] = [
     prompt: "Three animal cards are out: a cat, a dog and a bird. Lingua says: perro. Perro means dog. Which card do you point to? Hint: Perro is the animal that barks and wags its tail.",
     choices: kChoices(["The bird card","The cat card","The dog card"], 2),
   }, [
-    "Three animal cards are out: a cat, a dog and a bird. One step at a time: I show one, then you try one.",
-    "Three animal cards are out: a cat, a dog and a bird. Point to it or say one word.",
-    "Three animal cards are out: a cat, a dog and a bird. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, three animal cards are out: a cat, a dog and a bird. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three animal cards are out: a cat, a dog and a bird. Lingua says: perro. Perro means dog. Which card do you point to? One step at a time: I show one, then you try one.",
+    "Three animal cards are out: a cat, a dog and a bird. Lingua says: perro. Perro means dog. Which card do you point to? Point to it or say one word.",
+    "Three animal cards are out: a cat, a dog and a bird. Lingua says: perro. Perro means dog. Which card do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, three animal cards are out: a cat, a dog and a bird. Lingua says: perro. Perro means dog. Which card do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-independent", title: "Choose the picture a speaker names: your turn",
@@ -787,10 +787,10 @@ const activities: Activity[] = [
     prompt: "Three crayon cards show blue, red and green. Lingua says: verde (green). Tap the card that matches the word.",
     choices: kChoices(["The green crayon card","The blue crayon card","The red crayon card"], 0),
   }, [
-    "Three crayon cards show blue, red and green. One step at a time: I show one, then you try one.",
-    "Three crayon cards show blue, red and green. Point to it or say one word.",
-    "Three crayon cards show blue, red and green. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, three crayon cards show blue, red and green. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three crayon cards show blue, red and green. Lingua says: verde (green). Tap the card that matches the word. One step at a time: I show one, then you try one.",
+    "Three crayon cards show blue, red and green. Lingua says: verde (green). Tap the card that matches the word. Point to it or say one word.",
+    "Three crayon cards show blue, red and green. Lingua says: verde (green). Tap the card that matches the word. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, three crayon cards show blue, red and green. Lingua says: verde (green). Tap the card that matches the word. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-match", title: "Choose the picture a speaker names: match them up",
@@ -816,10 +816,10 @@ const activities: Activity[] = [
     prompt: "Three face cards are out: a nose, a mouth and an ear. Lingua says: la nariz (the nose). Which card is the one you heard?",
     choices: kChoices(["The ear card","The nose card","The mouth card"], 1),
   }, [
-    "Three face cards are out: a nose, a mouth and an ear. One step at a time: I show one, then you try one.",
-    "Three face cards are out: a nose, a mouth and an ear. Point to it or say one word.",
-    "Three face cards are out: a nose, a mouth and an ear. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, three face cards are out: a nose, a mouth and an ear. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three face cards are out: a nose, a mouth and an ear. Lingua says: la nariz (the nose). Which card is the one you heard? One step at a time: I show one, then you try one.",
+    "Three face cards are out: a nose, a mouth and an ear. Lingua says: la nariz (the nose). Which card is the one you heard? Point to it or say one word.",
+    "Three face cards are out: a nose, a mouth and an ear. Lingua says: la nariz (the nose). Which card is the one you heard? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, three face cards are out: a nose, a mouth and an ear. Lingua says: la nariz (the nose). Which card is the one you heard? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-reteach", title: "Choose the picture a speaker names: another way in",
@@ -827,10 +827,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-point-named-pictures","steps"],
     prompt: "Let's start with two cards and our own bodies. Touch your nose. In Spanish, nariz. Touch your mouth: boca. Now the two cards: nose picture, mouth picture. I say boca; you touch your own mouth first, then point to the same part on a card. Good, the mouth card. Now I add the ear card so there are three. I say nariz. Touch your nose, then find it on a card. The word stays the same even when there are more cards. You try the next word.",
   }, [
-    "Let's start with two cards and our own bodies. One idea at a time: I show one example, then we look at it again together.",
-    "Let's start with two cards and our own bodies. Watch and listen; point to what I name.",
-    "Let's start with two cards and our own bodies. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's start with two cards and our own bodies. Touch your nose. In Spanish, nariz. Touch your mouth: boca. Now the two cards: nose picture, mouth picture. I say boca; you touch your own mouth first, then point to the same part on a card. Good, the mouth card. Now I add the ear card so there are three. I say nariz. Touch your nose, then find it on a card. The word stays the same even when there are more cards. You try the next word. One idea at a time: I show one example, then we look at it again together.",
+    "Let's start with two cards and our own bodies. Touch your nose. In Spanish, nariz. Touch your mouth: boca. Now the two cards: nose picture, mouth picture. I say boca; you touch your own mouth first, then point to the same part on a card. Good, the mouth card. Now I add the ear card so there are three. I say nariz. Touch your nose, then find it on a card. The word stays the same even when there are more cards. You try the next word. Watch and listen; point to what I name.",
+    "Let's start with two cards and our own bodies. Touch your nose. In Spanish, nariz. Touch your mouth: boca. Now the two cards: nose picture, mouth picture. I say boca; you touch your own mouth first, then point to the same part on a card. Good, the mouth card. Now I add the ear card so there are three. I say nariz. Touch your nose, then find it on a card. The word stays the same even when there are more cards. You try the next word. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's start with two cards and our own bodies. Touch your nose. In Spanish, nariz. Touch your mouth: boca. Now the two cards: nose picture, mouth picture. I say boca; you touch your own mouth first, then point to the same part on a card. Good, the mouth card. Now I add the ear card so there are three. I say nariz. Touch your nose, then find it on a card. The word stays the same even when there are more cards. You try the next word.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-transfer", title: "Choose the picture a speaker names: with a Spanish picture book",
@@ -840,10 +840,10 @@ const activities: Activity[] = [
     prompt: "We open a picture book in Spanish. One page shows a farm with a cow, a dog and a hen. Lingua reads: ¿Dónde está el perro? (Where is the dog?). Which animal on the page do you point to?",
     choices: kChoices(["The hen","The cow","The dog"], 2),
   }, [
-    "We open a picture book in Spanish. One step at a time: I show one, then you try one.",
-    "We open a picture book in Spanish. Point to it or say one word.",
-    "We open a picture book in Spanish. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, we open a picture book in Spanish. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We open a picture book in Spanish. One page shows a farm with a cow, a dog and a hen. Lingua reads: ¿Dónde está el perro? (Where is the dog?). Which animal on the page do you point to? One step at a time: I show one, then you try one.",
+    "We open a picture book in Spanish. One page shows a farm with a cow, a dog and a hen. Lingua reads: ¿Dónde está el perro? (Where is the dog?). Which animal on the page do you point to? Point to it or say one word.",
+    "We open a picture book in Spanish. One page shows a farm with a cow, a dog and a hen. Lingua reads: ¿Dónde está el perro? (Where is the dog?). Which animal on the page do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, we open a picture book in Spanish. One page shows a farm with a cow, a dog and a hen. Lingua reads: ¿Dónde está el perro? (Where is the dog?). Which animal on the page do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-point-named-pictures-show", title: "Choose the picture a speaker names: show what you know",
@@ -853,10 +853,10 @@ const activities: Activity[] = [
     choices: kChoices(["The bird card, then the blue card","The cat card, then the red card","The dog card, then the green card"], 0),
     rubric: kRubric("heard a familiar Spanish word and pointed to its picture from a set that included two related choices", "Points to the first card or a favorite card whatever word is said, or waits for the English word.", "Points to the right picture for one set on their own and for the other set after the adult gives the English word.", "Points to the named picture in both sets from the Spanish word alone, with related pictures beside it."),
   }, [
-    "Lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). One step at a time: I show one, then you try one.",
-    "Lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Point to it or say one word.",
-    "Lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Then three colors: blue, red and green, and says: azul (blue). Which two cards do you point to? One step at a time: I show one, then you try one.",
+    "Lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Then three colors: blue, red and green, and says: azul (blue). Which two cards do you point to? Point to it or say one word.",
+    "Lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Then three colors: blue, red and green, and says: azul (blue). Which two cards do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards in three sets: animals (cat, dog, bird), colors (blue, red, green), and face parts (nose, mouth, ear) on the table, lingua lays out three cards: a cat, a dog and a bird, and says: pájaro (bird). Then three colors: blue, red and green, and says: azul (blue). Which two cards do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-instruction", title: "Share a favorite picture with the class: watch and listen",
@@ -864,10 +864,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-show-name-favorite","steps"],
     prompt: "At sharing time you can show the class something you like and tell its name in Spanish. I look in the basket and pick my favorite. I love this yellow card. I hold it up high so everyone can see the picture, and I give its name: amarillo. Amarillo means yellow. I can say it, I can sign yellow, or I can press the amarillo button while I hold up the card. The picture and the name go together, like a card and its envelope. Then I say gracias, thank you, and pass the basket to the next friend.",
   }, [
-    "At sharing time you can show the class something you like and tell its name in Spanish. One idea at a time: I show one example, then we look at it again together.",
-    "At sharing time you can show the class something you like and tell its name in Spanish. Watch and listen; point to what I name.",
-    "At sharing time you can show the class something you like and tell its name in Spanish. Watch the picture; point to or look at what I name.",
-    "show it with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "At sharing time you can show the class something you like and tell its name in Spanish. I look in the basket and pick my favorite. I love this yellow card. I hold it up high so everyone can see the picture, and I give its name: amarillo. Amarillo means yellow. I can say it, I can sign yellow, or I can press the amarillo button while I hold up the card. The picture and the name go together, like a card and its envelope. Then I say gracias, thank you, and pass the basket to the next friend. One idea at a time: I show one example, then we look at it again together.",
+    "At sharing time you can show the class something you like and tell its name in Spanish. I look in the basket and pick my favorite. I love this yellow card. I hold it up high so everyone can see the picture, and I give its name: amarillo. Amarillo means yellow. I can say it, I can sign yellow, or I can press the amarillo button while I hold up the card. The picture and the name go together, like a card and its envelope. Then I say gracias, thank you, and pass the basket to the next friend. Watch and listen; point to what I name.",
+    "At sharing time you can show the class something you like and tell its name in Spanish. I look in the basket and pick my favorite. I love this yellow card. I hold it up high so everyone can see the picture, and I give its name: amarillo. Amarillo means yellow. I can say it, I can sign yellow, or I can press the amarillo button while I hold up the card. The picture and the name go together, like a card and its envelope. Then I say gracias, thank you, and pass the basket to the next friend. Watch the picture; point to or look at what I name.",
+    "show it with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: At sharing time you can show the class something you like and tell its name in Spanish. I look in the basket and pick my favorite. I love this yellow card. I hold it up high so everyone can see the picture, and I give its name: amarillo. Amarillo means yellow. I can say it, I can sign yellow, or I can press the amarillo button while I hold up the card. The picture and the name go together, like a card and its envelope. Then I say gracias, thank you, and pass the basket to the next friend.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-guided", title: "Share a favorite picture with the class: try it together",
@@ -876,10 +876,10 @@ const activities: Activity[] = [
     prompt: "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? Hint: Look at your picture. Is it a cat, a dog or a color?.",
     choices: kChoices(["Gato (cat)","Perro (dog)","Azul (blue)"], 1),
   }, [
-    "You picked the dog card as your favorite and you are holding it up for the class. One step at a time: I show one, then you try one.",
-    "You picked the dog card as your favorite and you are holding it up for the class. Point to it or say one word.",
-    "You picked the dog card as your favorite and you are holding it up for the class. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, you picked the dog card as your favorite and you are holding it up for the class. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? One step at a time: I show one, then you try one.",
+    "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? Point to it or say one word.",
+    "You picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, you picked the dog card as your favorite and you are holding it up for the class. Which talk button or name goes with the picture you are showing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-independent", title: "Share a favorite picture with the class: your turn",
@@ -888,10 +888,10 @@ const activities: Activity[] = [
     prompt: "A friend in the sharing chair holds up the blue card and says azul. Now it is your turn, and you choose the red card. Which name do you say, sign or press while you hold it up?",
     choices: kChoices(["Azul (blue)","Amarillo (yellow)","Rojo (red)"], 2),
   }, [
-    "A friend in the sharing chair holds up the blue card and says azul. One step at a time: I show one, then you try one.",
-    "A friend in the sharing chair holds up the blue card and says azul. Point to it or say one word.",
-    "A friend in the sharing chair holds up the blue card and says azul. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, a friend in the sharing chair holds up the blue card and says azul. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend in the sharing chair holds up the blue card and says azul. Now it is your turn, and you choose the red card. Which name do you say, sign or press while you hold it up? One step at a time: I show one, then you try one.",
+    "A friend in the sharing chair holds up the blue card and says azul. Now it is your turn, and you choose the red card. Which name do you say, sign or press while you hold it up? Point to it or say one word.",
+    "A friend in the sharing chair holds up the blue card and says azul. Now it is your turn, and you choose the red card. Which name do you say, sign or press while you hold it up? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, a friend in the sharing chair holds up the blue card and says azul. Now it is your turn, and you choose the red card. Which name do you say, sign or press while you hold it up? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-match", title: "Share a favorite picture with the class: match them up",
@@ -917,10 +917,10 @@ const activities: Activity[] = [
     prompt: "You are in the sharing chair holding the cat card up high. You press a button on the talk board. Which button tells the class the name of your favorite?",
     choices: kChoices(["The gato button","The perro button","The rojo button"], 0),
   }, [
-    "You are in the sharing chair holding the cat card up high. One step at a time: I show one, then you try one.",
-    "You are in the sharing chair holding the cat card up high. Point to it or say one word.",
-    "You are in the sharing chair holding the cat card up high. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, you are in the sharing chair holding the cat card up high. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are in the sharing chair holding the cat card up high. You press a button on the talk board. Which button tells the class the name of your favorite? One step at a time: I show one, then you try one.",
+    "You are in the sharing chair holding the cat card up high. You press a button on the talk board. Which button tells the class the name of your favorite? Point to it or say one word.",
+    "You are in the sharing chair holding the cat card up high. You press a button on the talk board. Which button tells the class the name of your favorite? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, you are in the sharing chair holding the cat card up high. You press a button on the talk board. Which button tells the class the name of your favorite? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-reteach", title: "Share a favorite picture with the class: another way in",
@@ -928,10 +928,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-show-name-favorite","steps"],
     prompt: "Let's practice with just me before the whole class. Pick any card you like from the basket. You picked the bird. Hold it up so I can see it; a little lift is enough. Now its name. I will say it first: pájaro. You can say it with me, or make a flapping sign, or press the pájaro button while the card is up. Any one of those is your name for it. Card up, name out. Let's do it once more with the same card so it feels easy, then you choose a second favorite.",
   }, [
-    "Let's practice with just me before the whole class. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice with just me before the whole class. Watch and listen; point to what I name.",
-    "Let's practice with just me before the whole class. Watch the picture; point to or look at what I name.",
-    "show it with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice with just me before the whole class. Pick any card you like from the basket. You picked the bird. Hold it up so I can see it; a little lift is enough. Now its name. I will say it first: pájaro. You can say it with me, or make a flapping sign, or press the pájaro button while the card is up. Any one of those is your name for it. Card up, name out. Let's do it once more with the same card so it feels easy, then you choose a second favorite. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice with just me before the whole class. Pick any card you like from the basket. You picked the bird. Hold it up so I can see it; a little lift is enough. Now its name. I will say it first: pájaro. You can say it with me, or make a flapping sign, or press the pájaro button while the card is up. Any one of those is your name for it. Card up, name out. Let's do it once more with the same card so it feels easy, then you choose a second favorite. Watch and listen; point to what I name.",
+    "Let's practice with just me before the whole class. Pick any card you like from the basket. You picked the bird. Hold it up so I can see it; a little lift is enough. Now its name. I will say it first: pájaro. You can say it with me, or make a flapping sign, or press the pájaro button while the card is up. Any one of those is your name for it. Card up, name out. Let's do it once more with the same card so it feels easy, then you choose a second favorite. Watch the picture; point to or look at what I name.",
+    "show it with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice with just me before the whole class. Pick any card you like from the basket. You picked the bird. Hold it up so I can see it; a little lift is enough. Now its name. I will say it first: pájaro. You can say it with me, or make a flapping sign, or press the pájaro button while the card is up. Any one of those is your name for it. Card up, name out. Let's do it once more with the same card so it feels easy, then you choose a second favorite.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-transfer", title: "Share a favorite picture with the class: at the hallway display",
@@ -941,10 +941,10 @@ const activities: Activity[] = [
     prompt: "Our favorites are going on the hallway wall for other classes to see. You tape up your blue card and record its name on the little speaker button next to it. What do you record or choose for the button?",
     choices: kChoices(["Rojo (red)","Azul (blue)","Gato (cat)"], 1),
   }, [
-    "Our favorites are going on the hallway wall for other classes to see. One step at a time: I show one, then you try one.",
-    "Our favorites are going on the hallway wall for other classes to see. Point to it or say one word.",
-    "Our favorites are going on the hallway wall for other classes to see. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, our favorites are going on the hallway wall for other classes to see. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Our favorites are going on the hallway wall for other classes to see. You tape up your blue card and record its name on the little speaker button next to it. What do you record or choose for the button? One step at a time: I show one, then you try one.",
+    "Our favorites are going on the hallway wall for other classes to see. You tape up your blue card and record its name on the little speaker button next to it. What do you record or choose for the button? Point to it or say one word.",
+    "Our favorites are going on the hallway wall for other classes to see. You tape up your blue card and record its name on the little speaker button next to it. What do you record or choose for the button? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, our favorites are going on the hallway wall for other classes to see. You tape up your blue card and record its name on the little speaker button next to it. What do you record or choose for the button? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-show-name-favorite-show", title: "Share a favorite picture with the class: show what you know",
@@ -954,10 +954,10 @@ const activities: Activity[] = [
     choices: kChoices(["Perro (dog)","Rojo (red)","Amarillo (yellow)"], 2),
     rubric: kRubric("chose a favorite animal or color picture and paired it with its Spanish name by voice, sign or AAC while showing the image", "Holds up a card or presses a button, but not both together, or picks a name that does not match the picture.", "Holds up the card and gives the matching name after the adult says the first sound or points to the button.", "Holds up the chosen card and gives its matching Spanish name in their own way with no adult cue."),
   }, [
-    "Choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. One step at a time: I show one, then you try one.",
-    "Choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. Point to it or say one word.",
-    "Choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. If you chose the yellow card, which name goes with it? One step at a time: I show one, then you try one.",
+    "Choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. If you chose the yellow card, which name goes with it? Point to it or say one word.",
+    "Choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. If you chose the yellow card, which name goes with it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of favorite cards (cat, dog, bird, red, blue, yellow), the sharing chair, and a talk board with the six Spanish names on the table, choose your favorite card from the basket, hold it up for the class, and give its Spanish name by voice, sign or button. If you chose the yellow card, which name goes with it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-instruction", title: "Tag a place where you notice the language: watch and listen",
@@ -965,10 +965,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-spot-language-around","steps"],
     prompt: "Spanish is not only in our classroom. It is around our town, if we look and listen. Here is a photo from our walk: the grocery store door with a sign that says Bienvenidos, which means welcome. That is Spanish in a real place. I put a star sticker on the sign and then I find the location card that shows where it was: the grocery store card. Here is another: a cereal box in a kitchen that says Abre aquí, open here. Sticker on the words, match to the kitchen card. Find the Spanish, then find the place.",
   }, [
-    "Spanish is not only in our classroom. One idea at a time: I show one example, then we look at it again together.",
-    "Spanish is not only in our classroom. Watch and listen; point to what I name.",
-    "Spanish is not only in our classroom. Watch the picture; point to or look at what I name.",
-    "show it with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Spanish is not only in our classroom. It is around our town, if we look and listen. Here is a photo from our walk: the grocery store door with a sign that says Bienvenidos, which means welcome. That is Spanish in a real place. I put a star sticker on the sign and then I find the location card that shows where it was: the grocery store card. Here is another: a cereal box in a kitchen that says Abre aquí, open here. Sticker on the words, match to the kitchen card. Find the Spanish, then find the place. One idea at a time: I show one example, then we look at it again together.",
+    "Spanish is not only in our classroom. It is around our town, if we look and listen. Here is a photo from our walk: the grocery store door with a sign that says Bienvenidos, which means welcome. That is Spanish in a real place. I put a star sticker on the sign and then I find the location card that shows where it was: the grocery store card. Here is another: a cereal box in a kitchen that says Abre aquí, open here. Sticker on the words, match to the kitchen card. Find the Spanish, then find the place. Watch and listen; point to what I name.",
+    "Spanish is not only in our classroom. It is around our town, if we look and listen. Here is a photo from our walk: the grocery store door with a sign that says Bienvenidos, which means welcome. That is Spanish in a real place. I put a star sticker on the sign and then I find the location card that shows where it was: the grocery store card. Here is another: a cereal box in a kitchen that says Abre aquí, open here. Sticker on the words, match to the kitchen card. Find the Spanish, then find the place. Watch the picture; point to or look at what I name.",
+    "show it with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Spanish is not only in our classroom. It is around our town, if we look and listen. Here is a photo from our walk: the grocery store door with a sign that says Bienvenidos, which means welcome. That is Spanish in a real place. I put a star sticker on the sign and then I find the location card that shows where it was: the grocery store card. Here is another: a cereal box in a kitchen that says Abre aquí, open here. Sticker on the words, match to the kitchen card. Find the Spanish, then find the place.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-guided", title: "Tag a place where you notice the language: try it together",
@@ -977,10 +977,10 @@ const activities: Activity[] = [
     prompt: "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? Hint: Look at the shopping carts. Where do we push carts?.",
     choices: kChoices(["The playground card","The grocery store card","The bus stop card"], 1),
   }, [
-    "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. One step at a time: I show one, then you try one.",
-    "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. Point to it or say one word.",
-    "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, this photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? One step at a time: I show one, then you try one.",
+    "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? Point to it or say one word.",
+    "This photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, this photo shows shelves of fruit under a sign that says Frutas (fruit), with shopping carts nearby. You put your sticker on the sign. Which location card does this photo match? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-independent", title: "Tag a place where you notice the language: your turn",
@@ -989,10 +989,10 @@ const activities: Activity[] = [
     prompt: "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Where did we hear this Spanish?",
     choices: kChoices(["In the kitchen","At the bus stop","On the playground"], 2),
   }, [
-    "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. One step at a time: I show one, then you try one.",
-    "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Point to it or say one word.",
-    "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Where did we hear this Spanish? One step at a time: I show one, then you try one.",
+    "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Where did we hear this Spanish? Point to it or say one word.",
+    "Listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Where did we hear this Spanish? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, listen to this recording from our walk: children laughing and counting uno, dos, tres, with a swing creaking. Where did we hear this Spanish? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-match", title: "Tag a place where you notice the language: match them up",
@@ -1018,10 +1018,10 @@ const activities: Activity[] = [
     prompt: "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. You tag the words with your sticker. Which location card goes with it?",
     choices: kChoices(["The kitchen card","The grocery store card","The playground card"], 0),
   }, [
-    "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. One step at a time: I show one, then you try one.",
-    "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. Point to it or say one word.",
-    "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. You tag the words with your sticker. Which location card goes with it? One step at a time: I show one, then you try one.",
+    "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. You tag the words with your sticker. Which location card goes with it? Point to it or say one word.",
+    "Here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. You tag the words with your sticker. Which location card goes with it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, here is a photo of a table with a juice box that says Jugo de manzana (apple juice) next to a toaster. You tag the words with your sticker. Which location card goes with it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-reteach", title: "Tag a place where you notice the language: another way in",
@@ -1029,10 +1029,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-world-languages-k-spot-language-around","steps"],
     prompt: "Let's use one photo and two cards. Look at this photo of the bus with the word Salida on its door. Salida means exit. First job: find the Spanish word. Put your finger on the letters. Now press your sticker there. Second job: where is this? Here are two cards, a bus stop and a kitchen. Is there a bus in a kitchen? No. Slide the photo over to the bus stop card. Sticker, then place. Now you try with the cereal box photo and these two cards.",
   }, [
-    "Let's use one photo and two cards. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use one photo and two cards. Watch and listen; point to what I name.",
-    "Let's use one photo and two cards. Watch the picture; point to or look at what I name.",
-    "show it with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use one photo and two cards. Look at this photo of the bus with the word Salida on its door. Salida means exit. First job: find the Spanish word. Put your finger on the letters. Now press your sticker there. Second job: where is this? Here are two cards, a bus stop and a kitchen. Is there a bus in a kitchen? No. Slide the photo over to the bus stop card. Sticker, then place. Now you try with the cereal box photo and these two cards. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use one photo and two cards. Look at this photo of the bus with the word Salida on its door. Salida means exit. First job: find the Spanish word. Put your finger on the letters. Now press your sticker there. Second job: where is this? Here are two cards, a bus stop and a kitchen. Is there a bus in a kitchen? No. Slide the photo over to the bus stop card. Sticker, then place. Now you try with the cereal box photo and these two cards. Watch and listen; point to what I name.",
+    "Let's use one photo and two cards. Look at this photo of the bus with the word Salida on its door. Salida means exit. First job: find the Spanish word. Put your finger on the letters. Now press your sticker there. Second job: where is this? Here are two cards, a bus stop and a kitchen. Is there a bus in a kitchen? No. Slide the photo over to the bus stop card. Sticker, then place. Now you try with the cereal box photo and these two cards. Watch the picture; point to or look at what I name.",
+    "show it with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use one photo and two cards. Look at this photo of the bus with the word Salida on its door. Salida means exit. First job: find the Spanish word. Put your finger on the letters. Now press your sticker there. Second job: where is this? Here are two cards, a bus stop and a kitchen. Is there a bus in a kitchen? No. Slide the photo over to the bus stop card. Sticker, then place. Now you try with the cereal box photo and these two cards.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-transfer", title: "Tag a place where you notice the language: on the class walk",
@@ -1042,10 +1042,10 @@ const activities: Activity[] = [
     prompt: "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Which is the real Spanish you would tag, and which card does it match later?",
     choices: kChoices(["The window word Panadería and the shop card","The sidewalk crack and the playground card","The parked car and the bus stop card"], 0),
   }, [
-    "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. One step at a time: I show one, then you try one.",
-    "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Point to it or say one word.",
-    "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, on today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Which is the real Spanish you would tag, and which card does it match later? One step at a time: I show one, then you try one.",
+    "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Which is the real Spanish you would tag, and which card does it match later? Point to it or say one word.",
+    "On today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Which is the real Spanish you would tag, and which card does it match later? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, on today's walk we pass a bakery with Panadería (bakery) painted on the window and a man saying buenos días to customers. Which is the real Spanish you would tag, and which card does it match later? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
   lesson({
     id: "world-languages-k-aivo-world-languages-k-spot-language-around-show", title: "Tag a place where you notice the language: show what you know",
@@ -1055,10 +1055,10 @@ const activities: Activity[] = [
     choices: kChoices(["A sticker on a red car, matched to the kitchen card","A sticker on the Bienvenidos sign, matched to the grocery store card","A sticker on the sky, matched to the playground card"], 1),
     rubric: kRubric("pointed to or tagged one real example of Spanish from a walk, recording or photo set and matched it to its location card", "Puts a sticker on the photo without landing on any Spanish words or sounds, or sets it on a card at random.", "Tags real Spanish on their own and chooses the location card after the adult names what is in the picture.", "Tags a real example of Spanish and slides it to the matching location card with no adult description of the scene."),
   }, [
-    "Spread out the walk photos. One step at a time: I show one, then you try one.",
-    "Spread out the walk photos. Point to it or say one word.",
-    "Spread out the walk photos. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, spread out the walk photos. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Spread out the walk photos. Put a star sticker on one real piece of Spanish you can see or hear, then slide it to its location card. Which answer is a real example matched to its place? One step at a time: I show one, then you try one.",
+    "Spread out the walk photos. Put a star sticker on one real piece of Spanish you can see or hear, then slide it to its location card. Which answer is a real example matched to its place? Point to it or say one word.",
+    "Spread out the walk photos. Put a star sticker on one real piece of Spanish you can see or hear, then slide it to its location card. Which answer is a real example matched to its place? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo collection from our neighbourhood walk, a short sound recording from the playground, four location cards (grocery store, bus stop, kitchen, playground) and star stickers on the table, spread out the walk photos. Put a star sticker on one real piece of Spanish you can see or hear, then slide it to its location card. Which answer is a real example matched to its place? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "world-languages-k-lessons"),
 ];
 

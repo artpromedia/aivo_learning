@@ -124,10 +124,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-4","steps"],
     prompt: "Sometimes a story has a word we have never heard. We do not have to stop; we can be word detectives. Listen: 'The puppy gobbled his dinner, and in one blink his bowl was empty.' Gobbled is new. I look for clues. The picture shows the puppy with his nose deep in the bowl. The words say the bowl was empty in one blink. So gobbled probably means ate very, very fast. Then I hold up the clue card that helped me: the picture clue and the how-it-was-used clue.",
   }, [
-    "Sometimes a story has a word we have never heard. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes a story has a word we have never heard. Watch and listen; point to what I name.",
-    "Sometimes a story has a word we have never heard. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes a story has a word we have never heard. We do not have to stop; we can be word detectives. Listen: 'The puppy gobbled his dinner, and in one blink his bowl was empty.' Gobbled is new. I look for clues. The picture shows the puppy with his nose deep in the bowl. The words say the bowl was empty in one blink. So gobbled probably means ate very, very fast. Then I hold up the clue card that helped me: the picture clue and the how-it-was-used clue. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes a story has a word we have never heard. We do not have to stop; we can be word detectives. Listen: 'The puppy gobbled his dinner, and in one blink his bowl was empty.' Gobbled is new. I look for clues. The picture shows the puppy with his nose deep in the bowl. The words say the bowl was empty in one blink. So gobbled probably means ate very, very fast. Then I hold up the clue card that helped me: the picture clue and the how-it-was-used clue. Watch and listen; point to what I name.",
+    "Sometimes a story has a word we have never heard. We do not have to stop; we can be word detectives. Listen: 'The puppy gobbled his dinner, and in one blink his bowl was empty.' Gobbled is new. I look for clues. The picture shows the puppy with his nose deep in the bowl. The words say the bowl was empty in one blink. So gobbled probably means ate very, very fast. Then I hold up the clue card that helped me: the picture clue and the how-it-was-used clue. Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes a story has a word we have never heard. We do not have to stop; we can be word detectives. Listen: 'The puppy gobbled his dinner, and in one blink his bowl was empty.' Gobbled is new. I look for clues. The picture shows the puppy with his nose deep in the bowl. The words say the bowl was empty in one blink. So gobbled probably means ate very, very fast. Then I hold up the clue card that helped me: the picture clue and the how-it-was-used clue.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4-guided", title: "Figure out a brand-new word: try it together",
@@ -136,10 +136,10 @@ const activities: Activity[] = [
     prompt: "Listen to this part of the story: 'The kitten was drowsy. She yawned, curled up in the sunny spot, and closed her eyes.' What do you think drowsy means? Hint: Listen again to what the kitten does right after: she yawns and closes her eyes.",
     choices: kChoices(["Very sleepy","Very hungry","Very loud"], 0),
   }, [
-    "Listen to this part of the story: 'The kitten was drowsy. One step at a time: I show one, then you try one.",
-    "Listen to this part of the story: 'The kitten was drowsy. Point to it or say one word.",
-    "Listen to this part of the story: 'The kitten was drowsy. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, listen to this part of the story: 'The kitten was drowsy. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to this part of the story: 'The kitten was drowsy. She yawned, curled up in the sunny spot, and closed her eyes.' What do you think drowsy means? One step at a time: I show one, then you try one.",
+    "Listen to this part of the story: 'The kitten was drowsy. She yawned, curled up in the sunny spot, and closed her eyes.' What do you think drowsy means? Point to it or say one word.",
+    "Listen to this part of the story: 'The kitten was drowsy. She yawned, curled up in the sunny spot, and closed her eyes.' What do you think drowsy means? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, listen to this part of the story: 'The kitten was drowsy. She yawned, curled up in the sunny spot, and closed her eyes.' What do you think drowsy means? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4-independent", title: "Figure out a brand-new word: your turn",
@@ -177,10 +177,10 @@ const activities: Activity[] = [
     prompt: "The story says, 'The turnip grew enormous. It was bigger than the farmer, bigger than his house!' What does enormous mean, and which clue told you?",
     choices: kChoices(["Enormous means purple; the clue was the color","Enormous means very big; the clue was that it was bigger than the house","Enormous means tasty; the clue was that it is food"], 1),
   }, [
-    "The story says, 'The turnip grew enormous. One step at a time: I show one, then you try one.",
-    "The story says, 'The turnip grew enormous. Point to it or say one word.",
-    "The story says, 'The turnip grew enormous. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, the story says, 'The turnip grew enormous. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The story says, 'The turnip grew enormous. It was bigger than the farmer, bigger than his house!' What does enormous mean, and which clue told you? One step at a time: I show one, then you try one.",
+    "The story says, 'The turnip grew enormous. It was bigger than the farmer, bigger than his house!' What does enormous mean, and which clue told you? Point to it or say one word.",
+    "The story says, 'The turnip grew enormous. It was bigger than the farmer, bigger than his house!' What does enormous mean, and which clue told you? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, the story says, 'The turnip grew enormous. It was bigger than the farmer, bigger than his house!' What does enormous mean, and which clue told you? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4-reteach", title: "Figure out a brand-new word: another way in",
@@ -188,10 +188,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-4","steps"],
     prompt: "Let's be slower word detectives with just one word. I will say the sentence and you stop me when you hear a word you do not know. 'The bear was famished, so he ate three bowls of berries and a whole fish.' Famished. Now we look for clues. Clue one: look at the picture. The bear's tummy is rumbling and he is reaching for food. Clue two: what happened after? He ate three bowls and a whole fish. Hungry animals eat a lot. So famished means very hungry. Now you tell me: which clue card goes with famished?",
   }, [
-    "Let's be slower word detectives with just one word. One idea at a time: I show one example, then we look at it again together.",
-    "Let's be slower word detectives with just one word. Watch and listen; point to what I name.",
-    "Let's be slower word detectives with just one word. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's be slower word detectives with just one word. I will say the sentence and you stop me when you hear a word you do not know. 'The bear was famished, so he ate three bowls of berries and a whole fish.' Famished. Now we look for clues. Clue one: look at the picture. The bear's tummy is rumbling and he is reaching for food. Clue two: what happened after? He ate three bowls and a whole fish. Hungry animals eat a lot. So famished means very hungry. Now you tell me: which clue card goes with famished? One idea at a time: I show one example, then we look at it again together.",
+    "Let's be slower word detectives with just one word. I will say the sentence and you stop me when you hear a word you do not know. 'The bear was famished, so he ate three bowls of berries and a whole fish.' Famished. Now we look for clues. Clue one: look at the picture. The bear's tummy is rumbling and he is reaching for food. Clue two: what happened after? He ate three bowls and a whole fish. Hungry animals eat a lot. So famished means very hungry. Now you tell me: which clue card goes with famished? Watch and listen; point to what I name.",
+    "Let's be slower word detectives with just one word. I will say the sentence and you stop me when you hear a word you do not know. 'The bear was famished, so he ate three bowls of berries and a whole fish.' Famished. Now we look for clues. Clue one: look at the picture. The bear's tummy is rumbling and he is reaching for food. Clue two: what happened after? He ate three bowls and a whole fish. Hungry animals eat a lot. So famished means very hungry. Now you tell me: which clue card goes with famished? Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's be slower word detectives with just one word. I will say the sentence and you stop me when you hear a word you do not know. 'The bear was famished, so he ate three bowls of berries and a whole fish.' Famished. Now we look for clues. Clue one: look at the picture. The bear's tummy is rumbling and he is reaching for food. Clue two: what happened after? He ate three bowls and a whole fish. Hungry animals eat a lot. So famished means very hungry. Now you tell me: which clue card goes with famished?",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4-transfer", title: "Figure out a brand-new word: at snack time",
@@ -201,10 +201,10 @@ const activities: Activity[] = [
     prompt: "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. You have never heard crunchy before. What does crunchy probably mean?",
     choices: kChoices(["Soft and squishy like a banana","Makes a cracking sound when you bite it","Too hot to eat"], 1),
   }, [
-    "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. One step at a time: I show one, then you try one.",
-    "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. Point to it or say one word.",
-    "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, at snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. You have never heard crunchy before. What does crunchy probably mean? One step at a time: I show one, then you try one.",
+    "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. You have never heard crunchy before. What does crunchy probably mean? Point to it or say one word.",
+    "At snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. You have never heard crunchy before. What does crunchy probably mean? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, at snack time your teacher says, 'These crackers are crunchy, listen,' and bites one with a loud crack. You have never heard crunchy before. What does crunchy probably mean? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4-show", title: "Figure out a brand-new word: show what you know",
@@ -214,10 +214,10 @@ const activities: Activity[] = [
     choices: kChoices(["Timid means shy and a little scared; the clue is that it hid behind its mother","Timid means strong; the clue is that it is a bird","Timid means noisy; the clue is the one eye"], 0),
     rubric: kRubric("uses a taught clue strategy to tell a likely meaning for a new story word and shows which clue helped", "Shrugs or repeats the new word without pointing to a picture or to what happened in the sentence.", "Gives a likely meaning after the adult rereads the sentence or points at the picture, or gives the meaning but cannot show the clue.", "Offers a likely meaning on their own and holds up or names the clue (picture or how the word was used) that helped."),
   }, [
-    "Listen: 'The baby bird was timid. One step at a time: I show one, then you try one.",
-    "Listen: 'The baby bird was timid. Point to it or say one word.",
-    "Listen: 'The baby bird was timid. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, listen: 'The baby bird was timid. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: 'The baby bird was timid. It hid behind its mother and peeked out with one eye.' What does timid mean, and point to the clue card that helped. One step at a time: I show one, then you try one.",
+    "Listen: 'The baby bird was timid. It hid behind its mother and peeked out with one eye.' What does timid mean, and point to the clue card that helped. Point to it or say one word.",
+    "Listen: 'The baby bird was timid. It hid behind its mother and peeked out with one eye.' What does timid mean, and point to the clue card that helped. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the hungry puppy and three clue cards (picture clue, word-part clue, how-it-was-used clue) on the table, listen: 'The baby bird was timid. It hid behind its mother and peeked out with one eye.' What does timid mean, and point to the clue card that helped. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4a-instruction", title: "Old words with new meanings: watch and listen",
@@ -225,10 +225,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-4a","steps"],
     prompt: "Some words have two jobs. Bat can be a little animal that flies at night, and bat can be the stick we swing to hit a ball. Watch: when I say 'the bat hangs upside down in the cave,' I pick the picture of the furry animal. When I say 'swing the bat and hit the ball,' I pick the picture of the baseball bat and I swing my arms. The words around it tell me which bat. Listen to the whole sentence, then pick the picture that fits.",
   }, [
-    "Some words have two jobs. One idea at a time: I show one example, then we look at it again together.",
-    "Some words have two jobs. Watch and listen; point to what I name.",
-    "Some words have two jobs. Watch the picture; point to or look at what I name.",
-    "show it with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some words have two jobs. Bat can be a little animal that flies at night, and bat can be the stick we swing to hit a ball. Watch: when I say 'the bat hangs upside down in the cave,' I pick the picture of the furry animal. When I say 'swing the bat and hit the ball,' I pick the picture of the baseball bat and I swing my arms. The words around it tell me which bat. Listen to the whole sentence, then pick the picture that fits. One idea at a time: I show one example, then we look at it again together.",
+    "Some words have two jobs. Bat can be a little animal that flies at night, and bat can be the stick we swing to hit a ball. Watch: when I say 'the bat hangs upside down in the cave,' I pick the picture of the furry animal. When I say 'swing the bat and hit the ball,' I pick the picture of the baseball bat and I swing my arms. The words around it tell me which bat. Listen to the whole sentence, then pick the picture that fits. Watch and listen; point to what I name.",
+    "Some words have two jobs. Bat can be a little animal that flies at night, and bat can be the stick we swing to hit a ball. Watch: when I say 'the bat hangs upside down in the cave,' I pick the picture of the furry animal. When I say 'swing the bat and hit the ball,' I pick the picture of the baseball bat and I swing my arms. The words around it tell me which bat. Listen to the whole sentence, then pick the picture that fits. Watch the picture; point to or look at what I name.",
+    "show it with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some words have two jobs. Bat can be a little animal that flies at night, and bat can be the stick we swing to hit a ball. Watch: when I say 'the bat hangs upside down in the cave,' I pick the picture of the furry animal. When I say 'swing the bat and hit the ball,' I pick the picture of the baseball bat and I swing my arms. The words around it tell me which bat. Listen to the whole sentence, then pick the picture that fits.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4a-guided", title: "Old words with new meanings: try it together",
@@ -249,10 +249,10 @@ const activities: Activity[] = [
     prompt: "Listen: 'Duck! The ball is coming toward your head!' Show what duck means here. Which action fits?",
     choices: kChoices(["Flap your arms and say quack","Bend down low so the ball goes over you","Jump up high"], 1),
   }, [
-    "Listen: 'Duck! One step at a time: I show one, then you try one.",
-    "Listen: 'Duck! Point to it or say one word.",
-    "Listen: 'Duck! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing on the table, listen: 'Duck! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: 'Duck! The ball is coming toward your head!' Show what duck means here. Which action fits? One step at a time: I show one, then you try one.",
+    "Listen: 'Duck! The ball is coming toward your head!' Show what duck means here. Which action fits? Point to it or say one word.",
+    "Listen: 'Duck! The ball is coming toward your head!' Show what duck means here. Which action fits? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing on the table, listen: 'Duck! The ball is coming toward your head!' Show what duck means here. Which action fits? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4a-match", title: "Old words with new meanings: match them up",
@@ -289,10 +289,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-4a","steps"],
     prompt: "Let's use our bodies for one word at a time. Say bat. Now be the animal bat: hang your arms down and flutter. Now be the baseball bat: hold the foam bat and swing. Two different bats! I will say a sentence, and you show me which bat with your body. 'The bat flew out at night.' Flutter! 'Hit the ball with the bat.' Swing! Now try duck: first waddle and quack, then bend down low. When I say 'Duck, here comes the ball,' which duck do you do?",
   }, [
-    "Let's use our bodies for one word at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use our bodies for one word at a time. Watch and listen; point to what I name.",
-    "Let's use our bodies for one word at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use our bodies for one word at a time. Say bat. Now be the animal bat: hang your arms down and flutter. Now be the baseball bat: hold the foam bat and swing. Two different bats! I will say a sentence, and you show me which bat with your body. 'The bat flew out at night.' Flutter! 'Hit the ball with the bat.' Swing! Now try duck: first waddle and quack, then bend down low. When I say 'Duck, here comes the ball,' which duck do you do? One idea at a time: I show one example, then we look at it again together.",
+    "Let's use our bodies for one word at a time. Say bat. Now be the animal bat: hang your arms down and flutter. Now be the baseball bat: hold the foam bat and swing. Two different bats! I will say a sentence, and you show me which bat with your body. 'The bat flew out at night.' Flutter! 'Hit the ball with the bat.' Swing! Now try duck: first waddle and quack, then bend down low. When I say 'Duck, here comes the ball,' which duck do you do? Watch and listen; point to what I name.",
+    "Let's use our bodies for one word at a time. Say bat. Now be the animal bat: hang your arms down and flutter. Now be the baseball bat: hold the foam bat and swing. Two different bats! I will say a sentence, and you show me which bat with your body. 'The bat flew out at night.' Flutter! 'Hit the ball with the bat.' Swing! Now try duck: first waddle and quack, then bend down low. When I say 'Duck, here comes the ball,' which duck do you do? Watch the picture; point to or look at what I name.",
+    "show it with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use our bodies for one word at a time. Say bat. Now be the animal bat: hang your arms down and flutter. Now be the baseball bat: hold the foam bat and swing. Two different bats! I will say a sentence, and you show me which bat with your body. 'The bat flew out at night.' Flutter! 'Hit the ball with the bat.' Swing! Now try duck: first waddle and quack, then bend down low. When I say 'Duck, here comes the ball,' which duck do you do?",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4a-transfer", title: "Old words with new meanings: in the garden",
@@ -302,10 +302,10 @@ const activities: Activity[] = [
     prompt: "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. What does water mean here?",
     choices: kChoices(["Drink from the hose","Pour water on the plants so they can grow","Splash in a puddle"], 1),
   }, [
-    "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. One step at a time: I show one, then you try one.",
-    "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. Point to it or say one word.",
-    "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing on the table, in the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. What does water mean here? One step at a time: I show one, then you try one.",
+    "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. What does water mean here? Point to it or say one word.",
+    "In the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. What does water mean here? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing on the table, in the garden your teacher says, 'Please water the plants.' You know water is the drink in your cup. What does water mean here? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4a-show", title: "Old words with new meanings: show what you know",
@@ -315,10 +315,10 @@ const activities: Activity[] = [
     choices: kChoices(["A hand waving goodbye","A curl of ocean water rolling onto the beach","A flag waving in the wind"], 1),
     rubric: kRubric("shows the new meaning of a familiar two-meaning word by picking the matching picture or acting it out", "Picks or acts out the same meaning every time no matter what the sentence says.", "Picks the right picture after the adult repeats the sentence slowly or points to the clue words.", "Listens to the sentence and picks or acts out the fitting meaning for both uses of the word without prompting."),
   }, [
-    "Listen to two sentences. One step at a time: I show one, then you try one.",
-    "Listen to two sentences. Point to it or say one word.",
-    "Listen to two sentences. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing on the table, listen to two sentences. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to two sentences. 'I wave my hand to say hello.' 'A big wave splashed on the sand.' Tap the picture that matches the second sentence. One step at a time: I show one, then you try one.",
+    "Listen to two sentences. 'I wave my hand to say hello.' 'A big wave splashed on the sand.' Tap the picture that matches the second sentence. Point to it or say one word.",
+    "Listen to two sentences. 'I wave my hand to say hello.' 'A big wave splashed on the sand.' Tap the picture that matches the second sentence. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture pairs for bat, ring, duck and trunk, and a foam bat to swing on the table, listen to two sentences. 'I wave my hand to say hello.' 'A big wave splashed on the sand.' Tap the picture that matches the second sentence. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4b-instruction", title: "Word endings and beginnings as clues: watch and listen",
@@ -326,10 +326,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-4b","steps"],
     prompt: "Little word pieces can change what a word means. Jump is happening right now; add -ed and jumped means it already happened. One cat; add -s and cats means more than one. Un- on the front means do the opposite: tie your shoe, then untie it and the laces come apart. -Less on the end means without: a tree with no leaves is leafless. When I hear a word piece, I ask: does it mean already happened, more than one, the opposite, or without?",
   }, [
-    "Little word pieces can change what a word means. One idea at a time: I show one example, then we look at it again together.",
-    "Little word pieces can change what a word means. Watch and listen; point to what I name.",
-    "Little word pieces can change what a word means. Watch the picture; point to or look at what I name.",
-    "show it with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Little word pieces can change what a word means. Jump is happening right now; add -ed and jumped means it already happened. One cat; add -s and cats means more than one. Un- on the front means do the opposite: tie your shoe, then untie it and the laces come apart. -Less on the end means without: a tree with no leaves is leafless. When I hear a word piece, I ask: does it mean already happened, more than one, the opposite, or without? One idea at a time: I show one example, then we look at it again together.",
+    "Little word pieces can change what a word means. Jump is happening right now; add -ed and jumped means it already happened. One cat; add -s and cats means more than one. Un- on the front means do the opposite: tie your shoe, then untie it and the laces come apart. -Less on the end means without: a tree with no leaves is leafless. When I hear a word piece, I ask: does it mean already happened, more than one, the opposite, or without? Watch and listen; point to what I name.",
+    "Little word pieces can change what a word means. Jump is happening right now; add -ed and jumped means it already happened. One cat; add -s and cats means more than one. Un- on the front means do the opposite: tie your shoe, then untie it and the laces come apart. -Less on the end means without: a tree with no leaves is leafless. When I hear a word piece, I ask: does it mean already happened, more than one, the opposite, or without? Watch the picture; point to or look at what I name.",
+    "show it with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Little word pieces can change what a word means. Jump is happening right now; add -ed and jumped means it already happened. One cat; add -s and cats means more than one. Un- on the front means do the opposite: tie your shoe, then untie it and the laces come apart. -Less on the end means without: a tree with no leaves is leafless. When I hear a word piece, I ask: does it mean already happened, more than one, the opposite, or without?",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4b-guided", title: "Word endings and beginnings as clues: try it together",
@@ -338,10 +338,10 @@ const activities: Activity[] = [
     prompt: "Listen to these two words: hop, hopped. Which picture goes with hopped? Hint: The -ed at the end tells us it already happened.",
     choices: kChoices(["A frog in the middle of a hop right now","A frog that already finished hopping and is sitting down","Two frogs side by side"], 1),
   }, [
-    "Listen to these two words: hop, hopped. One step at a time: I show one, then you try one.",
-    "Listen to these two words: hop, hopped. Point to it or say one word.",
-    "Listen to these two words: hop, hopped. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen to these two words: hop, hopped. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to these two words: hop, hopped. Which picture goes with hopped? One step at a time: I show one, then you try one.",
+    "Listen to these two words: hop, hopped. Which picture goes with hopped? Point to it or say one word.",
+    "Listen to these two words: hop, hopped. Which picture goes with hopped? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen to these two words: hop, hopped. Which picture goes with hopped? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4b-independent", title: "Word endings and beginnings as clues: your turn",
@@ -350,10 +350,10 @@ const activities: Activity[] = [
     prompt: "Listen: Maya had one sock. Then she had socks. What changed when we added the -s sound?",
     choices: kChoices(["There is more than one sock now","The sock became bigger","The sock is gone"], 0),
   }, [
-    "Listen: Maya had one sock. One step at a time: I show one, then you try one.",
-    "Listen: Maya had one sock. Point to it or say one word.",
-    "Listen: Maya had one sock. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen: Maya had one sock. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: Maya had one sock. Then she had socks. What changed when we added the -s sound? One step at a time: I show one, then you try one.",
+    "Listen: Maya had one sock. Then she had socks. What changed when we added the -s sound? Point to it or say one word.",
+    "Listen: Maya had one sock. Then she had socks. What changed when we added the -s sound? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen: Maya had one sock. Then she had socks. What changed when we added the -s sound? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4b-match", title: "Word endings and beginnings as clues: match them up",
@@ -379,10 +379,10 @@ const activities: Activity[] = [
     prompt: "Listen: pack, unpack. Which picture shows unpack?",
     choices: kChoices(["Putting toys into the bag","Taking toys out of the bag","Carrying the bag"], 1),
   }, [
-    "Listen: pack, unpack. One step at a time: I show one, then you try one.",
-    "Listen: pack, unpack. Point to it or say one word.",
-    "Listen: pack, unpack. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen: pack, unpack. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: pack, unpack. Which picture shows unpack? One step at a time: I show one, then you try one.",
+    "Listen: pack, unpack. Which picture shows unpack? Point to it or say one word.",
+    "Listen: pack, unpack. Which picture shows unpack? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen: pack, unpack. Which picture shows unpack? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4b-reteach", title: "Word endings and beginnings as clues: another way in",
@@ -390,10 +390,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-4b","steps"],
     prompt: "Let's feel the word pieces with our hands. Hold up one finger and say cat. Now add a sound: cats. Hold up more fingers, because -s means more than one. Now jump in place, and say jump. Sit down and say jumped, because -ed means it is finished. Now pretend to tie a shoe: tie. Pull it apart: untie, because un- means the opposite. Last one: pat your head wearing a hat, then take it off and say hatless, because -less means without. Now you show me jumped.",
   }, [
-    "Let's feel the word pieces with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel the word pieces with our hands. Watch and listen; point to what I name.",
-    "Let's feel the word pieces with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel the word pieces with our hands. Hold up one finger and say cat. Now add a sound: cats. Hold up more fingers, because -s means more than one. Now jump in place, and say jump. Sit down and say jumped, because -ed means it is finished. Now pretend to tie a shoe: tie. Pull it apart: untie, because un- means the opposite. Last one: pat your head wearing a hat, then take it off and say hatless, because -less means without. Now you show me jumped. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel the word pieces with our hands. Hold up one finger and say cat. Now add a sound: cats. Hold up more fingers, because -s means more than one. Now jump in place, and say jump. Sit down and say jumped, because -ed means it is finished. Now pretend to tie a shoe: tie. Pull it apart: untie, because un- means the opposite. Last one: pat your head wearing a hat, then take it off and say hatless, because -less means without. Now you show me jumped. Watch and listen; point to what I name.",
+    "Let's feel the word pieces with our hands. Hold up one finger and say cat. Now add a sound: cats. Hold up more fingers, because -s means more than one. Now jump in place, and say jump. Sit down and say jumped, because -ed means it is finished. Now pretend to tie a shoe: tie. Pull it apart: untie, because un- means the opposite. Last one: pat your head wearing a hat, then take it off and say hatless, because -less means without. Now you show me jumped. Watch the picture; point to or look at what I name.",
+    "show it with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel the word pieces with our hands. Hold up one finger and say cat. Now add a sound: cats. Hold up more fingers, because -s means more than one. Now jump in place, and say jump. Sit down and say jumped, because -ed means it is finished. Now pretend to tie a shoe: tie. Pull it apart: untie, because un- means the opposite. Last one: pat your head wearing a hat, then take it off and say hatless, because -less means without. Now you show me jumped.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-4b-transfer", title: "Word endings and beginnings as clues: in the dress-up corner",
@@ -416,10 +416,10 @@ const activities: Activity[] = [
     choices: kChoices(["A key turning so the door opens","Three closed locks on three doors","One closed lock"], 0),
     rubric: kRubric("tells or selects how a taught ending or beginning (-ed, -s, un-, -less) changes a known word's meaning", "Picks the picture for the base word (jump, cat, zip) each time, without responding to the added piece.", "Picks the changed meaning for one piece, such as -s, but needs the adult to say what un- or -ed means for the others.", "Picks or tells the changed meaning for -ed, -s, un- and -less words without the adult explaining the piece."),
   }, [
-    "Listen to three words and their pictures: lock, unlock, locks. One step at a time: I show one, then you try one.",
-    "Listen to three words and their pictures: lock, unlock, locks. Point to it or say one word.",
-    "Listen to three words and their pictures: lock, unlock, locks. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen to three words and their pictures: lock, unlock, locks. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to three words and their pictures: lock, unlock, locks. Tap the picture that shows unlock. One step at a time: I show one, then you try one.",
+    "Listen to three words and their pictures: lock, unlock, locks. Tap the picture that shows unlock. Point to it or say one word.",
+    "Listen to three words and their pictures: lock, unlock, locks. Tap the picture that shows unlock. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real action picture pairs for jump and jumped, one-and-many cards for cat and cats, and un- and -less picture cards on the table, listen to three words and their pictures: lock, unlock, locks. Tap the picture that shows unlock. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-instruction", title: "Play with how words connect: watch and listen",
@@ -427,10 +427,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5","steps"],
     prompt: "Words can be friends. Some words are close cousins, like big and huge, or happy and excited. Some words are opposites, like loud and quiet. Today we play a word game together. I hold up the toy mouse and the toy elephant. Both are animals, but one is small and one is huge. I say 'The elephant is huge,' because huge means bigger than big. When two words are close, we think about which one fits better, and we say why. The mouse is small; the elephant is huge.",
   }, [
-    "Words can be friends. One idea at a time: I show one example, then we look at it again together.",
-    "Words can be friends. Watch and listen; point to what I name.",
-    "Words can be friends. Watch the picture; point to or look at what I name.",
-    "show it with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Words can be friends. Some words are close cousins, like big and huge, or happy and excited. Some words are opposites, like loud and quiet. Today we play a word game together. I hold up the toy mouse and the toy elephant. Both are animals, but one is small and one is huge. I say 'The elephant is huge,' because huge means bigger than big. When two words are close, we think about which one fits better, and we say why. The mouse is small; the elephant is huge. One idea at a time: I show one example, then we look at it again together.",
+    "Words can be friends. Some words are close cousins, like big and huge, or happy and excited. Some words are opposites, like loud and quiet. Today we play a word game together. I hold up the toy mouse and the toy elephant. Both are animals, but one is small and one is huge. I say 'The elephant is huge,' because huge means bigger than big. When two words are close, we think about which one fits better, and we say why. The mouse is small; the elephant is huge. Watch and listen; point to what I name.",
+    "Words can be friends. Some words are close cousins, like big and huge, or happy and excited. Some words are opposites, like loud and quiet. Today we play a word game together. I hold up the toy mouse and the toy elephant. Both are animals, but one is small and one is huge. I say 'The elephant is huge,' because huge means bigger than big. When two words are close, we think about which one fits better, and we say why. The mouse is small; the elephant is huge. Watch the picture; point to or look at what I name.",
+    "show it with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Words can be friends. Some words are close cousins, like big and huge, or happy and excited. Some words are opposites, like loud and quiet. Today we play a word game together. I hold up the toy mouse and the toy elephant. Both are animals, but one is small and one is huge. I say 'The elephant is huge,' because huge means bigger than big. When two words are close, we think about which one fits better, and we say why. The mouse is small; the elephant is huge.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-guided", title: "Play with how words connect: try it together",
@@ -439,10 +439,10 @@ const activities: Activity[] = [
     prompt: "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? Hint: Steam means it could burn your tongue. Is that just warm, or more than warm?.",
     choices: kChoices(["Warm, because it is a little bit heated","Hot, because it is steaming and could burn","Cold, because soup is always cold"], 1),
   }, [
-    "Here are two word cards: warm and hot. One step at a time: I show one, then you try one.",
-    "Here are two word cards: warm and hot. Point to it or say one word.",
-    "Here are two word cards: warm and hot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, here are two word cards: warm and hot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? One step at a time: I show one, then you try one.",
+    "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? Point to it or say one word.",
+    "Here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, here are two word cards: warm and hot. The soup just came off the stove and it is steaming. Which word fits the soup better? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-independent", title: "Play with how words connect: your turn",
@@ -451,10 +451,10 @@ const activities: Activity[] = [
     prompt: "We are sorting word cards into friends and opposites. I say push and pull. Are push and pull friends with the same meaning, or opposites?",
     choices: kChoices(["Opposites, because one moves things away and one brings them closer","Friends, because both mean the same thing","Neither, they have nothing to do with each other"], 0),
   }, [
-    "We are sorting word cards into friends and opposites. One step at a time: I show one, then you try one.",
-    "We are sorting word cards into friends and opposites. Point to it or say one word.",
-    "We are sorting word cards into friends and opposites. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, we are sorting word cards into friends and opposites. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are sorting word cards into friends and opposites. I say push and pull. Are push and pull friends with the same meaning, or opposites? One step at a time: I show one, then you try one.",
+    "We are sorting word cards into friends and opposites. I say push and pull. Are push and pull friends with the same meaning, or opposites? Point to it or say one word.",
+    "We are sorting word cards into friends and opposites. I say push and pull. Are push and pull friends with the same meaning, or opposites? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, we are sorting word cards into friends and opposites. I say push and pull. Are push and pull friends with the same meaning, or opposites? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-match", title: "Play with how words connect: match them up",
@@ -480,10 +480,10 @@ const activities: Activity[] = [
     prompt: "Two word cards: glad and thrilled. Ava just got a puppy for her birthday and is jumping and squealing. Which word fits Ava better, and why?",
     choices: kChoices(["Glad, because she is a little bit pleased","Thrilled, because she is so excited she cannot stand still","Tired, because birthdays are long"], 1),
   }, [
-    "Two word cards: glad and thrilled. One step at a time: I show one, then you try one.",
-    "Two word cards: glad and thrilled. Point to it or say one word.",
-    "Two word cards: glad and thrilled. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, two word cards: glad and thrilled. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two word cards: glad and thrilled. Ava just got a puppy for her birthday and is jumping and squealing. Which word fits Ava better, and why? One step at a time: I show one, then you try one.",
+    "Two word cards: glad and thrilled. Ava just got a puppy for her birthday and is jumping and squealing. Which word fits Ava better, and why? Point to it or say one word.",
+    "Two word cards: glad and thrilled. Ava just got a puppy for her birthday and is jumping and squealing. Which word fits Ava better, and why? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, two word cards: glad and thrilled. Ava just got a puppy for her birthday and is jumping and squealing. Which word fits Ava better, and why? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-reteach", title: "Play with how words connect: another way in",
@@ -491,10 +491,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5","steps"],
     prompt: "Let's act the words so we feel the difference. Stand up and act happy: a smile. Now act thrilled: jump, squeal, wave your arms. Thrilled is bigger than happy. Sit down. Now the sizes. Make your hands show small, like the mouse. Now show huge, stretch your arms as wide as you can, like the elephant. Huge is bigger than big. When we have two cousin words, we ask which one is bigger, and we pick the one that matches the thing. Now you: show me the hands for a huge whale.",
   }, [
-    "Let's act the words so we feel the difference. One idea at a time: I show one example, then we look at it again together.",
-    "Let's act the words so we feel the difference. Watch and listen; point to what I name.",
-    "Let's act the words so we feel the difference. Watch the picture; point to or look at what I name.",
-    "show it with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's act the words so we feel the difference. Stand up and act happy: a smile. Now act thrilled: jump, squeal, wave your arms. Thrilled is bigger than happy. Sit down. Now the sizes. Make your hands show small, like the mouse. Now show huge, stretch your arms as wide as you can, like the elephant. Huge is bigger than big. When we have two cousin words, we ask which one is bigger, and we pick the one that matches the thing. Now you: show me the hands for a huge whale. One idea at a time: I show one example, then we look at it again together.",
+    "Let's act the words so we feel the difference. Stand up and act happy: a smile. Now act thrilled: jump, squeal, wave your arms. Thrilled is bigger than happy. Sit down. Now the sizes. Make your hands show small, like the mouse. Now show huge, stretch your arms as wide as you can, like the elephant. Huge is bigger than big. When we have two cousin words, we ask which one is bigger, and we pick the one that matches the thing. Now you: show me the hands for a huge whale. Watch and listen; point to what I name.",
+    "Let's act the words so we feel the difference. Stand up and act happy: a smile. Now act thrilled: jump, squeal, wave your arms. Thrilled is bigger than happy. Sit down. Now the sizes. Make your hands show small, like the mouse. Now show huge, stretch your arms as wide as you can, like the elephant. Huge is bigger than big. When we have two cousin words, we ask which one is bigger, and we pick the one that matches the thing. Now you: show me the hands for a huge whale. Watch the picture; point to or look at what I name.",
+    "show it with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's act the words so we feel the difference. Stand up and act happy: a smile. Now act thrilled: jump, squeal, wave your arms. Thrilled is bigger than happy. Sit down. Now the sizes. Make your hands show small, like the mouse. Now show huge, stretch your arms as wide as you can, like the elephant. Huge is bigger than big. When we have two cousin words, we ask which one is bigger, and we pick the one that matches the thing. Now you: show me the hands for a huge whale.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-transfer", title: "Play with how words connect: at the library",
@@ -504,10 +504,10 @@ const activities: Activity[] = [
     prompt: "At the library a sign shows a finger over lips. Two word cards: talk and whisper. Which word fits what we should do in the library, and why?",
     choices: kChoices(["Talk, because we need to be heard","Whisper, because the library needs to stay quiet","Shout, because it is a big room"], 1),
   }, [
-    "At the library a sign shows a finger over lips. One step at a time: I show one, then you try one.",
-    "At the library a sign shows a finger over lips. Point to it or say one word.",
-    "At the library a sign shows a finger over lips. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, at the library a sign shows a finger over lips. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the library a sign shows a finger over lips. Two word cards: talk and whisper. Which word fits what we should do in the library, and why? One step at a time: I show one, then you try one.",
+    "At the library a sign shows a finger over lips. Two word cards: talk and whisper. Which word fits what we should do in the library, and why? Point to it or say one word.",
+    "At the library a sign shows a finger over lips. Two word cards: talk and whisper. Which word fits what we should do in the library, and why? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, at the library a sign shows a finger over lips. Two word cards: talk and whisper. Which word fits what we should do in the library, and why? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5-show", title: "Play with how words connect: show what you know",
@@ -517,10 +517,10 @@ const activities: Activity[] = [
     choices: kChoices(["Fast and slow are opposites; tiny fits the ladybug because it is very, very small","Tiny and little are opposites; fast fits the ladybug","Fast and slow are friends; little fits because the ladybug is huge"], 0),
     rubric: kRubric("takes part in a guided word activity, shows a relationship between two words, and picks the better-fitting word with a reason", "Joins the game but names words at random, with no sign of noticing that two words are close or opposite.", "Shows the relationship (opposites or close cousins) with adult modeling, or picks the better word but cannot say why.", "Shows the relationship and picks the better-fitting word with a short reason on their own."),
   }, [
-    "We play the word game one more time. One step at a time: I show one, then you try one.",
-    "We play the word game one more time. Point to it or say one word.",
-    "We play the word game one more time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, we play the word game one more time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We play the word game one more time. I say two words: tiny and little. Then I say two more: fast and slow. Which pair is opposites, and then which word, tiny or little, fits a ladybug best? One step at a time: I show one, then you try one.",
+    "We play the word game one more time. I say two words: tiny and little. Then I say two more: fast and slow. Which pair is opposites, and then which word, tiny or little, fits a ladybug best? Point to it or say one word.",
+    "We play the word game one more time. I say two words: tiny and little. Then I say two more: fast and slow. Which pair is opposites, and then which word, tiny or little, fits a ladybug best? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feelings and sizes word cards, a toy mouse, a toy elephant and two mystery bags on the table, we play the word game one more time. I say two words: tiny and little. Then I say two more: fast and slow. Which pair is opposites, and then which word, tiny or little, fits a ladybug best? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-instruction", title: "Sort words into groups: watch and listen",
@@ -528,10 +528,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5a","steps"],
     prompt: "Things that belong together go in the same group. Look at these picture cards. Here is an apple, a banana and a carrot. We can eat all of them, so they are foods, and I put them in the red hoop. Here is a dog, a cow and a fish. They are all animals, so they go in the blue hoop. A sock, a hat and a mitten are all things we wear: clothes, in the yellow hoop. When a new card comes, I ask, 'Is it a food, an animal, or clothes?' and I set it in that hoop and say the group's name.",
   }, [
-    "Things that belong together go in the same group. One idea at a time: I show one example, then we look at it again together.",
-    "Things that belong together go in the same group. Watch and listen; point to what I name.",
-    "Things that belong together go in the same group. Watch the picture; point to or look at what I name.",
-    "show it with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Things that belong together go in the same group. Look at these picture cards. Here is an apple, a banana and a carrot. We can eat all of them, so they are foods, and I put them in the red hoop. Here is a dog, a cow and a fish. They are all animals, so they go in the blue hoop. A sock, a hat and a mitten are all things we wear: clothes, in the yellow hoop. When a new card comes, I ask, 'Is it a food, an animal, or clothes?' and I set it in that hoop and say the group's name. One idea at a time: I show one example, then we look at it again together.",
+    "Things that belong together go in the same group. Look at these picture cards. Here is an apple, a banana and a carrot. We can eat all of them, so they are foods, and I put them in the red hoop. Here is a dog, a cow and a fish. They are all animals, so they go in the blue hoop. A sock, a hat and a mitten are all things we wear: clothes, in the yellow hoop. When a new card comes, I ask, 'Is it a food, an animal, or clothes?' and I set it in that hoop and say the group's name. Watch and listen; point to what I name.",
+    "Things that belong together go in the same group. Look at these picture cards. Here is an apple, a banana and a carrot. We can eat all of them, so they are foods, and I put them in the red hoop. Here is a dog, a cow and a fish. They are all animals, so they go in the blue hoop. A sock, a hat and a mitten are all things we wear: clothes, in the yellow hoop. When a new card comes, I ask, 'Is it a food, an animal, or clothes?' and I set it in that hoop and say the group's name. Watch the picture; point to or look at what I name.",
+    "show it with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Things that belong together go in the same group. Look at these picture cards. Here is an apple, a banana and a carrot. We can eat all of them, so they are foods, and I put them in the red hoop. Here is a dog, a cow and a fish. They are all animals, so they go in the blue hoop. A sock, a hat and a mitten are all things we wear: clothes, in the yellow hoop. When a new card comes, I ask, 'Is it a food, an animal, or clothes?' and I set it in that hoop and say the group's name.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-guided", title: "Sort words into groups: try it together",
@@ -540,10 +540,10 @@ const activities: Activity[] = [
     prompt: "Two hoops are out: foods and animals. Here is a card with a slice of pizza. Which hoop does the pizza card belong in? Hint: Can you eat it? Then it is a food.",
     choices: kChoices(["The foods hoop","The animals hoop","It does not go in either hoop"], 0),
   }, [
-    "Two hoops are out: foods and animals. One step at a time: I show one, then you try one.",
-    "Two hoops are out: foods and animals. Point to it or say one word.",
-    "Two hoops are out: foods and animals. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, two hoops are out: foods and animals. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two hoops are out: foods and animals. Here is a card with a slice of pizza. Which hoop does the pizza card belong in? One step at a time: I show one, then you try one.",
+    "Two hoops are out: foods and animals. Here is a card with a slice of pizza. Which hoop does the pizza card belong in? Point to it or say one word.",
+    "Two hoops are out: foods and animals. Here is a card with a slice of pizza. Which hoop does the pizza card belong in? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, two hoops are out: foods and animals. Here is a card with a slice of pizza. Which hoop does the pizza card belong in? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-independent", title: "Sort words into groups: your turn",
@@ -552,10 +552,10 @@ const activities: Activity[] = [
     prompt: "The hoops are animals, clothes and foods. Here is a card with a striped scarf. Where does the scarf go, and what is that group called?",
     choices: kChoices(["Animals, because it is soft","Clothes, because we wear it around our neck","Foods, because it is striped like a candy"], 1),
   }, [
-    "The hoops are animals, clothes and foods. One step at a time: I show one, then you try one.",
-    "The hoops are animals, clothes and foods. Point to it or say one word.",
-    "The hoops are animals, clothes and foods. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, the hoops are animals, clothes and foods. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The hoops are animals, clothes and foods. Here is a card with a striped scarf. Where does the scarf go, and what is that group called? One step at a time: I show one, then you try one.",
+    "The hoops are animals, clothes and foods. Here is a card with a striped scarf. Where does the scarf go, and what is that group called? Point to it or say one word.",
+    "The hoops are animals, clothes and foods. Here is a card with a striped scarf. Where does the scarf go, and what is that group called? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, the hoops are animals, clothes and foods. Here is a card with a striped scarf. Where does the scarf go, and what is that group called? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-match", title: "Sort words into groups: match them up",
@@ -581,10 +581,10 @@ const activities: Activity[] = [
     prompt: "Now the hoops are shapes, animals and foods. A card shows a blue circle. Which hoop is right for the circle?",
     choices: kChoices(["Animals","Foods","Shapes"], 2),
   }, [
-    "Now the hoops are shapes, animals and foods. One step at a time: I show one, then you try one.",
-    "Now the hoops are shapes, animals and foods. Point to it or say one word.",
-    "Now the hoops are shapes, animals and foods. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, now the hoops are shapes, animals and foods. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the hoops are shapes, animals and foods. A card shows a blue circle. Which hoop is right for the circle? One step at a time: I show one, then you try one.",
+    "Now the hoops are shapes, animals and foods. A card shows a blue circle. Which hoop is right for the circle? Point to it or say one word.",
+    "Now the hoops are shapes, animals and foods. A card shows a blue circle. Which hoop is right for the circle? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, now the hoops are shapes, animals and foods. A card shows a blue circle. Which hoop is right for the circle? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-reteach", title: "Sort words into groups: another way in",
@@ -592,10 +592,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5a","steps"],
     prompt: "Let's sort with just two groups and real things. Here is a basket of toys. I pick up a toy cow. Does it make a sound and move like a living thing? Yes, so it is an animal, and I put it in this hoop. I pick up a toy apple. Can we eat a real one? Yes, so it is a food, and it goes in the other hoop. Now you pick one thing from the basket. Hold it up. Is it an animal or a food? Put it in the hoop and say the group name out loud.",
   }, [
-    "Let's sort with just two groups and real things. One idea at a time: I show one example, then we look at it again together.",
-    "Let's sort with just two groups and real things. Watch and listen; point to what I name.",
-    "Let's sort with just two groups and real things. Watch the picture; point to or look at what I name.",
-    "show it with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's sort with just two groups and real things. Here is a basket of toys. I pick up a toy cow. Does it make a sound and move like a living thing? Yes, so it is an animal, and I put it in this hoop. I pick up a toy apple. Can we eat a real one? Yes, so it is a food, and it goes in the other hoop. Now you pick one thing from the basket. Hold it up. Is it an animal or a food? Put it in the hoop and say the group name out loud. One idea at a time: I show one example, then we look at it again together.",
+    "Let's sort with just two groups and real things. Here is a basket of toys. I pick up a toy cow. Does it make a sound and move like a living thing? Yes, so it is an animal, and I put it in this hoop. I pick up a toy apple. Can we eat a real one? Yes, so it is a food, and it goes in the other hoop. Now you pick one thing from the basket. Hold it up. Is it an animal or a food? Put it in the hoop and say the group name out loud. Watch and listen; point to what I name.",
+    "Let's sort with just two groups and real things. Here is a basket of toys. I pick up a toy cow. Does it make a sound and move like a living thing? Yes, so it is an animal, and I put it in this hoop. I pick up a toy apple. Can we eat a real one? Yes, so it is a food, and it goes in the other hoop. Now you pick one thing from the basket. Hold it up. Is it an animal or a food? Put it in the hoop and say the group name out loud. Watch the picture; point to or look at what I name.",
+    "show it with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's sort with just two groups and real things. Here is a basket of toys. I pick up a toy cow. Does it make a sound and move like a living thing? Yes, so it is an animal, and I put it in this hoop. I pick up a toy apple. Can we eat a real one? Yes, so it is a food, and it goes in the other hoop. Now you pick one thing from the basket. Hold it up. Is it an animal or a food? Put it in the hoop and say the group name out loud.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-transfer", title: "Sort words into groups: in the kitchen corner",
@@ -605,10 +605,10 @@ const activities: Activity[] = [
     prompt: "In the kitchen corner you are sorting the play dishes and play food into two groups. You pick up a toy spoon. Which group does it belong with?",
     choices: kChoices(["Things we eat","Things we eat with","Things we wear"], 1),
   }, [
-    "In the kitchen corner you are sorting the play dishes and play food into two groups. One step at a time: I show one, then you try one.",
-    "In the kitchen corner you are sorting the play dishes and play food into two groups. Point to it or say one word.",
-    "In the kitchen corner you are sorting the play dishes and play food into two groups. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, in the kitchen corner you are sorting the play dishes and play food into two groups. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the kitchen corner you are sorting the play dishes and play food into two groups. You pick up a toy spoon. Which group does it belong with? One step at a time: I show one, then you try one.",
+    "In the kitchen corner you are sorting the play dishes and play food into two groups. You pick up a toy spoon. Which group does it belong with? Point to it or say one word.",
+    "In the kitchen corner you are sorting the play dishes and play food into two groups. You pick up a toy spoon. Which group does it belong with? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, in the kitchen corner you are sorting the play dishes and play food into two groups. You pick up a toy spoon. Which group does it belong with? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5a-show", title: "Sort words into groups: show what you know",
@@ -618,10 +618,10 @@ const activities: Activity[] = [
     choices: kChoices(["Animals","Foods","Clothes"], 0),
     rubric: kRubric("sorts picture cards into two or three named categories and places a new item in the right group while naming it", "Places cards in hoops by color or at random, and does not name a group.", "Sorts the cards correctly but names the group only after the adult asks 'What are these all?', or sorts after the adult names the group.", "Sorts the mixed cards, places the new card in the correct hoop, and names or signs the group without help."),
   }, [
-    "Here are three hoops: foods, animals and clothes, with a few cards already in each. One step at a time: I show one, then you try one.",
-    "Here are three hoops: foods, animals and clothes, with a few cards already in each. Point to it or say one word.",
-    "Here are three hoops: foods, animals and clothes, with a few cards already in each. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, here are three hoops: foods, animals and clothes, with a few cards already in each. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three hoops: foods, animals and clothes, with a few cards already in each. I hand you a card with a brown horse. Put it in the right hoop and tell me the group's name. One step at a time: I show one, then you try one.",
+    "Here are three hoops: foods, animals and clothes, with a few cards already in each. I hand you a card with a brown horse. Put it in the right hoop and tell me the group's name. Point to it or say one word.",
+    "Here are three hoops: foods, animals and clothes, with a few cards already in each. I hand you a card with a brown horse. Put it in the right hoop and tell me the group's name. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real twelve picture cards (apple, banana, carrot, dog, cow, fish, sock, hat, mitten, circle, triangle, square) and three sorting hoops on the table, here are three hoops: foods, animals and clothes, with a few cards already in each. I hand you a card with a brown horse. Put it in the right hoop and tell me the group's name. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-instruction", title: "Find the opposite: watch and listen",
@@ -629,10 +629,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5b","steps"],
     prompt: "An opposite is the word on the other end. Hot and cold are opposites: the steaming soup is hot, the ice pop is cold. Big and little: the elephant is big, the mouse is little. Up and down: the balloon goes up, the ball rolls down. When I hear a word, I ask, 'What is the very other way?' If the door is open, the other way is closed. Then I find the picture card that shows the other way and lay it next to the first one, making a pair.",
   }, [
-    "An opposite is the word on the other end. One idea at a time: I show one example, then we look at it again together.",
-    "An opposite is the word on the other end. Watch and listen; point to what I name.",
-    "An opposite is the word on the other end. Watch the picture; point to or look at what I name.",
-    "show it with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "An opposite is the word on the other end. Hot and cold are opposites: the steaming soup is hot, the ice pop is cold. Big and little: the elephant is big, the mouse is little. Up and down: the balloon goes up, the ball rolls down. When I hear a word, I ask, 'What is the very other way?' If the door is open, the other way is closed. Then I find the picture card that shows the other way and lay it next to the first one, making a pair. One idea at a time: I show one example, then we look at it again together.",
+    "An opposite is the word on the other end. Hot and cold are opposites: the steaming soup is hot, the ice pop is cold. Big and little: the elephant is big, the mouse is little. Up and down: the balloon goes up, the ball rolls down. When I hear a word, I ask, 'What is the very other way?' If the door is open, the other way is closed. Then I find the picture card that shows the other way and lay it next to the first one, making a pair. Watch and listen; point to what I name.",
+    "An opposite is the word on the other end. Hot and cold are opposites: the steaming soup is hot, the ice pop is cold. Big and little: the elephant is big, the mouse is little. Up and down: the balloon goes up, the ball rolls down. When I hear a word, I ask, 'What is the very other way?' If the door is open, the other way is closed. Then I find the picture card that shows the other way and lay it next to the first one, making a pair. Watch the picture; point to or look at what I name.",
+    "show it with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: An opposite is the word on the other end. Hot and cold are opposites: the steaming soup is hot, the ice pop is cold. Big and little: the elephant is big, the mouse is little. Up and down: the balloon goes up, the ball rolls down. When I hear a word, I ask, 'What is the very other way?' If the door is open, the other way is closed. Then I find the picture card that shows the other way and lay it next to the first one, making a pair.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-guided", title: "Find the opposite: try it together",
@@ -641,10 +641,10 @@ const activities: Activity[] = [
     prompt: "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? Hint: Wet means dripping. What is the very other way from wet?.",
     choices: kChoices(["A puppy curled up in a fluffy dry towel","A puppy splashing in a pool","A puppy drinking water"], 0),
   }, [
-    "Here is a picture of a puppy that just climbed out of the bath, dripping wet. One step at a time: I show one, then you try one.",
-    "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Point to it or say one word.",
-    "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, here is a picture of a puppy that just climbed out of the bath, dripping wet. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? One step at a time: I show one, then you try one.",
+    "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? Point to it or say one word.",
+    "Here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, here is a picture of a puppy that just climbed out of the bath, dripping wet. Which card is its opposite? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-independent", title: "Find the opposite: your turn",
@@ -653,10 +653,10 @@ const activities: Activity[] = [
     prompt: "I say the word stop. The crossing guard holds up a hand and the cars wait. What is the opposite of stop?",
     choices: kChoices(["Wait","Go, like a green light","Slow"], 1),
   }, [
-    "I say the word stop. One step at a time: I show one, then you try one.",
-    "I say the word stop. Point to it or say one word.",
-    "I say the word stop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, i say the word stop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say the word stop. The crossing guard holds up a hand and the cars wait. What is the opposite of stop? One step at a time: I show one, then you try one.",
+    "I say the word stop. The crossing guard holds up a hand and the cars wait. What is the opposite of stop? Point to it or say one word.",
+    "I say the word stop. The crossing guard holds up a hand and the cars wait. What is the opposite of stop? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, i say the word stop. The crossing guard holds up a hand and the cars wait. What is the opposite of stop? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-match", title: "Find the opposite: match them up",
@@ -682,10 +682,10 @@ const activities: Activity[] = [
     prompt: "Listen: the kite flies high in the sky. What word is the opposite of high?",
     choices: kChoices(["Far","Low","Fast"], 1),
   }, [
-    "Listen: the kite flies high in the sky. One step at a time: I show one, then you try one.",
-    "Listen: the kite flies high in the sky. Point to it or say one word.",
-    "Listen: the kite flies high in the sky. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, listen: the kite flies high in the sky. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: the kite flies high in the sky. What word is the opposite of high? One step at a time: I show one, then you try one.",
+    "Listen: the kite flies high in the sky. What word is the opposite of high? Point to it or say one word.",
+    "Listen: the kite flies high in the sky. What word is the opposite of high? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, listen: the kite flies high in the sky. What word is the opposite of high? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-reteach", title: "Find the opposite: another way in",
@@ -693,10 +693,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5b","steps"],
     prompt: "Let's find opposites with our bodies first, then with cards. Stand up tall. Now crouch down small. Tall and small! Stretch up high. Now touch the floor, low. High and low! Open your hands wide. Now close them into fists. Open and closed! Now I show you a card: a snowman shivering in the cold. Think with your body: what is the other way from cold? Shiver, then pretend to warm your hands by a fire. Find the hot card and put it next to the snowman.",
   }, [
-    "Let's find opposites with our bodies first, then with cards. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find opposites with our bodies first, then with cards. Watch and listen; point to what I name.",
-    "Let's find opposites with our bodies first, then with cards. Watch the picture; point to or look at what I name.",
-    "show it with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find opposites with our bodies first, then with cards. Stand up tall. Now crouch down small. Tall and small! Stretch up high. Now touch the floor, low. High and low! Open your hands wide. Now close them into fists. Open and closed! Now I show you a card: a snowman shivering in the cold. Think with your body: what is the other way from cold? Shiver, then pretend to warm your hands by a fire. Find the hot card and put it next to the snowman. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find opposites with our bodies first, then with cards. Stand up tall. Now crouch down small. Tall and small! Stretch up high. Now touch the floor, low. High and low! Open your hands wide. Now close them into fists. Open and closed! Now I show you a card: a snowman shivering in the cold. Think with your body: what is the other way from cold? Shiver, then pretend to warm your hands by a fire. Find the hot card and put it next to the snowman. Watch and listen; point to what I name.",
+    "Let's find opposites with our bodies first, then with cards. Stand up tall. Now crouch down small. Tall and small! Stretch up high. Now touch the floor, low. High and low! Open your hands wide. Now close them into fists. Open and closed! Now I show you a card: a snowman shivering in the cold. Think with your body: what is the other way from cold? Shiver, then pretend to warm your hands by a fire. Find the hot card and put it next to the snowman. Watch the picture; point to or look at what I name.",
+    "show it with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find opposites with our bodies first, then with cards. Stand up tall. Now crouch down small. Tall and small! Stretch up high. Now touch the floor, low. High and low! Open your hands wide. Now close them into fists. Open and closed! Now I show you a card: a snowman shivering in the cold. Think with your body: what is the other way from cold? Shiver, then pretend to warm your hands by a fire. Find the hot card and put it next to the snowman.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-transfer", title: "Find the opposite: on the playground",
@@ -706,10 +706,10 @@ const activities: Activity[] = [
     prompt: "On the playground you are at the top of the slide. Your friend asks, 'What is the opposite of going up the ladder?' What do you say?",
     choices: kChoices(["Going down the slide","Running fast","Sitting still"], 0),
   }, [
-    "On the playground you are at the top of the slide. One step at a time: I show one, then you try one.",
-    "On the playground you are at the top of the slide. Point to it or say one word.",
-    "On the playground you are at the top of the slide. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, on the playground you are at the top of the slide. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the playground you are at the top of the slide. Your friend asks, 'What is the opposite of going up the ladder?' What do you say? One step at a time: I show one, then you try one.",
+    "On the playground you are at the top of the slide. Your friend asks, 'What is the opposite of going up the ladder?' What do you say? Point to it or say one word.",
+    "On the playground you are at the top of the slide. Your friend asks, 'What is the opposite of going up the ladder?' What do you say? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, on the playground you are at the top of the slide. Your friend asks, 'What is the opposite of going up the ladder?' What do you say? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5b-show", title: "Find the opposite: show what you know",
@@ -719,10 +719,10 @@ const activities: Activity[] = [
     choices: kChoices(["The day picture","The quiet library","The slow snail"], 1),
     rubric: kRubric("says, signs or selects the opposite of a common verb or adjective and pairs opposite picture cards", "Pairs cards that look alike or are the same color rather than cards that show the other way.", "Pairs some opposites, such as hot and cold, but needs the adult to act out or say the first word for others.", "Pairs all the opposite cards and gives the opposite of a spoken word like stop or big without prompting."),
   }, [
-    "Here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. One step at a time: I show one, then you try one.",
-    "Here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Point to it or say one word.",
-    "Here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Pair each with its opposite. Which card is the partner for the loud drum? One step at a time: I show one, then you try one.",
+    "Here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Pair each with its opposite. Which card is the partner for the loud drum? Point to it or say one word.",
+    "Here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Pair each with its opposite. Which card is the partner for the loud drum? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real opposite picture pairs: hot and cold, big and little, up and down, open and closed, wet and dry, and a stop-and-go sign on the table, here are six picture cards face up: day, night, a fast turtle on a skateboard, a slow snail, a loud drum, a quiet library. Pair each with its opposite. Which card is the partner for the loud drum? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-instruction", title: "Spot words in real life: watch and listen",
@@ -730,10 +730,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5c","steps"],
     prompt: "Words live all around our room. The card says soft. Soft means gentle to touch, like a kitten's fur. Let's find soft in real life. I walk to the reading corner: the pillow is soft, so it goes on the tray. The teddy bear is soft, too. The wooden block is hard, not soft, so it stays. Then I think about outside: where else is soft? A fluffy cloud, a pile of leaves. Pick a word, then look for the real things that fit it, here and in your day.",
   }, [
-    "Words live all around our room. One idea at a time: I show one example, then we look at it again together.",
-    "Words live all around our room. Watch and listen; point to what I name.",
-    "Words live all around our room. Watch the picture; point to or look at what I name.",
-    "show it with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Words live all around our room. The card says soft. Soft means gentle to touch, like a kitten's fur. Let's find soft in real life. I walk to the reading corner: the pillow is soft, so it goes on the tray. The teddy bear is soft, too. The wooden block is hard, not soft, so it stays. Then I think about outside: where else is soft? A fluffy cloud, a pile of leaves. Pick a word, then look for the real things that fit it, here and in your day. One idea at a time: I show one example, then we look at it again together.",
+    "Words live all around our room. The card says soft. Soft means gentle to touch, like a kitten's fur. Let's find soft in real life. I walk to the reading corner: the pillow is soft, so it goes on the tray. The teddy bear is soft, too. The wooden block is hard, not soft, so it stays. Then I think about outside: where else is soft? A fluffy cloud, a pile of leaves. Pick a word, then look for the real things that fit it, here and in your day. Watch and listen; point to what I name.",
+    "Words live all around our room. The card says soft. Soft means gentle to touch, like a kitten's fur. Let's find soft in real life. I walk to the reading corner: the pillow is soft, so it goes on the tray. The teddy bear is soft, too. The wooden block is hard, not soft, so it stays. Then I think about outside: where else is soft? A fluffy cloud, a pile of leaves. Pick a word, then look for the real things that fit it, here and in your day. Watch the picture; point to or look at what I name.",
+    "show it with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Words live all around our room. The card says soft. Soft means gentle to touch, like a kitten's fur. Let's find soft in real life. I walk to the reading corner: the pillow is soft, so it goes on the tray. The teddy bear is soft, too. The wooden block is hard, not soft, so it stays. Then I think about outside: where else is soft? A fluffy cloud, a pile of leaves. Pick a word, then look for the real things that fit it, here and in your day.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-guided", title: "Spot words in real life: try it together",
@@ -742,10 +742,10 @@ const activities: Activity[] = [
     prompt: "The word card says shiny. Shiny things catch the light and sparkle. Which thing in our classroom is shiny? Hint: Look for something that sparkles when the light hits it.",
     choices: kChoices(["The metal spoon by the sink","The brown cardboard box","The cotton ball"], 0),
   }, [
-    "The word card says shiny. One step at a time: I show one, then you try one.",
-    "The word card says shiny. Point to it or say one word.",
-    "The word card says shiny. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, the word card says shiny. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The word card says shiny. Shiny things catch the light and sparkle. Which thing in our classroom is shiny? One step at a time: I show one, then you try one.",
+    "The word card says shiny. Shiny things catch the light and sparkle. Which thing in our classroom is shiny? Point to it or say one word.",
+    "The word card says shiny. Shiny things catch the light and sparkle. Which thing in our classroom is shiny? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, the word card says shiny. Shiny things catch the light and sparkle. Which thing in our classroom is shiny? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-independent", title: "Spot words in real life: your turn",
@@ -754,10 +754,10 @@ const activities: Activity[] = [
     prompt: "The word is round. Round things are shaped like a circle or a ball. Where would you find round things at lunch?",
     choices: kChoices(["A square sandwich","An orange and a round cookie","A long carrot stick"], 1),
   }, [
-    "The word is round. One step at a time: I show one, then you try one.",
-    "The word is round. Point to it or say one word.",
-    "The word is round. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, the word is round. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The word is round. Round things are shaped like a circle or a ball. Where would you find round things at lunch? One step at a time: I show one, then you try one.",
+    "The word is round. Round things are shaped like a circle or a ball. Where would you find round things at lunch? Point to it or say one word.",
+    "The word is round. Round things are shaped like a circle or a ball. Where would you find round things at lunch? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, the word is round. Round things are shaped like a circle or a ball. Where would you find round things at lunch? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-match", title: "Spot words in real life: match them up",
@@ -783,10 +783,10 @@ const activities: Activity[] = [
     prompt: "The word card says loud. Point to the place in our school where you hear loud things most.",
     choices: kChoices(["The gym when everyone is bouncing balls","The library during quiet reading","The hallway when it is empty"], 0),
   }, [
-    "The word card says loud. One step at a time: I show one, then you try one.",
-    "The word card says loud. Point to it or say one word.",
-    "The word card says loud. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, the word card says loud. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The word card says loud. Point to the place in our school where you hear loud things most. One step at a time: I show one, then you try one.",
+    "The word card says loud. Point to the place in our school where you hear loud things most. Point to it or say one word.",
+    "The word card says loud. Point to the place in our school where you hear loud things most. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, the word card says loud. Point to the place in our school where you hear loud things most. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-reteach", title: "Spot words in real life: another way in",
@@ -794,10 +794,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5c","steps"],
     prompt: "Let's go on a word walk with one word only: soft. First feel it: here is a cotton ball. Squeeze it. That is soft. Now hold the wooden block. That is hard, not soft. Stand up and walk with me. Touch the rug. Soft or hard? Soft, so it goes on our tray. Touch the table. Hard, so it stays. Touch the stuffed bunny. Soft! On the tray. Now you find one more soft thing in the room and bring it to the tray.",
   }, [
-    "Let's go on a word walk with one word only: soft. One idea at a time: I show one example, then we look at it again together.",
-    "Let's go on a word walk with one word only: soft. Watch and listen; point to what I name.",
-    "Let's go on a word walk with one word only: soft. Watch the picture; point to or look at what I name.",
-    "show it with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's go on a word walk with one word only: soft. First feel it: here is a cotton ball. Squeeze it. That is soft. Now hold the wooden block. That is hard, not soft. Stand up and walk with me. Touch the rug. Soft or hard? Soft, so it goes on our tray. Touch the table. Hard, so it stays. Touch the stuffed bunny. Soft! On the tray. Now you find one more soft thing in the room and bring it to the tray. One idea at a time: I show one example, then we look at it again together.",
+    "Let's go on a word walk with one word only: soft. First feel it: here is a cotton ball. Squeeze it. That is soft. Now hold the wooden block. That is hard, not soft. Stand up and walk with me. Touch the rug. Soft or hard? Soft, so it goes on our tray. Touch the table. Hard, so it stays. Touch the stuffed bunny. Soft! On the tray. Now you find one more soft thing in the room and bring it to the tray. Watch and listen; point to what I name.",
+    "Let's go on a word walk with one word only: soft. First feel it: here is a cotton ball. Squeeze it. That is soft. Now hold the wooden block. That is hard, not soft. Stand up and walk with me. Touch the rug. Soft or hard? Soft, so it goes on our tray. Touch the table. Hard, so it stays. Touch the stuffed bunny. Soft! On the tray. Now you find one more soft thing in the room and bring it to the tray. Watch the picture; point to or look at what I name.",
+    "show it with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's go on a word walk with one word only: soft. First feel it: here is a cotton ball. Squeeze it. That is soft. Now hold the wooden block. That is hard, not soft. Stand up and walk with me. Touch the rug. Soft or hard? Soft, so it goes on our tray. Touch the table. Hard, so it stays. Touch the stuffed bunny. Soft! On the tray. Now you find one more soft thing in the room and bring it to the tray.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-transfer", title: "Spot words in real life: on the way home",
@@ -807,10 +807,10 @@ const activities: Activity[] = [
     prompt: "On the way home, your grown-up says the word fast. Which things that you pass on the way home are fast?",
     choices: kChoices(["A parked bicycle leaning on a fence","Cars zooming by on the busy road","A mailbox by the door"], 1),
   }, [
-    "On the way home, your grown-up says the word fast. One step at a time: I show one, then you try one.",
-    "On the way home, your grown-up says the word fast. Point to it or say one word.",
-    "On the way home, your grown-up says the word fast. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, on the way home, your grown-up says the word fast. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the way home, your grown-up says the word fast. Which things that you pass on the way home are fast? One step at a time: I show one, then you try one.",
+    "On the way home, your grown-up says the word fast. Which things that you pass on the way home are fast? Point to it or say one word.",
+    "On the way home, your grown-up says the word fast. Which things that you pass on the way home are fast? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, on the way home, your grown-up says the word fast. Which things that you pass on the way home are fast? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5c-show", title: "Spot words in real life: show what you know",
@@ -820,10 +820,10 @@ const activities: Activity[] = [
     choices: kChoices(["The smooth window glass","The building-brick base plate with all the little bumps","The flat piece of paper"], 1),
     rubric: kRubric("finds or points to real objects or places that fit a given describing word, in the classroom and in daily life", "Points at any nearby object when the word is said, with no feeling or looking for the feature.", "Finds one fitting object after the adult models touching or looking, or names where the word shows up only with a choice offered.", "Finds fitting real objects for the word and names a place in daily life where that word shows up, without modeling."),
   }, [
-    "I hold up the word card bumpy. One step at a time: I show one, then you try one.",
-    "I hold up the word card bumpy. Point to it or say one word.",
-    "I hold up the word card bumpy. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, i hold up the word card bumpy. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hold up the word card bumpy. Bumpy means not smooth, with lumps you can feel. Find one bumpy thing in our room and put it on the tray. Which of these would be right? One step at a time: I show one, then you try one.",
+    "I hold up the word card bumpy. Bumpy means not smooth, with lumps you can feel. Find one bumpy thing in our room and put it on the tray. Which of these would be right? Point to it or say one word.",
+    "I hold up the word card bumpy. Bumpy means not smooth, with lumps you can feel. Find one bumpy thing in our room and put it on the tray. Which of these would be right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the describing-word cards soft, shiny, round and loud, and a tray for collecting classroom objects on the table, i hold up the word card bumpy. Bumpy means not smooth, with lumps you can feel. Find one bumpy thing in our room and put it on the tray. Which of these would be right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-instruction", title: "Almost-the-same action words: watch and listen",
@@ -831,10 +831,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5d","steps"],
     prompt: "Some action words are almost the same but not quite. Walk and march are both ways to move your feet. Watch me walk: easy steps, arms loose. Now watch me march: knees up high, arms swinging, like a parade. Both move forward, but march is bigger and stronger. When I hear two close action words, I act them both out so the difference shows, or I make my toy figure do them. Then I find the picture that fits each one.",
   }, [
-    "Some action words are almost the same but not quite. One idea at a time: I show one example, then we look at it again together.",
-    "Some action words are almost the same but not quite. Watch and listen; point to what I name.",
-    "Some action words are almost the same but not quite. Watch the picture; point to or look at what I name.",
-    "show it with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some action words are almost the same but not quite. Walk and march are both ways to move your feet. Watch me walk: easy steps, arms loose. Now watch me march: knees up high, arms swinging, like a parade. Both move forward, but march is bigger and stronger. When I hear two close action words, I act them both out so the difference shows, or I make my toy figure do them. Then I find the picture that fits each one. One idea at a time: I show one example, then we look at it again together.",
+    "Some action words are almost the same but not quite. Walk and march are both ways to move your feet. Watch me walk: easy steps, arms loose. Now watch me march: knees up high, arms swinging, like a parade. Both move forward, but march is bigger and stronger. When I hear two close action words, I act them both out so the difference shows, or I make my toy figure do them. Then I find the picture that fits each one. Watch and listen; point to what I name.",
+    "Some action words are almost the same but not quite. Walk and march are both ways to move your feet. Watch me walk: easy steps, arms loose. Now watch me march: knees up high, arms swinging, like a parade. Both move forward, but march is bigger and stronger. When I hear two close action words, I act them both out so the difference shows, or I make my toy figure do them. Then I find the picture that fits each one. Watch the picture; point to or look at what I name.",
+    "show it with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some action words are almost the same but not quite. Walk and march are both ways to move your feet. Watch me walk: easy steps, arms loose. Now watch me march: knees up high, arms swinging, like a parade. Both move forward, but march is bigger and stronger. When I hear two close action words, I act them both out so the difference shows, or I make my toy figure do them. Then I find the picture that fits each one.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-guided", title: "Almost-the-same action words: try it together",
@@ -843,10 +843,10 @@ const activities: Activity[] = [
     prompt: "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? Hint: Stomping is loud and heavy. Which way would wake a sleeping baby?.",
     choices: kChoices(["Quietly on the very tips of its toes","Feet slamming down hard so the floor shakes","Spinning in a circle"], 1),
   }, [
-    "Two cards: tiptoe and stomp. One step at a time: I show one, then you try one.",
-    "Two cards: tiptoe and stomp. Point to it or say one word.",
-    "Two cards: tiptoe and stomp. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, two cards: tiptoe and stomp. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? One step at a time: I show one, then you try one.",
+    "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? Point to it or say one word.",
+    "Two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, two cards: tiptoe and stomp. Make the toy figure show stomp. Which way should the toy move? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-independent", title: "Almost-the-same action words: your turn",
@@ -855,10 +855,10 @@ const activities: Activity[] = [
     prompt: "Listen to two words: sip and gulp. The runner is so thirsty that she drinks the whole bottle in big swallows. Which word fits her?",
     choices: kChoices(["Gulp","Sip","Nibble"], 0),
   }, [
-    "Listen to two words: sip and gulp. One step at a time: I show one, then you try one.",
-    "Listen to two words: sip and gulp. Point to it or say one word.",
-    "Listen to two words: sip and gulp. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, listen to two words: sip and gulp. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to two words: sip and gulp. The runner is so thirsty that she drinks the whole bottle in big swallows. Which word fits her? One step at a time: I show one, then you try one.",
+    "Listen to two words: sip and gulp. The runner is so thirsty that she drinks the whole bottle in big swallows. Which word fits her? Point to it or say one word.",
+    "Listen to two words: sip and gulp. The runner is so thirsty that she drinks the whole bottle in big swallows. Which word fits her? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, listen to two words: sip and gulp. The runner is so thirsty that she drinks the whole bottle in big swallows. Which word fits her? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-match", title: "Almost-the-same action words: match them up",
@@ -884,10 +884,10 @@ const activities: Activity[] = [
     prompt: "Two close words: toss and throw. Which picture shows throw, not toss?",
     choices: kChoices(["A girl flicking a coin a little way into a fountain","A boy pitching the ball hard to the far end of the yard","A boy holding a ball still"], 1),
   }, [
-    "Two close words: toss and throw. One step at a time: I show one, then you try one.",
-    "Two close words: toss and throw. Point to it or say one word.",
-    "Two close words: toss and throw. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, two close words: toss and throw. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two close words: toss and throw. Which picture shows throw, not toss? One step at a time: I show one, then you try one.",
+    "Two close words: toss and throw. Which picture shows throw, not toss? Point to it or say one word.",
+    "Two close words: toss and throw. Which picture shows throw, not toss? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, two close words: toss and throw. Which picture shows throw, not toss? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-reteach", title: "Almost-the-same action words: another way in",
@@ -895,10 +895,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-5d","steps"],
     prompt: "Let's do just two words with our own feet, slowly. Walk across the rug with me. Easy steps. That is walk. Now stop. Lift your knee way up, swing your arm, step. Lift, swing, step. That is march, like a parade. Feel the difference? March is bigger. Now I say one and you do it: walk. Now march. Now hold the toy figure and make its legs do march. Last, pick the card that shows march: the one with the knees up high.",
   }, [
-    "Let's do just two words with our own feet, slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do just two words with our own feet, slowly. Watch and listen; point to what I name.",
-    "Let's do just two words with our own feet, slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do just two words with our own feet, slowly. Walk across the rug with me. Easy steps. That is walk. Now stop. Lift your knee way up, swing your arm, step. Lift, swing, step. That is march, like a parade. Feel the difference? March is bigger. Now I say one and you do it: walk. Now march. Now hold the toy figure and make its legs do march. Last, pick the card that shows march: the one with the knees up high. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do just two words with our own feet, slowly. Walk across the rug with me. Easy steps. That is walk. Now stop. Lift your knee way up, swing your arm, step. Lift, swing, step. That is march, like a parade. Feel the difference? March is bigger. Now I say one and you do it: walk. Now march. Now hold the toy figure and make its legs do march. Last, pick the card that shows march: the one with the knees up high. Watch and listen; point to what I name.",
+    "Let's do just two words with our own feet, slowly. Walk across the rug with me. Easy steps. That is walk. Now stop. Lift your knee way up, swing your arm, step. Lift, swing, step. That is march, like a parade. Feel the difference? March is bigger. Now I say one and you do it: walk. Now march. Now hold the toy figure and make its legs do march. Last, pick the card that shows march: the one with the knees up high. Watch the picture; point to or look at what I name.",
+    "show it with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do just two words with our own feet, slowly. Walk across the rug with me. Easy steps. That is walk. Now stop. Lift your knee way up, swing your arm, step. Lift, swing, step. That is march, like a parade. Feel the difference? March is bigger. Now I say one and you do it: walk. Now march. Now hold the toy figure and make its legs do march. Last, pick the card that shows march: the one with the knees up high.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-transfer", title: "Almost-the-same action words: in the lunch line",
@@ -908,10 +908,10 @@ const activities: Activity[] = [
     prompt: "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Which shows nudge?",
     choices: kChoices(["Giving the tray a hard push that bumps the next person","Giving the tray a tiny gentle push","Lifting the tray over your head"], 1),
   }, [
-    "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. One step at a time: I show one, then you try one.",
-    "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Point to it or say one word.",
-    "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, in the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Which shows nudge? One step at a time: I show one, then you try one.",
+    "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Which shows nudge? Point to it or say one word.",
+    "In the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Which shows nudge? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, in the lunch line the teacher says, 'Please do not shove, just nudge your tray forward.' Shove and nudge are close. Which shows nudge? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-5d-show", title: "Almost-the-same action words: show what you know",
@@ -921,10 +921,10 @@ const activities: Activity[] = [
     choices: kChoices(["A small bounce on one foot","A big jump far over the puddle","Standing still on both feet"], 1),
     rubric: kRubric("acts out, or directs a figure to act out, two similar verbs so the difference shows and matches each to its best picture", "Acts out both words the same way, or picks the same picture for each.", "Shows the difference after the adult demonstrates one of the two verbs, or matches one word correctly and guesses the other.", "Acts out both verbs with a clear difference and matches each to its picture without a demonstration."),
   }, [
-    "Here are two cards: hop and leap. One step at a time: I show one, then you try one.",
-    "Here are two cards: hop and leap. Point to it or say one word.",
-    "Here are two cards: hop and leap. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, here are two cards: hop and leap. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two cards: hop and leap. Act out both so I can see the difference, then tap the picture that shows leap. One step at a time: I show one, then you try one.",
+    "Here are two cards: hop and leap. Act out both so I can see the difference, then tap the picture that shows leap. Point to it or say one word.",
+    "Here are two cards: hop and leap. Act out both so I can see the difference, then tap the picture that shows leap. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy figure and the verb picture cards walk and march, tiptoe and stomp, sip and gulp, toss and throw on the table, here are two cards: hop and leap. Act out both so I can see the difference, then tap the picture that shows leap. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-6-instruction", title: "Use your new words: watch and listen",
@@ -932,10 +932,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-6","steps"],
     prompt: "When we meet a new word in a book, we get to keep it and use it. In our bear story, the bear's den was cozy: warm, snug and comfortable. Now the word is ours. At circle time I can say, 'My blanket is cozy.' When I pretend with the puppet, the puppet can say, 'This little cave is so cozy.' Using a new word in our own sentences helps it stick. Today we practice saying our new word in new sentences about our own lives.",
   }, [
-    "When we meet a new word in a book, we get to keep it and use it. One idea at a time: I show one example, then we look at it again together.",
-    "When we meet a new word in a book, we get to keep it and use it. Watch and listen; point to what I name.",
-    "When we meet a new word in a book, we get to keep it and use it. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we meet a new word in a book, we get to keep it and use it. In our bear story, the bear's den was cozy: warm, snug and comfortable. Now the word is ours. At circle time I can say, 'My blanket is cozy.' When I pretend with the puppet, the puppet can say, 'This little cave is so cozy.' Using a new word in our own sentences helps it stick. Today we practice saying our new word in new sentences about our own lives. One idea at a time: I show one example, then we look at it again together.",
+    "When we meet a new word in a book, we get to keep it and use it. In our bear story, the bear's den was cozy: warm, snug and comfortable. Now the word is ours. At circle time I can say, 'My blanket is cozy.' When I pretend with the puppet, the puppet can say, 'This little cave is so cozy.' Using a new word in our own sentences helps it stick. Today we practice saying our new word in new sentences about our own lives. Watch and listen; point to what I name.",
+    "When we meet a new word in a book, we get to keep it and use it. In our bear story, the bear's den was cozy: warm, snug and comfortable. Now the word is ours. At circle time I can say, 'My blanket is cozy.' When I pretend with the puppet, the puppet can say, 'This little cave is so cozy.' Using a new word in our own sentences helps it stick. Today we practice saying our new word in new sentences about our own lives. Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we meet a new word in a book, we get to keep it and use it. In our bear story, the bear's den was cozy: warm, snug and comfortable. Now the word is ours. At circle time I can say, 'My blanket is cozy.' When I pretend with the puppet, the puppet can say, 'This little cave is so cozy.' Using a new word in our own sentences helps it stick. Today we practice saying our new word in new sentences about our own lives.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-6-guided", title: "Use your new words: try it together",
@@ -944,10 +944,10 @@ const activities: Activity[] = [
     prompt: "Our new word is cozy. Which sentence uses cozy the right way? Hint: Cozy tells how something feels: warm and snug.",
     choices: kChoices(["I felt cozy wrapped in my blanket by the heater","The cozy ran across the playground","I ate a cozy for lunch"], 0),
   }, [
-    "Our new word is cozy. One step at a time: I show one, then you try one.",
-    "Our new word is cozy. Point to it or say one word.",
-    "Our new word is cozy. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, our new word is cozy. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Our new word is cozy. Which sentence uses cozy the right way? One step at a time: I show one, then you try one.",
+    "Our new word is cozy. Which sentence uses cozy the right way? Point to it or say one word.",
+    "Our new word is cozy. Which sentence uses cozy the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, our new word is cozy. Which sentence uses cozy the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-6-independent", title: "Use your new words: your turn",
@@ -956,10 +956,10 @@ const activities: Activity[] = [
     prompt: "In the story the mouse nibbled the cheese: tiny little bites. Which sentence uses nibble the right way?",
     choices: kChoices(["I nibbled to school on the bus","The nibble was very tall","I nibbled my carrot stick with tiny bites"], 2),
   }, [
-    "In the story the mouse nibbled the cheese: tiny little bites. One step at a time: I show one, then you try one.",
-    "In the story the mouse nibbled the cheese: tiny little bites. Point to it or say one word.",
-    "In the story the mouse nibbled the cheese: tiny little bites. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, in the story the mouse nibbled the cheese: tiny little bites. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the story the mouse nibbled the cheese: tiny little bites. Which sentence uses nibble the right way? One step at a time: I show one, then you try one.",
+    "In the story the mouse nibbled the cheese: tiny little bites. Which sentence uses nibble the right way? Point to it or say one word.",
+    "In the story the mouse nibbled the cheese: tiny little bites. Which sentence uses nibble the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, in the story the mouse nibbled the cheese: tiny little bites. Which sentence uses nibble the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-6-match", title: "Use your new words: match them up",
@@ -996,10 +996,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-l-6","steps"],
     prompt: "Let's use one word, lots of times, in a game. The word is cozy. I say a sentence first: 'My socks feel cozy.' Now the puppet says one: 'My nest is cozy.' Now your turn: say cozy about something at your house. Your bed? Your pajamas? Say the whole sentence: 'My ... is cozy.' Good. Now say it to the puppet. Now sign it or press it on your device. Every time you say it, the word gets stuck in your head like glue. One more: what is cozy at school?",
   }, [
-    "Let's use one word, lots of times, in a game. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use one word, lots of times, in a game. Watch and listen; point to what I name.",
-    "Let's use one word, lots of times, in a game. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use one word, lots of times, in a game. The word is cozy. I say a sentence first: 'My socks feel cozy.' Now the puppet says one: 'My nest is cozy.' Now your turn: say cozy about something at your house. Your bed? Your pajamas? Say the whole sentence: 'My ... is cozy.' Good. Now say it to the puppet. Now sign it or press it on your device. Every time you say it, the word gets stuck in your head like glue. One more: what is cozy at school? One idea at a time: I show one example, then we look at it again together.",
+    "Let's use one word, lots of times, in a game. The word is cozy. I say a sentence first: 'My socks feel cozy.' Now the puppet says one: 'My nest is cozy.' Now your turn: say cozy about something at your house. Your bed? Your pajamas? Say the whole sentence: 'My ... is cozy.' Good. Now say it to the puppet. Now sign it or press it on your device. Every time you say it, the word gets stuck in your head like glue. One more: what is cozy at school? Watch and listen; point to what I name.",
+    "Let's use one word, lots of times, in a game. The word is cozy. I say a sentence first: 'My socks feel cozy.' Now the puppet says one: 'My nest is cozy.' Now your turn: say cozy about something at your house. Your bed? Your pajamas? Say the whole sentence: 'My ... is cozy.' Good. Now say it to the puppet. Now sign it or press it on your device. Every time you say it, the word gets stuck in your head like glue. One more: what is cozy at school? Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use one word, lots of times, in a game. The word is cozy. I say a sentence first: 'My socks feel cozy.' Now the puppet says one: 'My nest is cozy.' Now your turn: say cozy about something at your house. Your bed? Your pajamas? Say the whole sentence: 'My ... is cozy.' Good. Now say it to the puppet. Now sign it or press it on your device. Every time you say it, the word gets stuck in your head like glue. One more: what is cozy at school?",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-6-transfer", title: "Use your new words: at the block center",
@@ -1009,10 +1009,10 @@ const activities: Activity[] = [
     prompt: "At the block center you are building a house for the toy bear. Your friend asks what you are building. Which answer uses our new word from the bear book?",
     choices: kChoices(["A big house","A cozy den where the bear can sleep all winter","A thing for the bear"], 1),
   }, [
-    "At the block center you are building a house for the toy bear. One step at a time: I show one, then you try one.",
-    "At the block center you are building a house for the toy bear. Point to it or say one word.",
-    "At the block center you are building a house for the toy bear. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, at the block center you are building a house for the toy bear. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the block center you are building a house for the toy bear. Your friend asks what you are building. Which answer uses our new word from the bear book? One step at a time: I show one, then you try one.",
+    "At the block center you are building a house for the toy bear. Your friend asks what you are building. Which answer uses our new word from the bear book? Point to it or say one word.",
+    "At the block center you are building a house for the toy bear. Your friend asks what you are building. Which answer uses our new word from the bear book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, at the block center you are building a house for the toy bear. Your friend asks what you are building. Which answer uses our new word from the bear book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-l-6-show", title: "Use your new words: show what you know",
@@ -1022,10 +1022,10 @@ const activities: Activity[] = [
     choices: kChoices(["It was bad","It was gloomy, with dark clouds all day","It was outside"], 1),
     rubric: kRubric("uses a recently taught word correctly in a sentence, sign or device message and responds to a text using a word learned from it", "Answers with general words like nice, bad or thing, and does not use the taught word even when the card is shown.", "Uses the new word correctly after the adult says the word first or points to the word card.", "Uses the new word correctly in their own sentence, sign or device message about play or the story without being reminded."),
   }, [
-    "We just read about the gloomy, rainy day in the picture book. One step at a time: I show one, then you try one.",
-    "We just read about the gloomy, rainy day in the picture book. Point to it or say one word.",
-    "We just read about the gloomy, rainy day in the picture book. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, we just read about the gloomy, rainy day in the picture book. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We just read about the gloomy, rainy day in the picture book. Tell me about the weather in the story using a word from the book. Which answer does that? One step at a time: I show one, then you try one.",
+    "We just read about the gloomy, rainy day in the picture book. Tell me about the weather in the story using a word from the book. Which answer does that? Point to it or say one word.",
+    "We just read about the gloomy, rainy day in the picture book. Tell me about the weather in the story using a word from the book. Which answer does that? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book about the bear's winter den, the new-word cards cozy and nibble, and a puppet on the table, we just read about the gloomy, rainy day in the picture book. Tell me about the weather in the story using a word from the book. Which answer does that? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-instruction", title: "Print concepts: watch and listen",
@@ -1033,10 +1033,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1","steps"],
     prompt: "A book works a certain way. First I hold it so the picture is right side up and the title is on the front cover. I open the front cover to the first page, where the story starts. On the page, the words begin in the top left corner. I put my pointer finger under the first word and move it to the right, word by word. At the end of the line, I sweep down to the start of the next line. When the page is done, I turn one page from right to left and keep going until the back cover.",
   }, [
-    "A book works a certain way. One idea at a time: I show one example, then we look at it again together.",
-    "A book works a certain way. Watch and listen; point to what I name.",
-    "A book works a certain way. Watch the picture; point to or look at what I name.",
-    "show it with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A book works a certain way. First I hold it so the picture is right side up and the title is on the front cover. I open the front cover to the first page, where the story starts. On the page, the words begin in the top left corner. I put my pointer finger under the first word and move it to the right, word by word. At the end of the line, I sweep down to the start of the next line. When the page is done, I turn one page from right to left and keep going until the back cover. One idea at a time: I show one example, then we look at it again together.",
+    "A book works a certain way. First I hold it so the picture is right side up and the title is on the front cover. I open the front cover to the first page, where the story starts. On the page, the words begin in the top left corner. I put my pointer finger under the first word and move it to the right, word by word. At the end of the line, I sweep down to the start of the next line. When the page is done, I turn one page from right to left and keep going until the back cover. Watch and listen; point to what I name.",
+    "A book works a certain way. First I hold it so the picture is right side up and the title is on the front cover. I open the front cover to the first page, where the story starts. On the page, the words begin in the top left corner. I put my pointer finger under the first word and move it to the right, word by word. At the end of the line, I sweep down to the start of the next line. When the page is done, I turn one page from right to left and keep going until the back cover. Watch the picture; point to or look at what I name.",
+    "show it with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A book works a certain way. First I hold it so the picture is right side up and the title is on the front cover. I open the front cover to the first page, where the story starts. On the page, the words begin in the top left corner. I put my pointer finger under the first word and move it to the right, word by word. At the end of the line, I sweep down to the start of the next line. When the page is done, I turn one page from right to left and keep going until the back cover.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-guided", title: "Print concepts: try it together",
@@ -1045,10 +1045,10 @@ const activities: Activity[] = [
     prompt: "I hand you the book with the pictures upside down. What do you do before we start reading? Hint: Look at the dog on the cover. Should his feet be on the ground or in the sky?.",
     choices: kChoices(["Open it right away from the middle","Turn it so the pictures and title are right side up, with the front cover facing you","Flip to the back cover"], 1),
   }, [
-    "I hand you the book with the pictures upside down. One step at a time: I show one, then you try one.",
-    "I hand you the book with the pictures upside down. Point to it or say one word.",
-    "I hand you the book with the pictures upside down. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, i hand you the book with the pictures upside down. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hand you the book with the pictures upside down. What do you do before we start reading? One step at a time: I show one, then you try one.",
+    "I hand you the book with the pictures upside down. What do you do before we start reading? Point to it or say one word.",
+    "I hand you the book with the pictures upside down. What do you do before we start reading? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, i hand you the book with the pictures upside down. What do you do before we start reading? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-independent", title: "Print concepts: your turn",
@@ -1057,10 +1057,10 @@ const activities: Activity[] = [
     prompt: "This page has two lines of words and a big picture of a boat. Where do I put my finger to begin reading this page?",
     choices: kChoices(["Under the first word at the top left","On the boat in the picture","At the end of the bottom line"], 0),
   }, [
-    "This page has two lines of words and a big picture of a boat. One step at a time: I show one, then you try one.",
-    "This page has two lines of words and a big picture of a boat. Point to it or say one word.",
-    "This page has two lines of words and a big picture of a boat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, this page has two lines of words and a big picture of a boat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This page has two lines of words and a big picture of a boat. Where do I put my finger to begin reading this page? One step at a time: I show one, then you try one.",
+    "This page has two lines of words and a big picture of a boat. Where do I put my finger to begin reading this page? Point to it or say one word.",
+    "This page has two lines of words and a big picture of a boat. Where do I put my finger to begin reading this page? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, this page has two lines of words and a big picture of a boat. Where do I put my finger to begin reading this page? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-match", title: "Print concepts: match them up",
@@ -1086,10 +1086,10 @@ const activities: Activity[] = [
     prompt: "My finger is under the last word on the first line. There is one more line of words under it. Where does my finger go next?",
     choices: kChoices(["Back to the first word of the same line","Down and all the way to the left, to the first word of the next line","To the next page"], 1),
   }, [
-    "My finger is under the last word on the first line. One step at a time: I show one, then you try one.",
-    "My finger is under the last word on the first line. Point to it or say one word.",
-    "My finger is under the last word on the first line. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, my finger is under the last word on the first line. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "My finger is under the last word on the first line. There is one more line of words under it. Where does my finger go next? One step at a time: I show one, then you try one.",
+    "My finger is under the last word on the first line. There is one more line of words under it. Where does my finger go next? Point to it or say one word.",
+    "My finger is under the last word on the first line. There is one more line of words under it. Where does my finger go next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, my finger is under the last word on the first line. There is one more line of words under it. Where does my finger go next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-reteach", title: "Print concepts: another way in",
@@ -1097,10 +1097,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1","steps"],
     prompt: "Let's do it with our hands, one move at a time. Hold the book. Is the dog's head at the top? Good, it is right side up. Put your thumb on the front cover and open it. Here is the first page. Put the finger puppet on the very first word, up here in the corner. Slide it along to the right as I read each word. Stop at the end. Now hop down and go back to the left edge for the next line. All done with the page? Grab the corner on the right and turn one page. You do the next page: show me where the puppet starts.",
   }, [
-    "Let's do it with our hands, one move at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do it with our hands, one move at a time. Watch and listen; point to what I name.",
-    "Let's do it with our hands, one move at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do it with our hands, one move at a time. Hold the book. Is the dog's head at the top? Good, it is right side up. Put your thumb on the front cover and open it. Here is the first page. Put the finger puppet on the very first word, up here in the corner. Slide it along to the right as I read each word. Stop at the end. Now hop down and go back to the left edge for the next line. All done with the page? Grab the corner on the right and turn one page. You do the next page: show me where the puppet starts. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do it with our hands, one move at a time. Hold the book. Is the dog's head at the top? Good, it is right side up. Put your thumb on the front cover and open it. Here is the first page. Put the finger puppet on the very first word, up here in the corner. Slide it along to the right as I read each word. Stop at the end. Now hop down and go back to the left edge for the next line. All done with the page? Grab the corner on the right and turn one page. You do the next page: show me where the puppet starts. Watch and listen; point to what I name.",
+    "Let's do it with our hands, one move at a time. Hold the book. Is the dog's head at the top? Good, it is right side up. Put your thumb on the front cover and open it. Here is the first page. Put the finger puppet on the very first word, up here in the corner. Slide it along to the right as I read each word. Stop at the end. Now hop down and go back to the left edge for the next line. All done with the page? Grab the corner on the right and turn one page. You do the next page: show me where the puppet starts. Watch the picture; point to or look at what I name.",
+    "show it with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do it with our hands, one move at a time. Hold the book. Is the dog's head at the top? Good, it is right side up. Put your thumb on the front cover and open it. Here is the first page. Put the finger puppet on the very first word, up here in the corner. Slide it along to the right as I read each word. Stop at the end. Now hop down and go back to the left edge for the next line. All done with the page? Grab the corner on the right and turn one page. You do the next page: show me where the puppet starts.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-transfer", title: "Print concepts: at the library table",
@@ -1110,10 +1110,10 @@ const activities: Activity[] = [
     prompt: "At the library table you pick a brand-new book you have never seen. It has a cat on the cover and words on every page. Which shows you starting to read it the right way?",
     choices: kChoices(["Cover right side up, open to the first page, finger under the top left word","Open to the last page and point to the picture","Hold it sideways and turn pages from the back"], 0),
   }, [
-    "At the library table you pick a brand-new book you have never seen. One step at a time: I show one, then you try one.",
-    "At the library table you pick a brand-new book you have never seen. Point to it or say one word.",
-    "At the library table you pick a brand-new book you have never seen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, at the library table you pick a brand-new book you have never seen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the library table you pick a brand-new book you have never seen. It has a cat on the cover and words on every page. Which shows you starting to read it the right way? One step at a time: I show one, then you try one.",
+    "At the library table you pick a brand-new book you have never seen. It has a cat on the cover and words on every page. Which shows you starting to read it the right way? Point to it or say one word.",
+    "At the library table you pick a brand-new book you have never seen. It has a cat on the cover and words on every page. Which shows you starting to read it the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, at the library table you pick a brand-new book you have never seen. It has a cat on the cover and words on every page. Which shows you starting to read it the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1-show", title: "Print concepts: show what you know",
@@ -1123,10 +1123,10 @@ const activities: Activity[] = [
     choices: kChoices(["Right side up, open to page one, finger left to right on each line, sweep down, turn the page toward the back","Upside down, start on the bottom line, turn pages toward the front","Open anywhere, point to pictures only"], 0),
     rubric: kRubric("holds the book right side up, opens to the beginning, and tracks left to right, top to bottom, page by page", "Holds the book any way up, opens to a random page, and points to pictures rather than words.", "Holds the book correctly and finds the first page, but tracks right to left or skips the sweep to the next line until the adult guides their finger.", "Orients the book, opens to the start, tracks each word left to right, sweeps to the next line and turns pages front to back with no guiding."),
   }, [
-    "Here is our book. One step at a time: I show one, then you try one.",
-    "Here is our book. Point to it or say one word.",
-    "Here is our book. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, here is our book. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is our book. Show me how to get ready and read the first two pages with your finger. Which set of moves is right? One step at a time: I show one, then you try one.",
+    "Here is our book. Show me how to get ready and read the first two pages with your finger. Which set of moves is right? Point to it or say one word.",
+    "Here is our book. Show me how to get ready and read the first two pages with your finger. Which set of moves is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a familiar picture book with one or two lines of text on each page, and a pointer finger puppet on the table, here is our book. Show me how to get ready and read the first two pages with your finger. Which set of moves is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-instruction", title: "A written word is a group of letters: watch and listen",
@@ -1134,10 +1134,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1b","steps"],
     prompt: "Every word we say has its own group of letters on the page. Look at this line: 'I see the red bus.' When I say bus, I slide my framing window over the printed word bus: three letters, b, u, s, right at the end of the line. When I say see, I frame the second word, s, e, e. Each spoken word has its own printed word. I can also build a word with tiles: I look at bus on the page and set out b, then u, then s, in the same order. Then I lay the tiles under the page and check that they match, letter by letter.",
   }, [
-    "Every word we say has its own group of letters on the page. One idea at a time: I show one example, then we look at it again together.",
-    "Every word we say has its own group of letters on the page. Watch and listen; point to what I name.",
-    "Every word we say has its own group of letters on the page. Watch the picture; point to or look at what I name.",
-    "show it with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every word we say has its own group of letters on the page. Look at this line: 'I see the red bus.' When I say bus, I slide my framing window over the printed word bus: three letters, b, u, s, right at the end of the line. When I say see, I frame the second word, s, e, e. Each spoken word has its own printed word. I can also build a word with tiles: I look at bus on the page and set out b, then u, then s, in the same order. Then I lay the tiles under the page and check that they match, letter by letter. One idea at a time: I show one example, then we look at it again together.",
+    "Every word we say has its own group of letters on the page. Look at this line: 'I see the red bus.' When I say bus, I slide my framing window over the printed word bus: three letters, b, u, s, right at the end of the line. When I say see, I frame the second word, s, e, e. Each spoken word has its own printed word. I can also build a word with tiles: I look at bus on the page and set out b, then u, then s, in the same order. Then I lay the tiles under the page and check that they match, letter by letter. Watch and listen; point to what I name.",
+    "Every word we say has its own group of letters on the page. Look at this line: 'I see the red bus.' When I say bus, I slide my framing window over the printed word bus: three letters, b, u, s, right at the end of the line. When I say see, I frame the second word, s, e, e. Each spoken word has its own printed word. I can also build a word with tiles: I look at bus on the page and set out b, then u, then s, in the same order. Then I lay the tiles under the page and check that they match, letter by letter. Watch the picture; point to or look at what I name.",
+    "show it with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every word we say has its own group of letters on the page. Look at this line: 'I see the red bus.' When I say bus, I slide my framing window over the printed word bus: three letters, b, u, s, right at the end of the line. When I say see, I frame the second word, s, e, e. Each spoken word has its own printed word. I can also build a word with tiles: I look at bus on the page and set out b, then u, then s, in the same order. Then I lay the tiles under the page and check that they match, letter by letter.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-guided", title: "A written word is a group of letters: try it together",
@@ -1146,10 +1146,10 @@ const activities: Activity[] = [
     prompt: "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? Hint: Which word did my finger touch when I said bus?.",
     choices: kChoices(["The first word on the line, I","The last word on the line, right before the dot","The middle word, the"], 1),
   }, [
-    "I read the line with my finger: I ... One step at a time: I show one, then you try one.",
-    "I read the line with my finger: I ... Point to it or say one word.",
-    "I read the line with my finger: I ... Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, i read the line with my finger: I ... Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? One step at a time: I show one, then you try one.",
+    "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? Point to it or say one word.",
+    "I read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, i read the line with my finger: I ... see ... the ... red ... bus. Now I say bus again. Which printed word do you frame with the window? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-independent", title: "A written word is a group of letters: your turn",
@@ -1158,10 +1158,10 @@ const activities: Activity[] = [
     prompt: "Here is the word cat on the page: c, a, t. Which tiles, in which order, build the same word?",
     choices: kChoices(["t, a, c","c, a, t","a, c, t"], 1),
   }, [
-    "Here is the word cat on the page: c, a, t. One step at a time: I show one, then you try one.",
-    "Here is the word cat on the page: c, a, t. Point to it or say one word.",
-    "Here is the word cat on the page: c, a, t. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, here is the word cat on the page: c, a, t. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the word cat on the page: c, a, t. Which tiles, in which order, build the same word? One step at a time: I show one, then you try one.",
+    "Here is the word cat on the page: c, a, t. Which tiles, in which order, build the same word? Point to it or say one word.",
+    "Here is the word cat on the page: c, a, t. Which tiles, in which order, build the same word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, here is the word cat on the page: c, a, t. Which tiles, in which order, build the same word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-match", title: "A written word is a group of letters: match them up",
@@ -1187,10 +1187,10 @@ const activities: Activity[] = [
     prompt: "I point to the line 'I see the red bus' and read it word by word. Then I ask: which printed word says red?",
     choices: kChoices(["The one with the letters r, e, d, right before bus","The one with the letters s, e, e","The one tall letter at the start"], 0),
   }, [
-    "I point to the line 'I see the red bus' and read it word by word. One step at a time: I show one, then you try one.",
-    "I point to the line 'I see the red bus' and read it word by word. Point to it or say one word.",
-    "I point to the line 'I see the red bus' and read it word by word. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, i point to the line 'I see the red bus' and read it word by word. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I point to the line 'I see the red bus' and read it word by word. Then I ask: which printed word says red? One step at a time: I show one, then you try one.",
+    "I point to the line 'I see the red bus' and read it word by word. Then I ask: which printed word says red? Point to it or say one word.",
+    "I point to the line 'I see the red bus' and read it word by word. Then I ask: which printed word says red? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, i point to the line 'I see the red bus' and read it word by word. Then I ask: which printed word says red? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-reteach", title: "A written word is a group of letters: another way in",
@@ -1198,10 +1198,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1b","steps"],
     prompt: "Let's match one word at a time with tiles under the page. Put your finger on the word bus. First letter: b. Find the b tile and put it under the b on the page. Next letter: u. Find the u tile, set it under the u. Last letter: s. Set it under the s. Look: tiles on the bottom, page on top, b, u, s and b, u, s. Same letters, same order, so the tiles say bus too. Now say bus and touch the tiles. You try: build see with the tiles under the page.",
   }, [
-    "Let's match one word at a time with tiles under the page. One idea at a time: I show one example, then we look at it again together.",
-    "Let's match one word at a time with tiles under the page. Watch and listen; point to what I name.",
-    "Let's match one word at a time with tiles under the page. Watch the picture; point to or look at what I name.",
-    "show it with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's match one word at a time with tiles under the page. Put your finger on the word bus. First letter: b. Find the b tile and put it under the b on the page. Next letter: u. Find the u tile, set it under the u. Last letter: s. Set it under the s. Look: tiles on the bottom, page on top, b, u, s and b, u, s. Same letters, same order, so the tiles say bus too. Now say bus and touch the tiles. You try: build see with the tiles under the page. One idea at a time: I show one example, then we look at it again together.",
+    "Let's match one word at a time with tiles under the page. Put your finger on the word bus. First letter: b. Find the b tile and put it under the b on the page. Next letter: u. Find the u tile, set it under the u. Last letter: s. Set it under the s. Look: tiles on the bottom, page on top, b, u, s and b, u, s. Same letters, same order, so the tiles say bus too. Now say bus and touch the tiles. You try: build see with the tiles under the page. Watch and listen; point to what I name.",
+    "Let's match one word at a time with tiles under the page. Put your finger on the word bus. First letter: b. Find the b tile and put it under the b on the page. Next letter: u. Find the u tile, set it under the u. Last letter: s. Set it under the s. Look: tiles on the bottom, page on top, b, u, s and b, u, s. Same letters, same order, so the tiles say bus too. Now say bus and touch the tiles. You try: build see with the tiles under the page. Watch the picture; point to or look at what I name.",
+    "show it with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's match one word at a time with tiles under the page. Put your finger on the word bus. First letter: b. Find the b tile and put it under the b on the page. Next letter: u. Find the u tile, set it under the u. Last letter: s. Set it under the s. Look: tiles on the bottom, page on top, b, u, s and b, u, s. Same letters, same order, so the tiles say bus too. Now say bus and touch the tiles. You try: build see with the tiles under the page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-transfer", title: "A written word is a group of letters: at the cubby labels",
@@ -1211,10 +1211,10 @@ const activities: Activity[] = [
     prompt: "At the cubbies you see your friend Sam's name label. I say Sam. Which set of tiles builds Sam in the same order as the label?",
     choices: kChoices(["m, a, S","S, a, m","a, S, m"], 1),
   }, [
-    "At the cubbies you see your friend Sam's name label. One step at a time: I show one, then you try one.",
-    "At the cubbies you see your friend Sam's name label. Point to it or say one word.",
-    "At the cubbies you see your friend Sam's name label. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, at the cubbies you see your friend Sam's name label. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the cubbies you see your friend Sam's name label. I say Sam. Which set of tiles builds Sam in the same order as the label? One step at a time: I show one, then you try one.",
+    "At the cubbies you see your friend Sam's name label. I say Sam. Which set of tiles builds Sam in the same order as the label? Point to it or say one word.",
+    "At the cubbies you see your friend Sam's name label. I say Sam. Which set of tiles builds Sam in the same order as the label? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, at the cubbies you see your friend Sam's name label. I say Sam. Which set of tiles builds Sam in the same order as the label? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1b-show", title: "A written word is a group of letters: show what you know",
@@ -1224,10 +1224,10 @@ const activities: Activity[] = [
     choices: kChoices(["The second word, s, e, e","The fourth word, r, e, d","The last word, b, u, s"], 0),
     rubric: kRubric("frames the printed word an adult says and builds a familiar word with letter tiles in the printed order", "Frames a random word or the picture when the word is said, and sets out tiles in any order.", "Frames the correct word when the adult rereads with finger pointing, or builds the tiles correctly only with the adult naming each next letter.", "Frames the spoken word and builds it with tiles in the same order as the print, checking the match without help."),
   }, [
-    "Here is the line 'I see the red bus.' I say one word out loud: see. One step at a time: I show one, then you try one.",
-    "Here is the line 'I see the red bus.' I say one word out loud: see. Point to it or say one word.",
-    "Here is the line 'I see the red bus.' I say one word out loud: see. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, here is the line 'I see the red bus.' I say one word out loud: see. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the line 'I see the red bus.' I say one word out loud: see. Frame it with the window, then build it with tiles. Which word do you frame? One step at a time: I show one, then you try one.",
+    "Here is the line 'I see the red bus.' I say one word out loud: see. Frame it with the window, then build it with tiles. Which word do you frame? Point to it or say one word.",
+    "Here is the line 'I see the red bus.' I say one word out loud: see. Frame it with the window, then build it with tiles. Which word do you frame? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big-book page that says 'I see the red bus', a word-framing window card, and letter tiles on the table, here is the line 'I see the red bus.' I say one word out loud: see. Frame it with the window, then build it with tiles. Which word do you frame? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1c-instruction", title: "Spaces come between words: watch and listen",
@@ -1235,10 +1235,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1c","steps"],
     prompt: "Words on a page do not touch. There is a space between each word, like a little gap between stepping stones. Look at this strip: 'We like red apples.' I put a counter under the first group of letters, We. Then I see a space, so the next word starts: like, counter. Space, red, counter. Space, apples, counter. Four counters, so four words. The spaces tell me where one word stops and the next begins. If the letters are stuck together with no gap, they are all one word.",
   }, [
-    "Words on a page do not touch. One idea at a time: I show one example, then we look at it again together.",
-    "Words on a page do not touch. Watch and listen; point to what I name.",
-    "Words on a page do not touch. Watch the picture; point to or look at what I name.",
-    "show it with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Words on a page do not touch. There is a space between each word, like a little gap between stepping stones. Look at this strip: 'We like red apples.' I put a counter under the first group of letters, We. Then I see a space, so the next word starts: like, counter. Space, red, counter. Space, apples, counter. Four counters, so four words. The spaces tell me where one word stops and the next begins. If the letters are stuck together with no gap, they are all one word. One idea at a time: I show one example, then we look at it again together.",
+    "Words on a page do not touch. There is a space between each word, like a little gap between stepping stones. Look at this strip: 'We like red apples.' I put a counter under the first group of letters, We. Then I see a space, so the next word starts: like, counter. Space, red, counter. Space, apples, counter. Four counters, so four words. The spaces tell me where one word stops and the next begins. If the letters are stuck together with no gap, they are all one word. Watch and listen; point to what I name.",
+    "Words on a page do not touch. There is a space between each word, like a little gap between stepping stones. Look at this strip: 'We like red apples.' I put a counter under the first group of letters, We. Then I see a space, so the next word starts: like, counter. Space, red, counter. Space, apples, counter. Four counters, so four words. The spaces tell me where one word stops and the next begins. If the letters are stuck together with no gap, they are all one word. Watch the picture; point to or look at what I name.",
+    "show it with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Words on a page do not touch. There is a space between each word, like a little gap between stepping stones. Look at this strip: 'We like red apples.' I put a counter under the first group of letters, We. Then I see a space, so the next word starts: like, counter. Space, red, counter. Space, apples, counter. Four counters, so four words. The spaces tell me where one word stops and the next begins. If the letters are stuck together with no gap, they are all one word.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1c-guided", title: "Spaces come between words: try it together",
@@ -1247,10 +1247,10 @@ const activities: Activity[] = [
     prompt: "Here is a strip that says 'I can hop.' Put a counter under each word. How many counters did you need? Hint: Count the gaps: each space means a new word starts.",
     choices: kChoices(["Two counters","Three counters","Five counters"], 1),
   }, [
-    "Here is a strip that says 'I can hop.' Put a counter under each word. One step at a time: I show one, then you try one.",
-    "Here is a strip that says 'I can hop.' Put a counter under each word. Point to it or say one word.",
-    "Here is a strip that says 'I can hop.' Put a counter under each word. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer on the table, here is a strip that says 'I can hop.' Put a counter under each word. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a strip that says 'I can hop.' Put a counter under each word. How many counters did you need? One step at a time: I show one, then you try one.",
+    "Here is a strip that says 'I can hop.' Put a counter under each word. How many counters did you need? Point to it or say one word.",
+    "Here is a strip that says 'I can hop.' Put a counter under each word. How many counters did you need? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer on the table, here is a strip that says 'I can hop.' Put a counter under each word. How many counters did you need? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1c-independent", title: "Spaces come between words: your turn",
@@ -1288,10 +1288,10 @@ const activities: Activity[] = [
     prompt: "Here is a strip: 'Birds can fly high.' Put a counter under each word. How many words are on the strip?",
     choices: kChoices(["Three words","Four words","Six words"], 1),
   }, [
-    "Here is a strip: 'Birds can fly high.' Put a counter under each word. One step at a time: I show one, then you try one.",
-    "Here is a strip: 'Birds can fly high.' Put a counter under each word. Point to it or say one word.",
-    "Here is a strip: 'Birds can fly high.' Put a counter under each word. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer on the table, here is a strip: 'Birds can fly high.' Put a counter under each word. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a strip: 'Birds can fly high.' Put a counter under each word. How many words are on the strip? One step at a time: I show one, then you try one.",
+    "Here is a strip: 'Birds can fly high.' Put a counter under each word. How many words are on the strip? Point to it or say one word.",
+    "Here is a strip: 'Birds can fly high.' Put a counter under each word. How many words are on the strip? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer on the table, here is a strip: 'Birds can fly high.' Put a counter under each word. How many words are on the strip? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1c-reteach", title: "Spaces come between words: another way in",
@@ -1299,10 +1299,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1c","steps"],
     prompt: "Let's use the stick to find the spaces. Here is the strip 'We like red apples.' Lay the popsicle stick down in the first gap you see after the letters W and e. The stick fits! That means We is one word. Slide the stick to the next gap, after like. It fits again, so like is a word. Keep going: red, then apples. Every place the stick fits is a space, and every chunk of letters between the spaces is one word. Now you put a counter under each chunk and count them with me: one, two, three, four.",
   }, [
-    "Let's use the stick to find the spaces. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the stick to find the spaces. Watch and listen; point to what I name.",
-    "Let's use the stick to find the spaces. Watch the picture; point to or look at what I name.",
-    "show it with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the stick to find the spaces. Here is the strip 'We like red apples.' Lay the popsicle stick down in the first gap you see after the letters W and e. The stick fits! That means We is one word. Slide the stick to the next gap, after like. It fits again, so like is a word. Keep going: red, then apples. Every place the stick fits is a space, and every chunk of letters between the spaces is one word. Now you put a counter under each chunk and count them with me: one, two, three, four. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the stick to find the spaces. Here is the strip 'We like red apples.' Lay the popsicle stick down in the first gap you see after the letters W and e. The stick fits! That means We is one word. Slide the stick to the next gap, after like. It fits again, so like is a word. Keep going: red, then apples. Every place the stick fits is a space, and every chunk of letters between the spaces is one word. Now you put a counter under each chunk and count them with me: one, two, three, four. Watch and listen; point to what I name.",
+    "Let's use the stick to find the spaces. Here is the strip 'We like red apples.' Lay the popsicle stick down in the first gap you see after the letters W and e. The stick fits! That means We is one word. Slide the stick to the next gap, after like. It fits again, so like is a word. Keep going: red, then apples. Every place the stick fits is a space, and every chunk of letters between the spaces is one word. Now you put a counter under each chunk and count them with me: one, two, three, four. Watch the picture; point to or look at what I name.",
+    "show it with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the stick to find the spaces. Here is the strip 'We like red apples.' Lay the popsicle stick down in the first gap you see after the letters W and e. The stick fits! That means We is one word. Slide the stick to the next gap, after like. It fits again, so like is a word. Keep going: red, then apples. Every place the stick fits is a space, and every chunk of letters between the spaces is one word. Now you put a counter under each chunk and count them with me: one, two, three, four.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1c-transfer", title: "Spaces come between words: on the lunch menu board",
@@ -1312,10 +1312,10 @@ const activities: Activity[] = [
     prompt: "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. How many words is that?",
     choices: kChoices(["Two words","Three words","Four words"], 1),
   }, [
-    "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. One step at a time: I show one, then you try one.",
-    "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. Point to it or say one word.",
-    "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer on the table, on the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. How many words is that? One step at a time: I show one, then you try one.",
+    "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. How many words is that? Point to it or say one word.",
+    "On the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. How many words is that? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sentence strip that says 'We like red apples', four counters, and a popsicle-stick spacer on the table, on the lunch menu board it says 'Pizza and milk.' Put your finger on each word, using the spaces as breaks. How many words is that? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1c-show", title: "Spaces come between words: show what you know",
@@ -1336,10 +1336,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1d","steps"],
     prompt: "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Here is big M and here is little m. Both are named M. The letters are shuffled up, not in alphabet order, so I cannot sing to find them. I look at the shape. Big B has two bumps; little b has one stick and one round belly. When someone says a letter name, I find its card, big or small. And I can match partners: big G goes with little g, big R with little r.",
   }, [
-    "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. One idea at a time: I show one example, then we look at it again together.",
-    "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Watch and listen; point to what I name.",
-    "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Watch the picture; point to or look at what I name.",
-    "show it with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Here is big M and here is little m. Both are named M. The letters are shuffled up, not in alphabet order, so I cannot sing to find them. I look at the shape. Big B has two bumps; little b has one stick and one round belly. When someone says a letter name, I find its card, big or small. And I can match partners: big G goes with little g, big R with little r. One idea at a time: I show one example, then we look at it again together.",
+    "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Here is big M and here is little m. Both are named M. The letters are shuffled up, not in alphabet order, so I cannot sing to find them. I look at the shape. Big B has two bumps; little b has one stick and one round belly. When someone says a letter name, I find its card, big or small. And I can match partners: big G goes with little g, big R with little r. Watch and listen; point to what I name.",
+    "Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Here is big M and here is little m. Both are named M. The letters are shuffled up, not in alphabet order, so I cannot sing to find them. I look at the shape. Big B has two bumps; little b has one stick and one round belly. When someone says a letter name, I find its card, big or small. And I can match partners: big G goes with little g, big R with little r. Watch the picture; point to or look at what I name.",
+    "show it with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every letter has a name, and every letter has two looks: a big uppercase and a small lowercase. Here is big M and here is little m. Both are named M. The letters are shuffled up, not in alphabet order, so I cannot sing to find them. I look at the shape. Big B has two bumps; little b has one stick and one round belly. When someone says a letter name, I find its card, big or small. And I can match partners: big G goes with little g, big R with little r.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1d-guided", title: "Know every letter, big and small: try it together",
@@ -1348,10 +1348,10 @@ const activities: Activity[] = [
     prompt: "Here are three letter cards: capital D, capital P and capital B. I say the name: tap capital B. Hint: B has two round bumps, one on top of the other.",
     choices: kChoices(["Letter card D, one big bump facing right","Letter card P, one bump at the top","Letter card B, two bumps on the right"], 2),
   }, [
-    "Here are three letter cards: capital D, capital P and capital B. One step at a time: I show one, then you try one.",
-    "Here are three letter cards: capital D, capital P and capital B. Point to it or say one word.",
-    "Here are three letter cards: capital D, capital P and capital B. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, here are three letter cards: capital D, capital P and capital B. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three letter cards: capital D, capital P and capital B. I say the name: tap capital B. One step at a time: I show one, then you try one.",
+    "Here are three letter cards: capital D, capital P and capital B. I say the name: tap capital B. Point to it or say one word.",
+    "Here are three letter cards: capital D, capital P and capital B. I say the name: tap capital B. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, here are three letter cards: capital D, capital P and capital B. I say the name: tap capital B. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1d-independent", title: "Know every letter, big and small: your turn",
@@ -1360,10 +1360,10 @@ const activities: Activity[] = [
     prompt: "Three lowercase cards: g, q and j. Tap the lowercase g.",
     choices: kChoices(["Letter card g, round belly with a tail that curls left","Letter card q, round belly with a straight tail","Letter card j, a stick with a dot and a hook"], 0),
   }, [
-    "Three lowercase cards: g, q and j. One step at a time: I show one, then you try one.",
-    "Three lowercase cards: g, q and j. Point to it or say one word.",
-    "Three lowercase cards: g, q and j. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, three lowercase cards: g, q and j. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three lowercase cards: g, q and j. Tap the lowercase g. One step at a time: I show one, then you try one.",
+    "Three lowercase cards: g, q and j. Tap the lowercase g. Point to it or say one word.",
+    "Three lowercase cards: g, q and j. Tap the lowercase g. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, three lowercase cards: g, q and j. Tap the lowercase g. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1d-match", title: "Know every letter, big and small: match them up",
@@ -1389,10 +1389,10 @@ const activities: Activity[] = [
     prompt: "Three cards out of order: capital W, lowercase n and lowercase u. Tap lowercase n.",
     choices: kChoices(["Letter card W, with pointy zigzags","Letter card n, a short stick with one hump","Letter card u, a cup shape"], 1),
   }, [
-    "Three cards out of order: capital W, lowercase n and lowercase u. One step at a time: I show one, then you try one.",
-    "Three cards out of order: capital W, lowercase n and lowercase u. Point to it or say one word.",
-    "Three cards out of order: capital W, lowercase n and lowercase u. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, three cards out of order: capital W, lowercase n and lowercase u. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three cards out of order: capital W, lowercase n and lowercase u. Tap lowercase n. One step at a time: I show one, then you try one.",
+    "Three cards out of order: capital W, lowercase n and lowercase u. Tap lowercase n. Point to it or say one word.",
+    "Three cards out of order: capital W, lowercase n and lowercase u. Tap lowercase n. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, three cards out of order: capital W, lowercase n and lowercase u. Tap lowercase n. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1d-reteach", title: "Know every letter, big and small: another way in",
@@ -1400,10 +1400,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-1d","steps"],
     prompt: "Let's take just four letters so it is easy to look. Uppercase T, lowercase t, uppercase F, lowercase f. Trace big T with your finger: a line across the top and a line down. Little t: a line down with a short line across, lower. Same name, T. Put them together as partners. Now big F: a line down, two lines sticking out to the right. Little f: a hook at the top and a short line across. Partners! I mix the four cards. I say T. Find big T and little t. Now you try: find both F cards.",
   }, [
-    "Let's take just four letters so it is easy to look. One idea at a time: I show one example, then we look at it again together.",
-    "Let's take just four letters so it is easy to look. Watch and listen; point to what I name.",
-    "Let's take just four letters so it is easy to look. Watch the picture; point to or look at what I name.",
-    "show it with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's take just four letters so it is easy to look. Uppercase T, lowercase t, uppercase F, lowercase f. Trace big T with your finger: a line across the top and a line down. Little t: a line down with a short line across, lower. Same name, T. Put them together as partners. Now big F: a line down, two lines sticking out to the right. Little f: a hook at the top and a short line across. Partners! I mix the four cards. I say T. Find big T and little t. Now you try: find both F cards. One idea at a time: I show one example, then we look at it again together.",
+    "Let's take just four letters so it is easy to look. Uppercase T, lowercase t, uppercase F, lowercase f. Trace big T with your finger: a line across the top and a line down. Little t: a line down with a short line across, lower. Same name, T. Put them together as partners. Now big F: a line down, two lines sticking out to the right. Little f: a hook at the top and a short line across. Partners! I mix the four cards. I say T. Find big T and little t. Now you try: find both F cards. Watch and listen; point to what I name.",
+    "Let's take just four letters so it is easy to look. Uppercase T, lowercase t, uppercase F, lowercase f. Trace big T with your finger: a line across the top and a line down. Little t: a line down with a short line across, lower. Same name, T. Put them together as partners. Now big F: a line down, two lines sticking out to the right. Little f: a hook at the top and a short line across. Partners! I mix the four cards. I say T. Find big T and little t. Now you try: find both F cards. Watch the picture; point to or look at what I name.",
+    "show it with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's take just four letters so it is easy to look. Uppercase T, lowercase t, uppercase F, lowercase f. Trace big T with your finger: a line across the top and a line down. Little t: a line down with a short line across, lower. Same name, T. Put them together as partners. Now big F: a line down, two lines sticking out to the right. Little f: a hook at the top and a short line across. Partners! I mix the four cards. I say T. Find big T and little t. Now you try: find both F cards.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1d-transfer", title: "Know every letter, big and small: on the alphabet rug",
@@ -1413,10 +1413,10 @@ const activities: Activity[] = [
     prompt: "On the alphabet rug the letters are all jumbled. I call out, 'Jump to lowercase y!' Which square do you jump on?",
     choices: kChoices(["The square with a v-shape that has a tail hanging down","The square with a stick and a dot on top","The square with a zigzag line"], 0),
   }, [
-    "On the alphabet rug the letters are all jumbled. One step at a time: I show one, then you try one.",
-    "On the alphabet rug the letters are all jumbled. Point to it or say one word.",
-    "On the alphabet rug the letters are all jumbled. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, on the alphabet rug the letters are all jumbled. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the alphabet rug the letters are all jumbled. I call out, 'Jump to lowercase y!' Which square do you jump on? One step at a time: I show one, then you try one.",
+    "On the alphabet rug the letters are all jumbled. I call out, 'Jump to lowercase y!' Which square do you jump on? Point to it or say one word.",
+    "On the alphabet rug the letters are all jumbled. I call out, 'Jump to lowercase y!' Which square do you jump on? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, on the alphabet rug the letters are all jumbled. I call out, 'Jump to lowercase y!' Which square do you jump on? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-1d-show", title: "Know every letter, big and small: show what you know",
@@ -1426,10 +1426,10 @@ const activities: Activity[] = [
     choices: kChoices(["A circle with a little tail at the bottom","A circle with no tail","A circle with a tail that reaches up"], 0),
     rubric: kRubric("names or selects requested uppercase and lowercase letters shown out of order and matches uppercase letters to their lowercase partners", "Picks letter cards at random or only finds letters by singing the alphabet from the start.", "Finds most requested letters but mixes up a few look-alikes such as b and d, or matches partners only after the adult says the letter name aloud.", "Finds any requested letter, big or small, from a shuffled set and pairs uppercase with lowercase across the alphabet without help."),
   }, [
-    "I spread out ten shuffled cards, big and small. One step at a time: I show one, then you try one.",
-    "I spread out ten shuffled cards, big and small. Point to it or say one word.",
-    "I spread out ten shuffled cards, big and small. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, i spread out ten shuffled cards, big and small. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I spread out ten shuffled cards, big and small. I say three names one at a time: capital Q, lowercase a, capital N. Then I ask you to match three big letters to their small partners. Which card is capital Q? One step at a time: I show one, then you try one.",
+    "I spread out ten shuffled cards, big and small. I say three names one at a time: capital Q, lowercase a, capital N. Then I ask you to match three big letters to their small partners. Which card is capital Q? Point to it or say one word.",
+    "I spread out ten shuffled cards, big and small. I say three names one at a time: capital Q, lowercase a, capital N. Then I ask you to match three big letters to their small partners. Which card is capital Q? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a full set of uppercase and lowercase letter cards, shuffled, and a matching mat on the table, i spread out ten shuffled cards, big and small. I say three names one at a time: capital Q, lowercase a, capital N. Then I ask you to match three big letters to their small partners. Which card is capital Q? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-instruction", title: "Hear and make rhymes: watch and listen",
@@ -1437,10 +1437,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2a","steps"],
     prompt: "Words rhyme when their endings sound the same. Listen: cat, hat. Cat, hat. The ending, at, matches. They rhyme! Now listen: cat, dog. The endings do not match, so no rhyme. When I hear three words, I say them slowly and listen to the ends: dog, log, sun. Dog and log both end with og, so those two rhyme. I can make a rhyme too. Someone says cake; I think of a word with the same ending: snake. Cake, snake, rhyme!",
   }, [
-    "Words rhyme when their endings sound the same. One idea at a time: I show one example, then we look at it again together.",
-    "Words rhyme when their endings sound the same. Watch and listen; point to what I name.",
-    "Words rhyme when their endings sound the same. Watch the picture; point to or look at what I name.",
-    "show it with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Words rhyme when their endings sound the same. Listen: cat, hat. Cat, hat. The ending, at, matches. They rhyme! Now listen: cat, dog. The endings do not match, so no rhyme. When I hear three words, I say them slowly and listen to the ends: dog, log, sun. Dog and log both end with og, so those two rhyme. I can make a rhyme too. Someone says cake; I think of a word with the same ending: snake. Cake, snake, rhyme! One idea at a time: I show one example, then we look at it again together.",
+    "Words rhyme when their endings sound the same. Listen: cat, hat. Cat, hat. The ending, at, matches. They rhyme! Now listen: cat, dog. The endings do not match, so no rhyme. When I hear three words, I say them slowly and listen to the ends: dog, log, sun. Dog and log both end with og, so those two rhyme. I can make a rhyme too. Someone says cake; I think of a word with the same ending: snake. Cake, snake, rhyme! Watch and listen; point to what I name.",
+    "Words rhyme when their endings sound the same. Listen: cat, hat. Cat, hat. The ending, at, matches. They rhyme! Now listen: cat, dog. The endings do not match, so no rhyme. When I hear three words, I say them slowly and listen to the ends: dog, log, sun. Dog and log both end with og, so those two rhyme. I can make a rhyme too. Someone says cake; I think of a word with the same ending: snake. Cake, snake, rhyme! Watch the picture; point to or look at what I name.",
+    "show it with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Words rhyme when their endings sound the same. Listen: cat, hat. Cat, hat. The ending, at, matches. They rhyme! Now listen: cat, dog. The endings do not match, so no rhyme. When I hear three words, I say them slowly and listen to the ends: dog, log, sun. Dog and log both end with og, so those two rhyme. I can make a rhyme too. Someone says cake; I think of a word with the same ending: snake. Cake, snake, rhyme!",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-guided", title: "Hear and make rhymes: try it together",
@@ -1449,10 +1449,10 @@ const activities: Activity[] = [
     prompt: "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. Hint: Say each word slowly and listen to the very end. Which two end with oon?.",
     choices: kChoices(["Moon and spoon","Moon and car","Spoon and car"], 0),
   }, [
-    "Listen to three words: moon, spoon, car. One step at a time: I show one, then you try one.",
-    "Listen to three words: moon, spoon, car. Point to it or say one word.",
-    "Listen to three words: moon, spoon, car. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, listen to three words: moon, spoon, car. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. One step at a time: I show one, then you try one.",
+    "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. Point to it or say one word.",
+    "Listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, listen to three words: moon, spoon, car. Tap the pictures of the two that rhyme. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-independent", title: "Hear and make rhymes: your turn",
@@ -1461,10 +1461,10 @@ const activities: Activity[] = [
     prompt: "Listen: bug, pig, rug. Which two words rhyme?",
     choices: kChoices(["Bug and pig","Pig and rug","Bug and rug"], 2),
   }, [
-    "Listen: bug, pig, rug. One step at a time: I show one, then you try one.",
-    "Listen: bug, pig, rug. Point to it or say one word.",
-    "Listen: bug, pig, rug. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, listen: bug, pig, rug. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: bug, pig, rug. Which two words rhyme? One step at a time: I show one, then you try one.",
+    "Listen: bug, pig, rug. Which two words rhyme? Point to it or say one word.",
+    "Listen: bug, pig, rug. Which two words rhyme? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, listen: bug, pig, rug. Which two words rhyme? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-match", title: "Hear and make rhymes: match them up",
@@ -1490,10 +1490,10 @@ const activities: Activity[] = [
     prompt: "The toy frog says the word tree. Which word rhymes with tree?",
     choices: kChoices(["Bee","Fish","Tray"], 0),
   }, [
-    "The toy frog says the word tree. One step at a time: I show one, then you try one.",
-    "The toy frog says the word tree. Point to it or say one word.",
-    "The toy frog says the word tree. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, the toy frog says the word tree. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The toy frog says the word tree. Which word rhymes with tree? One step at a time: I show one, then you try one.",
+    "The toy frog says the word tree. Which word rhymes with tree? Point to it or say one word.",
+    "The toy frog says the word tree. Which word rhymes with tree? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, the toy frog says the word tree. Which word rhymes with tree? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-reteach", title: "Hear and make rhymes: another way in",
@@ -1501,10 +1501,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2a","steps"],
     prompt: "Let's hear the rhyme with our mouths and hands. Say cat and clap once. Say hat and clap once. Now say the endings only: at, at. Same! Rub your hands together to show same. Now say cat, then dog: at, og. Different, so hands apart. Let's try a short list with the frog. I say pig and the frog says wig. Same ending? Yes, hands together. I say pig and the frog says cup. Hands apart. Now you: the frog says fish. Think of the ending, ish. Can you say a word that ends with ish, like dish or wish?",
   }, [
-    "Let's hear the rhyme with our mouths and hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hear the rhyme with our mouths and hands. Watch and listen; point to what I name.",
-    "Let's hear the rhyme with our mouths and hands. Watch the picture; point to or look at what I name.",
-    "show it with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hear the rhyme with our mouths and hands. Say cat and clap once. Say hat and clap once. Now say the endings only: at, at. Same! Rub your hands together to show same. Now say cat, then dog: at, og. Different, so hands apart. Let's try a short list with the frog. I say pig and the frog says wig. Same ending? Yes, hands together. I say pig and the frog says cup. Hands apart. Now you: the frog says fish. Think of the ending, ish. Can you say a word that ends with ish, like dish or wish? One idea at a time: I show one example, then we look at it again together.",
+    "Let's hear the rhyme with our mouths and hands. Say cat and clap once. Say hat and clap once. Now say the endings only: at, at. Same! Rub your hands together to show same. Now say cat, then dog: at, og. Different, so hands apart. Let's try a short list with the frog. I say pig and the frog says wig. Same ending? Yes, hands together. I say pig and the frog says cup. Hands apart. Now you: the frog says fish. Think of the ending, ish. Can you say a word that ends with ish, like dish or wish? Watch and listen; point to what I name.",
+    "Let's hear the rhyme with our mouths and hands. Say cat and clap once. Say hat and clap once. Now say the endings only: at, at. Same! Rub your hands together to show same. Now say cat, then dog: at, og. Different, so hands apart. Let's try a short list with the frog. I say pig and the frog says wig. Same ending? Yes, hands together. I say pig and the frog says cup. Hands apart. Now you: the frog says fish. Think of the ending, ish. Can you say a word that ends with ish, like dish or wish? Watch the picture; point to or look at what I name.",
+    "show it with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hear the rhyme with our mouths and hands. Say cat and clap once. Say hat and clap once. Now say the endings only: at, at. Same! Rub your hands together to show same. Now say cat, then dog: at, og. Different, so hands apart. Let's try a short list with the frog. I say pig and the frog says wig. Same ending? Yes, hands together. I say pig and the frog says cup. Hands apart. Now you: the frog says fish. Think of the ending, ish. Can you say a word that ends with ish, like dish or wish?",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-transfer", title: "Hear and make rhymes: at circle time",
@@ -1514,10 +1514,10 @@ const activities: Activity[] = [
     prompt: "At circle time we sing about Jack and Jill going up the hill. Which word from the song rhymes with Jill?",
     choices: kChoices(["Water","Hill","Pail"], 1),
   }, [
-    "At circle time we sing about Jack and Jill going up the hill. One step at a time: I show one, then you try one.",
-    "At circle time we sing about Jack and Jill going up the hill. Point to it or say one word.",
-    "At circle time we sing about Jack and Jill going up the hill. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, at circle time we sing about Jack and Jill going up the hill. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At circle time we sing about Jack and Jill going up the hill. Which word from the song rhymes with Jill? One step at a time: I show one, then you try one.",
+    "At circle time we sing about Jack and Jill going up the hill. Which word from the song rhymes with Jill? Point to it or say one word.",
+    "At circle time we sing about Jack and Jill going up the hill. Which word from the song rhymes with Jill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, at circle time we sing about Jack and Jill going up the hill. Which word from the song rhymes with Jill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2a-show", title: "Hear and make rhymes: show what you know",
@@ -1527,10 +1527,10 @@ const activities: Activity[] = [
     choices: kChoices(["Bell and shell, then a rhyme like well or fell","Bell and boat, then the rhyme goat","Shell and boat, then the rhyme coat"], 0),
     rubric: kRubric("picks the two rhyming words from a spoken set of three and offers a word that rhymes with a given word", "Picks two pictures that are the same kind of thing or that start with the same sound, and offers no rhyme or an unrelated word.", "Picks the rhyming pair when the adult stretches the endings, or offers a rhyme only after the adult gives one example.", "Picks the rhyming pair from three spoken words and offers a real or made-up rhyme on their own."),
   }, [
-    "Listen to three words: bell, shell, boat. One step at a time: I show one, then you try one.",
-    "Listen to three words: bell, shell, boat. Point to it or say one word.",
-    "Listen to three words: bell, shell, boat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, listen to three words: bell, shell, boat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to three words: bell, shell, boat. Tap the two pictures that rhyme. Then tell me one more word that rhymes with bell. One step at a time: I show one, then you try one.",
+    "Listen to three words: bell, shell, boat. Tap the two pictures that rhyme. Then tell me one more word that rhymes with bell. Point to it or say one word.",
+    "Listen to three words: bell, shell, boat. Tap the two pictures that rhyme. Then tell me one more word that rhymes with bell. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real rhyming picture cards: cat, hat, dog, log, sun, bun, cake, snake, and a toy frog on the table, listen to three words: bell, shell, boat. Tap the two pictures that rhyme. Then tell me one more word that rhymes with bell. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-instruction", title: "Clap and count syllables: watch and listen",
@@ -1538,10 +1538,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2b","steps"],
     prompt: "Every word has beats, called syllables. I put my hand under my chin and say the word: ta-ble. My chin drops two times, so table has two beats. Clap it: ta, ble. Ba-na-na: three claps. Dog: just one clap. I can also put beats together. If I say the parts apart, rab ... bit, and then push them together, I hear the whole word: rabbit! I pick the rabbit picture. Beats apart, beats together.",
   }, [
-    "Every word has beats, called syllables. One idea at a time: I show one example, then we look at it again together.",
-    "Every word has beats, called syllables. Watch and listen; point to what I name.",
-    "Every word has beats, called syllables. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every word has beats, called syllables. I put my hand under my chin and say the word: ta-ble. My chin drops two times, so table has two beats. Clap it: ta, ble. Ba-na-na: three claps. Dog: just one clap. I can also put beats together. If I say the parts apart, rab ... bit, and then push them together, I hear the whole word: rabbit! I pick the rabbit picture. Beats apart, beats together. One idea at a time: I show one example, then we look at it again together.",
+    "Every word has beats, called syllables. I put my hand under my chin and say the word: ta-ble. My chin drops two times, so table has two beats. Clap it: ta, ble. Ba-na-na: three claps. Dog: just one clap. I can also put beats together. If I say the parts apart, rab ... bit, and then push them together, I hear the whole word: rabbit! I pick the rabbit picture. Beats apart, beats together. Watch and listen; point to what I name.",
+    "Every word has beats, called syllables. I put my hand under my chin and say the word: ta-ble. My chin drops two times, so table has two beats. Clap it: ta, ble. Ba-na-na: three claps. Dog: just one clap. I can also put beats together. If I say the parts apart, rab ... bit, and then push them together, I hear the whole word: rabbit! I pick the rabbit picture. Beats apart, beats together. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every word has beats, called syllables. I put my hand under my chin and say the word: ta-ble. My chin drops two times, so table has two beats. Clap it: ta, ble. Ba-na-na: three claps. Dog: just one clap. I can also put beats together. If I say the parts apart, rab ... bit, and then push them together, I hear the whole word: rabbit! I pick the rabbit picture. Beats apart, beats together.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-guided", title: "Clap and count syllables: try it together",
@@ -1550,10 +1550,10 @@ const activities: Activity[] = [
     prompt: "Listen and clap with me: but-ter-fly. How many claps did we do for butterfly? Hint: Put your hand under your chin and say butterfly. Count how many times your chin drops.",
     choices: kChoices(["One clap","Two claps","Three claps"], 2),
   }, [
-    "Listen and clap with me: but-ter-fly. One step at a time: I show one, then you try one.",
-    "Listen and clap with me: but-ter-fly. Point to it or say one word.",
-    "Listen and clap with me: but-ter-fly. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, listen and clap with me: but-ter-fly. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen and clap with me: but-ter-fly. How many claps did we do for butterfly? One step at a time: I show one, then you try one.",
+    "Listen and clap with me: but-ter-fly. How many claps did we do for butterfly? Point to it or say one word.",
+    "Listen and clap with me: but-ter-fly. How many claps did we do for butterfly? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, listen and clap with me: but-ter-fly. How many claps did we do for butterfly? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-independent", title: "Clap and count syllables: your turn",
@@ -1562,10 +1562,10 @@ const activities: Activity[] = [
     prompt: "Tap the drum once for each beat in the word pencil. How many taps is pencil?",
     choices: kChoices(["Two taps","One tap","Four taps"], 0),
   }, [
-    "Tap the drum once for each beat in the word pencil. One step at a time: I show one, then you try one.",
-    "Tap the drum once for each beat in the word pencil. Point to it or say one word.",
-    "Tap the drum once for each beat in the word pencil. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, tap the drum once for each beat in the word pencil. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Tap the drum once for each beat in the word pencil. How many taps is pencil? One step at a time: I show one, then you try one.",
+    "Tap the drum once for each beat in the word pencil. How many taps is pencil? Point to it or say one word.",
+    "Tap the drum once for each beat in the word pencil. How many taps is pencil? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, tap the drum once for each beat in the word pencil. How many taps is pencil? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-match", title: "Clap and count syllables: match them up",
@@ -1591,10 +1591,10 @@ const activities: Activity[] = [
     prompt: "I say a word in pieces: win ... dow. Push the pieces together. Which picture is the whole word?",
     choices: kChoices(["A door","A window","A wall"], 1),
   }, [
-    "I say a word in pieces: win ... One step at a time: I show one, then you try one.",
-    "I say a word in pieces: win ... Point to it or say one word.",
-    "I say a word in pieces: win ... Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, i say a word in pieces: win ... Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say a word in pieces: win ... dow. Push the pieces together. Which picture is the whole word? One step at a time: I show one, then you try one.",
+    "I say a word in pieces: win ... dow. Push the pieces together. Which picture is the whole word? Point to it or say one word.",
+    "I say a word in pieces: win ... dow. Push the pieces together. Which picture is the whole word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, i say a word in pieces: win ... dow. Push the pieces together. Which picture is the whole word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-reteach", title: "Clap and count syllables: another way in",
@@ -1602,10 +1602,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2b","steps"],
     prompt: "Let's feel the beats before we count them. Put your hand flat under your chin. Say dog. Did your chin bump your hand? Once. Dog has one beat. Now say ta-ble slowly. Bump, bump. Two beats. Now stand up and stomp the beats instead: ba, na, na, three stomps. Now let's put beats together. I will say two pieces with a big gap: pen ... cil. Say them again a little closer: pen, cil. Now squish them: pencil! Your turn: I say ap ... ple. Squish it and point to its picture.",
   }, [
-    "Let's feel the beats before we count them. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel the beats before we count them. Watch and listen; point to what I name.",
-    "Let's feel the beats before we count them. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel the beats before we count them. Put your hand flat under your chin. Say dog. Did your chin bump your hand? Once. Dog has one beat. Now say ta-ble slowly. Bump, bump. Two beats. Now stand up and stomp the beats instead: ba, na, na, three stomps. Now let's put beats together. I will say two pieces with a big gap: pen ... cil. Say them again a little closer: pen, cil. Now squish them: pencil! Your turn: I say ap ... ple. Squish it and point to its picture. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel the beats before we count them. Put your hand flat under your chin. Say dog. Did your chin bump your hand? Once. Dog has one beat. Now say ta-ble slowly. Bump, bump. Two beats. Now stand up and stomp the beats instead: ba, na, na, three stomps. Now let's put beats together. I will say two pieces with a big gap: pen ... cil. Say them again a little closer: pen, cil. Now squish them: pencil! Your turn: I say ap ... ple. Squish it and point to its picture. Watch and listen; point to what I name.",
+    "Let's feel the beats before we count them. Put your hand flat under your chin. Say dog. Did your chin bump your hand? Once. Dog has one beat. Now say ta-ble slowly. Bump, bump. Two beats. Now stand up and stomp the beats instead: ba, na, na, three stomps. Now let's put beats together. I will say two pieces with a big gap: pen ... cil. Say them again a little closer: pen, cil. Now squish them: pencil! Your turn: I say ap ... ple. Squish it and point to its picture. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel the beats before we count them. Put your hand flat under your chin. Say dog. Did your chin bump your hand? Once. Dog has one beat. Now say ta-ble slowly. Bump, bump. Two beats. Now stand up and stomp the beats instead: ba, na, na, three stomps. Now let's put beats together. I will say two pieces with a big gap: pen ... cil. Say them again a little closer: pen, cil. Now squish them: pencil! Your turn: I say ap ... ple. Squish it and point to its picture.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-transfer", title: "Clap and count syllables: at the snack table",
@@ -1615,10 +1615,10 @@ const activities: Activity[] = [
     prompt: "At the snack table we clap our friends' names. Clap the name Olivia. How many claps does Olivia get?",
     choices: kChoices(["Two claps","Three claps","Four claps"], 2),
   }, [
-    "At the snack table we clap our friends' names. One step at a time: I show one, then you try one.",
-    "At the snack table we clap our friends' names. Point to it or say one word.",
-    "At the snack table we clap our friends' names. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, at the snack table we clap our friends' names. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the snack table we clap our friends' names. Clap the name Olivia. How many claps does Olivia get? One step at a time: I show one, then you try one.",
+    "At the snack table we clap our friends' names. Clap the name Olivia. How many claps does Olivia get? Point to it or say one word.",
+    "At the snack table we clap our friends' names. Clap the name Olivia. How many claps does Olivia get? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, at the snack table we clap our friends' names. Clap the name Olivia. How many claps does Olivia get? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2b-show", title: "Clap and count syllables: show what you know",
@@ -1628,10 +1628,10 @@ const activities: Activity[] = [
     choices: kChoices(["Three beats, and the word is pumpkin","One beat, and the word is pump","Two beats, and the word is kitten"], 0),
     rubric: kRubric("claps or taps once per syllable in a one-to-three-syllable word, tells how many, and joins separated syllables into the whole word", "Claps a steady rhythm that does not follow the word's beats, and repeats the separated pieces without joining them.", "Claps the beats correctly with the adult clapping alongside, or joins the syllables only when the adult says them closer together.", "Claps and counts the beats of one-, two- and three-beat words and joins separated syllables into the whole word on their own."),
   }, [
-    "Clap or press your switch once for each beat in the word elephant and tell me how many. One step at a time: I show one, then you try one.",
-    "Clap or press your switch once for each beat in the word elephant and tell me how many. Point to it or say one word.",
-    "Clap or press your switch once for each beat in the word elephant and tell me how many. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, clap or press your switch once for each beat in the word elephant and tell me how many. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Clap or press your switch once for each beat in the word elephant and tell me how many. Then I say two pieces, pump ... kin: push them together and pick the picture. One step at a time: I show one, then you try one.",
+    "Clap or press your switch once for each beat in the word elephant and tell me how many. Then I say two pieces, pump ... kin: push them together and pick the picture. Point to it or say one word.",
+    "Clap or press your switch once for each beat in the word elephant and tell me how many. Then I say two pieces, pump ... kin: push them together and pick the picture. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for table, banana, dog, butterfly, rabbit and cup, and a tap drum on the table, clap or press your switch once for each beat in the word elephant and tell me how many. Then I say two pieces, pump ... kin: push them together and pick the picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-instruction", title: "Split a word into its start and end: watch and listen",
@@ -1639,10 +1639,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2c","steps"],
     prompt: "A short word has a start and a rest. Listen: sun. The start is /s/, and the rest is un. /s/ ... un ... sun. I hold the red block for the first sound and the blue block for the rest. Now I can push them together: when someone says /m/ ... ap, I slide the blocks together and say map. I pick the map picture. I can also take a word apart. Fish: the start is /f/, the rest is ish. /f/ ... ish. Start block, rest block, whole word.",
   }, [
-    "A short word has a start and a rest. One idea at a time: I show one example, then we look at it again together.",
-    "A short word has a start and a rest. Watch and listen; point to what I name.",
-    "A short word has a start and a rest. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A short word has a start and a rest. Listen: sun. The start is /s/, and the rest is un. /s/ ... un ... sun. I hold the red block for the first sound and the blue block for the rest. Now I can push them together: when someone says /m/ ... ap, I slide the blocks together and say map. I pick the map picture. I can also take a word apart. Fish: the start is /f/, the rest is ish. /f/ ... ish. Start block, rest block, whole word. One idea at a time: I show one example, then we look at it again together.",
+    "A short word has a start and a rest. Listen: sun. The start is /s/, and the rest is un. /s/ ... un ... sun. I hold the red block for the first sound and the blue block for the rest. Now I can push them together: when someone says /m/ ... ap, I slide the blocks together and say map. I pick the map picture. I can also take a word apart. Fish: the start is /f/, the rest is ish. /f/ ... ish. Start block, rest block, whole word. Watch and listen; point to what I name.",
+    "A short word has a start and a rest. Listen: sun. The start is /s/, and the rest is un. /s/ ... un ... sun. I hold the red block for the first sound and the blue block for the rest. Now I can push them together: when someone says /m/ ... ap, I slide the blocks together and say map. I pick the map picture. I can also take a word apart. Fish: the start is /f/, the rest is ish. /f/ ... ish. Start block, rest block, whole word. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A short word has a start and a rest. Listen: sun. The start is /s/, and the rest is un. /s/ ... un ... sun. I hold the red block for the first sound and the blue block for the rest. Now I can push them together: when someone says /m/ ... ap, I slide the blocks together and say map. I pick the map picture. I can also take a word apart. Fish: the start is /f/, the rest is ish. /f/ ... ish. Start block, rest block, whole word.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-guided", title: "Split a word into its start and end: try it together",
@@ -1651,10 +1651,10 @@ const activities: Activity[] = [
     prompt: "I say two pieces: /b/ ... ed. Slide the blocks together. Which picture shows the whole word? Hint: Say the first sound and then the rest with no gap in between: /b/ed.",
     choices: kChoices(["A bed","A bus","A bat"], 0),
   }, [
-    "I say two pieces: /b/ ... One step at a time: I show one, then you try one.",
-    "I say two pieces: /b/ ... Point to it or say one word.",
-    "I say two pieces: /b/ ... Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, i say two pieces: /b/ ... Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say two pieces: /b/ ... ed. Slide the blocks together. Which picture shows the whole word? One step at a time: I show one, then you try one.",
+    "I say two pieces: /b/ ... ed. Slide the blocks together. Which picture shows the whole word? Point to it or say one word.",
+    "I say two pieces: /b/ ... ed. Slide the blocks together. Which picture shows the whole word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, i say two pieces: /b/ ... ed. Slide the blocks together. Which picture shows the whole word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-independent", title: "Split a word into its start and end: your turn",
@@ -1663,10 +1663,10 @@ const activities: Activity[] = [
     prompt: "Listen to the word cake. What is the first sound, and what is the rest?",
     choices: kChoices(["/s/ ... ake","/k/ ... ake","/k/ ... ate"], 1),
   }, [
-    "Listen to the word cake. One step at a time: I show one, then you try one.",
-    "Listen to the word cake. Point to it or say one word.",
-    "Listen to the word cake. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, listen to the word cake. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the word cake. What is the first sound, and what is the rest? One step at a time: I show one, then you try one.",
+    "Listen to the word cake. What is the first sound, and what is the rest? Point to it or say one word.",
+    "Listen to the word cake. What is the first sound, and what is the rest? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, listen to the word cake. What is the first sound, and what is the rest? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-match", title: "Split a word into its start and end: match them up",
@@ -1692,10 +1692,10 @@ const activities: Activity[] = [
     prompt: "Here are two pieces: /p/ ... ig. What word do they make when you push them together?",
     choices: kChoices(["Pin","Big","Pig"], 2),
   }, [
-    "Here are two pieces: /p/ ... One step at a time: I show one, then you try one.",
-    "Here are two pieces: /p/ ... Point to it or say one word.",
-    "Here are two pieces: /p/ ... Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, here are two pieces: /p/ ... Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two pieces: /p/ ... ig. What word do they make when you push them together? One step at a time: I show one, then you try one.",
+    "Here are two pieces: /p/ ... ig. What word do they make when you push them together? Point to it or say one word.",
+    "Here are two pieces: /p/ ... ig. What word do they make when you push them together? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, here are two pieces: /p/ ... ig. What word do they make when you push them together? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-reteach", title: "Split a word into its start and end: another way in",
@@ -1703,10 +1703,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2c","steps"],
     prompt: "Let's use the two blocks and our two hands. Hold the red block in your left hand. That is the start. Hold the blue block in your right hand. That is the rest. I say sun. Tap the red block and say just the first sound: /s/. Tap the blue block and say the rest: un. Now bring the blocks together with a click and say the whole word: sun. Again with map: red /m/, blue ap, click, map. Now you do one: here is the picture of a hat. Tap red for the start, tap blue for the rest.",
   }, [
-    "Let's use the two blocks and our two hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the two blocks and our two hands. Watch and listen; point to what I name.",
-    "Let's use the two blocks and our two hands. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the two blocks and our two hands. Hold the red block in your left hand. That is the start. Hold the blue block in your right hand. That is the rest. I say sun. Tap the red block and say just the first sound: /s/. Tap the blue block and say the rest: un. Now bring the blocks together with a click and say the whole word: sun. Again with map: red /m/, blue ap, click, map. Now you do one: here is the picture of a hat. Tap red for the start, tap blue for the rest. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the two blocks and our two hands. Hold the red block in your left hand. That is the start. Hold the blue block in your right hand. That is the rest. I say sun. Tap the red block and say just the first sound: /s/. Tap the blue block and say the rest: un. Now bring the blocks together with a click and say the whole word: sun. Again with map: red /m/, blue ap, click, map. Now you do one: here is the picture of a hat. Tap red for the start, tap blue for the rest. Watch and listen; point to what I name.",
+    "Let's use the two blocks and our two hands. Hold the red block in your left hand. That is the start. Hold the blue block in your right hand. That is the rest. I say sun. Tap the red block and say just the first sound: /s/. Tap the blue block and say the rest: un. Now bring the blocks together with a click and say the whole word: sun. Again with map: red /m/, blue ap, click, map. Now you do one: here is the picture of a hat. Tap red for the start, tap blue for the rest. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the two blocks and our two hands. Hold the red block in your left hand. That is the start. Hold the blue block in your right hand. That is the rest. I say sun. Tap the red block and say just the first sound: /s/. Tap the blue block and say the rest: un. Now bring the blocks together with a click and say the whole word: sun. Again with map: red /m/, blue ap, click, map. Now you do one: here is the picture of a hat. Tap red for the start, tap blue for the rest.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-transfer", title: "Split a word into its start and end: in the dinosaur book",
@@ -1716,10 +1716,10 @@ const activities: Activity[] = [
     prompt: "In the dinosaur book I say a name in two pieces: /r/ ... ex. Push them together. Which dinosaur is it?",
     choices: kChoices(["Rex","Max","Tex"], 0),
   }, [
-    "In the dinosaur book I say a name in two pieces: /r/ ... One step at a time: I show one, then you try one.",
-    "In the dinosaur book I say a name in two pieces: /r/ ... Point to it or say one word.",
-    "In the dinosaur book I say a name in two pieces: /r/ ... Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, in the dinosaur book I say a name in two pieces: /r/ ... Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the dinosaur book I say a name in two pieces: /r/ ... ex. Push them together. Which dinosaur is it? One step at a time: I show one, then you try one.",
+    "In the dinosaur book I say a name in two pieces: /r/ ... ex. Push them together. Which dinosaur is it? Point to it or say one word.",
+    "In the dinosaur book I say a name in two pieces: /r/ ... ex. Push them together. Which dinosaur is it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, in the dinosaur book I say a name in two pieces: /r/ ... ex. Push them together. Which dinosaur is it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2c-show", title: "Split a word into its start and end: show what you know",
@@ -1729,10 +1729,10 @@ const activities: Activity[] = [
     choices: kChoices(["Goat, then /n/ ... et","Boat, then /n/ ... et","Goat, then /g/ ... et"], 0),
     rubric: kRubric("joins a spoken onset and rime into the whole word and breaks a one-syllable word into its first sound and the chunk that follows", "Repeats the two pieces separately without joining them, and says the whole word again when asked for the first sound.", "Joins the pieces when the adult says them closer together, or gives the first sound but not the rest.", "Blends onset and rime into the word and splits a word into first sound and rest, tapping the blocks, without help."),
   }, [
-    "First, push these together: /g/ ... One step at a time: I show one, then you try one.",
-    "First, push these together: /g/ ... Point to it or say one word.",
-    "First, push these together: /g/ ... Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, first, push these together: /g/ ... Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "First, push these together: /g/ ... oat, and pick the picture. Then take apart the word net into its first sound and the rest. One step at a time: I show one, then you try one.",
+    "First, push these together: /g/ ... oat, and pick the picture. Then take apart the word net into its first sound and the rest. Point to it or say one word.",
+    "First, push these together: /g/ ... oat, and pick the picture. Then take apart the word net into its first sound and the rest. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for sun, map, fish, bed and cake, and two colored blocks (a red start block and a blue rest block) on the table, first, push these together: /g/ ... oat, and pick the picture. Then take apart the word net into its first sound and the rest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-instruction", title: "Hear each sound in a short word: watch and listen",
@@ -1740,10 +1740,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2d","steps"],
     prompt: "Short words are made of little sounds, one after another. Listen to map, stretched out: mmm-aaa-p. First sound /m/, I tap the first box. Middle sound /a/, second box. Last sound /p/, third box. Three sounds in map. I can listen for just one spot: the first sound of sun is /s/; the last sound of dog is /g/; the middle sound of pig is /i/. I can sort pictures too: pig and pan both start with /p/, so they go in the /p/ pile.",
   }, [
-    "Short words are made of little sounds, one after another. One idea at a time: I show one example, then we look at it again together.",
-    "Short words are made of little sounds, one after another. Watch and listen; point to what I name.",
-    "Short words are made of little sounds, one after another. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Short words are made of little sounds, one after another. Listen to map, stretched out: mmm-aaa-p. First sound /m/, I tap the first box. Middle sound /a/, second box. Last sound /p/, third box. Three sounds in map. I can listen for just one spot: the first sound of sun is /s/; the last sound of dog is /g/; the middle sound of pig is /i/. I can sort pictures too: pig and pan both start with /p/, so they go in the /p/ pile. One idea at a time: I show one example, then we look at it again together.",
+    "Short words are made of little sounds, one after another. Listen to map, stretched out: mmm-aaa-p. First sound /m/, I tap the first box. Middle sound /a/, second box. Last sound /p/, third box. Three sounds in map. I can listen for just one spot: the first sound of sun is /s/; the last sound of dog is /g/; the middle sound of pig is /i/. I can sort pictures too: pig and pan both start with /p/, so they go in the /p/ pile. Watch and listen; point to what I name.",
+    "Short words are made of little sounds, one after another. Listen to map, stretched out: mmm-aaa-p. First sound /m/, I tap the first box. Middle sound /a/, second box. Last sound /p/, third box. Three sounds in map. I can listen for just one spot: the first sound of sun is /s/; the last sound of dog is /g/; the middle sound of pig is /i/. I can sort pictures too: pig and pan both start with /p/, so they go in the /p/ pile. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Short words are made of little sounds, one after another. Listen to map, stretched out: mmm-aaa-p. First sound /m/, I tap the first box. Middle sound /a/, second box. Last sound /p/, third box. Three sounds in map. I can listen for just one spot: the first sound of sun is /s/; the last sound of dog is /g/; the middle sound of pig is /i/. I can sort pictures too: pig and pan both start with /p/, so they go in the /p/ pile.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-guided", title: "Hear each sound in a short word: try it together",
@@ -1752,10 +1752,10 @@ const activities: Activity[] = [
     prompt: "Listen: net. Say it slowly with me: nnn-eee-t. What is the first sound in net? Hint: Tap the first box and say just the very first sound you hear.",
     choices: kChoices(["/t/","/n/","/e/"], 1),
   }, [
-    "Listen: net. One step at a time: I show one, then you try one.",
-    "Listen: net. Point to it or say one word.",
-    "Listen: net. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen: net. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: net. Say it slowly with me: nnn-eee-t. What is the first sound in net? One step at a time: I show one, then you try one.",
+    "Listen: net. Say it slowly with me: nnn-eee-t. What is the first sound in net? Point to it or say one word.",
+    "Listen: net. Say it slowly with me: nnn-eee-t. What is the first sound in net? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen: net. Say it slowly with me: nnn-eee-t. What is the first sound in net? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-independent", title: "Hear each sound in a short word: your turn",
@@ -1764,10 +1764,10 @@ const activities: Activity[] = [
     prompt: "Listen to the word cup. What sound do you hear at the very end of cup?",
     choices: kChoices(["/k/","/u/","/p/"], 2),
   }, [
-    "Listen to the word cup. One step at a time: I show one, then you try one.",
-    "Listen to the word cup. Point to it or say one word.",
-    "Listen to the word cup. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen to the word cup. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the word cup. What sound do you hear at the very end of cup? One step at a time: I show one, then you try one.",
+    "Listen to the word cup. What sound do you hear at the very end of cup? Point to it or say one word.",
+    "Listen to the word cup. What sound do you hear at the very end of cup? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen to the word cup. What sound do you hear at the very end of cup? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-match", title: "Hear each sound in a short word: match them up",
@@ -1793,10 +1793,10 @@ const activities: Activity[] = [
     prompt: "Listen: hot. Stretch it: hhh-ooo-t. What is the middle sound in hot?",
     choices: kChoices(["/o/","/h/","/t/"], 0),
   }, [
-    "Listen: hot. One step at a time: I show one, then you try one.",
-    "Listen: hot. Point to it or say one word.",
-    "Listen: hot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen: hot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: hot. Stretch it: hhh-ooo-t. What is the middle sound in hot? One step at a time: I show one, then you try one.",
+    "Listen: hot. Stretch it: hhh-ooo-t. What is the middle sound in hot? Point to it or say one word.",
+    "Listen: hot. Stretch it: hhh-ooo-t. What is the middle sound in hot? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen: hot. Stretch it: hhh-ooo-t. What is the middle sound in hot? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-reteach", title: "Hear each sound in a short word: another way in",
@@ -1804,10 +1804,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2d","steps"],
     prompt: "Let's push a counter into a box for each sound, very slowly. The word is map. Say mmmmm and push the first counter into the first box. Say aaaaa and push the second counter into the middle box. Say p and push the last counter into the last box. Three counters, three sounds. Now touch the first box and say only its sound: /m/. Touch the last box: /p/. Touch the middle: /a/. Let's do sun the same way together: sss, uuu, n. Now you push the counters for the word pig.",
   }, [
-    "Let's push a counter into a box for each sound, very slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's push a counter into a box for each sound, very slowly. Watch and listen; point to what I name.",
-    "Let's push a counter into a box for each sound, very slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's push a counter into a box for each sound, very slowly. The word is map. Say mmmmm and push the first counter into the first box. Say aaaaa and push the second counter into the middle box. Say p and push the last counter into the last box. Three counters, three sounds. Now touch the first box and say only its sound: /m/. Touch the last box: /p/. Touch the middle: /a/. Let's do sun the same way together: sss, uuu, n. Now you push the counters for the word pig. One idea at a time: I show one example, then we look at it again together.",
+    "Let's push a counter into a box for each sound, very slowly. The word is map. Say mmmmm and push the first counter into the first box. Say aaaaa and push the second counter into the middle box. Say p and push the last counter into the last box. Three counters, three sounds. Now touch the first box and say only its sound: /m/. Touch the last box: /p/. Touch the middle: /a/. Let's do sun the same way together: sss, uuu, n. Now you push the counters for the word pig. Watch and listen; point to what I name.",
+    "Let's push a counter into a box for each sound, very slowly. The word is map. Say mmmmm and push the first counter into the first box. Say aaaaa and push the second counter into the middle box. Say p and push the last counter into the last box. Three counters, three sounds. Now touch the first box and say only its sound: /m/. Touch the last box: /p/. Touch the middle: /a/. Let's do sun the same way together: sss, uuu, n. Now you push the counters for the word pig. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's push a counter into a box for each sound, very slowly. The word is map. Say mmmmm and push the first counter into the first box. Say aaaaa and push the second counter into the middle box. Say p and push the last counter into the last box. Three counters, three sounds. Now touch the first box and say only its sound: /m/. Touch the last box: /p/. Touch the middle: /a/. Let's do sun the same way together: sss, uuu, n. Now you push the counters for the word pig.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-transfer", title: "Hear each sound in a short word: in the music room",
@@ -1817,10 +1817,10 @@ const activities: Activity[] = [
     prompt: "In the music room we sort instrument pictures by their last sound. Drum ends with /m/. Which other picture ends with /m/?",
     choices: kChoices(["Harp","Gum","Flute"], 1),
   }, [
-    "In the music room we sort instrument pictures by their last sound. One step at a time: I show one, then you try one.",
-    "In the music room we sort instrument pictures by their last sound. Point to it or say one word.",
-    "In the music room we sort instrument pictures by their last sound. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, in the music room we sort instrument pictures by their last sound. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the music room we sort instrument pictures by their last sound. Drum ends with /m/. Which other picture ends with /m/? One step at a time: I show one, then you try one.",
+    "In the music room we sort instrument pictures by their last sound. Drum ends with /m/. Which other picture ends with /m/? Point to it or say one word.",
+    "In the music room we sort instrument pictures by their last sound. Drum ends with /m/. Which other picture ends with /m/? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, in the music room we sort instrument pictures by their last sound. Drum ends with /m/. Which other picture ends with /m/? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2d-show", title: "Hear each sound in a short word: show what you know",
@@ -1830,10 +1830,10 @@ const activities: Activity[] = [
     choices: kChoices(["First /b/, last /d/, and dog goes in the /g/ pile","First /d/, last /b/, and dog goes in the /d/ pile","First /e/, last /d/, and dog goes in the /b/ pile"], 0),
     rubric: kRubric("says or selects the first, middle or last sound of a spoken CVC word and sorts pictures by beginning or ending sound", "Says the whole word or the letter name when asked for a sound, and sorts pictures by what they are rather than by sound.", "Gives the first sound on their own but needs the adult to stretch the word for the middle or last sound.", "Isolates the first, middle and last sounds of CVC words and sorts pictures by beginning or ending sound without the word being stretched for them."),
   }, [
-    "Listen to the word bed. One step at a time: I show one, then you try one.",
-    "Listen to the word bed. Point to it or say one word.",
-    "Listen to the word bed. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen to the word bed. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the word bed. Tap the box for the first sound and tell me the sound, then tell me the last sound. Then put the picture of the dog in the pile for words that end with /g/. One step at a time: I show one, then you try one.",
+    "Listen to the word bed. Tap the box for the first sound and tell me the sound, then tell me the last sound. Then put the picture of the dog in the pile for words that end with /g/. Point to it or say one word.",
+    "Listen to the word bed. Tap the box for the first sound and tell me the sound, then tell me the last sound. Then put the picture of the dog in the pile for words that end with /g/. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for map, sun, dog, pig, net, cup and bat, three counters, and three sound boxes drawn on a mat on the table, listen to the word bed. Tap the box for the first sound and tell me the sound, then tell me the last sound. Then put the picture of the dog in the pile for words that end with /g/. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-instruction", title: "Swap sounds to make new words: watch and listen",
@@ -1841,10 +1841,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2e","steps"],
     prompt: "We can change one sound in a word and get a brand-new word. Listen: cat. Take away the /k/ at the front and put /h/ there instead: hat! Cat became hat. I move the first chip off and slide in a new chip. We can also add a sound to the front. Listen: top. Put /s/ on the front: s-top, stop! Top became stop. Say the word, trade or add the sound, then say the new word slowly to hear it.",
   }, [
-    "We can change one sound in a word and get a brand-new word. One idea at a time: I show one example, then we look at it again together.",
-    "We can change one sound in a word and get a brand-new word. Watch and listen; point to what I name.",
-    "We can change one sound in a word and get a brand-new word. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "We can change one sound in a word and get a brand-new word. Listen: cat. Take away the /k/ at the front and put /h/ there instead: hat! Cat became hat. I move the first chip off and slide in a new chip. We can also add a sound to the front. Listen: top. Put /s/ on the front: s-top, stop! Top became stop. Say the word, trade or add the sound, then say the new word slowly to hear it. One idea at a time: I show one example, then we look at it again together.",
+    "We can change one sound in a word and get a brand-new word. Listen: cat. Take away the /k/ at the front and put /h/ there instead: hat! Cat became hat. I move the first chip off and slide in a new chip. We can also add a sound to the front. Listen: top. Put /s/ on the front: s-top, stop! Top became stop. Say the word, trade or add the sound, then say the new word slowly to hear it. Watch and listen; point to what I name.",
+    "We can change one sound in a word and get a brand-new word. Listen: cat. Take away the /k/ at the front and put /h/ there instead: hat! Cat became hat. I move the first chip off and slide in a new chip. We can also add a sound to the front. Listen: top. Put /s/ on the front: s-top, stop! Top became stop. Say the word, trade or add the sound, then say the new word slowly to hear it. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: We can change one sound in a word and get a brand-new word. Listen: cat. Take away the /k/ at the front and put /h/ there instead: hat! Cat became hat. I move the first chip off and slide in a new chip. We can also add a sound to the front. Listen: top. Put /s/ on the front: s-top, stop! Top became stop. Say the word, trade or add the sound, then say the new word slowly to hear it.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-guided", title: "Swap sounds to make new words: try it together",
@@ -1853,10 +1853,10 @@ const activities: Activity[] = [
     prompt: "Here is the word mop. Trade the /m/ at the front for /t/. What is the new word? Hint: Say the rest, op, and put /t/ in front of it: t-op.",
     choices: kChoices(["Mat","Top","Hop"], 1),
   }, [
-    "Here is the word mop. One step at a time: I show one, then you try one.",
-    "Here is the word mop. Point to it or say one word.",
-    "Here is the word mop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, here is the word mop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the word mop. Trade the /m/ at the front for /t/. What is the new word? One step at a time: I show one, then you try one.",
+    "Here is the word mop. Trade the /m/ at the front for /t/. What is the new word? Point to it or say one word.",
+    "Here is the word mop. Trade the /m/ at the front for /t/. What is the new word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, here is the word mop. Trade the /m/ at the front for /t/. What is the new word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-independent", title: "Swap sounds to make new words: your turn",
@@ -1865,10 +1865,10 @@ const activities: Activity[] = [
     prompt: "Say the word an. Now put /p/ on the front. What word do you get?",
     choices: kChoices(["Pan","Nap","Can"], 0),
   }, [
-    "Say the word an. One step at a time: I show one, then you try one.",
-    "Say the word an. Point to it or say one word.",
-    "Say the word an. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, say the word an. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Say the word an. Now put /p/ on the front. What word do you get? One step at a time: I show one, then you try one.",
+    "Say the word an. Now put /p/ on the front. What word do you get? Point to it or say one word.",
+    "Say the word an. Now put /p/ on the front. What word do you get? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, say the word an. Now put /p/ on the front. What word do you get? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-match", title: "Swap sounds to make new words: match them up",
@@ -1894,10 +1894,10 @@ const activities: Activity[] = [
     prompt: "Listen: pin. Trade the /p/ for /f/. Which picture shows the new word?",
     choices: kChoices(["A pen","A fin on a fish","A pig"], 1),
   }, [
-    "Listen: pin. One step at a time: I show one, then you try one.",
-    "Listen: pin. Point to it or say one word.",
-    "Listen: pin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, listen: pin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: pin. Trade the /p/ for /f/. Which picture shows the new word? One step at a time: I show one, then you try one.",
+    "Listen: pin. Trade the /p/ for /f/. Which picture shows the new word? Point to it or say one word.",
+    "Listen: pin. Trade the /p/ for /f/. Which picture shows the new word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, listen: pin. Trade the /p/ for /f/. Which picture shows the new word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-reteach", title: "Swap sounds to make new words: another way in",
@@ -1905,10 +1905,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-2e","steps"],
     prompt: "Let's use the chips so we can see the trade. Three chips in a row for cat: /k/, /a/, /t/. Touch each and say its sound. Now I take the first chip, the /k/, and move it away. Say what is left: at. Now I put a new chip there and give it the sound /h/. Touch them all: /h/, /a/, /t/. Hat! Let's do it one more time with mat: take off /m/, at, put on /s/, sat! Now you try: here is at. Put a /b/ chip on the front and say the word.",
   }, [
-    "Let's use the chips so we can see the trade. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the chips so we can see the trade. Watch and listen; point to what I name.",
-    "Let's use the chips so we can see the trade. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the chips so we can see the trade. Three chips in a row for cat: /k/, /a/, /t/. Touch each and say its sound. Now I take the first chip, the /k/, and move it away. Say what is left: at. Now I put a new chip there and give it the sound /h/. Touch them all: /h/, /a/, /t/. Hat! Let's do it one more time with mat: take off /m/, at, put on /s/, sat! Now you try: here is at. Put a /b/ chip on the front and say the word. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the chips so we can see the trade. Three chips in a row for cat: /k/, /a/, /t/. Touch each and say its sound. Now I take the first chip, the /k/, and move it away. Say what is left: at. Now I put a new chip there and give it the sound /h/. Touch them all: /h/, /a/, /t/. Hat! Let's do it one more time with mat: take off /m/, at, put on /s/, sat! Now you try: here is at. Put a /b/ chip on the front and say the word. Watch and listen; point to what I name.",
+    "Let's use the chips so we can see the trade. Three chips in a row for cat: /k/, /a/, /t/. Touch each and say its sound. Now I take the first chip, the /k/, and move it away. Say what is left: at. Now I put a new chip there and give it the sound /h/. Touch them all: /h/, /a/, /t/. Hat! Let's do it one more time with mat: take off /m/, at, put on /s/, sat! Now you try: here is at. Put a /b/ chip on the front and say the word. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the chips so we can see the trade. Three chips in a row for cat: /k/, /a/, /t/. Touch each and say its sound. Now I take the first chip, the /k/, and move it away. Say what is left: at. Now I put a new chip there and give it the sound /h/. Touch them all: /h/, /a/, /t/. Hat! Let's do it one more time with mat: take off /m/, at, put on /s/, sat! Now you try: here is at. Put a /b/ chip on the front and say the word.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-transfer", title: "Swap sounds to make new words: at the name chart",
@@ -1918,10 +1918,10 @@ const activities: Activity[] = [
     prompt: "At the name chart we play with the name Sam. Trade the /s/ for /p/. What silly name do you get?",
     choices: kChoices(["Pam","Tam","Spam"], 0),
   }, [
-    "At the name chart we play with the name Sam. One step at a time: I show one, then you try one.",
-    "At the name chart we play with the name Sam. Point to it or say one word.",
-    "At the name chart we play with the name Sam. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, at the name chart we play with the name Sam. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the name chart we play with the name Sam. Trade the /s/ for /p/. What silly name do you get? One step at a time: I show one, then you try one.",
+    "At the name chart we play with the name Sam. Trade the /s/ for /p/. What silly name do you get? Point to it or say one word.",
+    "At the name chart we play with the name Sam. Trade the /s/ for /p/. What silly name do you get? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, at the name chart we play with the name Sam. Trade the /s/ for /p/. What silly name do you get? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-2e-show", title: "Swap sounds to make new words: show what you know",
@@ -1931,10 +1931,10 @@ const activities: Activity[] = [
     choices: kChoices(["Map and rice","Cat and mice","Tap and ice"], 0),
     rubric: kRubric("says or selects the new word made by trading a named sound or adding a sound to the front of a spoken word", "Repeats the original word or names the picture in front of them, without changing a sound.", "Makes the new word when the adult says the rest of the word and the new sound separately for them to blend.", "Trades the named sound or adds the new front sound and says the new word on their own."),
   }, [
-    "Here is the word cap. One step at a time: I show one, then you try one.",
-    "Here is the word cap. Point to it or say one word.",
-    "Here is the word cap. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, here is the word cap. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the word cap. First, trade the /k/ for /m/ and tell me the new word. Then take the word ice and put /r/ on the front. Which pair of words did you make? One step at a time: I show one, then you try one.",
+    "Here is the word cap. First, trade the /k/ for /m/ and tell me the new word. Then take the word ice and put /r/ on the front. Which pair of words did you make? Point to it or say one word.",
+    "Here is the word cap. First, trade the /k/ for /m/ and tell me the new word. Then take the word ice and put /r/ on the front. Which pair of words did you make? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards for cat, hat, mop, top, stop, pan and rug, and three colored sound chips on the table, here is the word cap. First, trade the /k/ for /m/ and tell me the new word. Then take the word ice and put /r/ on the front. Which pair of words did you make? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-instruction", title: "Phonics and word recognition: watch and listen",
@@ -1942,10 +1942,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3","steps"],
     prompt: "Letters make sounds, and sounds pushed together make a word we can read. Here are three tiles: s, u, n. I touch each and say its sound: /s/ /u/ /n/. Then I slide my finger under all three and say them faster: sssuuunnn, sun! I read the word sun. I can go the other way too. Someone says dog, and there are three cards: dog, dig, dot. I say the sounds of each card and pick the one that says dog, d-o-g. Touch, say, slide, read.",
   }, [
-    "Letters make sounds, and sounds pushed together make a word we can read. One idea at a time: I show one example, then we look at it again together.",
-    "Letters make sounds, and sounds pushed together make a word we can read. Watch and listen; point to what I name.",
-    "Letters make sounds, and sounds pushed together make a word we can read. Watch the picture; point to or look at what I name.",
-    "show it with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Letters make sounds, and sounds pushed together make a word we can read. Here are three tiles: s, u, n. I touch each and say its sound: /s/ /u/ /n/. Then I slide my finger under all three and say them faster: sssuuunnn, sun! I read the word sun. I can go the other way too. Someone says dog, and there are three cards: dog, dig, dot. I say the sounds of each card and pick the one that says dog, d-o-g. Touch, say, slide, read. One idea at a time: I show one example, then we look at it again together.",
+    "Letters make sounds, and sounds pushed together make a word we can read. Here are three tiles: s, u, n. I touch each and say its sound: /s/ /u/ /n/. Then I slide my finger under all three and say them faster: sssuuunnn, sun! I read the word sun. I can go the other way too. Someone says dog, and there are three cards: dog, dig, dot. I say the sounds of each card and pick the one that says dog, d-o-g. Touch, say, slide, read. Watch and listen; point to what I name.",
+    "Letters make sounds, and sounds pushed together make a word we can read. Here are three tiles: s, u, n. I touch each and say its sound: /s/ /u/ /n/. Then I slide my finger under all three and say them faster: sssuuunnn, sun! I read the word sun. I can go the other way too. Someone says dog, and there are three cards: dog, dig, dot. I say the sounds of each card and pick the one that says dog, d-o-g. Touch, say, slide, read. Watch the picture; point to or look at what I name.",
+    "show it with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Letters make sounds, and sounds pushed together make a word we can read. Here are three tiles: s, u, n. I touch each and say its sound: /s/ /u/ /n/. Then I slide my finger under all three and say them faster: sssuuunnn, sun! I read the word sun. I can go the other way too. Someone says dog, and there are three cards: dog, dig, dot. I say the sounds of each card and pick the one that says dog, d-o-g. Touch, say, slide, read.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-guided", title: "Phonics and word recognition: try it together",
@@ -1954,10 +1954,10 @@ const activities: Activity[] = [
     prompt: "Here are three tiles in a row: s, a, t. Touch each one and say its sound, then slide them together. What word do the tiles say? Hint: Say the middle sound: /a/, like in apple. Then put all three together.",
     choices: kChoices(["Sit","Sat","Sad"], 1),
   }, [
-    "Here are three tiles in a row: s, a, t. One step at a time: I show one, then you try one.",
-    "Here are three tiles in a row: s, a, t. Point to it or say one word.",
-    "Here are three tiles in a row: s, a, t. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, here are three tiles in a row: s, a, t. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three tiles in a row: s, a, t. Touch each one and say its sound, then slide them together. What word do the tiles say? One step at a time: I show one, then you try one.",
+    "Here are three tiles in a row: s, a, t. Touch each one and say its sound, then slide them together. What word do the tiles say? Point to it or say one word.",
+    "Here are three tiles in a row: s, a, t. Touch each one and say its sound, then slide them together. What word do the tiles say? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, here are three tiles in a row: s, a, t. Touch each one and say its sound, then slide them together. What word do the tiles say? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-independent", title: "Phonics and word recognition: your turn",
@@ -1966,10 +1966,10 @@ const activities: Activity[] = [
     prompt: "Listen: dig. Here are three word cards: dog, dig, dot. Tap the card that says dig.",
     choices: kChoices(["dog","dig","dot"], 1),
   }, [
-    "Listen: dig. One step at a time: I show one, then you try one.",
-    "Listen: dig. Point to it or say one word.",
-    "Listen: dig. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, listen: dig. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: dig. Here are three word cards: dog, dig, dot. Tap the card that says dig. One step at a time: I show one, then you try one.",
+    "Listen: dig. Here are three word cards: dog, dig, dot. Tap the card that says dig. Point to it or say one word.",
+    "Listen: dig. Here are three word cards: dog, dig, dot. Tap the card that says dig. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, listen: dig. Here are three word cards: dog, dig, dot. Tap the card that says dig. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-match", title: "Phonics and word recognition: match them up",
@@ -1995,10 +1995,10 @@ const activities: Activity[] = [
     prompt: "Listen: pen. Three word cards: pin, pan, pen. Sound out each one if you need to, then tap the card that says pen.",
     choices: kChoices(["pin","pan","pen"], 2),
   }, [
-    "Listen: pen. One step at a time: I show one, then you try one.",
-    "Listen: pen. Point to it or say one word.",
-    "Listen: pen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, listen: pen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: pen. Three word cards: pin, pan, pen. Sound out each one if you need to, then tap the card that says pen. One step at a time: I show one, then you try one.",
+    "Listen: pen. Three word cards: pin, pan, pen. Sound out each one if you need to, then tap the card that says pen. Point to it or say one word.",
+    "Listen: pen. Three word cards: pin, pan, pen. Sound out each one if you need to, then tap the card that says pen. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, listen: pen. Three word cards: pin, pan, pen. Sound out each one if you need to, then tap the card that says pen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-reteach", title: "Phonics and word recognition: another way in",
@@ -2006,10 +2006,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3","steps"],
     prompt: "Let's build the word first, then read it, one sound at a time. Put the m tile down and say /m/. Put the a tile next to it and say /a/. Put the p tile and say /p/. Now I will put my finger under the m and we will stretch: mmmaaap. Say it a little faster: map. The tiles say map! Now you swap the first tile: take off the m and put down a t. Touch each tile, say each sound, slide your finger, and read the word.",
   }, [
-    "Let's build the word first, then read it, one sound at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the word first, then read it, one sound at a time. Watch and listen; point to what I name.",
-    "Let's build the word first, then read it, one sound at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the word first, then read it, one sound at a time. Put the m tile down and say /m/. Put the a tile next to it and say /a/. Put the p tile and say /p/. Now I will put my finger under the m and we will stretch: mmmaaap. Say it a little faster: map. The tiles say map! Now you swap the first tile: take off the m and put down a t. Touch each tile, say each sound, slide your finger, and read the word. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the word first, then read it, one sound at a time. Put the m tile down and say /m/. Put the a tile next to it and say /a/. Put the p tile and say /p/. Now I will put my finger under the m and we will stretch: mmmaaap. Say it a little faster: map. The tiles say map! Now you swap the first tile: take off the m and put down a t. Touch each tile, say each sound, slide your finger, and read the word. Watch and listen; point to what I name.",
+    "Let's build the word first, then read it, one sound at a time. Put the m tile down and say /m/. Put the a tile next to it and say /a/. Put the p tile and say /p/. Now I will put my finger under the m and we will stretch: mmmaaap. Say it a little faster: map. The tiles say map! Now you swap the first tile: take off the m and put down a t. Touch each tile, say each sound, slide your finger, and read the word. Watch the picture; point to or look at what I name.",
+    "show it with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the word first, then read it, one sound at a time. Put the m tile down and say /m/. Put the a tile next to it and say /a/. Put the p tile and say /p/. Now I will put my finger under the m and we will stretch: mmmaaap. Say it a little faster: map. The tiles say map! Now you swap the first tile: take off the m and put down a t. Touch each tile, say each sound, slide your finger, and read the word.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-transfer", title: "Phonics and word recognition: at the word wall",
@@ -2019,10 +2019,10 @@ const activities: Activity[] = [
     prompt: "At the word wall I say the word hop. Three cards are there: hat, hop, hip. Tap the card that says hop.",
     choices: kChoices(["hat","hop","hip"], 1),
   }, [
-    "At the word wall I say the word hop. One step at a time: I show one, then you try one.",
-    "At the word wall I say the word hop. Point to it or say one word.",
-    "At the word wall I say the word hop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, at the word wall I say the word hop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the word wall I say the word hop. Three cards are there: hat, hop, hip. Tap the card that says hop. One step at a time: I show one, then you try one.",
+    "At the word wall I say the word hop. Three cards are there: hat, hop, hip. Tap the card that says hop. Point to it or say one word.",
+    "At the word wall I say the word hop. Three cards are there: hat, hop, hip. Tap the card that says hop. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, at the word wall I say the word hop. Three cards are there: hat, hop, hip. Tap the card that says hop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3-show", title: "Phonics and word recognition: show what you know",
@@ -2032,10 +2032,10 @@ const activities: Activity[] = [
     choices: kChoices(["The tiles say bug, and the cat card is the third one, cat","The tiles say bag, and the cat card is cot","The tiles say big, and the cat card is cut"], 0),
     rubric: kRubric("blends letter sounds to read a short word and matches a spoken CVC word to its printed form from three choices", "Names the letters or guesses a word from the first letter only, and taps any word card when the word is spoken.", "Blends the word after the adult says the three sounds, or finds the printed word by matching the first letter alone.", "Touches the tiles, blends the sounds into the word, and picks the printed card that matches a spoken CVC word without help."),
   }, [
-    "Here are the tiles b, u, g. One step at a time: I show one, then you try one.",
-    "Here are the tiles b, u, g. Point to it or say one word.",
-    "Here are the tiles b, u, g. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, here are the tiles b, u, g. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the tiles b, u, g. Touch, say the sounds and read the word. Then I say the word cat and show three cards: cot, cut, cat. Tap the card that says cat. One step at a time: I show one, then you try one.",
+    "Here are the tiles b, u, g. Touch, say the sounds and read the word. Then I say the word cat and show three cards: cot, cut, cat. Tap the card that says cat. Point to it or say one word.",
+    "Here are the tiles b, u, g. Touch, say the sounds and read the word. Then I say the word cat and show three cards: cot, cut, cat. Tap the card that says cat. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter tiles s, u, n, a, t, i, d, o, g, m, p and b, and printed word cards sun, sat, sit, dog, dig, dot on the table, here are the tiles b, u, g. Touch, say the sounds and read the word. Then I say the word cat and show three cards: cot, cut, cat. Tap the card that says cat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-instruction", title: "Say the sound each consonant makes: watch and listen",
@@ -2043,10 +2043,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3a","steps"],
     prompt: "Each consonant letter has a main sound. I hold up the letter m. Its sound is /m/, like the start of moon. I hold up s: /s/, like sock. T: /t/, like turtle. When I see a letter, I say its sound, not just its name. Then I find a picture that starts with that sound. For b I say /b/ and I find the ball. The letter card and the picture card go together: letter, sound, picture.",
   }, [
-    "Each consonant letter has a main sound. One idea at a time: I show one example, then we look at it again together.",
-    "Each consonant letter has a main sound. Watch and listen; point to what I name.",
-    "Each consonant letter has a main sound. Watch the picture; point to or look at what I name.",
-    "show it with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Each consonant letter has a main sound. I hold up the letter m. Its sound is /m/, like the start of moon. I hold up s: /s/, like sock. T: /t/, like turtle. When I see a letter, I say its sound, not just its name. Then I find a picture that starts with that sound. For b I say /b/ and I find the ball. The letter card and the picture card go together: letter, sound, picture. One idea at a time: I show one example, then we look at it again together.",
+    "Each consonant letter has a main sound. I hold up the letter m. Its sound is /m/, like the start of moon. I hold up s: /s/, like sock. T: /t/, like turtle. When I see a letter, I say its sound, not just its name. Then I find a picture that starts with that sound. For b I say /b/ and I find the ball. The letter card and the picture card go together: letter, sound, picture. Watch and listen; point to what I name.",
+    "Each consonant letter has a main sound. I hold up the letter m. Its sound is /m/, like the start of moon. I hold up s: /s/, like sock. T: /t/, like turtle. When I see a letter, I say its sound, not just its name. Then I find a picture that starts with that sound. For b I say /b/ and I find the ball. The letter card and the picture card go together: letter, sound, picture. Watch the picture; point to or look at what I name.",
+    "show it with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Each consonant letter has a main sound. I hold up the letter m. Its sound is /m/, like the start of moon. I hold up s: /s/, like sock. T: /t/, like turtle. When I see a letter, I say its sound, not just its name. Then I find a picture that starts with that sound. For b I say /b/ and I find the ball. The letter card and the picture card go together: letter, sound, picture.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-guided", title: "Say the sound each consonant makes: try it together",
@@ -2055,10 +2055,10 @@ const activities: Activity[] = [
     prompt: "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? Hint: Say /f/ and then say the name of each picture. Which one starts the same way?.",
     choices: kChoices(["A fish","A pig","A van"], 0),
   }, [
-    "Here is the letter card f. One step at a time: I show one, then you try one.",
-    "Here is the letter card f. Point to it or say one word.",
-    "Here is the letter card f. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, here is the letter card f. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? One step at a time: I show one, then you try one.",
+    "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? Point to it or say one word.",
+    "Here is the letter card f. Say its sound, /f/. Which picture starts with /f/? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, here is the letter card f. Say its sound, /f/. Which picture starts with /f/? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-independent", title: "Say the sound each consonant makes: your turn",
@@ -2067,10 +2067,10 @@ const activities: Activity[] = [
     prompt: "Here is the letter d. Make its sound. Which picture begins with the sound of d?",
     choices: kChoices(["A turtle","A ball","A duck"], 2),
   }, [
-    "Here is the letter d. One step at a time: I show one, then you try one.",
-    "Here is the letter d. Point to it or say one word.",
-    "Here is the letter d. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, here is the letter d. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the letter d. Make its sound. Which picture begins with the sound of d? One step at a time: I show one, then you try one.",
+    "Here is the letter d. Make its sound. Which picture begins with the sound of d? Point to it or say one word.",
+    "Here is the letter d. Make its sound. Which picture begins with the sound of d? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, here is the letter d. Make its sound. Which picture begins with the sound of d? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-match", title: "Say the sound each consonant makes: match them up",
@@ -2096,10 +2096,10 @@ const activities: Activity[] = [
     prompt: "Here is the letter card k. What sound does k make, and which picture starts with it?",
     choices: kChoices(["/k/, and the kite starts with it","/g/, and the goat starts with it","/n/, and the nest starts with it"], 0),
   }, [
-    "Here is the letter card k. One step at a time: I show one, then you try one.",
-    "Here is the letter card k. Point to it or say one word.",
-    "Here is the letter card k. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, here is the letter card k. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the letter card k. What sound does k make, and which picture starts with it? One step at a time: I show one, then you try one.",
+    "Here is the letter card k. What sound does k make, and which picture starts with it? Point to it or say one word.",
+    "Here is the letter card k. What sound does k make, and which picture starts with it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, here is the letter card k. What sound does k make, and which picture starts with it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-reteach", title: "Say the sound each consonant makes: another way in",
@@ -2107,10 +2107,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3a","steps"],
     prompt: "Let's do three letters with our mouths and a mirror. Hold up b. Press your lips together and pop them: /b/. Say it three times. Now say ball. Does ball start with the pop? Yes, so the ball picture goes under b. Hold up m. Lips together and hum: /m/. Mmmoon. The moon goes under m. Hold up s. Teeth together, hiss like a snake: /s/. Sssock. The sock goes under s. Now I mix the three pictures. I show you the letter b. Make the pop sound and find its picture.",
   }, [
-    "Let's do three letters with our mouths and a mirror. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do three letters with our mouths and a mirror. Watch and listen; point to what I name.",
-    "Let's do three letters with our mouths and a mirror. Watch the picture; point to or look at what I name.",
-    "show it with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do three letters with our mouths and a mirror. Hold up b. Press your lips together and pop them: /b/. Say it three times. Now say ball. Does ball start with the pop? Yes, so the ball picture goes under b. Hold up m. Lips together and hum: /m/. Mmmoon. The moon goes under m. Hold up s. Teeth together, hiss like a snake: /s/. Sssock. The sock goes under s. Now I mix the three pictures. I show you the letter b. Make the pop sound and find its picture. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do three letters with our mouths and a mirror. Hold up b. Press your lips together and pop them: /b/. Say it three times. Now say ball. Does ball start with the pop? Yes, so the ball picture goes under b. Hold up m. Lips together and hum: /m/. Mmmoon. The moon goes under m. Hold up s. Teeth together, hiss like a snake: /s/. Sssock. The sock goes under s. Now I mix the three pictures. I show you the letter b. Make the pop sound and find its picture. Watch and listen; point to what I name.",
+    "Let's do three letters with our mouths and a mirror. Hold up b. Press your lips together and pop them: /b/. Say it three times. Now say ball. Does ball start with the pop? Yes, so the ball picture goes under b. Hold up m. Lips together and hum: /m/. Mmmoon. The moon goes under m. Hold up s. Teeth together, hiss like a snake: /s/. Sssock. The sock goes under s. Now I mix the three pictures. I show you the letter b. Make the pop sound and find its picture. Watch the picture; point to or look at what I name.",
+    "show it with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do three letters with our mouths and a mirror. Hold up b. Press your lips together and pop them: /b/. Say it three times. Now say ball. Does ball start with the pop? Yes, so the ball picture goes under b. Hold up m. Lips together and hum: /m/. Mmmoon. The moon goes under m. Hold up s. Teeth together, hiss like a snake: /s/. Sssock. The sock goes under s. Now I mix the three pictures. I show you the letter b. Make the pop sound and find its picture.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-transfer", title: "Say the sound each consonant makes: at the helper board",
@@ -2120,10 +2120,10 @@ const activities: Activity[] = [
     prompt: "At the helper board you find the name Rosa. The first letter is r. Make the sound r makes. Which picture starts with the same sound as Rosa?",
     choices: kChoices(["A hat","A rabbit","A nest"], 1),
   }, [
-    "At the helper board you find the name Rosa. One step at a time: I show one, then you try one.",
-    "At the helper board you find the name Rosa. Point to it or say one word.",
-    "At the helper board you find the name Rosa. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, at the helper board you find the name Rosa. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the helper board you find the name Rosa. The first letter is r. Make the sound r makes. Which picture starts with the same sound as Rosa? One step at a time: I show one, then you try one.",
+    "At the helper board you find the name Rosa. The first letter is r. Make the sound r makes. Which picture starts with the same sound as Rosa? Point to it or say one word.",
+    "At the helper board you find the name Rosa. The first letter is r. Make the sound r makes. Which picture starts with the same sound as Rosa? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, at the helper board you find the name Rosa. The first letter is r. Make the sound r makes. Which picture starts with the same sound as Rosa? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3a-show", title: "Say the sound each consonant makes: show what you know",
@@ -2133,10 +2133,10 @@ const activities: Activity[] = [
     choices: kChoices(["The van","The nest","The hat"], 0),
     rubric: kRubric("produces the primary sound for a shown consonant letter or picks a picture whose name begins with it, across most consonants", "Says the letter's name instead of its sound and picks pictures that do not begin with that sound.", "Gives the sound for familiar letters like m, s and b but needs the adult to model the sound for several others.", "Says the sound for nearly every consonant shown and matches each to a picture beginning with that sound without modeling."),
   }, [
-    "I show you five letter cards one at a time: p, g, h, v, n. One step at a time: I show one, then you try one.",
-    "I show you five letter cards one at a time: p, g, h, v, n. Point to it or say one word.",
-    "I show you five letter cards one at a time: p, g, h, v, n. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, i show you five letter cards one at a time: p, g, h, v, n. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I show you five letter cards one at a time: p, g, h, v, n. Say each sound. Then match each letter to a picture. Which picture goes with the letter v? One step at a time: I show one, then you try one.",
+    "I show you five letter cards one at a time: p, g, h, v, n. Say each sound. Then match each letter to a picture. Which picture goes with the letter v? Point to it or say one word.",
+    "I show you five letter cards one at a time: p, g, h, v, n. Say each sound. Then match each letter to a picture. Which picture goes with the letter v? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real consonant letter cards and picture cards: ball, moon, sock, turtle, duck, fish, pig, kite, goat, nest, rabbit, lion, hat, jam, van, web, zipper, yarn on the table, i show you five letter cards one at a time: p, g, h, v, n. Say each sound. Then match each letter to a picture. Which picture goes with the letter v? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-instruction", title: "Long and short vowel sounds: watch and listen",
@@ -2144,10 +2144,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3b","steps"],
     prompt: "The five vowels, a, e, i, o, u, each make two sounds. Letter a can say its name, the long sound, like in cake. Letter a can also say a short sound, /a/, like in cat. Listen: cake, cat. Long a, short a. Letter i: long in kite, short in bib. Letter o: long in bone, short in box. When I see a vowel card, I say both sounds. Then I sort the pictures for one vowel at a time: long a pictures on one side, short a pictures on the other.",
   }, [
-    "The five vowels, a, e, i, o, u, each make two sounds. One idea at a time: I show one example, then we look at it again together.",
-    "The five vowels, a, e, i, o, u, each make two sounds. Watch and listen; point to what I name.",
-    "The five vowels, a, e, i, o, u, each make two sounds. Watch the picture; point to or look at what I name.",
-    "show it with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "The five vowels, a, e, i, o, u, each make two sounds. Letter a can say its name, the long sound, like in cake. Letter a can also say a short sound, /a/, like in cat. Listen: cake, cat. Long a, short a. Letter i: long in kite, short in bib. Letter o: long in bone, short in box. When I see a vowel card, I say both sounds. Then I sort the pictures for one vowel at a time: long a pictures on one side, short a pictures on the other. One idea at a time: I show one example, then we look at it again together.",
+    "The five vowels, a, e, i, o, u, each make two sounds. Letter a can say its name, the long sound, like in cake. Letter a can also say a short sound, /a/, like in cat. Listen: cake, cat. Long a, short a. Letter i: long in kite, short in bib. Letter o: long in bone, short in box. When I see a vowel card, I say both sounds. Then I sort the pictures for one vowel at a time: long a pictures on one side, short a pictures on the other. Watch and listen; point to what I name.",
+    "The five vowels, a, e, i, o, u, each make two sounds. Letter a can say its name, the long sound, like in cake. Letter a can also say a short sound, /a/, like in cat. Listen: cake, cat. Long a, short a. Letter i: long in kite, short in bib. Letter o: long in bone, short in box. When I see a vowel card, I say both sounds. Then I sort the pictures for one vowel at a time: long a pictures on one side, short a pictures on the other. Watch the picture; point to or look at what I name.",
+    "show it with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: The five vowels, a, e, i, o, u, each make two sounds. Letter a can say its name, the long sound, like in cake. Letter a can also say a short sound, /a/, like in cat. Listen: cake, cat. Long a, short a. Letter i: long in kite, short in bib. Letter o: long in bone, short in box. When I see a vowel card, I say both sounds. Then I sort the pictures for one vowel at a time: long a pictures on one side, short a pictures on the other.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-guided", title: "Long and short vowel sounds: try it together",
@@ -2156,10 +2156,10 @@ const activities: Activity[] = [
     prompt: "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? Hint: Say each word slowly. In which one do you hear the letter u saying its own name, 'you'?.",
     choices: kChoices(["A cup","A cube","A bug"], 1),
   }, [
-    "Here is the vowel card u. One step at a time: I show one, then you try one.",
-    "Here is the vowel card u. Point to it or say one word.",
-    "Here is the vowel card u. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, here is the vowel card u. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? One step at a time: I show one, then you try one.",
+    "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? Point to it or say one word.",
+    "Here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, here is the vowel card u. It says its name in cube and a short /u/ in cup. Which picture has the long u sound, where you hear the letter's name? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-independent", title: "Long and short vowel sounds: your turn",
@@ -2168,10 +2168,10 @@ const activities: Activity[] = [
     prompt: "We are sorting letter o pictures. Listen: box. Is the o in box long, saying its name, or short?",
     choices: kChoices(["Long o, like in bone","Short o, like in hot","There is no o sound in box"], 1),
   }, [
-    "We are sorting letter o pictures. One step at a time: I show one, then you try one.",
-    "We are sorting letter o pictures. Point to it or say one word.",
-    "We are sorting letter o pictures. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, we are sorting letter o pictures. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are sorting letter o pictures. Listen: box. Is the o in box long, saying its name, or short? One step at a time: I show one, then you try one.",
+    "We are sorting letter o pictures. Listen: box. Is the o in box long, saying its name, or short? Point to it or say one word.",
+    "We are sorting letter o pictures. Listen: box. Is the o in box long, saying its name, or short? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, we are sorting letter o pictures. Listen: box. Is the o in box long, saying its name, or short? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-match", title: "Long and short vowel sounds: match them up",
@@ -2197,10 +2197,10 @@ const activities: Activity[] = [
     prompt: "Here is the vowel card i. Tell me both sounds, then tap the picture with the short i sound.",
     choices: kChoices(["A kite","A bib","A bike"], 1),
   }, [
-    "Here is the vowel card i. One step at a time: I show one, then you try one.",
-    "Here is the vowel card i. Point to it or say one word.",
-    "Here is the vowel card i. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, here is the vowel card i. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the vowel card i. Tell me both sounds, then tap the picture with the short i sound. One step at a time: I show one, then you try one.",
+    "Here is the vowel card i. Tell me both sounds, then tap the picture with the short i sound. Point to it or say one word.",
+    "Here is the vowel card i. Tell me both sounds, then tap the picture with the short i sound. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, here is the vowel card i. Tell me both sounds, then tap the picture with the short i sound. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-reteach", title: "Long and short vowel sounds: another way in",
@@ -2208,10 +2208,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3b","steps"],
     prompt: "Let's do one vowel with two piles, very slowly. The card is a. Say its name: a, like in cake. That is the long sound. Now open your mouth wide and say /a/, like when the doctor looks at your throat, like in cat. That is the short sound. Two sounds, one letter. Here is the cake picture: say cake. Did you hear a say its name? Yes, long pile. Here is the hat picture: say hat. Hear the short /a/? Short pile. Now you: say the word gate, and put it in the right pile.",
   }, [
-    "Let's do one vowel with two piles, very slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do one vowel with two piles, very slowly. Watch and listen; point to what I name.",
-    "Let's do one vowel with two piles, very slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do one vowel with two piles, very slowly. The card is a. Say its name: a, like in cake. That is the long sound. Now open your mouth wide and say /a/, like when the doctor looks at your throat, like in cat. That is the short sound. Two sounds, one letter. Here is the cake picture: say cake. Did you hear a say its name? Yes, long pile. Here is the hat picture: say hat. Hear the short /a/? Short pile. Now you: say the word gate, and put it in the right pile. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do one vowel with two piles, very slowly. The card is a. Say its name: a, like in cake. That is the long sound. Now open your mouth wide and say /a/, like when the doctor looks at your throat, like in cat. That is the short sound. Two sounds, one letter. Here is the cake picture: say cake. Did you hear a say its name? Yes, long pile. Here is the hat picture: say hat. Hear the short /a/? Short pile. Now you: say the word gate, and put it in the right pile. Watch and listen; point to what I name.",
+    "Let's do one vowel with two piles, very slowly. The card is a. Say its name: a, like in cake. That is the long sound. Now open your mouth wide and say /a/, like when the doctor looks at your throat, like in cat. That is the short sound. Two sounds, one letter. Here is the cake picture: say cake. Did you hear a say its name? Yes, long pile. Here is the hat picture: say hat. Hear the short /a/? Short pile. Now you: say the word gate, and put it in the right pile. Watch the picture; point to or look at what I name.",
+    "show it with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do one vowel with two piles, very slowly. The card is a. Say its name: a, like in cake. That is the long sound. Now open your mouth wide and say /a/, like when the doctor looks at your throat, like in cat. That is the short sound. Two sounds, one letter. Here is the cake picture: say cake. Did you hear a say its name? Yes, long pile. Here is the hat picture: say hat. Hear the short /a/? Short pile. Now you: say the word gate, and put it in the right pile.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-transfer", title: "Long and short vowel sounds: at the pond",
@@ -2221,10 +2221,10 @@ const activities: Activity[] = [
     prompt: "At the pond we find things with the letter e. Listen: bee. Then: pen. Which word has the long e, where you hear the letter's name?",
     choices: kChoices(["Bee","Pen","Both sound the same"], 0),
   }, [
-    "At the pond we find things with the letter e. One step at a time: I show one, then you try one.",
-    "At the pond we find things with the letter e. Point to it or say one word.",
-    "At the pond we find things with the letter e. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, at the pond we find things with the letter e. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the pond we find things with the letter e. Listen: bee. Then: pen. Which word has the long e, where you hear the letter's name? One step at a time: I show one, then you try one.",
+    "At the pond we find things with the letter e. Listen: bee. Then: pen. Which word has the long e, where you hear the letter's name? Point to it or say one word.",
+    "At the pond we find things with the letter e. Listen: bee. Then: pen. Which word has the long e, where you hear the letter's name? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, at the pond we find things with the letter e. Listen: bee. Then: pen. Which word has the long e, where you hear the letter's name? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3b-show", title: "Long and short vowel sounds: show what you know",
@@ -2234,10 +2234,10 @@ const activities: Activity[] = [
     choices: kChoices(["Long o, because you hear o say its name","Short o, like in box","The letter a pile"], 0),
     rubric: kRubric("gives both the long and short sound for a shown vowel and sorts pictures into long-vowel and short-vowel groups for one vowel at a time", "Says only the vowel's name, and sorts pictures by what they are or by their first letter.", "Gives one of the two sounds on their own and the other after the adult models it, or sorts correctly with the adult saying each word slowly.", "Gives both sounds for any of the five vowels and sorts pictures into long and short piles without the words being stretched."),
   }, [
-    "Here is the vowel card o. One step at a time: I show one, then you try one.",
-    "Here is the vowel card o. Point to it or say one word.",
-    "Here is the vowel card o. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, here is the vowel card o. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the vowel card o. Say both sounds it makes. Then sort these pictures into long o and short o: bone, box, rope, pot. Which pile does rope go in? One step at a time: I show one, then you try one.",
+    "Here is the vowel card o. Say both sounds it makes. Then sort these pictures into long o and short o: bone, box, rope, pot. Which pile does rope go in? Point to it or say one word.",
+    "Here is the vowel card o. Say both sounds it makes. Then sort these pictures into long o and short o: bone, box, rope, pot. Which pile does rope go in? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real vowel cards a, e, i, o, u and picture pairs: cake and cat, kite and bib, bone and box, cube and cup, feet and bed on the table, here is the vowel card o. Say both sounds it makes. Then sort these pictures into long o and short o: bone, box, rope, pot. Which pile does rope go in? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-instruction", title: "Read words we see everywhere: watch and listen",
@@ -2245,10 +2245,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3c","steps"],
     prompt: "Some little words show up everywhere, on almost every page: the, and, you, see, can. We call them our everyday words. We do not sound them out; we know them the moment we see them, like we know a friend's face. Here is the card the: t, h, e. I look at its shape and say the right away. Here is and. Here is you. I put them in the pocket chart in a row. When someone says one, I run my eyes along the row and tap the card that says it.",
   }, [
-    "Some little words show up everywhere, on almost every page: the, and, you, see, can. One idea at a time: I show one example, then we look at it again together.",
-    "Some little words show up everywhere, on almost every page: the, and, you, see, can. Watch and listen; point to what I name.",
-    "Some little words show up everywhere, on almost every page: the, and, you, see, can. Watch the picture; point to or look at what I name.",
-    "show it with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some little words show up everywhere, on almost every page: the, and, you, see, can. We call them our everyday words. We do not sound them out; we know them the moment we see them, like we know a friend's face. Here is the card the: t, h, e. I look at its shape and say the right away. Here is and. Here is you. I put them in the pocket chart in a row. When someone says one, I run my eyes along the row and tap the card that says it. One idea at a time: I show one example, then we look at it again together.",
+    "Some little words show up everywhere, on almost every page: the, and, you, see, can. We call them our everyday words. We do not sound them out; we know them the moment we see them, like we know a friend's face. Here is the card the: t, h, e. I look at its shape and say the right away. Here is and. Here is you. I put them in the pocket chart in a row. When someone says one, I run my eyes along the row and tap the card that says it. Watch and listen; point to what I name.",
+    "Some little words show up everywhere, on almost every page: the, and, you, see, can. We call them our everyday words. We do not sound them out; we know them the moment we see them, like we know a friend's face. Here is the card the: t, h, e. I look at its shape and say the right away. Here is and. Here is you. I put them in the pocket chart in a row. When someone says one, I run my eyes along the row and tap the card that says it. Watch the picture; point to or look at what I name.",
+    "show it with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some little words show up everywhere, on almost every page: the, and, you, see, can. We call them our everyday words. We do not sound them out; we know them the moment we see them, like we know a friend's face. Here is the card the: t, h, e. I look at its shape and say the right away. Here is and. Here is you. I put them in the pocket chart in a row. When someone says one, I run my eyes along the row and tap the card that says it.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-guided", title: "Read words we see everywhere: try it together",
@@ -2257,10 +2257,10 @@ const activities: Activity[] = [
     prompt: "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. Hint: The word and starts with the letter a. Which card starts with a?.",
     choices: kChoices(["the","and","you"], 1),
   }, [
-    "In the pocket chart are three cards: the, and, you. One step at a time: I show one, then you try one.",
-    "In the pocket chart are three cards: the, and, you. Point to it or say one word.",
-    "In the pocket chart are three cards: the, and, you. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, in the pocket chart are three cards: the, and, you. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. One step at a time: I show one, then you try one.",
+    "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. Point to it or say one word.",
+    "In the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, in the pocket chart are three cards: the, and, you. I say the word: and. Tap the card that says and. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-independent", title: "Read words we see everywhere: your turn",
@@ -2269,10 +2269,10 @@ const activities: Activity[] = [
     prompt: "Three cards in a row: see, can, like. I say the word: like. Tap the card that says like.",
     choices: kChoices(["see","can","like"], 2),
   }, [
-    "Three cards in a row: see, can, like. One step at a time: I show one, then you try one.",
-    "Three cards in a row: see, can, like. Point to it or say one word.",
-    "Three cards in a row: see, can, like. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, three cards in a row: see, can, like. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three cards in a row: see, can, like. I say the word: like. Tap the card that says like. One step at a time: I show one, then you try one.",
+    "Three cards in a row: see, can, like. I say the word: like. Tap the card that says like. Point to it or say one word.",
+    "Three cards in a row: see, can, like. I say the word: like. Tap the card that says like. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, three cards in a row: see, can, like. I say the word: like. Tap the card that says like. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-match", title: "Read words we see everywhere: match them up",
@@ -2298,10 +2298,10 @@ const activities: Activity[] = [
     prompt: "Three cards: look, play, the. Which card says the?",
     choices: kChoices(["the","look","play"], 0),
   }, [
-    "Three cards: look, play, the. One step at a time: I show one, then you try one.",
-    "Three cards: look, play, the. Point to it or say one word.",
-    "Three cards: look, play, the. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, three cards: look, play, the. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three cards: look, play, the. Which card says the? One step at a time: I show one, then you try one.",
+    "Three cards: look, play, the. Which card says the? Point to it or say one word.",
+    "Three cards: look, play, the. Which card says the? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, three cards: look, play, the. Which card says the? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-reteach", title: "Read words we see everywhere: another way in",
@@ -2309,10 +2309,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3c","steps"],
     prompt: "Let's learn one everyday word really well. The word is the. Look at the card: t, h, e. Trace the letters with your finger and say the. Now I hide it with two other cards, and and you. Can you find the? Point to it and say it. Now I shuffle and hide it again. Find the. Every time you find it, you say it right away, no sounding out, like saying hello to a friend. Now let's add a second word, you. Find you. Find the. You know them the minute you see them.",
   }, [
-    "Let's learn one everyday word really well. One idea at a time: I show one example, then we look at it again together.",
-    "Let's learn one everyday word really well. Watch and listen; point to what I name.",
-    "Let's learn one everyday word really well. Watch the picture; point to or look at what I name.",
-    "show it with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's learn one everyday word really well. The word is the. Look at the card: t, h, e. Trace the letters with your finger and say the. Now I hide it with two other cards, and and you. Can you find the? Point to it and say it. Now I shuffle and hide it again. Find the. Every time you find it, you say it right away, no sounding out, like saying hello to a friend. Now let's add a second word, you. Find you. Find the. You know them the minute you see them. One idea at a time: I show one example, then we look at it again together.",
+    "Let's learn one everyday word really well. The word is the. Look at the card: t, h, e. Trace the letters with your finger and say the. Now I hide it with two other cards, and and you. Can you find the? Point to it and say it. Now I shuffle and hide it again. Find the. Every time you find it, you say it right away, no sounding out, like saying hello to a friend. Now let's add a second word, you. Find you. Find the. You know them the minute you see them. Watch and listen; point to what I name.",
+    "Let's learn one everyday word really well. The word is the. Look at the card: t, h, e. Trace the letters with your finger and say the. Now I hide it with two other cards, and and you. Can you find the? Point to it and say it. Now I shuffle and hide it again. Find the. Every time you find it, you say it right away, no sounding out, like saying hello to a friend. Now let's add a second word, you. Find you. Find the. You know them the minute you see them. Watch the picture; point to or look at what I name.",
+    "show it with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's learn one everyday word really well. The word is the. Look at the card: t, h, e. Trace the letters with your finger and say the. Now I hide it with two other cards, and and you. Can you find the? Point to it and say it. Now I shuffle and hide it again. Find the. Every time you find it, you say it right away, no sounding out, like saying hello to a friend. Now let's add a second word, you. Find you. Find the. You know them the minute you see them.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-transfer", title: "Read words we see everywhere: in the big book",
@@ -2322,10 +2322,10 @@ const activities: Activity[] = [
     prompt: "In the big book, I point to a line of words: 'I can see you.' I say the word can. Which word on the line is can?",
     choices: kChoices(["The second word, c-a-n","The first word, I","The last word, y-o-u"], 0),
   }, [
-    "In the big book, I point to a line of words: 'I can see you.' I say the word can. One step at a time: I show one, then you try one.",
-    "In the big book, I point to a line of words: 'I can see you.' I say the word can. Point to it or say one word.",
-    "In the big book, I point to a line of words: 'I can see you.' I say the word can. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, in the big book, I point to a line of words: 'I can see you.' I say the word can. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the big book, I point to a line of words: 'I can see you.' I say the word can. Which word on the line is can? One step at a time: I show one, then you try one.",
+    "In the big book, I point to a line of words: 'I can see you.' I say the word can. Which word on the line is can? Point to it or say one word.",
+    "In the big book, I point to a line of words: 'I can see you.' I say the word can. Which word on the line is can? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, in the big book, I point to a line of words: 'I can see you.' I say the word can. Which word on the line is can? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3c-show", title: "Read words we see everywhere: show what you know",
@@ -2335,10 +2335,10 @@ const activities: Activity[] = [
     choices: kChoices(["The card s-e-e","The card t-h-e","The card a-n-d"], 0),
     rubric: kRubric("reads or matches to speech a set of taught high-frequency words shown in print and finds a named word in a row", "Taps cards at random or sounds each word out letter by letter without recognizing it.", "Finds most words but pauses to sound out or needs the adult to name the first letter for one or two of them.", "Finds and says each taught word the moment it is shown or named, from a row of five, without sounding out."),
   }, [
-    "Here is a row of five cards: you, the, play, and, see. One step at a time: I show one, then you try one.",
-    "Here is a row of five cards: you, the, play, and, see. Point to it or say one word.",
-    "Here is a row of five cards: you, the, play, and, see. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, here is a row of five cards: you, the, play, and, see. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a row of five cards: you, the, play, and, see. I say three words one at a time: the, see, and. Tap each card right away. Which card is see? One step at a time: I show one, then you try one.",
+    "Here is a row of five cards: you, the, play, and, see. I say three words one at a time: the, see, and. Tap each card right away. Which card is see? Point to it or say one word.",
+    "Here is a row of five cards: you, the, play, and, see. I say three words one at a time: the, see, and. Tap each card right away. Which card is see? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards for the, and, you, see, can, like, look and play, and a pocket chart on the table, here is a row of five cards: you, the, play, and, see. I say three words one at a time: the, see, and. Tap each card right away. Which card is see? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-instruction", title: "Tell look-alike words apart: watch and listen",
@@ -2346,10 +2346,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3d","steps"],
     prompt: "Some words look almost the same, and one letter tells them apart. Look at these two word cards: h-a-t and h-o-t. The first letter is h on both. The last letter is t on both. The middle letter is different: this card has a, and this card has o. I put my finger on the letter that changed and say its sound: a says /a/, like in apple, and o says /o/, like in octopus. So this card says hat, the thing you wear on your head, and this card says hot, like soup that is steaming. When I check the letter that changes, I know which word is which.",
   }, [
-    "Some words look almost the same, and one letter tells them apart. One idea at a time: I show one example, then we look at it again together.",
-    "Some words look almost the same, and one letter tells them apart. Watch and listen; point to what I name.",
-    "Some words look almost the same, and one letter tells them apart. Watch the picture; point to or look at what I name.",
-    "show it with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some words look almost the same, and one letter tells them apart. Look at these two word cards: h-a-t and h-o-t. The first letter is h on both. The last letter is t on both. The middle letter is different: this card has a, and this card has o. I put my finger on the letter that changed and say its sound: a says /a/, like in apple, and o says /o/, like in octopus. So this card says hat, the thing you wear on your head, and this card says hot, like soup that is steaming. When I check the letter that changes, I know which word is which. One idea at a time: I show one example, then we look at it again together.",
+    "Some words look almost the same, and one letter tells them apart. Look at these two word cards: h-a-t and h-o-t. The first letter is h on both. The last letter is t on both. The middle letter is different: this card has a, and this card has o. I put my finger on the letter that changed and say its sound: a says /a/, like in apple, and o says /o/, like in octopus. So this card says hat, the thing you wear on your head, and this card says hot, like soup that is steaming. When I check the letter that changes, I know which word is which. Watch and listen; point to what I name.",
+    "Some words look almost the same, and one letter tells them apart. Look at these two word cards: h-a-t and h-o-t. The first letter is h on both. The last letter is t on both. The middle letter is different: this card has a, and this card has o. I put my finger on the letter that changed and say its sound: a says /a/, like in apple, and o says /o/, like in octopus. So this card says hat, the thing you wear on your head, and this card says hot, like soup that is steaming. When I check the letter that changes, I know which word is which. Watch the picture; point to or look at what I name.",
+    "show it with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some words look almost the same, and one letter tells them apart. Look at these two word cards: h-a-t and h-o-t. The first letter is h on both. The last letter is t on both. The middle letter is different: this card has a, and this card has o. I put my finger on the letter that changed and say its sound: a says /a/, like in apple, and o says /o/, like in octopus. So this card says hat, the thing you wear on your head, and this card says hot, like soup that is steaming. When I check the letter that changes, I know which word is which.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-guided", title: "Tell look-alike words apart: try it together",
@@ -2358,10 +2358,10 @@ const activities: Activity[] = [
     prompt: "Here are the two cards p-i-n and p-a-n, side by side. Which letter is the one that is different on the two cards? Hint: Touch the first letter on both cards. Same? Touch the last letter on both. Same? Now touch the middle.",
     choices: kChoices(["The first letter, p","The middle letter, i or a","The last letter, n"], 1),
   }, [
-    "Here are the two cards p-i-n and p-a-n, side by side. One step at a time: I show one, then you try one.",
-    "Here are the two cards p-i-n and p-a-n, side by side. Point to it or say one word.",
-    "Here are the two cards p-i-n and p-a-n, side by side. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, here are the two cards p-i-n and p-a-n, side by side. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the two cards p-i-n and p-a-n, side by side. Which letter is the one that is different on the two cards? One step at a time: I show one, then you try one.",
+    "Here are the two cards p-i-n and p-a-n, side by side. Which letter is the one that is different on the two cards? Point to it or say one word.",
+    "Here are the two cards p-i-n and p-a-n, side by side. Which letter is the one that is different on the two cards? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, here are the two cards p-i-n and p-a-n, side by side. Which letter is the one that is different on the two cards? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-independent", title: "Tell look-alike words apart: your turn",
@@ -2370,10 +2370,10 @@ const activities: Activity[] = [
     prompt: "Listen: the word is bug. Here are the cards b-i-g and b-u-g with a picture of a big elephant and a picture of a little bug. Which card says bug?",
     choices: kChoices(["The card with i in the middle, next to the elephant","The card with u in the middle, next to the bug","Both cards say bug"], 1),
   }, [
-    "Listen: the word is bug. One step at a time: I show one, then you try one.",
-    "Listen: the word is bug. Point to it or say one word.",
-    "Listen: the word is bug. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, listen: the word is bug. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: the word is bug. Here are the cards b-i-g and b-u-g with a picture of a big elephant and a picture of a little bug. Which card says bug? One step at a time: I show one, then you try one.",
+    "Listen: the word is bug. Here are the cards b-i-g and b-u-g with a picture of a big elephant and a picture of a little bug. Which card says bug? Point to it or say one word.",
+    "Listen: the word is bug. Here are the cards b-i-g and b-u-g with a picture of a big elephant and a picture of a little bug. Which card says bug? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, listen: the word is bug. Here are the cards b-i-g and b-u-g with a picture of a big elephant and a picture of a little bug. Which card says bug? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-match", title: "Tell look-alike words apart: match them up",
@@ -2387,10 +2387,10 @@ const activities: Activity[] = [
       { id: "ccss-ela-k-rf-3d-pair-4", label: "p-a-n card", value: "A frying pan", correct: true },
     ],
   }, [
-    "Match each word card to the picture it names. One pair at a time: I slide one card over, then you slide the next.",
-    "Match each word card to the picture it names. Point to the two that go together.",
-    "Match each word card to the picture it names. Look at or touch the two that go together; the cards stay in place.",
-    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, match each word card to the picture it names. Placing one thing beside its partner is the answer.",
+    "Match each word card to the picture it names. Check the letter in the middle before you choose. One pair at a time: I slide one card over, then you slide the next.",
+    "Match each word card to the picture it names. Check the letter in the middle before you choose. Point to the two that go together.",
+    "Match each word card to the picture it names. Check the letter in the middle before you choose. Look at or touch the two that go together; the cards stay in place.",
+    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, match each word card to the picture it names. Check the letter in the middle before you choose. Placing one thing beside its partner is the answer.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-check", title: "Tell look-alike words apart: quick check",
@@ -2399,10 +2399,10 @@ const activities: Activity[] = [
     prompt: "The cards c-a-t and c-o-t are on the table. I say the word cot, a little bed for a baby. Which letter sound tells you which card is cot?",
     choices: kChoices(["/k/ at the beginning","/t/ at the end","/o/ in the middle"], 2),
   }, [
-    "The cards c-a-t and c-o-t are on the table. One step at a time: I show one, then you try one.",
-    "The cards c-a-t and c-o-t are on the table. Point to it or say one word.",
-    "The cards c-a-t and c-o-t are on the table. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, the cards c-a-t and c-o-t are on the table. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The cards c-a-t and c-o-t are on the table. I say the word cot, a little bed for a baby. Which letter sound tells you which card is cot? One step at a time: I show one, then you try one.",
+    "The cards c-a-t and c-o-t are on the table. I say the word cot, a little bed for a baby. Which letter sound tells you which card is cot? Point to it or say one word.",
+    "The cards c-a-t and c-o-t are on the table. I say the word cot, a little bed for a baby. Which letter sound tells you which card is cot? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, the cards c-a-t and c-o-t are on the table. I say the word cot, a little bed for a baby. Which letter sound tells you which card is cot? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-reteach", title: "Tell look-alike words apart: another way in",
@@ -2410,10 +2410,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-3d","steps"],
     prompt: "Let's slide a paper strip over the cards so we only see one letter at a time. Cover everything but the first letter on hat and hot. Both show h. Say /h/. Slide the strip to the last letter on both cards. Both show t. Say /t/. Now slide to the middle. One card shows a, one shows o. That is the letter that changed. Put a bead on top of it. Say /a/ for the a card: h-/a/-t, hat. Say /o/ for the o card: h-/o/-t, hot. Now you put the bead on the letter that changes on pin and pan.",
   }, [
-    "Let's slide a paper strip over the cards so we only see one letter at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's slide a paper strip over the cards so we only see one letter at a time. Watch and listen; point to what I name.",
-    "Let's slide a paper strip over the cards so we only see one letter at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's slide a paper strip over the cards so we only see one letter at a time. Cover everything but the first letter on hat and hot. Both show h. Say /h/. Slide the strip to the last letter on both cards. Both show t. Say /t/. Now slide to the middle. One card shows a, one shows o. That is the letter that changed. Put a bead on top of it. Say /a/ for the a card: h-/a/-t, hat. Say /o/ for the o card: h-/o/-t, hot. Now you put the bead on the letter that changes on pin and pan. One idea at a time: I show one example, then we look at it again together.",
+    "Let's slide a paper strip over the cards so we only see one letter at a time. Cover everything but the first letter on hat and hot. Both show h. Say /h/. Slide the strip to the last letter on both cards. Both show t. Say /t/. Now slide to the middle. One card shows a, one shows o. That is the letter that changed. Put a bead on top of it. Say /a/ for the a card: h-/a/-t, hat. Say /o/ for the o card: h-/o/-t, hot. Now you put the bead on the letter that changes on pin and pan. Watch and listen; point to what I name.",
+    "Let's slide a paper strip over the cards so we only see one letter at a time. Cover everything but the first letter on hat and hot. Both show h. Say /h/. Slide the strip to the last letter on both cards. Both show t. Say /t/. Now slide to the middle. One card shows a, one shows o. That is the letter that changed. Put a bead on top of it. Say /a/ for the a card: h-/a/-t, hat. Say /o/ for the o card: h-/o/-t, hot. Now you put the bead on the letter that changes on pin and pan. Watch the picture; point to or look at what I name.",
+    "show it with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's slide a paper strip over the cards so we only see one letter at a time. Cover everything but the first letter on hat and hot. Both show h. Say /h/. Slide the strip to the last letter on both cards. Both show t. Say /t/. Now slide to the middle. One card shows a, one shows o. That is the letter that changed. Put a bead on top of it. Say /a/ for the a card: h-/a/-t, hat. Say /o/ for the o card: h-/o/-t, hot. Now you put the bead on the letter that changes on pin and pan.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-transfer", title: "Tell look-alike words apart: in the dress-up corner",
@@ -2423,10 +2423,10 @@ const activities: Activity[] = [
     prompt: "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. I say cup, the thing you drink from. Which card do you hang by the cup?",
     choices: kChoices(["The c-u-p card, because u says /u/ like in up","The c-a-p card, because it starts with c","Either card, they are the same word"], 0),
   }, [
-    "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. One step at a time: I show one, then you try one.",
-    "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. Point to it or say one word.",
-    "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, in the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. I say cup, the thing you drink from. Which card do you hang by the cup? One step at a time: I show one, then you try one.",
+    "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. I say cup, the thing you drink from. Which card do you hang by the cup? Point to it or say one word.",
+    "In the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. I say cup, the thing you drink from. Which card do you hang by the cup? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, in the dress-up corner there are two cards on a hook: c-a-p and c-u-p, next to a baseball cap and a tea cup. I say cup, the thing you drink from. Which card do you hang by the cup? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-3d-show", title: "Tell look-alike words apart: show what you know",
@@ -2436,10 +2436,10 @@ const activities: Activity[] = [
     choices: kChoices(["The card with o in the middle, by the cooking pot","The card with e in the middle, by the pet dog","The card that has the longest letters"], 0),
     rubric: kRubric("found the one letter that differs in a near pair, gave its sound, and matched each printed word to the word said aloud", "Points to the first letter or picks a card at random without checking the letter that changes.", "Finds the letter that differs but gives its sound or chooses the card only after the adult covers the other letters.", "Points to the middle letter, says /o/ and /e/, and taps the pot card without any letters being covered."),
   }, [
-    "Here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. One step at a time: I show one, then you try one.",
-    "Here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Point to it or say one word.",
-    "Here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Point to the letter that is different, say its sound, and then listen: which card says pot? One step at a time: I show one, then you try one.",
+    "Here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Point to the letter that is different, say its sound, and then listen: which card says pot? Point to it or say one word.",
+    "Here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Point to the letter that is different, say its sound, and then listen: which card says pot? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real word cards hat, hot, pin, pan, big, bug and a matching picture card for each word on the table, here are two cards, p-e-t and p-o-t, with a picture of a pet dog and a picture of a cooking pot. Point to the letter that is different, say its sound, and then listen: which card says pot? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-instruction", title: "Read a first book with a purpose: watch and listen",
@@ -2447,10 +2447,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-4","steps"],
     prompt: "Readers open a book for a reason. Before I start this little book, I See a Bug, I look at the cover and think about what I want to find out. The cover shows a child with a magnifying glass. I want to find out what color the bug is, so I hold up my question card and say, I wonder what color the bug is. Then I read at my own pace: I see a leaf. I see a flower. I see a red bug. When I finish, I go back to my question. The bug was red! I found out what I wanted to know, and I can show the red bug picture to tell what happened.",
   }, [
-    "Readers open a book for a reason. One idea at a time: I show one example, then we look at it again together.",
-    "Readers open a book for a reason. Watch and listen; point to what I name.",
-    "Readers open a book for a reason. Watch the picture; point to or look at what I name.",
-    "show it with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Readers open a book for a reason. Before I start this little book, I See a Bug, I look at the cover and think about what I want to find out. The cover shows a child with a magnifying glass. I want to find out what color the bug is, so I hold up my question card and say, I wonder what color the bug is. Then I read at my own pace: I see a leaf. I see a flower. I see a red bug. When I finish, I go back to my question. The bug was red! I found out what I wanted to know, and I can show the red bug picture to tell what happened. One idea at a time: I show one example, then we look at it again together.",
+    "Readers open a book for a reason. Before I start this little book, I See a Bug, I look at the cover and think about what I want to find out. The cover shows a child with a magnifying glass. I want to find out what color the bug is, so I hold up my question card and say, I wonder what color the bug is. Then I read at my own pace: I see a leaf. I see a flower. I see a red bug. When I finish, I go back to my question. The bug was red! I found out what I wanted to know, and I can show the red bug picture to tell what happened. Watch and listen; point to what I name.",
+    "Readers open a book for a reason. Before I start this little book, I See a Bug, I look at the cover and think about what I want to find out. The cover shows a child with a magnifying glass. I want to find out what color the bug is, so I hold up my question card and say, I wonder what color the bug is. Then I read at my own pace: I see a leaf. I see a flower. I see a red bug. When I finish, I go back to my question. The bug was red! I found out what I wanted to know, and I can show the red bug picture to tell what happened. Watch the picture; point to or look at what I name.",
+    "show it with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Readers open a book for a reason. Before I start this little book, I See a Bug, I look at the cover and think about what I want to find out. The cover shows a child with a magnifying glass. I want to find out what color the bug is, so I hold up my question card and say, I wonder what color the bug is. Then I read at my own pace: I see a leaf. I see a flower. I see a red bug. When I finish, I go back to my question. The bug was red! I found out what I wanted to know, and I can show the red bug picture to tell what happened.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-guided", title: "Read a first book with a purpose: try it together",
@@ -2459,10 +2459,10 @@ const activities: Activity[] = [
     prompt: "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? Hint: Look at what the child on the cover is doing. What might the child be looking for?.",
     choices: kChoices(["What time lunch is today","Where the bug is hiding","How to tie a shoe"], 1),
   }, [
-    "We are about to open I See a Bug. One step at a time: I show one, then you try one.",
-    "We are about to open I See a Bug. Point to it or say one word.",
-    "We are about to open I See a Bug. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, we are about to open I See a Bug. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? One step at a time: I show one, then you try one.",
+    "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? Point to it or say one word.",
+    "We are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, we are about to open I See a Bug. The cover shows a child looking in the grass with a magnifying glass. Which is something this book could help us find out? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-independent", title: "Read a first book with a purpose: your turn",
@@ -2471,10 +2471,10 @@ const activities: Activity[] = [
     prompt: "Listen as I read: I see a leaf. I see a flower. I see a rock. I see a red bug on the rock! Which picture shows where the bug was?",
     choices: kChoices(["The bug on the flower","The bug on the rock","The bug on the leaf"], 1),
   }, [
-    "Listen as I read: I see a leaf. One step at a time: I show one, then you try one.",
-    "Listen as I read: I see a leaf. Point to it or say one word.",
-    "Listen as I read: I see a leaf. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, listen as I read: I see a leaf. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen as I read: I see a leaf. I see a flower. I see a rock. I see a red bug on the rock! Which picture shows where the bug was? One step at a time: I show one, then you try one.",
+    "Listen as I read: I see a leaf. I see a flower. I see a rock. I see a red bug on the rock! Which picture shows where the bug was? Point to it or say one word.",
+    "Listen as I read: I see a leaf. I see a flower. I see a rock. I see a red bug on the rock! Which picture shows where the bug was? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, listen as I read: I see a leaf. I see a flower. I see a rock. I see a red bug on the rock! Which picture shows where the bug was? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-match", title: "Read a first book with a purpose: match them up",
@@ -2499,10 +2499,10 @@ const activities: Activity[] = [
     prompt: "Before we read My Garden, you said you wanted to find out what grows in it. I read: I plant a seed. I water it. I wait. A tall sunflower grows! Did we find out, and what grew?",
     choices: kChoices(["Yes, a tall sunflower grew","Yes, a red apple grew","No, the book did not say"], 0),
   }, [
-    "Before we read My Garden, you said you wanted to find out what grows in it. One step at a time: I show one, then you try one.",
-    "Before we read My Garden, you said you wanted to find out what grows in it. Point to it or say one word.",
-    "Before we read My Garden, you said you wanted to find out what grows in it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, before we read My Garden, you said you wanted to find out what grows in it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Before we read My Garden, you said you wanted to find out what grows in it. I read: I plant a seed. I water it. I wait. A tall sunflower grows! Did we find out, and what grew? One step at a time: I show one, then you try one.",
+    "Before we read My Garden, you said you wanted to find out what grows in it. I read: I plant a seed. I water it. I wait. A tall sunflower grows! Did we find out, and what grew? Point to it or say one word.",
+    "Before we read My Garden, you said you wanted to find out what grows in it. I read: I plant a seed. I water it. I wait. A tall sunflower grows! Did we find out, and what grew? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, before we read My Garden, you said you wanted to find out what grows in it. I read: I plant a seed. I water it. I wait. A tall sunflower grows! Did we find out, and what grew? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-reteach", title: "Read a first book with a purpose: another way in",
@@ -2510,10 +2510,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rf-4","steps"],
     prompt: "Let's do one page at a time with our question card next to us. Hold the card and say what you want to know: I wonder what the child sees last. Open to page one. Look at the picture, listen to the words: I see a leaf. Was that the last thing? No, so we turn the page. Keep going, one page, one look, one listen. At the last page the words say, I see a red bug. Touch the bug. That answers our wonder. Now you hold the card, say one thing you wonder about My Garden, and we will find it together.",
   }, [
-    "Let's do one page at a time with our question card next to us. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do one page at a time with our question card next to us. Watch and listen; point to what I name.",
-    "Let's do one page at a time with our question card next to us. Watch the picture; point to or look at what I name.",
-    "show it with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do one page at a time with our question card next to us. Hold the card and say what you want to know: I wonder what the child sees last. Open to page one. Look at the picture, listen to the words: I see a leaf. Was that the last thing? No, so we turn the page. Keep going, one page, one look, one listen. At the last page the words say, I see a red bug. Touch the bug. That answers our wonder. Now you hold the card, say one thing you wonder about My Garden, and we will find it together. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do one page at a time with our question card next to us. Hold the card and say what you want to know: I wonder what the child sees last. Open to page one. Look at the picture, listen to the words: I see a leaf. Was that the last thing? No, so we turn the page. Keep going, one page, one look, one listen. At the last page the words say, I see a red bug. Touch the bug. That answers our wonder. Now you hold the card, say one thing you wonder about My Garden, and we will find it together. Watch and listen; point to what I name.",
+    "Let's do one page at a time with our question card next to us. Hold the card and say what you want to know: I wonder what the child sees last. Open to page one. Look at the picture, listen to the words: I see a leaf. Was that the last thing? No, so we turn the page. Keep going, one page, one look, one listen. At the last page the words say, I see a red bug. Touch the bug. That answers our wonder. Now you hold the card, say one thing you wonder about My Garden, and we will find it together. Watch the picture; point to or look at what I name.",
+    "show it with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do one page at a time with our question card next to us. Hold the card and say what you want to know: I wonder what the child sees last. Open to page one. Look at the picture, listen to the words: I see a leaf. Was that the last thing? No, so we turn the page. Keep going, one page, one look, one listen. At the last page the words say, I see a red bug. Touch the bug. That answers our wonder. Now you hold the card, say one thing you wonder about My Garden, and we will find it together.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-transfer", title: "Read a first book with a purpose: at the library table",
@@ -2523,10 +2523,10 @@ const activities: Activity[] = [
     prompt: "At the library table you pick up a new little book called Who Lives Here? and the cover shows a nest in a tree. Which wonder fits this book, so we can look for the answer while we read?",
     choices: kChoices(["What does a fire truck do","Who lives in the nest","How many crayons are in the box"], 1),
   }, [
-    "At the library table you pick up a new little book called Who Lives Here? One step at a time: I show one, then you try one.",
-    "At the library table you pick up a new little book called Who Lives Here? Point to it or say one word.",
-    "At the library table you pick up a new little book called Who Lives Here? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, at the library table you pick up a new little book called Who Lives Here? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the library table you pick up a new little book called Who Lives Here? and the cover shows a nest in a tree. Which wonder fits this book, so we can look for the answer while we read? One step at a time: I show one, then you try one.",
+    "At the library table you pick up a new little book called Who Lives Here? and the cover shows a nest in a tree. Which wonder fits this book, so we can look for the answer while we read? Point to it or say one word.",
+    "At the library table you pick up a new little book called Who Lives Here? and the cover shows a nest in a tree. Which wonder fits this book, so we can look for the answer while we read? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, at the library table you pick up a new little book called Who Lives Here? and the cover shows a nest in a tree. Which wonder fits this book, so we can look for the answer while we read? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rf-4-show", title: "Read a first book with a purpose: show what you know",
@@ -2536,10 +2536,10 @@ const activities: Activity[] = [
     choices: kChoices(["The picture of the child's shoe","The picture of the red bug on the rock","The picture of the empty flower pot"], 1),
     rubric: kRubric("set a purpose before reading an emergent book, took part in reading it, and answered the purpose afterward by telling or picture choice", "Listens to the book but does not say what they want to find out and cannot show what happened at the end.", "Shows what happened after reading, but only states a wonder when the adult offers two to choose from.", "Says or signs a wonder before the book opens, follows the pages, and picks the picture that answers it on their own."),
   }, [
-    "Hold up your question card and tell me one thing you want to find out from I See a Bug. One step at a time: I show one, then you try one.",
-    "Hold up your question card and tell me one thing you want to find out from I See a Bug. Point to it or say one word.",
-    "Hold up your question card and tell me one thing you want to find out from I See a Bug. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, hold up your question card and tell me one thing you want to find out from I See a Bug. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Hold up your question card and tell me one thing you want to find out from I See a Bug. Then listen while we read the whole book. At the end, which picture answers your wonder about the bug? One step at a time: I show one, then you try one.",
+    "Hold up your question card and tell me one thing you want to find out from I See a Bug. Then listen while we read the whole book. At the end, which picture answers your wonder about the bug? Point to it or say one word.",
+    "Hold up your question card and tell me one thing you want to find out from I See a Bug. Then listen while we read the whole book. At the end, which picture answers your wonder about the bug? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the emergent reader I See a Bug, a question card with a question mark, and four picture cards from the book on the table, hold up your question card and tell me one thing you want to find out from I See a Bug. Then listen while we read the whole book. At the end, which picture answers your wonder about the bug? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-instruction", title: "Ask about an information book: watch and listen",
@@ -2547,10 +2547,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-1","steps"],
     prompt: "A true book is full of facts, and good readers ask about them. This book, Frogs, has real photographs. I read a page: Frogs lay their eggs in a pond. Now I hold up my question-mark card and ask about that fact: Where do frogs lay their eggs? A question starts with words like who, what or where. Then I find the answer in the book. I point to the photo of the pond with the shiny eggs and say, in a pond. Asking a question and then finding the answer on the page is how we learn from a true book.",
   }, [
-    "A true book is full of facts, and good readers ask about them. One idea at a time: I show one example, then we look at it again together.",
-    "A true book is full of facts, and good readers ask about them. Watch and listen; point to what I name.",
-    "A true book is full of facts, and good readers ask about them. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A true book is full of facts, and good readers ask about them. This book, Frogs, has real photographs. I read a page: Frogs lay their eggs in a pond. Now I hold up my question-mark card and ask about that fact: Where do frogs lay their eggs? A question starts with words like who, what or where. Then I find the answer in the book. I point to the photo of the pond with the shiny eggs and say, in a pond. Asking a question and then finding the answer on the page is how we learn from a true book. One idea at a time: I show one example, then we look at it again together.",
+    "A true book is full of facts, and good readers ask about them. This book, Frogs, has real photographs. I read a page: Frogs lay their eggs in a pond. Now I hold up my question-mark card and ask about that fact: Where do frogs lay their eggs? A question starts with words like who, what or where. Then I find the answer in the book. I point to the photo of the pond with the shiny eggs and say, in a pond. Asking a question and then finding the answer on the page is how we learn from a true book. Watch and listen; point to what I name.",
+    "A true book is full of facts, and good readers ask about them. This book, Frogs, has real photographs. I read a page: Frogs lay their eggs in a pond. Now I hold up my question-mark card and ask about that fact: Where do frogs lay their eggs? A question starts with words like who, what or where. Then I find the answer in the book. I point to the photo of the pond with the shiny eggs and say, in a pond. Asking a question and then finding the answer on the page is how we learn from a true book. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A true book is full of facts, and good readers ask about them. This book, Frogs, has real photographs. I read a page: Frogs lay their eggs in a pond. Now I hold up my question-mark card and ask about that fact: Where do frogs lay their eggs? A question starts with words like who, what or where. Then I find the answer in the book. I point to the photo of the pond with the shiny eggs and say, in a pond. Asking a question and then finding the answer on the page is how we learn from a true book.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-guided", title: "Ask about an information book: try it together",
@@ -2559,10 +2559,10 @@ const activities: Activity[] = [
     prompt: "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? Hint: A question is something you want to know. Which one starts with the word what?.",
     choices: kChoices(["What does a frog catch with its tongue?","I have a green shirt.","My tongue is pink."], 0),
   }, [
-    "I just read: A frog catches flies with its long sticky tongue. One step at a time: I show one, then you try one.",
-    "I just read: A frog catches flies with its long sticky tongue. Point to it or say one word.",
-    "I just read: A frog catches flies with its long sticky tongue. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, i just read: A frog catches flies with its long sticky tongue. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? One step at a time: I show one, then you try one.",
+    "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? Point to it or say one word.",
+    "I just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, i just read: A frog catches flies with its long sticky tongue. Which of these is a question we could ask about that fact? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-independent", title: "Ask about an information book: your turn",
@@ -2571,10 +2571,10 @@ const activities: Activity[] = [
     prompt: "Listen to this page: A tadpole has a tail and swims in the water. Now the question: Where does a tadpole swim? Tap the photo that answers it.",
     choices: kChoices(["The photo of dry sand","The photo of a tree branch","The photo of water with a tadpole"], 2),
   }, [
-    "Listen to this page: A tadpole has a tail and swims in the water. One step at a time: I show one, then you try one.",
-    "Listen to this page: A tadpole has a tail and swims in the water. Point to it or say one word.",
-    "Listen to this page: A tadpole has a tail and swims in the water. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, listen to this page: A tadpole has a tail and swims in the water. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to this page: A tadpole has a tail and swims in the water. Now the question: Where does a tadpole swim? Tap the photo that answers it. One step at a time: I show one, then you try one.",
+    "Listen to this page: A tadpole has a tail and swims in the water. Now the question: Where does a tadpole swim? Tap the photo that answers it. Point to it or say one word.",
+    "Listen to this page: A tadpole has a tail and swims in the water. Now the question: Where does a tadpole swim? Tap the photo that answers it. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, listen to this page: A tadpole has a tail and swims in the water. Now the question: Where does a tadpole swim? Tap the photo that answers it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-match", title: "Ask about an information book: match them up",
@@ -2599,10 +2599,10 @@ const activities: Activity[] = [
     prompt: "I read: A frog has strong back legs that help it jump far. Which question is about that fact, and what is the answer in the book?",
     choices: kChoices(["What helps a frog jump far? Its strong back legs.","What color is the sky? Blue.","Who is reading the book? We are."], 0),
   }, [
-    "I read: A frog has strong back legs that help it jump far. One step at a time: I show one, then you try one.",
-    "I read: A frog has strong back legs that help it jump far. Point to it or say one word.",
-    "I read: A frog has strong back legs that help it jump far. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, i read: A frog has strong back legs that help it jump far. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: A frog has strong back legs that help it jump far. Which question is about that fact, and what is the answer in the book? One step at a time: I show one, then you try one.",
+    "I read: A frog has strong back legs that help it jump far. Which question is about that fact, and what is the answer in the book? Point to it or say one word.",
+    "I read: A frog has strong back legs that help it jump far. Which question is about that fact, and what is the answer in the book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, i read: A frog has strong back legs that help it jump far. Which question is about that fact, and what is the answer in the book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-reteach", title: "Ask about an information book: another way in",
@@ -2610,10 +2610,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-1","steps"],
     prompt: "Let's practice with just one page and three question starters on cards: who, what, where. I read: A frog sits on a lily pad in the sun. Pick up the where card. Where does the frog sit? Touch the lily pad in the photo. Pick up the what card. What is the frog sitting on? Touch the lily pad again. Each question has its answer right here in the picture and the words. Now you pick up one card, who, what or where, and ask me a question about the frog on this page.",
   }, [
-    "Let's practice with just one page and three question starters on cards: who, what, where. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice with just one page and three question starters on cards: who, what, where. Watch and listen; point to what I name.",
-    "Let's practice with just one page and three question starters on cards: who, what, where. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice with just one page and three question starters on cards: who, what, where. I read: A frog sits on a lily pad in the sun. Pick up the where card. Where does the frog sit? Touch the lily pad in the photo. Pick up the what card. What is the frog sitting on? Touch the lily pad again. Each question has its answer right here in the picture and the words. Now you pick up one card, who, what or where, and ask me a question about the frog on this page. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice with just one page and three question starters on cards: who, what, where. I read: A frog sits on a lily pad in the sun. Pick up the where card. Where does the frog sit? Touch the lily pad in the photo. Pick up the what card. What is the frog sitting on? Touch the lily pad again. Each question has its answer right here in the picture and the words. Now you pick up one card, who, what or where, and ask me a question about the frog on this page. Watch and listen; point to what I name.",
+    "Let's practice with just one page and three question starters on cards: who, what, where. I read: A frog sits on a lily pad in the sun. Pick up the where card. Where does the frog sit? Touch the lily pad in the photo. Pick up the what card. What is the frog sitting on? Touch the lily pad again. Each question has its answer right here in the picture and the words. Now you pick up one card, who, what or where, and ask me a question about the frog on this page. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice with just one page and three question starters on cards: who, what, where. I read: A frog sits on a lily pad in the sun. Pick up the where card. Where does the frog sit? Touch the lily pad in the photo. Pick up the what card. What is the frog sitting on? Touch the lily pad again. Each question has its answer right here in the picture and the words. Now you pick up one card, who, what or where, and ask me a question about the frog on this page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-transfer", title: "Ask about an information book: in the garden",
@@ -2623,10 +2623,10 @@ const activities: Activity[] = [
     prompt: "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Which question could you ask about that fact, and where would you point to answer it?",
     choices: kChoices(["What is for snack? The lunchbox.","Where do worms live? The soil in the photo.","Who has a red hat? The teacher."], 1),
   }, [
-    "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. One step at a time: I show one, then you try one.",
-    "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Point to it or say one word.",
-    "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, in the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Which question could you ask about that fact, and where would you point to answer it? One step at a time: I show one, then you try one.",
+    "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Which question could you ask about that fact, and where would you point to answer it? Point to it or say one word.",
+    "In the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Which question could you ask about that fact, and where would you point to answer it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, in the garden we open a true book about worms and read: Worms live in the dark soil under the ground. Which question could you ask about that fact, and where would you point to answer it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-1-show", title: "Ask about an information book: show what you know",
@@ -2636,10 +2636,10 @@ const activities: Activity[] = [
     choices: kChoices(["Its big eyes","Its green skin","Its long legs"], 0),
     rubric: kRubric("asked a question about a fact in an information book and answered a who, what or where question about a key detail", "Repeats the sentence or talks about something else when asked to ask a question, and taps a photo without linking it to the question.", "Answers the what question by pointing, but asks a question only after the adult gives the first word, such as what or where.", "Asks a who, what or where question about the frog fact and taps the big eyes without any starter word from the adult."),
   }, [
-    "I will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. One step at a time: I show one, then you try one.",
-    "I will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Point to it or say one word.",
-    "I will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, i will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Hold up the question-mark card and ask me one question about it. Then listen: What does a frog use to spot bugs? Tap your answer. One step at a time: I show one, then you try one.",
+    "I will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Hold up the question-mark card and ask me one question about it. Then listen: What does a frog use to spot bugs? Tap your answer. Point to it or say one word.",
+    "I will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Hold up the question-mark card and ask me one question about it. Then listen: What does a frog use to spot bugs? Tap your answer. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Frogs, a question-mark card and three photo cards (pond, tadpole, lily pad) on the table, i will read one page of Frogs: Big eyes on top of a frog's head help it spot bugs. Hold up the question-mark card and ask me one question about it. Then listen: What does a frog use to spot bugs? Tap your answer. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-10-instruction", title: "Join in reading to learn: watch and listen",
@@ -2647,10 +2647,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-10","steps"],
     prompt: "When our group reads a true book together, everyone has a part. This big book is Busy Bees. Every page ends with the same words: Buzz, buzz, busy bee! When I stop and point to those words, the whole group says them with me. I use the pointer to touch the photo I am talking about, and a friend helps turn the big page. At the end we show what we learned. The book said bees make honey, so I hold up the honey jar card. Joining in and showing one thing we learned is how we read to learn together.",
   }, [
-    "When our group reads a true book together, everyone has a part. One idea at a time: I show one example, then we look at it again together.",
-    "When our group reads a true book together, everyone has a part. Watch and listen; point to what I name.",
-    "When our group reads a true book together, everyone has a part. Watch the picture; point to or look at what I name.",
-    "show it with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When our group reads a true book together, everyone has a part. This big book is Busy Bees. Every page ends with the same words: Buzz, buzz, busy bee! When I stop and point to those words, the whole group says them with me. I use the pointer to touch the photo I am talking about, and a friend helps turn the big page. At the end we show what we learned. The book said bees make honey, so I hold up the honey jar card. Joining in and showing one thing we learned is how we read to learn together. One idea at a time: I show one example, then we look at it again together.",
+    "When our group reads a true book together, everyone has a part. This big book is Busy Bees. Every page ends with the same words: Buzz, buzz, busy bee! When I stop and point to those words, the whole group says them with me. I use the pointer to touch the photo I am talking about, and a friend helps turn the big page. At the end we show what we learned. The book said bees make honey, so I hold up the honey jar card. Joining in and showing one thing we learned is how we read to learn together. Watch and listen; point to what I name.",
+    "When our group reads a true book together, everyone has a part. This big book is Busy Bees. Every page ends with the same words: Buzz, buzz, busy bee! When I stop and point to those words, the whole group says them with me. I use the pointer to touch the photo I am talking about, and a friend helps turn the big page. At the end we show what we learned. The book said bees make honey, so I hold up the honey jar card. Joining in and showing one thing we learned is how we read to learn together. Watch the picture; point to or look at what I name.",
+    "show it with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When our group reads a true book together, everyone has a part. This big book is Busy Bees. Every page ends with the same words: Buzz, buzz, busy bee! When I stop and point to those words, the whole group says them with me. I use the pointer to touch the photo I am talking about, and a friend helps turn the big page. At the end we show what we learned. The book said bees make honey, so I hold up the honey jar card. Joining in and showing one thing we learned is how we read to learn together.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-10-guided", title: "Join in reading to learn: try it together",
@@ -2659,10 +2659,10 @@ const activities: Activity[] = [
     prompt: "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? Hint: Listen to the start of the line again: Buzz, buzz... What words come every time?.",
     choices: kChoices(["Busy bee!","Good night!","The end!"], 0),
   }, [
-    "I read the first page: Bees live together in a hive. One step at a time: I show one, then you try one.",
-    "I read the first page: Bees live together in a hive. Point to it or say one word.",
-    "I read the first page: Bees live together in a hive. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, i read the first page: Bees live together in a hive. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? One step at a time: I show one, then you try one.",
+    "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? Point to it or say one word.",
+    "I read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, i read the first page: Bees live together in a hive. Buzz, buzz... Now I stop and point to the last words. What does the group say to finish the line? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-10-independent", title: "Join in reading to learn: your turn",
@@ -2671,10 +2671,10 @@ const activities: Activity[] = [
     prompt: "We just read these pages together: Bees visit flowers. Bees carry yellow dust on their legs. Bees make honey in the hive. Which picture shows one thing our group learned?",
     choices: kChoices(["A bee on a flower","A dog in a car","A boy on a bike"], 0),
   }, [
-    "We just read these pages together: Bees visit flowers. One step at a time: I show one, then you try one.",
-    "We just read these pages together: Bees visit flowers. Point to it or say one word.",
-    "We just read these pages together: Bees visit flowers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, we just read these pages together: Bees visit flowers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We just read these pages together: Bees visit flowers. Bees carry yellow dust on their legs. Bees make honey in the hive. Which picture shows one thing our group learned? One step at a time: I show one, then you try one.",
+    "We just read these pages together: Bees visit flowers. Bees carry yellow dust on their legs. Bees make honey in the hive. Which picture shows one thing our group learned? Point to it or say one word.",
+    "We just read these pages together: Bees visit flowers. Bees carry yellow dust on their legs. Bees make honey in the hive. Which picture shows one thing our group learned? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, we just read these pages together: Bees visit flowers. Bees carry yellow dust on their legs. Bees make honey in the hive. Which picture shows one thing our group learned? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-10-match", title: "Join in reading to learn: match them up",
@@ -2710,10 +2710,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-10","steps"],
     prompt: "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. I will say the fact slowly: Bees carry yellow dust on their legs. Then I will tap the pointer two times, and that is your signal. Tap, tap, now you: Buzz, buzz, busy bee! Great. Now the second job: I ask what the bees carry, and you touch the yellow dust on the bee's legs in the photo. Fact, buzz words, touch the photo. Now you try the next page with me, and we will do the buzz words together.",
   }, [
-    "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. One idea at a time: I show one example, then we look at it again together.",
-    "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. Watch and listen; point to what I name.",
-    "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. Watch the picture; point to or look at what I name.",
-    "show it with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. I will say the fact slowly: Bees carry yellow dust on their legs. Then I will tap the pointer two times, and that is your signal. Tap, tap, now you: Buzz, buzz, busy bee! Great. Now the second job: I ask what the bees carry, and you touch the yellow dust on the bee's legs in the photo. Fact, buzz words, touch the photo. Now you try the next page with me, and we will do the buzz words together. One idea at a time: I show one example, then we look at it again together.",
+    "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. I will say the fact slowly: Bees carry yellow dust on their legs. Then I will tap the pointer two times, and that is your signal. Tap, tap, now you: Buzz, buzz, busy bee! Great. Now the second job: I ask what the bees carry, and you touch the yellow dust on the bee's legs in the photo. Fact, buzz words, touch the photo. Now you try the next page with me, and we will do the buzz words together. Watch and listen; point to what I name.",
+    "Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. I will say the fact slowly: Bees carry yellow dust on their legs. Then I will tap the pointer two times, and that is your signal. Tap, tap, now you: Buzz, buzz, busy bee! Great. Now the second job: I ask what the bees carry, and you touch the yellow dust on the bee's legs in the photo. Fact, buzz words, touch the photo. Now you try the next page with me, and we will do the buzz words together. Watch the picture; point to or look at what I name.",
+    "show it with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's read one page of Busy Bees just the two of us, and you have one job: the buzz words. I will say the fact slowly: Bees carry yellow dust on their legs. Then I will tap the pointer two times, and that is your signal. Tap, tap, now you: Buzz, buzz, busy bee! Great. Now the second job: I ask what the bees carry, and you touch the yellow dust on the bee's legs in the photo. Fact, buzz words, touch the photo. Now you try the next page with me, and we will do the buzz words together.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-10-transfer", title: "Join in reading to learn: at circle time",
@@ -2723,10 +2723,10 @@ const activities: Activity[] = [
     prompt: "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! After we read that a dump truck carries dirt, which card shows one thing we learned?",
     choices: kChoices(["A bee on a flower","A dump truck full of dirt","A cat on a chair"], 1),
   }, [
-    "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! One step at a time: I show one, then you try one.",
-    "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! Point to it or say one word.",
-    "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, at circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! After we read that a dump truck carries dirt, which card shows one thing we learned? One step at a time: I show one, then you try one.",
+    "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! After we read that a dump truck carries dirt, which card shows one thing we learned? Point to it or say one word.",
+    "At circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! After we read that a dump truck carries dirt, which card shows one thing we learned? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, at circle time the group reads a new true book, Big Trucks, and every page ends with Honk, honk, here it comes! After we read that a dump truck carries dirt, which card shows one thing we learned? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-10-show", title: "Join in reading to learn: show what you know",
@@ -2736,10 +2736,10 @@ const activities: Activity[] = [
     choices: kChoices(["The honey jar card","The hive card","The flower card"], 1),
     rubric: kRubric("took part in group reading of an information text and showed one thing the group learned", "Sits through the reading without joining the refrain, pointing or signing, and picks a card unrelated to the book.", "Joins the refrain or points when the adult cues them by name, and picks the hive card with a reminder of the question.", "Joins the refrain and points to the photo at the group signal, and picks the hive card to show what was learned."),
   }, [
-    "We read Busy Bees as a group. One step at a time: I show one, then you try one.",
-    "We read Busy Bees as a group. Point to it or say one word.",
-    "We read Busy Bees as a group. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, we read Busy Bees as a group. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We read Busy Bees as a group. Join the buzz words when I point, touch the photo when I ask, and at the end pick the card that shows one thing we learned about where bees live. One step at a time: I show one, then you try one.",
+    "We read Busy Bees as a group. Join the buzz words when I point, touch the photo when I ask, and at the end pick the card that shows one thing we learned about where bees live. Point to it or say one word.",
+    "We read Busy Bees as a group. Join the buzz words when I point, touch the photo when I ask, and at the end pick the card that shows one thing we learned about where bees live. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book Busy Bees, a pointer stick and three picture cards (hive, flower, honey jar) on the table, we read Busy Bees as a group. Join the buzz words when I point, touch the photo when I ask, and at the end pick the card that shows one thing we learned about where bees live. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-instruction", title: "What is this book teaching?: watch and listen",
@@ -2747,10 +2747,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-2","steps"],
     prompt: "A true book is mostly about one thing, and it tells us big facts about it. I just read Penguins. Every page had a penguin on it: penguins on the ice, penguins swimming, penguins with their chicks. So the topic, the thing the book is mostly about, is penguins. I put my star topic card on the cover. Then I remember two big facts: penguins swim in cold water, and penguins eat fish. I hold up the swimming card and the fish card. Topic first, then two facts. That is how I show what a true book is teaching.",
   }, [
-    "A true book is mostly about one thing, and it tells us big facts about it. One idea at a time: I show one example, then we look at it again together.",
-    "A true book is mostly about one thing, and it tells us big facts about it. Watch and listen; point to what I name.",
-    "A true book is mostly about one thing, and it tells us big facts about it. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Penguins, a topic card with a star on it and four detail picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A true book is mostly about one thing, and it tells us big facts about it. I just read Penguins. Every page had a penguin on it: penguins on the ice, penguins swimming, penguins with their chicks. So the topic, the thing the book is mostly about, is penguins. I put my star topic card on the cover. Then I remember two big facts: penguins swim in cold water, and penguins eat fish. I hold up the swimming card and the fish card. Topic first, then two facts. That is how I show what a true book is teaching. One idea at a time: I show one example, then we look at it again together.",
+    "A true book is mostly about one thing, and it tells us big facts about it. I just read Penguins. Every page had a penguin on it: penguins on the ice, penguins swimming, penguins with their chicks. So the topic, the thing the book is mostly about, is penguins. I put my star topic card on the cover. Then I remember two big facts: penguins swim in cold water, and penguins eat fish. I hold up the swimming card and the fish card. Topic first, then two facts. That is how I show what a true book is teaching. Watch and listen; point to what I name.",
+    "A true book is mostly about one thing, and it tells us big facts about it. I just read Penguins. Every page had a penguin on it: penguins on the ice, penguins swimming, penguins with their chicks. So the topic, the thing the book is mostly about, is penguins. I put my star topic card on the cover. Then I remember two big facts: penguins swim in cold water, and penguins eat fish. I hold up the swimming card and the fish card. Topic first, then two facts. That is how I show what a true book is teaching. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Penguins, a topic card with a star on it and four detail picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A true book is mostly about one thing, and it tells us big facts about it. I just read Penguins. Every page had a penguin on it: penguins on the ice, penguins swimming, penguins with their chicks. So the topic, the thing the book is mostly about, is penguins. I put my star topic card on the cover. Then I remember two big facts: penguins swim in cold water, and penguins eat fish. I hold up the swimming card and the fish card. Topic first, then two facts. That is how I show what a true book is teaching.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-guided", title: "What is this book teaching?: try it together",
@@ -2759,10 +2759,10 @@ const activities: Activity[] = [
     prompt: "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? Hint: Flip back through the pages. What animal is in every single photo?.",
     choices: kChoices(["Ice cream","Penguins","Fire trucks"], 1),
   }, [
-    "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. One step at a time: I show one, then you try one.",
-    "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. Point to it or say one word.",
-    "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, we read the whole book and saw penguins sliding, swimming and feeding chicks on every page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? One step at a time: I show one, then you try one.",
+    "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? Point to it or say one word.",
+    "We read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, we read the whole book and saw penguins sliding, swimming and feeding chicks on every page. What is this book mostly about? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-independent", title: "What is this book teaching?: your turn",
@@ -2771,10 +2771,10 @@ const activities: Activity[] = [
     prompt: "Here are the detail cards from the penguin book. Which two cards show facts the book told us about penguins?",
     choices: kChoices(["A penguin swimming and a penguin eating a fish","A bus and a bicycle","A penguin swimming and a red apple"], 0),
   }, [
-    "Here are the detail cards from the penguin book. One step at a time: I show one, then you try one.",
-    "Here are the detail cards from the penguin book. Point to it or say one word.",
-    "Here are the detail cards from the penguin book. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, here are the detail cards from the penguin book. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the detail cards from the penguin book. Which two cards show facts the book told us about penguins? One step at a time: I show one, then you try one.",
+    "Here are the detail cards from the penguin book. Which two cards show facts the book told us about penguins? Point to it or say one word.",
+    "Here are the detail cards from the penguin book. Which two cards show facts the book told us about penguins? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, here are the detail cards from the penguin book. Which two cards show facts the book told us about penguins? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-match", title: "What is this book teaching?: match them up",
@@ -2788,10 +2788,10 @@ const activities: Activity[] = [
       { id: "ccss-ela-k-ri-2-pair-4", label: "Can be red, green or yellow", value: "The apple book", correct: true },
     ],
   }, [
-    "We read two true books today, Penguins and Apples. One pair at a time: I slide one card over, then you slide the next.",
-    "We read two true books today, Penguins and Apples. Point to the two that go together.",
-    "We read two true books today, Penguins and Apples. Look at or touch the two that go together; the cards stay in place.",
-    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, we read two true books today, Penguins and Apples. Placing one thing beside its partner is the answer.",
+    "We read two true books today, Penguins and Apples. Match each fact to the book it came from. One pair at a time: I slide one card over, then you slide the next.",
+    "We read two true books today, Penguins and Apples. Match each fact to the book it came from. Point to the two that go together.",
+    "We read two true books today, Penguins and Apples. Match each fact to the book it came from. Look at or touch the two that go together; the cards stay in place.",
+    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, we read two true books today, Penguins and Apples. Match each fact to the book it came from. Placing one thing beside its partner is the answer.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-check", title: "What is this book teaching?: quick check",
@@ -2800,10 +2800,10 @@ const activities: Activity[] = [
     prompt: "Listen to this short true book: Rain falls from clouds. Rain fills puddles. Rain helps plants grow. What is this book mostly about, and what is one fact it taught?",
     choices: kChoices(["Clouds; clouds are white","Rain; rain helps plants grow","Plants; plants have leaves"], 1),
   }, [
-    "Listen to this short true book: Rain falls from clouds. One step at a time: I show one, then you try one.",
-    "Listen to this short true book: Rain falls from clouds. Point to it or say one word.",
-    "Listen to this short true book: Rain falls from clouds. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, listen to this short true book: Rain falls from clouds. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to this short true book: Rain falls from clouds. Rain fills puddles. Rain helps plants grow. What is this book mostly about, and what is one fact it taught? One step at a time: I show one, then you try one.",
+    "Listen to this short true book: Rain falls from clouds. Rain fills puddles. Rain helps plants grow. What is this book mostly about, and what is one fact it taught? Point to it or say one word.",
+    "Listen to this short true book: Rain falls from clouds. Rain fills puddles. Rain helps plants grow. What is this book mostly about, and what is one fact it taught? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, listen to this short true book: Rain falls from clouds. Rain fills puddles. Rain helps plants grow. What is this book mostly about, and what is one fact it taught? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-reteach", title: "What is this book teaching?: another way in",
@@ -2811,10 +2811,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-2","steps"],
     prompt: "Let's find the topic by counting with our fingers. Open Penguins to page one. Is there a penguin? Put up one finger. Page two, penguin? Two fingers. Page three, penguin? Three fingers. Penguins are on every page, so the book is mostly about penguins. Put the star card on the cover. Now two facts, one at a time. I read page two again: Penguins swim in cold water. Hold the swimming card. I read page four: Penguins eat fish. Hold the fish card. Now you say the topic and hold up both cards.",
   }, [
-    "Let's find the topic by counting with our fingers. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find the topic by counting with our fingers. Watch and listen; point to what I name.",
-    "Let's find the topic by counting with our fingers. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Penguins, a topic card with a star on it and four detail picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find the topic by counting with our fingers. Open Penguins to page one. Is there a penguin? Put up one finger. Page two, penguin? Two fingers. Page three, penguin? Three fingers. Penguins are on every page, so the book is mostly about penguins. Put the star card on the cover. Now two facts, one at a time. I read page two again: Penguins swim in cold water. Hold the swimming card. I read page four: Penguins eat fish. Hold the fish card. Now you say the topic and hold up both cards. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find the topic by counting with our fingers. Open Penguins to page one. Is there a penguin? Put up one finger. Page two, penguin? Two fingers. Page three, penguin? Three fingers. Penguins are on every page, so the book is mostly about penguins. Put the star card on the cover. Now two facts, one at a time. I read page two again: Penguins swim in cold water. Hold the swimming card. I read page four: Penguins eat fish. Hold the fish card. Now you say the topic and hold up both cards. Watch and listen; point to what I name.",
+    "Let's find the topic by counting with our fingers. Open Penguins to page one. Is there a penguin? Put up one finger. Page two, penguin? Two fingers. Page three, penguin? Three fingers. Penguins are on every page, so the book is mostly about penguins. Put the star card on the cover. Now two facts, one at a time. I read page two again: Penguins swim in cold water. Hold the swimming card. I read page four: Penguins eat fish. Hold the fish card. Now you say the topic and hold up both cards. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Penguins, a topic card with a star on it and four detail picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find the topic by counting with our fingers. Open Penguins to page one. Is there a penguin? Put up one finger. Page two, penguin? Two fingers. Page three, penguin? Three fingers. Penguins are on every page, so the book is mostly about penguins. Put the star card on the cover. Now two facts, one at a time. I read page two again: Penguins swim in cold water. Hold the swimming card. I read page four: Penguins eat fish. Hold the fish card. Now you say the topic and hold up both cards.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-transfer", title: "What is this book teaching?: at the vet clinic",
@@ -2824,10 +2824,10 @@ const activities: Activity[] = [
     prompt: "At the vet clinic there is a true book called Taking Care of Your Dog. Every page shows a dog: brushing, feeding, walking. What is the book mostly about, and which two cards show its facts?",
     choices: kChoices(["Cats; the fish card and the ball card","Dogs; the brushing card and the walking card","Doctors; the stethoscope card and the chair card"], 1),
   }, [
-    "At the vet clinic there is a true book called Taking Care of Your Dog. One step at a time: I show one, then you try one.",
-    "At the vet clinic there is a true book called Taking Care of Your Dog. Point to it or say one word.",
-    "At the vet clinic there is a true book called Taking Care of Your Dog. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, at the vet clinic there is a true book called Taking Care of Your Dog. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the vet clinic there is a true book called Taking Care of Your Dog. Every page shows a dog: brushing, feeding, walking. What is the book mostly about, and which two cards show its facts? One step at a time: I show one, then you try one.",
+    "At the vet clinic there is a true book called Taking Care of Your Dog. Every page shows a dog: brushing, feeding, walking. What is the book mostly about, and which two cards show its facts? Point to it or say one word.",
+    "At the vet clinic there is a true book called Taking Care of Your Dog. Every page shows a dog: brushing, feeding, walking. What is the book mostly about, and which two cards show its facts? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, at the vet clinic there is a true book called Taking Care of Your Dog. Every page shows a dog: brushing, feeding, walking. What is the book mostly about, and which two cards show its facts? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-2-show", title: "What is this book teaching?: show what you know",
@@ -2837,10 +2837,10 @@ const activities: Activity[] = [
     choices: kChoices(["Star on the penguin cover; swimming card and fish card","Star on the apple book; tree card and red card","Star on the penguin cover; bus card and bicycle card"], 0),
     rubric: kRubric("named or selected the main topic of an information book and repeated two key details", "Names something on one page as the topic and holds up cards that are not from the book.", "Names penguins as the topic and gives one fact, finding the second only after the adult rereads a page.", "Places the star on the penguin book and holds up two fact cards from the book without rereading."),
   }, [
-    "We just finished reading Penguins. One step at a time: I show one, then you try one.",
-    "We just finished reading Penguins. Point to it or say one word.",
-    "We just finished reading Penguins. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, we just finished reading Penguins. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We just finished reading Penguins. Put the star card on what the book is mostly about, then pick up two cards that show facts from the book. Which answer shows what you did? One step at a time: I show one, then you try one.",
+    "We just finished reading Penguins. Put the star card on what the book is mostly about, then pick up two cards that show facts from the book. Which answer shows what you did? Point to it or say one word.",
+    "We just finished reading Penguins. Put the star card on what the book is mostly about, then pick up two cards that show facts from the book. Which answer shows what you did? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Penguins, a topic card with a star on it and four detail picture cards on the table, we just finished reading Penguins. Put the star card on what the book is mostly about, then pick up two cards that show facts from the book. Which answer shows what you did? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-instruction", title: "How two things in a book connect: watch and listen",
@@ -2848,10 +2848,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-3","steps"],
     prompt: "True books often tell about two things that go together. In From Seed to Sunflower, the first page shows a small striped seed. The last page shows a tall yellow sunflower. How do they connect? The seed grows into the sunflower. I put the seed card and the sunflower card side by side and draw a line between them with my finger: seed, then sunflower. The book also shows an egg and a chick. The egg hatches into the chick, so those two go together too. When I find two things that connect, I can say how: this one turns into that one.",
   }, [
-    "True books often tell about two things that go together. One idea at a time: I show one example, then we look at it again together.",
-    "True books often tell about two things that go together. Watch and listen; point to what I name.",
-    "True books often tell about two things that go together. Watch the picture; point to or look at what I name.",
-    "show it with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "True books often tell about two things that go together. In From Seed to Sunflower, the first page shows a small striped seed. The last page shows a tall yellow sunflower. How do they connect? The seed grows into the sunflower. I put the seed card and the sunflower card side by side and draw a line between them with my finger: seed, then sunflower. The book also shows an egg and a chick. The egg hatches into the chick, so those two go together too. When I find two things that connect, I can say how: this one turns into that one. One idea at a time: I show one example, then we look at it again together.",
+    "True books often tell about two things that go together. In From Seed to Sunflower, the first page shows a small striped seed. The last page shows a tall yellow sunflower. How do they connect? The seed grows into the sunflower. I put the seed card and the sunflower card side by side and draw a line between them with my finger: seed, then sunflower. The book also shows an egg and a chick. The egg hatches into the chick, so those two go together too. When I find two things that connect, I can say how: this one turns into that one. Watch and listen; point to what I name.",
+    "True books often tell about two things that go together. In From Seed to Sunflower, the first page shows a small striped seed. The last page shows a tall yellow sunflower. How do they connect? The seed grows into the sunflower. I put the seed card and the sunflower card side by side and draw a line between them with my finger: seed, then sunflower. The book also shows an egg and a chick. The egg hatches into the chick, so those two go together too. When I find two things that connect, I can say how: this one turns into that one. Watch the picture; point to or look at what I name.",
+    "show it with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: True books often tell about two things that go together. In From Seed to Sunflower, the first page shows a small striped seed. The last page shows a tall yellow sunflower. How do they connect? The seed grows into the sunflower. I put the seed card and the sunflower card side by side and draw a line between them with my finger: seed, then sunflower. The book also shows an egg and a chick. The egg hatches into the chick, so those two go together too. When I find two things that connect, I can say how: this one turns into that one.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-guided", title: "How two things in a book connect: try it together",
@@ -2860,10 +2860,10 @@ const activities: Activity[] = [
     prompt: "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? Hint: Ask yourself: what does the seed turn into after it grows?.",
     choices: kChoices(["The sunflower card, because the seed grows into it","The bicycle card, because it is yellow too","The spoon card, because you dig with it"], 0),
   }, [
-    "The book says: A tiny seed is planted in the soil. One step at a time: I show one, then you try one.",
-    "The book says: A tiny seed is planted in the soil. Point to it or say one word.",
-    "The book says: A tiny seed is planted in the soil. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, the book says: A tiny seed is planted in the soil. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? One step at a time: I show one, then you try one.",
+    "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? Point to it or say one word.",
+    "The book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, the book says: A tiny seed is planted in the soil. Weeks later, a sunflower stands tall. Which card goes with the seed card, and why? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-independent", title: "How two things in a book connect: your turn",
@@ -2872,10 +2872,10 @@ const activities: Activity[] = [
     prompt: "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. What links the egg and the chick?",
     choices: kChoices(["They are both round","The chick hatches out of the egg","They are both in the water"], 1),
   }, [
-    "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. One step at a time: I show one, then you try one.",
-    "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. Point to it or say one word.",
-    "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, on another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. What links the egg and the chick? One step at a time: I show one, then you try one.",
+    "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. What links the egg and the chick? Point to it or say one word.",
+    "On another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. What links the egg and the chick? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, on another page the book shows a speckled egg in a nest and, next to it, a fluffy yellow chick. What links the egg and the chick? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-match", title: "How two things in a book connect: match them up",
@@ -2901,10 +2901,10 @@ const activities: Activity[] = [
     prompt: "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. Which picture pair belongs together, and how do they connect?",
     choices: kChoices(["The cloud and the rain, because rain falls from the cloud","The cloud and a shoe, because both are gray","The puddle and a pillow, because both are soft"], 0),
   }, [
-    "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. One step at a time: I show one, then you try one.",
-    "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. Point to it or say one word.",
-    "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, the weather page shows a dark gray cloud and, below it, rain falling on a puddle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. Which picture pair belongs together, and how do they connect? One step at a time: I show one, then you try one.",
+    "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. Which picture pair belongs together, and how do they connect? Point to it or say one word.",
+    "The weather page shows a dark gray cloud and, below it, rain falling on a puddle. Which picture pair belongs together, and how do they connect? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, the weather page shows a dark gray cloud and, below it, rain falling on a puddle. Which picture pair belongs together, and how do they connect? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-reteach", title: "How two things in a book connect: another way in",
@@ -2912,10 +2912,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-3","steps"],
     prompt: "Let's act it out with our hands before we use the cards. Make a tiny fist. That is the seed. Now slowly open your fingers and stretch your arm up, up, up. That is the sunflower growing. Your fist became the flower, so the seed and the sunflower connect. Now curl up into an egg shape. Pop out your head. You hatched, like the chick. Egg and chick connect. Each time, the first thing becomes the second thing. Now pick up the caterpillar card and find the card it turns into.",
   }, [
-    "Let's act it out with our hands before we use the cards. One idea at a time: I show one example, then we look at it again together.",
-    "Let's act it out with our hands before we use the cards. Watch and listen; point to what I name.",
-    "Let's act it out with our hands before we use the cards. Watch the picture; point to or look at what I name.",
-    "show it with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's act it out with our hands before we use the cards. Make a tiny fist. That is the seed. Now slowly open your fingers and stretch your arm up, up, up. That is the sunflower growing. Your fist became the flower, so the seed and the sunflower connect. Now curl up into an egg shape. Pop out your head. You hatched, like the chick. Egg and chick connect. Each time, the first thing becomes the second thing. Now pick up the caterpillar card and find the card it turns into. One idea at a time: I show one example, then we look at it again together.",
+    "Let's act it out with our hands before we use the cards. Make a tiny fist. That is the seed. Now slowly open your fingers and stretch your arm up, up, up. That is the sunflower growing. Your fist became the flower, so the seed and the sunflower connect. Now curl up into an egg shape. Pop out your head. You hatched, like the chick. Egg and chick connect. Each time, the first thing becomes the second thing. Now pick up the caterpillar card and find the card it turns into. Watch and listen; point to what I name.",
+    "Let's act it out with our hands before we use the cards. Make a tiny fist. That is the seed. Now slowly open your fingers and stretch your arm up, up, up. That is the sunflower growing. Your fist became the flower, so the seed and the sunflower connect. Now curl up into an egg shape. Pop out your head. You hatched, like the chick. Egg and chick connect. Each time, the first thing becomes the second thing. Now pick up the caterpillar card and find the card it turns into. Watch the picture; point to or look at what I name.",
+    "show it with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's act it out with our hands before we use the cards. Make a tiny fist. That is the seed. Now slowly open your fingers and stretch your arm up, up, up. That is the sunflower growing. Your fist became the flower, so the seed and the sunflower connect. Now curl up into an egg shape. Pop out your head. You hatched, like the chick. Egg and chick connect. Each time, the first thing becomes the second thing. Now pick up the caterpillar card and find the card it turns into.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-transfer", title: "How two things in a book connect: in the kitchen",
@@ -2925,10 +2925,10 @@ const activities: Activity[] = [
     prompt: "In the kitchen we read a true book about bread. One page shows golden wheat in a field, and the next shows a loaf of bread. Which pair goes together, and what is the connection?",
     choices: kChoices(["The wheat and the loaf, because wheat is made into bread","The loaf and a hat, because both are brown","The wheat and a swing, because both are outside"], 0),
   }, [
-    "In the kitchen we read a true book about bread. One step at a time: I show one, then you try one.",
-    "In the kitchen we read a true book about bread. Point to it or say one word.",
-    "In the kitchen we read a true book about bread. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, in the kitchen we read a true book about bread. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the kitchen we read a true book about bread. One page shows golden wheat in a field, and the next shows a loaf of bread. Which pair goes together, and what is the connection? One step at a time: I show one, then you try one.",
+    "In the kitchen we read a true book about bread. One page shows golden wheat in a field, and the next shows a loaf of bread. Which pair goes together, and what is the connection? Point to it or say one word.",
+    "In the kitchen we read a true book about bread. One page shows golden wheat in a field, and the next shows a loaf of bread. Which pair goes together, and what is the connection? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, in the kitchen we read a true book about bread. One page shows golden wheat in a field, and the next shows a loaf of bread. Which pair goes together, and what is the connection? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-3-show", title: "How two things in a book connect: show what you know",
@@ -2938,10 +2938,10 @@ const activities: Activity[] = [
     choices: kChoices(["The cloud and the bus","The egg and the chick, the chick hatches from the egg","The sunflower and the bus"], 1),
     rubric: kRubric("picked a pair of things from an information book that belong together and told or showed the connection between them", "Pairs cards by color or shape, or names two cards without saying how they go together.", "Pairs the egg and chick correctly but tells the connection only after the adult asks what comes out of the egg.", "Picks the egg and chick and says or acts out that the chick hatches from the egg, with no question from the adult."),
   }, [
-    "Here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. One step at a time: I show one, then you try one.",
-    "Here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Point to it or say one word.",
-    "Here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Pick two cards that belong together in our true book and tell how they connect. Which pair did you pick? One step at a time: I show one, then you try one.",
+    "Here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Pick two cards that belong together in our true book and tell how they connect. Which pair did you pick? Point to it or say one word.",
+    "Here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Pick two cards that belong together in our true book and tell how they connect. Which pair did you pick? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book From Seed to Sunflower and eight picture cards that make four connected pairs on the table, here are six picture cards: a seed, a sunflower, an egg, a chick, a cloud and a bus. Pick two cards that belong together in our true book and tell how they connect. Which pair did you pick? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-instruction", title: "New words in true books: watch and listen",
@@ -2949,10 +2949,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-4","steps"],
     prompt: "True books have new words in them, and it is smart to stop when you hear one. I am reading Elephants. I read: The elephant drinks with its trunk. Trunk is a new word for me, so I hold up my red stop card and ask, What is a trunk? Now I look for help. In the photo, the elephant has a long nose reaching into the water. The word says it drinks with the trunk, and the photo shows the long nose doing the drinking. So the trunk is the elephant's long nose. I match the word trunk to the long-nose card. Stop, ask, look at the photo, match the word to its meaning.",
   }, [
-    "True books have new words in them, and it is smart to stop when you hear one. One idea at a time: I show one example, then we look at it again together.",
-    "True books have new words in them, and it is smart to stop when you hear one. Watch and listen; point to what I name.",
-    "True books have new words in them, and it is smart to stop when you hear one. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "True books have new words in them, and it is smart to stop when you hear one. I am reading Elephants. I read: The elephant drinks with its trunk. Trunk is a new word for me, so I hold up my red stop card and ask, What is a trunk? Now I look for help. In the photo, the elephant has a long nose reaching into the water. The word says it drinks with the trunk, and the photo shows the long nose doing the drinking. So the trunk is the elephant's long nose. I match the word trunk to the long-nose card. Stop, ask, look at the photo, match the word to its meaning. One idea at a time: I show one example, then we look at it again together.",
+    "True books have new words in them, and it is smart to stop when you hear one. I am reading Elephants. I read: The elephant drinks with its trunk. Trunk is a new word for me, so I hold up my red stop card and ask, What is a trunk? Now I look for help. In the photo, the elephant has a long nose reaching into the water. The word says it drinks with the trunk, and the photo shows the long nose doing the drinking. So the trunk is the elephant's long nose. I match the word trunk to the long-nose card. Stop, ask, look at the photo, match the word to its meaning. Watch and listen; point to what I name.",
+    "True books have new words in them, and it is smart to stop when you hear one. I am reading Elephants. I read: The elephant drinks with its trunk. Trunk is a new word for me, so I hold up my red stop card and ask, What is a trunk? Now I look for help. In the photo, the elephant has a long nose reaching into the water. The word says it drinks with the trunk, and the photo shows the long nose doing the drinking. So the trunk is the elephant's long nose. I match the word trunk to the long-nose card. Stop, ask, look at the photo, match the word to its meaning. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: True books have new words in them, and it is smart to stop when you hear one. I am reading Elephants. I read: The elephant drinks with its trunk. Trunk is a new word for me, so I hold up my red stop card and ask, What is a trunk? Now I look for help. In the photo, the elephant has a long nose reaching into the water. The word says it drinks with the trunk, and the photo shows the long nose doing the drinking. So the trunk is the elephant's long nose. I match the word trunk to the long-nose card. Stop, ask, look at the photo, match the word to its meaning.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-guided", title: "New words in true books: try it together",
@@ -2961,10 +2961,10 @@ const activities: Activity[] = [
     prompt: "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? Hint: Which choice uses our red card to say, wait, I want to know this word?.",
     choices: kChoices(["Hold up the stop card and ask what herd means","Close the book and play outside","Skip the page and never find out"], 0),
   }, [
-    "I read: Elephants walk together in a herd. One step at a time: I show one, then you try one.",
-    "I read: Elephants walk together in a herd. Point to it or say one word.",
-    "I read: Elephants walk together in a herd. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, i read: Elephants walk together in a herd. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? One step at a time: I show one, then you try one.",
+    "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? Point to it or say one word.",
+    "I read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, i read: Elephants walk together in a herd. Herd is a new word. What should we do first to find out what it means? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-independent", title: "New words in true books: your turn",
@@ -2973,10 +2973,10 @@ const activities: Activity[] = [
     prompt: "Now we look at the photo on the herd page. It shows many elephants walking close together across the grass. Which card shows what herd means?",
     choices: kChoices(["One elephant alone by a tree","Many elephants walking together","An elephant's long white tooth"], 1),
   }, [
-    "Now we look at the photo on the herd page. One step at a time: I show one, then you try one.",
-    "Now we look at the photo on the herd page. Point to it or say one word.",
-    "Now we look at the photo on the herd page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, now we look at the photo on the herd page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now we look at the photo on the herd page. It shows many elephants walking close together across the grass. Which card shows what herd means? One step at a time: I show one, then you try one.",
+    "Now we look at the photo on the herd page. It shows many elephants walking close together across the grass. Which card shows what herd means? Point to it or say one word.",
+    "Now we look at the photo on the herd page. It shows many elephants walking close together across the grass. Which card shows what herd means? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, now we look at the photo on the herd page. It shows many elephants walking close together across the grass. Which card shows what herd means? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-match", title: "New words in true books: match them up",
@@ -3002,10 +3002,10 @@ const activities: Activity[] = [
     prompt: "I read: The elephant is enormous. Enormous is a new word. The photo shows an elephant towering over a jeep. Which action shows what enormous means?",
     choices: kChoices(["Pinch your fingers close together","Stretch your arms out as wide as you can","Cover your eyes with your hands"], 1),
   }, [
-    "I read: The elephant is enormous. One step at a time: I show one, then you try one.",
-    "I read: The elephant is enormous. Point to it or say one word.",
-    "I read: The elephant is enormous. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, i read: The elephant is enormous. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: The elephant is enormous. Enormous is a new word. The photo shows an elephant towering over a jeep. Which action shows what enormous means? One step at a time: I show one, then you try one.",
+    "I read: The elephant is enormous. Enormous is a new word. The photo shows an elephant towering over a jeep. Which action shows what enormous means? Point to it or say one word.",
+    "I read: The elephant is enormous. Enormous is a new word. The photo shows an elephant towering over a jeep. Which action shows what enormous means? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, i read: The elephant is enormous. Enormous is a new word. The photo shows an elephant towering over a jeep. Which action shows what enormous means? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-reteach", title: "New words in true books: another way in",
@@ -3013,10 +3013,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-4","steps"],
     prompt: "Let's use just one word and three helpers. The word is trunk. Helper one, the stop card: hold it up and say, I do not know trunk. Helper two, the photo: look at the elephant. The words say it drinks with its trunk, so look for the part touching the water. There, the long nose. Helper three, the meaning card: pick the card with the long nose and put it right on top of the word trunk. Stop card, photo, meaning card. Now you try it with the word tusk on the next page.",
   }, [
-    "Let's use just one word and three helpers. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use just one word and three helpers. Watch and listen; point to what I name.",
-    "Let's use just one word and three helpers. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use just one word and three helpers. The word is trunk. Helper one, the stop card: hold it up and say, I do not know trunk. Helper two, the photo: look at the elephant. The words say it drinks with its trunk, so look for the part touching the water. There, the long nose. Helper three, the meaning card: pick the card with the long nose and put it right on top of the word trunk. Stop card, photo, meaning card. Now you try it with the word tusk on the next page. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use just one word and three helpers. The word is trunk. Helper one, the stop card: hold it up and say, I do not know trunk. Helper two, the photo: look at the elephant. The words say it drinks with its trunk, so look for the part touching the water. There, the long nose. Helper three, the meaning card: pick the card with the long nose and put it right on top of the word trunk. Stop card, photo, meaning card. Now you try it with the word tusk on the next page. Watch and listen; point to what I name.",
+    "Let's use just one word and three helpers. The word is trunk. Helper one, the stop card: hold it up and say, I do not know trunk. Helper two, the photo: look at the elephant. The words say it drinks with its trunk, so look for the part touching the water. There, the long nose. Helper three, the meaning card: pick the card with the long nose and put it right on top of the word trunk. Stop card, photo, meaning card. Now you try it with the word tusk on the next page. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use just one word and three helpers. The word is trunk. Helper one, the stop card: hold it up and say, I do not know trunk. Helper two, the photo: look at the elephant. The words say it drinks with its trunk, so look for the part touching the water. There, the long nose. Helper three, the meaning card: pick the card with the long nose and put it right on top of the word trunk. Stop card, photo, meaning card. Now you try it with the word tusk on the next page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-transfer", title: "New words in true books: at the aquarium",
@@ -3026,10 +3026,10 @@ const activities: Activity[] = [
     prompt: "At the aquarium we read a sign: The shark uses its fin to steer. Fin is a new word. The picture shows a shark with a pointed part on its back and on its sides. What do you do, and what does fin mean?",
     choices: kChoices(["Hold up the stop card; a fin is the pointed part that sticks out from the shark","Walk to the next tank without asking","Hold up the stop card; a fin is the shark's tooth"], 0),
   }, [
-    "At the aquarium we read a sign: The shark uses its fin to steer. One step at a time: I show one, then you try one.",
-    "At the aquarium we read a sign: The shark uses its fin to steer. Point to it or say one word.",
-    "At the aquarium we read a sign: The shark uses its fin to steer. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, at the aquarium we read a sign: The shark uses its fin to steer. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the aquarium we read a sign: The shark uses its fin to steer. Fin is a new word. The picture shows a shark with a pointed part on its back and on its sides. What do you do, and what does fin mean? One step at a time: I show one, then you try one.",
+    "At the aquarium we read a sign: The shark uses its fin to steer. Fin is a new word. The picture shows a shark with a pointed part on its back and on its sides. What do you do, and what does fin mean? Point to it or say one word.",
+    "At the aquarium we read a sign: The shark uses its fin to steer. Fin is a new word. The picture shows a shark with a pointed part on its back and on its sides. What do you do, and what does fin mean? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, at the aquarium we read a sign: The shark uses its fin to steer. Fin is a new word. The picture shows a shark with a pointed part on its back and on its sides. What do you do, and what does fin mean? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-4-show", title: "New words in true books: show what you know",
@@ -3039,10 +3039,10 @@ const activities: Activity[] = [
     choices: kChoices(["A bunch of bananas","A baby elephant next to its mother","A river with rocks"], 1),
     rubric: kRubric("flagged an unknown word during reading and matched it to a picture, object or action that shows its meaning", "Listens to the whole page without signaling the new word and picks a meaning card not shown in the photo.", "Matches calf to the baby elephant card, but raises the stop card only after the adult asks if any word was new.", "Raises the stop card at the word calf and, using the photo, picks the baby elephant card without being asked."),
   }, [
-    "I will read a page of Elephants: The calf stays close to its mother. One step at a time: I show one, then you try one.",
-    "I will read a page of Elephants: The calf stays close to its mother. Point to it or say one word.",
-    "I will read a page of Elephants: The calf stays close to its mother. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, i will read a page of Elephants: The calf stays close to its mother. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read a page of Elephants: The calf stays close to its mother. When you hear a word you do not know, show me your stop card. Then use the photo to pick the card that shows what calf means. One step at a time: I show one, then you try one.",
+    "I will read a page of Elephants: The calf stays close to its mother. When you hear a word you do not know, show me your stop card. Then use the photo to pick the card that shows what calf means. Point to it or say one word.",
+    "I will read a page of Elephants: The calf stays close to its mother. When you hear a word you do not know, show me your stop card. Then use the photo to pick the card that shows what calf means. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Elephants, a red stop card and four meaning picture cards (trunk, herd, tusk, calf) on the table, i will read a page of Elephants: The calf stays close to its mother. When you hear a word you do not know, show me your stop card. Then use the photo to pick the card that shows what calf means. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-instruction", title: "Front, back, and title page: watch and listen",
@@ -3050,10 +3050,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-5","steps"],
     prompt: "Every book has parts with names. Here is Trucks at Work. When the book is closed, the side I see first, with the big picture of a dump truck and the book's name in large letters, is the front cover. I turn the whole book over. This side is the back cover; it has a small picture and a few words about the book. Now I open the front cover and turn one page. This first inside page shows the book's name again, with the names of the people who made it. This is the title page. The book's name lives in two places: the front cover and the title page.",
   }, [
-    "Every book has parts with names. One idea at a time: I show one example, then we look at it again together.",
-    "Every book has parts with names. Watch and listen; point to what I name.",
-    "Every book has parts with names. Watch the picture; point to or look at what I name.",
-    "show it with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every book has parts with names. Here is Trucks at Work. When the book is closed, the side I see first, with the big picture of a dump truck and the book's name in large letters, is the front cover. I turn the whole book over. This side is the back cover; it has a small picture and a few words about the book. Now I open the front cover and turn one page. This first inside page shows the book's name again, with the names of the people who made it. This is the title page. The book's name lives in two places: the front cover and the title page. One idea at a time: I show one example, then we look at it again together.",
+    "Every book has parts with names. Here is Trucks at Work. When the book is closed, the side I see first, with the big picture of a dump truck and the book's name in large letters, is the front cover. I turn the whole book over. This side is the back cover; it has a small picture and a few words about the book. Now I open the front cover and turn one page. This first inside page shows the book's name again, with the names of the people who made it. This is the title page. The book's name lives in two places: the front cover and the title page. Watch and listen; point to what I name.",
+    "Every book has parts with names. Here is Trucks at Work. When the book is closed, the side I see first, with the big picture of a dump truck and the book's name in large letters, is the front cover. I turn the whole book over. This side is the back cover; it has a small picture and a few words about the book. Now I open the front cover and turn one page. This first inside page shows the book's name again, with the names of the people who made it. This is the title page. The book's name lives in two places: the front cover and the title page. Watch the picture; point to or look at what I name.",
+    "show it with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every book has parts with names. Here is Trucks at Work. When the book is closed, the side I see first, with the big picture of a dump truck and the book's name in large letters, is the front cover. I turn the whole book over. This side is the back cover; it has a small picture and a few words about the book. Now I open the front cover and turn one page. This first inside page shows the book's name again, with the names of the people who made it. This is the title page. The book's name lives in two places: the front cover and the title page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-guided", title: "Front, back, and title page: try it together",
@@ -3062,10 +3062,10 @@ const activities: Activity[] = [
     prompt: "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? Hint: It is the part you see first, before you open anything. Which part is that?.",
     choices: kChoices(["The back cover","The front cover","The title page"], 1),
   }, [
-    "The book Trucks at Work is closed on the table with the big dump truck picture facing up. One step at a time: I show one, then you try one.",
-    "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Point to it or say one word.",
-    "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, the book Trucks at Work is closed on the table with the big dump truck picture facing up. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? One step at a time: I show one, then you try one.",
+    "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? Point to it or say one word.",
+    "The book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, the book Trucks at Work is closed on the table with the big dump truck picture facing up. Which part of the book are you looking at? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-independent", title: "Front, back, and title page: your turn",
@@ -3074,10 +3074,10 @@ const activities: Activity[] = [
     prompt: "I open the front cover of Trucks at Work and turn one page. This page shows the words Trucks at Work again, with two names under them and no story yet. What is this page called?",
     choices: kChoices(["The back cover","A middle page","The title page"], 2),
   }, [
-    "I open the front cover of Trucks at Work and turn one page. One step at a time: I show one, then you try one.",
-    "I open the front cover of Trucks at Work and turn one page. Point to it or say one word.",
-    "I open the front cover of Trucks at Work and turn one page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, i open the front cover of Trucks at Work and turn one page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I open the front cover of Trucks at Work and turn one page. This page shows the words Trucks at Work again, with two names under them and no story yet. What is this page called? One step at a time: I show one, then you try one.",
+    "I open the front cover of Trucks at Work and turn one page. This page shows the words Trucks at Work again, with two names under them and no story yet. What is this page called? Point to it or say one word.",
+    "I open the front cover of Trucks at Work and turn one page. This page shows the words Trucks at Work again, with two names under them and no story yet. What is this page called? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, i open the front cover of Trucks at Work and turn one page. This page shows the words Trucks at Work again, with two names under them and no story yet. What is this page called? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-match", title: "Front, back, and title page: match them up",
@@ -3102,10 +3102,10 @@ const activities: Activity[] = [
     prompt: "A friend wants to know the name of the book but the front cover is covered by a sticker. Where else inside the book can you show the friend the book's name?",
     choices: kChoices(["On the title page, the first inside page","On the very last page","Nowhere else; only the front has it"], 0),
   }, [
-    "A friend wants to know the name of the book but the front cover is covered by a sticker. One step at a time: I show one, then you try one.",
-    "A friend wants to know the name of the book but the front cover is covered by a sticker. Point to it or say one word.",
-    "A friend wants to know the name of the book but the front cover is covered by a sticker. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, a friend wants to know the name of the book but the front cover is covered by a sticker. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend wants to know the name of the book but the front cover is covered by a sticker. Where else inside the book can you show the friend the book's name? One step at a time: I show one, then you try one.",
+    "A friend wants to know the name of the book but the front cover is covered by a sticker. Where else inside the book can you show the friend the book's name? Point to it or say one word.",
+    "A friend wants to know the name of the book but the front cover is covered by a sticker. Where else inside the book can you show the friend the book's name? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, a friend wants to know the name of the book but the front cover is covered by a sticker. Where else inside the book can you show the friend the book's name? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-reteach", title: "Front, back, and title page: another way in",
@@ -3113,10 +3113,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-5","steps"],
     prompt: "Let's label the parts with the sticky tabs, one at a time. Close the book. Put your hand flat on the side with the big dump truck. That is the front cover. Stick the front tab here. Flip the whole book over like a pancake. Hand flat on this side. Back cover. Stick the back tab here. Flip it back, open the front cover, turn one page. See the book's name again? Title page. Stick the title tab here. Front, back, title. Now close the book and hand me the part with the front tab.",
   }, [
-    "Let's label the parts with the sticky tabs, one at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's label the parts with the sticky tabs, one at a time. Watch and listen; point to what I name.",
-    "Let's label the parts with the sticky tabs, one at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's label the parts with the sticky tabs, one at a time. Close the book. Put your hand flat on the side with the big dump truck. That is the front cover. Stick the front tab here. Flip the whole book over like a pancake. Hand flat on this side. Back cover. Stick the back tab here. Flip it back, open the front cover, turn one page. See the book's name again? Title page. Stick the title tab here. Front, back, title. Now close the book and hand me the part with the front tab. One idea at a time: I show one example, then we look at it again together.",
+    "Let's label the parts with the sticky tabs, one at a time. Close the book. Put your hand flat on the side with the big dump truck. That is the front cover. Stick the front tab here. Flip the whole book over like a pancake. Hand flat on this side. Back cover. Stick the back tab here. Flip it back, open the front cover, turn one page. See the book's name again? Title page. Stick the title tab here. Front, back, title. Now close the book and hand me the part with the front tab. Watch and listen; point to what I name.",
+    "Let's label the parts with the sticky tabs, one at a time. Close the book. Put your hand flat on the side with the big dump truck. That is the front cover. Stick the front tab here. Flip the whole book over like a pancake. Hand flat on this side. Back cover. Stick the back tab here. Flip it back, open the front cover, turn one page. See the book's name again? Title page. Stick the title tab here. Front, back, title. Now close the book and hand me the part with the front tab. Watch the picture; point to or look at what I name.",
+    "show it with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's label the parts with the sticky tabs, one at a time. Close the book. Put your hand flat on the side with the big dump truck. That is the front cover. Stick the front tab here. Flip the whole book over like a pancake. Hand flat on this side. Back cover. Stick the back tab here. Flip it back, open the front cover, turn one page. See the book's name again? Title page. Stick the title tab here. Front, back, title. Now close the book and hand me the part with the front tab.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-transfer", title: "Front, back, and title page: with a board book at home",
@@ -3126,10 +3126,10 @@ const activities: Activity[] = [
     prompt: "At home you pick up a thick board book called My First Animals. A grown-up asks you to hand them the back cover. Which part do you hand over?",
     choices: kChoices(["The side with the big picture you see first","The side on the outside when you flip the whole book over","The page with the elephant in the middle"], 1),
   }, [
-    "At home you pick up a thick board book called My First Animals. One step at a time: I show one, then you try one.",
-    "At home you pick up a thick board book called My First Animals. Point to it or say one word.",
-    "At home you pick up a thick board book called My First Animals. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, at home you pick up a thick board book called My First Animals. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At home you pick up a thick board book called My First Animals. A grown-up asks you to hand them the back cover. Which part do you hand over? One step at a time: I show one, then you try one.",
+    "At home you pick up a thick board book called My First Animals. A grown-up asks you to hand them the back cover. Which part do you hand over? Point to it or say one word.",
+    "At home you pick up a thick board book called My First Animals. A grown-up asks you to hand them the back cover. Which part do you hand over? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, at home you pick up a thick board book called My First Animals. A grown-up asks you to hand them the back cover. Which part do you hand over? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-5-show", title: "Front, back, and title page: show what you know",
@@ -3139,10 +3139,10 @@ const activities: Activity[] = [
     choices: kChoices(["The back cover only","The front cover and the title page","A page in the middle with the crane"], 1),
     rubric: kRubric("pointed to the front cover, back cover and title page on request and showed where the book's name can be found", "Points to pages in the middle or the same part for every request, and does not show where the name is.", "Finds the front and back covers on their own and finds the title page after the adult opens the cover for them.", "Points to all three parts as named and shows the book's name on the front cover and title page with no help."),
   }, [
-    "Here is Trucks at Work. One step at a time: I show one, then you try one.",
-    "Here is Trucks at Work. Point to it or say one word.",
-    "Here is Trucks at Work. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, here is Trucks at Work. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is Trucks at Work. Point to the front cover, the back cover and the title page when I name them, and then show me where the book's name is. Which answer tells what you pointed to for the book's name? One step at a time: I show one, then you try one.",
+    "Here is Trucks at Work. Point to the front cover, the back cover and the title page when I name them, and then show me where the book's name is. Which answer tells what you pointed to for the book's name? Point to it or say one word.",
+    "Here is Trucks at Work. Point to the front cover, the back cover and the title page when I name them, and then show me where the book's name is. Which answer tells what you pointed to for the book's name? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the hardcover true book Trucks at Work and three sticky tabs (front, back, title page) on the table, here is Trucks at Work. Point to the front cover, the back cover and the title page when I name them, and then show me where the book's name is. Which answer tells what you pointed to for the book's name? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-instruction", title: "Who made this information book: watch and listen",
@@ -3150,10 +3150,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-6","steps"],
     prompt: "Two people worked on this true book, Bugs Up Close. On the cover I read: by Maria Lopez, photographs by Ken Ito. Maria Lopez is the author. She found out the facts and wrote them in words, like A ladybug has six legs. I give her the pencil card. Ken Ito is the photographer; he is the one who made the pictures. He took the close-up photo of the ladybug so we could see those six legs. I give him the camera card. The words come from one person, and the pictures come from the other. Both names are right here on the front cover and again on the title page.",
   }, [
-    "Two people worked on this true book, Bugs Up Close. One idea at a time: I show one example, then we look at it again together.",
-    "Two people worked on this true book, Bugs Up Close. Watch and listen; point to what I name.",
-    "Two people worked on this true book, Bugs Up Close. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Two people worked on this true book, Bugs Up Close. On the cover I read: by Maria Lopez, photographs by Ken Ito. Maria Lopez is the author. She found out the facts and wrote them in words, like A ladybug has six legs. I give her the pencil card. Ken Ito is the photographer; he is the one who made the pictures. He took the close-up photo of the ladybug so we could see those six legs. I give him the camera card. The words come from one person, and the pictures come from the other. Both names are right here on the front cover and again on the title page. One idea at a time: I show one example, then we look at it again together.",
+    "Two people worked on this true book, Bugs Up Close. On the cover I read: by Maria Lopez, photographs by Ken Ito. Maria Lopez is the author. She found out the facts and wrote them in words, like A ladybug has six legs. I give her the pencil card. Ken Ito is the photographer; he is the one who made the pictures. He took the close-up photo of the ladybug so we could see those six legs. I give him the camera card. The words come from one person, and the pictures come from the other. Both names are right here on the front cover and again on the title page. Watch and listen; point to what I name.",
+    "Two people worked on this true book, Bugs Up Close. On the cover I read: by Maria Lopez, photographs by Ken Ito. Maria Lopez is the author. She found out the facts and wrote them in words, like A ladybug has six legs. I give her the pencil card. Ken Ito is the photographer; he is the one who made the pictures. He took the close-up photo of the ladybug so we could see those six legs. I give him the camera card. The words come from one person, and the pictures come from the other. Both names are right here on the front cover and again on the title page. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Two people worked on this true book, Bugs Up Close. On the cover I read: by Maria Lopez, photographs by Ken Ito. Maria Lopez is the author. She found out the facts and wrote them in words, like A ladybug has six legs. I give her the pencil card. Ken Ito is the photographer; he is the one who made the pictures. He took the close-up photo of the ladybug so we could see those six legs. I give him the camera card. The words come from one person, and the pictures come from the other. Both names are right here on the front cover and again on the title page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-guided", title: "Who made this information book: try it together",
@@ -3162,10 +3162,10 @@ const activities: Activity[] = [
     prompt: "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? Hint: Listen for the word photographs. Whose name comes right after it?.",
     choices: kChoices(["Maria Lopez","Ken Ito","The ladybug"], 1),
   }, [
-    "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. One step at a time: I show one, then you try one.",
-    "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Point to it or say one word.",
-    "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, i point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? One step at a time: I show one, then you try one.",
+    "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? Point to it or say one word.",
+    "I point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, i point to the names on the cover and read: by Maria Lopez, photographs by Ken Ito. Who took the pictures in this book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-independent", title: "Who made this information book: your turn",
@@ -3174,10 +3174,10 @@ const activities: Activity[] = [
     prompt: "The page says: An ant can carry a leaf much bigger than itself. Those are facts in words. Which person gave us this fact, and which card do they get?",
     choices: kChoices(["Maria Lopez, the pencil card","Ken Ito, the camera card","Ken Ito, the pencil card"], 0),
   }, [
-    "The page says: An ant can carry a leaf much bigger than itself. One step at a time: I show one, then you try one.",
-    "The page says: An ant can carry a leaf much bigger than itself. Point to it or say one word.",
-    "The page says: An ant can carry a leaf much bigger than itself. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, the page says: An ant can carry a leaf much bigger than itself. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The page says: An ant can carry a leaf much bigger than itself. Those are facts in words. Which person gave us this fact, and which card do they get? One step at a time: I show one, then you try one.",
+    "The page says: An ant can carry a leaf much bigger than itself. Those are facts in words. Which person gave us this fact, and which card do they get? Point to it or say one word.",
+    "The page says: An ant can carry a leaf much bigger than itself. Those are facts in words. Which person gave us this fact, and which card do they get? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, the page says: An ant can carry a leaf much bigger than itself. Those are facts in words. Which person gave us this fact, and which card do they get? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-match", title: "Who made this information book: match them up",
@@ -3203,10 +3203,10 @@ const activities: Activity[] = [
     prompt: "A new true book says on its cover: by Sam Green, pictures by Lily Park. Which person made the pictures, and which person wrote the facts?",
     choices: kChoices(["Sam Green made the pictures; Lily Park wrote the facts","Lily Park made the pictures; Sam Green wrote the facts","Sam Green did both jobs"], 1),
   }, [
-    "A new true book says on its cover: by Sam Green, pictures by Lily Park. One step at a time: I show one, then you try one.",
-    "A new true book says on its cover: by Sam Green, pictures by Lily Park. Point to it or say one word.",
-    "A new true book says on its cover: by Sam Green, pictures by Lily Park. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, a new true book says on its cover: by Sam Green, pictures by Lily Park. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A new true book says on its cover: by Sam Green, pictures by Lily Park. Which person made the pictures, and which person wrote the facts? One step at a time: I show one, then you try one.",
+    "A new true book says on its cover: by Sam Green, pictures by Lily Park. Which person made the pictures, and which person wrote the facts? Point to it or say one word.",
+    "A new true book says on its cover: by Sam Green, pictures by Lily Park. Which person made the pictures, and which person wrote the facts? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, a new true book says on its cover: by Sam Green, pictures by Lily Park. Which person made the pictures, and which person wrote the facts? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-reteach", title: "Who made this information book: another way in",
@@ -3214,10 +3214,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-6","steps"],
     prompt: "Let's hold the two job cards and listen for the clue words. The pencil card means writes the words. The camera card means makes the pictures. I read the cover slowly: by Maria Lopez. The little word by comes before the writer, so hold up the pencil card for Maria Lopez. Photographs by Ken Ito. The word photographs means pictures, so hold up the camera card for Ken Ito. Now open to the ladybug page. Touch the words. Whose card? Pencil. Touch the photo. Whose card? Camera. Now you hold up the right card when I touch the ant photo.",
   }, [
-    "Let's hold the two job cards and listen for the clue words. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold the two job cards and listen for the clue words. Watch and listen; point to what I name.",
-    "Let's hold the two job cards and listen for the clue words. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold the two job cards and listen for the clue words. The pencil card means writes the words. The camera card means makes the pictures. I read the cover slowly: by Maria Lopez. The little word by comes before the writer, so hold up the pencil card for Maria Lopez. Photographs by Ken Ito. The word photographs means pictures, so hold up the camera card for Ken Ito. Now open to the ladybug page. Touch the words. Whose card? Pencil. Touch the photo. Whose card? Camera. Now you hold up the right card when I touch the ant photo. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold the two job cards and listen for the clue words. The pencil card means writes the words. The camera card means makes the pictures. I read the cover slowly: by Maria Lopez. The little word by comes before the writer, so hold up the pencil card for Maria Lopez. Photographs by Ken Ito. The word photographs means pictures, so hold up the camera card for Ken Ito. Now open to the ladybug page. Touch the words. Whose card? Pencil. Touch the photo. Whose card? Camera. Now you hold up the right card when I touch the ant photo. Watch and listen; point to what I name.",
+    "Let's hold the two job cards and listen for the clue words. The pencil card means writes the words. The camera card means makes the pictures. I read the cover slowly: by Maria Lopez. The little word by comes before the writer, so hold up the pencil card for Maria Lopez. Photographs by Ken Ito. The word photographs means pictures, so hold up the camera card for Ken Ito. Now open to the ladybug page. Touch the words. Whose card? Pencil. Touch the photo. Whose card? Camera. Now you hold up the right card when I touch the ant photo. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold the two job cards and listen for the clue words. The pencil card means writes the words. The camera card means makes the pictures. I read the cover slowly: by Maria Lopez. The little word by comes before the writer, so hold up the pencil card for Maria Lopez. Photographs by Ken Ito. The word photographs means pictures, so hold up the camera card for Ken Ito. Now open to the ladybug page. Touch the words. Whose card? Pencil. Touch the photo. Whose card? Camera. Now you hold up the right card when I touch the ant photo.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-transfer", title: "Who made this information book: in the science corner",
@@ -3227,10 +3227,10 @@ const activities: Activity[] = [
     prompt: "In the science corner there is a weather book. The title page says: written by Omar Haddad, illustrated by Jen Wu. Who drew the picture of the lightning, and who wrote the fact that thunder comes after lightning?",
     choices: kChoices(["Jen Wu drew it; Omar Haddad wrote the fact","Omar Haddad drew it; Jen Wu wrote the fact","Nobody drew it; the book has no pictures"], 0),
   }, [
-    "In the science corner there is a weather book. One step at a time: I show one, then you try one.",
-    "In the science corner there is a weather book. Point to it or say one word.",
-    "In the science corner there is a weather book. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, in the science corner there is a weather book. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the science corner there is a weather book. The title page says: written by Omar Haddad, illustrated by Jen Wu. Who drew the picture of the lightning, and who wrote the fact that thunder comes after lightning? One step at a time: I show one, then you try one.",
+    "In the science corner there is a weather book. The title page says: written by Omar Haddad, illustrated by Jen Wu. Who drew the picture of the lightning, and who wrote the fact that thunder comes after lightning? Point to it or say one word.",
+    "In the science corner there is a weather book. The title page says: written by Omar Haddad, illustrated by Jen Wu. Who drew the picture of the lightning, and who wrote the fact that thunder comes after lightning? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, in the science corner there is a weather book. The title page says: written by Omar Haddad, illustrated by Jen Wu. Who drew the picture of the lightning, and who wrote the fact that thunder comes after lightning? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-6-show", title: "Who made this information book: show what you know",
@@ -3240,10 +3240,10 @@ const activities: Activity[] = [
     choices: kChoices(["Pencil to Ken Ito, camera to Maria Lopez","Pencil to Maria Lopez, camera to Ken Ito","Both cards to Ken Ito"], 1),
     rubric: kRubric("pointed to the author's and photographer's names and told which person wrote the facts and which made the pictures", "Points to the title instead of the names and gives both cards to one person or at random.", "Points to the names and places one card correctly, and places the second after the adult repeats the clue word photographs.", "Points to both names as read and places the pencil and camera cards with the right people without any clue repeated."),
   }, [
-    "Point to the two names on the cover of Bugs Up Close while I read them. One step at a time: I show one, then you try one.",
-    "Point to the two names on the cover of Bugs Up Close while I read them. Point to it or say one word.",
-    "Point to the two names on the cover of Bugs Up Close while I read them. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, point to the two names on the cover of Bugs Up Close while I read them. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Point to the two names on the cover of Bugs Up Close while I read them. Then give the pencil card to the person who wrote the facts and the camera card to the person who made the photos. Which answer shows what you did? One step at a time: I show one, then you try one.",
+    "Point to the two names on the cover of Bugs Up Close while I read them. Then give the pencil card to the person who wrote the facts and the camera card to the person who made the photos. Which answer shows what you did? Point to it or say one word.",
+    "Point to the two names on the cover of Bugs Up Close while I read them. Then give the pencil card to the person who wrote the facts and the camera card to the person who made the photos. Which answer shows what you did? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book Bugs Up Close (words by Maria Lopez, photographs by Ken Ito) and two job cards: pencil and camera on the table, point to the two names on the cover of Bugs Up Close while I read them. Then give the pencil card to the person who wrote the facts and the camera card to the person who made the photos. Which answer shows what you did? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-instruction", title: "What the picture teaches: watch and listen",
@@ -3251,10 +3251,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-7","steps"],
     prompt: "In a true book, the photo shows the very thing the words tell about. I open On the Farm and read: The hen sits on her eggs to keep them warm. Now I look at the photo. I see a barn, a fence, a water dish and a hen sitting in straw with eggs peeking out under her. The sentence was about the hen and her eggs, so I point to the hen on the eggs, not the fence or the dish. The picture teaches the same fact the words teach. When I hear a sentence, I find the part of the photo that shows it.",
   }, [
-    "In a true book, the photo shows the very thing the words tell about. One idea at a time: I show one example, then we look at it again together.",
-    "In a true book, the photo shows the very thing the words tell about. Watch and listen; point to what I name.",
-    "In a true book, the photo shows the very thing the words tell about. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "In a true book, the photo shows the very thing the words tell about. I open On the Farm and read: The hen sits on her eggs to keep them warm. Now I look at the photo. I see a barn, a fence, a water dish and a hen sitting in straw with eggs peeking out under her. The sentence was about the hen and her eggs, so I point to the hen on the eggs, not the fence or the dish. The picture teaches the same fact the words teach. When I hear a sentence, I find the part of the photo that shows it. One idea at a time: I show one example, then we look at it again together.",
+    "In a true book, the photo shows the very thing the words tell about. I open On the Farm and read: The hen sits on her eggs to keep them warm. Now I look at the photo. I see a barn, a fence, a water dish and a hen sitting in straw with eggs peeking out under her. The sentence was about the hen and her eggs, so I point to the hen on the eggs, not the fence or the dish. The picture teaches the same fact the words teach. When I hear a sentence, I find the part of the photo that shows it. Watch and listen; point to what I name.",
+    "In a true book, the photo shows the very thing the words tell about. I open On the Farm and read: The hen sits on her eggs to keep them warm. Now I look at the photo. I see a barn, a fence, a water dish and a hen sitting in straw with eggs peeking out under her. The sentence was about the hen and her eggs, so I point to the hen on the eggs, not the fence or the dish. The picture teaches the same fact the words teach. When I hear a sentence, I find the part of the photo that shows it. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: In a true book, the photo shows the very thing the words tell about. I open On the Farm and read: The hen sits on her eggs to keep them warm. Now I look at the photo. I see a barn, a fence, a water dish and a hen sitting in straw with eggs peeking out under her. The sentence was about the hen and her eggs, so I point to the hen on the eggs, not the fence or the dish. The picture teaches the same fact the words teach. When I hear a sentence, I find the part of the photo that shows it.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-guided", title: "What the picture teaches: try it together",
@@ -3263,10 +3263,10 @@ const activities: Activity[] = [
     prompt: "I read: The cow eats grass in the field. The photo shows a red barn, a wooden fence and a brown cow with its head down in the grass. Which part of the photo is this sentence about? Hint: Listen for the animal in the sentence. Find that animal in the photo and look at what it is doing.",
     choices: kChoices(["The red barn","The brown cow with its head in the grass","The wooden fence"], 1),
   }, [
-    "I read: The cow eats grass in the field. One step at a time: I show one, then you try one.",
-    "I read: The cow eats grass in the field. Point to it or say one word.",
-    "I read: The cow eats grass in the field. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i read: The cow eats grass in the field. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: The cow eats grass in the field. The photo shows a red barn, a wooden fence and a brown cow with its head down in the grass. Which part of the photo is this sentence about? One step at a time: I show one, then you try one.",
+    "I read: The cow eats grass in the field. The photo shows a red barn, a wooden fence and a brown cow with its head down in the grass. Which part of the photo is this sentence about? Point to it or say one word.",
+    "I read: The cow eats grass in the field. The photo shows a red barn, a wooden fence and a brown cow with its head down in the grass. Which part of the photo is this sentence about? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i read: The cow eats grass in the field. The photo shows a red barn, a wooden fence and a brown cow with its head down in the grass. Which part of the photo is this sentence about? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-independent", title: "What the picture teaches: your turn",
@@ -3275,10 +3275,10 @@ const activities: Activity[] = [
     prompt: "I read: The pig rolls in the mud to stay cool. In the photo there is a pig in a muddy puddle, a tractor and a tree. Which part of the photo shows the fact I just read?",
     choices: kChoices(["The tractor","The tree","The pig in the muddy puddle"], 2),
   }, [
-    "I read: The pig rolls in the mud to stay cool. One step at a time: I show one, then you try one.",
-    "I read: The pig rolls in the mud to stay cool. Point to it or say one word.",
-    "I read: The pig rolls in the mud to stay cool. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i read: The pig rolls in the mud to stay cool. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: The pig rolls in the mud to stay cool. In the photo there is a pig in a muddy puddle, a tractor and a tree. Which part of the photo shows the fact I just read? One step at a time: I show one, then you try one.",
+    "I read: The pig rolls in the mud to stay cool. In the photo there is a pig in a muddy puddle, a tractor and a tree. Which part of the photo shows the fact I just read? Point to it or say one word.",
+    "I read: The pig rolls in the mud to stay cool. In the photo there is a pig in a muddy puddle, a tractor and a tree. Which part of the photo shows the fact I just read? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i read: The pig rolls in the mud to stay cool. In the photo there is a pig in a muddy puddle, a tractor and a tree. Which part of the photo shows the fact I just read? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-match", title: "What the picture teaches: match them up",
@@ -3304,10 +3304,10 @@ const activities: Activity[] = [
     prompt: "I read: The farmer collects the eggs in a basket. The photo shows a farmer holding a basket, a hen, a dog and a truck. Which part of the photo is the sentence about?",
     choices: kChoices(["The dog","The farmer holding the basket of eggs","The truck"], 1),
   }, [
-    "I read: The farmer collects the eggs in a basket. One step at a time: I show one, then you try one.",
-    "I read: The farmer collects the eggs in a basket. Point to it or say one word.",
-    "I read: The farmer collects the eggs in a basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i read: The farmer collects the eggs in a basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: The farmer collects the eggs in a basket. The photo shows a farmer holding a basket, a hen, a dog and a truck. Which part of the photo is the sentence about? One step at a time: I show one, then you try one.",
+    "I read: The farmer collects the eggs in a basket. The photo shows a farmer holding a basket, a hen, a dog and a truck. Which part of the photo is the sentence about? Point to it or say one word.",
+    "I read: The farmer collects the eggs in a basket. The photo shows a farmer holding a basket, a hen, a dog and a truck. Which part of the photo is the sentence about? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i read: The farmer collects the eggs in a basket. The photo shows a farmer holding a basket, a hen, a dog and a truck. Which part of the photo is the sentence about? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-reteach", title: "What the picture teaches: another way in",
@@ -3315,10 +3315,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-7","steps"],
     prompt: "Let's use a paper frame to find just the right part of the photo. Here is the sentence: The hen sits on her eggs. First, who is the sentence about? The hen. Hold the frame and slide it across the photo until a hen is inside the frame. Stop there. Now, what is the hen doing? Sitting on eggs. Can you see eggs under her inside the frame? Yes. That is the part the words are about. The frame helps us look at one thing at a time. Now you slide the frame to find the pig when I read the pig sentence.",
   }, [
-    "Let's use a paper frame to find just the right part of the photo. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use a paper frame to find just the right part of the photo. Watch and listen; point to what I name.",
-    "Let's use a paper frame to find just the right part of the photo. Watch the picture; point to or look at what I name.",
-    "show it with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use a paper frame to find just the right part of the photo. Here is the sentence: The hen sits on her eggs. First, who is the sentence about? The hen. Hold the frame and slide it across the photo until a hen is inside the frame. Stop there. Now, what is the hen doing? Sitting on eggs. Can you see eggs under her inside the frame? Yes. That is the part the words are about. The frame helps us look at one thing at a time. Now you slide the frame to find the pig when I read the pig sentence. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use a paper frame to find just the right part of the photo. Here is the sentence: The hen sits on her eggs. First, who is the sentence about? The hen. Hold the frame and slide it across the photo until a hen is inside the frame. Stop there. Now, what is the hen doing? Sitting on eggs. Can you see eggs under her inside the frame? Yes. That is the part the words are about. The frame helps us look at one thing at a time. Now you slide the frame to find the pig when I read the pig sentence. Watch and listen; point to what I name.",
+    "Let's use a paper frame to find just the right part of the photo. Here is the sentence: The hen sits on her eggs. First, who is the sentence about? The hen. Hold the frame and slide it across the photo until a hen is inside the frame. Stop there. Now, what is the hen doing? Sitting on eggs. Can you see eggs under her inside the frame? Yes. That is the part the words are about. The frame helps us look at one thing at a time. Now you slide the frame to find the pig when I read the pig sentence. Watch the picture; point to or look at what I name.",
+    "show it with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use a paper frame to find just the right part of the photo. Here is the sentence: The hen sits on her eggs. First, who is the sentence about? The hen. Hold the frame and slide it across the photo until a hen is inside the frame. Stop there. Now, what is the hen doing? Sitting on eggs. Can you see eggs under her inside the frame? Yes. That is the part the words are about. The frame helps us look at one thing at a time. Now you slide the frame to find the pig when I read the pig sentence.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-transfer", title: "What the picture teaches: at the zoo sign",
@@ -3328,10 +3328,10 @@ const activities: Activity[] = [
     prompt: "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. The photo shows a giraffe reaching into a tree, a rock and a water trough. Which part of the photo does the sign tell about?",
     choices: kChoices(["The giraffe's tongue reaching the leaves","The rock","The water trough"], 0),
   }, [
-    "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. One step at a time: I show one, then you try one.",
-    "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. Point to it or say one word.",
-    "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, at the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. The photo shows a giraffe reaching into a tree, a rock and a water trough. Which part of the photo does the sign tell about? One step at a time: I show one, then you try one.",
+    "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. The photo shows a giraffe reaching into a tree, a rock and a water trough. Which part of the photo does the sign tell about? Point to it or say one word.",
+    "At the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. The photo shows a giraffe reaching into a tree, a rock and a water trough. Which part of the photo does the sign tell about? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, at the zoo, a sign with a photo says: The giraffe uses its long tongue to pull leaves from high branches. The photo shows a giraffe reaching into a tree, a rock and a water trough. Which part of the photo does the sign tell about? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-7-show", title: "What the picture teaches: show what you know",
@@ -3341,10 +3341,10 @@ const activities: Activity[] = [
     choices: kChoices(["The sheep being clipped","The barn door","The bucket by the fence"], 0),
     rubric: kRubric("pointed to the part of a photo that the sentence just read is about and matched the picture to the fact it illustrates", "Points to the biggest or brightest thing in the photo whatever the sentence says.", "Points to the sheep after the adult repeats who the sentence is about, and matches the photo to its fact with that help.", "Points to the sheep being clipped right after the sentence and matches the photo to its fact without a repeat."),
   }, [
-    "I will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. One step at a time: I show one, then you try one.",
-    "I will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Point to it or say one word.",
-    "I will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Point to the part of the photo this sentence is about, then match the photo to its fact. Which part did you point to? One step at a time: I show one, then you try one.",
+    "I will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Point to the part of the photo this sentence is about, then match the photo to its fact. Which part did you point to? Point to it or say one word.",
+    "I will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Point to the part of the photo this sentence is about, then match the photo to its fact. Which part did you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the photo book On the Farm and three fact strips the adult reads (hen, pig, sheep) on the table, i will read one sentence from On the Farm: The sheep is clipped so its wool can be made into yarn. Point to the part of the photo this sentence is about, then match the photo to its fact. Which part did you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-instruction", title: "Why the author says so: watch and listen",
@@ -3352,10 +3352,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-8","steps"],
     prompt: "When a true book tells us to do something or that something is true, the writer usually tells us why. I read this page of Keep Your Body Healthy: You should wash your hands before you eat. Then the page says: Germs on your hands can make you sick. The first part is the point, what the writer wants us to know. The second part is the reason, why. I hold up my because card: Wash your hands because germs can make you sick. The photo shows soapy hands at a sink. The reason is right there on the same page, so I can point to it.",
   }, [
-    "When a true book tells us to do something or that something is true, the writer usually tells us why. One idea at a time: I show one example, then we look at it again together.",
-    "When a true book tells us to do something or that something is true, the writer usually tells us why. Watch and listen; point to what I name.",
-    "When a true book tells us to do something or that something is true, the writer usually tells us why. Watch the picture; point to or look at what I name.",
-    "show it with the real the true book Keep Your Body Healthy and a because card the adult holds up while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When a true book tells us to do something or that something is true, the writer usually tells us why. I read this page of Keep Your Body Healthy: You should wash your hands before you eat. Then the page says: Germs on your hands can make you sick. The first part is the point, what the writer wants us to know. The second part is the reason, why. I hold up my because card: Wash your hands because germs can make you sick. The photo shows soapy hands at a sink. The reason is right there on the same page, so I can point to it. One idea at a time: I show one example, then we look at it again together.",
+    "When a true book tells us to do something or that something is true, the writer usually tells us why. I read this page of Keep Your Body Healthy: You should wash your hands before you eat. Then the page says: Germs on your hands can make you sick. The first part is the point, what the writer wants us to know. The second part is the reason, why. I hold up my because card: Wash your hands because germs can make you sick. The photo shows soapy hands at a sink. The reason is right there on the same page, so I can point to it. Watch and listen; point to what I name.",
+    "When a true book tells us to do something or that something is true, the writer usually tells us why. I read this page of Keep Your Body Healthy: You should wash your hands before you eat. Then the page says: Germs on your hands can make you sick. The first part is the point, what the writer wants us to know. The second part is the reason, why. I hold up my because card: Wash your hands because germs can make you sick. The photo shows soapy hands at a sink. The reason is right there on the same page, so I can point to it. Watch the picture; point to or look at what I name.",
+    "show it with the real the true book Keep Your Body Healthy and a because card the adult holds up while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When a true book tells us to do something or that something is true, the writer usually tells us why. I read this page of Keep Your Body Healthy: You should wash your hands before you eat. Then the page says: Germs on your hands can make you sick. The first part is the point, what the writer wants us to know. The second part is the reason, why. I hold up my because card: Wash your hands because germs can make you sick. The photo shows soapy hands at a sink. The reason is right there on the same page, so I can point to it.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-guided", title: "Why the author says so: try it together",
@@ -3364,10 +3364,10 @@ const activities: Activity[] = [
     prompt: "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? Hint: Hold the because card. Wear a helmet because... which words finish that?.",
     choices: kChoices(["A helmet keeps your head safe if you fall","Wear a helmet when you ride your bike","Bikes have two wheels"], 0),
   }, [
-    "The book says: Wear a helmet when you ride your bike. One step at a time: I show one, then you try one.",
-    "The book says: Wear a helmet when you ride your bike. Point to it or say one word.",
-    "The book says: Wear a helmet when you ride your bike. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, the book says: Wear a helmet when you ride your bike. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? One step at a time: I show one, then you try one.",
+    "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? Point to it or say one word.",
+    "The book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, the book says: Wear a helmet when you ride your bike. Then it says: A helmet keeps your head safe if you fall. Which part is the reason the writer gives? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-independent", title: "Why the author says so: your turn",
@@ -3376,10 +3376,10 @@ const activities: Activity[] = [
     prompt: "A page in a bear book says: Bears sleep all winter. Then it says: There is very little food for them in the cold months. Why do bears sleep all winter, according to the book?",
     choices: kChoices(["Because they like the snow","Because there is very little food in winter","Because the book is about bears"], 1),
   }, [
-    "A page in a bear book says: Bears sleep all winter. One step at a time: I show one, then you try one.",
-    "A page in a bear book says: Bears sleep all winter. Point to it or say one word.",
-    "A page in a bear book says: Bears sleep all winter. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, a page in a bear book says: Bears sleep all winter. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A page in a bear book says: Bears sleep all winter. Then it says: There is very little food for them in the cold months. Why do bears sleep all winter, according to the book? One step at a time: I show one, then you try one.",
+    "A page in a bear book says: Bears sleep all winter. Then it says: There is very little food for them in the cold months. Why do bears sleep all winter, according to the book? Point to it or say one word.",
+    "A page in a bear book says: Bears sleep all winter. Then it says: There is very little food for them in the cold months. Why do bears sleep all winter, according to the book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, a page in a bear book says: Bears sleep all winter. Then it says: There is very little food for them in the cold months. Why do bears sleep all winter, according to the book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-match", title: "Why the author says so: match them up",
@@ -3404,10 +3404,10 @@ const activities: Activity[] = [
     prompt: "The book says: Go to bed early on school nights. Where in the book would you point to show how the writer backs that up?",
     choices: kChoices(["The page with a sleeping child and the words Sleep helps your brain learn","The front cover with the book's name","The page about washing hands"], 0),
   }, [
-    "The book says: Go to bed early on school nights. One step at a time: I show one, then you try one.",
-    "The book says: Go to bed early on school nights. Point to it or say one word.",
-    "The book says: Go to bed early on school nights. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, the book says: Go to bed early on school nights. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The book says: Go to bed early on school nights. Where in the book would you point to show how the writer backs that up? One step at a time: I show one, then you try one.",
+    "The book says: Go to bed early on school nights. Where in the book would you point to show how the writer backs that up? Point to it or say one word.",
+    "The book says: Go to bed early on school nights. Where in the book would you point to show how the writer backs that up? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, the book says: Go to bed early on school nights. Where in the book would you point to show how the writer backs that up? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-reteach", title: "Why the author says so: another way in",
@@ -3415,10 +3415,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-8","steps"],
     prompt: "Let's play point and reason with our two hands. Left hand is the point, right hand is the reason. I read: Wash your hands. Tap your left hand. Now the next words: Germs can make you sick. Tap your right hand. Put them together: wash your hands, because, germs can make you sick. The reason always answers the question why. Try it on the helmet page: I read the point, you tap left. I read the reason, you tap right. Now you tell me the reason the book gives for brushing your teeth.",
   }, [
-    "Let's play point and reason with our two hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's play point and reason with our two hands. Watch and listen; point to what I name.",
-    "Let's play point and reason with our two hands. Watch the picture; point to or look at what I name.",
-    "show it with the real the true book Keep Your Body Healthy and a because card the adult holds up while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's play point and reason with our two hands. Left hand is the point, right hand is the reason. I read: Wash your hands. Tap your left hand. Now the next words: Germs can make you sick. Tap your right hand. Put them together: wash your hands, because, germs can make you sick. The reason always answers the question why. Try it on the helmet page: I read the point, you tap left. I read the reason, you tap right. Now you tell me the reason the book gives for brushing your teeth. One idea at a time: I show one example, then we look at it again together.",
+    "Let's play point and reason with our two hands. Left hand is the point, right hand is the reason. I read: Wash your hands. Tap your left hand. Now the next words: Germs can make you sick. Tap your right hand. Put them together: wash your hands, because, germs can make you sick. The reason always answers the question why. Try it on the helmet page: I read the point, you tap left. I read the reason, you tap right. Now you tell me the reason the book gives for brushing your teeth. Watch and listen; point to what I name.",
+    "Let's play point and reason with our two hands. Left hand is the point, right hand is the reason. I read: Wash your hands. Tap your left hand. Now the next words: Germs can make you sick. Tap your right hand. Put them together: wash your hands, because, germs can make you sick. The reason always answers the question why. Try it on the helmet page: I read the point, you tap left. I read the reason, you tap right. Now you tell me the reason the book gives for brushing your teeth. Watch the picture; point to or look at what I name.",
+    "show it with the real the true book Keep Your Body Healthy and a because card the adult holds up while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's play point and reason with our two hands. Left hand is the point, right hand is the reason. I read: Wash your hands. Tap your left hand. Now the next words: Germs can make you sick. Tap your right hand. Put them together: wash your hands, because, germs can make you sick. The reason always answers the question why. Try it on the helmet page: I read the point, you tap left. I read the reason, you tap right. Now you tell me the reason the book gives for brushing your teeth.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-transfer", title: "Why the author says so: at the crosswalk poster",
@@ -3428,10 +3428,10 @@ const activities: Activity[] = [
     prompt: "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Under it the poster says: Cars cannot always see small children. Which part is the reason the poster gives?",
     choices: kChoices(["Hold a grown-up's hand when you cross","Cars cannot always see small children","The poster is yellow"], 1),
   }, [
-    "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. One step at a time: I show one, then you try one.",
-    "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Point to it or say one word.",
-    "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, at the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Under it the poster says: Cars cannot always see small children. Which part is the reason the poster gives? One step at a time: I show one, then you try one.",
+    "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Under it the poster says: Cars cannot always see small children. Which part is the reason the poster gives? Point to it or say one word.",
+    "At the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Under it the poster says: Cars cannot always see small children. Which part is the reason the poster gives? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, at the crosswalk there is a poster that says: Hold a grown-up's hand when you cross. Under it the poster says: Cars cannot always see small children. Which part is the reason the poster gives? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-8-show", title: "Why the author says so: show what you know",
@@ -3441,10 +3441,10 @@ const activities: Activity[] = [
     choices: kChoices(["Fruits taste sweet","They give your body what it needs to grow strong","You should eat them at lunch"], 1),
     rubric: kRubric("told or selected the reason the author gives for a point and pointed to where in the book the point is backed up", "Repeats the point itself when asked for the reason and points to the cover or an unrelated page.", "Taps the reason after the adult says because and waits, and finds the page with a page number cue.", "Taps the reason and points to the page with the sentence and picture on their own, without the because cue."),
   }, [
-    "I read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. One step at a time: I show one, then you try one.",
-    "I read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. Point to it or say one word.",
-    "I read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, i read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. They give your body what it needs to grow strong. Tell me or tap the reason the writer gives, then point to the page where it says so. One step at a time: I show one, then you try one.",
+    "I read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. They give your body what it needs to grow strong. Tell me or tap the reason the writer gives, then point to the page where it says so. Point to it or say one word.",
+    "I read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. They give your body what it needs to grow strong. Tell me or tap the reason the writer gives, then point to the page where it says so. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the true book Keep Your Body Healthy and a because card the adult holds up on the table, i read this page of Keep Your Body Healthy: Eat fruits and vegetables every day. They give your body what it needs to grow strong. Tell me or tap the reason the writer gives, then point to the page where it says so. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-9-instruction", title: "Two books about one topic: watch and listen",
@@ -3452,10 +3452,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-9","steps"],
     prompt: "Sometimes two true books are about the same thing. These two books are both about dogs. The photo book told us dogs need walks every day, dogs bark, and some dogs herd sheep. The drawing book told us dogs need walks every day and dogs wag their tails when they are happy. Here is my mat: the middle part says both books, the left part says only the photo book, the right part says only the drawing book. Dogs need walks was in both books, so that card goes in the middle. Dogs herd sheep was only in the photo book, so it goes on the left. Finding what is the same and what is different helps us learn more.",
   }, [
-    "Sometimes two true books are about the same thing. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes two true books are about the same thing. Watch and listen; point to what I name.",
-    "Sometimes two true books are about the same thing. Watch the picture; point to or look at what I name.",
-    "show it with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes two true books are about the same thing. These two books are both about dogs. The photo book told us dogs need walks every day, dogs bark, and some dogs herd sheep. The drawing book told us dogs need walks every day and dogs wag their tails when they are happy. Here is my mat: the middle part says both books, the left part says only the photo book, the right part says only the drawing book. Dogs need walks was in both books, so that card goes in the middle. Dogs herd sheep was only in the photo book, so it goes on the left. Finding what is the same and what is different helps us learn more. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes two true books are about the same thing. These two books are both about dogs. The photo book told us dogs need walks every day, dogs bark, and some dogs herd sheep. The drawing book told us dogs need walks every day and dogs wag their tails when they are happy. Here is my mat: the middle part says both books, the left part says only the photo book, the right part says only the drawing book. Dogs need walks was in both books, so that card goes in the middle. Dogs herd sheep was only in the photo book, so it goes on the left. Finding what is the same and what is different helps us learn more. Watch and listen; point to what I name.",
+    "Sometimes two true books are about the same thing. These two books are both about dogs. The photo book told us dogs need walks every day, dogs bark, and some dogs herd sheep. The drawing book told us dogs need walks every day and dogs wag their tails when they are happy. Here is my mat: the middle part says both books, the left part says only the photo book, the right part says only the drawing book. Dogs need walks was in both books, so that card goes in the middle. Dogs herd sheep was only in the photo book, so it goes on the left. Finding what is the same and what is different helps us learn more. Watch the picture; point to or look at what I name.",
+    "show it with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes two true books are about the same thing. These two books are both about dogs. The photo book told us dogs need walks every day, dogs bark, and some dogs herd sheep. The drawing book told us dogs need walks every day and dogs wag their tails when they are happy. Here is my mat: the middle part says both books, the left part says only the photo book, the right part says only the drawing book. Dogs need walks was in both books, so that card goes in the middle. Dogs herd sheep was only in the photo book, so it goes on the left. Finding what is the same and what is different helps us learn more.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-9-guided", title: "Two books about one topic: try it together",
@@ -3464,10 +3464,10 @@ const activities: Activity[] = [
     prompt: "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? Hint: Think back: which fact did I read to you two times, once from each book?.",
     choices: kChoices(["Some dogs herd sheep","Dogs need walks every day","Dogs wag their tails when happy"], 1),
   }, [
-    "We read both dog books. One step at a time: I show one, then you try one.",
-    "We read both dog books. Point to it or say one word.",
-    "We read both dog books. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, we read both dog books. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? One step at a time: I show one, then you try one.",
+    "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? Point to it or say one word.",
+    "We read both dog books. Which fact did we hear in the photo book AND in the drawing book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, we read both dog books. Which fact did we hear in the photo book AND in the drawing book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-9-independent", title: "Two books about one topic: your turn",
@@ -3505,10 +3505,10 @@ const activities: Activity[] = [
     prompt: "Both dog books had a picture on the cover. The photo book showed a dog on a leash, and the drawing book also showed a dog on a leash. Where does the dog-on-a-leash picture card go on the mat?",
     choices: kChoices(["Only the photo book","Only the drawing book","Both books"], 2),
   }, [
-    "Both dog books had a picture on the cover. One step at a time: I show one, then you try one.",
-    "Both dog books had a picture on the cover. Point to it or say one word.",
-    "Both dog books had a picture on the cover. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, both dog books had a picture on the cover. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Both dog books had a picture on the cover. The photo book showed a dog on a leash, and the drawing book also showed a dog on a leash. Where does the dog-on-a-leash picture card go on the mat? One step at a time: I show one, then you try one.",
+    "Both dog books had a picture on the cover. The photo book showed a dog on a leash, and the drawing book also showed a dog on a leash. Where does the dog-on-a-leash picture card go on the mat? Point to it or say one word.",
+    "Both dog books had a picture on the cover. The photo book showed a dog on a leash, and the drawing book also showed a dog on a leash. Where does the dog-on-a-leash picture card go on the mat? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, both dog books had a picture on the cover. The photo book showed a dog on a leash, and the drawing book also showed a dog on a leash. Where does the dog-on-a-leash picture card go on the mat? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-9-reteach", title: "Two books about one topic: another way in",
@@ -3516,10 +3516,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-ri-9","steps"],
     prompt: "Let's check each card against one book at a time. Hold the card that says dogs need walks. Open the photo book. Did it say that? Yes, so put one finger up. Open the drawing book. Did it say that too? Yes, so put a second finger up. Two fingers means both books, so the card goes in the middle of the mat. Now hold the herd sheep card. Photo book, yes, one finger. Drawing book, no. One finger means only one book, so it goes on the photo book side. Now you check the wagging tail card with me.",
   }, [
-    "Let's check each card against one book at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's check each card against one book at a time. Watch and listen; point to what I name.",
-    "Let's check each card against one book at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's check each card against one book at a time. Hold the card that says dogs need walks. Open the photo book. Did it say that? Yes, so put one finger up. Open the drawing book. Did it say that too? Yes, so put a second finger up. Two fingers means both books, so the card goes in the middle of the mat. Now hold the herd sheep card. Photo book, yes, one finger. Drawing book, no. One finger means only one book, so it goes on the photo book side. Now you check the wagging tail card with me. One idea at a time: I show one example, then we look at it again together.",
+    "Let's check each card against one book at a time. Hold the card that says dogs need walks. Open the photo book. Did it say that? Yes, so put one finger up. Open the drawing book. Did it say that too? Yes, so put a second finger up. Two fingers means both books, so the card goes in the middle of the mat. Now hold the herd sheep card. Photo book, yes, one finger. Drawing book, no. One finger means only one book, so it goes on the photo book side. Now you check the wagging tail card with me. Watch and listen; point to what I name.",
+    "Let's check each card against one book at a time. Hold the card that says dogs need walks. Open the photo book. Did it say that? Yes, so put one finger up. Open the drawing book. Did it say that too? Yes, so put a second finger up. Two fingers means both books, so the card goes in the middle of the mat. Now hold the herd sheep card. Photo book, yes, one finger. Drawing book, no. One finger means only one book, so it goes on the photo book side. Now you check the wagging tail card with me. Watch the picture; point to or look at what I name.",
+    "show it with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's check each card against one book at a time. Hold the card that says dogs need walks. Open the photo book. Did it say that? Yes, so put one finger up. Open the drawing book. Did it say that too? Yes, so put a second finger up. Two fingers means both books, so the card goes in the middle of the mat. Now hold the herd sheep card. Photo book, yes, one finger. Drawing book, no. One finger means only one book, so it goes on the photo book side. Now you check the wagging tail card with me.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-9-transfer", title: "Two books about one topic: at the library",
@@ -3529,10 +3529,10 @@ const activities: Activity[] = [
     prompt: "At the library we read two true books about the moon. Both said the moon goes around Earth. Only the first said people have walked on the moon. Which fact goes in the middle of the mat, and which goes on one side?",
     choices: kChoices(["Moon goes around Earth in the middle; people walked on the moon on one side","People walked on the moon in the middle; moon goes around Earth on one side","Both facts go on the same side"], 0),
   }, [
-    "At the library we read two true books about the moon. One step at a time: I show one, then you try one.",
-    "At the library we read two true books about the moon. Point to it or say one word.",
-    "At the library we read two true books about the moon. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, at the library we read two true books about the moon. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the library we read two true books about the moon. Both said the moon goes around Earth. Only the first said people have walked on the moon. Which fact goes in the middle of the mat, and which goes on one side? One step at a time: I show one, then you try one.",
+    "At the library we read two true books about the moon. Both said the moon goes around Earth. Only the first said people have walked on the moon. Which fact goes in the middle of the mat, and which goes on one side? Point to it or say one word.",
+    "At the library we read two true books about the moon. Both said the moon goes around Earth. Only the first said people have walked on the moon. Which fact goes in the middle of the mat, and which goes on one side? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, at the library we read two true books about the moon. Both said the moon goes around Earth. Only the first said people have walked on the moon. Which fact goes in the middle of the mat, and which goes on one side? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-ri-9-show", title: "Two books about one topic: show what you know",
@@ -3542,10 +3542,10 @@ const activities: Activity[] = [
     choices: kChoices(["Walks in the middle; herd sheep on the photo side; wag tails on the drawing side","All three cards in the middle","Walks on the photo side; herd sheep in the middle; wag tails in the middle"], 0),
     rubric: kRubric("named or selected a fact both books share and one found in only one of them, sorting details onto a same-and-different mat", "Places all cards in one spot or sorts them by picture color rather than by which book said them.", "Puts the shared fact in the middle on their own and sorts the other two after the adult reopens each book.", "Places the shared fact in the middle and each single-book fact on its own side without reopening the books."),
   }, [
-    "Here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. One step at a time: I show one, then you try one.",
-    "Here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Point to it or say one word.",
-    "Here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Put each one on the mat. Which answer shows where the cards went? One step at a time: I show one, then you try one.",
+    "Here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Put each one on the mat. Which answer shows where the cards went? Point to it or say one word.",
+    "Here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Put each one on the mat. Which answer shows where the cards went? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two true books about dogs (one with photos, one with drawings), a same-and-different mat and six fact cards on the table, here are three fact cards from the two dog books: dogs need walks, dogs herd sheep, dogs wag their tails. Put each one on the mat. Which answer shows where the cards went? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-instruction", title: "Ask and answer questions about a story: watch and listen",
@@ -3553,10 +3553,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-1","steps"],
     prompt: "When we read a story, we can ask questions about it and find the answers. Listen to this part of Milo's Red Ball: Milo the kitten rolled his red ball too hard. It bounced off the step and disappeared under the porch. His sister Pip crawled under with him to look. Now I hold my question-mark card and ask a question: Who lost the ball? I look back at the story. Milo the kitten lost it. Where did the ball go? Under the porch. Questions start with who, what or where, and the story has the answers. I point to the picture of the porch to show my answer.",
   }, [
-    "When we read a story, we can ask questions about it and find the answers. One idea at a time: I show one example, then we look at it again together.",
-    "When we read a story, we can ask questions about it and find the answers. Watch and listen; point to what I name.",
-    "When we read a story, we can ask questions about it and find the answers. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we read a story, we can ask questions about it and find the answers. Listen to this part of Milo's Red Ball: Milo the kitten rolled his red ball too hard. It bounced off the step and disappeared under the porch. His sister Pip crawled under with him to look. Now I hold my question-mark card and ask a question: Who lost the ball? I look back at the story. Milo the kitten lost it. Where did the ball go? Under the porch. Questions start with who, what or where, and the story has the answers. I point to the picture of the porch to show my answer. One idea at a time: I show one example, then we look at it again together.",
+    "When we read a story, we can ask questions about it and find the answers. Listen to this part of Milo's Red Ball: Milo the kitten rolled his red ball too hard. It bounced off the step and disappeared under the porch. His sister Pip crawled under with him to look. Now I hold my question-mark card and ask a question: Who lost the ball? I look back at the story. Milo the kitten lost it. Where did the ball go? Under the porch. Questions start with who, what or where, and the story has the answers. I point to the picture of the porch to show my answer. Watch and listen; point to what I name.",
+    "When we read a story, we can ask questions about it and find the answers. Listen to this part of Milo's Red Ball: Milo the kitten rolled his red ball too hard. It bounced off the step and disappeared under the porch. His sister Pip crawled under with him to look. Now I hold my question-mark card and ask a question: Who lost the ball? I look back at the story. Milo the kitten lost it. Where did the ball go? Under the porch. Questions start with who, what or where, and the story has the answers. I point to the picture of the porch to show my answer. Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we read a story, we can ask questions about it and find the answers. Listen to this part of Milo's Red Ball: Milo the kitten rolled his red ball too hard. It bounced off the step and disappeared under the porch. His sister Pip crawled under with him to look. Now I hold my question-mark card and ask a question: Who lost the ball? I look back at the story. Milo the kitten lost it. Where did the ball go? Under the porch. Questions start with who, what or where, and the story has the answers. I point to the picture of the porch to show my answer.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-guided", title: "Ask and answer questions about a story: try it together",
@@ -3565,10 +3565,10 @@ const activities: Activity[] = [
     prompt: "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? Hint: A question asks something we can find in the story. Which one starts with who?.",
     choices: kChoices(["Who went under the porch with Milo?","I have a ball at my house.","Porches are made of wood."], 0),
   }, [
-    "I read: Pip crawled under the porch with Milo to look for the ball. One step at a time: I show one, then you try one.",
-    "I read: Pip crawled under the porch with Milo to look for the ball. Point to it or say one word.",
-    "I read: Pip crawled under the porch with Milo to look for the ball. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, i read: Pip crawled under the porch with Milo to look for the ball. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? One step at a time: I show one, then you try one.",
+    "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? Point to it or say one word.",
+    "I read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, i read: Pip crawled under the porch with Milo to look for the ball. Which of these is a question we can ask about this part of the story? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-independent", title: "Ask and answer questions about a story: your turn",
@@ -3577,10 +3577,10 @@ const activities: Activity[] = [
     prompt: "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. Now the question: Who lost the ball? Tap the picture.",
     choices: kChoices(["Pip the sister","Milo the kitten","The mail carrier"], 1),
   }, [
-    "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. One step at a time: I show one, then you try one.",
-    "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. Point to it or say one word.",
-    "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, listen again: Milo rolled his red ball too hard, and it bounced under the porch. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. Now the question: Who lost the ball? Tap the picture. One step at a time: I show one, then you try one.",
+    "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. Now the question: Who lost the ball? Tap the picture. Point to it or say one word.",
+    "Listen again: Milo rolled his red ball too hard, and it bounced under the porch. Now the question: Who lost the ball? Tap the picture. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, listen again: Milo rolled his red ball too hard, and it bounced under the porch. Now the question: Who lost the ball? Tap the picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-match", title: "Ask and answer questions about a story: match them up",
@@ -3606,10 +3606,10 @@ const activities: Activity[] = [
     prompt: "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Where was the ball hiding?",
     choices: kChoices(["In the kitchen sink","Behind a flower pot","Up in a tree"], 1),
   }, [
-    "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. One step at a time: I show one, then you try one.",
-    "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Point to it or say one word.",
-    "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, the story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Where was the ball hiding? One step at a time: I show one, then you try one.",
+    "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Where was the ball hiding? Point to it or say one word.",
+    "The story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Where was the ball hiding? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, the story ends: Pip found the ball behind a flower pot and rolled it back to Milo. Where was the ball hiding? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-reteach", title: "Ask and answer questions about a story: another way in",
@@ -3617,10 +3617,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-1","steps"],
     prompt: "Let's use the three story pictures and one question at a time. Picture one shows Milo rolling the ball. I ask: Who is rolling the ball? Touch Milo. Picture two shows the ball under the porch. I ask: Where is the ball? Touch the porch. Picture three shows Pip with the ball by the flower pot. I ask: What did Pip do? Touch Pip holding the ball. Every question has a picture that answers it. Now hold the question-mark card and ask me one question about picture two.",
   }, [
-    "Let's use the three story pictures and one question at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the three story pictures and one question at a time. Watch and listen; point to what I name.",
-    "Let's use the three story pictures and one question at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the three story pictures and one question at a time. Picture one shows Milo rolling the ball. I ask: Who is rolling the ball? Touch Milo. Picture two shows the ball under the porch. I ask: Where is the ball? Touch the porch. Picture three shows Pip with the ball by the flower pot. I ask: What did Pip do? Touch Pip holding the ball. Every question has a picture that answers it. Now hold the question-mark card and ask me one question about picture two. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the three story pictures and one question at a time. Picture one shows Milo rolling the ball. I ask: Who is rolling the ball? Touch Milo. Picture two shows the ball under the porch. I ask: Where is the ball? Touch the porch. Picture three shows Pip with the ball by the flower pot. I ask: What did Pip do? Touch Pip holding the ball. Every question has a picture that answers it. Now hold the question-mark card and ask me one question about picture two. Watch and listen; point to what I name.",
+    "Let's use the three story pictures and one question at a time. Picture one shows Milo rolling the ball. I ask: Who is rolling the ball? Touch Milo. Picture two shows the ball under the porch. I ask: Where is the ball? Touch the porch. Picture three shows Pip with the ball by the flower pot. I ask: What did Pip do? Touch Pip holding the ball. Every question has a picture that answers it. Now hold the question-mark card and ask me one question about picture two. Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the three story pictures and one question at a time. Picture one shows Milo rolling the ball. I ask: Who is rolling the ball? Touch Milo. Picture two shows the ball under the porch. I ask: Where is the ball? Touch the porch. Picture three shows Pip with the ball by the flower pot. I ask: What did Pip do? Touch Pip holding the ball. Every question has a picture that answers it. Now hold the question-mark card and ask me one question about picture two.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-transfer", title: "Ask and answer questions about a story: at bedtime",
@@ -3630,10 +3630,10 @@ const activities: Activity[] = [
     prompt: "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Which question could you ask, and what is the answer from the story?",
     choices: kChoices(["Where did Nora hide the acorn? In a hollow log.","What time is it? Bedtime.","Who is reading? Daddy."], 0),
   }, [
-    "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. One step at a time: I show one, then you try one.",
-    "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Point to it or say one word.",
-    "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, at bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Which question could you ask, and what is the answer from the story? One step at a time: I show one, then you try one.",
+    "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Which question could you ask, and what is the answer from the story? Point to it or say one word.",
+    "At bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Which question could you ask, and what is the answer from the story? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, at bedtime you hear a new story: Nora the fox hid her acorn in a hollow log so the squirrels would not take it. Which question could you ask, and what is the answer from the story? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-1-show", title: "Ask and answer questions about a story: show what you know",
@@ -3643,10 +3643,10 @@ const activities: Activity[] = [
     choices: kChoices(["On the porch step","Under the bed","In the garden shed"], 0),
     rubric: kRubric("asked a question about a story and answered a who, what or where question about a key detail by speaking, signing or pointing", "Tells something about their own day when asked to ask a question and points to any picture for the answer.", "Answers where Milo and Pip sat, and asks a question only after the adult supplies the first word, such as who or what.", "Asks a who, what or where question about the page and taps the porch step without any starter word from the adult."),
   }, [
-    "I will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. One step at a time: I show one, then you try one.",
-    "I will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Point to it or say one word.",
-    "I will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, i will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Hold up the question-mark card and ask me one question about it. Then answer mine: Where did Milo and Pip sit? One step at a time: I show one, then you try one.",
+    "I will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Hold up the question-mark card and ask me one question about it. Then answer mine: Where did Milo and Pip sit? Point to it or say one word.",
+    "I will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Hold up the question-mark card and ask me one question about it. Then answer mine: Where did Milo and Pip sit? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Milo's Red Ball, a question-mark card and three story picture cards on the table, i will read a page of Milo's Red Ball: Milo and Pip climbed up onto the porch step and shared a bowl of milk. Hold up the question-mark card and ask me one question about it. Then answer mine: Where did Milo and Pip sit? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-instruction", title: "Join in story time: watch and listen",
@@ -3654,10 +3654,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-10","steps"],
     prompt: "At story time, we all read together and everyone has a job. Today's story is The Little Red Hen. The hen asks the same question many times: Who will help me plant the wheat? And the cat, the dog and the duck always answer the same way: Not I! When I point to the animals, the whole group says Not I! together. A friend turns the big pages. When the hen bakes the bread, we point to the bread. We are reading this story to find out if anyone will help the hen. Joining in and knowing what is happening is how we share a story as a group.",
   }, [
-    "At story time, we all read together and everyone has a job. One idea at a time: I show one example, then we look at it again together.",
-    "At story time, we all read together and everyone has a job. Watch and listen; point to what I name.",
-    "At story time, we all read together and everyone has a job. Watch the picture; point to or look at what I name.",
-    "show it with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "At story time, we all read together and everyone has a job. Today's story is The Little Red Hen. The hen asks the same question many times: Who will help me plant the wheat? And the cat, the dog and the duck always answer the same way: Not I! When I point to the animals, the whole group says Not I! together. A friend turns the big pages. When the hen bakes the bread, we point to the bread. We are reading this story to find out if anyone will help the hen. Joining in and knowing what is happening is how we share a story as a group. One idea at a time: I show one example, then we look at it again together.",
+    "At story time, we all read together and everyone has a job. Today's story is The Little Red Hen. The hen asks the same question many times: Who will help me plant the wheat? And the cat, the dog and the duck always answer the same way: Not I! When I point to the animals, the whole group says Not I! together. A friend turns the big pages. When the hen bakes the bread, we point to the bread. We are reading this story to find out if anyone will help the hen. Joining in and knowing what is happening is how we share a story as a group. Watch and listen; point to what I name.",
+    "At story time, we all read together and everyone has a job. Today's story is The Little Red Hen. The hen asks the same question many times: Who will help me plant the wheat? And the cat, the dog and the duck always answer the same way: Not I! When I point to the animals, the whole group says Not I! together. A friend turns the big pages. When the hen bakes the bread, we point to the bread. We are reading this story to find out if anyone will help the hen. Joining in and knowing what is happening is how we share a story as a group. Watch the picture; point to or look at what I name.",
+    "show it with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: At story time, we all read together and everyone has a job. Today's story is The Little Red Hen. The hen asks the same question many times: Who will help me plant the wheat? And the cat, the dog and the duck always answer the same way: Not I! When I point to the animals, the whole group says Not I! together. A friend turns the big pages. When the hen bakes the bread, we point to the bread. We are reading this story to find out if anyone will help the hen. Joining in and knowing what is happening is how we share a story as a group.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-guided", title: "Join in story time: try it together",
@@ -3666,10 +3666,10 @@ const activities: Activity[] = [
     prompt: "I read: Who will help me cut the wheat? asked the Little Red Hen. Now I point to the cat, the dog and the duck. What does our group say for them? Hint: Remember what the lazy animals said last time the hen asked for help. Say it with me.",
     choices: kChoices(["Not I!","Yes, please!","Good morning!"], 0),
   }, [
-    "I read: Who will help me cut the wheat? One step at a time: I show one, then you try one.",
-    "I read: Who will help me cut the wheat? Point to it or say one word.",
-    "I read: Who will help me cut the wheat? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, i read: Who will help me cut the wheat? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: Who will help me cut the wheat? asked the Little Red Hen. Now I point to the cat, the dog and the duck. What does our group say for them? One step at a time: I show one, then you try one.",
+    "I read: Who will help me cut the wheat? asked the Little Red Hen. Now I point to the cat, the dog and the duck. What does our group say for them? Point to it or say one word.",
+    "I read: Who will help me cut the wheat? asked the Little Red Hen. Now I point to the cat, the dog and the duck. What does our group say for them? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, i read: Who will help me cut the wheat? asked the Little Red Hen. Now I point to the cat, the dog and the duck. What does our group say for them? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-independent", title: "Join in story time: your turn",
@@ -3678,10 +3678,10 @@ const activities: Activity[] = [
     prompt: "We are halfway through the book. The hen has planted the wheat and cut the wheat all by herself. Why are we reading this story together today?",
     choices: kChoices(["To learn to count to ten","To find out if anyone will finally help the hen","To learn the colors of the rainbow"], 1),
   }, [
-    "We are halfway through the book. One step at a time: I show one, then you try one.",
-    "We are halfway through the book. Point to it or say one word.",
-    "We are halfway through the book. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, we are halfway through the book. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are halfway through the book. The hen has planted the wheat and cut the wheat all by herself. Why are we reading this story together today? One step at a time: I show one, then you try one.",
+    "We are halfway through the book. The hen has planted the wheat and cut the wheat all by herself. Why are we reading this story together today? Point to it or say one word.",
+    "We are halfway through the book. The hen has planted the wheat and cut the wheat all by herself. Why are we reading this story together today? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, we are halfway through the book. The hen has planted the wheat and cut the wheat all by herself. Why are we reading this story together today? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-match", title: "Join in story time: match them up",
@@ -3706,10 +3706,10 @@ const activities: Activity[] = [
     prompt: "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. What is happening in the story right now?",
     choices: kChoices(["The hen is planting the seeds","The animals want to eat the bread the hen made","The hen is going to sleep"], 1),
   }, [
-    "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. One step at a time: I show one, then you try one.",
-    "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. Point to it or say one word.",
-    "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, i stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. What is happening in the story right now? One step at a time: I show one, then you try one.",
+    "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. What is happening in the story right now? Point to it or say one word.",
+    "I stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. What is happening in the story right now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, i stop at the page where the hen takes warm bread out of the oven and the cat, dog and duck come running. What is happening in the story right now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-reteach", title: "Join in story time: another way in",
@@ -3717,10 +3717,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-10","steps"],
     prompt: "Let's practice your one part with the wheat prop. When I hold up the wheat stalk, that is your signal that the hen is about to ask for help. Listen: Who will help me plant the wheat? Wheat stalk up, and you say Not I! Let's try the next page. Who will help me cut the wheat? Wheat stalk up. Not I! Now your second job: when I show the bread card, you point to the bread in the big book. Signal, say your part, point to the picture. Now you try the next page with me holding the wheat.",
   }, [
-    "Let's practice your one part with the wheat prop. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice your one part with the wheat prop. Watch and listen; point to what I name.",
-    "Let's practice your one part with the wheat prop. Watch the picture; point to or look at what I name.",
-    "show it with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice your one part with the wheat prop. When I hold up the wheat stalk, that is your signal that the hen is about to ask for help. Listen: Who will help me plant the wheat? Wheat stalk up, and you say Not I! Let's try the next page. Who will help me cut the wheat? Wheat stalk up. Not I! Now your second job: when I show the bread card, you point to the bread in the big book. Signal, say your part, point to the picture. Now you try the next page with me holding the wheat. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice your one part with the wheat prop. When I hold up the wheat stalk, that is your signal that the hen is about to ask for help. Listen: Who will help me plant the wheat? Wheat stalk up, and you say Not I! Let's try the next page. Who will help me cut the wheat? Wheat stalk up. Not I! Now your second job: when I show the bread card, you point to the bread in the big book. Signal, say your part, point to the picture. Now you try the next page with me holding the wheat. Watch and listen; point to what I name.",
+    "Let's practice your one part with the wheat prop. When I hold up the wheat stalk, that is your signal that the hen is about to ask for help. Listen: Who will help me plant the wheat? Wheat stalk up, and you say Not I! Let's try the next page. Who will help me cut the wheat? Wheat stalk up. Not I! Now your second job: when I show the bread card, you point to the bread in the big book. Signal, say your part, point to the picture. Now you try the next page with me holding the wheat. Watch the picture; point to or look at what I name.",
+    "show it with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice your one part with the wheat prop. When I hold up the wheat stalk, that is your signal that the hen is about to ask for help. Listen: Who will help me plant the wheat? Wheat stalk up, and you say Not I! Let's try the next page. Who will help me cut the wheat? Wheat stalk up. Not I! Now your second job: when I show the bread card, you point to the bread in the big book. Signal, say your part, point to the picture. Now you try the next page with me holding the wheat.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-transfer", title: "Join in story time: on the reading rug",
@@ -3730,10 +3730,10 @@ const activities: Activity[] = [
     prompt: "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. When I pause after Twinkle, twinkle, little..., what do you say to join in, and what is the poem about?",
     choices: kChoices(["Star; it is about a star shining at night","Car; it is about a race","Bear; it is about a picnic"], 0),
   }, [
-    "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. One step at a time: I show one, then you try one.",
-    "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. Point to it or say one word.",
-    "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, on the reading rug the group reads the poem Twinkle, Twinkle, Little Star. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. When I pause after Twinkle, twinkle, little..., what do you say to join in, and what is the poem about? One step at a time: I show one, then you try one.",
+    "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. When I pause after Twinkle, twinkle, little..., what do you say to join in, and what is the poem about? Point to it or say one word.",
+    "On the reading rug the group reads the poem Twinkle, Twinkle, Little Star. When I pause after Twinkle, twinkle, little..., what do you say to join in, and what is the poem about? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, on the reading rug the group reads the poem Twinkle, Twinkle, Little Star. When I pause after Twinkle, twinkle, little..., what do you say to join in, and what is the poem about? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-10-show", title: "Join in story time: show what you know",
@@ -3743,10 +3743,10 @@ const activities: Activity[] = [
     choices: kChoices(["The animals who did not help do not get any bread","The animals are planting more wheat","The hen is giving everyone a slice"], 0),
     rubric: kRubric("joined refrains, turned pages or pointed during group story reading and answered a question about what is happening in the book", "Sits without joining the refrain or turning the page, and does not answer about what is happening in the story.", "Joins Not I! when the adult says their name first, and tells what is happening after the adult shows the picture again.", "Says Not I! at the point cue, turns the page at their turn, and tells that the animals who did not help get no bread."),
   }, [
-    "We read The Little Red Hen as a group. One step at a time: I show one, then you try one.",
-    "We read The Little Red Hen as a group. Point to it or say one word.",
-    "We read The Little Red Hen as a group. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, we read The Little Red Hen as a group. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We read The Little Red Hen as a group. Say Not I! when I point to the animals, turn the page when it is your turn, and then tell me: what is happening when the hen eats the bread all by herself? One step at a time: I show one, then you try one.",
+    "We read The Little Red Hen as a group. Say Not I! when I point to the animals, turn the page when it is your turn, and then tell me: what is happening when the hen eats the bread all by herself? Point to it or say one word.",
+    "We read The Little Red Hen as a group. Say Not I! when I point to the animals, turn the page when it is your turn, and then tell me: what is happening when the hen eats the bread all by herself? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the big book The Little Red Hen, a wheat stalk prop and a bread picture card on the table, we read The Little Red Hen as a group. Say Not I! when I point to the animals, turn the page when it is your turn, and then tell me: what is happening when the hen eats the bread all by herself? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-instruction", title: "Retell a favorite story: watch and listen",
@@ -3754,10 +3754,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-2","steps"],
     prompt: "Retelling means telling a story we know again, in the order it happened, with the important parts. We know The Three Little Pigs. First, the first pig built a house of straw. Next, the second pig built a house of sticks. Then, the third pig built a house of bricks. Last, the wolf huffed and puffed and blew down the straw and sticks, but he could not blow down the bricks. I lay my four picture cards in a row from left to right in that order: straw, sticks, bricks, wolf. When I retell, I keep the three pigs, the three houses and the wolf. Those are the key details.",
   }, [
-    "Retelling means telling a story we know again, in the order it happened, with the important parts. One idea at a time: I show one example, then we look at it again together.",
-    "Retelling means telling a story we know again, in the order it happened, with the important parts. Watch and listen; point to what I name.",
-    "Retelling means telling a story we know again, in the order it happened, with the important parts. Watch the picture; point to or look at what I name.",
-    "show it with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Retelling means telling a story we know again, in the order it happened, with the important parts. We know The Three Little Pigs. First, the first pig built a house of straw. Next, the second pig built a house of sticks. Then, the third pig built a house of bricks. Last, the wolf huffed and puffed and blew down the straw and sticks, but he could not blow down the bricks. I lay my four picture cards in a row from left to right in that order: straw, sticks, bricks, wolf. When I retell, I keep the three pigs, the three houses and the wolf. Those are the key details. One idea at a time: I show one example, then we look at it again together.",
+    "Retelling means telling a story we know again, in the order it happened, with the important parts. We know The Three Little Pigs. First, the first pig built a house of straw. Next, the second pig built a house of sticks. Then, the third pig built a house of bricks. Last, the wolf huffed and puffed and blew down the straw and sticks, but he could not blow down the bricks. I lay my four picture cards in a row from left to right in that order: straw, sticks, bricks, wolf. When I retell, I keep the three pigs, the three houses and the wolf. Those are the key details. Watch and listen; point to what I name.",
+    "Retelling means telling a story we know again, in the order it happened, with the important parts. We know The Three Little Pigs. First, the first pig built a house of straw. Next, the second pig built a house of sticks. Then, the third pig built a house of bricks. Last, the wolf huffed and puffed and blew down the straw and sticks, but he could not blow down the bricks. I lay my four picture cards in a row from left to right in that order: straw, sticks, bricks, wolf. When I retell, I keep the three pigs, the three houses and the wolf. Those are the key details. Watch the picture; point to or look at what I name.",
+    "show it with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Retelling means telling a story we know again, in the order it happened, with the important parts. We know The Three Little Pigs. First, the first pig built a house of straw. Next, the second pig built a house of sticks. Then, the third pig built a house of bricks. Last, the wolf huffed and puffed and blew down the straw and sticks, but he could not blow down the bricks. I lay my four picture cards in a row from left to right in that order: straw, sticks, bricks, wolf. When I retell, I keep the three pigs, the three houses and the wolf. Those are the key details.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-guided", title: "Retell a favorite story: try it together",
@@ -3766,10 +3766,10 @@ const activities: Activity[] = [
     prompt: "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? Hint: Think about the very beginning of the story. Which house did the first pig build?.",
     choices: kChoices(["The wolf huffing at the brick house","The first pig building a straw house","The third pig laying bricks"], 1),
   }, [
-    "Here are the four picture cards from The Three Little Pigs mixed up. One step at a time: I show one, then you try one.",
-    "Here are the four picture cards from The Three Little Pigs mixed up. Point to it or say one word.",
-    "Here are the four picture cards from The Three Little Pigs mixed up. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, here are the four picture cards from The Three Little Pigs mixed up. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? One step at a time: I show one, then you try one.",
+    "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? Point to it or say one word.",
+    "Here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, here are the four picture cards from The Three Little Pigs mixed up. Which card goes first in the row? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-independent", title: "Retell a favorite story: your turn",
@@ -3778,10 +3778,10 @@ const activities: Activity[] = [
     prompt: "In our retelling we just said that the wolf blew down the straw house. Which important part comes next in the story?",
     choices: kChoices(["The wolf goes to the stick house and blows it down","The pigs go to the beach","The wolf builds his own house"], 0),
   }, [
-    "In our retelling we just said that the wolf blew down the straw house. One step at a time: I show one, then you try one.",
-    "In our retelling we just said that the wolf blew down the straw house. Point to it or say one word.",
-    "In our retelling we just said that the wolf blew down the straw house. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, in our retelling we just said that the wolf blew down the straw house. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In our retelling we just said that the wolf blew down the straw house. Which important part comes next in the story? One step at a time: I show one, then you try one.",
+    "In our retelling we just said that the wolf blew down the straw house. Which important part comes next in the story? Point to it or say one word.",
+    "In our retelling we just said that the wolf blew down the straw house. Which important part comes next in the story? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, in our retelling we just said that the wolf blew down the straw house. Which important part comes next in the story? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-match", title: "Retell a favorite story: match them up",
@@ -3807,10 +3807,10 @@ const activities: Activity[] = [
     prompt: "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. The end. What important part did the friend leave out?",
     choices: kChoices(["The pigs' birthday party","The straw house and the stick house the wolf blew down","The pigs going to school"], 1),
   }, [
-    "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. One step at a time: I show one, then you try one.",
-    "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. Point to it or say one word.",
-    "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, a friend retells the story like this: A pig built a brick house and the wolf could not blow it down. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. The end. What important part did the friend leave out? One step at a time: I show one, then you try one.",
+    "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. The end. What important part did the friend leave out? Point to it or say one word.",
+    "A friend retells the story like this: A pig built a brick house and the wolf could not blow it down. The end. What important part did the friend leave out? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, a friend retells the story like this: A pig built a brick house and the wolf could not blow it down. The end. What important part did the friend leave out? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-reteach", title: "Retell a favorite story: another way in",
@@ -3818,10 +3818,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-2","steps"],
     prompt: "Let's retell with the finger puppets, one pig at a time. Put the first pig on your finger. Say: first, straw house. Put the straw card down. Second pig on your finger. Say: next, stick house. Put the stick card to the right of the straw card. Third pig. Say: then, brick house. Card to the right. Now the wolf puppet. Huff and puff. Straw falls, sticks fall, bricks stay. Put the wolf card last. Touch each card and say first, next, then, last. Now you put the first pig on your finger and start the retelling.",
   }, [
-    "Let's retell with the finger puppets, one pig at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's retell with the finger puppets, one pig at a time. Watch and listen; point to what I name.",
-    "Let's retell with the finger puppets, one pig at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's retell with the finger puppets, one pig at a time. Put the first pig on your finger. Say: first, straw house. Put the straw card down. Second pig on your finger. Say: next, stick house. Put the stick card to the right of the straw card. Third pig. Say: then, brick house. Card to the right. Now the wolf puppet. Huff and puff. Straw falls, sticks fall, bricks stay. Put the wolf card last. Touch each card and say first, next, then, last. Now you put the first pig on your finger and start the retelling. One idea at a time: I show one example, then we look at it again together.",
+    "Let's retell with the finger puppets, one pig at a time. Put the first pig on your finger. Say: first, straw house. Put the straw card down. Second pig on your finger. Say: next, stick house. Put the stick card to the right of the straw card. Third pig. Say: then, brick house. Card to the right. Now the wolf puppet. Huff and puff. Straw falls, sticks fall, bricks stay. Put the wolf card last. Touch each card and say first, next, then, last. Now you put the first pig on your finger and start the retelling. Watch and listen; point to what I name.",
+    "Let's retell with the finger puppets, one pig at a time. Put the first pig on your finger. Say: first, straw house. Put the straw card down. Second pig on your finger. Say: next, stick house. Put the stick card to the right of the straw card. Third pig. Say: then, brick house. Card to the right. Now the wolf puppet. Huff and puff. Straw falls, sticks fall, bricks stay. Put the wolf card last. Touch each card and say first, next, then, last. Now you put the first pig on your finger and start the retelling. Watch the picture; point to or look at what I name.",
+    "show it with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's retell with the finger puppets, one pig at a time. Put the first pig on your finger. Say: first, straw house. Put the straw card down. Second pig on your finger. Say: next, stick house. Put the stick card to the right of the straw card. Third pig. Say: then, brick house. Card to the right. Now the wolf puppet. Huff and puff. Straw falls, sticks fall, bricks stay. Put the wolf card last. Touch each card and say first, next, then, last. Now you put the first pig on your finger and start the retelling.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-transfer", title: "Retell a favorite story: at home with props",
@@ -3831,10 +3831,10 @@ const activities: Activity[] = [
     prompt: "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. You have told about the porridge and the chairs. Which important part comes next?",
     choices: kChoices(["Goldilocks tries the three beds and falls asleep","Goldilocks bakes cookies","The bears go on a boat ride"], 0),
   }, [
-    "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. One step at a time: I show one, then you try one.",
-    "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. Point to it or say one word.",
-    "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, at home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. You have told about the porridge and the chairs. Which important part comes next? One step at a time: I show one, then you try one.",
+    "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. You have told about the porridge and the chairs. Which important part comes next? Point to it or say one word.",
+    "At home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. You have told about the porridge and the chairs. Which important part comes next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, at home you retell Goldilocks and the Three Bears with three bowls, three chairs and three beds. You have told about the porridge and the chairs. Which important part comes next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-2-show", title: "Retell a favorite story: show what you know",
@@ -3844,10 +3844,10 @@ const activities: Activity[] = [
     choices: kChoices(["Wolf, bricks, sticks, straw","Straw, sticks, bricks, wolf","Straw, wolf, sticks, bricks"], 1),
     rubric: kRubric("retold a familiar story in order, keeping its key details, and placed three or four story pictures in sequence", "Places the cards in any order and names what is in each picture without connecting them as a story.", "Orders the cards correctly after the adult asks what came first, and retells with one key detail left out.", "Orders straw, sticks, bricks, wolf on their own and retells with all three houses and the wolf included."),
   }, [
-    "Put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. One step at a time: I show one, then you try one.",
-    "Put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Point to it or say one word.",
-    "Put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Which order did you make? One step at a time: I show one, then you try one.",
+    "Put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Which order did you make? Point to it or say one word.",
+    "Put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Which order did you make? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four picture cards from The Three Little Pigs (straw house, stick house, brick house, wolf huffing) and three finger puppets on the table, put the four picture cards from The Three Little Pigs in the order the story happened, then retell the story to me using the cards. Which order did you make? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-3-instruction", title: "Who, where, and what happens: watch and listen",
@@ -3855,10 +3855,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-3","steps"],
     prompt: "Every story has people or animals in it, a place where it happens, and big things that happen. Listen: Rosa and her dog Biscuit walked to the snowy park. Rosa threw a snowball, and her red mitten flew off with it. Biscuit sniffed and dug in the snow until he found the mitten. Who is in this story? Rosa and Biscuit. Those are the characters, and I point to them with my who card. Where does it happen? At the snowy park, my where card. What big thing happens? Biscuit digs up the lost mitten, my what-happens card. Who, where, what happens.",
   }, [
-    "Every story has people or animals in it, a place where it happens, and big things that happen. One idea at a time: I show one example, then we look at it again together.",
-    "Every story has people or animals in it, a place where it happens, and big things that happen. Watch and listen; point to what I name.",
-    "Every story has people or animals in it, a place where it happens, and big things that happen. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every story has people or animals in it, a place where it happens, and big things that happen. Listen: Rosa and her dog Biscuit walked to the snowy park. Rosa threw a snowball, and her red mitten flew off with it. Biscuit sniffed and dug in the snow until he found the mitten. Who is in this story? Rosa and Biscuit. Those are the characters, and I point to them with my who card. Where does it happen? At the snowy park, my where card. What big thing happens? Biscuit digs up the lost mitten, my what-happens card. Who, where, what happens. One idea at a time: I show one example, then we look at it again together.",
+    "Every story has people or animals in it, a place where it happens, and big things that happen. Listen: Rosa and her dog Biscuit walked to the snowy park. Rosa threw a snowball, and her red mitten flew off with it. Biscuit sniffed and dug in the snow until he found the mitten. Who is in this story? Rosa and Biscuit. Those are the characters, and I point to them with my who card. Where does it happen? At the snowy park, my where card. What big thing happens? Biscuit digs up the lost mitten, my what-happens card. Who, where, what happens. Watch and listen; point to what I name.",
+    "Every story has people or animals in it, a place where it happens, and big things that happen. Listen: Rosa and her dog Biscuit walked to the snowy park. Rosa threw a snowball, and her red mitten flew off with it. Biscuit sniffed and dug in the snow until he found the mitten. Who is in this story? Rosa and Biscuit. Those are the characters, and I point to them with my who card. Where does it happen? At the snowy park, my where card. What big thing happens? Biscuit digs up the lost mitten, my what-happens card. Who, where, what happens. Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every story has people or animals in it, a place where it happens, and big things that happen. Listen: Rosa and her dog Biscuit walked to the snowy park. Rosa threw a snowball, and her red mitten flew off with it. Biscuit sniffed and dug in the snow until he found the mitten. Who is in this story? Rosa and Biscuit. Those are the characters, and I point to them with my who card. Where does it happen? At the snowy park, my where card. What big thing happens? Biscuit digs up the lost mitten, my what-happens card. Who, where, what happens.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-3-guided", title: "Who, where, and what happens: try it together",
@@ -3879,10 +3879,10 @@ const activities: Activity[] = [
     prompt: "Think about where Rosa's story happens. Which picture shows the place?",
     choices: kChoices(["A sunny beach with waves","A snowy park with bare trees","A busy grocery store"], 1),
   }, [
-    "Think about where Rosa's story happens. One step at a time: I show one, then you try one.",
-    "Think about where Rosa's story happens. Point to it or say one word.",
-    "Think about where Rosa's story happens. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card on the table, think about where Rosa's story happens. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Think about where Rosa's story happens. Which picture shows the place? One step at a time: I show one, then you try one.",
+    "Think about where Rosa's story happens. Which picture shows the place? Point to it or say one word.",
+    "Think about where Rosa's story happens. Which picture shows the place? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card on the table, think about where Rosa's story happens. Which picture shows the place? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-3-match", title: "Who, where, and what happens: match them up",
@@ -3919,10 +3919,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-3","steps"],
     prompt: "Let's look at one picture at a time and hold one card at a time. Open to the first page. Hold the who card. Point to each person or animal you see: Rosa, Biscuit. Those are our characters. Now hold the where card. Look around them in the picture: snow, bare trees, a bench. That is the park. Turn to the page where Biscuit is digging. Hold the what-happens card. Say what he is doing: digging up the mitten. That is a big event. Now you hold the who card and point to the characters on the last page.",
   }, [
-    "Let's look at one picture at a time and hold one card at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's look at one picture at a time and hold one card at a time. Watch and listen; point to what I name.",
-    "Let's look at one picture at a time and hold one card at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's look at one picture at a time and hold one card at a time. Open to the first page. Hold the who card. Point to each person or animal you see: Rosa, Biscuit. Those are our characters. Now hold the where card. Look around them in the picture: snow, bare trees, a bench. That is the park. Turn to the page where Biscuit is digging. Hold the what-happens card. Say what he is doing: digging up the mitten. That is a big event. Now you hold the who card and point to the characters on the last page. One idea at a time: I show one example, then we look at it again together.",
+    "Let's look at one picture at a time and hold one card at a time. Open to the first page. Hold the who card. Point to each person or animal you see: Rosa, Biscuit. Those are our characters. Now hold the where card. Look around them in the picture: snow, bare trees, a bench. That is the park. Turn to the page where Biscuit is digging. Hold the what-happens card. Say what he is doing: digging up the mitten. That is a big event. Now you hold the who card and point to the characters on the last page. Watch and listen; point to what I name.",
+    "Let's look at one picture at a time and hold one card at a time. Open to the first page. Hold the who card. Point to each person or animal you see: Rosa, Biscuit. Those are our characters. Now hold the where card. Look around them in the picture: snow, bare trees, a bench. That is the park. Turn to the page where Biscuit is digging. Hold the what-happens card. Say what he is doing: digging up the mitten. That is a big event. Now you hold the who card and point to the characters on the last page. Watch the picture; point to or look at what I name.",
+    "show it with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's look at one picture at a time and hold one card at a time. Open to the first page. Hold the who card. Point to each person or animal you see: Rosa, Biscuit. Those are our characters. Now hold the where card. Look around them in the picture: snow, bare trees, a bench. That is the park. Turn to the page where Biscuit is digging. Hold the what-happens card. Say what he is doing: digging up the mitten. That is a big event. Now you hold the who card and point to the characters on the last page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-3-transfer", title: "Who, where, and what happens: at the beach story mat",
@@ -3932,10 +3932,10 @@ const activities: Activity[] = [
     prompt: "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Who is in the story, where does it happen, and what big thing happens?",
     choices: kChoices(["Theo and Grandma; at the ocean; a wave washes the castle away","Rosa and Biscuit; the park; a mitten is lost","A cat and a mouse; a kitchen; cheese is eaten"], 0),
   }, [
-    "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. One step at a time: I show one, then you try one.",
-    "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Point to it or say one word.",
-    "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card on the table, on the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Who is in the story, where does it happen, and what big thing happens? One step at a time: I show one, then you try one.",
+    "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Who is in the story, where does it happen, and what big thing happens? Point to it or say one word.",
+    "On the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Who is in the story, where does it happen, and what big thing happens? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card on the table, on the beach story mat you hear a new story: Theo and his grandma built a sandcastle by the ocean, and a big wave washed it away. Who is in the story, where does it happen, and what big thing happens? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-3-show", title: "Who, where, and what happens: show what you know",
@@ -3945,10 +3945,10 @@ const activities: Activity[] = [
     choices: kChoices(["Rosa and Biscuit; the snowy park; Biscuit finds the mitten","Rosa; the beach; Rosa swims","Biscuit; the kitchen; Biscuit eats dinner"], 0),
     rubric: kRubric("named or pointed to the characters, showed where the story happens, and told or selected one major event", "Points to a background object for the characters and tells about something not in the story.", "Names Rosa and Biscuit and the snowy park on their own, and tells the big event after the adult turns to the digging page.", "Names both characters, points to the snowy park, and tells that Biscuit digs up the mitten without any page turned for them."),
   }, [
-    "After we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. One step at a time: I show one, then you try one.",
-    "After we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Point to it or say one word.",
-    "After we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card on the table, after we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "After we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Which answer shows all three? One step at a time: I show one, then you try one.",
+    "After we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Which answer shows all three? Point to it or say one word.",
+    "After we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Which answer shows all three? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the picture book Rosa's Lost Mitten, a who card, a where card and a what-happens card on the table, after we read Rosa's Lost Mitten, point to the characters when I hold the who card, point to the place when I hold the where card, and tell one big event. Which answer shows all three? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-instruction", title: "Wonder about new story words: watch and listen",
@@ -3956,10 +3956,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-4","steps"],
     prompt: "Stories have words we may not know yet, and it is good to stop and wonder about them. Listen: Bear woke up grumpy. He frowned at the sun and growled at the birds. Grumpy is a new word, so I hold up my wonder card and ask, what does grumpy mean? I look at the picture: Bear has a frown and crossed arms. I listen to the story: he frowned and growled. So grumpy means in a bad mood, cross. I make a grumpy face to show it. When I stop at a new word, look at the picture and think about what is happening, I can figure out what it means.",
   }, [
-    "Stories have words we may not know yet, and it is good to stop and wonder about them. One idea at a time: I show one example, then we look at it again together.",
-    "Stories have words we may not know yet, and it is good to stop and wonder about them. Watch and listen; point to what I name.",
-    "Stories have words we may not know yet, and it is good to stop and wonder about them. Watch the picture; point to or look at what I name.",
-    "show it with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Stories have words we may not know yet, and it is good to stop and wonder about them. Listen: Bear woke up grumpy. He frowned at the sun and growled at the birds. Grumpy is a new word, so I hold up my wonder card and ask, what does grumpy mean? I look at the picture: Bear has a frown and crossed arms. I listen to the story: he frowned and growled. So grumpy means in a bad mood, cross. I make a grumpy face to show it. When I stop at a new word, look at the picture and think about what is happening, I can figure out what it means. One idea at a time: I show one example, then we look at it again together.",
+    "Stories have words we may not know yet, and it is good to stop and wonder about them. Listen: Bear woke up grumpy. He frowned at the sun and growled at the birds. Grumpy is a new word, so I hold up my wonder card and ask, what does grumpy mean? I look at the picture: Bear has a frown and crossed arms. I listen to the story: he frowned and growled. So grumpy means in a bad mood, cross. I make a grumpy face to show it. When I stop at a new word, look at the picture and think about what is happening, I can figure out what it means. Watch and listen; point to what I name.",
+    "Stories have words we may not know yet, and it is good to stop and wonder about them. Listen: Bear woke up grumpy. He frowned at the sun and growled at the birds. Grumpy is a new word, so I hold up my wonder card and ask, what does grumpy mean? I look at the picture: Bear has a frown and crossed arms. I listen to the story: he frowned and growled. So grumpy means in a bad mood, cross. I make a grumpy face to show it. When I stop at a new word, look at the picture and think about what is happening, I can figure out what it means. Watch the picture; point to or look at what I name.",
+    "show it with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Stories have words we may not know yet, and it is good to stop and wonder about them. Listen: Bear woke up grumpy. He frowned at the sun and growled at the birds. Grumpy is a new word, so I hold up my wonder card and ask, what does grumpy mean? I look at the picture: Bear has a frown and crossed arms. I listen to the story: he frowned and growled. So grumpy means in a bad mood, cross. I make a grumpy face to show it. When I stop at a new word, look at the picture and think about what is happening, I can figure out what it means.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-guided", title: "Wonder about new story words: try it together",
@@ -3968,10 +3968,10 @@ const activities: Activity[] = [
     prompt: "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? Hint: Look at Bear's feet in the picture. How is he walking so the fox stays asleep?.",
     choices: kChoices(["To walk very quietly on your toes","To jump up and down loudly","To lie down and sleep"], 0),
   }, [
-    "I read: Bear tiptoed past the sleeping fox so he would not wake her. One step at a time: I show one, then you try one.",
-    "I read: Bear tiptoed past the sleeping fox so he would not wake her. Point to it or say one word.",
-    "I read: Bear tiptoed past the sleeping fox so he would not wake her. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i read: Bear tiptoed past the sleeping fox so he would not wake her. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? One step at a time: I show one, then you try one.",
+    "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? Point to it or say one word.",
+    "I read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i read: Bear tiptoed past the sleeping fox so he would not wake her. In the picture, Bear is up on his toes with his paws out. What does tiptoe mean? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-independent", title: "Wonder about new story words: your turn",
@@ -3980,10 +3980,10 @@ const activities: Activity[] = [
     prompt: "I read: Bear's fur was soggy after he fell in the creek. The picture shows water dripping off Bear onto the rocks. Which word card shows soggy?",
     choices: kChoices(["Dry and fluffy","Wet and dripping","Warm and sleepy"], 1),
   }, [
-    "I read: Bear's fur was soggy after he fell in the creek. One step at a time: I show one, then you try one.",
-    "I read: Bear's fur was soggy after he fell in the creek. Point to it or say one word.",
-    "I read: Bear's fur was soggy after he fell in the creek. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i read: Bear's fur was soggy after he fell in the creek. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: Bear's fur was soggy after he fell in the creek. The picture shows water dripping off Bear onto the rocks. Which word card shows soggy? One step at a time: I show one, then you try one.",
+    "I read: Bear's fur was soggy after he fell in the creek. The picture shows water dripping off Bear onto the rocks. Which word card shows soggy? Point to it or say one word.",
+    "I read: Bear's fur was soggy after he fell in the creek. The picture shows water dripping off Bear onto the rocks. Which word card shows soggy? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i read: Bear's fur was soggy after he fell in the creek. The picture shows water dripping off Bear onto the rocks. Which word card shows soggy? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-match", title: "Wonder about new story words: match them up",
@@ -4009,10 +4009,10 @@ const activities: Activity[] = [
     prompt: "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. When you hear the new word enormous, what do you do first to find out what it means?",
     choices: kChoices(["Hold up the wonder card and ask what enormous means","Keep listening and never ask","Put the book away"], 0),
   }, [
-    "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. One step at a time: I show one, then you try one.",
-    "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. Point to it or say one word.",
-    "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i read: Bear found an enormous honey tree, so big he had to lean back to see the top. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. When you hear the new word enormous, what do you do first to find out what it means? One step at a time: I show one, then you try one.",
+    "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. When you hear the new word enormous, what do you do first to find out what it means? Point to it or say one word.",
+    "I read: Bear found an enormous honey tree, so big he had to lean back to see the top. When you hear the new word enormous, what do you do first to find out what it means? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i read: Bear found an enormous honey tree, so big he had to lean back to see the top. When you hear the new word enormous, what do you do first to find out what it means? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-reteach", title: "Wonder about new story words: another way in",
@@ -4020,10 +4020,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-4","steps"],
     prompt: "Let's use one word and our bodies. The word is grumpy. Hold up the wonder card and say, what is grumpy? Now look at Bear in the picture. Make your face like his face: eyebrows down, mouth turned down. Cross your arms like his arms. How does that feel? Cross, in a bad mood. That is grumpy. Now listen to the words again: he frowned and growled. That matches the face. Picture, face, words. Now you hold up the wonder card when I read the word tiptoe, and we will act it out together.",
   }, [
-    "Let's use one word and our bodies. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use one word and our bodies. Watch and listen; point to what I name.",
-    "Let's use one word and our bodies. Watch the picture; point to or look at what I name.",
-    "show it with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use one word and our bodies. The word is grumpy. Hold up the wonder card and say, what is grumpy? Now look at Bear in the picture. Make your face like his face: eyebrows down, mouth turned down. Cross your arms like his arms. How does that feel? Cross, in a bad mood. That is grumpy. Now listen to the words again: he frowned and growled. That matches the face. Picture, face, words. Now you hold up the wonder card when I read the word tiptoe, and we will act it out together. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use one word and our bodies. The word is grumpy. Hold up the wonder card and say, what is grumpy? Now look at Bear in the picture. Make your face like his face: eyebrows down, mouth turned down. Cross your arms like his arms. How does that feel? Cross, in a bad mood. That is grumpy. Now listen to the words again: he frowned and growled. That matches the face. Picture, face, words. Now you hold up the wonder card when I read the word tiptoe, and we will act it out together. Watch and listen; point to what I name.",
+    "Let's use one word and our bodies. The word is grumpy. Hold up the wonder card and say, what is grumpy? Now look at Bear in the picture. Make your face like his face: eyebrows down, mouth turned down. Cross your arms like his arms. How does that feel? Cross, in a bad mood. That is grumpy. Now listen to the words again: he frowned and growled. That matches the face. Picture, face, words. Now you hold up the wonder card when I read the word tiptoe, and we will act it out together. Watch the picture; point to or look at what I name.",
+    "show it with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use one word and our bodies. The word is grumpy. Hold up the wonder card and say, what is grumpy? Now look at Bear in the picture. Make your face like his face: eyebrows down, mouth turned down. Cross your arms like his arms. How does that feel? Cross, in a bad mood. That is grumpy. Now listen to the words again: he frowned and growled. That matches the face. Picture, face, words. Now you hold up the wonder card when I read the word tiptoe, and we will act it out together.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-transfer", title: "Wonder about new story words: at the puppet stage",
@@ -4033,10 +4033,10 @@ const activities: Activity[] = [
     prompt: "At the puppet stage the frog puppet says: I am famished! I have not eaten all day! and rubs his tummy. You do not know famished. What do you do, and what does famished mean?",
     choices: kChoices(["Hold up the wonder card; famished means very hungry","Laugh and look away; famished means very sleepy","Hold up the wonder card; famished means very tall"], 0),
   }, [
-    "At the puppet stage the frog puppet says: I am famished! One step at a time: I show one, then you try one.",
-    "At the puppet stage the frog puppet says: I am famished! Point to it or say one word.",
-    "At the puppet stage the frog puppet says: I am famished! Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, at the puppet stage the frog puppet says: I am famished! Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the puppet stage the frog puppet says: I am famished! I have not eaten all day! and rubs his tummy. You do not know famished. What do you do, and what does famished mean? One step at a time: I show one, then you try one.",
+    "At the puppet stage the frog puppet says: I am famished! I have not eaten all day! and rubs his tummy. You do not know famished. What do you do, and what does famished mean? Point to it or say one word.",
+    "At the puppet stage the frog puppet says: I am famished! I have not eaten all day! and rubs his tummy. You do not know famished. What do you do, and what does famished mean? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, at the puppet stage the frog puppet says: I am famished! I have not eaten all day! and rubs his tummy. You do not know famished. What do you do, and what does famished mean? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-4-show", title: "Wonder about new story words: show what you know",
@@ -4046,10 +4046,10 @@ const activities: Activity[] = [
     choices: kChoices(["Bear sleeping in his cave","Bear eating quickly with honey on his chin","Bear walking slowly in the rain"], 1),
     rubric: kRubric("flagged an unfamiliar story word and matched it to a picture or acting-out of its meaning using the picture and story", "Listens to the page without signaling and picks a picture that does not show what Bear is doing.", "Picks the eating picture for gobbled, but shows the wonder card only after the adult asks if any word was new.", "Holds up the wonder card at gobbled and picks Bear eating quickly, using the picture, without being asked."),
   }, [
-    "I will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. One step at a time: I show one, then you try one.",
-    "I will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Point to it or say one word.",
-    "I will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Show me your wonder card when you hear a word you do not know, then pick the picture that shows what gobbled means. One step at a time: I show one, then you try one.",
+    "I will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Show me your wonder card when you hear a word you do not know, then pick the picture that shows what gobbled means. Point to it or say one word.",
+    "I will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Show me your wonder card when you hear a word you do not know, then pick the picture that shows what gobbled means. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Bear's Grumpy Morning, a wonder card with a big question mark and four act-it-out word cards on the table, i will read a page of Bear's Grumpy Morning: Bear gobbled the honey so fast that it dripped down his chin. Show me your wonder card when you hear a word you do not know, then pick the picture that shows what gobbled means. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-instruction", title: "Storybook or poem?: watch and listen",
@@ -4057,10 +4057,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-5","steps"],
     prompt: "Some books tell a made-up story and some books are poems. A storybook tells what happens to someone, from beginning to end: Once upon a time, three bears lived in a house in the woods. A poem is short, and its lines often rhyme at the end: Hickory dickory dock, the mouse ran up the clock. Dock and clock sound the same at the end, so that is a poem. I put the rhyme book in the poem basket and The Three Bears in the storybook basket. My clue for a poem is rhyming lines. My clue for a storybook is a character and things that happen to them.",
   }, [
-    "Some books tell a made-up story and some books are poems. One idea at a time: I show one example, then we look at it again together.",
-    "Some books tell a made-up story and some books are poems. Watch and listen; point to what I name.",
-    "Some books tell a made-up story and some books are poems. Watch the picture; point to or look at what I name.",
-    "show it with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some books tell a made-up story and some books are poems. A storybook tells what happens to someone, from beginning to end: Once upon a time, three bears lived in a house in the woods. A poem is short, and its lines often rhyme at the end: Hickory dickory dock, the mouse ran up the clock. Dock and clock sound the same at the end, so that is a poem. I put the rhyme book in the poem basket and The Three Bears in the storybook basket. My clue for a poem is rhyming lines. My clue for a storybook is a character and things that happen to them. One idea at a time: I show one example, then we look at it again together.",
+    "Some books tell a made-up story and some books are poems. A storybook tells what happens to someone, from beginning to end: Once upon a time, three bears lived in a house in the woods. A poem is short, and its lines often rhyme at the end: Hickory dickory dock, the mouse ran up the clock. Dock and clock sound the same at the end, so that is a poem. I put the rhyme book in the poem basket and The Three Bears in the storybook basket. My clue for a poem is rhyming lines. My clue for a storybook is a character and things that happen to them. Watch and listen; point to what I name.",
+    "Some books tell a made-up story and some books are poems. A storybook tells what happens to someone, from beginning to end: Once upon a time, three bears lived in a house in the woods. A poem is short, and its lines often rhyme at the end: Hickory dickory dock, the mouse ran up the clock. Dock and clock sound the same at the end, so that is a poem. I put the rhyme book in the poem basket and The Three Bears in the storybook basket. My clue for a poem is rhyming lines. My clue for a storybook is a character and things that happen to them. Watch the picture; point to or look at what I name.",
+    "show it with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some books tell a made-up story and some books are poems. A storybook tells what happens to someone, from beginning to end: Once upon a time, three bears lived in a house in the woods. A poem is short, and its lines often rhyme at the end: Hickory dickory dock, the mouse ran up the clock. Dock and clock sound the same at the end, so that is a poem. I put the rhyme book in the poem basket and The Three Bears in the storybook basket. My clue for a poem is rhyming lines. My clue for a storybook is a character and things that happen to them.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-guided", title: "Storybook or poem?: try it together",
@@ -4069,10 +4069,10 @@ const activities: Activity[] = [
     prompt: "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? Hint: Say the last word of each line: wall, fall. Do they sound alike at the end?.",
     choices: kChoices(["The poem basket, because wall and fall rhyme","The storybook basket, because it has a wall","The poem basket, because it is about an egg"], 0),
   }, [
-    "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. One step at a time: I show one, then you try one.",
-    "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Point to it or say one word.",
-    "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? One step at a time: I show one, then you try one.",
+    "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? Point to it or say one word.",
+    "Listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, listen: Humpty Dumpty sat on a wall, Humpty Dumpty had a great fall. Which basket does this go in, and what is the clue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-independent", title: "Storybook or poem?: your turn",
@@ -4081,10 +4081,10 @@ const activities: Activity[] = [
     prompt: "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. The hen hid in the barn until the farmer came. Which kind of book is this?",
     choices: kChoices(["A poem","A storybook","A phone book"], 1),
   }, [
-    "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. One step at a time: I show one, then you try one.",
-    "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. Point to it or say one word.",
-    "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. The hen hid in the barn until the farmer came. Which kind of book is this? One step at a time: I show one, then you try one.",
+    "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. The hen hid in the barn until the farmer came. Which kind of book is this? Point to it or say one word.",
+    "Listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. The hen hid in the barn until the farmer came. Which kind of book is this? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, listen: Once upon a time, a hungry fox crept into the farmyard looking for a hen. The hen hid in the barn until the farmer came. Which kind of book is this? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-match", title: "Storybook or poem?: match them up",
@@ -4110,10 +4110,10 @@ const activities: Activity[] = [
     prompt: "A friend says the book I just read is a poem. The lines were: Rain, rain, go away, come again another day. What clue tells us the friend is right?",
     choices: kChoices(["The lines end with away and day, which rhyme","The book has a blue cover","It talks about rain"], 0),
   }, [
-    "A friend says the book I just read is a poem. One step at a time: I show one, then you try one.",
-    "A friend says the book I just read is a poem. Point to it or say one word.",
-    "A friend says the book I just read is a poem. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, a friend says the book I just read is a poem. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend says the book I just read is a poem. The lines were: Rain, rain, go away, come again another day. What clue tells us the friend is right? One step at a time: I show one, then you try one.",
+    "A friend says the book I just read is a poem. The lines were: Rain, rain, go away, come again another day. What clue tells us the friend is right? Point to it or say one word.",
+    "A friend says the book I just read is a poem. The lines were: Rain, rain, go away, come again another day. What clue tells us the friend is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, a friend says the book I just read is a poem. The lines were: Rain, rain, go away, come again another day. What clue tells us the friend is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-reteach", title: "Storybook or poem?: another way in",
@@ -4121,10 +4121,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-5","steps"],
     prompt: "Let's listen for the rhyme with our ears and our hands. I say two lines and you clap if the last words sound the same. Hickory dickory dock, the mouse ran up the clock. Dock, clock. Clap! Rhyming lines mean poem, so point to the poem basket. Now: Once upon a time, a little girl walked into the bears' house. House. There is no matching sound, and it tells what someone did. No clap, so point to the storybook basket. Rhyme means poem, someone doing things means storybook. Now you listen and clap or not for Humpty Dumpty.",
   }, [
-    "Let's listen for the rhyme with our ears and our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's listen for the rhyme with our ears and our hands. Watch and listen; point to what I name.",
-    "Let's listen for the rhyme with our ears and our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's listen for the rhyme with our ears and our hands. I say two lines and you clap if the last words sound the same. Hickory dickory dock, the mouse ran up the clock. Dock, clock. Clap! Rhyming lines mean poem, so point to the poem basket. Now: Once upon a time, a little girl walked into the bears' house. House. There is no matching sound, and it tells what someone did. No clap, so point to the storybook basket. Rhyme means poem, someone doing things means storybook. Now you listen and clap or not for Humpty Dumpty. One idea at a time: I show one example, then we look at it again together.",
+    "Let's listen for the rhyme with our ears and our hands. I say two lines and you clap if the last words sound the same. Hickory dickory dock, the mouse ran up the clock. Dock, clock. Clap! Rhyming lines mean poem, so point to the poem basket. Now: Once upon a time, a little girl walked into the bears' house. House. There is no matching sound, and it tells what someone did. No clap, so point to the storybook basket. Rhyme means poem, someone doing things means storybook. Now you listen and clap or not for Humpty Dumpty. Watch and listen; point to what I name.",
+    "Let's listen for the rhyme with our ears and our hands. I say two lines and you clap if the last words sound the same. Hickory dickory dock, the mouse ran up the clock. Dock, clock. Clap! Rhyming lines mean poem, so point to the poem basket. Now: Once upon a time, a little girl walked into the bears' house. House. There is no matching sound, and it tells what someone did. No clap, so point to the storybook basket. Rhyme means poem, someone doing things means storybook. Now you listen and clap or not for Humpty Dumpty. Watch the picture; point to or look at what I name.",
+    "show it with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's listen for the rhyme with our ears and our hands. I say two lines and you clap if the last words sound the same. Hickory dickory dock, the mouse ran up the clock. Dock, clock. Clap! Rhyming lines mean poem, so point to the poem basket. Now: Once upon a time, a little girl walked into the bears' house. House. There is no matching sound, and it tells what someone did. No clap, so point to the storybook basket. Rhyme means poem, someone doing things means storybook. Now you listen and clap or not for Humpty Dumpty.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-transfer", title: "Storybook or poem?: at the library shelf",
@@ -4134,10 +4134,10 @@ const activities: Activity[] = [
     prompt: "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Which shelf label does it get, and what is your clue?",
     choices: kChoices(["Storybook, because it has a cat","Poem, because mat, hat and bat rhyme","Poem, because the book is thin"], 1),
   }, [
-    "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. One step at a time: I show one, then you try one.",
-    "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Point to it or say one word.",
-    "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, at the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Which shelf label does it get, and what is your clue? One step at a time: I show one, then you try one.",
+    "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Which shelf label does it get, and what is your clue? Point to it or say one word.",
+    "At the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Which shelf label does it get, and what is your clue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, at the library shelf you open a thin book and I read: The cat sat on the mat, the cat wore a hat, the cat saw a bat. Which shelf label does it get, and what is your clue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-5-show", title: "Storybook or poem?: show what you know",
@@ -4147,10 +4147,10 @@ const activities: Activity[] = [
     choices: kChoices(["Black sheep is a poem because wool and full rhyme; the bear is a storybook because it tells what happened to the bear","Both are poems because both have animals","Black sheep is a storybook because it is about a sheep; the bear is a poem because it is short"], 0),
     rubric: kRubric("sorted familiar books into storybooks and poems and showed one clue, such as rhyming lines, for the choice", "Puts both books in the same basket or sorts by cover color and gives no clue.", "Sorts both books correctly and gives the rhyming clue after the adult repeats the last words of two lines.", "Sorts both books correctly and names a clue, rhyming words or a character with events, without any repeat from the adult."),
   }, [
-    "I will read from two books. One step at a time: I show one, then you try one.",
-    "I will read from two books. Point to it or say one word.",
-    "I will read from two books. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, i will read from two books. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read from two books. One: Baa, baa, black sheep, have you any wool? Yes sir, yes sir, three bags full. Two: The little bear could not find his red boat anywhere, so he asked his mother for help. Put each in its basket and tell me one clue. One step at a time: I show one, then you try one.",
+    "I will read from two books. One: Baa, baa, black sheep, have you any wool? Yes sir, yes sir, three bags full. Two: The little bear could not find his red boat anywhere, so he asked his mother for help. Put each in its basket and tell me one clue. Point to it or say one word.",
+    "I will read from two books. One: Baa, baa, black sheep, have you any wool? Yes sir, yes sir, three bags full. Two: The little bear could not find his red boat anywhere, so he asked his mother for help. Put each in its basket and tell me one clue. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a nursery rhyme book, the storybook The Three Bears, a poem basket and a storybook basket on the table, i will read from two books. One: Baa, baa, black sheep, have you any wool? Yes sir, yes sir, three bags full. Two: The little bear could not find his red boat anywhere, so he asked his mother for help. Put each in its basket and tell me one clue. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-instruction", title: "The writer and the artist of a story: watch and listen",
@@ -4158,10 +4158,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-6","steps"],
     prompt: "A storybook is made by two people. On the cover of The Sleepy Dragon I read: written by Ana Reyes, pictures by Tom Ng. Ana Reyes is the author. She thought up the story in her head and chose every word, like the dragon yawned a smoky yawn. I give her the word bubble card. Tom Ng is the illustrator. He painted the purple dragon curled up in the castle. I give him the paintbrush card. The same two names are on the title page inside. The author makes up the words, and the illustrator makes the pictures.",
   }, [
-    "A storybook is made by two people. One idea at a time: I show one example, then we look at it again together.",
-    "A storybook is made by two people. Watch and listen; point to what I name.",
-    "A storybook is made by two people. Watch the picture; point to or look at what I name.",
-    "show it with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A storybook is made by two people. On the cover of The Sleepy Dragon I read: written by Ana Reyes, pictures by Tom Ng. Ana Reyes is the author. She thought up the story in her head and chose every word, like the dragon yawned a smoky yawn. I give her the word bubble card. Tom Ng is the illustrator. He painted the purple dragon curled up in the castle. I give him the paintbrush card. The same two names are on the title page inside. The author makes up the words, and the illustrator makes the pictures. One idea at a time: I show one example, then we look at it again together.",
+    "A storybook is made by two people. On the cover of The Sleepy Dragon I read: written by Ana Reyes, pictures by Tom Ng. Ana Reyes is the author. She thought up the story in her head and chose every word, like the dragon yawned a smoky yawn. I give her the word bubble card. Tom Ng is the illustrator. He painted the purple dragon curled up in the castle. I give him the paintbrush card. The same two names are on the title page inside. The author makes up the words, and the illustrator makes the pictures. Watch and listen; point to what I name.",
+    "A storybook is made by two people. On the cover of The Sleepy Dragon I read: written by Ana Reyes, pictures by Tom Ng. Ana Reyes is the author. She thought up the story in her head and chose every word, like the dragon yawned a smoky yawn. I give her the word bubble card. Tom Ng is the illustrator. He painted the purple dragon curled up in the castle. I give him the paintbrush card. The same two names are on the title page inside. The author makes up the words, and the illustrator makes the pictures. Watch the picture; point to or look at what I name.",
+    "show it with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A storybook is made by two people. On the cover of The Sleepy Dragon I read: written by Ana Reyes, pictures by Tom Ng. Ana Reyes is the author. She thought up the story in her head and chose every word, like the dragon yawned a smoky yawn. I give her the word bubble card. Tom Ng is the illustrator. He painted the purple dragon curled up in the castle. I give him the paintbrush card. The same two names are on the title page inside. The author makes up the words, and the illustrator makes the pictures.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-guided", title: "The writer and the artist of a story: try it together",
@@ -4170,10 +4170,10 @@ const activities: Activity[] = [
     prompt: "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? Hint: Listen for the word written. Whose name comes right after it?.",
     choices: kChoices(["Tom Ng","The dragon","Ana Reyes"], 2),
   }, [
-    "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. One step at a time: I show one, then you try one.",
-    "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Point to it or say one word.",
-    "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, i point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? One step at a time: I show one, then you try one.",
+    "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? Point to it or say one word.",
+    "I point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, i point to the cover and read: written by Ana Reyes, pictures by Tom Ng. Who thought up the words of The Sleepy Dragon? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-independent", title: "The writer and the artist of a story: your turn",
@@ -4182,10 +4182,10 @@ const activities: Activity[] = [
     prompt: "Look at the picture of the purple dragon snoring on a pile of gold. Who made this picture, and which card do they get?",
     choices: kChoices(["Ana Reyes, the word bubble card","Tom Ng, the paintbrush card","Ana Reyes, the paintbrush card"], 1),
   }, [
-    "Look at the picture of the purple dragon snoring on a pile of gold. One step at a time: I show one, then you try one.",
-    "Look at the picture of the purple dragon snoring on a pile of gold. Point to it or say one word.",
-    "Look at the picture of the purple dragon snoring on a pile of gold. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, look at the picture of the purple dragon snoring on a pile of gold. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at the picture of the purple dragon snoring on a pile of gold. Who made this picture, and which card do they get? One step at a time: I show one, then you try one.",
+    "Look at the picture of the purple dragon snoring on a pile of gold. Who made this picture, and which card do they get? Point to it or say one word.",
+    "Look at the picture of the purple dragon snoring on a pile of gold. Who made this picture, and which card do they get? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, look at the picture of the purple dragon snoring on a pile of gold. Who made this picture, and which card do they get? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-match", title: "The writer and the artist of a story: match them up",
@@ -4211,10 +4211,10 @@ const activities: Activity[] = [
     prompt: "We want to find the names of the people who made The Sleepy Dragon. Where in the book can we point to them?",
     choices: kChoices(["On the front cover and the title page","Only on the very last page","Nowhere; storybooks do not show names"], 0),
   }, [
-    "We want to find the names of the people who made The Sleepy Dragon. One step at a time: I show one, then you try one.",
-    "We want to find the names of the people who made The Sleepy Dragon. Point to it or say one word.",
-    "We want to find the names of the people who made The Sleepy Dragon. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, we want to find the names of the people who made The Sleepy Dragon. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We want to find the names of the people who made The Sleepy Dragon. Where in the book can we point to them? One step at a time: I show one, then you try one.",
+    "We want to find the names of the people who made The Sleepy Dragon. Where in the book can we point to them? Point to it or say one word.",
+    "We want to find the names of the people who made The Sleepy Dragon. Where in the book can we point to them? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, we want to find the names of the people who made The Sleepy Dragon. Where in the book can we point to them? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-reteach", title: "The writer and the artist of a story: another way in",
@@ -4222,10 +4222,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-6","steps"],
     prompt: "Let's hold one card at a time and listen for the clue word. Hold the word bubble card. I read the cover slowly: written by Ana Reyes. Written means made the words, so the word bubble card is for Ana Reyes. Put it next to her name. Now hold the paintbrush card. I read: pictures by Tom Ng. Pictures means painted and drew, so the paintbrush card is for Tom Ng. Put it next to his name. Open to the dragon page. Touch the words, say Ana. Touch the dragon painting, say Tom. Now you put the right card by each name on the title page.",
   }, [
-    "Let's hold one card at a time and listen for the clue word. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold one card at a time and listen for the clue word. Watch and listen; point to what I name.",
-    "Let's hold one card at a time and listen for the clue word. Watch the picture; point to or look at what I name.",
-    "show it with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold one card at a time and listen for the clue word. Hold the word bubble card. I read the cover slowly: written by Ana Reyes. Written means made the words, so the word bubble card is for Ana Reyes. Put it next to her name. Now hold the paintbrush card. I read: pictures by Tom Ng. Pictures means painted and drew, so the paintbrush card is for Tom Ng. Put it next to his name. Open to the dragon page. Touch the words, say Ana. Touch the dragon painting, say Tom. Now you put the right card by each name on the title page. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold one card at a time and listen for the clue word. Hold the word bubble card. I read the cover slowly: written by Ana Reyes. Written means made the words, so the word bubble card is for Ana Reyes. Put it next to her name. Now hold the paintbrush card. I read: pictures by Tom Ng. Pictures means painted and drew, so the paintbrush card is for Tom Ng. Put it next to his name. Open to the dragon page. Touch the words, say Ana. Touch the dragon painting, say Tom. Now you put the right card by each name on the title page. Watch and listen; point to what I name.",
+    "Let's hold one card at a time and listen for the clue word. Hold the word bubble card. I read the cover slowly: written by Ana Reyes. Written means made the words, so the word bubble card is for Ana Reyes. Put it next to her name. Now hold the paintbrush card. I read: pictures by Tom Ng. Pictures means painted and drew, so the paintbrush card is for Tom Ng. Put it next to his name. Open to the dragon page. Touch the words, say Ana. Touch the dragon painting, say Tom. Now you put the right card by each name on the title page. Watch the picture; point to or look at what I name.",
+    "show it with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold one card at a time and listen for the clue word. Hold the word bubble card. I read the cover slowly: written by Ana Reyes. Written means made the words, so the word bubble card is for Ana Reyes. Put it next to her name. Now hold the paintbrush card. I read: pictures by Tom Ng. Pictures means painted and drew, so the paintbrush card is for Tom Ng. Put it next to his name. Open to the dragon page. Touch the words, say Ana. Touch the dragon painting, say Tom. Now you put the right card by each name on the title page.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-transfer", title: "The writer and the artist of a story: with your own book",
@@ -4235,10 +4235,10 @@ const activities: Activity[] = [
     prompt: "You made your own little book about a rocket. You told the words to your teacher, who wrote them down, and you drew the pictures. Who is the author, and who is the illustrator of your rocket book?",
     choices: kChoices(["You are both the author and the illustrator","The teacher is the illustrator and you are the author","The teacher is both the author and the illustrator"], 0),
   }, [
-    "You made your own little book about a rocket. One step at a time: I show one, then you try one.",
-    "You made your own little book about a rocket. Point to it or say one word.",
-    "You made your own little book about a rocket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, you made your own little book about a rocket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You made your own little book about a rocket. You told the words to your teacher, who wrote them down, and you drew the pictures. Who is the author, and who is the illustrator of your rocket book? One step at a time: I show one, then you try one.",
+    "You made your own little book about a rocket. You told the words to your teacher, who wrote them down, and you drew the pictures. Who is the author, and who is the illustrator of your rocket book? Point to it or say one word.",
+    "You made your own little book about a rocket. You told the words to your teacher, who wrote them down, and you drew the pictures. Who is the author, and who is the illustrator of your rocket book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, you made your own little book about a rocket. You told the words to your teacher, who wrote them down, and you drew the pictures. Who is the author, and who is the illustrator of your rocket book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-6-show", title: "The writer and the artist of a story: show what you know",
@@ -4248,10 +4248,10 @@ const activities: Activity[] = [
     choices: kChoices(["Word bubble by Tom Ng, paintbrush by Ana Reyes","Both cards by Ana Reyes","Word bubble by Ana Reyes, paintbrush by Tom Ng"], 2),
     rubric: kRubric("pointed to the author's and illustrator's names and told which person thought up the words and which made the pictures", "Points to the dragon picture instead of the names and places the cards without linking them to a person.", "Points to both names and places one card correctly, placing the other after the adult repeats the clue word pictures.", "Points to both names and places the word bubble by Ana Reyes and the paintbrush by Tom Ng with no clue repeated."),
   }, [
-    "Point to the two names on the cover of The Sleepy Dragon while I read them. One step at a time: I show one, then you try one.",
-    "Point to the two names on the cover of The Sleepy Dragon while I read them. Point to it or say one word.",
-    "Point to the two names on the cover of The Sleepy Dragon while I read them. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, point to the two names on the cover of The Sleepy Dragon while I read them. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Point to the two names on the cover of The Sleepy Dragon while I read them. Then put the word bubble card by the person who made up the words and the paintbrush card by the person who made the pictures. Which answer shows what you did? One step at a time: I show one, then you try one.",
+    "Point to the two names on the cover of The Sleepy Dragon while I read them. Then put the word bubble card by the person who made up the words and the paintbrush card by the person who made the pictures. Which answer shows what you did? Point to it or say one word.",
+    "Point to the two names on the cover of The Sleepy Dragon while I read them. Then put the word bubble card by the person who made up the words and the paintbrush card by the person who made the pictures. Which answer shows what you did? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook The Sleepy Dragon (written by Ana Reyes, pictures by Tom Ng), a word bubble card and a paintbrush card on the table, point to the two names on the cover of The Sleepy Dragon while I read them. Then put the word bubble card by the person who made up the words and the paintbrush card by the person who made the pictures. Which answer shows what you did? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-instruction", title: "Match the picture to the story: watch and listen",
@@ -4259,10 +4259,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-7","steps"],
     prompt: "The pictures in a storybook show what the words are saying. Listen to Benny's Picnic: Benny the bunny packed carrots into his basket. On the way to the meadow, rain began to fall, so Benny hid under a big leaf. When the sun came out, he ate his picnic in the grass. Now I look at this picture: a bunny crouched under a wide green leaf with raindrops falling. Which part of the story is it? The middle, when the rain came. I point to the raindrops and the leaf, because those details match the words I just read. The picture and the words tell the same moment.",
   }, [
-    "The pictures in a storybook show what the words are saying. One idea at a time: I show one example, then we look at it again together.",
-    "The pictures in a storybook show what the words are saying. Watch and listen; point to what I name.",
-    "The pictures in a storybook show what the words are saying. Watch the picture; point to or look at what I name.",
-    "show it with the real the storybook Benny's Picnic and three illustration cards copied from its pages while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "The pictures in a storybook show what the words are saying. Listen to Benny's Picnic: Benny the bunny packed carrots into his basket. On the way to the meadow, rain began to fall, so Benny hid under a big leaf. When the sun came out, he ate his picnic in the grass. Now I look at this picture: a bunny crouched under a wide green leaf with raindrops falling. Which part of the story is it? The middle, when the rain came. I point to the raindrops and the leaf, because those details match the words I just read. The picture and the words tell the same moment. One idea at a time: I show one example, then we look at it again together.",
+    "The pictures in a storybook show what the words are saying. Listen to Benny's Picnic: Benny the bunny packed carrots into his basket. On the way to the meadow, rain began to fall, so Benny hid under a big leaf. When the sun came out, he ate his picnic in the grass. Now I look at this picture: a bunny crouched under a wide green leaf with raindrops falling. Which part of the story is it? The middle, when the rain came. I point to the raindrops and the leaf, because those details match the words I just read. The picture and the words tell the same moment. Watch and listen; point to what I name.",
+    "The pictures in a storybook show what the words are saying. Listen to Benny's Picnic: Benny the bunny packed carrots into his basket. On the way to the meadow, rain began to fall, so Benny hid under a big leaf. When the sun came out, he ate his picnic in the grass. Now I look at this picture: a bunny crouched under a wide green leaf with raindrops falling. Which part of the story is it? The middle, when the rain came. I point to the raindrops and the leaf, because those details match the words I just read. The picture and the words tell the same moment. Watch the picture; point to or look at what I name.",
+    "show it with the real the storybook Benny's Picnic and three illustration cards copied from its pages while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: The pictures in a storybook show what the words are saying. Listen to Benny's Picnic: Benny the bunny packed carrots into his basket. On the way to the meadow, rain began to fall, so Benny hid under a big leaf. When the sun came out, he ate his picnic in the grass. Now I look at this picture: a bunny crouched under a wide green leaf with raindrops falling. Which part of the story is it? The middle, when the rain came. I point to the raindrops and the leaf, because those details match the words I just read. The picture and the words tell the same moment.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-guided", title: "Match the picture to the story: try it together",
@@ -4271,10 +4271,10 @@ const activities: Activity[] = [
     prompt: "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? Hint: What is Benny doing in the picture? When in the story does he pack the basket?.",
     choices: kChoices(["The beginning, when Benny gets ready","The middle, when it rains","The end, when Benny eats in the sun"], 0),
   }, [
-    "Here is a picture of Benny putting carrots into a basket at his kitchen table. One step at a time: I show one, then you try one.",
-    "Here is a picture of Benny putting carrots into a basket at his kitchen table. Point to it or say one word.",
-    "Here is a picture of Benny putting carrots into a basket at his kitchen table. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, here is a picture of Benny putting carrots into a basket at his kitchen table. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? One step at a time: I show one, then you try one.",
+    "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? Point to it or say one word.",
+    "Here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, here is a picture of Benny putting carrots into a basket at his kitchen table. Which part of Benny's Picnic does this picture go with? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-independent", title: "Match the picture to the story: your turn",
@@ -4283,10 +4283,10 @@ const activities: Activity[] = [
     prompt: "I just read: Rain began to fall, so Benny hid under a big leaf. Look at this picture of Benny under the leaf. Which details in the picture match what I read?",
     choices: kChoices(["The sun and a sandcastle","The raindrops and the big leaf over Benny","A birthday cake and balloons"], 1),
   }, [
-    "I just read: Rain began to fall, so Benny hid under a big leaf. One step at a time: I show one, then you try one.",
-    "I just read: Rain began to fall, so Benny hid under a big leaf. Point to it or say one word.",
-    "I just read: Rain began to fall, so Benny hid under a big leaf. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, i just read: Rain began to fall, so Benny hid under a big leaf. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I just read: Rain began to fall, so Benny hid under a big leaf. Look at this picture of Benny under the leaf. Which details in the picture match what I read? One step at a time: I show one, then you try one.",
+    "I just read: Rain began to fall, so Benny hid under a big leaf. Look at this picture of Benny under the leaf. Which details in the picture match what I read? Point to it or say one word.",
+    "I just read: Rain began to fall, so Benny hid under a big leaf. Look at this picture of Benny under the leaf. Which details in the picture match what I read? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, i just read: Rain began to fall, so Benny hid under a big leaf. Look at this picture of Benny under the leaf. Which details in the picture match what I read? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-match", title: "Match the picture to the story: match them up",
@@ -4311,10 +4311,10 @@ const activities: Activity[] = [
     prompt: "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. What is happening in this picture, and which part of the story is it?",
     choices: kChoices(["Benny is packing; the beginning","Benny is eating his picnic; the end","Benny is hiding from rain; the middle"], 1),
   }, [
-    "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. One step at a time: I show one, then you try one.",
-    "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. Point to it or say one word.",
-    "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. What is happening in this picture, and which part of the story is it? One step at a time: I show one, then you try one.",
+    "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. What is happening in this picture, and which part of the story is it? Point to it or say one word.",
+    "Here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. What is happening in this picture, and which part of the story is it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, here is a picture of Benny sitting in the sunny meadow with carrot tops around him and an empty basket. What is happening in this picture, and which part of the story is it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-reteach", title: "Match the picture to the story: another way in",
@@ -4322,10 +4322,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-7","steps"],
     prompt: "Let's read one page and look at one picture together, slowly. I read: Benny packed carrots into his basket. Now look at the picture on the same page. Find Benny. Find the basket. Find the carrots. Touch each one as I say it: Benny, basket, carrots. The picture shows exactly what the words said. Now I will hide the words and show you only the picture. Benny, basket, carrots. What part of the story is this? Getting ready, at the beginning. Now you try: I read the rain page and you touch the things in the picture that match.",
   }, [
-    "Let's read one page and look at one picture together, slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's read one page and look at one picture together, slowly. Watch and listen; point to what I name.",
-    "Let's read one page and look at one picture together, slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real the storybook Benny's Picnic and three illustration cards copied from its pages while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's read one page and look at one picture together, slowly. I read: Benny packed carrots into his basket. Now look at the picture on the same page. Find Benny. Find the basket. Find the carrots. Touch each one as I say it: Benny, basket, carrots. The picture shows exactly what the words said. Now I will hide the words and show you only the picture. Benny, basket, carrots. What part of the story is this? Getting ready, at the beginning. Now you try: I read the rain page and you touch the things in the picture that match. One idea at a time: I show one example, then we look at it again together.",
+    "Let's read one page and look at one picture together, slowly. I read: Benny packed carrots into his basket. Now look at the picture on the same page. Find Benny. Find the basket. Find the carrots. Touch each one as I say it: Benny, basket, carrots. The picture shows exactly what the words said. Now I will hide the words and show you only the picture. Benny, basket, carrots. What part of the story is this? Getting ready, at the beginning. Now you try: I read the rain page and you touch the things in the picture that match. Watch and listen; point to what I name.",
+    "Let's read one page and look at one picture together, slowly. I read: Benny packed carrots into his basket. Now look at the picture on the same page. Find Benny. Find the basket. Find the carrots. Touch each one as I say it: Benny, basket, carrots. The picture shows exactly what the words said. Now I will hide the words and show you only the picture. Benny, basket, carrots. What part of the story is this? Getting ready, at the beginning. Now you try: I read the rain page and you touch the things in the picture that match. Watch the picture; point to or look at what I name.",
+    "show it with the real the storybook Benny's Picnic and three illustration cards copied from its pages while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's read one page and look at one picture together, slowly. I read: Benny packed carrots into his basket. Now look at the picture on the same page. Find Benny. Find the basket. Find the carrots. Touch each one as I say it: Benny, basket, carrots. The picture shows exactly what the words said. Now I will hide the words and show you only the picture. Benny, basket, carrots. What part of the story is this? Getting ready, at the beginning. Now you try: I read the rain page and you touch the things in the picture that match.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-transfer", title: "Match the picture to the story: with a wordless book",
@@ -4335,10 +4335,10 @@ const activities: Activity[] = [
     prompt: "You look at a book with no words. One picture shows a girl holding an umbrella that has turned inside out while leaves fly past. What is happening in this picture?",
     choices: kChoices(["The girl is swimming in a pool","The wind is blowing hard and flipping her umbrella","The girl is sleeping in bed"], 1),
   }, [
-    "You look at a book with no words. One step at a time: I show one, then you try one.",
-    "You look at a book with no words. Point to it or say one word.",
-    "You look at a book with no words. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, you look at a book with no words. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You look at a book with no words. One picture shows a girl holding an umbrella that has turned inside out while leaves fly past. What is happening in this picture? One step at a time: I show one, then you try one.",
+    "You look at a book with no words. One picture shows a girl holding an umbrella that has turned inside out while leaves fly past. What is happening in this picture? Point to it or say one word.",
+    "You look at a book with no words. One picture shows a girl holding an umbrella that has turned inside out while leaves fly past. What is happening in this picture? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, you look at a book with no words. One picture shows a girl holding an umbrella that has turned inside out while leaves fly past. What is happening in this picture? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-7-show", title: "Match the picture to the story: show what you know",
@@ -4348,10 +4348,10 @@ const activities: Activity[] = [
     choices: kChoices(["The beginning, when Benny packs","The end, when Benny eats","The middle, when Benny hides from the rain"], 2),
     rubric: kRubric("picked which moment of the story a shown illustration belongs to and pointed to details that match what was read aloud", "Names objects in the picture but does not connect it to a part of the story or to the words read.", "Picks the middle after the adult rereads the rain sentence, and points to one matching detail.", "Picks the middle on their own and points to the raindrops and the leaf as details that match the words."),
   }, [
-    "I will read the whole of Benny's Picnic, then hold up one of the three pictures. One step at a time: I show one, then you try one.",
-    "I will read the whole of Benny's Picnic, then hold up one of the three pictures. Point to it or say one word.",
-    "I will read the whole of Benny's Picnic, then hold up one of the three pictures. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, i will read the whole of Benny's Picnic, then hold up one of the three pictures. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read the whole of Benny's Picnic, then hold up one of the three pictures. Tell me which part of the story it belongs to and point to two details in it that match the words. Here is Benny under the big leaf. Which part is it? One step at a time: I show one, then you try one.",
+    "I will read the whole of Benny's Picnic, then hold up one of the three pictures. Tell me which part of the story it belongs to and point to two details in it that match the words. Here is Benny under the big leaf. Which part is it? Point to it or say one word.",
+    "I will read the whole of Benny's Picnic, then hold up one of the three pictures. Tell me which part of the story it belongs to and point to two details in it that match the words. Here is Benny under the big leaf. Which part is it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the storybook Benny's Picnic and three illustration cards copied from its pages on the table, i will read the whole of Benny's Picnic, then hold up one of the three pictures. Tell me which part of the story it belongs to and point to two details in it that match the words. Here is Benny under the big leaf. Which part is it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-9-instruction", title: "Compare two story friends: watch and listen",
@@ -4359,10 +4359,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-9","steps"],
     prompt: "When we know two stories, we can look at what the characters do that is the same and what is different. Goldilocks walks through the woods and goes into the bears' house. Little Red Riding Hood also walks through the woods and goes into Grandma's house. So walking through the woods goes in the both lane on my mat. Goldilocks eats porridge from three bowls; Little Red Riding Hood does not. That card goes on the Goldilocks side. Little Red Riding Hood meets a wolf; Goldilocks does not. That card goes on the Red Riding Hood side. Same in the middle, different on the sides.",
   }, [
-    "When we know two stories, we can look at what the characters do that is the same and what is different. One idea at a time: I show one example, then we look at it again together.",
-    "When we know two stories, we can look at what the characters do that is the same and what is different. Watch and listen; point to what I name.",
-    "When we know two stories, we can look at what the characters do that is the same and what is different. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we know two stories, we can look at what the characters do that is the same and what is different. Goldilocks walks through the woods and goes into the bears' house. Little Red Riding Hood also walks through the woods and goes into Grandma's house. So walking through the woods goes in the both lane on my mat. Goldilocks eats porridge from three bowls; Little Red Riding Hood does not. That card goes on the Goldilocks side. Little Red Riding Hood meets a wolf; Goldilocks does not. That card goes on the Red Riding Hood side. Same in the middle, different on the sides. One idea at a time: I show one example, then we look at it again together.",
+    "When we know two stories, we can look at what the characters do that is the same and what is different. Goldilocks walks through the woods and goes into the bears' house. Little Red Riding Hood also walks through the woods and goes into Grandma's house. So walking through the woods goes in the both lane on my mat. Goldilocks eats porridge from three bowls; Little Red Riding Hood does not. That card goes on the Goldilocks side. Little Red Riding Hood meets a wolf; Goldilocks does not. That card goes on the Red Riding Hood side. Same in the middle, different on the sides. Watch and listen; point to what I name.",
+    "When we know two stories, we can look at what the characters do that is the same and what is different. Goldilocks walks through the woods and goes into the bears' house. Little Red Riding Hood also walks through the woods and goes into Grandma's house. So walking through the woods goes in the both lane on my mat. Goldilocks eats porridge from three bowls; Little Red Riding Hood does not. That card goes on the Goldilocks side. Little Red Riding Hood meets a wolf; Goldilocks does not. That card goes on the Red Riding Hood side. Same in the middle, different on the sides. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we know two stories, we can look at what the characters do that is the same and what is different. Goldilocks walks through the woods and goes into the bears' house. Little Red Riding Hood also walks through the woods and goes into Grandma's house. So walking through the woods goes in the both lane on my mat. Goldilocks eats porridge from three bowls; Little Red Riding Hood does not. That card goes on the Goldilocks side. Little Red Riding Hood meets a wolf; Goldilocks does not. That card goes on the Red Riding Hood side. Same in the middle, different on the sides.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-9-guided", title: "Compare two story friends: try it together",
@@ -4371,10 +4371,10 @@ const activities: Activity[] = [
     prompt: "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? Hint: Picture the start of each story. Where are both girls walking?.",
     choices: kChoices(["Eat porridge from three bowls","Walk through the woods","Carry a basket to Grandma"], 1),
   }, [
-    "Think about Goldilocks and Little Red Riding Hood. One step at a time: I show one, then you try one.",
-    "Think about Goldilocks and Little Red Riding Hood. Point to it or say one word.",
-    "Think about Goldilocks and Little Red Riding Hood. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, think about Goldilocks and Little Red Riding Hood. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? One step at a time: I show one, then you try one.",
+    "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? Point to it or say one word.",
+    "Think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, think about Goldilocks and Little Red Riding Hood. Which thing do both girls do in their stories? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-9-independent", title: "Compare two story friends: your turn",
@@ -4412,10 +4412,10 @@ const activities: Activity[] = [
     prompt: "A friend puts the card goes into a house that is not her own on the Goldilocks side only. Think about both stories. Where should that card really go?",
     choices: kChoices(["In the both lane, because Red Riding Hood also goes into Grandma's house","On the Red Riding Hood side only","Off the mat, because neither girl does it"], 0),
   }, [
-    "A friend puts the card goes into a house that is not her own on the Goldilocks side only. One step at a time: I show one, then you try one.",
-    "A friend puts the card goes into a house that is not her own on the Goldilocks side only. Point to it or say one word.",
-    "A friend puts the card goes into a house that is not her own on the Goldilocks side only. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, a friend puts the card goes into a house that is not her own on the Goldilocks side only. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend puts the card goes into a house that is not her own on the Goldilocks side only. Think about both stories. Where should that card really go? One step at a time: I show one, then you try one.",
+    "A friend puts the card goes into a house that is not her own on the Goldilocks side only. Think about both stories. Where should that card really go? Point to it or say one word.",
+    "A friend puts the card goes into a house that is not her own on the Goldilocks side only. Think about both stories. Where should that card really go? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, a friend puts the card goes into a house that is not her own on the Goldilocks side only. Think about both stories. Where should that card really go? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-9-reteach", title: "Compare two story friends: another way in",
@@ -4423,10 +4423,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-rl-9","steps"],
     prompt: "Let's hold one card and ask two questions about it. The card says walks through the woods. Question one: does Goldilocks do this? Yes, thumb up. Question two: does Little Red Riding Hood do this? Yes, other thumb up. Two thumbs up means both, so the card goes in the middle lane. Next card: eats porridge. Goldilocks? Yes, thumb up. Red Riding Hood? No, thumb down. One thumb up means only one girl, so it goes on the Goldilocks side. Now you hold the wolf card and show me your thumbs.",
   }, [
-    "Let's hold one card and ask two questions about it. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold one card and ask two questions about it. Watch and listen; point to what I name.",
-    "Let's hold one card and ask two questions about it. Watch the picture; point to or look at what I name.",
-    "show it with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold one card and ask two questions about it. The card says walks through the woods. Question one: does Goldilocks do this? Yes, thumb up. Question two: does Little Red Riding Hood do this? Yes, other thumb up. Two thumbs up means both, so the card goes in the middle lane. Next card: eats porridge. Goldilocks? Yes, thumb up. Red Riding Hood? No, thumb down. One thumb up means only one girl, so it goes on the Goldilocks side. Now you hold the wolf card and show me your thumbs. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold one card and ask two questions about it. The card says walks through the woods. Question one: does Goldilocks do this? Yes, thumb up. Question two: does Little Red Riding Hood do this? Yes, other thumb up. Two thumbs up means both, so the card goes in the middle lane. Next card: eats porridge. Goldilocks? Yes, thumb up. Red Riding Hood? No, thumb down. One thumb up means only one girl, so it goes on the Goldilocks side. Now you hold the wolf card and show me your thumbs. Watch and listen; point to what I name.",
+    "Let's hold one card and ask two questions about it. The card says walks through the woods. Question one: does Goldilocks do this? Yes, thumb up. Question two: does Little Red Riding Hood do this? Yes, other thumb up. Two thumbs up means both, so the card goes in the middle lane. Next card: eats porridge. Goldilocks? Yes, thumb up. Red Riding Hood? No, thumb down. One thumb up means only one girl, so it goes on the Goldilocks side. Now you hold the wolf card and show me your thumbs. Watch the picture; point to or look at what I name.",
+    "show it with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold one card and ask two questions about it. The card says walks through the woods. Question one: does Goldilocks do this? Yes, thumb up. Question two: does Little Red Riding Hood do this? Yes, other thumb up. Two thumbs up means both, so the card goes in the middle lane. Next card: eats porridge. Goldilocks? Yes, thumb up. Red Riding Hood? No, thumb down. One thumb up means only one girl, so it goes on the Goldilocks side. Now you hold the wolf card and show me your thumbs.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-9-transfer", title: "Compare two story friends: with two new tales",
@@ -4436,10 +4436,10 @@ const activities: Activity[] = [
     prompt: "We know The Three Little Pigs and The Three Billy Goats Gruff. The pigs face a wolf who huffs and puffs; the goats face a troll under a bridge. Which thing goes in the both lane?",
     choices: kChoices(["Build a house of bricks","Cross a bridge","Outsmart a big hungry creature"], 2),
   }, [
-    "We know The Three Little Pigs and The Three Billy Goats Gruff. One step at a time: I show one, then you try one.",
-    "We know The Three Little Pigs and The Three Billy Goats Gruff. Point to it or say one word.",
-    "We know The Three Little Pigs and The Three Billy Goats Gruff. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, we know The Three Little Pigs and The Three Billy Goats Gruff. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We know The Three Little Pigs and The Three Billy Goats Gruff. The pigs face a wolf who huffs and puffs; the goats face a troll under a bridge. Which thing goes in the both lane? One step at a time: I show one, then you try one.",
+    "We know The Three Little Pigs and The Three Billy Goats Gruff. The pigs face a wolf who huffs and puffs; the goats face a troll under a bridge. Which thing goes in the both lane? Point to it or say one word.",
+    "We know The Three Little Pigs and The Three Billy Goats Gruff. The pigs face a wolf who huffs and puffs; the goats face a troll under a bridge. Which thing goes in the both lane? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, we know The Three Little Pigs and The Three Billy Goats Gruff. The pigs face a wolf who huffs and puffs; the goats face a troll under a bridge. Which thing goes in the both lane? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
   lesson({
     id: "ela-k-ccss-ela-k-rl-9-show", title: "Compare two story friends: show what you know",
@@ -4449,10 +4449,10 @@ const activities: Activity[] = [
     choices: kChoices(["Woods in the both lane; wolf on the Red Riding Hood side; chairs on the Goldilocks side","All three cards in the both lane","Woods on the Goldilocks side; wolf in the both lane; chairs on the Red Riding Hood side"], 0),
     rubric: kRubric("named one thing two familiar characters both do and one thing only one does, sorting adventure cards into same and different", "Puts every card in one lane or sorts by picture color rather than by what each character does.", "Places the shared card in the both lane on their own and sorts the other two after the adult retells each story's events.", "Places all three cards correctly and tells that both girls walk through the woods without any retelling from the adult."),
   }, [
-    "Here are three cards: walks through the woods, meets a wolf, tries three chairs. One step at a time: I show one, then you try one.",
-    "Here are three cards: walks through the woods, meets a wolf, tries three chairs. Point to it or say one word.",
-    "Here are three cards: walks through the woods, meets a wolf, tries three chairs. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, here are three cards: walks through the woods, meets a wolf, tries three chairs. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three cards: walks through the woods, meets a wolf, tries three chairs. Put each one on the mat for Goldilocks and Little Red Riding Hood, and tell me one thing both girls do. Which answer shows your mat? One step at a time: I show one, then you try one.",
+    "Here are three cards: walks through the woods, meets a wolf, tries three chairs. Put each one on the mat for Goldilocks and Little Red Riding Hood, and tell me one thing both girls do. Which answer shows your mat? Point to it or say one word.",
+    "Here are three cards: walks through the woods, meets a wolf, tries three chairs. Put each one on the mat for Goldilocks and Little Red Riding Hood, and tell me one thing both girls do. Which answer shows your mat? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real picture cards from Goldilocks and the Three Bears and Little Red Riding Hood, plus a same-and-different mat with a both lane on the table, here are three cards: walks through the woods, meets a wolf, tries three chairs. Put each one on the mat for Goldilocks and Little Red Riding Hood, and tell me one thing both girls do. Which answer shows your mat? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "ela-k-lessons"),
 ];
 

@@ -79,10 +79,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-copy-letters-top-down","steps"],
     prompt: "We are making name tags for the coat hooks, so our letters need to look like the letter cards. Look at this card: it shows the letter T. To copy it, I find the top of the letter first. My marker starts at the top and pulls straight down to make the tall line. Then I go back to the top and draw the short line across. Top, then down. When I look at my T next to the card, a grown-up can tell it is a T, and that is how I know my copy is good.",
   }, [
-    "We are making name tags for the coat hooks, so our letters need to look like the letter cards. One idea at a time: I show one example, then we look at it again together.",
-    "We are making name tags for the coat hooks, so our letters need to look like the letter cards. Watch and listen; point to what I name.",
-    "We are making name tags for the coat hooks, so our letters need to look like the letter cards. Watch the picture; point to or look at what I name.",
-    "show it with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "We are making name tags for the coat hooks, so our letters need to look like the letter cards. Look at this card: it shows the letter T. To copy it, I find the top of the letter first. My marker starts at the top and pulls straight down to make the tall line. Then I go back to the top and draw the short line across. Top, then down. When I look at my T next to the card, a grown-up can tell it is a T, and that is how I know my copy is good. One idea at a time: I show one example, then we look at it again together.",
+    "We are making name tags for the coat hooks, so our letters need to look like the letter cards. Look at this card: it shows the letter T. To copy it, I find the top of the letter first. My marker starts at the top and pulls straight down to make the tall line. Then I go back to the top and draw the short line across. Top, then down. When I look at my T next to the card, a grown-up can tell it is a T, and that is how I know my copy is good. Watch and listen; point to what I name.",
+    "We are making name tags for the coat hooks, so our letters need to look like the letter cards. Look at this card: it shows the letter T. To copy it, I find the top of the letter first. My marker starts at the top and pulls straight down to make the tall line. Then I go back to the top and draw the short line across. Top, then down. When I look at my T next to the card, a grown-up can tell it is a T, and that is how I know my copy is good. Watch the picture; point to or look at what I name.",
+    "show it with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: We are making name tags for the coat hooks, so our letters need to look like the letter cards. Look at this card: it shows the letter T. To copy it, I find the top of the letter first. My marker starts at the top and pulls straight down to make the tall line. Then I go back to the top and draw the short line across. Top, then down. When I look at my T next to the card, a grown-up can tell it is a T, and that is how I know my copy is good.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-copy-letters-top-down-guided", title: "Copy letters starting at the top: try it together",
@@ -91,10 +91,10 @@ const activities: Activity[] = [
     prompt: "Here is the card for the letter L. I am about to copy it. Where should my marker start to make the tall line? Hint: Put your finger on the very top of the L on the card. That is where the marker begins.",
     choices: kChoices(["At the bottom, pushing up","At the top, pulling down","In the middle of the line"], 1),
   }, [
-    "Here is the card for the letter L. One step at a time: I show one, then you try one.",
-    "Here is the card for the letter L. Point to it or say one word.",
-    "Here is the card for the letter L. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, here is the card for the letter L. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the card for the letter L. I am about to copy it. Where should my marker start to make the tall line? One step at a time: I show one, then you try one.",
+    "Here is the card for the letter L. I am about to copy it. Where should my marker start to make the tall line? Point to it or say one word.",
+    "Here is the card for the letter L. I am about to copy it. Where should my marker start to make the tall line? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, here is the card for the letter L. I am about to copy it. Where should my marker start to make the tall line? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-copy-letters-top-down-independent", title: "Copy letters starting at the top: your turn",
@@ -103,10 +103,10 @@ const activities: Activity[] = [
     prompt: "Three friends copied the letter card for lowercase b. Which copy looks most like the card, so a grown-up could name it?",
     choices: kChoices(["A tall line with a round belly at the bottom on the right side","A round circle with no tall line","A tall line with a belly up at the top"], 0),
   }, [
-    "Three friends copied the letter card for lowercase b. One step at a time: I show one, then you try one.",
-    "Three friends copied the letter card for lowercase b. Point to it or say one word.",
-    "Three friends copied the letter card for lowercase b. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, three friends copied the letter card for lowercase b. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three friends copied the letter card for lowercase b. Which copy looks most like the card, so a grown-up could name it? One step at a time: I show one, then you try one.",
+    "Three friends copied the letter card for lowercase b. Which copy looks most like the card, so a grown-up could name it? Point to it or say one word.",
+    "Three friends copied the letter card for lowercase b. Which copy looks most like the card, so a grown-up could name it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, three friends copied the letter card for lowercase b. Which copy looks most like the card, so a grown-up could name it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-copy-letters-top-down-match", title: "Copy letters starting at the top: match them up",
@@ -131,10 +131,10 @@ const activities: Activity[] = [
     prompt: "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. What is the fix for the next try?",
     choices: kChoices(["Press harder with the marker","Start the line at the top and pull it down","Make the line much longer"], 1),
   }, [
-    "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. One step at a time: I show one, then you try one.",
-    "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. Point to it or say one word.",
-    "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, a friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. What is the fix for the next try? One step at a time: I show one, then you try one.",
+    "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. What is the fix for the next try? Point to it or say one word.",
+    "A friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. What is the fix for the next try? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, a friend copied the letter T but started the tall line at the bottom and pushed up, so it wobbled. What is the fix for the next try? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-copy-letters-top-down-reteach", title: "Copy letters starting at the top: another way in",
@@ -142,10 +142,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-copy-letters-top-down","steps"],
     prompt: "Let's copy with our finger before we copy with the marker. Put the T card flat on the table. Put your pointer finger on the very top of the tall line and slide it down to the bottom, saying top, down. Do it twice more. Now slide across the top line from left to right, saying across. Pick up the marker and do the same slow moves on the board right under the card: top, down, across. Look at the card, look at your letter. Now you trace that tall L line with your finger, starting at the top.",
   }, [
-    "Let's copy with our finger before we copy with the marker. One idea at a time: I show one example, then we look at it again together.",
-    "Let's copy with our finger before we copy with the marker. Watch and listen; point to what I name.",
-    "Let's copy with our finger before we copy with the marker. Watch the picture; point to or look at what I name.",
-    "show it with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's copy with our finger before we copy with the marker. Put the T card flat on the table. Put your pointer finger on the very top of the tall line and slide it down to the bottom, saying top, down. Do it twice more. Now slide across the top line from left to right, saying across. Pick up the marker and do the same slow moves on the board right under the card: top, down, across. Look at the card, look at your letter. Now you trace that tall L line with your finger, starting at the top. One idea at a time: I show one example, then we look at it again together.",
+    "Let's copy with our finger before we copy with the marker. Put the T card flat on the table. Put your pointer finger on the very top of the tall line and slide it down to the bottom, saying top, down. Do it twice more. Now slide across the top line from left to right, saying across. Pick up the marker and do the same slow moves on the board right under the card: top, down, across. Look at the card, look at your letter. Now you trace that tall L line with your finger, starting at the top. Watch and listen; point to what I name.",
+    "Let's copy with our finger before we copy with the marker. Put the T card flat on the table. Put your pointer finger on the very top of the tall line and slide it down to the bottom, saying top, down. Do it twice more. Now slide across the top line from left to right, saying across. Pick up the marker and do the same slow moves on the board right under the card: top, down, across. Look at the card, look at your letter. Now you trace that tall L line with your finger, starting at the top. Watch the picture; point to or look at what I name.",
+    "show it with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's copy with our finger before we copy with the marker. Put the T card flat on the table. Put your pointer finger on the very top of the tall line and slide it down to the bottom, saying top, down. Do it twice more. Now slide across the top line from left to right, saying across. Pick up the marker and do the same slow moves on the board right under the card: top, down, across. Look at the card, look at your letter. Now you trace that tall L line with your finger, starting at the top.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-copy-letters-top-down-transfer", title: "Copy letters starting at the top: on the tablet",
@@ -155,10 +155,10 @@ const activities: Activity[] = [
     prompt: "On the tablet, the letter card for E glows and asks you to trace it with the stylus. Which first move follows the stroke path the way we learned?",
     choices: kChoices(["Put the stylus at the top of the tall line and pull down","Draw the three short lines first from the bottom one up","Scribble over the whole letter at once"], 0),
   }, [
-    "On the tablet, the letter card for E glows and asks you to trace it with the stylus. One step at a time: I show one, then you try one.",
-    "On the tablet, the letter card for E glows and asks you to trace it with the stylus. Point to it or say one word.",
-    "On the tablet, the letter card for E glows and asks you to trace it with the stylus. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, on the tablet, the letter card for E glows and asks you to trace it with the stylus. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet, the letter card for E glows and asks you to trace it with the stylus. Which first move follows the stroke path the way we learned? One step at a time: I show one, then you try one.",
+    "On the tablet, the letter card for E glows and asks you to trace it with the stylus. Which first move follows the stroke path the way we learned? Point to it or say one word.",
+    "On the tablet, the letter card for E glows and asks you to trace it with the stylus. Which first move follows the stroke path the way we learned? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, on the tablet, the letter card for E glows and asks you to trace it with the stylus. Which first move follows the stroke path the way we learned? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-copy-letters-top-down-show", title: "Copy letters starting at the top: show what you know",
@@ -168,10 +168,10 @@ const activities: Activity[] = [
     choices: kChoices(["A letter started at the top with lines in the same places as the card","A letter with extra lines the card does not have","A letter drawn upside down from the card"], 0),
     rubric: kRubric("copied a modelled letter closely enough to be named by an adult, starting strokes at the top (or traced the stroke path of a selected matching letter form)", "Marks are made near the card but the shape cannot be named, and strokes begin wherever the marker lands.", "The letter can be named, and the top start happens after the adult touches the top of the card.", "The copied letter is named at a glance and most strokes start at the top without any reminder."),
   }, [
-    "Pick one letter card from the name-tag pile and copy it on your board. One step at a time: I show one, then you try one.",
-    "Pick one letter card from the name-tag pile and copy it on your board. Point to it or say one word.",
-    "Pick one letter card from the name-tag pile and copy it on your board. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, pick one letter card from the name-tag pile and copy it on your board. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick one letter card from the name-tag pile and copy it on your board. Which copy would make a grown-up say the letter's name right away? One step at a time: I show one, then you try one.",
+    "Pick one letter card from the name-tag pile and copy it on your board. Which copy would make a grown-up say the letter's name right away? Point to it or say one word.",
+    "Pick one letter card from the name-tag pile and copy it on your board. Which copy would make a grown-up say the letter's name right away? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a letter model card for T, L and b, a whiteboard marker and a wipe-off board on the table, pick one letter card from the name-tag pile and copy it on your board. Which copy would make a grown-up say the letter's name right away? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-instruction", title: "Write your first name: watch and listen",
@@ -179,10 +179,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-print-first-name","steps"],
     prompt: "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. A first name starts with one big capital letter, and the rest of the letters are small lowercase letters. Listen: Maya. Big M, then small a, small y, small a. The letters go in order from left to right, with no gaps and no extra letters. When I am done, a grown-up can read it and say Maya. If the pencil is tricky today, I can line up the letter tiles in order first and then trace each tile.",
   }, [
-    "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. One idea at a time: I show one example, then we look at it again together.",
-    "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. Watch and listen; point to what I name.",
-    "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. Watch the picture; point to or look at what I name.",
-    "show it with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. A first name starts with one big capital letter, and the rest of the letters are small lowercase letters. Listen: Maya. Big M, then small a, small y, small a. The letters go in order from left to right, with no gaps and no extra letters. When I am done, a grown-up can read it and say Maya. If the pencil is tricky today, I can line up the letter tiles in order first and then trace each tile. One idea at a time: I show one example, then we look at it again together.",
+    "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. A first name starts with one big capital letter, and the rest of the letters are small lowercase letters. Listen: Maya. Big M, then small a, small y, small a. The letters go in order from left to right, with no gaps and no extra letters. When I am done, a grown-up can read it and say Maya. If the pencil is tricky today, I can line up the letter tiles in order first and then trace each tile. Watch and listen; point to what I name.",
+    "Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. A first name starts with one big capital letter, and the rest of the letters are small lowercase letters. Listen: Maya. Big M, then small a, small y, small a. The letters go in order from left to right, with no gaps and no extra letters. When I am done, a grown-up can read it and say Maya. If the pencil is tricky today, I can line up the letter tiles in order first and then trace each tile. Watch the picture; point to or look at what I name.",
+    "show it with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Your painting is going on the art wall, and every painting needs the artist's name on it so everyone knows who made it. A first name starts with one big capital letter, and the rest of the letters are small lowercase letters. Listen: Maya. Big M, then small a, small y, small a. The letters go in order from left to right, with no gaps and no extra letters. When I am done, a grown-up can read it and say Maya. If the pencil is tricky today, I can line up the letter tiles in order first and then trace each tile.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-guided", title: "Write your first name: try it together",
@@ -191,10 +191,10 @@ const activities: Activity[] = [
     prompt: "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? Hint: Say Leo slowly. What sound comes right after the L?.",
     choices: kChoices(["A small e","A capital O","A small L again"], 0),
   }, [
-    "A friend named Leo is writing his name on his painting. One step at a time: I show one, then you try one.",
-    "A friend named Leo is writing his name on his painting. Point to it or say one word.",
-    "A friend named Leo is writing his name on his painting. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, a friend named Leo is writing his name on his painting. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? One step at a time: I show one, then you try one.",
+    "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? Point to it or say one word.",
+    "A friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, a friend named Leo is writing his name on his painting. He has written the capital L. Which letter comes next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-independent", title: "Write your first name: your turn",
@@ -203,10 +203,10 @@ const activities: Activity[] = [
     prompt: "Here are three ways the name Sam was written on paintings. Which one is written the way a name should be?",
     choices: kChoices(["All three letters big: capital S, capital A, capital M","Capital S, then small a, small m","Small s, small a, small m, no capital"], 1),
   }, [
-    "Here are three ways the name Sam was written on paintings. One step at a time: I show one, then you try one.",
-    "Here are three ways the name Sam was written on paintings. Point to it or say one word.",
-    "Here are three ways the name Sam was written on paintings. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, here are three ways the name Sam was written on paintings. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three ways the name Sam was written on paintings. Which one is written the way a name should be? One step at a time: I show one, then you try one.",
+    "Here are three ways the name Sam was written on paintings. Which one is written the way a name should be? Point to it or say one word.",
+    "Here are three ways the name Sam was written on paintings. Which one is written the way a name should be? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, here are three ways the name Sam was written on paintings. Which one is written the way a name should be? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-match", title: "Write your first name: match them up",
@@ -231,10 +231,10 @@ const activities: Activity[] = [
     prompt: "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. What should Ava do?",
     choices: kChoices(["Write the letters in the order she says them, capital A first","Make every letter a capital","Add more letters so it looks longer"], 0),
   }, [
-    "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. One step at a time: I show one, then you try one.",
-    "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. Point to it or say one word.",
-    "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. What should Ava do? One step at a time: I show one, then you try one.",
+    "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. What should Ava do? Point to it or say one word.",
+    "Your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. What should Ava do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, your friend Ava wrote her name on her painting, but the letters are mixed up and the grown-up cannot read it. What should Ava do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-reteach", title: "Write your first name: another way in",
@@ -242,10 +242,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-print-first-name","steps"],
     prompt: "Let's build your name before we write it. Turn the name strip over and look at it together. Find the first letter: it is the big one. Find that letter tile and put it down on the left. Now the next letter on the strip, small, find the tile and set it right beside the first one. Keep going until the tiles match the strip. Say your name as you touch each tile. Turn the strip back over and trace along your tiles with your finger, left to right. Now you pick the very first tile for your name on your own.",
   }, [
-    "Let's build your name before we write it. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build your name before we write it. Watch and listen; point to what I name.",
-    "Let's build your name before we write it. Watch the picture; point to or look at what I name.",
-    "show it with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build your name before we write it. Turn the name strip over and look at it together. Find the first letter: it is the big one. Find that letter tile and put it down on the left. Now the next letter on the strip, small, find the tile and set it right beside the first one. Keep going until the tiles match the strip. Say your name as you touch each tile. Turn the strip back over and trace along your tiles with your finger, left to right. Now you pick the very first tile for your name on your own. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build your name before we write it. Turn the name strip over and look at it together. Find the first letter: it is the big one. Find that letter tile and put it down on the left. Now the next letter on the strip, small, find the tile and set it right beside the first one. Keep going until the tiles match the strip. Say your name as you touch each tile. Turn the strip back over and trace along your tiles with your finger, left to right. Now you pick the very first tile for your name on your own. Watch and listen; point to what I name.",
+    "Let's build your name before we write it. Turn the name strip over and look at it together. Find the first letter: it is the big one. Find that letter tile and put it down on the left. Now the next letter on the strip, small, find the tile and set it right beside the first one. Keep going until the tiles match the strip. Say your name as you touch each tile. Turn the strip back over and trace along your tiles with your finger, left to right. Now you pick the very first tile for your name on your own. Watch the picture; point to or look at what I name.",
+    "show it with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build your name before we write it. Turn the name strip over and look at it together. Find the first letter: it is the big one. Find that letter tile and put it down on the left. Now the next letter on the strip, small, find the tile and set it right beside the first one. Keep going until the tiles match the strip. Say your name as you touch each tile. Turn the strip back over and trace along your tiles with your finger, left to right. Now you pick the very first tile for your name on your own.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-transfer", title: "Write your first name: at the sign-in table",
@@ -255,10 +255,10 @@ const activities: Activity[] = [
     prompt: "At the sign-in table there is no name strip to look at, and you write your name on the morning list. Which writing shows your name the right way?",
     choices: kChoices(["Your capital first letter, then your small letters in order","Your name with a capital at the start and at the end","Only your first letter, very big"], 0),
   }, [
-    "At the sign-in table there is no name strip to look at, and you write your name on the morning list. One step at a time: I show one, then you try one.",
-    "At the sign-in table there is no name strip to look at, and you write your name on the morning list. Point to it or say one word.",
-    "At the sign-in table there is no name strip to look at, and you write your name on the morning list. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, at the sign-in table there is no name strip to look at, and you write your name on the morning list. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the sign-in table there is no name strip to look at, and you write your name on the morning list. Which writing shows your name the right way? One step at a time: I show one, then you try one.",
+    "At the sign-in table there is no name strip to look at, and you write your name on the morning list. Which writing shows your name the right way? Point to it or say one word.",
+    "At the sign-in table there is no name strip to look at, and you write your name on the morning list. Which writing shows your name the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, at the sign-in table there is no name strip to look at, and you write your name on the morning list. Which writing shows your name the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-print-first-name-show", title: "Write your first name: show what you know",
@@ -268,10 +268,10 @@ const activities: Activity[] = [
     choices: kChoices(["A name with two capitals in the middle","A name a grown-up can read, with one capital at the start and small letters after","A row of the same letter over and over"], 1),
     rubric: kRubric("printed their first name readably without a model, capital first letter and lowercase after (or built it in order with tiles and then traced it)", "Writes some of the letters of the name, not in order or not readable, or needs the strip in view for every letter.", "Writes the name readably after a peek at the strip, or writes it with lowercase and capital letters mixed.", "Writes the whole name readably with no model, one capital at the start and small letters after."),
   }, [
-    "Write your first name on the corner of your painting without looking at your strip. One step at a time: I show one, then you try one.",
-    "Write your first name on the corner of your painting without looking at your strip. Point to it or say one word.",
-    "Write your first name on the corner of your painting without looking at your strip. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, write your first name on the corner of your painting without looking at your strip. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Write your first name on the corner of your painting without looking at your strip. Which one shows a name that is ready for the art wall? One step at a time: I show one, then you try one.",
+    "Write your first name on the corner of your painting without looking at your strip. Which one shows a name that is ready for the art wall? Point to it or say one word.",
+    "Write your first name on the corner of your painting without looking at your strip. Which one shows a name that is ready for the art wall? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's finished painting, a pencil, letter tiles and a name strip kept face down on the table, write your first name on the corner of your painting without looking at your strip. Which one shows a name that is ready for the art wall? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-instruction", title: "Hold a writing tool with a steady grip: watch and listen",
@@ -279,10 +279,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-three-finger-grip","steps"],
     prompt: "We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch my hand. My thumb and my pointer finger pinch the crayon near the tip, and my middle finger rests underneath like a little shelf. That is three fingers holding, and the other two fingers curl in to rest. My other hand is my helping hand: it lies flat on the paper to hold it still so the paper does not slide while I draw. Pinch with three, helping hand flat, and then I draw a big curved arch.",
   }, [
-    "We are drawing a rainbow, and a good crayon hold makes the arches smooth. One idea at a time: I show one example, then we look at it again together.",
-    "We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch and listen; point to what I name.",
-    "We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch the picture; point to or look at what I name.",
-    "show it with the real a fat crayon, a sheet of drawing paper and a pencil grip aid while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch my hand. My thumb and my pointer finger pinch the crayon near the tip, and my middle finger rests underneath like a little shelf. That is three fingers holding, and the other two fingers curl in to rest. My other hand is my helping hand: it lies flat on the paper to hold it still so the paper does not slide while I draw. Pinch with three, helping hand flat, and then I draw a big curved arch. One idea at a time: I show one example, then we look at it again together.",
+    "We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch my hand. My thumb and my pointer finger pinch the crayon near the tip, and my middle finger rests underneath like a little shelf. That is three fingers holding, and the other two fingers curl in to rest. My other hand is my helping hand: it lies flat on the paper to hold it still so the paper does not slide while I draw. Pinch with three, helping hand flat, and then I draw a big curved arch. Watch and listen; point to what I name.",
+    "We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch my hand. My thumb and my pointer finger pinch the crayon near the tip, and my middle finger rests underneath like a little shelf. That is three fingers holding, and the other two fingers curl in to rest. My other hand is my helping hand: it lies flat on the paper to hold it still so the paper does not slide while I draw. Pinch with three, helping hand flat, and then I draw a big curved arch. Watch the picture; point to or look at what I name.",
+    "show it with the real a fat crayon, a sheet of drawing paper and a pencil grip aid while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: We are drawing a rainbow, and a good crayon hold makes the arches smooth. Watch my hand. My thumb and my pointer finger pinch the crayon near the tip, and my middle finger rests underneath like a little shelf. That is three fingers holding, and the other two fingers curl in to rest. My other hand is my helping hand: it lies flat on the paper to hold it still so the paper does not slide while I draw. Pinch with three, helping hand flat, and then I draw a big curved arch.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-guided", title: "Hold a writing tool with a steady grip: try it together",
@@ -291,10 +291,10 @@ const activities: Activity[] = [
     prompt: "Look at these three pictures of a hand holding a crayon. Which hand uses the three-finger pinch we practised? Hint: Count the fingers touching the crayon. We want three.",
     choices: kChoices(["The whole fist wrapped tightly around the crayon","Thumb and pointer pinching with the middle finger underneath","The crayon held between two fingers like a straw"], 1),
   }, [
-    "Look at these three pictures of a hand holding a crayon. One step at a time: I show one, then you try one.",
-    "Look at these three pictures of a hand holding a crayon. Point to it or say one word.",
-    "Look at these three pictures of a hand holding a crayon. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, look at these three pictures of a hand holding a crayon. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at these three pictures of a hand holding a crayon. Which hand uses the three-finger pinch we practised? One step at a time: I show one, then you try one.",
+    "Look at these three pictures of a hand holding a crayon. Which hand uses the three-finger pinch we practised? Point to it or say one word.",
+    "Look at these three pictures of a hand holding a crayon. Which hand uses the three-finger pinch we practised? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, look at these three pictures of a hand holding a crayon. Which hand uses the three-finger pinch we practised? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-independent", title: "Hold a writing tool with a steady grip: your turn",
@@ -303,10 +303,10 @@ const activities: Activity[] = [
     prompt: "A friend is drawing the red arch and the paper keeps sliding around the table. What is the other hand supposed to be doing?",
     choices: kChoices(["Holding another crayon","Resting flat on the paper to keep it still","Resting in the lap"], 1),
   }, [
-    "A friend is drawing the red arch and the paper keeps sliding around the table. One step at a time: I show one, then you try one.",
-    "A friend is drawing the red arch and the paper keeps sliding around the table. Point to it or say one word.",
-    "A friend is drawing the red arch and the paper keeps sliding around the table. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, a friend is drawing the red arch and the paper keeps sliding around the table. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend is drawing the red arch and the paper keeps sliding around the table. What is the other hand supposed to be doing? One step at a time: I show one, then you try one.",
+    "A friend is drawing the red arch and the paper keeps sliding around the table. What is the other hand supposed to be doing? Point to it or say one word.",
+    "A friend is drawing the red arch and the paper keeps sliding around the table. What is the other hand supposed to be doing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, a friend is drawing the red arch and the paper keeps sliding around the table. What is the other hand supposed to be doing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-match", title: "Hold a writing tool with a steady grip: match them up",
@@ -332,10 +332,10 @@ const activities: Activity[] = [
     prompt: "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. What do you do?",
     choices: kChoices(["Keep drawing with the fist","Stop, pinch the crayon again with three fingers, then keep drawing","Switch to drawing with your helping hand"], 1),
   }, [
-    "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. One step at a time: I show one, then you try one.",
-    "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. Point to it or say one word.",
-    "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, you are halfway through the yellow arch and you notice your fingers have slid down into a fist. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. What do you do? One step at a time: I show one, then you try one.",
+    "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. What do you do? Point to it or say one word.",
+    "You are halfway through the yellow arch and you notice your fingers have slid down into a fist. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, you are halfway through the yellow arch and you notice your fingers have slid down into a fist. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-reteach", title: "Hold a writing tool with a steady grip: another way in",
@@ -343,10 +343,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-three-finger-grip","steps"],
     prompt: "Let's make the grip with our fingers first and the crayon second. Hold your drawing hand up and make a duck beak with your thumb and pointer finger. Open the beak, close the beak. Now slide the crayon into the beak so the tip pokes out near your fingers. Let your middle finger come up underneath to hold the crayon from below. If it keeps slipping, we slide on the grip aid so your fingers have a soft place to sit. Put your other hand flat on the paper like a pancake. Now you make a short line while the pancake hand stays still.",
   }, [
-    "Let's make the grip with our fingers first and the crayon second. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the grip with our fingers first and the crayon second. Watch and listen; point to what I name.",
-    "Let's make the grip with our fingers first and the crayon second. Watch the picture; point to or look at what I name.",
-    "show it with the real a fat crayon, a sheet of drawing paper and a pencil grip aid while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the grip with our fingers first and the crayon second. Hold your drawing hand up and make a duck beak with your thumb and pointer finger. Open the beak, close the beak. Now slide the crayon into the beak so the tip pokes out near your fingers. Let your middle finger come up underneath to hold the crayon from below. If it keeps slipping, we slide on the grip aid so your fingers have a soft place to sit. Put your other hand flat on the paper like a pancake. Now you make a short line while the pancake hand stays still. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the grip with our fingers first and the crayon second. Hold your drawing hand up and make a duck beak with your thumb and pointer finger. Open the beak, close the beak. Now slide the crayon into the beak so the tip pokes out near your fingers. Let your middle finger come up underneath to hold the crayon from below. If it keeps slipping, we slide on the grip aid so your fingers have a soft place to sit. Put your other hand flat on the paper like a pancake. Now you make a short line while the pancake hand stays still. Watch and listen; point to what I name.",
+    "Let's make the grip with our fingers first and the crayon second. Hold your drawing hand up and make a duck beak with your thumb and pointer finger. Open the beak, close the beak. Now slide the crayon into the beak so the tip pokes out near your fingers. Let your middle finger come up underneath to hold the crayon from below. If it keeps slipping, we slide on the grip aid so your fingers have a soft place to sit. Put your other hand flat on the paper like a pancake. Now you make a short line while the pancake hand stays still. Watch the picture; point to or look at what I name.",
+    "show it with the real a fat crayon, a sheet of drawing paper and a pencil grip aid while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the grip with our fingers first and the crayon second. Hold your drawing hand up and make a duck beak with your thumb and pointer finger. Open the beak, close the beak. Now slide the crayon into the beak so the tip pokes out near your fingers. Let your middle finger come up underneath to hold the crayon from below. If it keeps slipping, we slide on the grip aid so your fingers have a soft place to sit. Put your other hand flat on the paper like a pancake. Now you make a short line while the pancake hand stays still.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-transfer", title: "Hold a writing tool with a steady grip: at the tablet stand",
@@ -356,10 +356,10 @@ const activities: Activity[] = [
     prompt: "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Which hold keeps your lines steady on the screen?",
     choices: kChoices(["Three fingers pinching the stylus with the other hand steadying the tablet","The stylus gripped in a fist with the tablet wobbling","The stylus held at the very top end with no helping hand"], 0),
   }, [
-    "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. One step at a time: I show one, then you try one.",
-    "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Point to it or say one word.",
-    "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, at the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Which hold keeps your lines steady on the screen? One step at a time: I show one, then you try one.",
+    "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Which hold keeps your lines steady on the screen? Point to it or say one word.",
+    "At the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Which hold keeps your lines steady on the screen? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, at the tablet stand you are drawing a rainbow with a stylus instead of a crayon. Which hold keeps your lines steady on the screen? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-three-finger-grip-show", title: "Hold a writing tool with a steady grip: show what you know",
@@ -369,10 +369,10 @@ const activities: Activity[] = [
     choices: kChoices(["Crayon in a fist, paper sliding","Three-finger pinch on the crayon, helping hand flat on the paper","Crayon pinched, helping hand waving in the air"], 1),
     rubric: kRubric("held the crayon with a tripod grip (or adapted grip aid) and steadied the paper with the helping hand while making marks", "Holds the crayon in a fist or with a loose grip that changes with every stroke, and the paper moves freely.", "Starts with a three-finger pinch and keeps it after a reminder, or forgets the helping hand until the paper slides.", "Keeps a three-finger pinch (or grip aid hold) for the whole drawing and keeps the paper still without a reminder."),
   }, [
-    "Draw the whole rainbow with your crayon while I watch your hands. One step at a time: I show one, then you try one.",
-    "Draw the whole rainbow with your crayon while I watch your hands. Point to it or say one word.",
-    "Draw the whole rainbow with your crayon while I watch your hands. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, draw the whole rainbow with your crayon while I watch your hands. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Draw the whole rainbow with your crayon while I watch your hands. Which picture shows the way your hands should work the whole time? One step at a time: I show one, then you try one.",
+    "Draw the whole rainbow with your crayon while I watch your hands. Which picture shows the way your hands should work the whole time? Point to it or say one word.",
+    "Draw the whole rainbow with your crayon while I watch your hands. Which picture shows the way your hands should work the whole time? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a fat crayon, a sheet of drawing paper and a pencil grip aid on the table, draw the whole rainbow with your crayon while I watch your hands. Which picture shows the way your hands should work the whole time? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-instruction", title: "Type your name one letter at a time: watch and listen",
@@ -380,10 +380,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-type-own-name","steps"],
     prompt: "Today we type our names on the class birthday chart. A keyboard has every letter, but they are all mixed up, so I find them one at a time. Here is my name card: Noah. I say the first letter, N, and I look along the keys until I spot the N. I press it once and look up: an N appears on the screen. Then I find the o and press it, then the a, then the h. After each press I check the screen. When I am done, I hold my card next to the screen and look: same letters, same order, so it matches.",
   }, [
-    "Today we type our names on the class birthday chart. One idea at a time: I show one example, then we look at it again together.",
-    "Today we type our names on the class birthday chart. Watch and listen; point to what I name.",
-    "Today we type our names on the class birthday chart. Watch the picture; point to or look at what I name.",
-    "show it with the real a keyboard or letter board, a screen and the child's name card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Today we type our names on the class birthday chart. A keyboard has every letter, but they are all mixed up, so I find them one at a time. Here is my name card: Noah. I say the first letter, N, and I look along the keys until I spot the N. I press it once and look up: an N appears on the screen. Then I find the o and press it, then the a, then the h. After each press I check the screen. When I am done, I hold my card next to the screen and look: same letters, same order, so it matches. One idea at a time: I show one example, then we look at it again together.",
+    "Today we type our names on the class birthday chart. A keyboard has every letter, but they are all mixed up, so I find them one at a time. Here is my name card: Noah. I say the first letter, N, and I look along the keys until I spot the N. I press it once and look up: an N appears on the screen. Then I find the o and press it, then the a, then the h. After each press I check the screen. When I am done, I hold my card next to the screen and look: same letters, same order, so it matches. Watch and listen; point to what I name.",
+    "Today we type our names on the class birthday chart. A keyboard has every letter, but they are all mixed up, so I find them one at a time. Here is my name card: Noah. I say the first letter, N, and I look along the keys until I spot the N. I press it once and look up: an N appears on the screen. Then I find the o and press it, then the a, then the h. After each press I check the screen. When I am done, I hold my card next to the screen and look: same letters, same order, so it matches. Watch the picture; point to or look at what I name.",
+    "show it with the real a keyboard or letter board, a screen and the child's name card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Today we type our names on the class birthday chart. A keyboard has every letter, but they are all mixed up, so I find them one at a time. Here is my name card: Noah. I say the first letter, N, and I look along the keys until I spot the N. I press it once and look up: an N appears on the screen. Then I find the o and press it, then the a, then the h. After each press I check the screen. When I am done, I hold my card next to the screen and look: same letters, same order, so it matches.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-guided", title: "Type your name one letter at a time: try it together",
@@ -392,10 +392,10 @@ const activities: Activity[] = [
     prompt: "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? Hint: Look at Mia's name card. Which letter comes right after the i?.",
     choices: kChoices(["The letter a","The letter m again","The space bar"], 0),
   }, [
-    "Mia is typing her name for the chart. One step at a time: I show one, then you try one.",
-    "Mia is typing her name for the chart. Point to it or say one word.",
-    "Mia is typing her name for the chart. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a keyboard or letter board, a screen and the child's name card on the table, mia is typing her name for the chart. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? One step at a time: I show one, then you try one.",
+    "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? Point to it or say one word.",
+    "Mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a keyboard or letter board, a screen and the child's name card on the table, mia is typing her name for the chart. She has pressed M and i, and the screen shows Mi. Which key should she press next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-independent", title: "Type your name one letter at a time: your turn",
@@ -404,10 +404,10 @@ const activities: Activity[] = [
     prompt: "Eli typed his name and the screen shows E, l, i. He holds his name card next to the screen. Does it match?",
     choices: kChoices(["No, a letter is missing","No, the letters are in the wrong order","Yes, same letters in the same order"], 2),
   }, [
-    "Eli typed his name and the screen shows E, l, i. One step at a time: I show one, then you try one.",
-    "Eli typed his name and the screen shows E, l, i. Point to it or say one word.",
-    "Eli typed his name and the screen shows E, l, i. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a keyboard or letter board, a screen and the child's name card on the table, eli typed his name and the screen shows E, l, i. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Eli typed his name and the screen shows E, l, i. He holds his name card next to the screen. Does it match? One step at a time: I show one, then you try one.",
+    "Eli typed his name and the screen shows E, l, i. He holds his name card next to the screen. Does it match? Point to it or say one word.",
+    "Eli typed his name and the screen shows E, l, i. He holds his name card next to the screen. Does it match? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a keyboard or letter board, a screen and the child's name card on the table, eli typed his name and the screen shows E, l, i. He holds his name card next to the screen. Does it match? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-match", title: "Type your name one letter at a time: match them up",
@@ -432,10 +432,10 @@ const activities: Activity[] = [
     prompt: "Zoe typed her name, but the screen shows Zeo. She looks at her name card. What does she notice?",
     choices: kChoices(["The letters are all there but two are in the wrong order","The name is longer than her card","It matches her card exactly"], 0),
   }, [
-    "Zoe typed her name, but the screen shows Zeo. One step at a time: I show one, then you try one.",
-    "Zoe typed her name, but the screen shows Zeo. Point to it or say one word.",
-    "Zoe typed her name, but the screen shows Zeo. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a keyboard or letter board, a screen and the child's name card on the table, zoe typed her name, but the screen shows Zeo. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Zoe typed her name, but the screen shows Zeo. She looks at her name card. What does she notice? One step at a time: I show one, then you try one.",
+    "Zoe typed her name, but the screen shows Zeo. She looks at her name card. What does she notice? Point to it or say one word.",
+    "Zoe typed her name, but the screen shows Zeo. She looks at her name card. What does she notice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a keyboard or letter board, a screen and the child's name card on the table, zoe typed her name, but the screen shows Zeo. She looks at her name card. What does she notice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-reteach", title: "Type your name one letter at a time: another way in",
@@ -443,10 +443,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-writing-k-type-own-name","steps"],
     prompt: "Let's type one letter at a time with the card right under the keyboard. Put your finger on the first letter of your name card. Say it. Now we hunt for that letter on the keys together; I will cover the rows you do not need so there is less to look at. Found it? Press it once. Look up at the screen and see it appear. Move your finger to the next letter on the card and we hunt again. When all the letters are pressed, we slide the card up next to the screen and touch each letter in both places. Now you hunt for your second letter.",
   }, [
-    "Let's type one letter at a time with the card right under the keyboard. One idea at a time: I show one example, then we look at it again together.",
-    "Let's type one letter at a time with the card right under the keyboard. Watch and listen; point to what I name.",
-    "Let's type one letter at a time with the card right under the keyboard. Watch the picture; point to or look at what I name.",
-    "show it with the real a keyboard or letter board, a screen and the child's name card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's type one letter at a time with the card right under the keyboard. Put your finger on the first letter of your name card. Say it. Now we hunt for that letter on the keys together; I will cover the rows you do not need so there is less to look at. Found it? Press it once. Look up at the screen and see it appear. Move your finger to the next letter on the card and we hunt again. When all the letters are pressed, we slide the card up next to the screen and touch each letter in both places. Now you hunt for your second letter. One idea at a time: I show one example, then we look at it again together.",
+    "Let's type one letter at a time with the card right under the keyboard. Put your finger on the first letter of your name card. Say it. Now we hunt for that letter on the keys together; I will cover the rows you do not need so there is less to look at. Found it? Press it once. Look up at the screen and see it appear. Move your finger to the next letter on the card and we hunt again. When all the letters are pressed, we slide the card up next to the screen and touch each letter in both places. Now you hunt for your second letter. Watch and listen; point to what I name.",
+    "Let's type one letter at a time with the card right under the keyboard. Put your finger on the first letter of your name card. Say it. Now we hunt for that letter on the keys together; I will cover the rows you do not need so there is less to look at. Found it? Press it once. Look up at the screen and see it appear. Move your finger to the next letter on the card and we hunt again. When all the letters are pressed, we slide the card up next to the screen and touch each letter in both places. Now you hunt for your second letter. Watch the picture; point to or look at what I name.",
+    "show it with the real a keyboard or letter board, a screen and the child's name card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's type one letter at a time with the card right under the keyboard. Put your finger on the first letter of your name card. Say it. Now we hunt for that letter on the keys together; I will cover the rows you do not need so there is less to look at. Found it? Press it once. Look up at the screen and see it appear. Move your finger to the next letter on the card and we hunt again. When all the letters are pressed, we slide the card up next to the screen and touch each letter in both places. Now you hunt for your second letter.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-transfer", title: "Type your name one letter at a time: on the letter board",
@@ -456,10 +456,10 @@ const activities: Activity[] = [
     prompt: "On the big letter board, the letters are in alphabet order instead of keyboard order. You want to pick the letters of your name. How do you start?",
     choices: kChoices(["Pick any letter you like first","Find the first letter of your name card and tap it, then check the screen","Tap every letter in the row"], 1),
   }, [
-    "On the big letter board, the letters are in alphabet order instead of keyboard order. One step at a time: I show one, then you try one.",
-    "On the big letter board, the letters are in alphabet order instead of keyboard order. Point to it or say one word.",
-    "On the big letter board, the letters are in alphabet order instead of keyboard order. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a keyboard or letter board, a screen and the child's name card on the table, on the big letter board, the letters are in alphabet order instead of keyboard order. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the big letter board, the letters are in alphabet order instead of keyboard order. You want to pick the letters of your name. How do you start? One step at a time: I show one, then you try one.",
+    "On the big letter board, the letters are in alphabet order instead of keyboard order. You want to pick the letters of your name. How do you start? Point to it or say one word.",
+    "On the big letter board, the letters are in alphabet order instead of keyboard order. You want to pick the letters of your name. How do you start? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a keyboard or letter board, a screen and the child's name card on the table, on the big letter board, the letters are in alphabet order instead of keyboard order. You want to pick the letters of your name. How do you start? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-aivo-writing-k-type-own-name-show", title: "Type your name one letter at a time: show what you know",
@@ -469,10 +469,10 @@ const activities: Activity[] = [
     choices: kChoices(["Your letters on the screen in the same order as your card","Some of your letters and some extra letters","Your first letter pressed many times"], 0),
     rubric: kRubric("found and pressed the letters of their first name in order and checked the screen against their name", "Presses keys without looking for the letters on the card, and does not look at the screen afterward.", "Finds and presses most letters in order with the adult pointing to the next letter on the card, then checks the screen when asked.", "Finds every letter in order on their own, looks at the screen after each press, and says whether it matches the card."),
   }, [
-    "Type your own name on the birthday chart and then look at the screen with your card. One step at a time: I show one, then you try one.",
-    "Type your own name on the birthday chart and then look at the screen with your card. Point to it or say one word.",
-    "Type your own name on the birthday chart and then look at the screen with your card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a keyboard or letter board, a screen and the child's name card on the table, type your own name on the birthday chart and then look at the screen with your card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Type your own name on the birthday chart and then look at the screen with your card. Which picture shows that you finished the job well? One step at a time: I show one, then you try one.",
+    "Type your own name on the birthday chart and then look at the screen with your card. Which picture shows that you finished the job well? Point to it or say one word.",
+    "Type your own name on the birthday chart and then look at the screen with your card. Which picture shows that you finished the job well? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a keyboard or letter board, a screen and the child's name card on the table, type your own name on the birthday chart and then look at the screen with your card. Which picture shows that you finished the job well? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-instruction", title: "Put your words together the right way: watch and listen",
@@ -480,10 +480,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1","steps"],
     prompt: "When we tell about a picture, our words have to fit together so they sound right. Look at this farm picture. There is one hen, but there are three cows, so I say cows with an s on the end. I can say where things are with little words: the hen is on the fence, the tractor is behind the barn. I can ask with a question word: who is driving the tractor? When I tell a whole sentence, I listen to it: the cows eat grass sounds right. The cows eats grass does not. I pick the one that sounds right.",
   }, [
-    "When we tell about a picture, our words have to fit together so they sound right. One idea at a time: I show one example, then we look at it again together.",
-    "When we tell about a picture, our words have to fit together so they sound right. Watch and listen; point to what I name.",
-    "When we tell about a picture, our words have to fit together so they sound right. Watch the picture; point to or look at what I name.",
-    "show it with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we tell about a picture, our words have to fit together so they sound right. Look at this farm picture. There is one hen, but there are three cows, so I say cows with an s on the end. I can say where things are with little words: the hen is on the fence, the tractor is behind the barn. I can ask with a question word: who is driving the tractor? When I tell a whole sentence, I listen to it: the cows eat grass sounds right. The cows eats grass does not. I pick the one that sounds right. One idea at a time: I show one example, then we look at it again together.",
+    "When we tell about a picture, our words have to fit together so they sound right. Look at this farm picture. There is one hen, but there are three cows, so I say cows with an s on the end. I can say where things are with little words: the hen is on the fence, the tractor is behind the barn. I can ask with a question word: who is driving the tractor? When I tell a whole sentence, I listen to it: the cows eat grass sounds right. The cows eats grass does not. I pick the one that sounds right. Watch and listen; point to what I name.",
+    "When we tell about a picture, our words have to fit together so they sound right. Look at this farm picture. There is one hen, but there are three cows, so I say cows with an s on the end. I can say where things are with little words: the hen is on the fence, the tractor is behind the barn. I can ask with a question word: who is driving the tractor? When I tell a whole sentence, I listen to it: the cows eat grass sounds right. The cows eats grass does not. I pick the one that sounds right. Watch the picture; point to or look at what I name.",
+    "show it with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we tell about a picture, our words have to fit together so they sound right. Look at this farm picture. There is one hen, but there are three cows, so I say cows with an s on the end. I can say where things are with little words: the hen is on the fence, the tractor is behind the barn. I can ask with a question word: who is driving the tractor? When I tell a whole sentence, I listen to it: the cows eat grass sounds right. The cows eats grass does not. I pick the one that sounds right.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-guided", title: "Put your words together the right way: try it together",
@@ -492,10 +492,10 @@ const activities: Activity[] = [
     prompt: "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? Hint: Say both out loud slowly. Which one sounds like the way we talk about more than one cow?.",
     choices: kChoices(["The cows eats grass","The cows eat grass","Both sound the same"], 1),
   }, [
-    "Listen to two ways to tell about the farm picture. One step at a time: I show one, then you try one.",
-    "Listen to two ways to tell about the farm picture. Point to it or say one word.",
-    "Listen to two ways to tell about the farm picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, listen to two ways to tell about the farm picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? One step at a time: I show one, then you try one.",
+    "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? Point to it or say one word.",
+    "Listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, listen to two ways to tell about the farm picture. The cows eat grass. The cows eats grass. Which one sounds right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-independent", title: "Put your words together the right way: your turn",
@@ -504,10 +504,10 @@ const activities: Activity[] = [
     prompt: "In the farm picture the hen is sitting on top of the fence. Listen to three sentences about the hen. Which one tells where she is the right way?",
     choices: kChoices(["The hen is on the fence","The hen is under the fence","The hen is in the fence"], 0),
   }, [
-    "In the farm picture the hen is sitting on top of the fence. One step at a time: I show one, then you try one.",
-    "In the farm picture the hen is sitting on top of the fence. Point to it or say one word.",
-    "In the farm picture the hen is sitting on top of the fence. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, in the farm picture the hen is sitting on top of the fence. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the farm picture the hen is sitting on top of the fence. Listen to three sentences about the hen. Which one tells where she is the right way? One step at a time: I show one, then you try one.",
+    "In the farm picture the hen is sitting on top of the fence. Listen to three sentences about the hen. Which one tells where she is the right way? Point to it or say one word.",
+    "In the farm picture the hen is sitting on top of the fence. Listen to three sentences about the hen. Which one tells where she is the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, in the farm picture the hen is sitting on top of the fence. Listen to three sentences about the hen. Which one tells where she is the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-match", title: "Put your words together the right way: match them up",
@@ -532,10 +532,10 @@ const activities: Activity[] = [
     prompt: "You want to ask about the person on the tractor in the picture. Listen to three ways to ask. Which one is a complete question that sounds right?",
     choices: kChoices(["Who is driving the tractor?","Driving tractor who?","Where is driving the tractor?"], 0),
   }, [
-    "You want to ask about the person on the tractor in the picture. One step at a time: I show one, then you try one.",
-    "You want to ask about the person on the tractor in the picture. Point to it or say one word.",
-    "You want to ask about the person on the tractor in the picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, you want to ask about the person on the tractor in the picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want to ask about the person on the tractor in the picture. Listen to three ways to ask. Which one is a complete question that sounds right? One step at a time: I show one, then you try one.",
+    "You want to ask about the person on the tractor in the picture. Listen to three ways to ask. Which one is a complete question that sounds right? Point to it or say one word.",
+    "You want to ask about the person on the tractor in the picture. Listen to three ways to ask. Which one is a complete question that sounds right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, you want to ask about the person on the tractor in the picture. Listen to three ways to ask. Which one is a complete question that sounds right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-reteach", title: "Put your words together the right way: another way in",
@@ -543,10 +543,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1","steps"],
     prompt: "Let's say the sentences with the picture right in front of us and our fingers on the animals. Touch the cows. Count them: one, two, three. More than one, so we say cows. Now say with me: the cows eat grass. Touch the hen. Only one, so we say hen. Say with me: the hen sits on the fence. Touch the fence while you say on. Now I will say two sentences, one right and one that sounds funny, and you give me a thumbs up for the one that sounds right. The pigs roll in mud. The pigs rolls in mud. Your turn to show a thumbs up.",
   }, [
-    "Let's say the sentences with the picture right in front of us and our fingers on the animals. One idea at a time: I show one example, then we look at it again together.",
-    "Let's say the sentences with the picture right in front of us and our fingers on the animals. Watch and listen; point to what I name.",
-    "Let's say the sentences with the picture right in front of us and our fingers on the animals. Watch the picture; point to or look at what I name.",
-    "show it with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's say the sentences with the picture right in front of us and our fingers on the animals. Touch the cows. Count them: one, two, three. More than one, so we say cows. Now say with me: the cows eat grass. Touch the hen. Only one, so we say hen. Say with me: the hen sits on the fence. Touch the fence while you say on. Now I will say two sentences, one right and one that sounds funny, and you give me a thumbs up for the one that sounds right. The pigs roll in mud. The pigs rolls in mud. Your turn to show a thumbs up. One idea at a time: I show one example, then we look at it again together.",
+    "Let's say the sentences with the picture right in front of us and our fingers on the animals. Touch the cows. Count them: one, two, three. More than one, so we say cows. Now say with me: the cows eat grass. Touch the hen. Only one, so we say hen. Say with me: the hen sits on the fence. Touch the fence while you say on. Now I will say two sentences, one right and one that sounds funny, and you give me a thumbs up for the one that sounds right. The pigs roll in mud. The pigs rolls in mud. Your turn to show a thumbs up. Watch and listen; point to what I name.",
+    "Let's say the sentences with the picture right in front of us and our fingers on the animals. Touch the cows. Count them: one, two, three. More than one, so we say cows. Now say with me: the cows eat grass. Touch the hen. Only one, so we say hen. Say with me: the hen sits on the fence. Touch the fence while you say on. Now I will say two sentences, one right and one that sounds funny, and you give me a thumbs up for the one that sounds right. The pigs roll in mud. The pigs rolls in mud. Your turn to show a thumbs up. Watch the picture; point to or look at what I name.",
+    "show it with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's say the sentences with the picture right in front of us and our fingers on the animals. Touch the cows. Count them: one, two, three. More than one, so we say cows. Now say with me: the cows eat grass. Touch the hen. Only one, so we say hen. Say with me: the hen sits on the fence. Touch the fence while you say on. Now I will say two sentences, one right and one that sounds funny, and you give me a thumbs up for the one that sounds right. The pigs roll in mud. The pigs rolls in mud. Your turn to show a thumbs up.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-transfer", title: "Put your words together the right way: at the playground picture",
@@ -556,10 +556,10 @@ const activities: Activity[] = [
     prompt: "Here is a new picture of a playground. Listen to three sentences about the children. Which one puts the words together the right way?",
     choices: kChoices(["The kids slides down the slide","The kids slide down the slide","Kids down slide the"], 1),
   }, [
-    "Here is a new picture of a playground. One step at a time: I show one, then you try one.",
-    "Here is a new picture of a playground. Point to it or say one word.",
-    "Here is a new picture of a playground. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, here is a new picture of a playground. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a new picture of a playground. Listen to three sentences about the children. Which one puts the words together the right way? One step at a time: I show one, then you try one.",
+    "Here is a new picture of a playground. Listen to three sentences about the children. Which one puts the words together the right way? Point to it or say one word.",
+    "Here is a new picture of a playground. Listen to three sentences about the children. Which one puts the words together the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, here is a new picture of a playground. Listen to three sentences about the children. Which one puts the words together the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1-show", title: "Put your words together the right way: show what you know",
@@ -569,10 +569,10 @@ const activities: Activity[] = [
     choices: kChoices(["The ducks swims in the pond","The ducks swim in the pond","Ducks pond swim"], 1),
     rubric: kRubric("used plurals, question words or position words correctly inside complete spoken or dictated sentences and chose the sentence version that sounds right", "Names single words about the picture, and picks between two sentence versions without listening to how they sound.", "Tells a complete sentence with one word form off, or chooses the right version after the adult repeats both slowly.", "Tells complete sentences with plurals and position words that fit, and chooses the version that sounds right on the first listen."),
   }, [
-    "Tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. One step at a time: I show one, then you try one.",
-    "Tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Point to it or say one word.",
-    "Tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Which version uses the words the right way? One step at a time: I show one, then you try one.",
+    "Tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Which version uses the words the right way? Point to it or say one word.",
+    "Tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Which version uses the words the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a farm picture with cows, a hen, a barn and a tractor, and sentence-choice audio cards on the table, tell me about one thing in the farm picture in a whole sentence, then listen to my two versions. Which version uses the words the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-instruction", title: "Print many letters: watch and listen",
@@ -580,10 +580,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1a","steps"],
     prompt: "Our class is making a welcome banner for the door, and we need lots of letters that people can read. Here is the alphabet card to look at while we print. Each letter has a big form and a small form: big W and small w, big E and small e. To print a letter so someone can read it, I look at the card, start at the top, and make the lines the same size and in the same places as the model. If a marker is tricky, I can find the magnetic letter, set it on the banner, and trace its shape with my finger.",
   }, [
-    "Our class is making a welcome banner for the door, and we need lots of letters that people can read. One idea at a time: I show one example, then we look at it again together.",
-    "Our class is making a welcome banner for the door, and we need lots of letters that people can read. Watch and listen; point to what I name.",
-    "Our class is making a welcome banner for the door, and we need lots of letters that people can read. Watch the picture; point to or look at what I name.",
-    "show it with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our class is making a welcome banner for the door, and we need lots of letters that people can read. Here is the alphabet card to look at while we print. Each letter has a big form and a small form: big W and small w, big E and small e. To print a letter so someone can read it, I look at the card, start at the top, and make the lines the same size and in the same places as the model. If a marker is tricky, I can find the magnetic letter, set it on the banner, and trace its shape with my finger. One idea at a time: I show one example, then we look at it again together.",
+    "Our class is making a welcome banner for the door, and we need lots of letters that people can read. Here is the alphabet card to look at while we print. Each letter has a big form and a small form: big W and small w, big E and small e. To print a letter so someone can read it, I look at the card, start at the top, and make the lines the same size and in the same places as the model. If a marker is tricky, I can find the magnetic letter, set it on the banner, and trace its shape with my finger. Watch and listen; point to what I name.",
+    "Our class is making a welcome banner for the door, and we need lots of letters that people can read. Here is the alphabet card to look at while we print. Each letter has a big form and a small form: big W and small w, big E and small e. To print a letter so someone can read it, I look at the card, start at the top, and make the lines the same size and in the same places as the model. If a marker is tricky, I can find the magnetic letter, set it on the banner, and trace its shape with my finger. Watch the picture; point to or look at what I name.",
+    "show it with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our class is making a welcome banner for the door, and we need lots of letters that people can read. Here is the alphabet card to look at while we print. Each letter has a big form and a small form: big W and small w, big E and small e. To print a letter so someone can read it, I look at the card, start at the top, and make the lines the same size and in the same places as the model. If a marker is tricky, I can find the magnetic letter, set it on the banner, and trace its shape with my finger.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-guided", title: "Print many letters: try it together",
@@ -592,10 +592,10 @@ const activities: Activity[] = [
     prompt: "We need a big letter W for the banner. Look at the three letters a friend printed. Which one would a grown-up read as W? Hint: Count the points on the W on the alphabet card, then count the points on each printed letter.",
     choices: kChoices(["Two points down and two points up, like the card","One round loop","A single straight line"], 0),
   }, [
-    "We need a big letter W for the banner. One step at a time: I show one, then you try one.",
-    "We need a big letter W for the banner. Point to it or say one word.",
-    "We need a big letter W for the banner. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, we need a big letter W for the banner. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We need a big letter W for the banner. Look at the three letters a friend printed. Which one would a grown-up read as W? One step at a time: I show one, then you try one.",
+    "We need a big letter W for the banner. Look at the three letters a friend printed. Which one would a grown-up read as W? Point to it or say one word.",
+    "We need a big letter W for the banner. Look at the three letters a friend printed. Which one would a grown-up read as W? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, we need a big letter W for the banner. Look at the three letters a friend printed. Which one would a grown-up read as W? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-independent", title: "Print many letters: your turn",
@@ -604,10 +604,10 @@ const activities: Activity[] = [
     prompt: "The next banner letter is small e. Which printed letter shows a small e that can be read?",
     choices: kChoices(["A tall line with a cross like a t","A small round letter with a little line across the middle","A big E with three straight lines"], 1),
   }, [
-    "The next banner letter is small e. One step at a time: I show one, then you try one.",
-    "The next banner letter is small e. Point to it or say one word.",
-    "The next banner letter is small e. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, the next banner letter is small e. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The next banner letter is small e. Which printed letter shows a small e that can be read? One step at a time: I show one, then you try one.",
+    "The next banner letter is small e. Which printed letter shows a small e that can be read? Point to it or say one word.",
+    "The next banner letter is small e. Which printed letter shows a small e that can be read? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, the next banner letter is small e. Which printed letter shows a small e that can be read? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-match", title: "Print many letters: match them up",
@@ -633,10 +633,10 @@ const activities: Activity[] = [
     prompt: "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. What helps the most on the next try?",
     choices: kChoices(["Look at the alphabet card and make the lines in the same places","Use a different color marker","Make the letter very tiny"], 0),
   }, [
-    "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. One step at a time: I show one, then you try one.",
-    "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. Point to it or say one word.",
-    "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, a friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. What helps the most on the next try? One step at a time: I show one, then you try one.",
+    "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. What helps the most on the next try? Point to it or say one word.",
+    "A friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. What helps the most on the next try? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, a friend printed a letter for the banner, but it is so wobbly and squished that nobody can tell what it is. What helps the most on the next try? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-reteach", title: "Print many letters: another way in",
@@ -644,10 +644,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1a","steps"],
     prompt: "Let's make each banner letter three times, each way a little harder. First way: find the magnetic letter for big L and set it on the table. Trace it with your finger, top to bottom, then across. Second way: put the alphabet card next to your paper and print the L right beside the model, looking back at the card after each line. Third way: cover the card with your hand and print one more L. Peek at the card and compare. Now you choose the magnetic letter for small m and trace it.",
   }, [
-    "Let's make each banner letter three times, each way a little harder. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make each banner letter three times, each way a little harder. Watch and listen; point to what I name.",
-    "Let's make each banner letter three times, each way a little harder. Watch the picture; point to or look at what I name.",
-    "show it with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make each banner letter three times, each way a little harder. First way: find the magnetic letter for big L and set it on the table. Trace it with your finger, top to bottom, then across. Second way: put the alphabet card next to your paper and print the L right beside the model, looking back at the card after each line. Third way: cover the card with your hand and print one more L. Peek at the card and compare. Now you choose the magnetic letter for small m and trace it. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make each banner letter three times, each way a little harder. First way: find the magnetic letter for big L and set it on the table. Trace it with your finger, top to bottom, then across. Second way: put the alphabet card next to your paper and print the L right beside the model, looking back at the card after each line. Third way: cover the card with your hand and print one more L. Peek at the card and compare. Now you choose the magnetic letter for small m and trace it. Watch and listen; point to what I name.",
+    "Let's make each banner letter three times, each way a little harder. First way: find the magnetic letter for big L and set it on the table. Trace it with your finger, top to bottom, then across. Second way: put the alphabet card next to your paper and print the L right beside the model, looking back at the card after each line. Third way: cover the card with your hand and print one more L. Peek at the card and compare. Now you choose the magnetic letter for small m and trace it. Watch the picture; point to or look at what I name.",
+    "show it with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make each banner letter three times, each way a little harder. First way: find the magnetic letter for big L and set it on the table. Trace it with your finger, top to bottom, then across. Second way: put the alphabet card next to your paper and print the L right beside the model, looking back at the card after each line. Third way: cover the card with your hand and print one more L. Peek at the card and compare. Now you choose the magnetic letter for small m and trace it.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-transfer", title: "Print many letters: at the writing center",
@@ -657,10 +657,10 @@ const activities: Activity[] = [
     prompt: "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Which pair looks like the alphabet card?",
     choices: kChoices(["A tall line with two bumps, and a tall line with one bump at the bottom","Two circles, and three circles","A tall line alone, and a short line alone"], 0),
   }, [
-    "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. One step at a time: I show one, then you try one.",
-    "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Point to it or say one word.",
-    "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, at the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Which pair looks like the alphabet card? One step at a time: I show one, then you try one.",
+    "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Which pair looks like the alphabet card? Point to it or say one word.",
+    "At the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Which pair looks like the alphabet card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, at the writing center you are making a card for a friend and you want to print the big letter B and the small letter b. Which pair looks like the alphabet card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1a-show", title: "Print many letters: show what you know",
@@ -670,10 +670,10 @@ const activities: Activity[] = [
     choices: kChoices(["Letters a grown-up can name, each one looking like its model","Letters that are all the same squiggle","Letters so faint they cannot be seen"], 0),
     rubric: kRubric("printed many uppercase and lowercase letters legibly with a model nearby (or formed them with magnetic letters and traced each shape)", "Produces marks that cannot be matched to the letter cards, even when the model is right beside the paper.", "Prints several letters that can be named, with others needing the adult to point out a missing line.", "Prints many big and small letters that a grown-up names at once, glancing at the card as needed."),
   }, [
-    "Print four letters for the banner, big and small, with the alphabet card nearby. One step at a time: I show one, then you try one.",
-    "Print four letters for the banner, big and small, with the alphabet card nearby. Point to it or say one word.",
-    "Print four letters for the banner, big and small, with the alphabet card nearby. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, print four letters for the banner, big and small, with the alphabet card nearby. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Print four letters for the banner, big and small, with the alphabet card nearby. Which set is ready to go on the door? One step at a time: I show one, then you try one.",
+    "Print four letters for the banner, big and small, with the alphabet card nearby. Which set is ready to go on the door? Point to it or say one word.",
+    "Print four letters for the banner, big and small, with the alphabet card nearby. Which set is ready to go on the door? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a welcome banner strip, an alphabet model card, markers and a tray of magnetic letters on the table, print four letters for the banner, big and small, with the alphabet card nearby. Which set is ready to go on the door? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-instruction", title: "Use everyday naming and action words: watch and listen",
@@ -681,10 +681,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1b","steps"],
     prompt: "Writers use two kinds of words a lot: naming words and action words. Look at this beach picture. Naming words tell who or what is here: a crab, a bucket, a girl, the sea. Action words tell what someone is doing: the girl is digging, the boy is swimming, the crab is crawling. When I point to a thing and say its name, that is a naming word. When I look at what someone is doing and say the doing word, that is an action word. Naming words and action words together help us tell about the whole picture.",
   }, [
-    "Writers use two kinds of words a lot: naming words and action words. One idea at a time: I show one example, then we look at it again together.",
-    "Writers use two kinds of words a lot: naming words and action words. Watch and listen; point to what I name.",
-    "Writers use two kinds of words a lot: naming words and action words. Watch the picture; point to or look at what I name.",
-    "show it with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Writers use two kinds of words a lot: naming words and action words. Look at this beach picture. Naming words tell who or what is here: a crab, a bucket, a girl, the sea. Action words tell what someone is doing: the girl is digging, the boy is swimming, the crab is crawling. When I point to a thing and say its name, that is a naming word. When I look at what someone is doing and say the doing word, that is an action word. Naming words and action words together help us tell about the whole picture. One idea at a time: I show one example, then we look at it again together.",
+    "Writers use two kinds of words a lot: naming words and action words. Look at this beach picture. Naming words tell who or what is here: a crab, a bucket, a girl, the sea. Action words tell what someone is doing: the girl is digging, the boy is swimming, the crab is crawling. When I point to a thing and say its name, that is a naming word. When I look at what someone is doing and say the doing word, that is an action word. Naming words and action words together help us tell about the whole picture. Watch and listen; point to what I name.",
+    "Writers use two kinds of words a lot: naming words and action words. Look at this beach picture. Naming words tell who or what is here: a crab, a bucket, a girl, the sea. Action words tell what someone is doing: the girl is digging, the boy is swimming, the crab is crawling. When I point to a thing and say its name, that is a naming word. When I look at what someone is doing and say the doing word, that is an action word. Naming words and action words together help us tell about the whole picture. Watch the picture; point to or look at what I name.",
+    "show it with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Writers use two kinds of words a lot: naming words and action words. Look at this beach picture. Naming words tell who or what is here: a crab, a bucket, a girl, the sea. Action words tell what someone is doing: the girl is digging, the boy is swimming, the crab is crawling. When I point to a thing and say its name, that is a naming word. When I look at what someone is doing and say the doing word, that is an action word. Naming words and action words together help us tell about the whole picture.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-guided", title: "Use everyday naming and action words: try it together",
@@ -693,10 +693,10 @@ const activities: Activity[] = [
     prompt: "Point to the red thing with claws in the beach picture. Which naming word tells what it is? Hint: It has claws and walks sideways on the sand.",
     choices: kChoices(["Bucket","Crab","Towel"], 1),
   }, [
-    "Point to the red thing with claws in the beach picture. One step at a time: I show one, then you try one.",
-    "Point to the red thing with claws in the beach picture. Point to it or say one word.",
-    "Point to the red thing with claws in the beach picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, point to the red thing with claws in the beach picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Point to the red thing with claws in the beach picture. Which naming word tells what it is? One step at a time: I show one, then you try one.",
+    "Point to the red thing with claws in the beach picture. Which naming word tells what it is? Point to it or say one word.",
+    "Point to the red thing with claws in the beach picture. Which naming word tells what it is? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, point to the red thing with claws in the beach picture. Which naming word tells what it is? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-independent", title: "Use everyday naming and action words: your turn",
@@ -705,10 +705,10 @@ const activities: Activity[] = [
     prompt: "Look at the boy in the water in the beach picture. Which action word tells what he is doing?",
     choices: kChoices(["Digging","Sleeping","Swimming"], 2),
   }, [
-    "Look at the boy in the water in the beach picture. One step at a time: I show one, then you try one.",
-    "Look at the boy in the water in the beach picture. Point to it or say one word.",
-    "Look at the boy in the water in the beach picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, look at the boy in the water in the beach picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at the boy in the water in the beach picture. Which action word tells what he is doing? One step at a time: I show one, then you try one.",
+    "Look at the boy in the water in the beach picture. Which action word tells what he is doing? Point to it or say one word.",
+    "Look at the boy in the water in the beach picture. Which action word tells what he is doing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, look at the boy in the water in the beach picture. Which action word tells what he is doing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-match", title: "Use everyday naming and action words: match them up",
@@ -734,10 +734,10 @@ const activities: Activity[] = [
     prompt: "I will say three words from our beach picture: crab, digging, bucket. Which one is an action word, a doing word?",
     choices: kChoices(["Crab","Digging","Bucket"], 1),
   }, [
-    "I will say three words from our beach picture: crab, digging, bucket. One step at a time: I show one, then you try one.",
-    "I will say three words from our beach picture: crab, digging, bucket. Point to it or say one word.",
-    "I will say three words from our beach picture: crab, digging, bucket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, i will say three words from our beach picture: crab, digging, bucket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will say three words from our beach picture: crab, digging, bucket. Which one is an action word, a doing word? One step at a time: I show one, then you try one.",
+    "I will say three words from our beach picture: crab, digging, bucket. Which one is an action word, a doing word? Point to it or say one word.",
+    "I will say three words from our beach picture: crab, digging, bucket. Which one is an action word, a doing word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, i will say three words from our beach picture: crab, digging, bucket. Which one is an action word, a doing word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-reteach", title: "Use everyday naming and action words: another way in",
@@ -745,10 +745,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1b","steps"],
     prompt: "Let's sort words with our bodies. When I say a naming word, we touch the thing in the picture and stand still, because a name just sits there. Crab: touch it, stand still. Bucket: touch it, stand still. When I say an action word, we act it out, because action words move. Digging: pretend to dig. Swimming: pretend to swim. Now I point to the girl with the shovel. What is she doing? Show me with your arms and tell me the word. Then touch one more thing and tell me its name.",
   }, [
-    "Let's sort words with our bodies. One idea at a time: I show one example, then we look at it again together.",
-    "Let's sort words with our bodies. Watch and listen; point to what I name.",
-    "Let's sort words with our bodies. Watch the picture; point to or look at what I name.",
-    "show it with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's sort words with our bodies. When I say a naming word, we touch the thing in the picture and stand still, because a name just sits there. Crab: touch it, stand still. Bucket: touch it, stand still. When I say an action word, we act it out, because action words move. Digging: pretend to dig. Swimming: pretend to swim. Now I point to the girl with the shovel. What is she doing? Show me with your arms and tell me the word. Then touch one more thing and tell me its name. One idea at a time: I show one example, then we look at it again together.",
+    "Let's sort words with our bodies. When I say a naming word, we touch the thing in the picture and stand still, because a name just sits there. Crab: touch it, stand still. Bucket: touch it, stand still. When I say an action word, we act it out, because action words move. Digging: pretend to dig. Swimming: pretend to swim. Now I point to the girl with the shovel. What is she doing? Show me with your arms and tell me the word. Then touch one more thing and tell me its name. Watch and listen; point to what I name.",
+    "Let's sort words with our bodies. When I say a naming word, we touch the thing in the picture and stand still, because a name just sits there. Crab: touch it, stand still. Bucket: touch it, stand still. When I say an action word, we act it out, because action words move. Digging: pretend to dig. Swimming: pretend to swim. Now I point to the girl with the shovel. What is she doing? Show me with your arms and tell me the word. Then touch one more thing and tell me its name. Watch the picture; point to or look at what I name.",
+    "show it with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's sort words with our bodies. When I say a naming word, we touch the thing in the picture and stand still, because a name just sits there. Crab: touch it, stand still. Bucket: touch it, stand still. When I say an action word, we act it out, because action words move. Digging: pretend to dig. Swimming: pretend to swim. Now I point to the girl with the shovel. What is she doing? Show me with your arms and tell me the word. Then touch one more thing and tell me its name.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-transfer", title: "Use everyday naming and action words: in the kitchen picture",
@@ -758,10 +758,10 @@ const activities: Activity[] = [
     prompt: "Here is a new picture of a kitchen. A dad is stirring a pot and a cat sits by a bowl. Which word tells what the dad is doing?",
     choices: kChoices(["Stirring","Pot","Cat"], 0),
   }, [
-    "Here is a new picture of a kitchen. One step at a time: I show one, then you try one.",
-    "Here is a new picture of a kitchen. Point to it or say one word.",
-    "Here is a new picture of a kitchen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, here is a new picture of a kitchen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a new picture of a kitchen. A dad is stirring a pot and a cat sits by a bowl. Which word tells what the dad is doing? One step at a time: I show one, then you try one.",
+    "Here is a new picture of a kitchen. A dad is stirring a pot and a cat sits by a bowl. Which word tells what the dad is doing? Point to it or say one word.",
+    "Here is a new picture of a kitchen. A dad is stirring a pot and a cat sits by a bowl. Which word tells what the dad is doing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, here is a new picture of a kitchen. A dad is stirring a pot and a cat sits by a bowl. Which word tells what the dad is doing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1b-show", title: "Use everyday naming and action words: show what you know",
@@ -771,10 +771,10 @@ const activities: Activity[] = [
     choices: kChoices(["Girl and digging","Girl and bucket","Digging and swimming"], 0),
     rubric: kRubric("named people, places or things in a picture with everyday nouns and said or selected the action word for what someone is doing", "Points at the picture but does not name things, or gives a naming word when asked what someone is doing.", "Names things in the picture readily and finds the action word after the adult acts it out or offers two choices.", "Names people and things and tells the matching action word for each person without prompting."),
   }, [
-    "Look at the beach picture one more time. One step at a time: I show one, then you try one.",
-    "Look at the beach picture one more time. Point to it or say one word.",
-    "Look at the beach picture one more time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, look at the beach picture one more time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at the beach picture one more time. Tell me one naming word and one action word, then pick the pair that goes together the right way. One step at a time: I show one, then you try one.",
+    "Look at the beach picture one more time. Tell me one naming word and one action word, then pick the pair that goes together the right way. Point to it or say one word.",
+    "Look at the beach picture one more time. Tell me one naming word and one action word, then pick the pair that goes together the right way. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a large beach picture with a crab, a bucket, a girl digging and a boy swimming, and word picture cards on the table, look at the beach picture one more time. Tell me one naming word and one action word, then pick the pair that goes together the right way. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-instruction", title: "Make naming words mean more than one: watch and listen",
@@ -782,10 +782,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1c","steps"],
     prompt: "When there is just one of something, we say its name. When there is more than one, we change the word a little so it tells more than one. Look: here is one apple. Now I add more. Apples. I hear the s on the end. One sock, lots of socks. Some words need a bigger ending: one box, two boxes. I hear the es. So I look first: is it one, or more than one? If it is more than one, I add the s or es sound. One cat, three cats.",
   }, [
-    "When there is just one of something, we say its name. One idea at a time: I show one example, then we look at it again together.",
-    "When there is just one of something, we say its name. Watch and listen; point to what I name.",
-    "When there is just one of something, we say its name. Watch the picture; point to or look at what I name.",
-    "show it with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When there is just one of something, we say its name. When there is more than one, we change the word a little so it tells more than one. Look: here is one apple. Now I add more. Apples. I hear the s on the end. One sock, lots of socks. Some words need a bigger ending: one box, two boxes. I hear the es. So I look first: is it one, or more than one? If it is more than one, I add the s or es sound. One cat, three cats. One idea at a time: I show one example, then we look at it again together.",
+    "When there is just one of something, we say its name. When there is more than one, we change the word a little so it tells more than one. Look: here is one apple. Now I add more. Apples. I hear the s on the end. One sock, lots of socks. Some words need a bigger ending: one box, two boxes. I hear the es. So I look first: is it one, or more than one? If it is more than one, I add the s or es sound. One cat, three cats. Watch and listen; point to what I name.",
+    "When there is just one of something, we say its name. When there is more than one, we change the word a little so it tells more than one. Look: here is one apple. Now I add more. Apples. I hear the s on the end. One sock, lots of socks. Some words need a bigger ending: one box, two boxes. I hear the es. So I look first: is it one, or more than one? If it is more than one, I add the s or es sound. One cat, three cats. Watch the picture; point to or look at what I name.",
+    "show it with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When there is just one of something, we say its name. When there is more than one, we change the word a little so it tells more than one. Look: here is one apple. Now I add more. Apples. I hear the s on the end. One sock, lots of socks. Some words need a bigger ending: one box, two boxes. I hear the es. So I look first: is it one, or more than one? If it is more than one, I add the s or es sound. One cat, three cats.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-guided", title: "Make naming words mean more than one: try it together",
@@ -794,10 +794,10 @@ const activities: Activity[] = [
     prompt: "Here is one apple in the basket. Now I pour in four more. What do we call them now? Hint: Is it one, or more than one? When it is more than one, listen for the s at the end.",
     choices: kChoices(["Apple","Apples","Appling"], 1),
   }, [
-    "Here is one apple in the basket. One step at a time: I show one, then you try one.",
-    "Here is one apple in the basket. Point to it or say one word.",
-    "Here is one apple in the basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, here is one apple in the basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is one apple in the basket. Now I pour in four more. What do we call them now? One step at a time: I show one, then you try one.",
+    "Here is one apple in the basket. Now I pour in four more. What do we call them now? Point to it or say one word.",
+    "Here is one apple in the basket. Now I pour in four more. What do we call them now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, here is one apple in the basket. Now I pour in four more. What do we call them now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-independent", title: "Make naming words mean more than one: your turn",
@@ -806,10 +806,10 @@ const activities: Activity[] = [
     prompt: "Here are two small boxes side by side on the table. Which word tells about both of them?",
     choices: kChoices(["Box","Boxing","Boxes"], 2),
   }, [
-    "Here are two small boxes side by side on the table. One step at a time: I show one, then you try one.",
-    "Here are two small boxes side by side on the table. Point to it or say one word.",
-    "Here are two small boxes side by side on the table. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, here are two small boxes side by side on the table. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two small boxes side by side on the table. Which word tells about both of them? One step at a time: I show one, then you try one.",
+    "Here are two small boxes side by side on the table. Which word tells about both of them? Point to it or say one word.",
+    "Here are two small boxes side by side on the table. Which word tells about both of them? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, here are two small boxes side by side on the table. Which word tells about both of them? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-match", title: "Make naming words mean more than one: match them up",
@@ -835,10 +835,10 @@ const activities: Activity[] = [
     prompt: "I show a card with one dog and a card with three dogs. I say dogs. Which card goes with the word I said?",
     choices: kChoices(["The card with one dog","The card with three dogs","Neither card"], 1),
   }, [
-    "I show a card with one dog and a card with three dogs. One step at a time: I show one, then you try one.",
-    "I show a card with one dog and a card with three dogs. Point to it or say one word.",
-    "I show a card with one dog and a card with three dogs. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, i show a card with one dog and a card with three dogs. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I show a card with one dog and a card with three dogs. I say dogs. Which card goes with the word I said? One step at a time: I show one, then you try one.",
+    "I show a card with one dog and a card with three dogs. I say dogs. Which card goes with the word I said? Point to it or say one word.",
+    "I show a card with one dog and a card with three dogs. I say dogs. Which card goes with the word I said? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, i show a card with one dog and a card with three dogs. I say dogs. Which card goes with the word I said? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-reteach", title: "Make naming words mean more than one: another way in",
@@ -846,10 +846,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1c","steps"],
     prompt: "Let's use our fingers to count before we say the word. Hold up one finger for one sock. Say sock. Now I put down three socks. Hold up three fingers. More than one, so the word grows: socks. Put your hand on the pile and hiss the s like a snake: sockssss. Now one box: one finger, box. Two boxes: two fingers, and this word gets a bigger ending, boxes, like it has a little extra step. One cup, cups. Now you count the apples in the basket with your fingers and tell me the word.",
   }, [
-    "Let's use our fingers to count before we say the word. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use our fingers to count before we say the word. Watch and listen; point to what I name.",
-    "Let's use our fingers to count before we say the word. Watch the picture; point to or look at what I name.",
-    "show it with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use our fingers to count before we say the word. Hold up one finger for one sock. Say sock. Now I put down three socks. Hold up three fingers. More than one, so the word grows: socks. Put your hand on the pile and hiss the s like a snake: sockssss. Now one box: one finger, box. Two boxes: two fingers, and this word gets a bigger ending, boxes, like it has a little extra step. One cup, cups. Now you count the apples in the basket with your fingers and tell me the word. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use our fingers to count before we say the word. Hold up one finger for one sock. Say sock. Now I put down three socks. Hold up three fingers. More than one, so the word grows: socks. Put your hand on the pile and hiss the s like a snake: sockssss. Now one box: one finger, box. Two boxes: two fingers, and this word gets a bigger ending, boxes, like it has a little extra step. One cup, cups. Now you count the apples in the basket with your fingers and tell me the word. Watch and listen; point to what I name.",
+    "Let's use our fingers to count before we say the word. Hold up one finger for one sock. Say sock. Now I put down three socks. Hold up three fingers. More than one, so the word grows: socks. Put your hand on the pile and hiss the s like a snake: sockssss. Now one box: one finger, box. Two boxes: two fingers, and this word gets a bigger ending, boxes, like it has a little extra step. One cup, cups. Now you count the apples in the basket with your fingers and tell me the word. Watch the picture; point to or look at what I name.",
+    "show it with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use our fingers to count before we say the word. Hold up one finger for one sock. Say sock. Now I put down three socks. Hold up three fingers. More than one, so the word grows: socks. Put your hand on the pile and hiss the s like a snake: sockssss. Now one box: one finger, box. Two boxes: two fingers, and this word gets a bigger ending, boxes, like it has a little extra step. One cup, cups. Now you count the apples in the basket with your fingers and tell me the word.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-transfer", title: "Make naming words mean more than one: on the nature walk",
@@ -859,10 +859,10 @@ const activities: Activity[] = [
     prompt: "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. Which word tells about the group on the grass?",
     choices: kChoices(["Bird","Birds","Birdy"], 1),
   }, [
-    "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. One step at a time: I show one, then you try one.",
-    "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. Point to it or say one word.",
-    "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, on the nature walk you spot one bird on a branch and then a whole group lands on the grass. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. Which word tells about the group on the grass? One step at a time: I show one, then you try one.",
+    "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. Which word tells about the group on the grass? Point to it or say one word.",
+    "On the nature walk you spot one bird on a branch and then a whole group lands on the grass. Which word tells about the group on the grass? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, on the nature walk you spot one bird on a branch and then a whole group lands on the grass. Which word tells about the group on the grass? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1c-show", title: "Make naming words mean more than one: show what you know",
@@ -872,10 +872,10 @@ const activities: Activity[] = [
     choices: kChoices(["One cup in the one group and four cups in the more-than-one group, called cups","Four cups in the one group","One cup and four cups both in the one group"], 0),
     rubric: kRubric("gave singular and plural forms for one and several objects, adding /s/ or /es/, and sorted cards into one and more-than-one groups with each group's word", "Uses the same word for one object and for several, and sorts cards without noticing how many are shown.", "Sorts cards into one and more-than-one groups and adds the s or es ending after the adult counts aloud.", "Sorts the cards and says the singular and plural form for each group on their own, including an es word."),
   }, [
-    "Sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. One step at a time: I show one, then you try one.",
-    "Sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Point to it or say one word.",
-    "Sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Which sorting is right? One step at a time: I show one, then you try one.",
+    "Sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Which sorting is right? Point to it or say one word.",
+    "Sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Which sorting is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a basket of apples, one sock and a pile of socks, two small boxes and picture cards for sorting on the table, sort these picture cards into the one group and the more-than-one group, then tell me the word for each group. Which sorting is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-instruction", title: "Ask with question words: watch and listen",
@@ -883,10 +883,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1d","steps"],
     prompt: "Question words help us find out things we want to know. Listen to this story: Rosa lost her mitten at school. Her teacher found it under the slide at recess. If I want to know a person, I ask who: who lost the mitten? If I want to know a thing, I ask what: what did Rosa lose? If I want to know a place, I ask where: where was the mitten? If I want to know a time, I ask when: when was it found? Each question word asks for its own kind of answer.",
   }, [
-    "Question words help us find out things we want to know. One idea at a time: I show one example, then we look at it again together.",
-    "Question words help us find out things we want to know. Watch and listen; point to what I name.",
-    "Question words help us find out things we want to know. Watch the picture; point to or look at what I name.",
-    "show it with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Question words help us find out things we want to know. Listen to this story: Rosa lost her mitten at school. Her teacher found it under the slide at recess. If I want to know a person, I ask who: who lost the mitten? If I want to know a thing, I ask what: what did Rosa lose? If I want to know a place, I ask where: where was the mitten? If I want to know a time, I ask when: when was it found? Each question word asks for its own kind of answer. One idea at a time: I show one example, then we look at it again together.",
+    "Question words help us find out things we want to know. Listen to this story: Rosa lost her mitten at school. Her teacher found it under the slide at recess. If I want to know a person, I ask who: who lost the mitten? If I want to know a thing, I ask what: what did Rosa lose? If I want to know a place, I ask where: where was the mitten? If I want to know a time, I ask when: when was it found? Each question word asks for its own kind of answer. Watch and listen; point to what I name.",
+    "Question words help us find out things we want to know. Listen to this story: Rosa lost her mitten at school. Her teacher found it under the slide at recess. If I want to know a person, I ask who: who lost the mitten? If I want to know a thing, I ask what: what did Rosa lose? If I want to know a place, I ask where: where was the mitten? If I want to know a time, I ask when: when was it found? Each question word asks for its own kind of answer. Watch the picture; point to or look at what I name.",
+    "show it with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Question words help us find out things we want to know. Listen to this story: Rosa lost her mitten at school. Her teacher found it under the slide at recess. If I want to know a person, I ask who: who lost the mitten? If I want to know a thing, I ask what: what did Rosa lose? If I want to know a place, I ask where: where was the mitten? If I want to know a time, I ask when: when was it found? Each question word asks for its own kind of answer.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-guided", title: "Ask with question words: try it together",
@@ -895,10 +895,10 @@ const activities: Activity[] = [
     prompt: "You want to know the place the mitten was found. Which question word do you start with? Hint: Where asks about a place, like under the slide or in the cubby.",
     choices: kChoices(["Who","Where","When"], 1),
   }, [
-    "You want to know the place the mitten was found. One step at a time: I show one, then you try one.",
-    "You want to know the place the mitten was found. Point to it or say one word.",
-    "You want to know the place the mitten was found. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, you want to know the place the mitten was found. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want to know the place the mitten was found. Which question word do you start with? One step at a time: I show one, then you try one.",
+    "You want to know the place the mitten was found. Which question word do you start with? Point to it or say one word.",
+    "You want to know the place the mitten was found. Which question word do you start with? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, you want to know the place the mitten was found. Which question word do you start with? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-independent", title: "Ask with question words: your turn",
@@ -907,10 +907,10 @@ const activities: Activity[] = [
     prompt: "I ask you a question about the story: who found the mitten? Which kind of answer fits a who question?",
     choices: kChoices(["The teacher","Under the slide","At recess"], 0),
   }, [
-    "I ask you a question about the story: who found the mitten? One step at a time: I show one, then you try one.",
-    "I ask you a question about the story: who found the mitten? Point to it or say one word.",
-    "I ask you a question about the story: who found the mitten? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, i ask you a question about the story: who found the mitten? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I ask you a question about the story: who found the mitten? Which kind of answer fits a who question? One step at a time: I show one, then you try one.",
+    "I ask you a question about the story: who found the mitten? Which kind of answer fits a who question? Point to it or say one word.",
+    "I ask you a question about the story: who found the mitten? Which kind of answer fits a who question? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, i ask you a question about the story: who found the mitten? Which kind of answer fits a who question? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-match", title: "Ask with question words: match them up",
@@ -936,10 +936,10 @@ const activities: Activity[] = [
     prompt: "A friend asks about the mitten story: where was the mitten? Which answer fits that question?",
     choices: kChoices(["Rosa","Under the slide","A red mitten"], 1),
   }, [
-    "A friend asks about the mitten story: where was the mitten? One step at a time: I show one, then you try one.",
-    "A friend asks about the mitten story: where was the mitten? Point to it or say one word.",
-    "A friend asks about the mitten story: where was the mitten? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, a friend asks about the mitten story: where was the mitten? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend asks about the mitten story: where was the mitten? Which answer fits that question? One step at a time: I show one, then you try one.",
+    "A friend asks about the mitten story: where was the mitten? Which answer fits that question? Point to it or say one word.",
+    "A friend asks about the mitten story: where was the mitten? Which answer fits that question? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, a friend asks about the mitten story: where was the mitten? Which answer fits that question? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-reteach", title: "Ask with question words: another way in",
@@ -947,10 +947,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1d","steps"],
     prompt: "Let's hold the question-word cards and point to the pictures. I hold up who and we look only for people in the story picture. Point to a person: Rosa, the teacher. Who answers are people. I hold up where and we look only for places: under the slide, by the door. Where answers are places. I hold up what and we look for things: the mitten, the hat. Now I hold up a card and ask the question slowly: who lost the mitten? You point to the person. Then you pick a card and ask me a question with it.",
   }, [
-    "Let's hold the question-word cards and point to the pictures. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold the question-word cards and point to the pictures. Watch and listen; point to what I name.",
-    "Let's hold the question-word cards and point to the pictures. Watch the picture; point to or look at what I name.",
-    "show it with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold the question-word cards and point to the pictures. I hold up who and we look only for people in the story picture. Point to a person: Rosa, the teacher. Who answers are people. I hold up where and we look only for places: under the slide, by the door. Where answers are places. I hold up what and we look for things: the mitten, the hat. Now I hold up a card and ask the question slowly: who lost the mitten? You point to the person. Then you pick a card and ask me a question with it. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold the question-word cards and point to the pictures. I hold up who and we look only for people in the story picture. Point to a person: Rosa, the teacher. Who answers are people. I hold up where and we look only for places: under the slide, by the door. Where answers are places. I hold up what and we look for things: the mitten, the hat. Now I hold up a card and ask the question slowly: who lost the mitten? You point to the person. Then you pick a card and ask me a question with it. Watch and listen; point to what I name.",
+    "Let's hold the question-word cards and point to the pictures. I hold up who and we look only for people in the story picture. Point to a person: Rosa, the teacher. Who answers are people. I hold up where and we look only for places: under the slide, by the door. Where answers are places. I hold up what and we look for things: the mitten, the hat. Now I hold up a card and ask the question slowly: who lost the mitten? You point to the person. Then you pick a card and ask me a question with it. Watch the picture; point to or look at what I name.",
+    "show it with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold the question-word cards and point to the pictures. I hold up who and we look only for people in the story picture. Point to a person: Rosa, the teacher. Who answers are people. I hold up where and we look only for places: under the slide, by the door. Where answers are places. I hold up what and we look for things: the mitten, the hat. Now I hold up a card and ask the question slowly: who lost the mitten? You point to the person. Then you pick a card and ask me a question with it.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-transfer", title: "Ask with question words: at the aquarium picture",
@@ -960,10 +960,10 @@ const activities: Activity[] = [
     prompt: "Here is a picture of a class visiting an aquarium. You want to know the time they went. Which question would you ask?",
     choices: kChoices(["Who went to the aquarium?","When did they go to the aquarium?","What did they see at the aquarium?"], 1),
   }, [
-    "Here is a picture of a class visiting an aquarium. One step at a time: I show one, then you try one.",
-    "Here is a picture of a class visiting an aquarium. Point to it or say one word.",
-    "Here is a picture of a class visiting an aquarium. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, here is a picture of a class visiting an aquarium. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a picture of a class visiting an aquarium. You want to know the time they went. Which question would you ask? One step at a time: I show one, then you try one.",
+    "Here is a picture of a class visiting an aquarium. You want to know the time they went. Which question would you ask? Point to it or say one word.",
+    "Here is a picture of a class visiting an aquarium. You want to know the time they went. Which question would you ask? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, here is a picture of a class visiting an aquarium. You want to know the time they went. Which question would you ask? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1d-show", title: "Ask with question words: show what you know",
@@ -973,10 +973,10 @@ const activities: Activity[] = [
     choices: kChoices(["Mitten the where?","Where is the mitten?","Is where mitten?"], 1),
     rubric: kRubric("asked or assembled a question with a question word about a story or picture and answered another person's question word with the right kind of answer", "Makes a statement about the picture instead of a question, and answers a who question with a place or a thing.", "Asks a question when handed the question-word card, or gives the right kind of answer after the adult says what the word asks for.", "Asks a complete question with a question word unprompted and answers who, what and where with a person, a thing and a place."),
   }, [
-    "Ask me one question about the lost mitten story using a question word, then I ask you one. One step at a time: I show one, then you try one.",
-    "Ask me one question about the lost mitten story using a question word, then I ask you one. Point to it or say one word.",
-    "Ask me one question about the lost mitten story using a question word, then I ask you one. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, ask me one question about the lost mitten story using a question word, then I ask you one. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Ask me one question about the lost mitten story using a question word, then I ask you one. Which question is built the right way? One step at a time: I show one, then you try one.",
+    "Ask me one question about the lost mitten story using a question word, then I ask you one. Which question is built the right way? Point to it or say one word.",
+    "Ask me one question about the lost mitten story using a question word, then I ask you one. Which question is built the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the lost mitten story pictures, question-word cards for who, what, where and when, and a basket of answer cards on the table, ask me one question about the lost mitten story using a question word, then I ask you one. Which question is built the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-instruction", title: "Use little position words: watch and listen",
@@ -984,10 +984,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1e","steps"],
     prompt: "Little position words tell where something is. Watch the frog. I put the frog in the bucket: in means inside. I take it out and set it on the bucket: on means on top. I put it under the chair: under means below. I move it next to the bucket: beside means right by it. When someone tells me put the frog on the bucket, I listen for the little word and put the frog in that exact spot. When I see where the frog is, I say the little word that matches.",
   }, [
-    "Little position words tell where something is. One idea at a time: I show one example, then we look at it again together.",
-    "Little position words tell where something is. Watch and listen; point to what I name.",
-    "Little position words tell where something is. Watch the picture; point to or look at what I name.",
-    "show it with the real a toy frog, a plastic bucket, a chair and position-word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Little position words tell where something is. Watch the frog. I put the frog in the bucket: in means inside. I take it out and set it on the bucket: on means on top. I put it under the chair: under means below. I move it next to the bucket: beside means right by it. When someone tells me put the frog on the bucket, I listen for the little word and put the frog in that exact spot. When I see where the frog is, I say the little word that matches. One idea at a time: I show one example, then we look at it again together.",
+    "Little position words tell where something is. Watch the frog. I put the frog in the bucket: in means inside. I take it out and set it on the bucket: on means on top. I put it under the chair: under means below. I move it next to the bucket: beside means right by it. When someone tells me put the frog on the bucket, I listen for the little word and put the frog in that exact spot. When I see where the frog is, I say the little word that matches. Watch and listen; point to what I name.",
+    "Little position words tell where something is. Watch the frog. I put the frog in the bucket: in means inside. I take it out and set it on the bucket: on means on top. I put it under the chair: under means below. I move it next to the bucket: beside means right by it. When someone tells me put the frog on the bucket, I listen for the little word and put the frog in that exact spot. When I see where the frog is, I say the little word that matches. Watch the picture; point to or look at what I name.",
+    "show it with the real a toy frog, a plastic bucket, a chair and position-word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Little position words tell where something is. Watch the frog. I put the frog in the bucket: in means inside. I take it out and set it on the bucket: on means on top. I put it under the chair: under means below. I move it next to the bucket: beside means right by it. When someone tells me put the frog on the bucket, I listen for the little word and put the frog in that exact spot. When I see where the frog is, I say the little word that matches.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-guided", title: "Use little position words: try it together",
@@ -996,10 +996,10 @@ const activities: Activity[] = [
     prompt: "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? Hint: Is the frog inside the bucket, or sitting on top of it?.",
     choices: kChoices(["On the bucket","In the bucket","Under the bucket"], 1),
   }, [
-    "I put the frog inside the bucket so you can only see his eyes peeking out. One step at a time: I show one, then you try one.",
-    "I put the frog inside the bucket so you can only see his eyes peeking out. Point to it or say one word.",
-    "I put the frog inside the bucket so you can only see his eyes peeking out. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, i put the frog inside the bucket so you can only see his eyes peeking out. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? One step at a time: I show one, then you try one.",
+    "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? Point to it or say one word.",
+    "I put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, i put the frog inside the bucket so you can only see his eyes peeking out. Which little word tells where he is? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-independent", title: "Use little position words: your turn",
@@ -1008,10 +1008,10 @@ const activities: Activity[] = [
     prompt: "Listen to the direction: put the frog under the chair. Which picture shows the frog where the direction says?",
     choices: kChoices(["The frog sitting on the seat of the chair","The frog beside the chair leg","The frog on the floor below the chair seat"], 2),
   }, [
-    "Listen to the direction: put the frog under the chair. One step at a time: I show one, then you try one.",
-    "Listen to the direction: put the frog under the chair. Point to it or say one word.",
-    "Listen to the direction: put the frog under the chair. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, listen to the direction: put the frog under the chair. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the direction: put the frog under the chair. Which picture shows the frog where the direction says? One step at a time: I show one, then you try one.",
+    "Listen to the direction: put the frog under the chair. Which picture shows the frog where the direction says? Point to it or say one word.",
+    "Listen to the direction: put the frog under the chair. Which picture shows the frog where the direction says? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, listen to the direction: put the frog under the chair. Which picture shows the frog where the direction says? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-match", title: "Use little position words: match them up",
@@ -1037,10 +1037,10 @@ const activities: Activity[] = [
     prompt: "Now you give the direction. You want your friend to set the frog on top of the chair seat. Which direction do you say?",
     choices: kChoices(["Put the frog under the chair","Put the frog on the chair","Put the frog in the chair"], 1),
   }, [
-    "Now you give the direction. One step at a time: I show one, then you try one.",
-    "Now you give the direction. Point to it or say one word.",
-    "Now you give the direction. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, now you give the direction. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now you give the direction. You want your friend to set the frog on top of the chair seat. Which direction do you say? One step at a time: I show one, then you try one.",
+    "Now you give the direction. You want your friend to set the frog on top of the chair seat. Which direction do you say? Point to it or say one word.",
+    "Now you give the direction. You want your friend to set the frog on top of the chair seat. Which direction do you say? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, now you give the direction. You want your friend to set the frog on top of the chair seat. Which direction do you say? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-reteach", title: "Use little position words: another way in",
@@ -1048,10 +1048,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1e","steps"],
     prompt: "Let's be the frog with our own hands. Hold your hand flat on top of the bucket and say on. Drop your hand inside and say in. Put your hand on the floor below the chair and say under. Rest your hand against the side of the bucket and say beside. Now I move the frog and freeze. You put your hand in the same place and say the word. Frog on the chair: hand on, say on. Then I say a word, and you move the frog there. Your turn: put the frog in the bucket.",
   }, [
-    "Let's be the frog with our own hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's be the frog with our own hands. Watch and listen; point to what I name.",
-    "Let's be the frog with our own hands. Watch the picture; point to or look at what I name.",
-    "show it with the real a toy frog, a plastic bucket, a chair and position-word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's be the frog with our own hands. Hold your hand flat on top of the bucket and say on. Drop your hand inside and say in. Put your hand on the floor below the chair and say under. Rest your hand against the side of the bucket and say beside. Now I move the frog and freeze. You put your hand in the same place and say the word. Frog on the chair: hand on, say on. Then I say a word, and you move the frog there. Your turn: put the frog in the bucket. One idea at a time: I show one example, then we look at it again together.",
+    "Let's be the frog with our own hands. Hold your hand flat on top of the bucket and say on. Drop your hand inside and say in. Put your hand on the floor below the chair and say under. Rest your hand against the side of the bucket and say beside. Now I move the frog and freeze. You put your hand in the same place and say the word. Frog on the chair: hand on, say on. Then I say a word, and you move the frog there. Your turn: put the frog in the bucket. Watch and listen; point to what I name.",
+    "Let's be the frog with our own hands. Hold your hand flat on top of the bucket and say on. Drop your hand inside and say in. Put your hand on the floor below the chair and say under. Rest your hand against the side of the bucket and say beside. Now I move the frog and freeze. You put your hand in the same place and say the word. Frog on the chair: hand on, say on. Then I say a word, and you move the frog there. Your turn: put the frog in the bucket. Watch the picture; point to or look at what I name.",
+    "show it with the real a toy frog, a plastic bucket, a chair and position-word picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's be the frog with our own hands. Hold your hand flat on top of the bucket and say on. Drop your hand inside and say in. Put your hand on the floor below the chair and say under. Rest your hand against the side of the bucket and say beside. Now I move the frog and freeze. You put your hand in the same place and say the word. Frog on the chair: hand on, say on. Then I say a word, and you move the frog there. Your turn: put the frog in the bucket.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-transfer", title: "Use little position words: at the cubbies",
@@ -1061,10 +1061,10 @@ const activities: Activity[] = [
     prompt: "At the cubbies I say: put your backpack in your cubby and your boots under the bench. Where do the boots go?",
     choices: kChoices(["Inside the cubby","On top of the bench","On the floor below the bench"], 2),
   }, [
-    "At the cubbies I say: put your backpack in your cubby and your boots under the bench. One step at a time: I show one, then you try one.",
-    "At the cubbies I say: put your backpack in your cubby and your boots under the bench. Point to it or say one word.",
-    "At the cubbies I say: put your backpack in your cubby and your boots under the bench. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, at the cubbies I say: put your backpack in your cubby and your boots under the bench. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the cubbies I say: put your backpack in your cubby and your boots under the bench. Where do the boots go? One step at a time: I show one, then you try one.",
+    "At the cubbies I say: put your backpack in your cubby and your boots under the bench. Where do the boots go? Point to it or say one word.",
+    "At the cubbies I say: put your backpack in your cubby and your boots under the bench. Where do the boots go? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, at the cubbies I say: put your backpack in your cubby and your boots under the bench. Where do the boots go? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1e-show", title: "Use little position words: show what you know",
@@ -1074,10 +1074,10 @@ const activities: Activity[] = [
     choices: kChoices(["The frog right next to the bucket on the table","The frog inside the bucket","The frog on the lid of the bucket"], 0),
     rubric: kRubric("followed and gave directions with common prepositions and said or selected the preposition matching a shown position", "Moves the frog to any spot when a direction is given, and names positions with pointing only.", "Follows in and on directions and names them, with under and beside needing the adult to demonstrate first.", "Follows directions with in, on, under and beside, gives a direction of their own, and names the position shown without help."),
   }, [
-    "I will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. One step at a time: I show one, then you try one.",
-    "I will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Point to it or say one word.",
-    "I will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, i will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Which answer shows the frog beside the bucket? One step at a time: I show one, then you try one.",
+    "I will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Which answer shows the frog beside the bucket? Point to it or say one word.",
+    "I will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Which answer shows the frog beside the bucket? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy frog, a plastic bucket, a chair and position-word picture cards on the table, i will move the frog to a new spot and then you tell me the little word, and then you follow one of my directions. Which answer shows the frog beside the bucket? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-instruction", title: "Say whole sentences and stretch them: watch and listen",
@@ -1085,10 +1085,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1f","steps"],
     prompt: "A whole sentence tells who did something and what they did. We planted seeds in the garden this morning, so let's talk about it. Listen to a whole sentence: we planted seeds. Who did it? We. What did we do? Planted seeds. That is a whole sentence; it does not leave you waiting. Now I can stretch it to tell more. Where? We planted seeds in the garden. When? We planted seeds in the garden this morning. What kind? We planted tiny bean seeds. Each time I add a little more, my sentence tells more.",
   }, [
-    "A whole sentence tells who did something and what they did. One idea at a time: I show one example, then we look at it again together.",
-    "A whole sentence tells who did something and what they did. Watch and listen; point to what I name.",
-    "A whole sentence tells who did something and what they did. Watch the picture; point to or look at what I name.",
-    "show it with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A whole sentence tells who did something and what they did. We planted seeds in the garden this morning, so let's talk about it. Listen to a whole sentence: we planted seeds. Who did it? We. What did we do? Planted seeds. That is a whole sentence; it does not leave you waiting. Now I can stretch it to tell more. Where? We planted seeds in the garden. When? We planted seeds in the garden this morning. What kind? We planted tiny bean seeds. Each time I add a little more, my sentence tells more. One idea at a time: I show one example, then we look at it again together.",
+    "A whole sentence tells who did something and what they did. We planted seeds in the garden this morning, so let's talk about it. Listen to a whole sentence: we planted seeds. Who did it? We. What did we do? Planted seeds. That is a whole sentence; it does not leave you waiting. Now I can stretch it to tell more. Where? We planted seeds in the garden. When? We planted seeds in the garden this morning. What kind? We planted tiny bean seeds. Each time I add a little more, my sentence tells more. Watch and listen; point to what I name.",
+    "A whole sentence tells who did something and what they did. We planted seeds in the garden this morning, so let's talk about it. Listen to a whole sentence: we planted seeds. Who did it? We. What did we do? Planted seeds. That is a whole sentence; it does not leave you waiting. Now I can stretch it to tell more. Where? We planted seeds in the garden. When? We planted seeds in the garden this morning. What kind? We planted tiny bean seeds. Each time I add a little more, my sentence tells more. Watch the picture; point to or look at what I name.",
+    "show it with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A whole sentence tells who did something and what they did. We planted seeds in the garden this morning, so let's talk about it. Listen to a whole sentence: we planted seeds. Who did it? We. What did we do? Planted seeds. That is a whole sentence; it does not leave you waiting. Now I can stretch it to tell more. Where? We planted seeds in the garden. When? We planted seeds in the garden this morning. What kind? We planted tiny bean seeds. Each time I add a little more, my sentence tells more.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-guided", title: "Say whole sentences and stretch them: try it together",
@@ -1097,10 +1097,10 @@ const activities: Activity[] = [
     prompt: "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? Hint: A whole sentence tells who did it. Which one starts with the people who did it?.",
     choices: kChoices(["Seeds garden","We planted seeds","Planted in the"], 1),
   }, [
-    "Listen to these three groups of words about our morning. One step at a time: I show one, then you try one.",
-    "Listen to these three groups of words about our morning. Point to it or say one word.",
-    "Listen to these three groups of words about our morning. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, listen to these three groups of words about our morning. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? One step at a time: I show one, then you try one.",
+    "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? Point to it or say one word.",
+    "Listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, listen to these three groups of words about our morning. Which one is a whole sentence that tells who and what? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-independent", title: "Say whole sentences and stretch them: your turn",
@@ -1109,10 +1109,10 @@ const activities: Activity[] = [
     prompt: "I say: we watered the seeds. Tell me more: where did we water them? Which stretched sentence adds where?",
     choices: kChoices(["We watered the seeds in the garden","We watered the seeds","We watered the seeds because they were dry"], 0),
   }, [
-    "I say: we watered the seeds. One step at a time: I show one, then you try one.",
-    "I say: we watered the seeds. Point to it or say one word.",
-    "I say: we watered the seeds. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, i say: we watered the seeds. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say: we watered the seeds. Tell me more: where did we water them? Which stretched sentence adds where? One step at a time: I show one, then you try one.",
+    "I say: we watered the seeds. Tell me more: where did we water them? Which stretched sentence adds where? Point to it or say one word.",
+    "I say: we watered the seeds. Tell me more: where did we water them? Which stretched sentence adds where? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, i say: we watered the seeds. Tell me more: where did we water them? Which stretched sentence adds where? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-match", title: "Say whole sentences and stretch them: match them up",
@@ -1137,10 +1137,10 @@ const activities: Activity[] = [
     prompt: "Your friend says: we dug holes. The teacher says tell me more about when. Which sentence tells when?",
     choices: kChoices(["We dug holes with little shovels","We dug deep holes","We dug holes after snack time"], 2),
   }, [
-    "Your friend says: we dug holes. One step at a time: I show one, then you try one.",
-    "Your friend says: we dug holes. Point to it or say one word.",
-    "Your friend says: we dug holes. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, your friend says: we dug holes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your friend says: we dug holes. The teacher says tell me more about when. Which sentence tells when? One step at a time: I show one, then you try one.",
+    "Your friend says: we dug holes. The teacher says tell me more about when. Which sentence tells when? Point to it or say one word.",
+    "Your friend says: we dug holes. The teacher says tell me more about when. Which sentence tells when? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, your friend says: we dug holes. The teacher says tell me more about when. Which sentence tells when? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-reteach", title: "Say whole sentences and stretch them: another way in",
@@ -1148,10 +1148,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-1f","steps"],
     prompt: "Let's build the sentence with the word cards and our hands. Put down the card that says who: we. Tap it and say we. Put down what we did: planted. Tap, say planted. Put down seeds. Tap, say seeds. Now touch all three cards in a row and say the whole thing: we planted seeds. Give yourself a nod, that is a whole sentence. Now I hold up the tell me more card and ask where. You add the words and we say the longer sentence together with a picture from the garden. Your turn: add where we planted them.",
   }, [
-    "Let's build the sentence with the word cards and our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the sentence with the word cards and our hands. Watch and listen; point to what I name.",
-    "Let's build the sentence with the word cards and our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the sentence with the word cards and our hands. Put down the card that says who: we. Tap it and say we. Put down what we did: planted. Tap, say planted. Put down seeds. Tap, say seeds. Now touch all three cards in a row and say the whole thing: we planted seeds. Give yourself a nod, that is a whole sentence. Now I hold up the tell me more card and ask where. You add the words and we say the longer sentence together with a picture from the garden. Your turn: add where we planted them. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the sentence with the word cards and our hands. Put down the card that says who: we. Tap it and say we. Put down what we did: planted. Tap, say planted. Put down seeds. Tap, say seeds. Now touch all three cards in a row and say the whole thing: we planted seeds. Give yourself a nod, that is a whole sentence. Now I hold up the tell me more card and ask where. You add the words and we say the longer sentence together with a picture from the garden. Your turn: add where we planted them. Watch and listen; point to what I name.",
+    "Let's build the sentence with the word cards and our hands. Put down the card that says who: we. Tap it and say we. Put down what we did: planted. Tap, say planted. Put down seeds. Tap, say seeds. Now touch all three cards in a row and say the whole thing: we planted seeds. Give yourself a nod, that is a whole sentence. Now I hold up the tell me more card and ask where. You add the words and we say the longer sentence together with a picture from the garden. Your turn: add where we planted them. Watch the picture; point to or look at what I name.",
+    "show it with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the sentence with the word cards and our hands. Put down the card that says who: we. Tap it and say we. Put down what we did: planted. Tap, say planted. Put down seeds. Tap, say seeds. Now touch all three cards in a row and say the whole thing: we planted seeds. Give yourself a nod, that is a whole sentence. Now I hold up the tell me more card and ask where. You add the words and we say the longer sentence together with a picture from the garden. Your turn: add where we planted them.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-transfer", title: "Say whole sentences and stretch them: after the bus ride",
@@ -1161,10 +1161,10 @@ const activities: Activity[] = [
     prompt: "After our bus ride to the library, I say: we rode the bus. Tell me more about where we went. Which sentence stretches it the right way?",
     choices: kChoices(["We rode the bus to the library","Bus library","We rode the bus"], 0),
   }, [
-    "After our bus ride to the library, I say: we rode the bus. One step at a time: I show one, then you try one.",
-    "After our bus ride to the library, I say: we rode the bus. Point to it or say one word.",
-    "After our bus ride to the library, I say: we rode the bus. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, after our bus ride to the library, I say: we rode the bus. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "After our bus ride to the library, I say: we rode the bus. Tell me more about where we went. Which sentence stretches it the right way? One step at a time: I show one, then you try one.",
+    "After our bus ride to the library, I say: we rode the bus. Tell me more about where we went. Which sentence stretches it the right way? Point to it or say one word.",
+    "After our bus ride to the library, I say: we rode the bus. Tell me more about where we went. Which sentence stretches it the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, after our bus ride to the library, I say: we rode the bus. Tell me more about where we went. Which sentence stretches it the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-1f-show", title: "Say whole sentences and stretch them: show what you know",
@@ -1174,10 +1174,10 @@ const activities: Activity[] = [
     choices: kChoices(["Seeds, then seeds dirt","We planted seeds, then we planted seeds in the garden this morning","We planted seeds, then we planted seeds"], 1),
     rubric: kRubric("produced a complete sentence about a shared activity (by speech, sign, AAC or word cards) and expanded it with where, when or what kind when asked to tell more", "Offers single words or a phrase about the activity, and repeats the same words when asked to tell more.", "Says a whole sentence and adds a where or when detail after the adult asks a specific question like where did we plant them.", "Says a whole sentence and stretches it with a where, when or what kind detail when simply asked to tell more."),
   }, [
-    "Tell me a whole sentence about planting seeds, then I will ask you to tell me more. One step at a time: I show one, then you try one.",
-    "Tell me a whole sentence about planting seeds, then I will ask you to tell me more. Point to it or say one word.",
-    "Tell me a whole sentence about planting seeds, then I will ask you to tell me more. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, tell me a whole sentence about planting seeds, then I will ask you to tell me more. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Tell me a whole sentence about planting seeds, then I will ask you to tell me more. Which pair shows a sentence and its stretched version? One step at a time: I show one, then you try one.",
+    "Tell me a whole sentence about planting seeds, then I will ask you to tell me more. Which pair shows a sentence and its stretched version? Point to it or say one word.",
+    "Tell me a whole sentence about planting seeds, then I will ask you to tell me more. Which pair shows a sentence and its stretched version? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from planting seeds in the garden, word cards for we, planted, seeds, and the question card tell me more on the table, tell me a whole sentence about planting seeds, then I will ask you to tell me more. Which pair shows a sentence and its stretched version? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-instruction", title: "Use writing rules in your own work: watch and listen",
@@ -1185,10 +1185,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2","steps"],
     prompt: "When we make our own writing, we use three writing rules. Let's write about Peanut the class hamster. First I say my sentence: Peanut ran in his wheel. Rule one: the first word starts with a capital, a big letter. Rule two: I spell each word by listening to its sounds and picking a letter for each sound, like r, a, n for ran. Rule three: I pick an end mark from the cards. My sentence just tells, so I choose the period, the little dot. Capital at the start, sounds in the middle, end mark at the end.",
   }, [
-    "When we make our own writing, we use three writing rules. One idea at a time: I show one example, then we look at it again together.",
-    "When we make our own writing, we use three writing rules. Watch and listen; point to what I name.",
-    "When we make our own writing, we use three writing rules. Watch the picture; point to or look at what I name.",
-    "show it with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we make our own writing, we use three writing rules. Let's write about Peanut the class hamster. First I say my sentence: Peanut ran in his wheel. Rule one: the first word starts with a capital, a big letter. Rule two: I spell each word by listening to its sounds and picking a letter for each sound, like r, a, n for ran. Rule three: I pick an end mark from the cards. My sentence just tells, so I choose the period, the little dot. Capital at the start, sounds in the middle, end mark at the end. One idea at a time: I show one example, then we look at it again together.",
+    "When we make our own writing, we use three writing rules. Let's write about Peanut the class hamster. First I say my sentence: Peanut ran in his wheel. Rule one: the first word starts with a capital, a big letter. Rule two: I spell each word by listening to its sounds and picking a letter for each sound, like r, a, n for ran. Rule three: I pick an end mark from the cards. My sentence just tells, so I choose the period, the little dot. Capital at the start, sounds in the middle, end mark at the end. Watch and listen; point to what I name.",
+    "When we make our own writing, we use three writing rules. Let's write about Peanut the class hamster. First I say my sentence: Peanut ran in his wheel. Rule one: the first word starts with a capital, a big letter. Rule two: I spell each word by listening to its sounds and picking a letter for each sound, like r, a, n for ran. Rule three: I pick an end mark from the cards. My sentence just tells, so I choose the period, the little dot. Capital at the start, sounds in the middle, end mark at the end. Watch the picture; point to or look at what I name.",
+    "show it with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we make our own writing, we use three writing rules. Let's write about Peanut the class hamster. First I say my sentence: Peanut ran in his wheel. Rule one: the first word starts with a capital, a big letter. Rule two: I spell each word by listening to its sounds and picking a letter for each sound, like r, a, n for ran. Rule three: I pick an end mark from the cards. My sentence just tells, so I choose the period, the little dot. Capital at the start, sounds in the middle, end mark at the end.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-guided", title: "Use writing rules in your own work: try it together",
@@ -1197,10 +1197,10 @@ const activities: Activity[] = [
     prompt: "We are writing: Peanut ate a seed. Which part of the sentence gets the big capital letter? Hint: Rule one is about where the sentence begins. Point to the first letter.",
     choices: kChoices(["The first letter of the first word","The last letter of the last word","Every letter in the middle"], 0),
   }, [
-    "We are writing: Peanut ate a seed. One step at a time: I show one, then you try one.",
-    "We are writing: Peanut ate a seed. Point to it or say one word.",
-    "We are writing: Peanut ate a seed. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, we are writing: Peanut ate a seed. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are writing: Peanut ate a seed. Which part of the sentence gets the big capital letter? One step at a time: I show one, then you try one.",
+    "We are writing: Peanut ate a seed. Which part of the sentence gets the big capital letter? Point to it or say one word.",
+    "We are writing: Peanut ate a seed. Which part of the sentence gets the big capital letter? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, we are writing: Peanut ate a seed. Which part of the sentence gets the big capital letter? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-independent", title: "Use writing rules in your own work: your turn",
@@ -1209,10 +1209,10 @@ const activities: Activity[] = [
     prompt: "Our sentence about Peanut just tells something: Peanut is soft. Which end mark card do we add at the end?",
     choices: kChoices(["The question mark with the curly hook","The period, the little dot","No mark at all"], 1),
   }, [
-    "Our sentence about Peanut just tells something: Peanut is soft. One step at a time: I show one, then you try one.",
-    "Our sentence about Peanut just tells something: Peanut is soft. Point to it or say one word.",
-    "Our sentence about Peanut just tells something: Peanut is soft. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, our sentence about Peanut just tells something: Peanut is soft. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Our sentence about Peanut just tells something: Peanut is soft. Which end mark card do we add at the end? One step at a time: I show one, then you try one.",
+    "Our sentence about Peanut just tells something: Peanut is soft. Which end mark card do we add at the end? Point to it or say one word.",
+    "Our sentence about Peanut just tells something: Peanut is soft. Which end mark card do we add at the end? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, our sentence about Peanut just tells something: Peanut is soft. Which end mark card do we add at the end? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-match", title: "Use writing rules in your own work: match them up",
@@ -1237,10 +1237,10 @@ const activities: Activity[] = [
     prompt: "I read our finished sentence aloud: Peanut hid in the tube. Point to one place where we followed a writing rule. Which pointing shows a rule?",
     choices: kChoices(["Pointing to the big capital P at the start","Pointing to the hamster photo","Pointing to the empty space below the strip"], 0),
   }, [
-    "I read our finished sentence aloud: Peanut hid in the tube. One step at a time: I show one, then you try one.",
-    "I read our finished sentence aloud: Peanut hid in the tube. Point to it or say one word.",
-    "I read our finished sentence aloud: Peanut hid in the tube. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, i read our finished sentence aloud: Peanut hid in the tube. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I read our finished sentence aloud: Peanut hid in the tube. Point to one place where we followed a writing rule. Which pointing shows a rule? One step at a time: I show one, then you try one.",
+    "I read our finished sentence aloud: Peanut hid in the tube. Point to one place where we followed a writing rule. Which pointing shows a rule? Point to it or say one word.",
+    "I read our finished sentence aloud: Peanut hid in the tube. Point to one place where we followed a writing rule. Which pointing shows a rule? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, i read our finished sentence aloud: Peanut hid in the tube. Point to one place where we followed a writing rule. Which pointing shows a rule? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-reteach", title: "Use writing rules in your own work: another way in",
@@ -1248,10 +1248,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2","steps"],
     prompt: "Let's do the three rules one at a time, with a job for each hand. Say our sentence: Peanut sleeps. Hold up one finger for rule one and find the capital P tile; that goes first on the left. Hold up two fingers for rule two: say sleeps slowly, s, l, ee, p, s, and set a tile for each sound you hear. Hold up three fingers for rule three: does our sentence tell or ask? It tells, so pick the period card and set it at the end. Touch each rule spot: capital, sounds, end mark. Now you choose the end mark for Peanut is cute.",
   }, [
-    "Let's do the three rules one at a time, with a job for each hand. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do the three rules one at a time, with a job for each hand. Watch and listen; point to what I name.",
-    "Let's do the three rules one at a time, with a job for each hand. Watch the picture; point to or look at what I name.",
-    "show it with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do the three rules one at a time, with a job for each hand. Say our sentence: Peanut sleeps. Hold up one finger for rule one and find the capital P tile; that goes first on the left. Hold up two fingers for rule two: say sleeps slowly, s, l, ee, p, s, and set a tile for each sound you hear. Hold up three fingers for rule three: does our sentence tell or ask? It tells, so pick the period card and set it at the end. Touch each rule spot: capital, sounds, end mark. Now you choose the end mark for Peanut is cute. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do the three rules one at a time, with a job for each hand. Say our sentence: Peanut sleeps. Hold up one finger for rule one and find the capital P tile; that goes first on the left. Hold up two fingers for rule two: say sleeps slowly, s, l, ee, p, s, and set a tile for each sound you hear. Hold up three fingers for rule three: does our sentence tell or ask? It tells, so pick the period card and set it at the end. Touch each rule spot: capital, sounds, end mark. Now you choose the end mark for Peanut is cute. Watch and listen; point to what I name.",
+    "Let's do the three rules one at a time, with a job for each hand. Say our sentence: Peanut sleeps. Hold up one finger for rule one and find the capital P tile; that goes first on the left. Hold up two fingers for rule two: say sleeps slowly, s, l, ee, p, s, and set a tile for each sound you hear. Hold up three fingers for rule three: does our sentence tell or ask? It tells, so pick the period card and set it at the end. Touch each rule spot: capital, sounds, end mark. Now you choose the end mark for Peanut is cute. Watch the picture; point to or look at what I name.",
+    "show it with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do the three rules one at a time, with a job for each hand. Say our sentence: Peanut sleeps. Hold up one finger for rule one and find the capital P tile; that goes first on the left. Hold up two fingers for rule two: say sleeps slowly, s, l, ee, p, s, and set a tile for each sound you hear. Hold up three fingers for rule three: does our sentence tell or ask? It tells, so pick the period card and set it at the end. Touch each rule spot: capital, sounds, end mark. Now you choose the end mark for Peanut is cute.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-transfer", title: "Use writing rules in your own work: at the sentence strip",
@@ -1261,10 +1261,10 @@ const activities: Activity[] = [
     prompt: "At the sentence strip you make a new sentence of your own about lunch: I like soup. Which strip follows all three rules?",
     choices: kChoices(["A capital I at the start, sound-spelled words, and a period at the end","Small letters at the start and no end mark","A period at the start and a capital at the end"], 0),
   }, [
-    "At the sentence strip you make a new sentence of your own about lunch: I like soup. One step at a time: I show one, then you try one.",
-    "At the sentence strip you make a new sentence of your own about lunch: I like soup. Point to it or say one word.",
-    "At the sentence strip you make a new sentence of your own about lunch: I like soup. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, at the sentence strip you make a new sentence of your own about lunch: I like soup. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the sentence strip you make a new sentence of your own about lunch: I like soup. Which strip follows all three rules? One step at a time: I show one, then you try one.",
+    "At the sentence strip you make a new sentence of your own about lunch: I like soup. Which strip follows all three rules? Point to it or say one word.",
+    "At the sentence strip you make a new sentence of your own about lunch: I like soup. Which strip follows all three rules? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, at the sentence strip you make a new sentence of your own about lunch: I like soup. Which strip follows all three rules? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2-show", title: "Use writing rules in your own work: show what you know",
@@ -1274,10 +1274,10 @@ const activities: Activity[] = [
     choices: kChoices(["Capital first letter, letters for the sounds, and an end mark card at the end","Letters for the sounds only, with no capital and no end mark","An end mark card with no words"], 0),
     rubric: kRubric("started their own dictated, assembled or handwritten sentence with a capital, spelled simple words by sound, added an end mark from a set, and pointed to one place a writing rule was followed", "Builds or dictates words with no capital at the start and no end mark, and points at random when asked where a rule was followed.", "Uses two of the three rules on their own and the third after the adult names it, then points to one rule spot when asked.", "Starts with a capital, spells words by sound, chooses a fitting end mark, and points to a rule spot without prompting."),
   }, [
-    "Make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. One step at a time: I show one, then you try one.",
-    "Make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Point to it or say one word.",
-    "Make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Which sentence shows all three writing rules? One step at a time: I show one, then you try one.",
+    "Make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Which sentence shows all three writing rules? Point to it or say one word.",
+    "Make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Which sentence shows all three writing rules? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a photo of Peanut the class hamster, a sentence strip, letter tiles, and end-mark cards on the table, make your own sentence about Peanut with the tiles and the end-mark cards, then I will read it back. Which sentence shows all three writing rules? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-instruction", title: "Start sentences with a capital: watch and listen",
@@ -1285,10 +1285,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2a","steps"],
     prompt: "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Let's write about our pumpkin patch trip. The pumpkins were huge. The first word is the, so I use a big capital T. The rest of the letters are small. There is one more word that is always a capital: the word I, when I talk about myself. I picked a pumpkin. That I stands tall by itself as a capital every time. First word gets a capital, and I is a capital.",
   }, [
-    "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. One idea at a time: I show one example, then we look at it again together.",
-    "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Watch and listen; point to what I name.",
-    "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Watch the picture; point to or look at what I name.",
-    "show it with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Let's write about our pumpkin patch trip. The pumpkins were huge. The first word is the, so I use a big capital T. The rest of the letters are small. There is one more word that is always a capital: the word I, when I talk about myself. I picked a pumpkin. That I stands tall by itself as a capital every time. First word gets a capital, and I is a capital. One idea at a time: I show one example, then we look at it again together.",
+    "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Let's write about our pumpkin patch trip. The pumpkins were huge. The first word is the, so I use a big capital T. The rest of the letters are small. There is one more word that is always a capital: the word I, when I talk about myself. I picked a pumpkin. That I stands tall by itself as a capital every time. First word gets a capital, and I is a capital. Watch and listen; point to what I name.",
+    "A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Let's write about our pumpkin patch trip. The pumpkins were huge. The first word is the, so I use a big capital T. The rest of the letters are small. There is one more word that is always a capital: the word I, when I talk about myself. I picked a pumpkin. That I stands tall by itself as a capital every time. First word gets a capital, and I is a capital. Watch the picture; point to or look at what I name.",
+    "show it with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A sentence begins with a capital letter, a big letter, so everyone can see where it starts. Let's write about our pumpkin patch trip. The pumpkins were huge. The first word is the, so I use a big capital T. The rest of the letters are small. There is one more word that is always a capital: the word I, when I talk about myself. I picked a pumpkin. That I stands tall by itself as a capital every time. First word gets a capital, and I is a capital.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-guided", title: "Start sentences with a capital: try it together",
@@ -1297,10 +1297,10 @@ const activities: Activity[] = [
     prompt: "Here is our sentence about the trip in all small letters: we rode the hay wagon. Which letter should be changed to a capital? Hint: A sentence begins with a capital. Point to the very first letter.",
     choices: kChoices(["The w at the start of we","The h in hay","The n at the end of wagon"], 0),
   }, [
-    "Here is our sentence about the trip in all small letters: we rode the hay wagon. One step at a time: I show one, then you try one.",
-    "Here is our sentence about the trip in all small letters: we rode the hay wagon. Point to it or say one word.",
-    "Here is our sentence about the trip in all small letters: we rode the hay wagon. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, here is our sentence about the trip in all small letters: we rode the hay wagon. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is our sentence about the trip in all small letters: we rode the hay wagon. Which letter should be changed to a capital? One step at a time: I show one, then you try one.",
+    "Here is our sentence about the trip in all small letters: we rode the hay wagon. Which letter should be changed to a capital? Point to it or say one word.",
+    "Here is our sentence about the trip in all small letters: we rode the hay wagon. Which letter should be changed to a capital? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, here is our sentence about the trip in all small letters: we rode the hay wagon. Which letter should be changed to a capital? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-independent", title: "Start sentences with a capital: your turn",
@@ -1309,10 +1309,10 @@ const activities: Activity[] = [
     prompt: "We are building this sentence with tiles: i found a tiny pumpkin. Which tile needs to be the big capital version?",
     choices: kChoices(["The t in tiny","The letter i at the start, because it starts the sentence and it is the word I","The p in pumpkin"], 1),
   }, [
-    "We are building this sentence with tiles: i found a tiny pumpkin. One step at a time: I show one, then you try one.",
-    "We are building this sentence with tiles: i found a tiny pumpkin. Point to it or say one word.",
-    "We are building this sentence with tiles: i found a tiny pumpkin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, we are building this sentence with tiles: i found a tiny pumpkin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are building this sentence with tiles: i found a tiny pumpkin. Which tile needs to be the big capital version? One step at a time: I show one, then you try one.",
+    "We are building this sentence with tiles: i found a tiny pumpkin. Which tile needs to be the big capital version? Point to it or say one word.",
+    "We are building this sentence with tiles: i found a tiny pumpkin. Which tile needs to be the big capital version? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, we are building this sentence with tiles: i found a tiny pumpkin. Which tile needs to be the big capital version? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-match", title: "Start sentences with a capital: match them up",
@@ -1337,10 +1337,10 @@ const activities: Activity[] = [
     prompt: "A friend built this sentence with tiles: my dad and i carried the pumpkin. The m is already a capital. Which other letter should be a capital?",
     choices: kChoices(["The d in dad","The i that means me","The c in carried"], 1),
   }, [
-    "A friend built this sentence with tiles: my dad and i carried the pumpkin. One step at a time: I show one, then you try one.",
-    "A friend built this sentence with tiles: my dad and i carried the pumpkin. Point to it or say one word.",
-    "A friend built this sentence with tiles: my dad and i carried the pumpkin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, a friend built this sentence with tiles: my dad and i carried the pumpkin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend built this sentence with tiles: my dad and i carried the pumpkin. The m is already a capital. Which other letter should be a capital? One step at a time: I show one, then you try one.",
+    "A friend built this sentence with tiles: my dad and i carried the pumpkin. The m is already a capital. Which other letter should be a capital? Point to it or say one word.",
+    "A friend built this sentence with tiles: my dad and i carried the pumpkin. The m is already a capital. Which other letter should be a capital? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, a friend built this sentence with tiles: my dad and i carried the pumpkin. The m is already a capital. Which other letter should be a capital? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-reteach", title: "Start sentences with a capital: another way in",
@@ -1348,10 +1348,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2a","steps"],
     prompt: "Let's find the capital spots with our pointer. Lay the sentence card down: the pumpkins were orange. Slide the pointer to the very first letter and stop. That is the start, so we trade the little t tile for the big T tile. Tap it and say capital. Now slide along and look for a lonely letter i that means me. This sentence has none, so no trade. Next card: i saw a goat. Slide to the start. The first letter is i and it means me, so it gets a capital for two reasons. Now you slide the pointer to the start of the next card and show me the tile to trade.",
   }, [
-    "Let's find the capital spots with our pointer. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find the capital spots with our pointer. Watch and listen; point to what I name.",
-    "Let's find the capital spots with our pointer. Watch the picture; point to or look at what I name.",
-    "show it with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find the capital spots with our pointer. Lay the sentence card down: the pumpkins were orange. Slide the pointer to the very first letter and stop. That is the start, so we trade the little t tile for the big T tile. Tap it and say capital. Now slide along and look for a lonely letter i that means me. This sentence has none, so no trade. Next card: i saw a goat. Slide to the start. The first letter is i and it means me, so it gets a capital for two reasons. Now you slide the pointer to the start of the next card and show me the tile to trade. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find the capital spots with our pointer. Lay the sentence card down: the pumpkins were orange. Slide the pointer to the very first letter and stop. That is the start, so we trade the little t tile for the big T tile. Tap it and say capital. Now slide along and look for a lonely letter i that means me. This sentence has none, so no trade. Next card: i saw a goat. Slide to the start. The first letter is i and it means me, so it gets a capital for two reasons. Now you slide the pointer to the start of the next card and show me the tile to trade. Watch and listen; point to what I name.",
+    "Let's find the capital spots with our pointer. Lay the sentence card down: the pumpkins were orange. Slide the pointer to the very first letter and stop. That is the start, so we trade the little t tile for the big T tile. Tap it and say capital. Now slide along and look for a lonely letter i that means me. This sentence has none, so no trade. Next card: i saw a goat. Slide to the start. The first letter is i and it means me, so it gets a capital for two reasons. Now you slide the pointer to the start of the next card and show me the tile to trade. Watch the picture; point to or look at what I name.",
+    "show it with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find the capital spots with our pointer. Lay the sentence card down: the pumpkins were orange. Slide the pointer to the very first letter and stop. That is the start, so we trade the little t tile for the big T tile. Tap it and say capital. Now slide along and look for a lonely letter i that means me. This sentence has none, so no trade. Next card: i saw a goat. Slide to the start. The first letter is i and it means me, so it gets a capital for two reasons. Now you slide the pointer to the start of the next card and show me the tile to trade.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-transfer", title: "Start sentences with a capital: on the morning message",
@@ -1361,10 +1361,10 @@ const activities: Activity[] = [
     prompt: "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Which letters should be big?",
     choices: kChoices(["The t in today and the i that means me","Only the s in snack","Every letter in the sentence"], 0),
   }, [
-    "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. One step at a time: I show one, then you try one.",
-    "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Point to it or say one word.",
-    "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, on the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Which letters should be big? One step at a time: I show one, then you try one.",
+    "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Which letters should be big? Point to it or say one word.",
+    "On the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Which letters should be big? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, on the morning message board the teacher wrote a sentence and left the capitals out on purpose: today i will share my snack. Which letters should be big? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2a-show", title: "Start sentences with a capital: show what you know",
@@ -1374,10 +1374,10 @@ const activities: Activity[] = [
     choices: kChoices(["The b in big","The i at the start that also means me","The p in pumpkin"], 1),
     rubric: kRubric("used a capital for the first word and for the word I when writing or assembling a sentence, and pointed to the letter that should be a capital in an all-lowercase sentence", "Builds the sentence with all small tiles, and points to a middle letter when asked which should be a capital.", "Puts a capital at the start of the sentence on their own and fixes the word I after the adult reads it aloud with emphasis.", "Builds the sentence with a capital first letter and a capital I, and points straight to the capital spot in a lowercase sentence."),
   }, [
-    "Build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. One step at a time: I show one, then you try one.",
-    "Build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Point to it or say one word.",
-    "Build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Point to the letter that should be a capital. Which pointing is right? One step at a time: I show one, then you try one.",
+    "Build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Point to the letter that should be a capital. Which pointing is right? Point to it or say one word.",
+    "Build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Point to the letter that should be a capital. Which pointing is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real sentence cards from our pumpkin patch trip, a set of capital and lowercase letter tiles, and a pointer on the table, build a sentence about the pumpkin patch with the tiles, then look at this all-small sentence: i liked the big pumpkin. Point to the letter that should be a capital. Which pointing is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-instruction", title: "Name the stop marks: watch and listen",
@@ -1385,10 +1385,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2b","steps"],
     prompt: "At the end of every sentence in a book there is a little mark that tells us how to read it. Here are the three stop marks. The period is a small dot; it means the sentence just tells something, and my voice stops. The question mark has a curly hook on top of a dot; it means someone is asking, and my voice goes up. The exclamation point is a tall line standing on a dot; it means someone is excited or shouting. When I read our bear book, I look at the end of each sentence and find one of these three marks.",
   }, [
-    "At the end of every sentence in a book there is a little mark that tells us how to read it. One idea at a time: I show one example, then we look at it again together.",
-    "At the end of every sentence in a book there is a little mark that tells us how to read it. Watch and listen; point to what I name.",
-    "At the end of every sentence in a book there is a little mark that tells us how to read it. Watch the picture; point to or look at what I name.",
-    "show it with the real the bear picture book we know well, three end-mark cards and a magnifying glass while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "At the end of every sentence in a book there is a little mark that tells us how to read it. Here are the three stop marks. The period is a small dot; it means the sentence just tells something, and my voice stops. The question mark has a curly hook on top of a dot; it means someone is asking, and my voice goes up. The exclamation point is a tall line standing on a dot; it means someone is excited or shouting. When I read our bear book, I look at the end of each sentence and find one of these three marks. One idea at a time: I show one example, then we look at it again together.",
+    "At the end of every sentence in a book there is a little mark that tells us how to read it. Here are the three stop marks. The period is a small dot; it means the sentence just tells something, and my voice stops. The question mark has a curly hook on top of a dot; it means someone is asking, and my voice goes up. The exclamation point is a tall line standing on a dot; it means someone is excited or shouting. When I read our bear book, I look at the end of each sentence and find one of these three marks. Watch and listen; point to what I name.",
+    "At the end of every sentence in a book there is a little mark that tells us how to read it. Here are the three stop marks. The period is a small dot; it means the sentence just tells something, and my voice stops. The question mark has a curly hook on top of a dot; it means someone is asking, and my voice goes up. The exclamation point is a tall line standing on a dot; it means someone is excited or shouting. When I read our bear book, I look at the end of each sentence and find one of these three marks. Watch the picture; point to or look at what I name.",
+    "show it with the real the bear picture book we know well, three end-mark cards and a magnifying glass while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: At the end of every sentence in a book there is a little mark that tells us how to read it. Here are the three stop marks. The period is a small dot; it means the sentence just tells something, and my voice stops. The question mark has a curly hook on top of a dot; it means someone is asking, and my voice goes up. The exclamation point is a tall line standing on a dot; it means someone is excited or shouting. When I read our bear book, I look at the end of each sentence and find one of these three marks.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-guided", title: "Name the stop marks: try it together",
@@ -1397,10 +1397,10 @@ const activities: Activity[] = [
     prompt: "I say the name of a stop mark: question mark. Which card shows it? Hint: The question mark has a curl, like a hook, on top.",
     choices: kChoices(["The small dot","The curly hook over a dot","The tall line standing on a dot"], 1),
   }, [
-    "I say the name of a stop mark: question mark. One step at a time: I show one, then you try one.",
-    "I say the name of a stop mark: question mark. Point to it or say one word.",
-    "I say the name of a stop mark: question mark. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, i say the name of a stop mark: question mark. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say the name of a stop mark: question mark. Which card shows it? One step at a time: I show one, then you try one.",
+    "I say the name of a stop mark: question mark. Which card shows it? Point to it or say one word.",
+    "I say the name of a stop mark: question mark. Which card shows it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, i say the name of a stop mark: question mark. Which card shows it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-independent", title: "Name the stop marks: your turn",
@@ -1409,10 +1409,10 @@ const activities: Activity[] = [
     prompt: "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Which mark is at the end?",
     choices: kChoices(["A period","A question mark","An exclamation point"], 2),
   }, [
-    "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. One step at a time: I show one, then you try one.",
-    "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Point to it or say one word.",
-    "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Which mark is at the end? One step at a time: I show one, then you try one.",
+    "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Which mark is at the end? Point to it or say one word.",
+    "Look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Which mark is at the end? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, look through the magnifying glass at the end of this sentence in the bear book, where the bear shouts that he found honey. Which mark is at the end? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-match", title: "Name the stop marks: match them up",
@@ -1437,10 +1437,10 @@ const activities: Activity[] = [
     prompt: "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. What is the name of that mark?",
     choices: kChoices(["Period","Exclamation point","Question mark"], 0),
   }, [
-    "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. One step at a time: I show one, then you try one.",
-    "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. Point to it or say one word.",
-    "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, on this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. What is the name of that mark? One step at a time: I show one, then you try one.",
+    "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. What is the name of that mark? Point to it or say one word.",
+    "On this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. What is the name of that mark? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, on this page the bear quietly says the honey is sweet, and the sentence ends with a small dot. What is the name of that mark? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-reteach", title: "Name the stop marks: another way in",
@@ -1448,10 +1448,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2b","steps"],
     prompt: "Let's make the stop marks with our bodies so we remember their names. For the period, make a tiny fist and say period, like a little stop. For the question mark, curl your arm over your head like a hook and say question mark, with your voice going up. For the exclamation point, stand tall and straight with your arms up and say exclamation point, like a shout. Now I show one card at a time and you make the shape with your body and say its name. Then we open the bear book, find one sentence, and you point to the mark at the end.",
   }, [
-    "Let's make the stop marks with our bodies so we remember their names. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the stop marks with our bodies so we remember their names. Watch and listen; point to what I name.",
-    "Let's make the stop marks with our bodies so we remember their names. Watch the picture; point to or look at what I name.",
-    "show it with the real the bear picture book we know well, three end-mark cards and a magnifying glass while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the stop marks with our bodies so we remember their names. For the period, make a tiny fist and say period, like a little stop. For the question mark, curl your arm over your head like a hook and say question mark, with your voice going up. For the exclamation point, stand tall and straight with your arms up and say exclamation point, like a shout. Now I show one card at a time and you make the shape with your body and say its name. Then we open the bear book, find one sentence, and you point to the mark at the end. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the stop marks with our bodies so we remember their names. For the period, make a tiny fist and say period, like a little stop. For the question mark, curl your arm over your head like a hook and say question mark, with your voice going up. For the exclamation point, stand tall and straight with your arms up and say exclamation point, like a shout. Now I show one card at a time and you make the shape with your body and say its name. Then we open the bear book, find one sentence, and you point to the mark at the end. Watch and listen; point to what I name.",
+    "Let's make the stop marks with our bodies so we remember their names. For the period, make a tiny fist and say period, like a little stop. For the question mark, curl your arm over your head like a hook and say question mark, with your voice going up. For the exclamation point, stand tall and straight with your arms up and say exclamation point, like a shout. Now I show one card at a time and you make the shape with your body and say its name. Then we open the bear book, find one sentence, and you point to the mark at the end. Watch the picture; point to or look at what I name.",
+    "show it with the real the bear picture book we know well, three end-mark cards and a magnifying glass while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the stop marks with our bodies so we remember their names. For the period, make a tiny fist and say period, like a little stop. For the question mark, curl your arm over your head like a hook and say question mark, with your voice going up. For the exclamation point, stand tall and straight with your arms up and say exclamation point, like a shout. Now I show one card at a time and you make the shape with your body and say its name. Then we open the bear book, find one sentence, and you point to the mark at the end.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-transfer", title: "Name the stop marks: in the new dinosaur book",
@@ -1461,10 +1461,10 @@ const activities: Activity[] = [
     prompt: "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. What is that mark called?",
     choices: kChoices(["Exclamation point","Period","Question mark"], 2),
   }, [
-    "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. One step at a time: I show one, then you try one.",
-    "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. Point to it or say one word.",
-    "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, in a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. What is that mark called? One step at a time: I show one, then you try one.",
+    "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. What is that mark called? Point to it or say one word.",
+    "In a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. What is that mark called? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, in a brand new dinosaur book we have never read, a sentence ends with a curly hook over a dot. What is that mark called? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2b-show", title: "Name the stop marks: show what you know",
@@ -1474,10 +1474,10 @@ const activities: Activity[] = [
     choices: kChoices(["Pointing to the right card for each name and naming the mark found in the book","Pointing to the bear on the page","Pointing to the first letter of the sentence"], 0),
     rubric: kRubric("pointed to or selected the period, question mark and exclamation point when named, and named the end mark found at the end of a sentence in a familiar book", "Points to a different card each time a mark is named, and points to a letter when asked for the mark at the end of the sentence.", "Finds two of the three marks when named, and names the mark in the book after the adult points to where the sentence ends.", "Points to all three marks when named and names the end mark in the book without being shown where it is."),
   }, [
-    "I name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. One step at a time: I show one, then you try one.",
-    "I name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Point to it or say one word.",
-    "I name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, i name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Which answer shows the skill? One step at a time: I show one, then you try one.",
+    "I name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Which answer shows the skill? Point to it or say one word.",
+    "I name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Which answer shows the skill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bear picture book we know well, three end-mark cards and a magnifying glass on the table, i name each stop mark and you point to its card, then you find the mark at the end of a sentence in the bear book and tell me its name. Which answer shows the skill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-instruction", title: "Write the letter for a sound: watch and listen",
@@ -1485,10 +1485,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2c","steps"],
     prompt: "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Let's go on a sound hunt in the kitchen picture. Mop. I say the first sound: mmm. The letter for mmm is m, so I pick the m card. Sink: sss, the letter s. Now a sound in the middle of a word. Pot. Listen to the middle: p, o, t. The middle sound is o, so I pick the o card. I say the word slowly, listen for the sound, and pick its letter.",
   }, [
-    "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. One idea at a time: I show one example, then we look at it again together.",
-    "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Watch and listen; point to what I name.",
-    "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Watch the picture; point to or look at what I name.",
-    "show it with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Let's go on a sound hunt in the kitchen picture. Mop. I say the first sound: mmm. The letter for mmm is m, so I pick the m card. Sink: sss, the letter s. Now a sound in the middle of a word. Pot. Listen to the middle: p, o, t. The middle sound is o, so I pick the o card. I say the word slowly, listen for the sound, and pick its letter. One idea at a time: I show one example, then we look at it again together.",
+    "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Let's go on a sound hunt in the kitchen picture. Mop. I say the first sound: mmm. The letter for mmm is m, so I pick the m card. Sink: sss, the letter s. Now a sound in the middle of a word. Pot. Listen to the middle: p, o, t. The middle sound is o, so I pick the o card. I say the word slowly, listen for the sound, and pick its letter. Watch and listen; point to what I name.",
+    "Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Let's go on a sound hunt in the kitchen picture. Mop. I say the first sound: mmm. The letter for mmm is m, so I pick the m card. Sink: sss, the letter s. Now a sound in the middle of a word. Pot. Listen to the middle: p, o, t. The middle sound is o, so I pick the o card. I say the word slowly, listen for the sound, and pick its letter. Watch the picture; point to or look at what I name.",
+    "show it with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every sound has a letter that stands for it, and writers pick the letter for the sound they hear. Let's go on a sound hunt in the kitchen picture. Mop. I say the first sound: mmm. The letter for mmm is m, so I pick the m card. Sink: sss, the letter s. Now a sound in the middle of a word. Pot. Listen to the middle: p, o, t. The middle sound is o, so I pick the o card. I say the word slowly, listen for the sound, and pick its letter.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-guided", title: "Write the letter for a sound: try it together",
@@ -1497,10 +1497,10 @@ const activities: Activity[] = [
     prompt: "Listen to the first sound in this kitchen word: tap. Ttt. Tap the letter card for that sound. Hint: Say tap and feel your tongue tap behind your teeth. That sound is t.",
     choices: kChoices(["The letter m","The letter s","The letter t"], 2),
   }, [
-    "Listen to the first sound in this kitchen word: tap. One step at a time: I show one, then you try one.",
-    "Listen to the first sound in this kitchen word: tap. Point to it or say one word.",
-    "Listen to the first sound in this kitchen word: tap. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, listen to the first sound in this kitchen word: tap. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the first sound in this kitchen word: tap. Ttt. Tap the letter card for that sound. One step at a time: I show one, then you try one.",
+    "Listen to the first sound in this kitchen word: tap. Ttt. Tap the letter card for that sound. Point to it or say one word.",
+    "Listen to the first sound in this kitchen word: tap. Ttt. Tap the letter card for that sound. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, listen to the first sound in this kitchen word: tap. Ttt. Tap the letter card for that sound. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-independent", title: "Write the letter for a sound: your turn",
@@ -1509,10 +1509,10 @@ const activities: Activity[] = [
     prompt: "Listen to the word dish. Which letter card shows the first sound, d?",
     choices: kChoices(["The letter d","The letter t","The letter s"], 0),
   }, [
-    "Listen to the word dish. One step at a time: I show one, then you try one.",
-    "Listen to the word dish. Point to it or say one word.",
-    "Listen to the word dish. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, listen to the word dish. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the word dish. Which letter card shows the first sound, d? One step at a time: I show one, then you try one.",
+    "Listen to the word dish. Which letter card shows the first sound, d? Point to it or say one word.",
+    "Listen to the word dish. Which letter card shows the first sound, d? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, listen to the word dish. Which letter card shows the first sound, d? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-match", title: "Write the letter for a sound: match them up",
@@ -1538,10 +1538,10 @@ const activities: Activity[] = [
     prompt: "Listen for the sound in the middle of this word: cat. C, a, t. Which letter card is the middle sound?",
     choices: kChoices(["The letter c","The letter a","The letter t"], 1),
   }, [
-    "Listen for the sound in the middle of this word: cat. One step at a time: I show one, then you try one.",
-    "Listen for the sound in the middle of this word: cat. Point to it or say one word.",
-    "Listen for the sound in the middle of this word: cat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, listen for the sound in the middle of this word: cat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen for the sound in the middle of this word: cat. C, a, t. Which letter card is the middle sound? One step at a time: I show one, then you try one.",
+    "Listen for the sound in the middle of this word: cat. C, a, t. Which letter card is the middle sound? Point to it or say one word.",
+    "Listen for the sound in the middle of this word: cat. C, a, t. Which letter card is the middle sound? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, listen for the sound in the middle of this word: cat. C, a, t. Which letter card is the middle sound? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-reteach", title: "Write the letter for a sound: another way in",
@@ -1549,10 +1549,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2c","steps"],
     prompt: "Let's feel each sound before we find the letter. Put your hand flat on your lips and hum mmm. Your lips are closed and buzzing; that is the m sound, and here is the m card. Now hiss like a snake, sss, with your teeth together; that is s, here is the s card. Now say pot very slowly, stretching it out: p, o, t. Pat your head on the first sound, your tummy on the middle sound, your knees on the last sound. The tummy sound is o. Find the o card. Now you stretch the word sit and find the tummy sound card.",
   }, [
-    "Let's feel each sound before we find the letter. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel each sound before we find the letter. Watch and listen; point to what I name.",
-    "Let's feel each sound before we find the letter. Watch the picture; point to or look at what I name.",
-    "show it with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel each sound before we find the letter. Put your hand flat on your lips and hum mmm. Your lips are closed and buzzing; that is the m sound, and here is the m card. Now hiss like a snake, sss, with your teeth together; that is s, here is the s card. Now say pot very slowly, stretching it out: p, o, t. Pat your head on the first sound, your tummy on the middle sound, your knees on the last sound. The tummy sound is o. Find the o card. Now you stretch the word sit and find the tummy sound card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel each sound before we find the letter. Put your hand flat on your lips and hum mmm. Your lips are closed and buzzing; that is the m sound, and here is the m card. Now hiss like a snake, sss, with your teeth together; that is s, here is the s card. Now say pot very slowly, stretching it out: p, o, t. Pat your head on the first sound, your tummy on the middle sound, your knees on the last sound. The tummy sound is o. Find the o card. Now you stretch the word sit and find the tummy sound card. Watch and listen; point to what I name.",
+    "Let's feel each sound before we find the letter. Put your hand flat on your lips and hum mmm. Your lips are closed and buzzing; that is the m sound, and here is the m card. Now hiss like a snake, sss, with your teeth together; that is s, here is the s card. Now say pot very slowly, stretching it out: p, o, t. Pat your head on the first sound, your tummy on the middle sound, your knees on the last sound. The tummy sound is o. Find the o card. Now you stretch the word sit and find the tummy sound card. Watch the picture; point to or look at what I name.",
+    "show it with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel each sound before we find the letter. Put your hand flat on your lips and hum mmm. Your lips are closed and buzzing; that is the m sound, and here is the m card. Now hiss like a snake, sss, with your teeth together; that is s, here is the s card. Now say pot very slowly, stretching it out: p, o, t. Pat your head on the first sound, your tummy on the middle sound, your knees on the last sound. The tummy sound is o. Find the o card. Now you stretch the word sit and find the tummy sound card.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-transfer", title: "Write the letter for a sound: at the pet store picture",
@@ -1562,10 +1562,10 @@ const activities: Activity[] = [
     prompt: "In the pet store picture there is a dog with a dish. Listen to the word dog. Which letter card stands for the middle sound you hear?",
     choices: kChoices(["The letter d","The letter o","The letter g"], 1),
   }, [
-    "In the pet store picture there is a dog with a dish. One step at a time: I show one, then you try one.",
-    "In the pet store picture there is a dog with a dish. Point to it or say one word.",
-    "In the pet store picture there is a dog with a dish. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, in the pet store picture there is a dog with a dish. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the pet store picture there is a dog with a dish. Listen to the word dog. Which letter card stands for the middle sound you hear? One step at a time: I show one, then you try one.",
+    "In the pet store picture there is a dog with a dish. Listen to the word dog. Which letter card stands for the middle sound you hear? Point to it or say one word.",
+    "In the pet store picture there is a dog with a dish. Listen to the word dog. Which letter card stands for the middle sound you hear? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, in the pet store picture there is a dog with a dish. Listen to the word dog. Which letter card stands for the middle sound you hear? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2c-show", title: "Write the letter for a sound: show what you know",
@@ -1575,10 +1575,10 @@ const activities: Activity[] = [
     choices: kChoices(["The letter d","The letter o","The letter m"], 2),
     rubric: kRubric("wrote or selected the letter for most consonant sounds said aloud and a letter for the short vowel sound in the middle of a spoken word", "Picks letter cards without connecting them to the sound said, or names the letter by its name instead of matching the sound.", "Selects letters for most consonant sounds and finds the middle vowel after the adult stretches the word and taps the middle.", "Selects the letter for each consonant sound and the middle vowel letter after hearing the word once."),
   }, [
-    "I will say some sounds and you pick each letter, then I say a word and you pick the middle sound. One step at a time: I show one, then you try one.",
-    "I will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Point to it or say one word.",
-    "I will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, i will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Which answer shows picking the letter for the sound mmm? One step at a time: I show one, then you try one.",
+    "I will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Which answer shows picking the letter for the sound mmm? Point to it or say one word.",
+    "I will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Which answer shows picking the letter for the sound mmm? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real letter cards for m, s, t, d, a, o and i, and picture cards of kitchen things on the table, i will say some sounds and you pick each letter, then I say a word and you pick the middle sound. Which answer shows picking the letter for the sound mmm? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-instruction", title: "Spell it the way it sounds: watch and listen",
@@ -1586,10 +1586,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2d","steps"],
     prompt: "We can write a word by listening to its sounds, one at a time, in order. You drew a bug, so let's label it. I say bug slowly and stretch it: b, u, g. Three sounds. I touch the first sound box and say b, and set the b tile there. Second box, u, the u tile. Third box, g, the g tile. Now I slide my finger under the tiles and read it back: bug. It says bug! When I read it back and a friend can tell what I meant, my sound spelling did its job.",
   }, [
-    "We can write a word by listening to its sounds, one at a time, in order. One idea at a time: I show one example, then we look at it again together.",
-    "We can write a word by listening to its sounds, one at a time, in order. Watch and listen; point to what I name.",
-    "We can write a word by listening to its sounds, one at a time, in order. Watch the picture; point to or look at what I name.",
-    "show it with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "We can write a word by listening to its sounds, one at a time, in order. You drew a bug, so let's label it. I say bug slowly and stretch it: b, u, g. Three sounds. I touch the first sound box and say b, and set the b tile there. Second box, u, the u tile. Third box, g, the g tile. Now I slide my finger under the tiles and read it back: bug. It says bug! When I read it back and a friend can tell what I meant, my sound spelling did its job. One idea at a time: I show one example, then we look at it again together.",
+    "We can write a word by listening to its sounds, one at a time, in order. You drew a bug, so let's label it. I say bug slowly and stretch it: b, u, g. Three sounds. I touch the first sound box and say b, and set the b tile there. Second box, u, the u tile. Third box, g, the g tile. Now I slide my finger under the tiles and read it back: bug. It says bug! When I read it back and a friend can tell what I meant, my sound spelling did its job. Watch and listen; point to what I name.",
+    "We can write a word by listening to its sounds, one at a time, in order. You drew a bug, so let's label it. I say bug slowly and stretch it: b, u, g. Three sounds. I touch the first sound box and say b, and set the b tile there. Second box, u, the u tile. Third box, g, the g tile. Now I slide my finger under the tiles and read it back: bug. It says bug! When I read it back and a friend can tell what I meant, my sound spelling did its job. Watch the picture; point to or look at what I name.",
+    "show it with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: We can write a word by listening to its sounds, one at a time, in order. You drew a bug, so let's label it. I say bug slowly and stretch it: b, u, g. Three sounds. I touch the first sound box and say b, and set the b tile there. Second box, u, the u tile. Third box, g, the g tile. Now I slide my finger under the tiles and read it back: bug. It says bug! When I read it back and a friend can tell what I meant, my sound spelling did its job.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-guided", title: "Spell it the way it sounds: try it together",
@@ -1598,10 +1598,10 @@ const activities: Activity[] = [
     prompt: "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? Hint: Say bug and stop after the very first sound. Which letter makes that sound?.",
     choices: kChoices(["The g tile","The b tile","The u tile"], 1),
   }, [
-    "We are labelling your bug drawing. One step at a time: I show one, then you try one.",
-    "We are labelling your bug drawing. Point to it or say one word.",
-    "We are labelling your bug drawing. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, we are labelling your bug drawing. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? One step at a time: I show one, then you try one.",
+    "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? Point to it or say one word.",
+    "We are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, we are labelling your bug drawing. I say bug slowly: b, u, g. Which tile goes in the first sound box? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-independent", title: "Spell it the way it sounds: your turn",
@@ -1610,10 +1610,10 @@ const activities: Activity[] = [
     prompt: "Now we label a drawing of a pig. Say pig slowly: p, i, g. Which row of tiles shows the sounds in order?",
     choices: kChoices(["g, i, p","p, g, i","p, i, g"], 2),
   }, [
-    "Now we label a drawing of a pig. One step at a time: I show one, then you try one.",
-    "Now we label a drawing of a pig. Point to it or say one word.",
-    "Now we label a drawing of a pig. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, now we label a drawing of a pig. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now we label a drawing of a pig. Say pig slowly: p, i, g. Which row of tiles shows the sounds in order? One step at a time: I show one, then you try one.",
+    "Now we label a drawing of a pig. Say pig slowly: p, i, g. Which row of tiles shows the sounds in order? Point to it or say one word.",
+    "Now we label a drawing of a pig. Say pig slowly: p, i, g. Which row of tiles shows the sounds in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, now we label a drawing of a pig. Say pig slowly: p, i, g. Which row of tiles shows the sounds in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-match", title: "Spell it the way it sounds: match them up",
@@ -1638,10 +1638,10 @@ const activities: Activity[] = [
     prompt: "A friend built tiles under a drawing of a hat: h, a, t. She slides her finger under them and reads it back. What should she say?",
     choices: kChoices(["Hat","Hot","Tah"], 0),
   }, [
-    "A friend built tiles under a drawing of a hat: h, a, t. One step at a time: I show one, then you try one.",
-    "A friend built tiles under a drawing of a hat: h, a, t. Point to it or say one word.",
-    "A friend built tiles under a drawing of a hat: h, a, t. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, a friend built tiles under a drawing of a hat: h, a, t. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend built tiles under a drawing of a hat: h, a, t. She slides her finger under them and reads it back. What should she say? One step at a time: I show one, then you try one.",
+    "A friend built tiles under a drawing of a hat: h, a, t. She slides her finger under them and reads it back. What should she say? Point to it or say one word.",
+    "A friend built tiles under a drawing of a hat: h, a, t. She slides her finger under them and reads it back. What should she say? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, a friend built tiles under a drawing of a hat: h, a, t. She slides her finger under them and reads it back. What should she say? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-reteach", title: "Spell it the way it sounds: another way in",
@@ -1649,10 +1649,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-l-2d","steps"],
     prompt: "Let's stretch the word like a rubber band and catch each sound in a box. Hold your hands together in front of you. Say bug while slowly pulling your hands apart: buuuug. Now chop it: b, u, g, tapping a box for each sound. First box, b: find the b tile and place it. Middle box, u: place the u tile. Last box, g: place the g tile. Slide your finger under all three and blend them back together: bug. Say it like you mean it. Now you stretch the word cup and tap the boxes for me.",
   }, [
-    "Let's stretch the word like a rubber band and catch each sound in a box. One idea at a time: I show one example, then we look at it again together.",
-    "Let's stretch the word like a rubber band and catch each sound in a box. Watch and listen; point to what I name.",
-    "Let's stretch the word like a rubber band and catch each sound in a box. Watch the picture; point to or look at what I name.",
-    "show it with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's stretch the word like a rubber band and catch each sound in a box. Hold your hands together in front of you. Say bug while slowly pulling your hands apart: buuuug. Now chop it: b, u, g, tapping a box for each sound. First box, b: find the b tile and place it. Middle box, u: place the u tile. Last box, g: place the g tile. Slide your finger under all three and blend them back together: bug. Say it like you mean it. Now you stretch the word cup and tap the boxes for me. One idea at a time: I show one example, then we look at it again together.",
+    "Let's stretch the word like a rubber band and catch each sound in a box. Hold your hands together in front of you. Say bug while slowly pulling your hands apart: buuuug. Now chop it: b, u, g, tapping a box for each sound. First box, b: find the b tile and place it. Middle box, u: place the u tile. Last box, g: place the g tile. Slide your finger under all three and blend them back together: bug. Say it like you mean it. Now you stretch the word cup and tap the boxes for me. Watch and listen; point to what I name.",
+    "Let's stretch the word like a rubber band and catch each sound in a box. Hold your hands together in front of you. Say bug while slowly pulling your hands apart: buuuug. Now chop it: b, u, g, tapping a box for each sound. First box, b: find the b tile and place it. Middle box, u: place the u tile. Last box, g: place the g tile. Slide your finger under all three and blend them back together: bug. Say it like you mean it. Now you stretch the word cup and tap the boxes for me. Watch the picture; point to or look at what I name.",
+    "show it with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's stretch the word like a rubber band and catch each sound in a box. Hold your hands together in front of you. Say bug while slowly pulling your hands apart: buuuug. Now chop it: b, u, g, tapping a box for each sound. First box, b: find the b tile and place it. Middle box, u: place the u tile. Last box, g: place the g tile. Slide your finger under all three and blend them back together: bug. Say it like you mean it. Now you stretch the word cup and tap the boxes for me.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-transfer", title: "Spell it the way it sounds: at the snack table",
@@ -1662,10 +1662,10 @@ const activities: Activity[] = [
     prompt: "At the snack table you want to label a picture of a cup for the sign. Say cup slowly: c, u, p. Which tiles do you set down, in order?",
     choices: kChoices(["c, u, p","p, u, c","c, p, u"], 0),
   }, [
-    "At the snack table you want to label a picture of a cup for the sign. One step at a time: I show one, then you try one.",
-    "At the snack table you want to label a picture of a cup for the sign. Point to it or say one word.",
-    "At the snack table you want to label a picture of a cup for the sign. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, at the snack table you want to label a picture of a cup for the sign. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the snack table you want to label a picture of a cup for the sign. Say cup slowly: c, u, p. Which tiles do you set down, in order? One step at a time: I show one, then you try one.",
+    "At the snack table you want to label a picture of a cup for the sign. Say cup slowly: c, u, p. Which tiles do you set down, in order? Point to it or say one word.",
+    "At the snack table you want to label a picture of a cup for the sign. Say cup slowly: c, u, p. Which tiles do you set down, in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, at the snack table you want to label a picture of a cup for the sign. Say cup slowly: c, u, p. Which tiles do you set down, in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-l-2d-show", title: "Spell it the way it sounds: show what you know",
@@ -1675,10 +1675,10 @@ const activities: Activity[] = [
     choices: kChoices(["A tile for each sound in order that reads back as the word","One tile only for the first sound","Three tiles in a mixed-up order that read back as something else"], 0),
     rubric: kRubric("broke a spoken CVC word into sounds, wrote or assembled a letter for each sound in order, and read back their own sound spelling so a listener could tell the word", "Sets down one letter for the whole word, or several letters unrelated to the sounds, and cannot say what the label says.", "Places the first and last sounds in order and finds the middle sound after the adult stretches the word, then reads it back.", "Stretches the word, places a letter for each of the three sounds in order, and reads the label back as the word intended."),
   }, [
-    "Pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. One step at a time: I show one, then you try one.",
-    "Pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Point to it or say one word.",
-    "Pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Which label shows the skill? One step at a time: I show one, then you try one.",
+    "Pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Which label shows the skill? Point to it or say one word.",
+    "Pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Which label shows the skill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a bug, letter tiles, three sound boxes drawn on a card, and a label strip on the table, pick one drawing of a short word, stretch the word, set a tile for each sound, then read it back to me. Which label shows the skill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-instruction", title: "Teach about a topic with pictures and words: watch and listen",
@@ -1686,10 +1686,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-2","steps"],
     prompt: "Writers can teach other people about something they know a lot about. First I pick a topic I know well. I know about apples, so my topic is apples. Then I draw my topic and tell true facts about it: apples grow on trees, apples can be red or green, apples have seeds inside. A fact is something that is really true, not a made-up story. I say my topic out loud so my reader knows what I am teaching about, and I share my paper with a friend. Pick a topic, show a true fact, share it.",
   }, [
-    "Writers can teach other people about something they know a lot about. One idea at a time: I show one example, then we look at it again together.",
-    "Writers can teach other people about something they know a lot about. Watch and listen; point to what I name.",
-    "Writers can teach other people about something they know a lot about. Watch the picture; point to or look at what I name.",
-    "show it with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Writers can teach other people about something they know a lot about. First I pick a topic I know well. I know about apples, so my topic is apples. Then I draw my topic and tell true facts about it: apples grow on trees, apples can be red or green, apples have seeds inside. A fact is something that is really true, not a made-up story. I say my topic out loud so my reader knows what I am teaching about, and I share my paper with a friend. Pick a topic, show a true fact, share it. One idea at a time: I show one example, then we look at it again together.",
+    "Writers can teach other people about something they know a lot about. First I pick a topic I know well. I know about apples, so my topic is apples. Then I draw my topic and tell true facts about it: apples grow on trees, apples can be red or green, apples have seeds inside. A fact is something that is really true, not a made-up story. I say my topic out loud so my reader knows what I am teaching about, and I share my paper with a friend. Pick a topic, show a true fact, share it. Watch and listen; point to what I name.",
+    "Writers can teach other people about something they know a lot about. First I pick a topic I know well. I know about apples, so my topic is apples. Then I draw my topic and tell true facts about it: apples grow on trees, apples can be red or green, apples have seeds inside. A fact is something that is really true, not a made-up story. I say my topic out loud so my reader knows what I am teaching about, and I share my paper with a friend. Pick a topic, show a true fact, share it. Watch the picture; point to or look at what I name.",
+    "show it with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Writers can teach other people about something they know a lot about. First I pick a topic I know well. I know about apples, so my topic is apples. Then I draw my topic and tell true facts about it: apples grow on trees, apples can be red or green, apples have seeds inside. A fact is something that is really true, not a made-up story. I say my topic out loud so my reader knows what I am teaching about, and I share my paper with a friend. Pick a topic, show a true fact, share it.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-guided", title: "Teach about a topic with pictures and words: try it together",
@@ -1698,10 +1698,10 @@ const activities: Activity[] = [
     prompt: "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? Hint: A fact is really true. Where do apples really grow?.",
     choices: kChoices(["An apple hanging on a tree, because apples grow on trees","An apple flying in the sky like a bird","A banana on a plate"], 0),
   }, [
-    "You are teaching about apples. One step at a time: I show one, then you try one.",
-    "You are teaching about apples. Point to it or say one word.",
-    "You are teaching about apples. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, you are teaching about apples. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? One step at a time: I show one, then you try one.",
+    "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? Point to it or say one word.",
+    "You are teaching about apples. Which drawing-and-telling shows a true fact about your topic? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, you are teaching about apples. Which drawing-and-telling shows a true fact about your topic? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-independent", title: "Teach about a topic with pictures and words: your turn",
@@ -1710,10 +1710,10 @@ const activities: Activity[] = [
     prompt: "A friend picked dogs as a topic and drew a dog. Which telling adds a true piece of information about dogs?",
     choices: kChoices(["Dogs can breathe underwater","Dogs have four legs and a tail","Dogs live inside eggs"], 1),
   }, [
-    "A friend picked dogs as a topic and drew a dog. One step at a time: I show one, then you try one.",
-    "A friend picked dogs as a topic and drew a dog. Point to it or say one word.",
-    "A friend picked dogs as a topic and drew a dog. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, a friend picked dogs as a topic and drew a dog. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend picked dogs as a topic and drew a dog. Which telling adds a true piece of information about dogs? One step at a time: I show one, then you try one.",
+    "A friend picked dogs as a topic and drew a dog. Which telling adds a true piece of information about dogs? Point to it or say one word.",
+    "A friend picked dogs as a topic and drew a dog. Which telling adds a true piece of information about dogs? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, a friend picked dogs as a topic and drew a dog. Which telling adds a true piece of information about dogs? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-match", title: "Teach about a topic with pictures and words: match them up",
@@ -1738,10 +1738,10 @@ const activities: Activity[] = [
     prompt: "You finished your apple paper. A friend looks at it and asks what it is about. What do you tell them first?",
     choices: kChoices(["My favorite color","My topic: it is about apples","A song I like"], 1),
   }, [
-    "You finished your apple paper. One step at a time: I show one, then you try one.",
-    "You finished your apple paper. Point to it or say one word.",
-    "You finished your apple paper. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, you finished your apple paper. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You finished your apple paper. A friend looks at it and asks what it is about. What do you tell them first? One step at a time: I show one, then you try one.",
+    "You finished your apple paper. A friend looks at it and asks what it is about. What do you tell them first? Point to it or say one word.",
+    "You finished your apple paper. A friend looks at it and asks what it is about. What do you tell them first? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, you finished your apple paper. A friend looks at it and asks what it is about. What do you tell them first? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-reteach", title: "Teach about a topic with pictures and words: another way in",
@@ -1749,10 +1749,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-2","steps"],
     prompt: "Let's build a teaching piece with cards before we draw. Spread out the topic cards: apples, dogs, rain. Pick the one you know the most about and hold it up; say my topic is, and name it. Now I hand you three picture-and-word cards about that topic, but one of them is silly and not true. Look at each one. Is this really true? Keep the true ones and hand me the silly one. Put your topic card at the top and the true cards under it. Now you tell a friend one of the true things you kept.",
   }, [
-    "Let's build a teaching piece with cards before we draw. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build a teaching piece with cards before we draw. Watch and listen; point to what I name.",
-    "Let's build a teaching piece with cards before we draw. Watch the picture; point to or look at what I name.",
-    "show it with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build a teaching piece with cards before we draw. Spread out the topic cards: apples, dogs, rain. Pick the one you know the most about and hold it up; say my topic is, and name it. Now I hand you three picture-and-word cards about that topic, but one of them is silly and not true. Look at each one. Is this really true? Keep the true ones and hand me the silly one. Put your topic card at the top and the true cards under it. Now you tell a friend one of the true things you kept. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build a teaching piece with cards before we draw. Spread out the topic cards: apples, dogs, rain. Pick the one you know the most about and hold it up; say my topic is, and name it. Now I hand you three picture-and-word cards about that topic, but one of them is silly and not true. Look at each one. Is this really true? Keep the true ones and hand me the silly one. Put your topic card at the top and the true cards under it. Now you tell a friend one of the true things you kept. Watch and listen; point to what I name.",
+    "Let's build a teaching piece with cards before we draw. Spread out the topic cards: apples, dogs, rain. Pick the one you know the most about and hold it up; say my topic is, and name it. Now I hand you three picture-and-word cards about that topic, but one of them is silly and not true. Look at each one. Is this really true? Keep the true ones and hand me the silly one. Put your topic card at the top and the true cards under it. Now you tell a friend one of the true things you kept. Watch the picture; point to or look at what I name.",
+    "show it with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build a teaching piece with cards before we draw. Spread out the topic cards: apples, dogs, rain. Pick the one you know the most about and hold it up; say my topic is, and name it. Now I hand you three picture-and-word cards about that topic, but one of them is silly and not true. Look at each one. Is this really true? Keep the true ones and hand me the silly one. Put your topic card at the top and the true cards under it. Now you tell a friend one of the true things you kept.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-transfer", title: "Teach about a topic with pictures and words: at the science table",
@@ -1762,10 +1762,10 @@ const activities: Activity[] = [
     prompt: "At the science table you pick a new topic you know: the sun. Which picture-and-word card tells a true fact to put in your sun piece?",
     choices: kChoices(["The sun is cold like ice","The sun comes out in the daytime and gives light","The sun is a kind of fish"], 1),
   }, [
-    "At the science table you pick a new topic you know: the sun. One step at a time: I show one, then you try one.",
-    "At the science table you pick a new topic you know: the sun. Point to it or say one word.",
-    "At the science table you pick a new topic you know: the sun. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, at the science table you pick a new topic you know: the sun. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the science table you pick a new topic you know: the sun. Which picture-and-word card tells a true fact to put in your sun piece? One step at a time: I show one, then you try one.",
+    "At the science table you pick a new topic you know: the sun. Which picture-and-word card tells a true fact to put in your sun piece? Point to it or say one word.",
+    "At the science table you pick a new topic you know: the sun. Which picture-and-word card tells a true fact to put in your sun piece? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, at the science table you pick a new topic you know: the sun. Which picture-and-word card tells a true fact to put in your sun piece? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-2-show", title: "Teach about a topic with pictures and words: show what you know",
@@ -1775,10 +1775,10 @@ const activities: Activity[] = [
     choices: kChoices(["A drawing with a named topic and one true fact told about it","A drawing of many random things with no topic named","A made-up story about a dragon"], 0),
     rubric: kRubric("produced a piece about a familiar topic by drawing, dictating, writing or assembling cards, named the topic, included one true fact and shared the piece", "Draws or chooses pictures without naming a topic, and the telling is a made-up story rather than a fact.", "Names a topic and draws it, and gives a true fact after the adult asks what is true about it.", "Names their topic, includes at least one true fact in the piece without prompting, and shares it with someone."),
   }, [
-    "Pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. One step at a time: I show one, then you try one.",
-    "Pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Point to it or say one word.",
-    "Pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Which piece is a teaching piece? One step at a time: I show one, then you try one.",
+    "Pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Which piece is a teaching piece? Point to it or say one word.",
+    "Pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Which piece is a teaching piece? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real topic picture cards for apples, dogs and rain, drawing paper, crayons and picture-and-word cards on the table, pick your own topic, draw or build a piece about it, name your topic, and share one true fact with me. Which piece is a teaching piece? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-instruction", title: "Make your writing stronger with help: watch and listen",
@@ -1786,10 +1786,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-5","steps"],
     prompt: "When a friend asks a question about our writing, we can add a detail to make it stronger. Here is a drawing of a birthday party with a cake. A friend looks at it and asks: who came to your party? The drawing does not show that yet. So I add a detail: I draw Grandma next to the cake, or I tell the grown-up to write Grandma came. Now I look at my picture again and I can show which part got clearer: the part about who was there. A question, a new detail, and then I show what got clearer.",
   }, [
-    "When a friend asks a question about our writing, we can add a detail to make it stronger. One idea at a time: I show one example, then we look at it again together.",
-    "When a friend asks a question about our writing, we can add a detail to make it stronger. Watch and listen; point to what I name.",
-    "When a friend asks a question about our writing, we can add a detail to make it stronger. Watch the picture; point to or look at what I name.",
-    "show it with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When a friend asks a question about our writing, we can add a detail to make it stronger. Here is a drawing of a birthday party with a cake. A friend looks at it and asks: who came to your party? The drawing does not show that yet. So I add a detail: I draw Grandma next to the cake, or I tell the grown-up to write Grandma came. Now I look at my picture again and I can show which part got clearer: the part about who was there. A question, a new detail, and then I show what got clearer. One idea at a time: I show one example, then we look at it again together.",
+    "When a friend asks a question about our writing, we can add a detail to make it stronger. Here is a drawing of a birthday party with a cake. A friend looks at it and asks: who came to your party? The drawing does not show that yet. So I add a detail: I draw Grandma next to the cake, or I tell the grown-up to write Grandma came. Now I look at my picture again and I can show which part got clearer: the part about who was there. A question, a new detail, and then I show what got clearer. Watch and listen; point to what I name.",
+    "When a friend asks a question about our writing, we can add a detail to make it stronger. Here is a drawing of a birthday party with a cake. A friend looks at it and asks: who came to your party? The drawing does not show that yet. So I add a detail: I draw Grandma next to the cake, or I tell the grown-up to write Grandma came. Now I look at my picture again and I can show which part got clearer: the part about who was there. A question, a new detail, and then I show what got clearer. Watch the picture; point to or look at what I name.",
+    "show it with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When a friend asks a question about our writing, we can add a detail to make it stronger. Here is a drawing of a birthday party with a cake. A friend looks at it and asks: who came to your party? The drawing does not show that yet. So I add a detail: I draw Grandma next to the cake, or I tell the grown-up to write Grandma came. Now I look at my picture again and I can show which part got clearer: the part about who was there. A question, a new detail, and then I show what got clearer.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-guided", title: "Make your writing stronger with help: try it together",
@@ -1798,10 +1798,10 @@ const activities: Activity[] = [
     prompt: "Your birthday drawing shows a cake. A friend asks: how many candles were on the cake? Which detail answers that question? Hint: Listen to the question again. It asks about candles.",
     choices: kChoices(["Drawing five candles on the cake","Drawing a dog in the corner","Coloring the table blue"], 0),
   }, [
-    "Your birthday drawing shows a cake. One step at a time: I show one, then you try one.",
-    "Your birthday drawing shows a cake. Point to it or say one word.",
-    "Your birthday drawing shows a cake. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, your birthday drawing shows a cake. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your birthday drawing shows a cake. A friend asks: how many candles were on the cake? Which detail answers that question? One step at a time: I show one, then you try one.",
+    "Your birthday drawing shows a cake. A friend asks: how many candles were on the cake? Which detail answers that question? Point to it or say one word.",
+    "Your birthday drawing shows a cake. A friend asks: how many candles were on the cake? Which detail answers that question? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, your birthday drawing shows a cake. A friend asks: how many candles were on the cake? Which detail answers that question? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-independent", title: "Make your writing stronger with help: your turn",
@@ -1810,10 +1810,10 @@ const activities: Activity[] = [
     prompt: "A friend asked: where was your party? You added a detail of a slide and swings behind the table. Which part of your piece did that make clearer?",
     choices: kChoices(["What kind of cake it was","Where the party happened","Who sang the song"], 1),
   }, [
-    "A friend asked: where was your party? One step at a time: I show one, then you try one.",
-    "A friend asked: where was your party? Point to it or say one word.",
-    "A friend asked: where was your party? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, a friend asked: where was your party? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend asked: where was your party? You added a detail of a slide and swings behind the table. Which part of your piece did that make clearer? One step at a time: I show one, then you try one.",
+    "A friend asked: where was your party? You added a detail of a slide and swings behind the table. Which part of your piece did that make clearer? Point to it or say one word.",
+    "A friend asked: where was your party? You added a detail of a slide and swings behind the table. Which part of your piece did that make clearer? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, a friend asked: where was your party? You added a detail of a slide and swings behind the table. Which part of your piece did that make clearer? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-match", title: "Make your writing stronger with help: match them up",
@@ -1838,10 +1838,10 @@ const activities: Activity[] = [
     prompt: "A friend asks about your party drawing: what present did you open? You add a drawing of a red bike. Then your friend asks which part is clearer now. What do you point to?",
     choices: kChoices(["The new red bike, because it shows the present","The cake you drew earlier","The edge of the paper"], 0),
   }, [
-    "A friend asks about your party drawing: what present did you open? One step at a time: I show one, then you try one.",
-    "A friend asks about your party drawing: what present did you open? Point to it or say one word.",
-    "A friend asks about your party drawing: what present did you open? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, a friend asks about your party drawing: what present did you open? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend asks about your party drawing: what present did you open? You add a drawing of a red bike. Then your friend asks which part is clearer now. What do you point to? One step at a time: I show one, then you try one.",
+    "A friend asks about your party drawing: what present did you open? You add a drawing of a red bike. Then your friend asks which part is clearer now. What do you point to? Point to it or say one word.",
+    "A friend asks about your party drawing: what present did you open? You add a drawing of a red bike. Then your friend asks which part is clearer now. What do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, a friend asks about your party drawing: what present did you open? You add a drawing of a red bike. Then your friend asks which part is clearer now. What do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-reteach", title: "Make your writing stronger with help: another way in",
@@ -1849,10 +1849,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-5","steps"],
     prompt: "Let's make the question into a job. I hold up the question card and ask one question about your party picture: who came? Say the answer out loud first: Grandma. Now the job is to put Grandma in the picture. Pick a crayon and draw her, or tell me the words and I write them on the sticky note and you press it on. Now point to Grandma and say: this part shows who came. That is the part that got clearer. Let's do one more. I ask what you ate, you say it, and you add it.",
   }, [
-    "Let's make the question into a job. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the question into a job. Watch and listen; point to what I name.",
-    "Let's make the question into a job. Watch the picture; point to or look at what I name.",
-    "show it with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the question into a job. I hold up the question card and ask one question about your party picture: who came? Say the answer out loud first: Grandma. Now the job is to put Grandma in the picture. Pick a crayon and draw her, or tell me the words and I write them on the sticky note and you press it on. Now point to Grandma and say: this part shows who came. That is the part that got clearer. Let's do one more. I ask what you ate, you say it, and you add it. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the question into a job. I hold up the question card and ask one question about your party picture: who came? Say the answer out loud first: Grandma. Now the job is to put Grandma in the picture. Pick a crayon and draw her, or tell me the words and I write them on the sticky note and you press it on. Now point to Grandma and say: this part shows who came. That is the part that got clearer. Let's do one more. I ask what you ate, you say it, and you add it. Watch and listen; point to what I name.",
+    "Let's make the question into a job. I hold up the question card and ask one question about your party picture: who came? Say the answer out loud first: Grandma. Now the job is to put Grandma in the picture. Pick a crayon and draw her, or tell me the words and I write them on the sticky note and you press it on. Now point to Grandma and say: this part shows who came. That is the part that got clearer. Let's do one more. I ask what you ate, you say it, and you add it. Watch the picture; point to or look at what I name.",
+    "show it with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the question into a job. I hold up the question card and ask one question about your party picture: who came? Say the answer out loud first: Grandma. Now the job is to put Grandma in the picture. Pick a crayon and draw her, or tell me the words and I write them on the sticky note and you press it on. Now point to Grandma and say: this part shows who came. That is the part that got clearer. Let's do one more. I ask what you ate, you say it, and you add it.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-transfer", title: "Make your writing stronger with help: at the author's chair",
@@ -1862,10 +1862,10 @@ const activities: Activity[] = [
     prompt: "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? What do you do?",
     choices: kChoices(["Add a sandcastle to the drawing or tell the words to write","Put the drawing away","Start a brand new drawing about something else"], 0),
   }, [
-    "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? One step at a time: I show one, then you try one.",
-    "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? Point to it or say one word.",
-    "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, at the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? What do you do? One step at a time: I show one, then you try one.",
+    "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? What do you do? Point to it or say one word.",
+    "At the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, at the author's chair you share a drawing of your trip to the beach, and a classmate asks: what did you build in the sand? What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-5-show", title: "Make your writing stronger with help: show what you know",
@@ -1875,10 +1875,10 @@ const activities: Activity[] = [
     choices: kChoices(["Adding a detail that answers my question and pointing to the part it made clearer","Adding a detail about something I did not ask about","Saying the drawing is finished and adding nothing"], 0),
     rubric: kRubric("added a detail by drawing, dictating, writing or selecting after a question about their piece, and showed which part the detail made clearer", "Hears the question and keeps the piece as it is, or adds something unrelated to the question.", "Adds a detail that answers the question after the adult repeats it, and points to the clearer part when asked directly.", "Adds a detail that answers the question right away and tells or shows which part of the piece is clearer because of it."),
   }, [
-    "Share your party drawing with me. One step at a time: I show one, then you try one.",
-    "Share your party drawing with me. Point to it or say one word.",
-    "Share your party drawing with me. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, share your party drawing with me. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Share your party drawing with me. I will ask one question, and you add a detail and show me what got clearer. Which answer shows the skill? One step at a time: I show one, then you try one.",
+    "Share your party drawing with me. I will ask one question, and you add a detail and show me what got clearer. Which answer shows the skill? Point to it or say one word.",
+    "Share your party drawing with me. I will ask one question, and you add a detail and show me what got clearer. Which answer shows the skill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the child's drawing of a birthday party, extra crayons, sticky-note detail cards and a question card on the table, share your party drawing with me. I will ask one question, and you add a detail and show me what got clearer. Which answer shows the skill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-instruction", title: "Explore digital tools for writing: watch and listen",
@@ -1886,10 +1886,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-6","steps"],
     prompt: "Tablets and computers have tools that help us make a piece of writing and share it. We are making a page about Bubbles, our class fish. On the tablet I can tap the camera tool to add a photo of Bubbles. I can tap the keyboard tool and press letters for his name. I can tap the microphone tool, say my sentence, and the words appear on the screen. When my page is done, a grown-up helps me tap print, and I slide the page into our class book so everyone can see it.",
   }, [
-    "Tablets and computers have tools that help us make a piece of writing and share it. One idea at a time: I show one example, then we look at it again together.",
-    "Tablets and computers have tools that help us make a piece of writing and share it. Watch and listen; point to what I name.",
-    "Tablets and computers have tools that help us make a piece of writing and share it. Watch the picture; point to or look at what I name.",
-    "show it with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Tablets and computers have tools that help us make a piece of writing and share it. We are making a page about Bubbles, our class fish. On the tablet I can tap the camera tool to add a photo of Bubbles. I can tap the keyboard tool and press letters for his name. I can tap the microphone tool, say my sentence, and the words appear on the screen. When my page is done, a grown-up helps me tap print, and I slide the page into our class book so everyone can see it. One idea at a time: I show one example, then we look at it again together.",
+    "Tablets and computers have tools that help us make a piece of writing and share it. We are making a page about Bubbles, our class fish. On the tablet I can tap the camera tool to add a photo of Bubbles. I can tap the keyboard tool and press letters for his name. I can tap the microphone tool, say my sentence, and the words appear on the screen. When my page is done, a grown-up helps me tap print, and I slide the page into our class book so everyone can see it. Watch and listen; point to what I name.",
+    "Tablets and computers have tools that help us make a piece of writing and share it. We are making a page about Bubbles, our class fish. On the tablet I can tap the camera tool to add a photo of Bubbles. I can tap the keyboard tool and press letters for his name. I can tap the microphone tool, say my sentence, and the words appear on the screen. When my page is done, a grown-up helps me tap print, and I slide the page into our class book so everyone can see it. Watch the picture; point to or look at what I name.",
+    "show it with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Tablets and computers have tools that help us make a piece of writing and share it. We are making a page about Bubbles, our class fish. On the tablet I can tap the camera tool to add a photo of Bubbles. I can tap the keyboard tool and press letters for his name. I can tap the microphone tool, say my sentence, and the words appear on the screen. When my page is done, a grown-up helps me tap print, and I slide the page into our class book so everyone can see it.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-guided", title: "Explore digital tools for writing: try it together",
@@ -1898,10 +1898,10 @@ const activities: Activity[] = [
     prompt: "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? Hint: Which tool takes a picture of something?.",
     choices: kChoices(["The camera tool","The eraser tool","The volume button"], 0),
   }, [
-    "You want to put a picture of Bubbles on your tablet page. One step at a time: I show one, then you try one.",
-    "You want to put a picture of Bubbles on your tablet page. Point to it or say one word.",
-    "You want to put a picture of Bubbles on your tablet page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, you want to put a picture of Bubbles on your tablet page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? One step at a time: I show one, then you try one.",
+    "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? Point to it or say one word.",
+    "You want to put a picture of Bubbles on your tablet page. Which tool do you tap? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, you want to put a picture of Bubbles on your tablet page. Which tool do you tap? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-independent", title: "Explore digital tools for writing: your turn",
@@ -1910,10 +1910,10 @@ const activities: Activity[] = [
     prompt: "You want to say your sentence about Bubbles out loud and have the words appear on your page. Which tool helps with that?",
     choices: kChoices(["The paint bucket","The microphone tool","The camera tool"], 1),
   }, [
-    "You want to say your sentence about Bubbles out loud and have the words appear on your page. One step at a time: I show one, then you try one.",
-    "You want to say your sentence about Bubbles out loud and have the words appear on your page. Point to it or say one word.",
-    "You want to say your sentence about Bubbles out loud and have the words appear on your page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, you want to say your sentence about Bubbles out loud and have the words appear on your page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want to say your sentence about Bubbles out loud and have the words appear on your page. Which tool helps with that? One step at a time: I show one, then you try one.",
+    "You want to say your sentence about Bubbles out loud and have the words appear on your page. Which tool helps with that? Point to it or say one word.",
+    "You want to say your sentence about Bubbles out loud and have the words appear on your page. Which tool helps with that? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, you want to say your sentence about Bubbles out loud and have the words appear on your page. Which tool helps with that? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-match", title: "Explore digital tools for writing: match them up",
@@ -1939,10 +1939,10 @@ const activities: Activity[] = [
     prompt: "Your page about Bubbles is finished on the screen. What is the next step to publish it so others can see it?",
     choices: kChoices(["Turn the tablet off and put it away","Tap print with a grown-up and put the page in the class book","Delete the page and start over"], 1),
   }, [
-    "Your page about Bubbles is finished on the screen. One step at a time: I show one, then you try one.",
-    "Your page about Bubbles is finished on the screen. Point to it or say one word.",
-    "Your page about Bubbles is finished on the screen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, your page about Bubbles is finished on the screen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your page about Bubbles is finished on the screen. What is the next step to publish it so others can see it? One step at a time: I show one, then you try one.",
+    "Your page about Bubbles is finished on the screen. What is the next step to publish it so others can see it? Point to it or say one word.",
+    "Your page about Bubbles is finished on the screen. What is the next step to publish it so others can see it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, your page about Bubbles is finished on the screen. What is the next step to publish it so others can see it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-reteach", title: "Explore digital tools for writing: another way in",
@@ -1950,10 +1950,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-6","steps"],
     prompt: "Let's try one tool at a time with my hand next to yours. First, the camera tool. I point to it, you tap it, and we hold the tablet toward Bubbles and tap the big circle. Look: the photo is on your page. Next, the keyboard tool. Tap it, and press the first letter of Bubbles. Look at the screen; there it is. Now the microphone tool. Tap it and say one sentence: Bubbles is orange. Watch the words appear. Last, we find the print button together. Now you tap the keyboard tool and press one more letter.",
   }, [
-    "Let's try one tool at a time with my hand next to yours. One idea at a time: I show one example, then we look at it again together.",
-    "Let's try one tool at a time with my hand next to yours. Watch and listen; point to what I name.",
-    "Let's try one tool at a time with my hand next to yours. Watch the picture; point to or look at what I name.",
-    "show it with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's try one tool at a time with my hand next to yours. First, the camera tool. I point to it, you tap it, and we hold the tablet toward Bubbles and tap the big circle. Look: the photo is on your page. Next, the keyboard tool. Tap it, and press the first letter of Bubbles. Look at the screen; there it is. Now the microphone tool. Tap it and say one sentence: Bubbles is orange. Watch the words appear. Last, we find the print button together. Now you tap the keyboard tool and press one more letter. One idea at a time: I show one example, then we look at it again together.",
+    "Let's try one tool at a time with my hand next to yours. First, the camera tool. I point to it, you tap it, and we hold the tablet toward Bubbles and tap the big circle. Look: the photo is on your page. Next, the keyboard tool. Tap it, and press the first letter of Bubbles. Look at the screen; there it is. Now the microphone tool. Tap it and say one sentence: Bubbles is orange. Watch the words appear. Last, we find the print button together. Now you tap the keyboard tool and press one more letter. Watch and listen; point to what I name.",
+    "Let's try one tool at a time with my hand next to yours. First, the camera tool. I point to it, you tap it, and we hold the tablet toward Bubbles and tap the big circle. Look: the photo is on your page. Next, the keyboard tool. Tap it, and press the first letter of Bubbles. Look at the screen; there it is. Now the microphone tool. Tap it and say one sentence: Bubbles is orange. Watch the words appear. Last, we find the print button together. Now you tap the keyboard tool and press one more letter. Watch the picture; point to or look at what I name.",
+    "show it with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's try one tool at a time with my hand next to yours. First, the camera tool. I point to it, you tap it, and we hold the tablet toward Bubbles and tap the big circle. Look: the photo is on your page. Next, the keyboard tool. Tap it, and press the first letter of Bubbles. Look at the screen; there it is. Now the microphone tool. Tap it and say one sentence: Bubbles is orange. Watch the words appear. Last, we find the print button together. Now you tap the keyboard tool and press one more letter.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-transfer", title: "Explore digital tools for writing: at the classroom computer",
@@ -1963,10 +1963,10 @@ const activities: Activity[] = [
     prompt: "At the classroom computer there is a mouse instead of a touchscreen. You want to add a photo of the class plant to a new page. What do you do?",
     choices: kChoices(["Click the camera or picture tool with the mouse and add the photo","Draw on the screen with your finger","Shake the mouse until something happens"], 0),
   }, [
-    "At the classroom computer there is a mouse instead of a touchscreen. One step at a time: I show one, then you try one.",
-    "At the classroom computer there is a mouse instead of a touchscreen. Point to it or say one word.",
-    "At the classroom computer there is a mouse instead of a touchscreen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, at the classroom computer there is a mouse instead of a touchscreen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the classroom computer there is a mouse instead of a touchscreen. You want to add a photo of the class plant to a new page. What do you do? One step at a time: I show one, then you try one.",
+    "At the classroom computer there is a mouse instead of a touchscreen. You want to add a photo of the class plant to a new page. What do you do? Point to it or say one word.",
+    "At the classroom computer there is a mouse instead of a touchscreen. You want to add a photo of the class plant to a new page. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, at the classroom computer there is a mouse instead of a touchscreen. You want to add a photo of the class plant to a new page. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-6-show", title: "Explore digital tools for writing: show what you know",
@@ -1976,10 +1976,10 @@ const activities: Activity[] = [
     choices: kChoices(["Adding a photo or words with a tool, printing the page, and showing it to someone","Tapping the screen in lots of places with nothing added","Taking the photo and then leaving the tablet"], 0),
     rubric: kRubric("with adult support added letters, words or pictures to a piece using a keyboard, touchscreen or speech-to-text, helped publish it and showed it to someone", "Explores the tablet without adding anything to the page, and does not take part in printing or sharing.", "Adds a photo or letters when the adult points to each tool, and shows the printed page when reminded.", "Chooses a tool and adds a photo, letters or spoken words to the page, helps print it, and shows it to someone on their own."),
   }, [
-    "Make a page about Bubbles on the tablet with me nearby, then help publish it. One step at a time: I show one, then you try one.",
-    "Make a page about Bubbles on the tablet with me nearby, then help publish it. Point to it or say one word.",
-    "Make a page about Bubbles on the tablet with me nearby, then help publish it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, make a page about Bubbles on the tablet with me nearby, then help publish it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Make a page about Bubbles on the tablet with me nearby, then help publish it. Which answer shows the whole job? One step at a time: I show one, then you try one.",
+    "Make a page about Bubbles on the tablet with me nearby, then help publish it. Which answer shows the whole job? Point to it or say one word.",
+    "Make a page about Bubbles on the tablet with me nearby, then help publish it. Which answer shows the whole job? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with a drawing-and-writing app, a photo of Bubbles the class fish, a printer and the class book binder on the table, make a page about Bubbles on the tablet with me nearby, then help publish it. Which answer shows the whole job? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-instruction", title: "Explore one topic together and write about it: watch and listen",
@@ -1987,10 +1987,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-7","steps"],
     prompt: "Our whole class is learning about butterflies together and making one big class book. Everyone adds a part. We looked at books about butterflies and we learned that a butterfly starts as a caterpillar. I can add my part: I draw the caterpillar on a leaf and tell a sentence for my page, or I pick a caption card that says what my picture shows. When someone asks what we learned, I can tell one thing from our books: a caterpillar turns into a butterfly. Add a part, and tell one thing we learned.",
   }, [
-    "Our whole class is learning about butterflies together and making one big class book. One idea at a time: I show one example, then we look at it again together.",
-    "Our whole class is learning about butterflies together and making one big class book. Watch and listen; point to what I name.",
-    "Our whole class is learning about butterflies together and making one big class book. Watch the picture; point to or look at what I name.",
-    "show it with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our whole class is learning about butterflies together and making one big class book. Everyone adds a part. We looked at books about butterflies and we learned that a butterfly starts as a caterpillar. I can add my part: I draw the caterpillar on a leaf and tell a sentence for my page, or I pick a caption card that says what my picture shows. When someone asks what we learned, I can tell one thing from our books: a caterpillar turns into a butterfly. Add a part, and tell one thing we learned. One idea at a time: I show one example, then we look at it again together.",
+    "Our whole class is learning about butterflies together and making one big class book. Everyone adds a part. We looked at books about butterflies and we learned that a butterfly starts as a caterpillar. I can add my part: I draw the caterpillar on a leaf and tell a sentence for my page, or I pick a caption card that says what my picture shows. When someone asks what we learned, I can tell one thing from our books: a caterpillar turns into a butterfly. Add a part, and tell one thing we learned. Watch and listen; point to what I name.",
+    "Our whole class is learning about butterflies together and making one big class book. Everyone adds a part. We looked at books about butterflies and we learned that a butterfly starts as a caterpillar. I can add my part: I draw the caterpillar on a leaf and tell a sentence for my page, or I pick a caption card that says what my picture shows. When someone asks what we learned, I can tell one thing from our books: a caterpillar turns into a butterfly. Add a part, and tell one thing we learned. Watch the picture; point to or look at what I name.",
+    "show it with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our whole class is learning about butterflies together and making one big class book. Everyone adds a part. We looked at books about butterflies and we learned that a butterfly starts as a caterpillar. I can add my part: I draw the caterpillar on a leaf and tell a sentence for my page, or I pick a caption card that says what my picture shows. When someone asks what we learned, I can tell one thing from our books: a caterpillar turns into a butterfly. Add a part, and tell one thing we learned.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-guided", title: "Explore one topic together and write about it: try it together",
@@ -1999,10 +1999,10 @@ const activities: Activity[] = [
     prompt: "The class book is about butterflies. Which drawing would be a good part for you to add to our book? Hint: Our book is about butterflies. Which picture is part of the butterfly's life?.",
     choices: kChoices(["A caterpillar munching a leaf","A fire truck","A snowman"], 0),
   }, [
-    "The class book is about butterflies. One step at a time: I show one, then you try one.",
-    "The class book is about butterflies. Point to it or say one word.",
-    "The class book is about butterflies. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, the class book is about butterflies. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The class book is about butterflies. Which drawing would be a good part for you to add to our book? One step at a time: I show one, then you try one.",
+    "The class book is about butterflies. Which drawing would be a good part for you to add to our book? Point to it or say one word.",
+    "The class book is about butterflies. Which drawing would be a good part for you to add to our book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, the class book is about butterflies. Which drawing would be a good part for you to add to our book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-independent", title: "Explore one topic together and write about it: your turn",
@@ -2011,10 +2011,10 @@ const activities: Activity[] = [
     prompt: "After reading the butterfly books together, a friend asks what we learned. Which answer is one thing from our books?",
     choices: kChoices(["Butterflies drink from flowers","Butterflies live on the moon","Butterflies are made of metal"], 0),
   }, [
-    "After reading the butterfly books together, a friend asks what we learned. One step at a time: I show one, then you try one.",
-    "After reading the butterfly books together, a friend asks what we learned. Point to it or say one word.",
-    "After reading the butterfly books together, a friend asks what we learned. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, after reading the butterfly books together, a friend asks what we learned. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "After reading the butterfly books together, a friend asks what we learned. Which answer is one thing from our books? One step at a time: I show one, then you try one.",
+    "After reading the butterfly books together, a friend asks what we learned. Which answer is one thing from our books? Point to it or say one word.",
+    "After reading the butterfly books together, a friend asks what we learned. Which answer is one thing from our books? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, after reading the butterfly books together, a friend asks what we learned. Which answer is one thing from our books? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-match", title: "Explore one topic together and write about it: match them up",
@@ -2039,10 +2039,10 @@ const activities: Activity[] = [
     prompt: "The class is choosing what goes on the next page about butterfly wings. Which idea belongs in our group's book?",
     choices: kChoices(["A drawing of butterfly wings with a caption","A drawing of a race car","A page about your birthday"], 0),
   }, [
-    "The class is choosing what goes on the next page about butterfly wings. One step at a time: I show one, then you try one.",
-    "The class is choosing what goes on the next page about butterfly wings. Point to it or say one word.",
-    "The class is choosing what goes on the next page about butterfly wings. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, the class is choosing what goes on the next page about butterfly wings. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The class is choosing what goes on the next page about butterfly wings. Which idea belongs in our group's book? One step at a time: I show one, then you try one.",
+    "The class is choosing what goes on the next page about butterfly wings. Which idea belongs in our group's book? Point to it or say one word.",
+    "The class is choosing what goes on the next page about butterfly wings. Which idea belongs in our group's book? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, the class is choosing what goes on the next page about butterfly wings. Which idea belongs in our group's book? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-reteach", title: "Explore one topic together and write about it: another way in",
@@ -2050,10 +2050,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-7","steps"],
     prompt: "Let's find your part by looking at the books first. Open the butterfly book to the page with the caterpillar. Point to the caterpillar. That is one thing we learned: a butterfly starts as a caterpillar. Say it with me. Now, what will your page show? You can draw that caterpillar, or you can hold up the caption card that matches it, or you can tell me one sentence and I will write it. Pick one way. Now you tell a friend the one thing we found in the book.",
   }, [
-    "Let's find your part by looking at the books first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find your part by looking at the books first. Watch and listen; point to what I name.",
-    "Let's find your part by looking at the books first. Watch the picture; point to or look at what I name.",
-    "show it with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find your part by looking at the books first. Open the butterfly book to the page with the caterpillar. Point to the caterpillar. That is one thing we learned: a butterfly starts as a caterpillar. Say it with me. Now, what will your page show? You can draw that caterpillar, or you can hold up the caption card that matches it, or you can tell me one sentence and I will write it. Pick one way. Now you tell a friend the one thing we found in the book. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find your part by looking at the books first. Open the butterfly book to the page with the caterpillar. Point to the caterpillar. That is one thing we learned: a butterfly starts as a caterpillar. Say it with me. Now, what will your page show? You can draw that caterpillar, or you can hold up the caption card that matches it, or you can tell me one sentence and I will write it. Pick one way. Now you tell a friend the one thing we found in the book. Watch and listen; point to what I name.",
+    "Let's find your part by looking at the books first. Open the butterfly book to the page with the caterpillar. Point to the caterpillar. That is one thing we learned: a butterfly starts as a caterpillar. Say it with me. Now, what will your page show? You can draw that caterpillar, or you can hold up the caption card that matches it, or you can tell me one sentence and I will write it. Pick one way. Now you tell a friend the one thing we found in the book. Watch the picture; point to or look at what I name.",
+    "show it with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find your part by looking at the books first. Open the butterfly book to the page with the caterpillar. Point to the caterpillar. That is one thing we learned: a butterfly starts as a caterpillar. Say it with me. Now, what will your page show? You can draw that caterpillar, or you can hold up the caption card that matches it, or you can tell me one sentence and I will write it. Pick one way. Now you tell a friend the one thing we found in the book.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-transfer", title: "Explore one topic together and write about it: during the pumpkin project",
@@ -2063,10 +2063,10 @@ const activities: Activity[] = [
     prompt: "Now the class starts a new shared project about pumpkins. Everyone adds a part to a big chart. Which part fits our pumpkin project?",
     choices: kChoices(["A drawing of pumpkin seeds inside a pumpkin","A drawing of a butterfly","A page about your pet"], 0),
   }, [
-    "Now the class starts a new shared project about pumpkins. One step at a time: I show one, then you try one.",
-    "Now the class starts a new shared project about pumpkins. Point to it or say one word.",
-    "Now the class starts a new shared project about pumpkins. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, now the class starts a new shared project about pumpkins. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the class starts a new shared project about pumpkins. Everyone adds a part to a big chart. Which part fits our pumpkin project? One step at a time: I show one, then you try one.",
+    "Now the class starts a new shared project about pumpkins. Everyone adds a part to a big chart. Which part fits our pumpkin project? Point to it or say one word.",
+    "Now the class starts a new shared project about pumpkins. Everyone adds a part to a big chart. Which part fits our pumpkin project? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, now the class starts a new shared project about pumpkins. Everyone adds a part to a big chart. Which part fits our pumpkin project? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-7-show", title: "Explore one topic together and write about it: show what you know",
@@ -2076,10 +2076,10 @@ const activities: Activity[] = [
     choices: kChoices(["A drawing, sentence or caption about butterflies plus one thing learned from the books","A drawing about something else with nothing learned told","A drawing about butterflies with a made-up fact"], 0),
     rubric: kRubric("contributed an idea, drawing, dictated sentence or caption about the group's topic during a shared project and told or showed one thing the group learned from the sources", "Draws or talks about something unrelated to the group topic, and cannot point to anything from the books explored.", "Adds a part about the topic when given a choice of cards, and tells one thing learned after the adult opens the book to the page.", "Adds a part about the group's topic on their own and tells one thing learned from the shared books without being shown the page."),
   }, [
-    "Add your part to the class butterfly book and tell me one thing we learned from our books. One step at a time: I show one, then you try one.",
-    "Add your part to the class butterfly book and tell me one thing we learned from our books. Point to it or say one word.",
-    "Add your part to the class butterfly book and tell me one thing we learned from our books. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, add your part to the class butterfly book and tell me one thing we learned from our books. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Add your part to the class butterfly book and tell me one thing we learned from our books. Which answer shows both? One step at a time: I show one, then you try one.",
+    "Add your part to the class butterfly book and tell me one thing we learned from our books. Which answer shows both? Point to it or say one word.",
+    "Add your part to the class butterfly book and tell me one thing we learned from our books. Which answer shows both? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class butterfly book-in-progress, three library books about butterflies, caption cards and crayons on the table, add your part to the class butterfly book and tell me one thing we learned from our books. Which answer shows both? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-instruction", title: "Answer a question with what you know or find: watch and listen",
@@ -2087,10 +2087,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-8","steps"],
     prompt: "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Question: what did we see at the fire station? I think back: I remember the big red truck and the tall ladder. I can draw the truck or tell it. Question: what do penguins eat? I do not remember that, so I look in our penguin book. There is the page with the penguin catching a fish. I point to it: that is where I found it. Remember it, or find it and show where.",
   }, [
-    "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. One idea at a time: I show one example, then we look at it again together.",
-    "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Watch and listen; point to what I name.",
-    "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Watch the picture; point to or look at what I name.",
-    "show it with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Question: what did we see at the fire station? I think back: I remember the big red truck and the tall ladder. I can draw the truck or tell it. Question: what do penguins eat? I do not remember that, so I look in our penguin book. There is the page with the penguin catching a fish. I point to it: that is where I found it. Remember it, or find it and show where. One idea at a time: I show one example, then we look at it again together.",
+    "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Question: what did we see at the fire station? I think back: I remember the big red truck and the tall ladder. I can draw the truck or tell it. Question: what do penguins eat? I do not remember that, so I look in our penguin book. There is the page with the penguin catching a fish. I point to it: that is where I found it. Remember it, or find it and show where. Watch and listen; point to what I name.",
+    "When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Question: what did we see at the fire station? I think back: I remember the big red truck and the tall ladder. I can draw the truck or tell it. Question: what do penguins eat? I do not remember that, so I look in our penguin book. There is the page with the penguin catching a fish. I point to it: that is where I found it. Remember it, or find it and show where. Watch the picture; point to or look at what I name.",
+    "show it with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When someone asks us a question, we can answer from what we remember doing, or we can look in a book or a chart to find the answer. Question: what did we see at the fire station? I think back: I remember the big red truck and the tall ladder. I can draw the truck or tell it. Question: what do penguins eat? I do not remember that, so I look in our penguin book. There is the page with the penguin catching a fish. I point to it: that is where I found it. Remember it, or find it and show where.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-guided", title: "Answer a question with what you know or find: try it together",
@@ -2099,10 +2099,10 @@ const activities: Activity[] = [
     prompt: "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? Hint: Close your eyes and remember the morning we left school. What did we climb onto?.",
     choices: kChoices(["A boat","The school bus","A horse"], 1),
   }, [
-    "The question is: what did we ride in to get to the fire station? One step at a time: I show one, then you try one.",
-    "The question is: what did we ride in to get to the fire station? Point to it or say one word.",
-    "The question is: what did we ride in to get to the fire station? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, the question is: what did we ride in to get to the fire station? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? One step at a time: I show one, then you try one.",
+    "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? Point to it or say one word.",
+    "The question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, the question is: what did we ride in to get to the fire station? Think back to our trip. Which answer is what we remember doing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-independent", title: "Answer a question with what you know or find: your turn",
@@ -2111,10 +2111,10 @@ const activities: Activity[] = [
     prompt: "The question is: what do penguins eat? You open the penguin book and see a page with a penguin holding a fish in its beak. What do you do to show where you found the answer?",
     choices: kChoices(["Close the book and guess","Point to the fish page in the book","Draw a lion"], 1),
   }, [
-    "The question is: what do penguins eat? One step at a time: I show one, then you try one.",
-    "The question is: what do penguins eat? Point to it or say one word.",
-    "The question is: what do penguins eat? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, the question is: what do penguins eat? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The question is: what do penguins eat? You open the penguin book and see a page with a penguin holding a fish in its beak. What do you do to show where you found the answer? One step at a time: I show one, then you try one.",
+    "The question is: what do penguins eat? You open the penguin book and see a page with a penguin holding a fish in its beak. What do you do to show where you found the answer? Point to it or say one word.",
+    "The question is: what do penguins eat? You open the penguin book and see a page with a penguin holding a fish in its beak. What do you do to show where you found the answer? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, the question is: what do penguins eat? You open the penguin book and see a page with a penguin holding a fish in its beak. What do you do to show where you found the answer? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-match", title: "Answer a question with what you know or find: match them up",
@@ -2139,10 +2139,10 @@ const activities: Activity[] = [
     prompt: "The question is: was yesterday rainy or sunny? You walk to the weather chart and see a sun sticker on yesterday's square. Which answer is right?",
     choices: kChoices(["Rainy","Snowy","Sunny"], 2),
   }, [
-    "The question is: was yesterday rainy or sunny? One step at a time: I show one, then you try one.",
-    "The question is: was yesterday rainy or sunny? Point to it or say one word.",
-    "The question is: was yesterday rainy or sunny? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, the question is: was yesterday rainy or sunny? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The question is: was yesterday rainy or sunny? You walk to the weather chart and see a sun sticker on yesterday's square. Which answer is right? One step at a time: I show one, then you try one.",
+    "The question is: was yesterday rainy or sunny? You walk to the weather chart and see a sun sticker on yesterday's square. Which answer is right? Point to it or say one word.",
+    "The question is: was yesterday rainy or sunny? You walk to the weather chart and see a sun sticker on yesterday's square. Which answer is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, the question is: was yesterday rainy or sunny? You walk to the weather chart and see a sun sticker on yesterday's square. Which answer is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-reteach", title: "Answer a question with what you know or find: another way in",
@@ -2150,10 +2150,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-writing-k-w-8","steps"],
     prompt: "Let's answer two questions two different ways. First, a remembering question: what did the firefighter let us hold? Put your hand on your head like a thinking cap and picture the fire station. Tell me or draw what you remember: the helmet. Good, that answer came from your memory. Second, a finding question: where do penguins live? Our heads do not know, so we open the penguin book together and turn pages until we see ice and snow. Put your finger on that page and say: I found it here. Now you find the answer to one more question in the weather chart.",
   }, [
-    "Let's answer two questions two different ways. One idea at a time: I show one example, then we look at it again together.",
-    "Let's answer two questions two different ways. Watch and listen; point to what I name.",
-    "Let's answer two questions two different ways. Watch the picture; point to or look at what I name.",
-    "show it with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's answer two questions two different ways. First, a remembering question: what did the firefighter let us hold? Put your hand on your head like a thinking cap and picture the fire station. Tell me or draw what you remember: the helmet. Good, that answer came from your memory. Second, a finding question: where do penguins live? Our heads do not know, so we open the penguin book together and turn pages until we see ice and snow. Put your finger on that page and say: I found it here. Now you find the answer to one more question in the weather chart. One idea at a time: I show one example, then we look at it again together.",
+    "Let's answer two questions two different ways. First, a remembering question: what did the firefighter let us hold? Put your hand on your head like a thinking cap and picture the fire station. Tell me or draw what you remember: the helmet. Good, that answer came from your memory. Second, a finding question: where do penguins live? Our heads do not know, so we open the penguin book together and turn pages until we see ice and snow. Put your finger on that page and say: I found it here. Now you find the answer to one more question in the weather chart. Watch and listen; point to what I name.",
+    "Let's answer two questions two different ways. First, a remembering question: what did the firefighter let us hold? Put your hand on your head like a thinking cap and picture the fire station. Tell me or draw what you remember: the helmet. Good, that answer came from your memory. Second, a finding question: where do penguins live? Our heads do not know, so we open the penguin book together and turn pages until we see ice and snow. Put your finger on that page and say: I found it here. Now you find the answer to one more question in the weather chart. Watch the picture; point to or look at what I name.",
+    "show it with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's answer two questions two different ways. First, a remembering question: what did the firefighter let us hold? Put your hand on your head like a thinking cap and picture the fire station. Tell me or draw what you remember: the helmet. Good, that answer came from your memory. Second, a finding question: where do penguins live? Our heads do not know, so we open the penguin book together and turn pages until we see ice and snow. Put your finger on that page and say: I found it here. Now you find the answer to one more question in the weather chart.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-transfer", title: "Answer a question with what you know or find: at the garden chart",
@@ -2163,10 +2163,10 @@ const activities: Activity[] = [
     prompt: "At the garden chart someone asks: which plant grew the tallest this week? You cannot remember. Where do you look, and what do you do?",
     choices: kChoices(["Look at the garden chart, find the tallest bar, and point to it","Guess your favorite plant","Ask to go outside and play"], 0),
   }, [
-    "At the garden chart someone asks: which plant grew the tallest this week? One step at a time: I show one, then you try one.",
-    "At the garden chart someone asks: which plant grew the tallest this week? Point to it or say one word.",
-    "At the garden chart someone asks: which plant grew the tallest this week? Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, at the garden chart someone asks: which plant grew the tallest this week? Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the garden chart someone asks: which plant grew the tallest this week? You cannot remember. Where do you look, and what do you do? One step at a time: I show one, then you try one.",
+    "At the garden chart someone asks: which plant grew the tallest this week? You cannot remember. Where do you look, and what do you do? Point to it or say one word.",
+    "At the garden chart someone asks: which plant grew the tallest this week? You cannot remember. Where do you look, and what do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, at the garden chart someone asks: which plant grew the tallest this week? You cannot remember. Where do you look, and what do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
   lesson({
     id: "writing-k-ccss-writing-k-w-8-show", title: "Answer a question with what you know or find: show what you know",
@@ -2176,10 +2176,10 @@ const activities: Activity[] = [
     choices: kChoices(["Telling or drawing what you remember from the trip and pointing to the page in the book where you found the penguin answer","Guessing both answers without looking","Pointing to a random page for both questions"], 0),
     rubric: kRubric("answered a question from what they remembered doing or seeing by drawing, dictating or selecting, and with support found an answer in a provided book, picture or chart and showed where", "Gives an answer unrelated to the trip or the question, and does not open the book or look at the chart when the answer is not remembered.", "Answers the remembering question on their own and finds the answer in the book after the adult turns to the right section.", "Answers from memory with a drawing or words, then looks in the book or chart to find the other answer and points to where it was found."),
   }, [
-    "I will ask you one question about our fire station trip and one question about penguins. One step at a time: I show one, then you try one.",
-    "I will ask you one question about our fire station trip and one question about penguins. Point to it or say one word.",
-    "I will ask you one question about our fire station trip and one question about penguins. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, i will ask you one question about our fire station trip and one question about penguins. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will ask you one question about our fire station trip and one question about penguins. Which answer shows both ways of answering? One step at a time: I show one, then you try one.",
+    "I will ask you one question about our fire station trip and one question about penguins. Which answer shows both ways of answering? Point to it or say one word.",
+    "I will ask you one question about our fire station trip and one question about penguins. Which answer shows both ways of answering? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real photos from our fire station visit, a picture book about penguins, a class weather chart and drawing paper on the table, i will ask you one question about our fire station trip and one question about penguins. Which answer shows both ways of answering? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "writing-k-lessons"),
 ];
 

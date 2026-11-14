@@ -77,10 +77,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-easy-first-sounds","steps"],
     prompt: "Sometimes a word can start two ways. Listen to me say the word 'moon'. First I start it like a rock, pushed out hard and quick: M-moon. Now I start it like a feather floating down, soft and slow: mmmoon. The feather way is called a gentle start. It stretches the very first sound a tiny bit, and there is no pushing. Here is the feather card for the gentle start and the rock card for the pushed start. You can point to the card you hear, and if you want, you can try the feather way on a word you choose with me. Passing is always okay.",
   }, [
-    "Sometimes a word can start two ways. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes a word can start two ways. Watch and listen; point to what I name.",
-    "Sometimes a word can start two ways. Watch the picture; point to or look at what I name.",
-    "show it with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes a word can start two ways. Listen to me say the word 'moon'. First I start it like a rock, pushed out hard and quick: M-moon. Now I start it like a feather floating down, soft and slow: mmmoon. The feather way is called a gentle start. It stretches the very first sound a tiny bit, and there is no pushing. Here is the feather card for the gentle start and the rock card for the pushed start. You can point to the card you hear, and if you want, you can try the feather way on a word you choose with me. Passing is always okay. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes a word can start two ways. Listen to me say the word 'moon'. First I start it like a rock, pushed out hard and quick: M-moon. Now I start it like a feather floating down, soft and slow: mmmoon. The feather way is called a gentle start. It stretches the very first sound a tiny bit, and there is no pushing. Here is the feather card for the gentle start and the rock card for the pushed start. You can point to the card you hear, and if you want, you can try the feather way on a word you choose with me. Passing is always okay. Watch and listen; point to what I name.",
+    "Sometimes a word can start two ways. Listen to me say the word 'moon'. First I start it like a rock, pushed out hard and quick: M-moon. Now I start it like a feather floating down, soft and slow: mmmoon. The feather way is called a gentle start. It stretches the very first sound a tiny bit, and there is no pushing. Here is the feather card for the gentle start and the rock card for the pushed start. You can point to the card you hear, and if you want, you can try the feather way on a word you choose with me. Passing is always okay. Watch the picture; point to or look at what I name.",
+    "show it with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes a word can start two ways. Listen to me say the word 'moon'. First I start it like a rock, pushed out hard and quick: M-moon. Now I start it like a feather floating down, soft and slow: mmmoon. The feather way is called a gentle start. It stretches the very first sound a tiny bit, and there is no pushing. Here is the feather card for the gentle start and the rock card for the pushed start. You can point to the card you hear, and if you want, you can try the feather way on a word you choose with me. Passing is always okay.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-easy-first-sounds-guided", title: "Explore a comfortable way to start: try it together",
@@ -89,10 +89,10 @@ const activities: Activity[] = [
     prompt: "Listen. I will say the word 'ball' two ways: once pushed out hard, once soft and stretched like a feather. Which card shows the gentle start you heard? Hint: The gentle start sounds slow and soft at the very beginning, like the feather floating down.",
     choices: kChoices(["The feather card, for the soft stretched start","The rock card, for the pushed start","The star card, for a loud start"], 0),
   }, [
-    "Listen. One step at a time: I show one, then you try one.",
-    "Listen. Point to it or say one word.",
-    "Listen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, listen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen. I will say the word 'ball' two ways: once pushed out hard, once soft and stretched like a feather. Which card shows the gentle start you heard? One step at a time: I show one, then you try one.",
+    "Listen. I will say the word 'ball' two ways: once pushed out hard, once soft and stretched like a feather. Which card shows the gentle start you heard? Point to it or say one word.",
+    "Listen. I will say the word 'ball' two ways: once pushed out hard, once soft and stretched like a feather. Which card shows the gentle start you heard? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, listen. I will say the word 'ball' two ways: once pushed out hard, once soft and stretched like a feather. Which card shows the gentle start you heard? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-easy-first-sounds-independent", title: "Explore a comfortable way to start: your turn",
@@ -101,10 +101,10 @@ const activities: Activity[] = [
     prompt: "Now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to the card that matches how I started the word.",
     choices: kChoices(["The rock card","The feather card","The drum card"], 1),
   }, [
-    "Now I say 'sun' the feather way: sssun, soft and stretched at the start. One step at a time: I show one, then you try one.",
-    "Now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to it or say one word.",
-    "Now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, now I say 'sun' the feather way: sssun, soft and stretched at the start. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to the card that matches how I started the word. One step at a time: I show one, then you try one.",
+    "Now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to the card that matches how I started the word. Point to it or say one word.",
+    "Now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to the card that matches how I started the word. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, now I say 'sun' the feather way: sssun, soft and stretched at the start. Point to the card that matches how I started the word. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-easy-first-sounds-match", title: "Explore a comfortable way to start: match them up",
@@ -130,10 +130,10 @@ const activities: Activity[] = [
     prompt: "Echo the puppet wants to say 'dog' with a gentle start. Which way should the puppet begin the word?",
     choices: kChoices(["Squeeze the lips tight and push the word out","Say the word very loud","Let the first sound float out slowly and softly"], 2),
   }, [
-    "Echo the puppet wants to say 'dog' with a gentle start. One step at a time: I show one, then you try one.",
-    "Echo the puppet wants to say 'dog' with a gentle start. Point to it or say one word.",
-    "Echo the puppet wants to say 'dog' with a gentle start. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, echo the puppet wants to say 'dog' with a gentle start. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Echo the puppet wants to say 'dog' with a gentle start. Which way should the puppet begin the word? One step at a time: I show one, then you try one.",
+    "Echo the puppet wants to say 'dog' with a gentle start. Which way should the puppet begin the word? Point to it or say one word.",
+    "Echo the puppet wants to say 'dog' with a gentle start. Which way should the puppet begin the word? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, echo the puppet wants to say 'dog' with a gentle start. Which way should the puppet begin the word? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-easy-first-sounds-reteach", title: "Explore a comfortable way to start: another way in",
@@ -141,10 +141,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-easy-first-sounds","steps"],
     prompt: "Let's feel the two starts with our hands. Hold your hand flat in front of your mouth. I say 'pop' the rock way, pushed out, and a quick puff of air hits your hand all at once. Now I say 'pop' the feather way, and the air comes out slow and soft, like a breeze. Watch the mirror while I do it: my lips are loose and easy for the feather way. Here is the feather card and the rock card. Point to the card for the slow, soft air. Then, if you want, choose any picture word and we can float its first sound together, or pass. Both are fine.",
   }, [
-    "Let's feel the two starts with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel the two starts with our hands. Watch and listen; point to what I name.",
-    "Let's feel the two starts with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel the two starts with our hands. Hold your hand flat in front of your mouth. I say 'pop' the rock way, pushed out, and a quick puff of air hits your hand all at once. Now I say 'pop' the feather way, and the air comes out slow and soft, like a breeze. Watch the mirror while I do it: my lips are loose and easy for the feather way. Here is the feather card and the rock card. Point to the card for the slow, soft air. Then, if you want, choose any picture word and we can float its first sound together, or pass. Both are fine. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel the two starts with our hands. Hold your hand flat in front of your mouth. I say 'pop' the rock way, pushed out, and a quick puff of air hits your hand all at once. Now I say 'pop' the feather way, and the air comes out slow and soft, like a breeze. Watch the mirror while I do it: my lips are loose and easy for the feather way. Here is the feather card and the rock card. Point to the card for the slow, soft air. Then, if you want, choose any picture word and we can float its first sound together, or pass. Both are fine. Watch and listen; point to what I name.",
+    "Let's feel the two starts with our hands. Hold your hand flat in front of your mouth. I say 'pop' the rock way, pushed out, and a quick puff of air hits your hand all at once. Now I say 'pop' the feather way, and the air comes out slow and soft, like a breeze. Watch the mirror while I do it: my lips are loose and easy for the feather way. Here is the feather card and the rock card. Point to the card for the slow, soft air. Then, if you want, choose any picture word and we can float its first sound together, or pass. Both are fine. Watch the picture; point to or look at what I name.",
+    "show it with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel the two starts with our hands. Hold your hand flat in front of your mouth. I say 'pop' the rock way, pushed out, and a quick puff of air hits your hand all at once. Now I say 'pop' the feather way, and the air comes out slow and soft, like a breeze. Watch the mirror while I do it: my lips are loose and easy for the feather way. Here is the feather card and the rock card. Point to the card for the slow, soft air. Then, if you want, choose any picture word and we can float its first sound together, or pass. Both are fine.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-easy-first-sounds-transfer", title: "Explore a comfortable way to start: at snack time",
@@ -154,10 +154,10 @@ const activities: Activity[] = [
     prompt: "At snack time you want to ask for crackers. Which picture shows a gentle way to begin the word 'crackers' if you choose to say it?",
     choices: kChoices(["The feather card, letting the first sound float out softly","The rock card, pushing the first sound out hard","The clock card, saying it quickly"], 0),
   }, [
-    "At snack time you want to ask for crackers. One step at a time: I show one, then you try one.",
-    "At snack time you want to ask for crackers. Point to it or say one word.",
-    "At snack time you want to ask for crackers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, at snack time you want to ask for crackers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At snack time you want to ask for crackers. Which picture shows a gentle way to begin the word 'crackers' if you choose to say it? One step at a time: I show one, then you try one.",
+    "At snack time you want to ask for crackers. Which picture shows a gentle way to begin the word 'crackers' if you choose to say it? Point to it or say one word.",
+    "At snack time you want to ask for crackers. Which picture shows a gentle way to begin the word 'crackers' if you choose to say it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, at snack time you want to ask for crackers. Which picture shows a gentle way to begin the word 'crackers' if you choose to say it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-easy-first-sounds-show", title: "Explore a comfortable way to start: show what you know",
@@ -167,10 +167,10 @@ const activities: Activity[] = [
     choices: kChoices(["The word that started soft and stretched","The word that started pushed and quick","The word I said the loudest"], 0),
     rubric: kRubric("identified the gentle start by matching after a model and, if chosen, tried it on a word of their own with the SLP, taking the time needed", "Points to a card before hearing the two starts, or picks a card without a pattern after several models.", "Matches the feather card to the gentle start after the adult repeats the two starts side by side one more time.", "Matches the feather card to the gentle start on the first listen and chooses to try, or to pass, on their own word."),
   }, [
-    "I will say two picture words, one the pushed way and one the gentle way. One step at a time: I show one, then you try one.",
-    "I will say two picture words, one the pushed way and one the gentle way. Point to it or say one word.",
-    "I will say two picture words, one the pushed way and one the gentle way. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, i will say two picture words, one the pushed way and one the gentle way. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will say two picture words, one the pushed way and one the gentle way. Point to the word I said the gentle way, then put the feather card next to it. One step at a time: I show one, then you try one.",
+    "I will say two picture words, one the pushed way and one the gentle way. Point to the word I said the gentle way, then put the feather card next to it. Point to it or say one word.",
+    "I will say two picture words, one the pushed way and one the gentle way. Point to the word I said the gentle way, then put the feather card next to it. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the feather card (gentle start), the rock card (pushed start), a mirror and a basket of picture words on the table, i will say two picture words, one the pushed way and one the gentle way. Point to the word I said the gentle way, then put the feather card next to it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-gentle-voice-start-instruction", title: "Try a comfortable start to a message: watch and listen",
@@ -178,10 +178,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-gentle-voice-start","steps"],
     prompt: "Before a message comes out, a breath goes in. Look at this balloon picture: the balloon fills slowly, then the air comes out easy. That is a relaxed start. Watch me: I breathe in slow, my shoulders stay down, and then I say 'Hi, Sam' with an easy voice. Now watch a tight start: I gulp a tiny breath, squeeze my neck, and push the words out. The relaxed-start card shows a smiling face with loose shoulders. The tight-start card shows squeezed shoulders. The steps go: balloon breath, then easy words. You can say a short message after your breath, or point to the steps on the cards or your device.",
   }, [
-    "Before a message comes out, a breath goes in. One idea at a time: I show one example, then we look at it again together.",
-    "Before a message comes out, a breath goes in. Watch and listen; point to what I name.",
-    "Before a message comes out, a breath goes in. Watch the picture; point to or look at what I name.",
-    "show it with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Before a message comes out, a breath goes in. Look at this balloon picture: the balloon fills slowly, then the air comes out easy. That is a relaxed start. Watch me: I breathe in slow, my shoulders stay down, and then I say 'Hi, Sam' with an easy voice. Now watch a tight start: I gulp a tiny breath, squeeze my neck, and push the words out. The relaxed-start card shows a smiling face with loose shoulders. The tight-start card shows squeezed shoulders. The steps go: balloon breath, then easy words. You can say a short message after your breath, or point to the steps on the cards or your device. One idea at a time: I show one example, then we look at it again together.",
+    "Before a message comes out, a breath goes in. Look at this balloon picture: the balloon fills slowly, then the air comes out easy. That is a relaxed start. Watch me: I breathe in slow, my shoulders stay down, and then I say 'Hi, Sam' with an easy voice. Now watch a tight start: I gulp a tiny breath, squeeze my neck, and push the words out. The relaxed-start card shows a smiling face with loose shoulders. The tight-start card shows squeezed shoulders. The steps go: balloon breath, then easy words. You can say a short message after your breath, or point to the steps on the cards or your device. Watch and listen; point to what I name.",
+    "Before a message comes out, a breath goes in. Look at this balloon picture: the balloon fills slowly, then the air comes out easy. That is a relaxed start. Watch me: I breathe in slow, my shoulders stay down, and then I say 'Hi, Sam' with an easy voice. Now watch a tight start: I gulp a tiny breath, squeeze my neck, and push the words out. The relaxed-start card shows a smiling face with loose shoulders. The tight-start card shows squeezed shoulders. The steps go: balloon breath, then easy words. You can say a short message after your breath, or point to the steps on the cards or your device. Watch the picture; point to or look at what I name.",
+    "show it with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Before a message comes out, a breath goes in. Look at this balloon picture: the balloon fills slowly, then the air comes out easy. That is a relaxed start. Watch me: I breathe in slow, my shoulders stay down, and then I say 'Hi, Sam' with an easy voice. Now watch a tight start: I gulp a tiny breath, squeeze my neck, and push the words out. The relaxed-start card shows a smiling face with loose shoulders. The tight-start card shows squeezed shoulders. The steps go: balloon breath, then easy words. You can say a short message after your breath, or point to the steps on the cards or your device.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-gentle-voice-start-guided", title: "Try a comfortable start to a message: try it together",
@@ -190,10 +190,10 @@ const activities: Activity[] = [
     prompt: "Watch two puppets greet you. Pip takes a slow balloon breath, shoulders loose, then says hello. Zip gulps and squeezes his neck before pushing out hello. Which puppet used the relaxed start? Hint: Look at the shoulders. Relaxed shoulders go with the balloon breath.",
     choices: kChoices(["Zip, who squeezed and pushed","Pip, who took the slow balloon breath first","Both puppets, they were the same"], 1),
   }, [
-    "Watch two puppets greet you. One step at a time: I show one, then you try one.",
-    "Watch two puppets greet you. Point to it or say one word.",
-    "Watch two puppets greet you. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, watch two puppets greet you. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Watch two puppets greet you. Pip takes a slow balloon breath, shoulders loose, then says hello. Zip gulps and squeezes his neck before pushing out hello. Which puppet used the relaxed start? One step at a time: I show one, then you try one.",
+    "Watch two puppets greet you. Pip takes a slow balloon breath, shoulders loose, then says hello. Zip gulps and squeezes his neck before pushing out hello. Which puppet used the relaxed start? Point to it or say one word.",
+    "Watch two puppets greet you. Pip takes a slow balloon breath, shoulders loose, then says hello. Zip gulps and squeezes his neck before pushing out hello. Which puppet used the relaxed start? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, watch two puppets greet you. Pip takes a slow balloon breath, shoulders loose, then says hello. Zip gulps and squeezes his neck before pushing out hello. Which puppet used the relaxed start? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-gentle-voice-start-independent", title: "Try a comfortable start to a message: your turn",
@@ -202,10 +202,10 @@ const activities: Activity[] = [
     prompt: "Here are two pictures of a child about to ask for juice. In one, the child's shoulders are up tight and the mouth is squeezed. In the other, the child's belly is round with air and the face is calm. Point to the relaxed start.",
     choices: kChoices(["The child with the round belly of air and the calm face","The child with tight shoulders and a squeezed mouth","The child who is holding their breath"], 0),
   }, [
-    "Here are two pictures of a child about to ask for juice. One step at a time: I show one, then you try one.",
-    "Here are two pictures of a child about to ask for juice. Point to it or say one word.",
-    "Here are two pictures of a child about to ask for juice. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, here are two pictures of a child about to ask for juice. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two pictures of a child about to ask for juice. In one, the child's shoulders are up tight and the mouth is squeezed. In the other, the child's belly is round with air and the face is calm. Point to the relaxed start. One step at a time: I show one, then you try one.",
+    "Here are two pictures of a child about to ask for juice. In one, the child's shoulders are up tight and the mouth is squeezed. In the other, the child's belly is round with air and the face is calm. Point to the relaxed start. Point to it or say one word.",
+    "Here are two pictures of a child about to ask for juice. In one, the child's shoulders are up tight and the mouth is squeezed. In the other, the child's belly is round with air and the face is calm. Point to the relaxed start. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, here are two pictures of a child about to ask for juice. In one, the child's shoulders are up tight and the mouth is squeezed. In the other, the child's belly is round with air and the face is calm. Point to the relaxed start. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-gentle-voice-start-match", title: "Try a comfortable start to a message: match them up",
@@ -241,10 +241,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-gentle-voice-start","steps"],
     prompt: "Let's use the bubble wand to feel the balloon breath. Breathe in slowly while I count the balloon filling: one, two. Now blow out slow and easy at the wand. See the bubble float? That slow, soft air is the same air a relaxed start uses. Put the balloon card first, then the loose-shoulders card, then the message card in a row. Touch each one with me: breath, loose, message. Now you choose: say a short message after the breath, like 'more bubbles', or point to the three cards in order. Either way counts.",
   }, [
-    "Let's use the bubble wand to feel the balloon breath. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the bubble wand to feel the balloon breath. Watch and listen; point to what I name.",
-    "Let's use the bubble wand to feel the balloon breath. Watch the picture; point to or look at what I name.",
-    "show it with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the bubble wand to feel the balloon breath. Breathe in slowly while I count the balloon filling: one, two. Now blow out slow and easy at the wand. See the bubble float? That slow, soft air is the same air a relaxed start uses. Put the balloon card first, then the loose-shoulders card, then the message card in a row. Touch each one with me: breath, loose, message. Now you choose: say a short message after the breath, like 'more bubbles', or point to the three cards in order. Either way counts. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the bubble wand to feel the balloon breath. Breathe in slowly while I count the balloon filling: one, two. Now blow out slow and easy at the wand. See the bubble float? That slow, soft air is the same air a relaxed start uses. Put the balloon card first, then the loose-shoulders card, then the message card in a row. Touch each one with me: breath, loose, message. Now you choose: say a short message after the breath, like 'more bubbles', or point to the three cards in order. Either way counts. Watch and listen; point to what I name.",
+    "Let's use the bubble wand to feel the balloon breath. Breathe in slowly while I count the balloon filling: one, two. Now blow out slow and easy at the wand. See the bubble float? That slow, soft air is the same air a relaxed start uses. Put the balloon card first, then the loose-shoulders card, then the message card in a row. Touch each one with me: breath, loose, message. Now you choose: say a short message after the breath, like 'more bubbles', or point to the three cards in order. Either way counts. Watch the picture; point to or look at what I name.",
+    "show it with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the bubble wand to feel the balloon breath. Breathe in slowly while I count the balloon filling: one, two. Now blow out slow and easy at the wand. See the bubble float? That slow, soft air is the same air a relaxed start uses. Put the balloon card first, then the loose-shoulders card, then the message card in a row. Touch each one with me: breath, loose, message. Now you choose: say a short message after the breath, like 'more bubbles', or point to the three cards in order. Either way counts.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-gentle-voice-start-transfer", title: "Try a comfortable start to a message: at the classroom door",
@@ -254,10 +254,10 @@ const activities: Activity[] = [
     prompt: "At the classroom door it is time to greet the teacher. Which plan shows a relaxed start for the greeting?",
     choices: kChoices(["Run in and shout the greeting right away","Slow balloon breath, loose shoulders, then a short hello by voice or device","Hold the breath and wait silently until told to speak"], 1),
   }, [
-    "At the classroom door it is time to greet the teacher. One step at a time: I show one, then you try one.",
-    "At the classroom door it is time to greet the teacher. Point to it or say one word.",
-    "At the classroom door it is time to greet the teacher. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, at the classroom door it is time to greet the teacher. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the classroom door it is time to greet the teacher. Which plan shows a relaxed start for the greeting? One step at a time: I show one, then you try one.",
+    "At the classroom door it is time to greet the teacher. Which plan shows a relaxed start for the greeting? Point to it or say one word.",
+    "At the classroom door it is time to greet the teacher. Which plan shows a relaxed start for the greeting? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, at the classroom door it is time to greet the teacher. Which plan shows a relaxed start for the greeting? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-gentle-voice-start-show", title: "Try a comfortable start to a message: show what you know",
@@ -267,10 +267,10 @@ const activities: Activity[] = [
     choices: kChoices(["Balloon breath, loose shoulders, short message","Short message, then a big gulp of air","Tight shoulders, then a loud message"], 0),
     rubric: kRubric("selected the relaxed start in two examples and showed a comfortable breath followed by a short message, by speech or on cards or AAC", "Points to the tight-start picture in both examples, or shows the message card before any breath card.", "Selects the relaxed start in one example and orders the breath and message steps after the adult touches the balloon card.", "Selects the relaxed start in both examples and shows breath then message in order, spoken or on cards, with no cue."),
   }, [
-    "Here are two pictures of a child starting to talk, one relaxed and one tight. One step at a time: I show one, then you try one.",
-    "Here are two pictures of a child starting to talk, one relaxed and one tight. Point to it or say one word.",
-    "Here are two pictures of a child starting to talk, one relaxed and one tight. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, here are two pictures of a child starting to talk, one relaxed and one tight. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two pictures of a child starting to talk, one relaxed and one tight. Point to the relaxed one, then show the start steps in order, by doing them or by pointing to the cards. One step at a time: I show one, then you try one.",
+    "Here are two pictures of a child starting to talk, one relaxed and one tight. Point to the relaxed one, then show the start steps in order, by doing them or by pointing to the cards. Point to it or say one word.",
+    "Here are two pictures of a child starting to talk, one relaxed and one tight. Point to the relaxed one, then show the start steps in order, by doing them or by pointing to the cards. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon breath picture, the relaxed-start card, the tight-start card, a bubble wand and three short message cards on the table, here are two pictures of a child starting to talk, one relaxed and one tight. Point to the relaxed one, then show the start steps in order, by doing them or by pointing to the cards. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-instruction", title: "Show both beats in a short word: watch and listen",
@@ -278,10 +278,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-keep-both-syllables","steps"],
     prompt: "Some words have two beats, like a song with two drum taps. Listen: cook-ie. I clap once for cook and once for ie. Two claps, two beats. Here is my mat with two empty circles. When I hear a two-beat word, I put one counter in each circle: cook, ie. Both circles full means both beats are there. Some words have only one beat, like 'dog'. One clap, one counter, and the second circle stays empty. You can tap the counters down while I say the word, and if you want to, you can say both beats with me, or just tap. Tapping counts.",
   }, [
-    "Some words have two beats, like a song with two drum taps. One idea at a time: I show one example, then we look at it again together.",
-    "Some words have two beats, like a song with two drum taps. Watch and listen; point to what I name.",
-    "Some words have two beats, like a song with two drum taps. Watch the picture; point to or look at what I name.",
-    "show it with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some words have two beats, like a song with two drum taps. Listen: cook-ie. I clap once for cook and once for ie. Two claps, two beats. Here is my mat with two empty circles. When I hear a two-beat word, I put one counter in each circle: cook, ie. Both circles full means both beats are there. Some words have only one beat, like 'dog'. One clap, one counter, and the second circle stays empty. You can tap the counters down while I say the word, and if you want to, you can say both beats with me, or just tap. Tapping counts. One idea at a time: I show one example, then we look at it again together.",
+    "Some words have two beats, like a song with two drum taps. Listen: cook-ie. I clap once for cook and once for ie. Two claps, two beats. Here is my mat with two empty circles. When I hear a two-beat word, I put one counter in each circle: cook, ie. Both circles full means both beats are there. Some words have only one beat, like 'dog'. One clap, one counter, and the second circle stays empty. You can tap the counters down while I say the word, and if you want to, you can say both beats with me, or just tap. Tapping counts. Watch and listen; point to what I name.",
+    "Some words have two beats, like a song with two drum taps. Listen: cook-ie. I clap once for cook and once for ie. Two claps, two beats. Here is my mat with two empty circles. When I hear a two-beat word, I put one counter in each circle: cook, ie. Both circles full means both beats are there. Some words have only one beat, like 'dog'. One clap, one counter, and the second circle stays empty. You can tap the counters down while I say the word, and if you want to, you can say both beats with me, or just tap. Tapping counts. Watch the picture; point to or look at what I name.",
+    "show it with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some words have two beats, like a song with two drum taps. Listen: cook-ie. I clap once for cook and once for ie. Two claps, two beats. Here is my mat with two empty circles. When I hear a two-beat word, I put one counter in each circle: cook, ie. Both circles full means both beats are there. Some words have only one beat, like 'dog'. One clap, one counter, and the second circle stays empty. You can tap the counters down while I say the word, and if you want to, you can say both beats with me, or just tap. Tapping counts.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-guided", title: "Show both beats in a short word: try it together",
@@ -290,10 +290,10 @@ const activities: Activity[] = [
     prompt: "Listen to this word: rab-bit. I clap it with you: rab, bit. How many counters go on the mat for the word rabbit? Hint: Count the claps with me: rab, bit. One clap for each counter.",
     choices: kChoices(["One counter, in the first circle","Two counters, one in each circle","Three counters in a row"], 1),
   }, [
-    "Listen to this word: rab-bit. One step at a time: I show one, then you try one.",
-    "Listen to this word: rab-bit. Point to it or say one word.",
-    "Listen to this word: rab-bit. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, listen to this word: rab-bit. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to this word: rab-bit. I clap it with you: rab, bit. How many counters go on the mat for the word rabbit? One step at a time: I show one, then you try one.",
+    "Listen to this word: rab-bit. I clap it with you: rab, bit. How many counters go on the mat for the word rabbit? Point to it or say one word.",
+    "Listen to this word: rab-bit. I clap it with you: rab, bit. How many counters go on the mat for the word rabbit? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, listen to this word: rab-bit. I clap it with you: rab, bit. How many counters go on the mat for the word rabbit? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-independent", title: "Show both beats in a short word: your turn",
@@ -302,10 +302,10 @@ const activities: Activity[] = [
     prompt: "Here is the picture of an apple. Listen: ap-ple. Tap along if you like. Which mat shows the beats in the word apple?",
     choices: kChoices(["A mat with both circles filled","A mat with only the first circle filled","A mat with no counters"], 0),
   }, [
-    "Here is the picture of an apple. One step at a time: I show one, then you try one.",
-    "Here is the picture of an apple. Point to it or say one word.",
-    "Here is the picture of an apple. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, here is the picture of an apple. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the picture of an apple. Listen: ap-ple. Tap along if you like. Which mat shows the beats in the word apple? One step at a time: I show one, then you try one.",
+    "Here is the picture of an apple. Listen: ap-ple. Tap along if you like. Which mat shows the beats in the word apple? Point to it or say one word.",
+    "Here is the picture of an apple. Listen: ap-ple. Tap along if you like. Which mat shows the beats in the word apple? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, here is the picture of an apple. Listen: ap-ple. Tap along if you like. Which mat shows the beats in the word apple? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-match", title: "Show both beats in a short word: match them up",
@@ -331,10 +331,10 @@ const activities: Activity[] = [
     prompt: "I say the word 'bubble' but I only put one counter on the mat. Look at the mat. What is missing?",
     choices: kChoices(["Nothing, one counter is enough for bubble","A counter for the second beat, ble","A third circle on the mat"], 1),
   }, [
-    "I say the word 'bubble' but I only put one counter on the mat. One step at a time: I show one, then you try one.",
-    "I say the word 'bubble' but I only put one counter on the mat. Point to it or say one word.",
-    "I say the word 'bubble' but I only put one counter on the mat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, i say the word 'bubble' but I only put one counter on the mat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say the word 'bubble' but I only put one counter on the mat. Look at the mat. What is missing? One step at a time: I show one, then you try one.",
+    "I say the word 'bubble' but I only put one counter on the mat. Look at the mat. What is missing? Point to it or say one word.",
+    "I say the word 'bubble' but I only put one counter on the mat. Look at the mat. What is missing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, i say the word 'bubble' but I only put one counter on the mat. Look at the mat. What is missing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-reteach", title: "Show both beats in a short word: another way in",
@@ -342,10 +342,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-keep-both-syllables","steps"],
     prompt: "Let's feel the beats on our bodies first. Put your hand under your chin. Say cookie with me slowly, or just watch my mouth: cook, ie. Did your hand drop twice? Each drop is one beat. Now we walk it: step forward on cook, step again on ie. Two steps. Come back to the mat. Pick up a counter, put it down as I say cook. Pick up another, put it down as I say ie. Look, both circles have a counter. We do the same for rabbit and apple, one beat at a time. Now you put the counters down for bubble while I say the beats.",
   }, [
-    "Let's feel the beats on our bodies first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel the beats on our bodies first. Watch and listen; point to what I name.",
-    "Let's feel the beats on our bodies first. Watch the picture; point to or look at what I name.",
-    "show it with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel the beats on our bodies first. Put your hand under your chin. Say cookie with me slowly, or just watch my mouth: cook, ie. Did your hand drop twice? Each drop is one beat. Now we walk it: step forward on cook, step again on ie. Two steps. Come back to the mat. Pick up a counter, put it down as I say cook. Pick up another, put it down as I say ie. Look, both circles have a counter. We do the same for rabbit and apple, one beat at a time. Now you put the counters down for bubble while I say the beats. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel the beats on our bodies first. Put your hand under your chin. Say cookie with me slowly, or just watch my mouth: cook, ie. Did your hand drop twice? Each drop is one beat. Now we walk it: step forward on cook, step again on ie. Two steps. Come back to the mat. Pick up a counter, put it down as I say cook. Pick up another, put it down as I say ie. Look, both circles have a counter. We do the same for rabbit and apple, one beat at a time. Now you put the counters down for bubble while I say the beats. Watch and listen; point to what I name.",
+    "Let's feel the beats on our bodies first. Put your hand under your chin. Say cookie with me slowly, or just watch my mouth: cook, ie. Did your hand drop twice? Each drop is one beat. Now we walk it: step forward on cook, step again on ie. Two steps. Come back to the mat. Pick up a counter, put it down as I say cook. Pick up another, put it down as I say ie. Look, both circles have a counter. We do the same for rabbit and apple, one beat at a time. Now you put the counters down for bubble while I say the beats. Watch the picture; point to or look at what I name.",
+    "show it with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel the beats on our bodies first. Put your hand under your chin. Say cookie with me slowly, or just watch my mouth: cook, ie. Did your hand drop twice? Each drop is one beat. Now we walk it: step forward on cook, step again on ie. Two steps. Come back to the mat. Pick up a counter, put it down as I say cook. Pick up another, put it down as I say ie. Look, both circles have a counter. We do the same for rabbit and apple, one beat at a time. Now you put the counters down for bubble while I say the beats.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-transfer", title: "Show both beats in a short word: in the block corner",
@@ -355,10 +355,10 @@ const activities: Activity[] = [
     prompt: "In the block corner we use two blocks instead of counters. I say the name of a friend in our class with two beats, like Ma-ya. Which tower shows both beats?",
     choices: kChoices(["One block standing alone","Two blocks, one for each beat","A pile of five blocks"], 1),
   }, [
-    "In the block corner we use two blocks instead of counters. One step at a time: I show one, then you try one.",
-    "In the block corner we use two blocks instead of counters. Point to it or say one word.",
-    "In the block corner we use two blocks instead of counters. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, in the block corner we use two blocks instead of counters. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the block corner we use two blocks instead of counters. I say the name of a friend in our class with two beats, like Ma-ya. Which tower shows both beats? One step at a time: I show one, then you try one.",
+    "In the block corner we use two blocks instead of counters. I say the name of a friend in our class with two beats, like Ma-ya. Which tower shows both beats? Point to it or say one word.",
+    "In the block corner we use two blocks instead of counters. I say the name of a friend in our class with two beats, like Ma-ya. Which tower shows both beats? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, in the block corner we use two blocks instead of counters. I say the name of a friend in our class with two beats, like Ma-ya. Which tower shows both beats? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-keep-both-syllables-show", title: "Show both beats in a short word: show what you know",
@@ -368,10 +368,10 @@ const activities: Activity[] = [
     choices: kChoices(["Both circles filled for each word","One circle filled for each word","Both circles filled for cookie only"], 0),
     rubric: kRubric("matched two counters to the syllables in three familiar two-syllable words and, if chosen, tapped or said both beats in a practice word", "Places counters without matching them to the beats, or fills one circle for every word regardless of its length.", "Fills both circles for two of the three words, and the third after the adult claps the beats again.", "Fills both circles for all three words as the beats are said, with no extra clapping from the adult, and may choose to say both beats."),
   }, [
-    "Here are three picture words: cookie, rabbit, apple. One step at a time: I show one, then you try one.",
-    "Here are three picture words: cookie, rabbit, apple. Point to it or say one word.",
-    "Here are three picture words: cookie, rabbit, apple. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, here are three picture words: cookie, rabbit, apple. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three picture words: cookie, rabbit, apple. I say each one slowly. Put counters on the mat for each word. Which mat is right for all three? One step at a time: I show one, then you try one.",
+    "Here are three picture words: cookie, rabbit, apple. I say each one slowly. Put counters on the mat for each word. Which mat is right for all three? Point to it or say one word.",
+    "Here are three picture words: cookie, rabbit, apple. I say each one slowly. Put counters on the mat for each word. Which mat is right for all three? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tray of round counters, a mat with two empty circles and picture cards for cookie, rabbit, apple, bubble and dog on the table, here are three picture words: cookie, rabbit, apple. I say each one slowly. Put counters on the mat for each word. Which mat is right for all three? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-instruction", title: "Give each word a spot on the board: watch and listen",
@@ -379,10 +379,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-pacing-board-phrases","steps"],
     prompt: "A pacing board gives every word its own spot, like train cars in a row. Here is my board with four soft dots. My message is 'I want juice', three words. I touch the first dot for I, the second dot for want, the third dot for juice. One dot, one word, and the fourth dot stays empty because my message only has three words. There is no rush at all. I can rest between dots as long as I like. You can say the word as you touch each dot, or just touch the dots while I say the words, or press the words on your device as you touch. Any of those is the whole job.",
   }, [
-    "A pacing board gives every word its own spot, like train cars in a row. One idea at a time: I show one example, then we look at it again together.",
-    "A pacing board gives every word its own spot, like train cars in a row. Watch and listen; point to what I name.",
-    "A pacing board gives every word its own spot, like train cars in a row. Watch the picture; point to or look at what I name.",
-    "show it with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A pacing board gives every word its own spot, like train cars in a row. Here is my board with four soft dots. My message is 'I want juice', three words. I touch the first dot for I, the second dot for want, the third dot for juice. One dot, one word, and the fourth dot stays empty because my message only has three words. There is no rush at all. I can rest between dots as long as I like. You can say the word as you touch each dot, or just touch the dots while I say the words, or press the words on your device as you touch. Any of those is the whole job. One idea at a time: I show one example, then we look at it again together.",
+    "A pacing board gives every word its own spot, like train cars in a row. Here is my board with four soft dots. My message is 'I want juice', three words. I touch the first dot for I, the second dot for want, the third dot for juice. One dot, one word, and the fourth dot stays empty because my message only has three words. There is no rush at all. I can rest between dots as long as I like. You can say the word as you touch each dot, or just touch the dots while I say the words, or press the words on your device as you touch. Any of those is the whole job. Watch and listen; point to what I name.",
+    "A pacing board gives every word its own spot, like train cars in a row. Here is my board with four soft dots. My message is 'I want juice', three words. I touch the first dot for I, the second dot for want, the third dot for juice. One dot, one word, and the fourth dot stays empty because my message only has three words. There is no rush at all. I can rest between dots as long as I like. You can say the word as you touch each dot, or just touch the dots while I say the words, or press the words on your device as you touch. Any of those is the whole job. Watch the picture; point to or look at what I name.",
+    "show it with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A pacing board gives every word its own spot, like train cars in a row. Here is my board with four soft dots. My message is 'I want juice', three words. I touch the first dot for I, the second dot for want, the third dot for juice. One dot, one word, and the fourth dot stays empty because my message only has three words. There is no rush at all. I can rest between dots as long as I like. You can say the word as you touch each dot, or just touch the dots while I say the words, or press the words on your device as you touch. Any of those is the whole job.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-guided", title: "Give each word a spot on the board: try it together",
@@ -391,10 +391,10 @@ const activities: Activity[] = [
     prompt: "Our message is 'more bubbles please'. I say it slowly. Touch a dot for each word with me. How many dots did we touch? Hint: Count the words with me on your fingers first: more, bubbles, please.",
     choices: kChoices(["Two dots","Three dots, one for each word","All four dots"], 1),
   }, [
-    "Our message is 'more bubbles please'. One step at a time: I show one, then you try one.",
-    "Our message is 'more bubbles please'. Point to it or say one word.",
-    "Our message is 'more bubbles please'. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, our message is 'more bubbles please'. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Our message is 'more bubbles please'. I say it slowly. Touch a dot for each word with me. How many dots did we touch? One step at a time: I show one, then you try one.",
+    "Our message is 'more bubbles please'. I say it slowly. Touch a dot for each word with me. How many dots did we touch? Point to it or say one word.",
+    "Our message is 'more bubbles please'. I say it slowly. Touch a dot for each word with me. How many dots did we touch? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, our message is 'more bubbles please'. I say it slowly. Touch a dot for each word with me. How many dots did we touch? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-independent", title: "Give each word a spot on the board: your turn",
@@ -403,10 +403,10 @@ const activities: Activity[] = [
     prompt: "Here is the picture strip for 'big red ball'. Point to the dots to show how the words fit on the board.",
     choices: kChoices(["One dot for all three words together","Three dots, one for big, one for red, one for ball","Two dots, with red and ball sharing one"], 1),
   }, [
-    "Here is the picture strip for 'big red ball'. One step at a time: I show one, then you try one.",
-    "Here is the picture strip for 'big red ball'. Point to it or say one word.",
-    "Here is the picture strip for 'big red ball'. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, here is the picture strip for 'big red ball'. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the picture strip for 'big red ball'. Point to the dots to show how the words fit on the board. One step at a time: I show one, then you try one.",
+    "Here is the picture strip for 'big red ball'. Point to the dots to show how the words fit on the board. Point to it or say one word.",
+    "Here is the picture strip for 'big red ball'. Point to the dots to show how the words fit on the board. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, here is the picture strip for 'big red ball'. Point to the dots to show how the words fit on the board. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-match", title: "Give each word a spot on the board: match them up",
@@ -432,10 +432,10 @@ const activities: Activity[] = [
     prompt: "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. What would give each word its own spot?",
     choices: kChoices(["Touching a new dot for each word: I, see, cat","Pressing the first dot harder","Saying the message again louder"], 0),
   }, [
-    "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. One step at a time: I show one, then you try one.",
-    "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. Point to it or say one word.",
-    "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, a friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. What would give each word its own spot? One step at a time: I show one, then you try one.",
+    "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. What would give each word its own spot? Point to it or say one word.",
+    "A friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. What would give each word its own spot? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, a friend says 'I see cat' but touches only the first dot and keeps her finger there for the whole message. What would give each word its own spot? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-reteach", title: "Give each word a spot on the board: another way in",
@@ -443,10 +443,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-pacing-board-phrases","steps"],
     prompt: "Let's make the words into train cars. Here is the toy train with three cars. Our message is 'I want ball'. I put my finger on the engine and say I. I move to the next car and say want. I move to the last car and say ball. Each word rides in its own car, and the train can go as slowly as we like. Now put the train on top of the pacing board so each car sits on a dot. Lift the train away. The dots are still there, one for each word. Touch the first dot. I say I. Touch the second, I say want. You touch the third one and we finish the message together, or you press it on your device.",
   }, [
-    "Let's make the words into train cars. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the words into train cars. Watch and listen; point to what I name.",
-    "Let's make the words into train cars. Watch the picture; point to or look at what I name.",
-    "show it with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the words into train cars. Here is the toy train with three cars. Our message is 'I want ball'. I put my finger on the engine and say I. I move to the next car and say want. I move to the last car and say ball. Each word rides in its own car, and the train can go as slowly as we like. Now put the train on top of the pacing board so each car sits on a dot. Lift the train away. The dots are still there, one for each word. Touch the first dot. I say I. Touch the second, I say want. You touch the third one and we finish the message together, or you press it on your device. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the words into train cars. Here is the toy train with three cars. Our message is 'I want ball'. I put my finger on the engine and say I. I move to the next car and say want. I move to the last car and say ball. Each word rides in its own car, and the train can go as slowly as we like. Now put the train on top of the pacing board so each car sits on a dot. Lift the train away. The dots are still there, one for each word. Touch the first dot. I say I. Touch the second, I say want. You touch the third one and we finish the message together, or you press it on your device. Watch and listen; point to what I name.",
+    "Let's make the words into train cars. Here is the toy train with three cars. Our message is 'I want ball'. I put my finger on the engine and say I. I move to the next car and say want. I move to the last car and say ball. Each word rides in its own car, and the train can go as slowly as we like. Now put the train on top of the pacing board so each car sits on a dot. Lift the train away. The dots are still there, one for each word. Touch the first dot. I say I. Touch the second, I say want. You touch the third one and we finish the message together, or you press it on your device. Watch the picture; point to or look at what I name.",
+    "show it with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the words into train cars. Here is the toy train with three cars. Our message is 'I want ball'. I put my finger on the engine and say I. I move to the next car and say want. I move to the last car and say ball. Each word rides in its own car, and the train can go as slowly as we like. Now put the train on top of the pacing board so each car sits on a dot. Lift the train away. The dots are still there, one for each word. Touch the first dot. I say I. Touch the second, I say want. You touch the third one and we finish the message together, or you press it on your device.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-transfer", title: "Give each word a spot on the board: at the lunch table",
@@ -456,10 +456,10 @@ const activities: Activity[] = [
     prompt: "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. Your message is 'I want more milk'. How do the words go on the napkin?",
     choices: kChoices(["All four words in the first square","One word on each of the four squares","The last word on every square"], 1),
   }, [
-    "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. One step at a time: I show one, then you try one.",
-    "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. Point to it or say one word.",
-    "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, at the lunch table there is no pacing board, so we use the four squares on your napkin instead. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. Your message is 'I want more milk'. How do the words go on the napkin? One step at a time: I show one, then you try one.",
+    "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. Your message is 'I want more milk'. How do the words go on the napkin? Point to it or say one word.",
+    "At the lunch table there is no pacing board, so we use the four squares on your napkin instead. Your message is 'I want more milk'. How do the words go on the napkin? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, at the lunch table there is no pacing board, so we use the four squares on your napkin instead. Your message is 'I want more milk'. How do the words go on the napkin? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-pacing-board-phrases-show", title: "Give each word a spot on the board: show what you know",
@@ -469,10 +469,10 @@ const activities: Activity[] = [
     choices: kChoices(["Three dots touched in order, one per word","One dot touched for the whole message","Two dots touched and one word left over"], 0),
     rubric: kRubric("mapped each word of a short untimed phrase to a separate spot on the board by pointing, speech or AAC at their own pace", "Touches one dot for the whole message, or touches dots without connecting them to the words being said.", "Gives each word a dot after the adult says the message one word at a time and points to the next dot.", "Touches a new dot for each word of the message in order, pausing as long as they want, with no pointing from the adult."),
   }, [
-    "Choose any message strip from the basket. One step at a time: I show one, then you try one.",
-    "Choose any message strip from the basket. Point to it or say one word.",
-    "Choose any message strip from the basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, choose any message strip from the basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose any message strip from the basket. Show each of its words on the pacing board, one dot at a time, at your own pace. Which board shows a finished three-word message? One step at a time: I show one, then you try one.",
+    "Choose any message strip from the basket. Show each of its words on the pacing board, one dot at a time, at your own pace. Which board shows a finished three-word message? Point to it or say one word.",
+    "Choose any message strip from the basket. Show each of its words on the pacing board, one dot at a time, at your own pace. Which board shows a finished three-word message? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pacing board with four felt dots in a row, a set of picture message strips and a toy train with three cars on the table, choose any message strip from the basket. Show each of its words on the pacing board, one dot at a time, at your own pace. Which board shows a finished three-word message? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-instruction", title: "Match or try four starting sounds: watch and listen",
@@ -480,10 +480,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-produce-k-g-f","steps"],
     prompt: "Every word has a first sound, the sound that comes out before the rest. Listen to 'cat': k, cat. The first sound is /k/, made at the back of the mouth. Listen to 'goat': g, goat. That is /g/, also at the back but with a hum. Listen to 'fish': fff, fish. That is /f/, teeth resting on the lip with air whooshing out. Listen to 'turtle': t, turtle. That is /t/, the tongue tapping behind the top teeth. Here are our four sound cards. When I show a picture, you point to the sound card that matches how its name begins. If trying a sound is part of your plan with me, you can make it in the mirror. Pointing is enough.",
   }, [
-    "Every word has a first sound, the sound that comes out before the rest. One idea at a time: I show one example, then we look at it again together.",
-    "Every word has a first sound, the sound that comes out before the rest. Watch and listen; point to what I name.",
-    "Every word has a first sound, the sound that comes out before the rest. Watch the picture; point to or look at what I name.",
-    "show it with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every word has a first sound, the sound that comes out before the rest. Listen to 'cat': k, cat. The first sound is /k/, made at the back of the mouth. Listen to 'goat': g, goat. That is /g/, also at the back but with a hum. Listen to 'fish': fff, fish. That is /f/, teeth resting on the lip with air whooshing out. Listen to 'turtle': t, turtle. That is /t/, the tongue tapping behind the top teeth. Here are our four sound cards. When I show a picture, you point to the sound card that matches how its name begins. If trying a sound is part of your plan with me, you can make it in the mirror. Pointing is enough. One idea at a time: I show one example, then we look at it again together.",
+    "Every word has a first sound, the sound that comes out before the rest. Listen to 'cat': k, cat. The first sound is /k/, made at the back of the mouth. Listen to 'goat': g, goat. That is /g/, also at the back but with a hum. Listen to 'fish': fff, fish. That is /f/, teeth resting on the lip with air whooshing out. Listen to 'turtle': t, turtle. That is /t/, the tongue tapping behind the top teeth. Here are our four sound cards. When I show a picture, you point to the sound card that matches how its name begins. If trying a sound is part of your plan with me, you can make it in the mirror. Pointing is enough. Watch and listen; point to what I name.",
+    "Every word has a first sound, the sound that comes out before the rest. Listen to 'cat': k, cat. The first sound is /k/, made at the back of the mouth. Listen to 'goat': g, goat. That is /g/, also at the back but with a hum. Listen to 'fish': fff, fish. That is /f/, teeth resting on the lip with air whooshing out. Listen to 'turtle': t, turtle. That is /t/, the tongue tapping behind the top teeth. Here are our four sound cards. When I show a picture, you point to the sound card that matches how its name begins. If trying a sound is part of your plan with me, you can make it in the mirror. Pointing is enough. Watch the picture; point to or look at what I name.",
+    "show it with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every word has a first sound, the sound that comes out before the rest. Listen to 'cat': k, cat. The first sound is /k/, made at the back of the mouth. Listen to 'goat': g, goat. That is /g/, also at the back but with a hum. Listen to 'fish': fff, fish. That is /f/, teeth resting on the lip with air whooshing out. Listen to 'turtle': t, turtle. That is /t/, the tongue tapping behind the top teeth. Here are our four sound cards. When I show a picture, you point to the sound card that matches how its name begins. If trying a sound is part of your plan with me, you can make it in the mirror. Pointing is enough.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-guided", title: "Match or try four starting sounds: try it together",
@@ -492,10 +492,10 @@ const activities: Activity[] = [
     prompt: "Here is a picture of a key. Listen: k, key. Point to the sound card that matches the first sound in key. Hint: Key and cat begin the same way, way back in the mouth.",
     choices: kChoices(["The fish card for /f/","The cat card for /k/","The turtle card for /t/"], 1),
   }, [
-    "Here is a picture of a key. One step at a time: I show one, then you try one.",
-    "Here is a picture of a key. Point to it or say one word.",
-    "Here is a picture of a key. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, here is a picture of a key. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a picture of a key. Listen: k, key. Point to the sound card that matches the first sound in key. One step at a time: I show one, then you try one.",
+    "Here is a picture of a key. Listen: k, key. Point to the sound card that matches the first sound in key. Point to it or say one word.",
+    "Here is a picture of a key. Listen: k, key. Point to the sound card that matches the first sound in key. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, here is a picture of a key. Listen: k, key. Point to the sound card that matches the first sound in key. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-independent", title: "Match or try four starting sounds: your turn",
@@ -504,10 +504,10 @@ const activities: Activity[] = [
     prompt: "Here is a picture of a fork. Listen to its name: fff, fork. Which sound card shows how fork begins?",
     choices: kChoices(["The goat card for /g/","The turtle card for /t/","The fish card for /f/"], 2),
   }, [
-    "Here is a picture of a fork. One step at a time: I show one, then you try one.",
-    "Here is a picture of a fork. Point to it or say one word.",
-    "Here is a picture of a fork. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, here is a picture of a fork. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a picture of a fork. Listen to its name: fff, fork. Which sound card shows how fork begins? One step at a time: I show one, then you try one.",
+    "Here is a picture of a fork. Listen to its name: fff, fork. Which sound card shows how fork begins? Point to it or say one word.",
+    "Here is a picture of a fork. Listen to its name: fff, fork. Which sound card shows how fork begins? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, here is a picture of a fork. Listen to its name: fff, fork. Which sound card shows how fork begins? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-match", title: "Match or try four starting sounds: match them up",
@@ -533,10 +533,10 @@ const activities: Activity[] = [
     prompt: "Listen: t, table. Which picture begins with the same sound as table?",
     choices: kChoices(["Tiger","Garden","Feather"], 0),
   }, [
-    "Listen: t, table. One step at a time: I show one, then you try one.",
-    "Listen: t, table. Point to it or say one word.",
-    "Listen: t, table. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, listen: t, table. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: t, table. Which picture begins with the same sound as table? One step at a time: I show one, then you try one.",
+    "Listen: t, table. Which picture begins with the same sound as table? Point to it or say one word.",
+    "Listen: t, table. Which picture begins with the same sound as table? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, listen: t, table. Which picture begins with the same sound as table? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-reteach", title: "Match or try four starting sounds: another way in",
@@ -544,10 +544,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-produce-k-g-f","steps"],
     prompt: "Let's find the sounds with our hands before we look at pictures. Put your hand on your throat. I say /g/ for goat, and there is a little buzz under your hand. I say /k/ for cat, and there is no buzz. Now put your hand in front of your mouth. I say /f/ for fish, and long soft air blows on your hand. I say /t/ for turtle, and one quick tap of air pops out. Each sound feels different. Look in the mirror as I make each one: back of the mouth for /k/ and /g/, teeth on lip for /f/, tongue tap for /t/. Now I show you the picture of a cake. Say it with me or just listen: k, cake. Point to the card that feels like cake.",
   }, [
-    "Let's find the sounds with our hands before we look at pictures. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find the sounds with our hands before we look at pictures. Watch and listen; point to what I name.",
-    "Let's find the sounds with our hands before we look at pictures. Watch the picture; point to or look at what I name.",
-    "show it with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find the sounds with our hands before we look at pictures. Put your hand on your throat. I say /g/ for goat, and there is a little buzz under your hand. I say /k/ for cat, and there is no buzz. Now put your hand in front of your mouth. I say /f/ for fish, and long soft air blows on your hand. I say /t/ for turtle, and one quick tap of air pops out. Each sound feels different. Look in the mirror as I make each one: back of the mouth for /k/ and /g/, teeth on lip for /f/, tongue tap for /t/. Now I show you the picture of a cake. Say it with me or just listen: k, cake. Point to the card that feels like cake. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find the sounds with our hands before we look at pictures. Put your hand on your throat. I say /g/ for goat, and there is a little buzz under your hand. I say /k/ for cat, and there is no buzz. Now put your hand in front of your mouth. I say /f/ for fish, and long soft air blows on your hand. I say /t/ for turtle, and one quick tap of air pops out. Each sound feels different. Look in the mirror as I make each one: back of the mouth for /k/ and /g/, teeth on lip for /f/, tongue tap for /t/. Now I show you the picture of a cake. Say it with me or just listen: k, cake. Point to the card that feels like cake. Watch and listen; point to what I name.",
+    "Let's find the sounds with our hands before we look at pictures. Put your hand on your throat. I say /g/ for goat, and there is a little buzz under your hand. I say /k/ for cat, and there is no buzz. Now put your hand in front of your mouth. I say /f/ for fish, and long soft air blows on your hand. I say /t/ for turtle, and one quick tap of air pops out. Each sound feels different. Look in the mirror as I make each one: back of the mouth for /k/ and /g/, teeth on lip for /f/, tongue tap for /t/. Now I show you the picture of a cake. Say it with me or just listen: k, cake. Point to the card that feels like cake. Watch the picture; point to or look at what I name.",
+    "show it with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find the sounds with our hands before we look at pictures. Put your hand on your throat. I say /g/ for goat, and there is a little buzz under your hand. I say /k/ for cat, and there is no buzz. Now put your hand in front of your mouth. I say /f/ for fish, and long soft air blows on your hand. I say /t/ for turtle, and one quick tap of air pops out. Each sound feels different. Look in the mirror as I make each one: back of the mouth for /k/ and /g/, teeth on lip for /f/, tongue tap for /t/. Now I show you the picture of a cake. Say it with me or just listen: k, cake. Point to the card that feels like cake.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-transfer", title: "Match or try four starting sounds: on the playground",
@@ -557,10 +557,10 @@ const activities: Activity[] = [
     prompt: "On the playground we spot real things instead of cards. I say the name of what I see: g, gate. Which sound card from your pocket matches the start of gate?",
     choices: kChoices(["The cat card for /k/","The goat card for /g/","The fish card for /f/"], 1),
   }, [
-    "On the playground we spot real things instead of cards. One step at a time: I show one, then you try one.",
-    "On the playground we spot real things instead of cards. Point to it or say one word.",
-    "On the playground we spot real things instead of cards. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, on the playground we spot real things instead of cards. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the playground we spot real things instead of cards. I say the name of what I see: g, gate. Which sound card from your pocket matches the start of gate? One step at a time: I show one, then you try one.",
+    "On the playground we spot real things instead of cards. I say the name of what I see: g, gate. Which sound card from your pocket matches the start of gate? Point to it or say one word.",
+    "On the playground we spot real things instead of cards. I say the name of what I see: g, gate. Which sound card from your pocket matches the start of gate? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, on the playground we spot real things instead of cards. I say the name of what I see: g, gate. Which sound card from your pocket matches the start of gate? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-produce-k-g-f-show", title: "Match or try four starting sounds: show what you know",
@@ -570,10 +570,10 @@ const activities: Activity[] = [
     choices: kChoices(["Cat, goat, fish, turtle","Fish, cat, turtle, goat","Turtle, turtle, fish, cat"], 0),
     rubric: kRubric("identified /k/, /g/, /f/ and /t/ at the start of familiar picture words by pointing or selecting, with an accessible model", "Points to the same sound card for every picture, or selects a card before the word is said.", "Matches two or three of the four first sounds, with the others matched after the adult says the word slowly beside the card.", "Matches all four first sounds to their cards after hearing each word once, and may choose to make a selected sound in the mirror."),
   }, [
-    "I show you four pictures one at a time: cow, girl, foot, tooth, and say each name. One step at a time: I show one, then you try one.",
-    "I show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Point to it or say one word.",
-    "I show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, i show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Point to a sound card for each. Which set of cards matches all four? One step at a time: I show one, then you try one.",
+    "I show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Point to a sound card for each. Which set of cards matches all four? Point to it or say one word.",
+    "I show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Point to a sound card for each. Which set of cards matches all four? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four sound cards (cat for /k/, goat for /g/, fish for /f/, turtle for /t/), a mirror and a basket of picture cards on the table, i show you four pictures one at a time: cow, girl, foot, tooth, and say each name. Point to a sound card for each. Which set of cards matches all four? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-instruction", title: "Use a stop message: watch and listen",
@@ -581,10 +581,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-refuse-with-words","steps"],
     prompt: "You get to say when a game is over. Here are three message symbols: stop, with a red hand; no, with a shaking head; all done, with hands brushing together. Watch. The puppet tickles my arm, tickle, tickle. I do not want more tickles, so I touch the stop symbol. The puppet stops right away, every time. I could also sign stop with my hands, or press stop on my device. Any of those tells the puppet the same thing. When you use stop, no, or all done, the grown-up stops too. Your message always works, and nobody is upset. Let's pick a game you like, and you can end it whenever you want.",
   }, [
-    "You get to say when a game is over. One idea at a time: I show one example, then we look at it again together.",
-    "You get to say when a game is over. Watch and listen; point to what I name.",
-    "You get to say when a game is over. Watch the picture; point to or look at what I name.",
-    "show it with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "You get to say when a game is over. Here are three message symbols: stop, with a red hand; no, with a shaking head; all done, with hands brushing together. Watch. The puppet tickles my arm, tickle, tickle. I do not want more tickles, so I touch the stop symbol. The puppet stops right away, every time. I could also sign stop with my hands, or press stop on my device. Any of those tells the puppet the same thing. When you use stop, no, or all done, the grown-up stops too. Your message always works, and nobody is upset. Let's pick a game you like, and you can end it whenever you want. One idea at a time: I show one example, then we look at it again together.",
+    "You get to say when a game is over. Here are three message symbols: stop, with a red hand; no, with a shaking head; all done, with hands brushing together. Watch. The puppet tickles my arm, tickle, tickle. I do not want more tickles, so I touch the stop symbol. The puppet stops right away, every time. I could also sign stop with my hands, or press stop on my device. Any of those tells the puppet the same thing. When you use stop, no, or all done, the grown-up stops too. Your message always works, and nobody is upset. Let's pick a game you like, and you can end it whenever you want. Watch and listen; point to what I name.",
+    "You get to say when a game is over. Here are three message symbols: stop, with a red hand; no, with a shaking head; all done, with hands brushing together. Watch. The puppet tickles my arm, tickle, tickle. I do not want more tickles, so I touch the stop symbol. The puppet stops right away, every time. I could also sign stop with my hands, or press stop on my device. Any of those tells the puppet the same thing. When you use stop, no, or all done, the grown-up stops too. Your message always works, and nobody is upset. Let's pick a game you like, and you can end it whenever you want. Watch the picture; point to or look at what I name.",
+    "show it with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: You get to say when a game is over. Here are three message symbols: stop, with a red hand; no, with a shaking head; all done, with hands brushing together. Watch. The puppet tickles my arm, tickle, tickle. I do not want more tickles, so I touch the stop symbol. The puppet stops right away, every time. I could also sign stop with my hands, or press stop on my device. Any of those tells the puppet the same thing. When you use stop, no, or all done, the grown-up stops too. Your message always works, and nobody is upset. Let's pick a game you like, and you can end it whenever you want.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-guided", title: "Use a stop message: try it together",
@@ -593,10 +593,10 @@ const activities: Activity[] = [
     prompt: "The puppet is bouncing on your knee and you want it to stop. Which symbol on the strip tells the puppet to stop bouncing? Hint: Look for the red hand. That message means stop.",
     choices: kChoices(["The more symbol with the plus sign","The stop symbol with the red hand","The go symbol with the green arrow"], 1),
   }, [
-    "The puppet is bouncing on your knee and you want it to stop. One step at a time: I show one, then you try one.",
-    "The puppet is bouncing on your knee and you want it to stop. Point to it or say one word.",
-    "The puppet is bouncing on your knee and you want it to stop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, the puppet is bouncing on your knee and you want it to stop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The puppet is bouncing on your knee and you want it to stop. Which symbol on the strip tells the puppet to stop bouncing? One step at a time: I show one, then you try one.",
+    "The puppet is bouncing on your knee and you want it to stop. Which symbol on the strip tells the puppet to stop bouncing? Point to it or say one word.",
+    "The puppet is bouncing on your knee and you want it to stop. Which symbol on the strip tells the puppet to stop bouncing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, the puppet is bouncing on your knee and you want it to stop. Which symbol on the strip tells the puppet to stop bouncing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-independent", title: "Use a stop message: your turn",
@@ -605,10 +605,10 @@ const activities: Activity[] = [
     prompt: "I hold up a block and ask, 'Want to build another tower?' You do not want to. Point to the message that tells me no.",
     choices: kChoices(["The no symbol with the shaking head","The help symbol with the raised hand","The more symbol with the plus sign"], 0),
   }, [
-    "I hold up a block and ask, 'Want to build another tower?' You do not want to. One step at a time: I show one, then you try one.",
-    "I hold up a block and ask, 'Want to build another tower?' You do not want to. Point to it or say one word.",
-    "I hold up a block and ask, 'Want to build another tower?' You do not want to. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, i hold up a block and ask, 'Want to build another tower?' You do not want to. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hold up a block and ask, 'Want to build another tower?' You do not want to. Point to the message that tells me no. One step at a time: I show one, then you try one.",
+    "I hold up a block and ask, 'Want to build another tower?' You do not want to. Point to the message that tells me no. Point to it or say one word.",
+    "I hold up a block and ask, 'Want to build another tower?' You do not want to. Point to the message that tells me no. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, i hold up a block and ask, 'Want to build another tower?' You do not want to. Point to the message that tells me no. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-match", title: "Use a stop message: match them up",
@@ -634,10 +634,10 @@ const activities: Activity[] = [
     prompt: "You press all done on your device while we are playing peekaboo. What should your partner do right away?",
     choices: kChoices(["Play one more round of peekaboo","Put the blanket down and stop the game","Ask you to say it with your voice instead"], 1),
   }, [
-    "You press all done on your device while we are playing peekaboo. One step at a time: I show one, then you try one.",
-    "You press all done on your device while we are playing peekaboo. Point to it or say one word.",
-    "You press all done on your device while we are playing peekaboo. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, you press all done on your device while we are playing peekaboo. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You press all done on your device while we are playing peekaboo. What should your partner do right away? One step at a time: I show one, then you try one.",
+    "You press all done on your device while we are playing peekaboo. What should your partner do right away? Point to it or say one word.",
+    "You press all done on your device while we are playing peekaboo. What should your partner do right away? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, you press all done on your device while we are playing peekaboo. What should your partner do right away? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-reteach", title: "Use a stop message: another way in",
@@ -645,10 +645,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-refuse-with-words","steps"],
     prompt: "Let's practice with something easy to stop: a feather tickling your hand. I hold the feather. Before we start, you touch the stop symbol just to show me, and I pull the feather away. See? Stop makes my hand move. Now the feather tickles, tickle, tickle. Whenever you are ready, touch stop, or sign it, or press it on your device. I stop the very second you do. We try it three times so you can feel it working. Then you choose another game from the bin, and you tell me when it is all done.",
   }, [
-    "Let's practice with something easy to stop: a feather tickling your hand. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice with something easy to stop: a feather tickling your hand. Watch and listen; point to what I name.",
-    "Let's practice with something easy to stop: a feather tickling your hand. Watch the picture; point to or look at what I name.",
-    "show it with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice with something easy to stop: a feather tickling your hand. I hold the feather. Before we start, you touch the stop symbol just to show me, and I pull the feather away. See? Stop makes my hand move. Now the feather tickles, tickle, tickle. Whenever you are ready, touch stop, or sign it, or press it on your device. I stop the very second you do. We try it three times so you can feel it working. Then you choose another game from the bin, and you tell me when it is all done. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice with something easy to stop: a feather tickling your hand. I hold the feather. Before we start, you touch the stop symbol just to show me, and I pull the feather away. See? Stop makes my hand move. Now the feather tickles, tickle, tickle. Whenever you are ready, touch stop, or sign it, or press it on your device. I stop the very second you do. We try it three times so you can feel it working. Then you choose another game from the bin, and you tell me when it is all done. Watch and listen; point to what I name.",
+    "Let's practice with something easy to stop: a feather tickling your hand. I hold the feather. Before we start, you touch the stop symbol just to show me, and I pull the feather away. See? Stop makes my hand move. Now the feather tickles, tickle, tickle. Whenever you are ready, touch stop, or sign it, or press it on your device. I stop the very second you do. We try it three times so you can feel it working. Then you choose another game from the bin, and you tell me when it is all done. Watch the picture; point to or look at what I name.",
+    "show it with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice with something easy to stop: a feather tickling your hand. I hold the feather. Before we start, you touch the stop symbol just to show me, and I pull the feather away. See? Stop makes my hand move. Now the feather tickles, tickle, tickle. Whenever you are ready, touch stop, or sign it, or press it on your device. I stop the very second you do. We try it three times so you can feel it working. Then you choose another game from the bin, and you tell me when it is all done.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-transfer", title: "Use a stop message: at the swing set",
@@ -658,10 +658,10 @@ const activities: Activity[] = [
     prompt: "At the swing set a friend is pushing your swing and you want it to end. There is no symbol strip here. Which message tells your friend to stop?",
     choices: kChoices(["Smile and keep swinging quietly","Sign stop with your hand or press stop on your device","Hold up the more sign"], 1),
   }, [
-    "At the swing set a friend is pushing your swing and you want it to end. One step at a time: I show one, then you try one.",
-    "At the swing set a friend is pushing your swing and you want it to end. Point to it or say one word.",
-    "At the swing set a friend is pushing your swing and you want it to end. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, at the swing set a friend is pushing your swing and you want it to end. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the swing set a friend is pushing your swing and you want it to end. There is no symbol strip here. Which message tells your friend to stop? One step at a time: I show one, then you try one.",
+    "At the swing set a friend is pushing your swing and you want it to end. There is no symbol strip here. Which message tells your friend to stop? Point to it or say one word.",
+    "At the swing set a friend is pushing your swing and you want it to end. There is no symbol strip here. Which message tells your friend to stop? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, at the swing set a friend is pushing your swing and you want it to end. There is no symbol strip here. Which message tells your friend to stop? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-refuse-with-words-show", title: "Use a stop message: show what you know",
@@ -671,10 +671,10 @@ const activities: Activity[] = [
     choices: kChoices(["Stop, no, or all done, by symbol, sign or device","Pointing at the toy bin","Asking for more turns"], 0),
     rubric: kRubric("used a stop, no or all-done symbol, sign or device message to refuse or end one offered action in a chosen play routine, and the partner honored it", "Turns away or waits during the offered action without using a stop, no or all-done message.", "Uses a stop or all-done message after the adult taps the symbol strip or models the sign.", "Uses stop, no or all done on their own during the game and the partner ends the action at once."),
   }, [
-    "Choose a play routine you like from the bin. One step at a time: I show one, then you try one.",
-    "Choose a play routine you like from the bin. Point to it or say one word.",
-    "Choose a play routine you like from the bin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, choose a play routine you like from the bin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose a play routine you like from the bin. During the game, show the message that ends it when you want it to end. Which message finishes the game? One step at a time: I show one, then you try one.",
+    "Choose a play routine you like from the bin. During the game, show the message that ends it when you want it to end. Which message finishes the game? Point to it or say one word.",
+    "Choose a play routine you like from the bin. During the game, show the message that ends it when you want it to end. Which message finishes the game? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the stop, no and all-done symbols on a strip, a tickle puppet, a feather and a bin of play choices on the table, choose a play routine you like from the bin. During the game, show the message that ends it when you want it to end. Which message finishes the game? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-instruction", title: "Match pictures with the same first sound: watch and listen",
@@ -682,10 +682,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-sort-beginning-sounds","steps"],
     prompt: "Some words begin the same way. Listen: sun, sock. Both start with sss. Now listen: moon, mop. Both start with mmm. Here are two hoops on the carpet. I put the sun picture in the first hoop and say sss. I put the moon picture in the second hoop and say mmm. Then I pick up the sock. Sss, sock. It begins like sun, so it goes in the sun hoop. I pick up the mop. Mmm, mop. It begins like moon, so it goes in the moon hoop. Four pictures, two hoops, each hoop full of words that start the same way. You can hand me each picture, point to its hoop, or choose the hoop on your device.",
   }, [
-    "Some words begin the same way. One idea at a time: I show one example, then we look at it again together.",
-    "Some words begin the same way. Watch and listen; point to what I name.",
-    "Some words begin the same way. Watch the picture; point to or look at what I name.",
-    "show it with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some words begin the same way. Listen: sun, sock. Both start with sss. Now listen: moon, mop. Both start with mmm. Here are two hoops on the carpet. I put the sun picture in the first hoop and say sss. I put the moon picture in the second hoop and say mmm. Then I pick up the sock. Sss, sock. It begins like sun, so it goes in the sun hoop. I pick up the mop. Mmm, mop. It begins like moon, so it goes in the moon hoop. Four pictures, two hoops, each hoop full of words that start the same way. You can hand me each picture, point to its hoop, or choose the hoop on your device. One idea at a time: I show one example, then we look at it again together.",
+    "Some words begin the same way. Listen: sun, sock. Both start with sss. Now listen: moon, mop. Both start with mmm. Here are two hoops on the carpet. I put the sun picture in the first hoop and say sss. I put the moon picture in the second hoop and say mmm. Then I pick up the sock. Sss, sock. It begins like sun, so it goes in the sun hoop. I pick up the mop. Mmm, mop. It begins like moon, so it goes in the moon hoop. Four pictures, two hoops, each hoop full of words that start the same way. You can hand me each picture, point to its hoop, or choose the hoop on your device. Watch and listen; point to what I name.",
+    "Some words begin the same way. Listen: sun, sock. Both start with sss. Now listen: moon, mop. Both start with mmm. Here are two hoops on the carpet. I put the sun picture in the first hoop and say sss. I put the moon picture in the second hoop and say mmm. Then I pick up the sock. Sss, sock. It begins like sun, so it goes in the sun hoop. I pick up the mop. Mmm, mop. It begins like moon, so it goes in the moon hoop. Four pictures, two hoops, each hoop full of words that start the same way. You can hand me each picture, point to its hoop, or choose the hoop on your device. Watch the picture; point to or look at what I name.",
+    "show it with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some words begin the same way. Listen: sun, sock. Both start with sss. Now listen: moon, mop. Both start with mmm. Here are two hoops on the carpet. I put the sun picture in the first hoop and say sss. I put the moon picture in the second hoop and say mmm. Then I pick up the sock. Sss, sock. It begins like sun, so it goes in the sun hoop. I pick up the mop. Mmm, mop. It begins like moon, so it goes in the moon hoop. Four pictures, two hoops, each hoop full of words that start the same way. You can hand me each picture, point to its hoop, or choose the hoop on your device.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-guided", title: "Match pictures with the same first sound: try it together",
@@ -694,10 +694,10 @@ const activities: Activity[] = [
     prompt: "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? Hint: Listen to sun and sock one after the other. Do they start the same way?.",
     choices: kChoices(["The sun hoop, because sock starts with sss","The moon hoop, because sock starts with mmm","Neither hoop, it stays on the carpet"], 0),
   }, [
-    "The sun is in the first hoop and the moon is in the second hoop. One step at a time: I show one, then you try one.",
-    "The sun is in the first hoop and the moon is in the second hoop. Point to it or say one word.",
-    "The sun is in the first hoop and the moon is in the second hoop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, the sun is in the first hoop and the moon is in the second hoop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? One step at a time: I show one, then you try one.",
+    "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? Point to it or say one word.",
+    "The sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, the sun is in the first hoop and the moon is in the second hoop. Here is a picture of a sock. Listen: sss, sock. Which hoop does the sock go in? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-independent", title: "Match pictures with the same first sound: your turn",
@@ -706,10 +706,10 @@ const activities: Activity[] = [
     prompt: "Now the hoops have a bus and a pig. I show you four pictures: bear, pan, ball, pie. Which cards belong together with the bus?",
     choices: kChoices(["Pan and pie","Bear and ball","Pig and pan"], 1),
   }, [
-    "Now the hoops have a bus and a pig. One step at a time: I show one, then you try one.",
-    "Now the hoops have a bus and a pig. Point to it or say one word.",
-    "Now the hoops have a bus and a pig. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, now the hoops have a bus and a pig. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the hoops have a bus and a pig. I show you four pictures: bear, pan, ball, pie. Which cards belong together with the bus? One step at a time: I show one, then you try one.",
+    "Now the hoops have a bus and a pig. I show you four pictures: bear, pan, ball, pie. Which cards belong together with the bus? Point to it or say one word.",
+    "Now the hoops have a bus and a pig. I show you four pictures: bear, pan, ball, pie. Which cards belong together with the bus? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, now the hoops have a bus and a pig. I show you four pictures: bear, pan, ball, pie. Which cards belong together with the bus? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-match", title: "Match pictures with the same first sound: match them up",
@@ -735,10 +735,10 @@ const activities: Activity[] = [
     prompt: "A friend put the picture of a pan into the bus hoop. Listen: buh, bus. Puh, pan. What do you notice?",
     choices: kChoices(["Pan belongs with bus, they start the same","Pan starts a different way, it belongs in the pig hoop","Pan does not start with any sound"], 1),
   }, [
-    "A friend put the picture of a pan into the bus hoop. One step at a time: I show one, then you try one.",
-    "A friend put the picture of a pan into the bus hoop. Point to it or say one word.",
-    "A friend put the picture of a pan into the bus hoop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, a friend put the picture of a pan into the bus hoop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend put the picture of a pan into the bus hoop. Listen: buh, bus. Puh, pan. What do you notice? One step at a time: I show one, then you try one.",
+    "A friend put the picture of a pan into the bus hoop. Listen: buh, bus. Puh, pan. What do you notice? Point to it or say one word.",
+    "A friend put the picture of a pan into the bus hoop. Listen: buh, bus. Puh, pan. What do you notice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, a friend put the picture of a pan into the bus hoop. Listen: buh, bus. Puh, pan. What do you notice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-reteach", title: "Match pictures with the same first sound: another way in",
@@ -746,10 +746,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-sort-beginning-sounds","steps"],
     prompt: "Let's use just two pictures and the bell. Here is the sun. I say sss and ring the bell for the sun hoop. Here is the moon. I say mmm and ring the bell for the moon hoop. Now one new picture, a sock. I say sss, sock very slowly and stretch the first sound: sssss. Does sssss match sun or moon? You point. I ring the bell for the hoop you pick and we look at sun and sock side by side. Next the mop: mmmmop. Point again. One picture at a time, one stretched sound at a time, until all four are in a hoop.",
   }, [
-    "Let's use just two pictures and the bell. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use just two pictures and the bell. Watch and listen; point to what I name.",
-    "Let's use just two pictures and the bell. Watch the picture; point to or look at what I name.",
-    "show it with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use just two pictures and the bell. Here is the sun. I say sss and ring the bell for the sun hoop. Here is the moon. I say mmm and ring the bell for the moon hoop. Now one new picture, a sock. I say sss, sock very slowly and stretch the first sound: sssss. Does sssss match sun or moon? You point. I ring the bell for the hoop you pick and we look at sun and sock side by side. Next the mop: mmmmop. Point again. One picture at a time, one stretched sound at a time, until all four are in a hoop. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use just two pictures and the bell. Here is the sun. I say sss and ring the bell for the sun hoop. Here is the moon. I say mmm and ring the bell for the moon hoop. Now one new picture, a sock. I say sss, sock very slowly and stretch the first sound: sssss. Does sssss match sun or moon? You point. I ring the bell for the hoop you pick and we look at sun and sock side by side. Next the mop: mmmmop. Point again. One picture at a time, one stretched sound at a time, until all four are in a hoop. Watch and listen; point to what I name.",
+    "Let's use just two pictures and the bell. Here is the sun. I say sss and ring the bell for the sun hoop. Here is the moon. I say mmm and ring the bell for the moon hoop. Now one new picture, a sock. I say sss, sock very slowly and stretch the first sound: sssss. Does sssss match sun or moon? You point. I ring the bell for the hoop you pick and we look at sun and sock side by side. Next the mop: mmmmop. Point again. One picture at a time, one stretched sound at a time, until all four are in a hoop. Watch the picture; point to or look at what I name.",
+    "show it with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use just two pictures and the bell. Here is the sun. I say sss and ring the bell for the sun hoop. Here is the moon. I say mmm and ring the bell for the moon hoop. Now one new picture, a sock. I say sss, sock very slowly and stretch the first sound: sssss. Does sssss match sun or moon? You point. I ring the bell for the hoop you pick and we look at sun and sock side by side. Next the mop: mmmmop. Point again. One picture at a time, one stretched sound at a time, until all four are in a hoop.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-transfer", title: "Match pictures with the same first sound: at the toy shelf",
@@ -759,10 +759,10 @@ const activities: Activity[] = [
     prompt: "At the toy shelf we sort real toys instead of cards. I hold up a car and a doll for the two hoops. Then I hand you a cup and a duck. Which toy goes with the car?",
     choices: kChoices(["The duck, because duck and car sound alike at the start","The cup, because cup and car both start with k","Both toys go with the doll"], 1),
   }, [
-    "At the toy shelf we sort real toys instead of cards. One step at a time: I show one, then you try one.",
-    "At the toy shelf we sort real toys instead of cards. Point to it or say one word.",
-    "At the toy shelf we sort real toys instead of cards. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, at the toy shelf we sort real toys instead of cards. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the toy shelf we sort real toys instead of cards. I hold up a car and a doll for the two hoops. Then I hand you a cup and a duck. Which toy goes with the car? One step at a time: I show one, then you try one.",
+    "At the toy shelf we sort real toys instead of cards. I hold up a car and a doll for the two hoops. Then I hand you a cup and a duck. Which toy goes with the car? Point to it or say one word.",
+    "At the toy shelf we sort real toys instead of cards. I hold up a car and a doll for the two hoops. Then I hand you a cup and a duck. Which toy goes with the car? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, at the toy shelf we sort real toys instead of cards. I hold up a car and a doll for the two hoops. Then I hand you a cup and a duck. Which toy goes with the car? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-beginning-sounds-show", title: "Match pictures with the same first sound: show what you know",
@@ -772,10 +772,10 @@ const activities: Activity[] = [
     choices: kChoices(["Fish with tent, fan with tie","Fish with fan, tent with tie","All four pictures in one hoop"], 1),
     rubric: kRubric("sorted four pictures into two groups by their first sound, using spoken or accessible sound models, by pointing, matching or AAC", "Places pictures in hoops by color or by preference, or puts all four in one hoop.", "Sorts two pictures correctly and places the other two after the adult stretches the first sound of each word.", "Sorts all four pictures into the two correct hoops after hearing each name once, with no stretched model."),
   }, [
-    "Here are four new pictures: fish, fan, tent, tie. One step at a time: I show one, then you try one.",
-    "Here are four new pictures: fish, fan, tent, tie. Point to it or say one word.",
-    "Here are four new pictures: fish, fan, tent, tie. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, here are four new pictures: fish, fan, tent, tie. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are four new pictures: fish, fan, tent, tie. I say each name. Sort them into two hoops so the words in each hoop start the same way. Which sort is right? One step at a time: I show one, then you try one.",
+    "Here are four new pictures: fish, fan, tent, tie. I say each name. Sort them into two hoops so the words in each hoop start the same way. Which sort is right? Point to it or say one word.",
+    "Here are four new pictures: fish, fan, tent, tie. I say each name. Sort them into two hoops so the words in each hoop start the same way. Which sort is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two sorting hoops, picture cards for sun, sock, moon, mop, bus, bear, pig and pan, and a sound bell on the table, here are four new pictures: fish, fan, tent, tie. I say each name. Sort them into two hoops so the words in each hoop start the same way. Which sort is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-instruction", title: "Pick a comfortable way to use my voice: watch and listen",
@@ -783,10 +783,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-sort-voice-habits","steps"],
     prompt: "Our voice is like a muscle, and it can get tired. Look at this picture: a child at a loud birthday party has been shouting over the music for a long time, and now her throat feels scratchy. She has choices. She can take a sip of water. She can take a quiet break in a calmer corner. She can walk over to a friend and wave instead of shouting across the room. Shouting more and more would make her throat even more tired. Here are the choice cards: water, quiet break, wave and walk. When I show a picture, you point to a choice that helps the voice feel better. Sometimes more than one choice is a good one.",
   }, [
-    "Our voice is like a muscle, and it can get tired. One idea at a time: I show one example, then we look at it again together.",
-    "Our voice is like a muscle, and it can get tired. Watch and listen; point to what I name.",
-    "Our voice is like a muscle, and it can get tired. Watch the picture; point to or look at what I name.",
-    "show it with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our voice is like a muscle, and it can get tired. Look at this picture: a child at a loud birthday party has been shouting over the music for a long time, and now her throat feels scratchy. She has choices. She can take a sip of water. She can take a quiet break in a calmer corner. She can walk over to a friend and wave instead of shouting across the room. Shouting more and more would make her throat even more tired. Here are the choice cards: water, quiet break, wave and walk. When I show a picture, you point to a choice that helps the voice feel better. Sometimes more than one choice is a good one. One idea at a time: I show one example, then we look at it again together.",
+    "Our voice is like a muscle, and it can get tired. Look at this picture: a child at a loud birthday party has been shouting over the music for a long time, and now her throat feels scratchy. She has choices. She can take a sip of water. She can take a quiet break in a calmer corner. She can walk over to a friend and wave instead of shouting across the room. Shouting more and more would make her throat even more tired. Here are the choice cards: water, quiet break, wave and walk. When I show a picture, you point to a choice that helps the voice feel better. Sometimes more than one choice is a good one. Watch and listen; point to what I name.",
+    "Our voice is like a muscle, and it can get tired. Look at this picture: a child at a loud birthday party has been shouting over the music for a long time, and now her throat feels scratchy. She has choices. She can take a sip of water. She can take a quiet break in a calmer corner. She can walk over to a friend and wave instead of shouting across the room. Shouting more and more would make her throat even more tired. Here are the choice cards: water, quiet break, wave and walk. When I show a picture, you point to a choice that helps the voice feel better. Sometimes more than one choice is a good one. Watch the picture; point to or look at what I name.",
+    "show it with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our voice is like a muscle, and it can get tired. Look at this picture: a child at a loud birthday party has been shouting over the music for a long time, and now her throat feels scratchy. She has choices. She can take a sip of water. She can take a quiet break in a calmer corner. She can walk over to a friend and wave instead of shouting across the room. Shouting more and more would make her throat even more tired. Here are the choice cards: water, quiet break, wave and walk. When I show a picture, you point to a choice that helps the voice feel better. Sometimes more than one choice is a good one.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-guided", title: "Pick a comfortable way to use my voice: try it together",
@@ -795,10 +795,10 @@ const activities: Activity[] = [
     prompt: "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. His water bottle is right beside him. Which card is a helpful choice for his voice? Hint: Look at what is sitting next to him. Water helps a tired throat.",
     choices: kChoices(["Yell even louder so everyone hears","Take a sip from the water bottle","Hold his breath for a long time"], 1),
   }, [
-    "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. One step at a time: I show one, then you try one.",
-    "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. Point to it or say one word.",
-    "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, in this picture, a boy has been yelling across the playground for a long time and his throat hurts. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. His water bottle is right beside him. Which card is a helpful choice for his voice? One step at a time: I show one, then you try one.",
+    "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. His water bottle is right beside him. Which card is a helpful choice for his voice? Point to it or say one word.",
+    "In this picture, a boy has been yelling across the playground for a long time and his throat hurts. His water bottle is right beside him. Which card is a helpful choice for his voice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, in this picture, a boy has been yelling across the playground for a long time and his throat hurts. His water bottle is right beside him. Which card is a helpful choice for his voice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-independent", title: "Pick a comfortable way to use my voice: your turn",
@@ -807,10 +807,10 @@ const activities: Activity[] = [
     prompt: "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Which choice keeps her voice comfortable?",
     choices: kChoices(["Shout the message over and over until the friend hears","Walk over to the friend and show the drawing up close","Scream once very loudly"], 1),
   }, [
-    "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. One step at a time: I show one, then you try one.",
-    "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Point to it or say one word.",
-    "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, in this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Which choice keeps her voice comfortable? One step at a time: I show one, then you try one.",
+    "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Which choice keeps her voice comfortable? Point to it or say one word.",
+    "In this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Which choice keeps her voice comfortable? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, in this picture, the classroom is noisy and a girl wants to tell her friend across the room about her drawing. Which choice keeps her voice comfortable? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-match", title: "Pick a comfortable way to use my voice: match them up",
@@ -836,10 +836,10 @@ const activities: Activity[] = [
     prompt: "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. He wants to cheer again. What is a comfortable choice?",
     choices: kChoices(["Clap and wave his arms for the next goal","Cheer louder than before","Cheer in a whisper and then a yell"], 0),
   }, [
-    "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. One step at a time: I show one, then you try one.",
-    "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. Point to it or say one word.",
-    "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, at the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. He wants to cheer again. What is a comfortable choice? One step at a time: I show one, then you try one.",
+    "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. He wants to cheer again. What is a comfortable choice? Point to it or say one word.",
+    "At the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. He wants to cheer again. What is a comfortable choice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, at the soccer game, Echo the puppet has cheered for every goal and now his voice is getting croaky. He wants to cheer again. What is a comfortable choice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-reteach", title: "Pick a comfortable way to use my voice: another way in",
@@ -847,10 +847,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-sort-voice-habits","steps"],
     prompt: "Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now rest your hands in your lap. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture.",
   }, [
-    "Let's feel it in our own hands first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel it in our own hands first. Watch and listen; point to what I name.",
-    "Let's feel it in our own hands first. Watch the picture; point to or look at what I name.",
-    "show it with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now rest your hands in your lap. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now rest your hands in your lap. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture. Watch and listen; point to what I name.",
+    "Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now rest your hands in your lap. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture. Watch the picture; point to or look at what I name.",
+    "show it with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel it in our own hands first. Rub your hands together hard, over and over. Do they feel warm and a bit tired? That is what a lot of yelling does to the voice. Now rest your hands in your lap. Ahh, a break. Put your hands around a cool cup of water. That feels good. Voices like the same things: a rest and a drink. Look at just one picture: a girl shouting at a parade. Here are two cards, more yelling and sip of water. Point to the one that helps her voice. Now you pick the card for the next picture.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-transfer", title: "Pick a comfortable way to use my voice: in the gym",
@@ -860,10 +860,10 @@ const activities: Activity[] = [
     prompt: "In the gym the music is loud and the class is cheering. Your friend across the gym did not hear you. Which choice is kind to your voice?",
     choices: kChoices(["Keep yelling until the song ends","Sign or gesture to your friend, or wait and tell them when the music stops","Scream the message one big time"], 1),
   }, [
-    "In the gym the music is loud and the class is cheering. One step at a time: I show one, then you try one.",
-    "In the gym the music is loud and the class is cheering. Point to it or say one word.",
-    "In the gym the music is loud and the class is cheering. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, in the gym the music is loud and the class is cheering. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the gym the music is loud and the class is cheering. Your friend across the gym did not hear you. Which choice is kind to your voice? One step at a time: I show one, then you try one.",
+    "In the gym the music is loud and the class is cheering. Your friend across the gym did not hear you. Which choice is kind to your voice? Point to it or say one word.",
+    "In the gym the music is loud and the class is cheering. Your friend across the gym did not hear you. Which choice is kind to your voice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, in the gym the music is loud and the class is cheering. Your friend across the gym did not hear you. Which choice is kind to your voice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-sort-voice-habits-show", title: "Pick a comfortable way to use my voice: show what you know",
@@ -873,10 +873,10 @@ const activities: Activity[] = [
     choices: kChoices(["A quiet break for the hoarse child and water for the thirsty one","Louder yelling for both children","Water for one child and more shouting for the other"], 0),
     rubric: kRubric("chose a voice-friendly option such as a quiet break, water or moving closer instead of sustained yelling in illustrated situations, by pointing, signing or AAC", "Points to the yelling card for each situation, or picks a card before looking at the picture.", "Chooses a voice-friendly card for one situation and for the other after the adult names the two choices aloud.", "Chooses a voice-friendly option for each situation by pointing, signing or AAC without the choices being named."),
   }, [
-    "Here are two new situation pictures. One step at a time: I show one, then you try one.",
-    "Here are two new situation pictures. Point to it or say one word.",
-    "Here are two new situation pictures. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, here are two new situation pictures. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two new situation pictures. Point to a voice-friendly choice card for each one. Which pair of choices keeps the voice comfortable? One step at a time: I show one, then you try one.",
+    "Here are two new situation pictures. Point to a voice-friendly choice card for each one. Which pair of choices keeps the voice comfortable? Point to it or say one word.",
+    "Here are two new situation pictures. Point to a voice-friendly choice card for each one. Which pair of choices keeps the voice comfortable? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six situation pictures, a water cup card, a quiet-break card, a wave-and-walk card and a yelling card on the table, here are two new situation pictures. Point to a voice-friendly choice card for each one. Which pair of choices keeps the voice comfortable? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-instruction", title: "Choose a card for how talking felt: watch and listen",
@@ -884,10 +884,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-spot-own-bumps","steps"],
     prompt: "Talking can feel different ways, and all of them are okay. Here are three cards. The smooth road card means a word felt easy, like a car rolling along. The rocky road card means a word felt bumpy, like the car going over rocks. The cloud card means I am not sure how it felt. Watch me. I say 'My name is Echo.' Hmm, that felt smooth to me, so I touch the smooth road. Now I say a word that bumps a little: 'b-b-ball.' That felt rocky, so I touch the rocky road. Neither card is a good card or a bad card. They are just how it felt. After a turn, if you want one, you point to a card, sign it, or pick it on your device. You can pass too.",
   }, [
-    "Talking can feel different ways, and all of them are okay. One idea at a time: I show one example, then we look at it again together.",
-    "Talking can feel different ways, and all of them are okay. Watch and listen; point to what I name.",
-    "Talking can feel different ways, and all of them are okay. Watch the picture; point to or look at what I name.",
-    "show it with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Talking can feel different ways, and all of them are okay. Here are three cards. The smooth road card means a word felt easy, like a car rolling along. The rocky road card means a word felt bumpy, like the car going over rocks. The cloud card means I am not sure how it felt. Watch me. I say 'My name is Echo.' Hmm, that felt smooth to me, so I touch the smooth road. Now I say a word that bumps a little: 'b-b-ball.' That felt rocky, so I touch the rocky road. Neither card is a good card or a bad card. They are just how it felt. After a turn, if you want one, you point to a card, sign it, or pick it on your device. You can pass too. One idea at a time: I show one example, then we look at it again together.",
+    "Talking can feel different ways, and all of them are okay. Here are three cards. The smooth road card means a word felt easy, like a car rolling along. The rocky road card means a word felt bumpy, like the car going over rocks. The cloud card means I am not sure how it felt. Watch me. I say 'My name is Echo.' Hmm, that felt smooth to me, so I touch the smooth road. Now I say a word that bumps a little: 'b-b-ball.' That felt rocky, so I touch the rocky road. Neither card is a good card or a bad card. They are just how it felt. After a turn, if you want one, you point to a card, sign it, or pick it on your device. You can pass too. Watch and listen; point to what I name.",
+    "Talking can feel different ways, and all of them are okay. Here are three cards. The smooth road card means a word felt easy, like a car rolling along. The rocky road card means a word felt bumpy, like the car going over rocks. The cloud card means I am not sure how it felt. Watch me. I say 'My name is Echo.' Hmm, that felt smooth to me, so I touch the smooth road. Now I say a word that bumps a little: 'b-b-ball.' That felt rocky, so I touch the rocky road. Neither card is a good card or a bad card. They are just how it felt. After a turn, if you want one, you point to a card, sign it, or pick it on your device. You can pass too. Watch the picture; point to or look at what I name.",
+    "show it with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Talking can feel different ways, and all of them are okay. Here are three cards. The smooth road card means a word felt easy, like a car rolling along. The rocky road card means a word felt bumpy, like the car going over rocks. The cloud card means I am not sure how it felt. Watch me. I say 'My name is Echo.' Hmm, that felt smooth to me, so I touch the smooth road. Now I say a word that bumps a little: 'b-b-ball.' That felt rocky, so I touch the rocky road. Neither card is a good card or a bad card. They are just how it felt. After a turn, if you want one, you point to a card, sign it, or pick it on your device. You can pass too.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-guided", title: "Choose a card for how talking felt: try it together",
@@ -896,10 +896,10 @@ const activities: Activity[] = [
     prompt: "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? Hint: The car did not bump at all. Which road has no rocks?.",
     choices: kChoices(["The rocky road card","The smooth road card","The stop sign card"], 1),
   }, [
-    "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. One step at a time: I show one, then you try one.",
-    "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Point to it or say one word.",
-    "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, i roll the toy car across the smooth table and say the word 'sun' in one easy roll. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? One step at a time: I show one, then you try one.",
+    "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? Point to it or say one word.",
+    "I roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, i roll the toy car across the smooth table and say the word 'sun' in one easy roll. Which card shows how that word felt? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-independent", title: "Choose a card for how talking felt: your turn",
@@ -908,10 +908,10 @@ const activities: Activity[] = [
     prompt: "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to the card that matches how that word felt.",
     choices: kChoices(["The smooth road card","The cloud card","The rocky road card"], 2),
   }, [
-    "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. One step at a time: I show one, then you try one.",
-    "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to it or say one word.",
-    "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to the card that matches how that word felt. One step at a time: I show one, then you try one.",
+    "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to the card that matches how that word felt. Point to it or say one word.",
+    "Now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to the card that matches how that word felt. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, now I roll the car over some pebbles and say 'p-p-puppy' with little bumps in it. Point to the card that matches how that word felt. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-match", title: "Choose a card for how talking felt: match them up",
@@ -937,10 +937,10 @@ const activities: Activity[] = [
     prompt: "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. What is true about the cards?",
     choices: kChoices(["The rocky card is the bad one","The smooth card is the only good one","No card is good or bad, they just show how a word felt"], 2),
   }, [
-    "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. One step at a time: I show one, then you try one.",
-    "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. Point to it or say one word.",
-    "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, a friend takes a turn, picks the rocky road card, and asks if that means she did badly. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. What is true about the cards? One step at a time: I show one, then you try one.",
+    "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. What is true about the cards? Point to it or say one word.",
+    "A friend takes a turn, picks the rocky road card, and asks if that means she did badly. What is true about the cards? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, a friend takes a turn, picks the rocky road card, and asks if that means she did badly. What is true about the cards? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-reteach", title: "Choose a card for how talking felt: another way in",
@@ -948,10 +948,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-spot-own-bumps","steps"],
     prompt: "Let's drive the car first and talk second. Drive the toy car across the smooth table. Smooth. Now drive it over the bumpy book cover. Bumpy. Now put the car under the cloud card where we cannot see the road at all. Unsure. The cards are just roads, not prizes. Now I read one word from the picture book, and you drive the car to the card that matches how my word felt. Then, if you want a turn, you say or point to a word from the book, and you drive the car to a card for your word, or pass. Any road is fine.",
   }, [
-    "Let's drive the car first and talk second. One idea at a time: I show one example, then we look at it again together.",
-    "Let's drive the car first and talk second. Watch and listen; point to what I name.",
-    "Let's drive the car first and talk second. Watch the picture; point to or look at what I name.",
-    "show it with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's drive the car first and talk second. Drive the toy car across the smooth table. Smooth. Now drive it over the bumpy book cover. Bumpy. Now put the car under the cloud card where we cannot see the road at all. Unsure. The cards are just roads, not prizes. Now I read one word from the picture book, and you drive the car to the card that matches how my word felt. Then, if you want a turn, you say or point to a word from the book, and you drive the car to a card for your word, or pass. Any road is fine. One idea at a time: I show one example, then we look at it again together.",
+    "Let's drive the car first and talk second. Drive the toy car across the smooth table. Smooth. Now drive it over the bumpy book cover. Bumpy. Now put the car under the cloud card where we cannot see the road at all. Unsure. The cards are just roads, not prizes. Now I read one word from the picture book, and you drive the car to the card that matches how my word felt. Then, if you want a turn, you say or point to a word from the book, and you drive the car to a card for your word, or pass. Any road is fine. Watch and listen; point to what I name.",
+    "Let's drive the car first and talk second. Drive the toy car across the smooth table. Smooth. Now drive it over the bumpy book cover. Bumpy. Now put the car under the cloud card where we cannot see the road at all. Unsure. The cards are just roads, not prizes. Now I read one word from the picture book, and you drive the car to the card that matches how my word felt. Then, if you want a turn, you say or point to a word from the book, and you drive the car to a card for your word, or pass. Any road is fine. Watch the picture; point to or look at what I name.",
+    "show it with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's drive the car first and talk second. Drive the toy car across the smooth table. Smooth. Now drive it over the bumpy book cover. Bumpy. Now put the car under the cloud card where we cannot see the road at all. Unsure. The cards are just roads, not prizes. Now I read one word from the picture book, and you drive the car to the card that matches how my word felt. Then, if you want a turn, you say or point to a word from the book, and you drive the car to a card for your word, or pass. Any road is fine.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-transfer", title: "Choose a card for how talking felt: during circle time",
@@ -961,10 +961,10 @@ const activities: Activity[] = [
     prompt: "During circle time you share one word about the weather, or hear a friend share. Afterward the teacher holds up the three cards. What do you do with them?",
     choices: kChoices(["Point to the card that shows how the word felt, or pass","Point to the smooth card because it is the best one","Give the cards back because sharing is over"], 0),
   }, [
-    "During circle time you share one word about the weather, or hear a friend share. One step at a time: I show one, then you try one.",
-    "During circle time you share one word about the weather, or hear a friend share. Point to it or say one word.",
-    "During circle time you share one word about the weather, or hear a friend share. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, during circle time you share one word about the weather, or hear a friend share. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "During circle time you share one word about the weather, or hear a friend share. Afterward the teacher holds up the three cards. What do you do with them? One step at a time: I show one, then you try one.",
+    "During circle time you share one word about the weather, or hear a friend share. Afterward the teacher holds up the three cards. What do you do with them? Point to it or say one word.",
+    "During circle time you share one word about the weather, or hear a friend share. Afterward the teacher holds up the three cards. What do you do with them? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, during circle time you share one word about the weather, or hear a friend share. Afterward the teacher holds up the three cards. What do you do with them? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-spot-own-bumps-show", title: "Choose a card for how talking felt: show what you know",
@@ -974,10 +974,10 @@ const activities: Activity[] = [
     choices: kChoices(["Smooth, rocky, cloud, or passing","Only the smooth road card","Only the rocky road card"], 0),
     rubric: kRubric("selected an easy, bumpy or unsure card after a voluntary turn or a model, by pointing, signing or AAC, without treating any card as a good or bad score", "Does not choose a card or pass after the turn, or always reaches for the smooth card no matter what was modeled.", "Chooses a card after the adult names the three choices and reminds them that no card is a score.", "Chooses a card or passes on their own after the turn, and shows by a calm choice that the card is not a grade."),
   }, [
-    "Take a turn if you like, or listen to my word. One step at a time: I show one, then you try one.",
-    "Take a turn if you like, or listen to my word. Point to it or say one word.",
-    "Take a turn if you like, or listen to my word. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, take a turn if you like, or listen to my word. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Take a turn if you like, or listen to my word. Then choose a card for how it felt. Which choices are all allowed? One step at a time: I show one, then you try one.",
+    "Take a turn if you like, or listen to my word. Then choose a card for how it felt. Which choices are all allowed? Point to it or say one word.",
+    "Take a turn if you like, or listen to my word. Then choose a card for how it felt. Which choices are all allowed? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three feeling-cards (smooth road for easy, rocky road for bumpy, cloud for unsure), a toy car and a picture book on the table, take a turn if you like, or listen to my word. Then choose a card for how it felt. Which choices are all allowed? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-instruction", title: "Put an action and an item together: watch and listen",
@@ -985,10 +985,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-two-symbol-messages","steps"],
     prompt: "Two symbols together make a clearer message than one. Here is my message strip with two empty slots. The first slot is for a general word, like want, more or go. The second slot is for an item or action, like bubbles or ball. Watch. I want the bubbles. I put want in the first slot and bubbles in the second slot: want bubbles. I show it to my partner. She reads it and hands me the bubbles. Then I check: did I get what I asked for? Yes, bubbles! If she handed me the ball instead, my message did not land, and I could show the strip again or fix the second symbol. Two symbols, then check what the partner does.",
   }, [
-    "Two symbols together make a clearer message than one. One idea at a time: I show one example, then we look at it again together.",
-    "Two symbols together make a clearer message than one. Watch and listen; point to what I name.",
-    "Two symbols together make a clearer message than one. Watch the picture; point to or look at what I name.",
-    "show it with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Two symbols together make a clearer message than one. Here is my message strip with two empty slots. The first slot is for a general word, like want, more or go. The second slot is for an item or action, like bubbles or ball. Watch. I want the bubbles. I put want in the first slot and bubbles in the second slot: want bubbles. I show it to my partner. She reads it and hands me the bubbles. Then I check: did I get what I asked for? Yes, bubbles! If she handed me the ball instead, my message did not land, and I could show the strip again or fix the second symbol. Two symbols, then check what the partner does. One idea at a time: I show one example, then we look at it again together.",
+    "Two symbols together make a clearer message than one. Here is my message strip with two empty slots. The first slot is for a general word, like want, more or go. The second slot is for an item or action, like bubbles or ball. Watch. I want the bubbles. I put want in the first slot and bubbles in the second slot: want bubbles. I show it to my partner. She reads it and hands me the bubbles. Then I check: did I get what I asked for? Yes, bubbles! If she handed me the ball instead, my message did not land, and I could show the strip again or fix the second symbol. Two symbols, then check what the partner does. Watch and listen; point to what I name.",
+    "Two symbols together make a clearer message than one. Here is my message strip with two empty slots. The first slot is for a general word, like want, more or go. The second slot is for an item or action, like bubbles or ball. Watch. I want the bubbles. I put want in the first slot and bubbles in the second slot: want bubbles. I show it to my partner. She reads it and hands me the bubbles. Then I check: did I get what I asked for? Yes, bubbles! If she handed me the ball instead, my message did not land, and I could show the strip again or fix the second symbol. Two symbols, then check what the partner does. Watch the picture; point to or look at what I name.",
+    "show it with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Two symbols together make a clearer message than one. Here is my message strip with two empty slots. The first slot is for a general word, like want, more or go. The second slot is for an item or action, like bubbles or ball. Watch. I want the bubbles. I put want in the first slot and bubbles in the second slot: want bubbles. I show it to my partner. She reads it and hands me the bubbles. Then I check: did I get what I asked for? Yes, bubbles! If she handed me the ball instead, my message did not land, and I could show the strip again or fix the second symbol. Two symbols, then check what the partner does.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-guided", title: "Put an action and an item together: try it together",
@@ -997,10 +997,10 @@ const activities: Activity[] = [
     prompt: "You want the train from the basket. The first slot already says want. Which symbol goes in the second slot? Hint: Look in the basket for the toy you want and find its matching symbol.",
     choices: kChoices(["The train symbol","The bubbles symbol","The more symbol"], 0),
   }, [
-    "You want the train from the basket. One step at a time: I show one, then you try one.",
-    "You want the train from the basket. Point to it or say one word.",
-    "You want the train from the basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, you want the train from the basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want the train from the basket. The first slot already says want. Which symbol goes in the second slot? One step at a time: I show one, then you try one.",
+    "You want the train from the basket. The first slot already says want. Which symbol goes in the second slot? Point to it or say one word.",
+    "You want the train from the basket. The first slot already says want. Which symbol goes in the second slot? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, you want the train from the basket. The first slot already says want. Which symbol goes in the second slot? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-independent", title: "Put an action and an item together: your turn",
@@ -1009,10 +1009,10 @@ const activities: Activity[] = [
     prompt: "Here is a two-symbol strip that says more plus ball. Your partner reads it and hands you a book. Did the partner do what the message asked?",
     choices: kChoices(["Yes, the book is what more ball means","No, the message asked for the ball, not the book","Yes, any toy counts"], 1),
   }, [
-    "Here is a two-symbol strip that says more plus ball. One step at a time: I show one, then you try one.",
-    "Here is a two-symbol strip that says more plus ball. Point to it or say one word.",
-    "Here is a two-symbol strip that says more plus ball. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, here is a two-symbol strip that says more plus ball. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a two-symbol strip that says more plus ball. Your partner reads it and hands you a book. Did the partner do what the message asked? One step at a time: I show one, then you try one.",
+    "Here is a two-symbol strip that says more plus ball. Your partner reads it and hands you a book. Did the partner do what the message asked? Point to it or say one word.",
+    "Here is a two-symbol strip that says more plus ball. Your partner reads it and hands you a book. Did the partner do what the message asked? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, here is a two-symbol strip that says more plus ball. Your partner reads it and hands you a book. Did the partner do what the message asked? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-match", title: "Put an action and an item together: match them up",
@@ -1038,10 +1038,10 @@ const activities: Activity[] = [
     prompt: "You want your partner to roll the ball again. Which two symbols make that message?",
     choices: kChoices(["Want and book","More and ball","Go and bubbles"], 1),
   }, [
-    "You want your partner to roll the ball again. One step at a time: I show one, then you try one.",
-    "You want your partner to roll the ball again. Point to it or say one word.",
-    "You want your partner to roll the ball again. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, you want your partner to roll the ball again. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want your partner to roll the ball again. Which two symbols make that message? One step at a time: I show one, then you try one.",
+    "You want your partner to roll the ball again. Which two symbols make that message? Point to it or say one word.",
+    "You want your partner to roll the ball again. Which two symbols make that message? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, you want your partner to roll the ball again. Which two symbols make that message? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-reteach", title: "Put an action and an item together: another way in",
@@ -1049,10 +1049,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-two-symbol-messages","steps"],
     prompt: "Let's build the message with real objects first. Put the ball itself on the second slot of the strip, right on the paper. Now the first slot needs a general word. I hold up want, more and go. You want the ball to roll again, so more fits: more ball. Show the strip to me. I roll the ball. Did the ball roll? Yes, the message worked. Now swap the real ball for the ball symbol so the strip is all symbols: more ball. Show it again. I roll the ball again. Now you choose a toy from the basket and build your own two-symbol message, and we check what I do.",
   }, [
-    "Let's build the message with real objects first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the message with real objects first. Watch and listen; point to what I name.",
-    "Let's build the message with real objects first. Watch the picture; point to or look at what I name.",
-    "show it with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the message with real objects first. Put the ball itself on the second slot of the strip, right on the paper. Now the first slot needs a general word. I hold up want, more and go. You want the ball to roll again, so more fits: more ball. Show the strip to me. I roll the ball. Did the ball roll? Yes, the message worked. Now swap the real ball for the ball symbol so the strip is all symbols: more ball. Show it again. I roll the ball again. Now you choose a toy from the basket and build your own two-symbol message, and we check what I do. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the message with real objects first. Put the ball itself on the second slot of the strip, right on the paper. Now the first slot needs a general word. I hold up want, more and go. You want the ball to roll again, so more fits: more ball. Show the strip to me. I roll the ball. Did the ball roll? Yes, the message worked. Now swap the real ball for the ball symbol so the strip is all symbols: more ball. Show it again. I roll the ball again. Now you choose a toy from the basket and build your own two-symbol message, and we check what I do. Watch and listen; point to what I name.",
+    "Let's build the message with real objects first. Put the ball itself on the second slot of the strip, right on the paper. Now the first slot needs a general word. I hold up want, more and go. You want the ball to roll again, so more fits: more ball. Show the strip to me. I roll the ball. Did the ball roll? Yes, the message worked. Now swap the real ball for the ball symbol so the strip is all symbols: more ball. Show it again. I roll the ball again. Now you choose a toy from the basket and build your own two-symbol message, and we check what I do. Watch the picture; point to or look at what I name.",
+    "show it with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the message with real objects first. Put the ball itself on the second slot of the strip, right on the paper. Now the first slot needs a general word. I hold up want, more and go. You want the ball to roll again, so more fits: more ball. Show the strip to me. I roll the ball. Did the ball roll? Yes, the message worked. Now swap the real ball for the ball symbol so the strip is all symbols: more ball. Show it again. I roll the ball again. Now you choose a toy from the basket and build your own two-symbol message, and we check what I do.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-transfer", title: "Put an action and an item together: at the water table",
@@ -1062,10 +1062,10 @@ const activities: Activity[] = [
     prompt: "At the water table you want your partner to pour more water into your cup. Which two-symbol message says that?",
     choices: kChoices(["More and water","Stop and cup","Want and bubbles"], 0),
   }, [
-    "At the water table you want your partner to pour more water into your cup. One step at a time: I show one, then you try one.",
-    "At the water table you want your partner to pour more water into your cup. Point to it or say one word.",
-    "At the water table you want your partner to pour more water into your cup. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, at the water table you want your partner to pour more water into your cup. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the water table you want your partner to pour more water into your cup. Which two-symbol message says that? One step at a time: I show one, then you try one.",
+    "At the water table you want your partner to pour more water into your cup. Which two-symbol message says that? Point to it or say one word.",
+    "At the water table you want your partner to pour more water into your cup. Which two-symbol message says that? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, at the water table you want your partner to pour more water into your cup. Which two-symbol message says that? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-two-symbol-messages-show", title: "Put an action and an item together: show what you know",
@@ -1075,10 +1075,10 @@ const activities: Activity[] = [
     choices: kChoices(["The partner gives or does exactly what the two symbols said","The partner picks a different toy","The partner puts the strip away"], 0),
     rubric: kRubric("built one two-symbol AAC request with a general word plus an item or action and checked whether the partner acted on the intended request", "Selects a single symbol or reaches for the toy directly, without pairing a general word with an item.", "Builds the two-symbol message after the adult points to the empty slot, or builds it but does not look to see what the partner does.", "Builds the two-symbol message on their own, shows it, and watches or signals whether the partner's action matched the request."),
   }, [
-    "Choose something from the basket you really want. One step at a time: I show one, then you try one.",
-    "Choose something from the basket you really want. Point to it or say one word.",
-    "Choose something from the basket you really want. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, choose something from the basket you really want. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose something from the basket you really want. Build a two-symbol message on the strip, show it to your partner, and watch what happens. Which result means the message landed? One step at a time: I show one, then you try one.",
+    "Choose something from the basket you really want. Build a two-symbol message on the strip, show it to your partner, and watch what happens. Which result means the message landed? Point to it or say one word.",
+    "Choose something from the basket you really want. Build a two-symbol message on the strip, show it to your partner, and watch what happens. Which result means the message landed? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a two-slot message strip, core symbols for want, more and go, item symbols for bubbles, ball, book and train, and a basket with those toys on the table, choose something from the basket you really want. Build a two-symbol message on the strip, show it to your partner, and watch what happens. Which result means the message landed? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-instruction", title: "Find a word on the home page: watch and listen",
@@ -1086,10 +1086,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-use-core-words","steps"],
     prompt: "Your home page has three powerful words that work in almost any game: go, more and stop. Go has a green arrow and makes something start. More has a plus sign and makes something happen again. Stop has a red hand and makes something end. Watch with the wind-up frog. The frog is sitting still. I press go, and my partner lets the frog hop. The frog finishes and I want it again, so I press more, and it hops again. Now I have had enough, so I press stop, and my partner puts the frog away. Three words, three jobs. When you want something to start, happen again, or end, you find the word on your home page.",
   }, [
-    "Your home page has three powerful words that work in almost any game: go, more and stop. One idea at a time: I show one example, then we look at it again together.",
-    "Your home page has three powerful words that work in almost any game: go, more and stop. Watch and listen; point to what I name.",
-    "Your home page has three powerful words that work in almost any game: go, more and stop. Watch the picture; point to or look at what I name.",
-    "show it with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Your home page has three powerful words that work in almost any game: go, more and stop. Go has a green arrow and makes something start. More has a plus sign and makes something happen again. Stop has a red hand and makes something end. Watch with the wind-up frog. The frog is sitting still. I press go, and my partner lets the frog hop. The frog finishes and I want it again, so I press more, and it hops again. Now I have had enough, so I press stop, and my partner puts the frog away. Three words, three jobs. When you want something to start, happen again, or end, you find the word on your home page. One idea at a time: I show one example, then we look at it again together.",
+    "Your home page has three powerful words that work in almost any game: go, more and stop. Go has a green arrow and makes something start. More has a plus sign and makes something happen again. Stop has a red hand and makes something end. Watch with the wind-up frog. The frog is sitting still. I press go, and my partner lets the frog hop. The frog finishes and I want it again, so I press more, and it hops again. Now I have had enough, so I press stop, and my partner puts the frog away. Three words, three jobs. When you want something to start, happen again, or end, you find the word on your home page. Watch and listen; point to what I name.",
+    "Your home page has three powerful words that work in almost any game: go, more and stop. Go has a green arrow and makes something start. More has a plus sign and makes something happen again. Stop has a red hand and makes something end. Watch with the wind-up frog. The frog is sitting still. I press go, and my partner lets the frog hop. The frog finishes and I want it again, so I press more, and it hops again. Now I have had enough, so I press stop, and my partner puts the frog away. Three words, three jobs. When you want something to start, happen again, or end, you find the word on your home page. Watch the picture; point to or look at what I name.",
+    "show it with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Your home page has three powerful words that work in almost any game: go, more and stop. Go has a green arrow and makes something start. More has a plus sign and makes something happen again. Stop has a red hand and makes something end. Watch with the wind-up frog. The frog is sitting still. I press go, and my partner lets the frog hop. The frog finishes and I want it again, so I press more, and it hops again. Now I have had enough, so I press stop, and my partner puts the frog away. Three words, three jobs. When you want something to start, happen again, or end, you find the word on your home page.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-guided", title: "Find a word on the home page: try it together",
@@ -1098,10 +1098,10 @@ const activities: Activity[] = [
     prompt: "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? Hint: The bubbles have not started yet. Which word starts things?.",
     choices: kChoices(["Stop, the red hand","More, the plus sign","Go, the green arrow"], 2),
   }, [
-    "The bubble machine is turned off and you want bubbles to begin. One step at a time: I show one, then you try one.",
-    "The bubble machine is turned off and you want bubbles to begin. Point to it or say one word.",
-    "The bubble machine is turned off and you want bubbles to begin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, the bubble machine is turned off and you want bubbles to begin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? One step at a time: I show one, then you try one.",
+    "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? Point to it or say one word.",
+    "The bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, the bubble machine is turned off and you want bubbles to begin. Which word on your home page makes the bubbles start? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-independent", title: "Find a word on the home page: your turn",
@@ -1110,10 +1110,10 @@ const activities: Activity[] = [
     prompt: "The bubbles came out and floated away, and you want another burst of bubbles. Point to the word that asks for it again.",
     choices: kChoices(["More, the plus sign","Go, the green arrow","Help, the raised hand"], 0),
   }, [
-    "The bubbles came out and floated away, and you want another burst of bubbles. One step at a time: I show one, then you try one.",
-    "The bubbles came out and floated away, and you want another burst of bubbles. Point to it or say one word.",
-    "The bubbles came out and floated away, and you want another burst of bubbles. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, the bubbles came out and floated away, and you want another burst of bubbles. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The bubbles came out and floated away, and you want another burst of bubbles. Point to the word that asks for it again. One step at a time: I show one, then you try one.",
+    "The bubbles came out and floated away, and you want another burst of bubbles. Point to the word that asks for it again. Point to it or say one word.",
+    "The bubbles came out and floated away, and you want another burst of bubbles. Point to the word that asks for it again. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, the bubbles came out and floated away, and you want another burst of bubbles. Point to the word that asks for it again. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-match", title: "Find a word on the home page: match them up",
@@ -1139,10 +1139,10 @@ const activities: Activity[] = [
     prompt: "The wind-up frog is hopping and hopping, and you are finished with the frog. Which word do you choose?",
     choices: kChoices(["More, the plus sign","Stop, the red hand","Go, the green arrow"], 1),
   }, [
-    "The wind-up frog is hopping and hopping, and you are finished with the frog. One step at a time: I show one, then you try one.",
-    "The wind-up frog is hopping and hopping, and you are finished with the frog. Point to it or say one word.",
-    "The wind-up frog is hopping and hopping, and you are finished with the frog. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, the wind-up frog is hopping and hopping, and you are finished with the frog. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The wind-up frog is hopping and hopping, and you are finished with the frog. Which word do you choose? One step at a time: I show one, then you try one.",
+    "The wind-up frog is hopping and hopping, and you are finished with the frog. Which word do you choose? Point to it or say one word.",
+    "The wind-up frog is hopping and hopping, and you are finished with the frog. Which word do you choose? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, the wind-up frog is hopping and hopping, and you are finished with the frog. Which word do you choose? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-reteach", title: "Find a word on the home page: another way in",
@@ -1150,10 +1150,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-use-core-words","steps"],
     prompt: "Let's try one word at a time with the frog. Only the go symbol is uncovered on your board. The frog is still. Press go. I wind it and it hops. Press go again, it hops again. Now I uncover more. The frog stopped, and you want it to hop again. Press more. Hop! Now I uncover stop. The frog is hopping, and you are all finished with frogs. Press stop. I put the frog away. Now all three words are uncovered. The bubble machine is ready and off. You pick the word for what you want to happen first.",
   }, [
-    "Let's try one word at a time with the frog. One idea at a time: I show one example, then we look at it again together.",
-    "Let's try one word at a time with the frog. Watch and listen; point to what I name.",
-    "Let's try one word at a time with the frog. Watch the picture; point to or look at what I name.",
-    "show it with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's try one word at a time with the frog. Only the go symbol is uncovered on your board. The frog is still. Press go. I wind it and it hops. Press go again, it hops again. Now I uncover more. The frog stopped, and you want it to hop again. Press more. Hop! Now I uncover stop. The frog is hopping, and you are all finished with frogs. Press stop. I put the frog away. Now all three words are uncovered. The bubble machine is ready and off. You pick the word for what you want to happen first. One idea at a time: I show one example, then we look at it again together.",
+    "Let's try one word at a time with the frog. Only the go symbol is uncovered on your board. The frog is still. Press go. I wind it and it hops. Press go again, it hops again. Now I uncover more. The frog stopped, and you want it to hop again. Press more. Hop! Now I uncover stop. The frog is hopping, and you are all finished with frogs. Press stop. I put the frog away. Now all three words are uncovered. The bubble machine is ready and off. You pick the word for what you want to happen first. Watch and listen; point to what I name.",
+    "Let's try one word at a time with the frog. Only the go symbol is uncovered on your board. The frog is still. Press go. I wind it and it hops. Press go again, it hops again. Now I uncover more. The frog stopped, and you want it to hop again. Press more. Hop! Now I uncover stop. The frog is hopping, and you are all finished with frogs. Press stop. I put the frog away. Now all three words are uncovered. The bubble machine is ready and off. You pick the word for what you want to happen first. Watch the picture; point to or look at what I name.",
+    "show it with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's try one word at a time with the frog. Only the go symbol is uncovered on your board. The frog is still. Press go. I wind it and it hops. Press go again, it hops again. Now I uncover more. The frog stopped, and you want it to hop again. Press more. Hop! Now I uncover stop. The frog is hopping, and you are all finished with frogs. Press stop. I put the frog away. Now all three words are uncovered. The bubble machine is ready and off. You pick the word for what you want to happen first.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-transfer", title: "Find a word on the home page: on the playground swing",
@@ -1163,10 +1163,10 @@ const activities: Activity[] = [
     prompt: "On the playground swing, a grown-up is holding your swing still and waiting. You want to start swinging. Which home-page word do you find?",
     choices: kChoices(["Help, the raised hand","Go, the green arrow","All done, hands brushing"], 1),
   }, [
-    "On the playground swing, a grown-up is holding your swing still and waiting. One step at a time: I show one, then you try one.",
-    "On the playground swing, a grown-up is holding your swing still and waiting. Point to it or say one word.",
-    "On the playground swing, a grown-up is holding your swing still and waiting. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, on the playground swing, a grown-up is holding your swing still and waiting. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the playground swing, a grown-up is holding your swing still and waiting. You want to start swinging. Which home-page word do you find? One step at a time: I show one, then you try one.",
+    "On the playground swing, a grown-up is holding your swing still and waiting. You want to start swinging. Which home-page word do you find? Point to it or say one word.",
+    "On the playground swing, a grown-up is holding your swing still and waiting. You want to start swinging. Which home-page word do you find? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, on the playground swing, a grown-up is holding your swing still and waiting. You want to start swinging. Which home-page word do you find? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-use-core-words-show", title: "Find a word on the home page: show what you know",
@@ -1176,10 +1176,10 @@ const activities: Activity[] = [
     choices: kChoices(["Go, then more, then stop","Stop, then stop, then go","More, then go, then more"], 0),
     rubric: kRubric("selected go, more or stop on a familiar AAC home page or board when that action was wanted in play", "Reaches for the toy or waits without touching the board when a start, repeat or end is wanted.", "Selects the matching word after the adult taps the board or asks which word fits.", "Selects go, more or stop on their own at the moment that action is wanted, and the partner follows the message."),
   }, [
-    "We play with the bubble machine. One step at a time: I show one, then you try one.",
-    "We play with the bubble machine. Point to it or say one word.",
-    "We play with the bubble machine. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, we play with the bubble machine. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We play with the bubble machine. Use your home page to tell me what you want at three moments: before it starts, after the bubbles end, and when you are finished. Which order of words fits? One step at a time: I show one, then you try one.",
+    "We play with the bubble machine. Use your home page to tell me what you want at three moments: before it starts, after the bubbles end, and when you are finished. Which order of words fits? Point to it or say one word.",
+    "We play with the bubble machine. Use your home page to tell me what you want at three moments: before it starts, after the bubbles end, and when you are finished. Which order of words fits? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the AAC home page or core board with go, more and stop, a wind-up frog and a bubble machine on the table, we play with the bubble machine. Use your home page to tell me what you want at three moments: before it starts, after the bubbles end, and when you are finished. Which order of words fits? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-instruction", title: "Match the room to a voice or device setting: watch and listen",
@@ -1187,10 +1187,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-voice-level-chart","steps"],
     prompt: "Different places like different sound levels. Here is our class voice chart. Level one is a whisper, soft like a mouse. Level two is an inside voice, easy to hear across a table. Level three is an outside voice, big enough to reach across the field. Look at the library picture: people are reading quietly, so the whisper fits there. The classroom picture: friends at tables working, so the inside voice fits. The playground picture: wide open and windy, so the outside voice fits. Your device has levels too. The volume card shows low, medium and high, and a quiet place might call for low volume or showing the screen. When I show a place, you point to a level on the chart or on the volume card. Then you can try that level, or just show it.",
   }, [
-    "Different places like different sound levels. One idea at a time: I show one example, then we look at it again together.",
-    "Different places like different sound levels. Watch and listen; point to what I name.",
-    "Different places like different sound levels. Watch the picture; point to or look at what I name.",
-    "show it with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Different places like different sound levels. Here is our class voice chart. Level one is a whisper, soft like a mouse. Level two is an inside voice, easy to hear across a table. Level three is an outside voice, big enough to reach across the field. Look at the library picture: people are reading quietly, so the whisper fits there. The classroom picture: friends at tables working, so the inside voice fits. The playground picture: wide open and windy, so the outside voice fits. Your device has levels too. The volume card shows low, medium and high, and a quiet place might call for low volume or showing the screen. When I show a place, you point to a level on the chart or on the volume card. Then you can try that level, or just show it. One idea at a time: I show one example, then we look at it again together.",
+    "Different places like different sound levels. Here is our class voice chart. Level one is a whisper, soft like a mouse. Level two is an inside voice, easy to hear across a table. Level three is an outside voice, big enough to reach across the field. Look at the library picture: people are reading quietly, so the whisper fits there. The classroom picture: friends at tables working, so the inside voice fits. The playground picture: wide open and windy, so the outside voice fits. Your device has levels too. The volume card shows low, medium and high, and a quiet place might call for low volume or showing the screen. When I show a place, you point to a level on the chart or on the volume card. Then you can try that level, or just show it. Watch and listen; point to what I name.",
+    "Different places like different sound levels. Here is our class voice chart. Level one is a whisper, soft like a mouse. Level two is an inside voice, easy to hear across a table. Level three is an outside voice, big enough to reach across the field. Look at the library picture: people are reading quietly, so the whisper fits there. The classroom picture: friends at tables working, so the inside voice fits. The playground picture: wide open and windy, so the outside voice fits. Your device has levels too. The volume card shows low, medium and high, and a quiet place might call for low volume or showing the screen. When I show a place, you point to a level on the chart or on the volume card. Then you can try that level, or just show it. Watch the picture; point to or look at what I name.",
+    "show it with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Different places like different sound levels. Here is our class voice chart. Level one is a whisper, soft like a mouse. Level two is an inside voice, easy to hear across a table. Level three is an outside voice, big enough to reach across the field. Look at the library picture: people are reading quietly, so the whisper fits there. The classroom picture: friends at tables working, so the inside voice fits. The playground picture: wide open and windy, so the outside voice fits. Your device has levels too. The volume card shows low, medium and high, and a quiet place might call for low volume or showing the screen. When I show a place, you point to a level on the chart or on the volume card. Then you can try that level, or just show it.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-guided", title: "Match the room to a voice or device setting: try it together",
@@ -1199,10 +1199,10 @@ const activities: Activity[] = [
     prompt: "Here is the library picture, with people reading at tables. Which chart level fits the library? Hint: Everyone in the library is reading. Which level is the softest?.",
     choices: kChoices(["Level three, the outside voice","Level one, the whisper","Level two, the inside voice"], 1),
   }, [
-    "Here is the library picture, with people reading at tables. One step at a time: I show one, then you try one.",
-    "Here is the library picture, with people reading at tables. Point to it or say one word.",
-    "Here is the library picture, with people reading at tables. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, here is the library picture, with people reading at tables. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the library picture, with people reading at tables. Which chart level fits the library? One step at a time: I show one, then you try one.",
+    "Here is the library picture, with people reading at tables. Which chart level fits the library? Point to it or say one word.",
+    "Here is the library picture, with people reading at tables. Which chart level fits the library? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, here is the library picture, with people reading at tables. Which chart level fits the library? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-independent", title: "Match the room to a voice or device setting: your turn",
@@ -1211,10 +1211,10 @@ const activities: Activity[] = [
     prompt: "Here is the playground picture, with children running far apart on the grass. Point to the chart level that fits there.",
     choices: kChoices(["Level one, the whisper","Level two, the inside voice","Level three, the outside voice"], 2),
   }, [
-    "Here is the playground picture, with children running far apart on the grass. One step at a time: I show one, then you try one.",
-    "Here is the playground picture, with children running far apart on the grass. Point to it or say one word.",
-    "Here is the playground picture, with children running far apart on the grass. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, here is the playground picture, with children running far apart on the grass. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the playground picture, with children running far apart on the grass. Point to the chart level that fits there. One step at a time: I show one, then you try one.",
+    "Here is the playground picture, with children running far apart on the grass. Point to the chart level that fits there. Point to it or say one word.",
+    "Here is the playground picture, with children running far apart on the grass. Point to the chart level that fits there. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, here is the playground picture, with children running far apart on the grass. Point to the chart level that fits there. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-match", title: "Match the room to a voice or device setting: match them up",
@@ -1240,10 +1240,10 @@ const activities: Activity[] = [
     prompt: "You use a talking device and you are in the library. Which setting on the volume card fits that place?",
     choices: kChoices(["High volume","Low volume, or showing the screen to your partner","Turning the device off"], 1),
   }, [
-    "You use a talking device and you are in the library. One step at a time: I show one, then you try one.",
-    "You use a talking device and you are in the library. Point to it or say one word.",
-    "You use a talking device and you are in the library. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, you use a talking device and you are in the library. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You use a talking device and you are in the library. Which setting on the volume card fits that place? One step at a time: I show one, then you try one.",
+    "You use a talking device and you are in the library. Which setting on the volume card fits that place? Point to it or say one word.",
+    "You use a talking device and you are in the library. Which setting on the volume card fits that place? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, you use a talking device and you are in the library. Which setting on the volume card fits that place? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-reteach", title: "Match the room to a voice or device setting: another way in",
@@ -1251,10 +1251,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-speech-k-voice-level-chart","steps"],
     prompt: "Let's hear the levels before we match any pictures. I whisper 'hello' like a mouse. That is level one. Point to the mouse on the chart. I say 'hello' in my inside voice, like talking across our table. Level two. Point to it. I say 'hello' in my outside voice, like calling across the field. Level three. Now one picture only: the library. Books, quiet readers. Which level did we just hear that is soft like a mouse? Point to it. Now you can try a whisper hello with me, or set the device volume card to low, or just point. Then we do the playground.",
   }, [
-    "Let's hear the levels before we match any pictures. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hear the levels before we match any pictures. Watch and listen; point to what I name.",
-    "Let's hear the levels before we match any pictures. Watch the picture; point to or look at what I name.",
-    "show it with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hear the levels before we match any pictures. I whisper 'hello' like a mouse. That is level one. Point to the mouse on the chart. I say 'hello' in my inside voice, like talking across our table. Level two. Point to it. I say 'hello' in my outside voice, like calling across the field. Level three. Now one picture only: the library. Books, quiet readers. Which level did we just hear that is soft like a mouse? Point to it. Now you can try a whisper hello with me, or set the device volume card to low, or just point. Then we do the playground. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hear the levels before we match any pictures. I whisper 'hello' like a mouse. That is level one. Point to the mouse on the chart. I say 'hello' in my inside voice, like talking across our table. Level two. Point to it. I say 'hello' in my outside voice, like calling across the field. Level three. Now one picture only: the library. Books, quiet readers. Which level did we just hear that is soft like a mouse? Point to it. Now you can try a whisper hello with me, or set the device volume card to low, or just point. Then we do the playground. Watch and listen; point to what I name.",
+    "Let's hear the levels before we match any pictures. I whisper 'hello' like a mouse. That is level one. Point to the mouse on the chart. I say 'hello' in my inside voice, like talking across our table. Level two. Point to it. I say 'hello' in my outside voice, like calling across the field. Level three. Now one picture only: the library. Books, quiet readers. Which level did we just hear that is soft like a mouse? Point to it. Now you can try a whisper hello with me, or set the device volume card to low, or just point. Then we do the playground. Watch the picture; point to or look at what I name.",
+    "show it with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hear the levels before we match any pictures. I whisper 'hello' like a mouse. That is level one. Point to the mouse on the chart. I say 'hello' in my inside voice, like talking across our table. Level two. Point to it. I say 'hello' in my outside voice, like calling across the field. Level three. Now one picture only: the library. Books, quiet readers. Which level did we just hear that is soft like a mouse? Point to it. Now you can try a whisper hello with me, or set the device volume card to low, or just point. Then we do the playground.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-transfer", title: "Match the room to a voice or device setting: at the grocery store",
@@ -1264,10 +1264,10 @@ const activities: Activity[] = [
     prompt: "At the grocery store you are standing next to a grown-up in a busy aisle. Which chart choice fits this new place?",
     choices: kChoices(["Level three, the outside voice","Level two, the inside voice, or medium device volume","No sound at all"], 1),
   }, [
-    "At the grocery store you are standing next to a grown-up in a busy aisle. One step at a time: I show one, then you try one.",
-    "At the grocery store you are standing next to a grown-up in a busy aisle. Point to it or say one word.",
-    "At the grocery store you are standing next to a grown-up in a busy aisle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, at the grocery store you are standing next to a grown-up in a busy aisle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the grocery store you are standing next to a grown-up in a busy aisle. Which chart choice fits this new place? One step at a time: I show one, then you try one.",
+    "At the grocery store you are standing next to a grown-up in a busy aisle. Which chart choice fits this new place? Point to it or say one word.",
+    "At the grocery store you are standing next to a grown-up in a busy aisle. Which chart choice fits this new place? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, at the grocery store you are standing next to a grown-up in a busy aisle. Which chart choice fits this new place? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-aivo-speech-k-voice-level-chart-show", title: "Match the room to a voice or device setting: show what you know",
@@ -1277,10 +1277,10 @@ const activities: Activity[] = [
     choices: kChoices(["Whisper, inside voice, outside voice","Outside voice for all three","Whisper, whisper, inside voice"], 0),
     rubric: kRubric("matched library, classroom and playground pictures to suitable chart choices and tried or indicated one fitting voice level, AAC setting or alternative", "Points to the same chart level for every picture, or does not connect the chart to the pictures.", "Matches two of the three places and the third after the adult describes what people are doing in the picture.", "Matches all three places to fitting chart choices and tries or indicates one level on their own."),
   }, [
-    "Here are the library, classroom and playground pictures. One step at a time: I show one, then you try one.",
-    "Here are the library, classroom and playground pictures. Point to it or say one word.",
-    "Here are the library, classroom and playground pictures. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, here are the library, classroom and playground pictures. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the library, classroom and playground pictures. Point to a chart choice for each one, then try or show one of those levels. Which set fits all three? One step at a time: I show one, then you try one.",
+    "Here are the library, classroom and playground pictures. Point to a chart choice for each one, then try or show one of those levels. Which set fits all three? Point to it or say one word.",
+    "Here are the library, classroom and playground pictures. Point to a chart choice for each one, then try or show one of those levels. Which set fits all three? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the class voice chart with whisper, inside voice and outside voice levels, a device volume card, and pictures of the library, classroom and playground on the table, here are the library, classroom and playground pictures. Point to a chart choice for each one, then try or show one of those levels. Which set fits all three? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-instruction", title: "Join a talk about our picture or story: watch and listen",
@@ -1288,10 +1288,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-1","steps"],
     prompt: "When we talk about a picture together, everyone gets to add something about it. Look at this farm picture: a cow, a red barn, a tractor and a puddle. My partner says, 'I see the cow.' Now it is my turn. I add something about the farm picture: I point to the tractor. That is a turn about our picture. If I talked about my shoes, that would not be about the farm. Later in the big group, the teacher asks what else we see, and I press 'barn' on my board. That is my group turn. A turn can be pointing, signing, speaking or a device message, as long as it is about our picture or story.",
   }, [
-    "When we talk about a picture together, everyone gets to add something about it. One idea at a time: I show one example, then we look at it again together.",
-    "When we talk about a picture together, everyone gets to add something about it. Watch and listen; point to what I name.",
-    "When we talk about a picture together, everyone gets to add something about it. Watch the picture; point to or look at what I name.",
-    "show it with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we talk about a picture together, everyone gets to add something about it. Look at this farm picture: a cow, a red barn, a tractor and a puddle. My partner says, 'I see the cow.' Now it is my turn. I add something about the farm picture: I point to the tractor. That is a turn about our picture. If I talked about my shoes, that would not be about the farm. Later in the big group, the teacher asks what else we see, and I press 'barn' on my board. That is my group turn. A turn can be pointing, signing, speaking or a device message, as long as it is about our picture or story. One idea at a time: I show one example, then we look at it again together.",
+    "When we talk about a picture together, everyone gets to add something about it. Look at this farm picture: a cow, a red barn, a tractor and a puddle. My partner says, 'I see the cow.' Now it is my turn. I add something about the farm picture: I point to the tractor. That is a turn about our picture. If I talked about my shoes, that would not be about the farm. Later in the big group, the teacher asks what else we see, and I press 'barn' on my board. That is my group turn. A turn can be pointing, signing, speaking or a device message, as long as it is about our picture or story. Watch and listen; point to what I name.",
+    "When we talk about a picture together, everyone gets to add something about it. Look at this farm picture: a cow, a red barn, a tractor and a puddle. My partner says, 'I see the cow.' Now it is my turn. I add something about the farm picture: I point to the tractor. That is a turn about our picture. If I talked about my shoes, that would not be about the farm. Later in the big group, the teacher asks what else we see, and I press 'barn' on my board. That is my group turn. A turn can be pointing, signing, speaking or a device message, as long as it is about our picture or story. Watch the picture; point to or look at what I name.",
+    "show it with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we talk about a picture together, everyone gets to add something about it. Look at this farm picture: a cow, a red barn, a tractor and a puddle. My partner says, 'I see the cow.' Now it is my turn. I add something about the farm picture: I point to the tractor. That is a turn about our picture. If I talked about my shoes, that would not be about the farm. Later in the big group, the teacher asks what else we see, and I press 'barn' on my board. That is my group turn. A turn can be pointing, signing, speaking or a device message, as long as it is about our picture or story.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-guided", title: "Join a talk about our picture or story: try it together",
@@ -1300,10 +1300,10 @@ const activities: Activity[] = [
     prompt: "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Which of these is a turn about the farm picture? Hint: Look at the farm picture. Find something in it to show your partner.",
     choices: kChoices(["Pointing to the red barn","Talking about your lunch","Looking away and waiting"], 0),
   }, [
-    "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. One step at a time: I show one, then you try one.",
-    "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Point to it or say one word.",
-    "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Which of these is a turn about the farm picture? One step at a time: I show one, then you try one.",
+    "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Which of these is a turn about the farm picture? Point to it or say one word.",
+    "Your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Which of these is a turn about the farm picture? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, your partner looks at the farm picture and says, 'I see the cow.' Now it is your turn. Which of these is a turn about the farm picture? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-independent", title: "Join a talk about our picture or story: your turn",
@@ -1312,10 +1312,10 @@ const activities: Activity[] = [
     prompt: "In the big group, the teacher holds up a picture of a snowy day and asks what we see. Which one is a turn about the picture?",
     choices: kChoices(["Asking to go outside to play","Pressing 'snowman' on your board or pointing to the sled","Telling a friend about a video game"], 1),
   }, [
-    "In the big group, the teacher holds up a picture of a snowy day and asks what we see. One step at a time: I show one, then you try one.",
-    "In the big group, the teacher holds up a picture of a snowy day and asks what we see. Point to it or say one word.",
-    "In the big group, the teacher holds up a picture of a snowy day and asks what we see. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, in the big group, the teacher holds up a picture of a snowy day and asks what we see. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the big group, the teacher holds up a picture of a snowy day and asks what we see. Which one is a turn about the picture? One step at a time: I show one, then you try one.",
+    "In the big group, the teacher holds up a picture of a snowy day and asks what we see. Which one is a turn about the picture? Point to it or say one word.",
+    "In the big group, the teacher holds up a picture of a snowy day and asks what we see. Which one is a turn about the picture? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, in the big group, the teacher holds up a picture of a snowy day and asks what we see. Which one is a turn about the picture? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-match", title: "Join a talk about our picture or story: match them up",
@@ -1341,10 +1341,10 @@ const activities: Activity[] = [
     prompt: "You and a partner have a picture of a kitchen. Your partner points to the stove. What could your turn be?",
     choices: kChoices(["Pointing to the refrigerator in the kitchen picture","Showing your partner a toy from your pocket","Waiting until your partner finishes all the turns"], 0),
   }, [
-    "You and a partner have a picture of a kitchen. One step at a time: I show one, then you try one.",
-    "You and a partner have a picture of a kitchen. Point to it or say one word.",
-    "You and a partner have a picture of a kitchen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, you and a partner have a picture of a kitchen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You and a partner have a picture of a kitchen. Your partner points to the stove. What could your turn be? One step at a time: I show one, then you try one.",
+    "You and a partner have a picture of a kitchen. Your partner points to the stove. What could your turn be? Point to it or say one word.",
+    "You and a partner have a picture of a kitchen. Your partner points to the stove. What could your turn be? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, you and a partner have a picture of a kitchen. Your partner points to the stove. What could your turn be? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-reteach", title: "Join a talk about our picture or story: another way in",
@@ -1352,10 +1352,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-1","steps"],
     prompt: "Let's use the talking stone so it is clear whose turn it is. We both look at just the farm picture. I hold the stone and point to the cow. Now I hand you the stone. Holding the stone means it is your turn. Look at the picture. What do you see? Point to it, sign it, or press it on your board. You pointed to the puddle! That is a farm turn. Stone back to me, I point to the barn. Stone to you. One picture, one stone, one thing you see each time. Then we take the stone to the big group and you take a turn when the teacher hands it to you.",
   }, [
-    "Let's use the talking stone so it is clear whose turn it is. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the talking stone so it is clear whose turn it is. Watch and listen; point to what I name.",
-    "Let's use the talking stone so it is clear whose turn it is. Watch the picture; point to or look at what I name.",
-    "show it with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the talking stone so it is clear whose turn it is. We both look at just the farm picture. I hold the stone and point to the cow. Now I hand you the stone. Holding the stone means it is your turn. Look at the picture. What do you see? Point to it, sign it, or press it on your board. You pointed to the puddle! That is a farm turn. Stone back to me, I point to the barn. Stone to you. One picture, one stone, one thing you see each time. Then we take the stone to the big group and you take a turn when the teacher hands it to you. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the talking stone so it is clear whose turn it is. We both look at just the farm picture. I hold the stone and point to the cow. Now I hand you the stone. Holding the stone means it is your turn. Look at the picture. What do you see? Point to it, sign it, or press it on your board. You pointed to the puddle! That is a farm turn. Stone back to me, I point to the barn. Stone to you. One picture, one stone, one thing you see each time. Then we take the stone to the big group and you take a turn when the teacher hands it to you. Watch and listen; point to what I name.",
+    "Let's use the talking stone so it is clear whose turn it is. We both look at just the farm picture. I hold the stone and point to the cow. Now I hand you the stone. Holding the stone means it is your turn. Look at the picture. What do you see? Point to it, sign it, or press it on your board. You pointed to the puddle! That is a farm turn. Stone back to me, I point to the barn. Stone to you. One picture, one stone, one thing you see each time. Then we take the stone to the big group and you take a turn when the teacher hands it to you. Watch the picture; point to or look at what I name.",
+    "show it with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the talking stone so it is clear whose turn it is. We both look at just the farm picture. I hold the stone and point to the cow. Now I hand you the stone. Holding the stone means it is your turn. Look at the picture. What do you see? Point to it, sign it, or press it on your board. You pointed to the puddle! That is a farm turn. Stone back to me, I point to the barn. Stone to you. One picture, one stone, one thing you see each time. Then we take the stone to the big group and you take a turn when the teacher hands it to you.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-transfer", title: "Join a talk about our picture or story: at the science table",
@@ -1365,10 +1365,10 @@ const activities: Activity[] = [
     prompt: "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. Your partner says it is orange. Which is a turn about the pumpkin?",
     choices: kChoices(["Pointing to the stem or pressing 'bumpy' on your device","Asking what is for snack","Pointing at the window"], 0),
   }, [
-    "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. One step at a time: I show one, then you try one.",
-    "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. Point to it or say one word.",
-    "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, at the science table, the teacher sets out a real pumpkin and asks the group what we notice. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. Your partner says it is orange. Which is a turn about the pumpkin? One step at a time: I show one, then you try one.",
+    "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. Your partner says it is orange. Which is a turn about the pumpkin? Point to it or say one word.",
+    "At the science table, the teacher sets out a real pumpkin and asks the group what we notice. Your partner says it is orange. Which is a turn about the pumpkin? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, at the science table, the teacher sets out a real pumpkin and asks the group what we notice. Your partner says it is orange. Which is a turn about the pumpkin? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1-show", title: "Join a talk about our picture or story: show what you know",
@@ -1378,10 +1378,10 @@ const activities: Activity[] = [
     choices: kChoices(["Pointing to a character on the page, then signing 'dog' in the group","Talking about a cartoon, then asking to go home","Pointing to the page, then talking about shoes in the group"], 0),
     rubric: kRubric("took one relevant turn with a peer in a pair and one with an adult in a larger group across two topic activities, by pointing, signing, speaking or device", "Does not take a turn in either setting, or offers messages that are about something other than the shared picture or story.", "Takes a relevant turn in one setting and in the other after the adult points to the picture and asks what they see.", "Takes one relevant turn in the pair and one in the group, each about the shared picture or story, with no prompting beyond the open question."),
   }, [
-    "First, look at a storybook page with a partner and take one turn about the page. One step at a time: I show one, then you try one.",
-    "First, look at a storybook page with a partner and take one turn about the page. Point to it or say one word.",
-    "First, look at a storybook page with a partner and take one turn about the page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, first, look at a storybook page with a partner and take one turn about the page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "First, look at a storybook page with a partner and take one turn about the page. Then, in the group, take one turn when the teacher asks about the story. Which pair of turns is about our story? One step at a time: I show one, then you try one.",
+    "First, look at a storybook page with a partner and take one turn about the page. Then, in the group, take one turn when the teacher asks about the story. Which pair of turns is about our story? Point to it or say one word.",
+    "First, look at a storybook page with a partner and take one turn about the page. Then, in the group, take one turn when the teacher asks about the story. Which pair of turns is about our story? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big picture of a farm, partner picture cards, the talking stone and a device or picture board with farm words on the table, first, look at a storybook page with a partner and take one turn about the page. Then, in the group, take one turn when the teacher asks about the story. Which pair of turns is about our story? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-instruction", title: "Use the group's turn picture: watch and listen",
@@ -1389,10 +1389,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-1a","steps"],
     prompt: "In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: eyes on the sharer, hands resting. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready.",
   }, [
-    "In a group, pictures tell us how to take turns talking. One idea at a time: I show one example, then we look at it again together.",
-    "In a group, pictures tell us how to take turns talking. Watch and listen; point to what I name.",
-    "In a group, pictures tell us how to take turns talking. Watch the picture; point to or look at what I name.",
-    "show it with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: eyes on the sharer, hands resting. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready. One idea at a time: I show one example, then we look at it again together.",
+    "In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: eyes on the sharer, hands resting. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready. Watch and listen; point to what I name.",
+    "In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: eyes on the sharer, hands resting. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready. Watch the picture; point to or look at what I name.",
+    "show it with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: In a group, pictures tell us how to take turns talking. Here is the raised-hand picture. When the teacher holds it up, it means you can show you are ready to share by raising a hand, lifting your ready card or pressing your device button. Here is the listening-ears picture. When the teacher holds it up, it means someone else is sharing, and we leave room for their turn: eyes on the sharer, hands resting. Watch. The teacher shows the ears picture while Maya talks about the mitten story. I wait. Then the teacher shows the raised-hand picture. I lift my ready card. The teacher says my name, and I point to the mitten in the book. Two pictures, two jobs: wait and listen, or show I am ready.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-guided", title: "Use the group's turn picture: try it together",
@@ -1401,10 +1401,10 @@ const activities: Activity[] = [
     prompt: "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? Hint: Ears are for listening. Whose turn is it right now?.",
     choices: kChoices(["Start talking about the mitten too","Leave room and listen until the friend's turn is finished","Leave the circle"], 1),
   }, [
-    "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. One step at a time: I show one, then you try one.",
-    "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. Point to it or say one word.",
-    "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, the teacher holds up the listening-ears picture while a friend is talking about the lost mitten. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? One step at a time: I show one, then you try one.",
+    "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? Point to it or say one word.",
+    "The teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, the teacher holds up the listening-ears picture while a friend is talking about the lost mitten. What does that picture tell you to do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-independent", title: "Use the group's turn picture: your turn",
@@ -1413,10 +1413,10 @@ const activities: Activity[] = [
     prompt: "Now the teacher holds up the raised-hand picture after reading a page. You want to share. Which is a way to show you are ready?",
     choices: kChoices(["Lift your ready card, raise your hand, or press your device button","Call out the answer right away","Tap your friend's shoulder"], 0),
   }, [
-    "Now the teacher holds up the raised-hand picture after reading a page. One step at a time: I show one, then you try one.",
-    "Now the teacher holds up the raised-hand picture after reading a page. Point to it or say one word.",
-    "Now the teacher holds up the raised-hand picture after reading a page. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, now the teacher holds up the raised-hand picture after reading a page. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the teacher holds up the raised-hand picture after reading a page. You want to share. Which is a way to show you are ready? One step at a time: I show one, then you try one.",
+    "Now the teacher holds up the raised-hand picture after reading a page. You want to share. Which is a way to show you are ready? Point to it or say one word.",
+    "Now the teacher holds up the raised-hand picture after reading a page. You want to share. Which is a way to show you are ready? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, now the teacher holds up the raised-hand picture after reading a page. You want to share. Which is a way to show you are ready? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-match", title: "Use the group's turn picture: match them up",
@@ -1441,10 +1441,10 @@ const activities: Activity[] = [
     prompt: "The teacher shows the raised-hand picture. Two friends lift their ready cards, and the teacher calls on Leo first. What do you do while Leo shares?",
     choices: kChoices(["Keep your card up and talk at the same time","Rest your card and listen until Leo's turn is done","Put the book away"], 1),
   }, [
-    "The teacher shows the raised-hand picture. One step at a time: I show one, then you try one.",
-    "The teacher shows the raised-hand picture. Point to it or say one word.",
-    "The teacher shows the raised-hand picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, the teacher shows the raised-hand picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The teacher shows the raised-hand picture. Two friends lift their ready cards, and the teacher calls on Leo first. What do you do while Leo shares? One step at a time: I show one, then you try one.",
+    "The teacher shows the raised-hand picture. Two friends lift their ready cards, and the teacher calls on Leo first. What do you do while Leo shares? Point to it or say one word.",
+    "The teacher shows the raised-hand picture. Two friends lift their ready cards, and the teacher calls on Leo first. What do you do while Leo shares? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, the teacher shows the raised-hand picture. Two friends lift their ready cards, and the teacher calls on Leo first. What do you do while Leo shares? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-reteach", title: "Use the group's turn picture: another way in",
@@ -1452,10 +1452,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-1a","steps"],
     prompt: "Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: hands in lap, eyes on me. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn.",
   }, [
-    "Let's practice with just the two pictures and no book yet. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice with just the two pictures and no book yet. Watch and listen; point to what I name.",
-    "Let's practice with just the two pictures and no book yet. Watch the picture; point to or look at what I name.",
-    "show it with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: hands in lap, eyes on me. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: hands in lap, eyes on me. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn. Watch and listen; point to what I name.",
+    "Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: hands in lap, eyes on me. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn. Watch the picture; point to or look at what I name.",
+    "show it with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice with just the two pictures and no book yet. I hold up the ears picture. Show me listening: hands in lap, eyes on me. Good. I hold up the raised-hand picture. Show me ready: your ready card goes up, or your hand, or your button. Now we switch back and forth a few times, ears, hand, ears, hand, so your body knows each picture. Now I open the mitten book to one page. Ears picture: I say one thing about the page. Hand picture: you show ready, I say your name, and you point to something on the page or press a word. That is your turn.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-transfer", title: "Use the group's turn picture: at music time",
@@ -1465,10 +1465,10 @@ const activities: Activity[] = [
     prompt: "At music time, the music teacher uses the same two pictures while the group talks about a song. She holds up the raised-hand picture and asks who liked the drum part. What do you do?",
     choices: kChoices(["Start drumming on the floor","Lift your ready card or hand and wait to be named","Sing the song again"], 1),
   }, [
-    "At music time, the music teacher uses the same two pictures while the group talks about a song. One step at a time: I show one, then you try one.",
-    "At music time, the music teacher uses the same two pictures while the group talks about a song. Point to it or say one word.",
-    "At music time, the music teacher uses the same two pictures while the group talks about a song. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, at music time, the music teacher uses the same two pictures while the group talks about a song. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At music time, the music teacher uses the same two pictures while the group talks about a song. She holds up the raised-hand picture and asks who liked the drum part. What do you do? One step at a time: I show one, then you try one.",
+    "At music time, the music teacher uses the same two pictures while the group talks about a song. She holds up the raised-hand picture and asks who liked the drum part. What do you do? Point to it or say one word.",
+    "At music time, the music teacher uses the same two pictures while the group talks about a song. She holds up the raised-hand picture and asks who liked the drum part. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, at music time, the music teacher uses the same two pictures while the group talks about a song. She holds up the raised-hand picture and asks who liked the drum part. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1a-show", title: "Use the group's turn picture: show what you know",
@@ -1478,10 +1478,10 @@ const activities: Activity[] = [
     choices: kChoices(["Listen during the ears picture, signal during the hand picture, share when named","Share whenever you have an idea","Signal during the ears picture and talk during the hand picture"], 0),
     rubric: kRubric("recognized two discussion cues in a group reading, left room for another person's turn and used their own turn through an accessible signal", "Shares while another child is talking, or does not respond to either turn picture.", "Responds to one of the two cues on their own and to the other after the adult points to the picture.", "Waits during the listening cue, signals readiness during the sharing cue and takes a turn when named, with no extra reminder."),
   }, [
-    "During our group reading, watch for the two turn pictures. One step at a time: I show one, then you try one.",
-    "During our group reading, watch for the two turn pictures. Point to it or say one word.",
-    "During our group reading, watch for the two turn pictures. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, during our group reading, watch for the two turn pictures. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "During our group reading, watch for the two turn pictures. Leave room when someone else is sharing, and show you are ready when the raised-hand picture appears. Which plan follows both pictures? One step at a time: I show one, then you try one.",
+    "During our group reading, watch for the two turn pictures. Leave room when someone else is sharing, and show you are ready when the raised-hand picture appears. Which plan follows both pictures? Point to it or say one word.",
+    "During our group reading, watch for the two turn pictures. Leave room when someone else is sharing, and show you are ready when the raised-hand picture appears. Which plan follows both pictures? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the raised-hand turn picture, the listening-ears picture, a storybook about a lost mitten and a ready-to-share card on the table, during our group reading, watch for the two turn pictures. Leave room when someone else is sharing, and show you are ready when the raised-hand picture appears. Which plan follows both pictures? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-instruction", title: "Keep the same idea going for two turns: watch and listen",
@@ -1489,10 +1489,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-1b","steps"],
     prompt: "A conversation is like rolling a ball back and forth about one thing. Our topic card today is pets. Otto the puppet starts: 'I have a cat.' I roll the ball back with something about pets: I press 'dog' on my board. Otto asks, 'Is your dog big?' I roll it back again, still about my dog: I stretch my arms out wide for big. Two turns from me, both about pets. If I had answered 'dog' and then pointed at the window, the ball would have rolled away from our topic. Two messages on the same idea keeps the conversation going. You can use words, signs, pointing or your device for every turn.",
   }, [
-    "A conversation is like rolling a ball back and forth about one thing. One idea at a time: I show one example, then we look at it again together.",
-    "A conversation is like rolling a ball back and forth about one thing. Watch and listen; point to what I name.",
-    "A conversation is like rolling a ball back and forth about one thing. Watch the picture; point to or look at what I name.",
-    "show it with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A conversation is like rolling a ball back and forth about one thing. Our topic card today is pets. Otto the puppet starts: 'I have a cat.' I roll the ball back with something about pets: I press 'dog' on my board. Otto asks, 'Is your dog big?' I roll it back again, still about my dog: I stretch my arms out wide for big. Two turns from me, both about pets. If I had answered 'dog' and then pointed at the window, the ball would have rolled away from our topic. Two messages on the same idea keeps the conversation going. You can use words, signs, pointing or your device for every turn. One idea at a time: I show one example, then we look at it again together.",
+    "A conversation is like rolling a ball back and forth about one thing. Our topic card today is pets. Otto the puppet starts: 'I have a cat.' I roll the ball back with something about pets: I press 'dog' on my board. Otto asks, 'Is your dog big?' I roll it back again, still about my dog: I stretch my arms out wide for big. Two turns from me, both about pets. If I had answered 'dog' and then pointed at the window, the ball would have rolled away from our topic. Two messages on the same idea keeps the conversation going. You can use words, signs, pointing or your device for every turn. Watch and listen; point to what I name.",
+    "A conversation is like rolling a ball back and forth about one thing. Our topic card today is pets. Otto the puppet starts: 'I have a cat.' I roll the ball back with something about pets: I press 'dog' on my board. Otto asks, 'Is your dog big?' I roll it back again, still about my dog: I stretch my arms out wide for big. Two turns from me, both about pets. If I had answered 'dog' and then pointed at the window, the ball would have rolled away from our topic. Two messages on the same idea keeps the conversation going. You can use words, signs, pointing or your device for every turn. Watch the picture; point to or look at what I name.",
+    "show it with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A conversation is like rolling a ball back and forth about one thing. Our topic card today is pets. Otto the puppet starts: 'I have a cat.' I roll the ball back with something about pets: I press 'dog' on my board. Otto asks, 'Is your dog big?' I roll it back again, still about my dog: I stretch my arms out wide for big. Two turns from me, both about pets. If I had answered 'dog' and then pointed at the window, the ball would have rolled away from our topic. Two messages on the same idea keeps the conversation going. You can use words, signs, pointing or your device for every turn.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-guided", title: "Keep the same idea going for two turns: try it together",
@@ -1501,10 +1501,10 @@ const activities: Activity[] = [
     prompt: "Otto says, 'I have a cat. Do you have a pet?' You press 'dog.' Otto asks, 'What color is your dog?' Which answer keeps talking about your dog? Hint: Otto asked about your dog. Find something that tells about your dog.",
     choices: kChoices(["Pointing to the brown color card","Pressing 'juice' on the board","Pointing to the door"], 0),
   }, [
-    "Otto says, 'I have a cat. One step at a time: I show one, then you try one.",
-    "Otto says, 'I have a cat. Point to it or say one word.",
-    "Otto says, 'I have a cat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, otto says, 'I have a cat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Otto says, 'I have a cat. Do you have a pet?' You press 'dog.' Otto asks, 'What color is your dog?' Which answer keeps talking about your dog? One step at a time: I show one, then you try one.",
+    "Otto says, 'I have a cat. Do you have a pet?' You press 'dog.' Otto asks, 'What color is your dog?' Which answer keeps talking about your dog? Point to it or say one word.",
+    "Otto says, 'I have a cat. Do you have a pet?' You press 'dog.' Otto asks, 'What color is your dog?' Which answer keeps talking about your dog? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, otto says, 'I have a cat. Do you have a pet?' You press 'dog.' Otto asks, 'What color is your dog?' Which answer keeps talking about your dog? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-independent", title: "Keep the same idea going for two turns: your turn",
@@ -1513,10 +1513,10 @@ const activities: Activity[] = [
     prompt: "The topic card is playground. Otto says he likes the slide. You sign 'swing.' Otto asks, 'Do you go high on the swing?' Which message is your second turn about swings?",
     choices: kChoices(["Signing 'cookie'","Nodding and raising your hand up high","Pressing 'bathroom'"], 1),
   }, [
-    "The topic card is playground. One step at a time: I show one, then you try one.",
-    "The topic card is playground. Point to it or say one word.",
-    "The topic card is playground. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, the topic card is playground. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The topic card is playground. Otto says he likes the slide. You sign 'swing.' Otto asks, 'Do you go high on the swing?' Which message is your second turn about swings? One step at a time: I show one, then you try one.",
+    "The topic card is playground. Otto says he likes the slide. You sign 'swing.' Otto asks, 'Do you go high on the swing?' Which message is your second turn about swings? Point to it or say one word.",
+    "The topic card is playground. Otto says he likes the slide. You sign 'swing.' Otto asks, 'Do you go high on the swing?' Which message is your second turn about swings? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, the topic card is playground. Otto says he likes the slide. You sign 'swing.' Otto asks, 'Do you go high on the swing?' Which message is your second turn about swings? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-match", title: "Keep the same idea going for two turns: match them up",
@@ -1542,10 +1542,10 @@ const activities: Activity[] = [
     prompt: "The topic is birthdays. Otto says he had a cake. You press 'balloons.' Otto asks, 'How many balloons?' Which answer is the second turn about birthdays?",
     choices: kChoices(["Holding up three fingers","Pointing to the window","Pressing 'go outside'"], 0),
   }, [
-    "The topic is birthdays. One step at a time: I show one, then you try one.",
-    "The topic is birthdays. Point to it or say one word.",
-    "The topic is birthdays. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, the topic is birthdays. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The topic is birthdays. Otto says he had a cake. You press 'balloons.' Otto asks, 'How many balloons?' Which answer is the second turn about birthdays? One step at a time: I show one, then you try one.",
+    "The topic is birthdays. Otto says he had a cake. You press 'balloons.' Otto asks, 'How many balloons?' Which answer is the second turn about birthdays? Point to it or say one word.",
+    "The topic is birthdays. Otto says he had a cake. You press 'balloons.' Otto asks, 'How many balloons?' Which answer is the second turn about birthdays? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, the topic is birthdays. Otto says he had a cake. You press 'balloons.' Otto asks, 'How many balloons?' Which answer is the second turn about birthdays? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-reteach", title: "Keep the same idea going for two turns: another way in",
@@ -1553,10 +1553,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-1b","steps"],
     prompt: "Let's make the two turns easy to see with two blocks. I put the pet topic card in the middle. Otto says, 'I like my cat.' Your first turn: pick a pet word on your board, any pet. You pressed 'bird.' I put one block by the card. Otto asks something about your bird: 'Does your bird sing?' Your second turn: nod, sign yes, or press 'sing.' Second block by the card. Two blocks, both about pets. If a turn is about something else, the block goes away from the card. Now Otto starts again, and you try for two blocks by the card.",
   }, [
-    "Let's make the two turns easy to see with two blocks. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the two turns easy to see with two blocks. Watch and listen; point to what I name.",
-    "Let's make the two turns easy to see with two blocks. Watch the picture; point to or look at what I name.",
-    "show it with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the two turns easy to see with two blocks. I put the pet topic card in the middle. Otto says, 'I like my cat.' Your first turn: pick a pet word on your board, any pet. You pressed 'bird.' I put one block by the card. Otto asks something about your bird: 'Does your bird sing?' Your second turn: nod, sign yes, or press 'sing.' Second block by the card. Two blocks, both about pets. If a turn is about something else, the block goes away from the card. Now Otto starts again, and you try for two blocks by the card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the two turns easy to see with two blocks. I put the pet topic card in the middle. Otto says, 'I like my cat.' Your first turn: pick a pet word on your board, any pet. You pressed 'bird.' I put one block by the card. Otto asks something about your bird: 'Does your bird sing?' Your second turn: nod, sign yes, or press 'sing.' Second block by the card. Two blocks, both about pets. If a turn is about something else, the block goes away from the card. Now Otto starts again, and you try for two blocks by the card. Watch and listen; point to what I name.",
+    "Let's make the two turns easy to see with two blocks. I put the pet topic card in the middle. Otto says, 'I like my cat.' Your first turn: pick a pet word on your board, any pet. You pressed 'bird.' I put one block by the card. Otto asks something about your bird: 'Does your bird sing?' Your second turn: nod, sign yes, or press 'sing.' Second block by the card. Two blocks, both about pets. If a turn is about something else, the block goes away from the card. Now Otto starts again, and you try for two blocks by the card. Watch the picture; point to or look at what I name.",
+    "show it with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the two turns easy to see with two blocks. I put the pet topic card in the middle. Otto says, 'I like my cat.' Your first turn: pick a pet word on your board, any pet. You pressed 'bird.' I put one block by the card. Otto asks something about your bird: 'Does your bird sing?' Your second turn: nod, sign yes, or press 'sing.' Second block by the card. Two blocks, both about pets. If a turn is about something else, the block goes away from the card. Now Otto starts again, and you try for two blocks by the card.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-transfer", title: "Keep the same idea going for two turns: at the art table",
@@ -1566,10 +1566,10 @@ const activities: Activity[] = [
     prompt: "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. The classmate asks which color you like best. What keeps the conversation about painting?",
     choices: kChoices(["Pointing to the red stripe on your rainbow","Asking to wash your hands","Walking to the block corner"], 0),
   }, [
-    "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. One step at a time: I show one, then you try one.",
-    "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. Point to it or say one word.",
-    "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, at the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. The classmate asks which color you like best. What keeps the conversation about painting? One step at a time: I show one, then you try one.",
+    "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. The classmate asks which color you like best. What keeps the conversation about painting? Point to it or say one word.",
+    "At the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. The classmate asks which color you like best. What keeps the conversation about painting? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, at the art table, a classmate instead of Otto says, 'I am painting a sun.' You point to your rainbow. The classmate asks which color you like best. What keeps the conversation about painting? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-1b-show", title: "Keep the same idea going for two turns: show what you know",
@@ -1579,10 +1579,10 @@ const activities: Activity[] = [
     choices: kChoices(["'Dog,' then stretching arms wide when asked how big","'Dog,' then pointing to lunch","Pointing to the ceiling, then 'cookie'"], 0),
     rubric: kRubric("made two related responses in a back-and-forth exchange after a familiar topic prompt, by speech, gesture, sign or AAC", "Gives one message and then turns away, or gives two messages about different topics.", "Gives a first on-topic message and a second after the adult repeats the partner's question and points to the topic card.", "Gives two messages on the same topic in response to the partner's follow-up, without the question being repeated."),
   }, [
-    "Otto picks a topic card you know well and starts talking. One step at a time: I show one, then you try one.",
-    "Otto picks a topic card you know well and starts talking. Point to it or say one word.",
-    "Otto picks a topic card you know well and starts talking. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, otto picks a topic card you know well and starts talking. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Otto picks a topic card you know well and starts talking. Give two messages that stay on the topic as Otto asks about your first answer. Which pair of turns stays together? One step at a time: I show one, then you try one.",
+    "Otto picks a topic card you know well and starts talking. Give two messages that stay on the topic as Otto asks about your first answer. Which pair of turns stays together? Point to it or say one word.",
+    "Otto picks a topic card you know well and starts talking. Give two messages that stay on the topic as Otto asks about your first answer. Which pair of turns stays together? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pet topic card, a partner puppet named Otto, two blocks, and a picture board with pet words and feeling words on the table, otto picks a topic card you know well and starts talking. Give two messages that stay on the topic as Otto asks about your first answer. Which pair of turns stays together? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-instruction", title: "Ask about something missing from a story: watch and listen",
@@ -1590,10 +1590,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-2","steps"],
     prompt: "After a story, we can show what happened and ask about parts that puzzled us. I read the bear story: Bear loses his red hat, looks under the bed, asks the rabbit, and finds the hat on the deer's head. Here are detail cards: a red hat, a blue boat, a rabbit, a rocket. Which ones were in our story? The red hat and the rabbit were. The boat and the rocket were not. Now, one part puzzled me: why was the hat on the deer? I hold up my question card and press 'why deer' on my board. That is asking about the unclear part. We pick a detail that happened, then we ask about one part we are not sure of.",
   }, [
-    "After a story, we can show what happened and ask about parts that puzzled us. One idea at a time: I show one example, then we look at it again together.",
-    "After a story, we can show what happened and ask about parts that puzzled us. Watch and listen; point to what I name.",
-    "After a story, we can show what happened and ask about parts that puzzled us. Watch the picture; point to or look at what I name.",
-    "show it with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "After a story, we can show what happened and ask about parts that puzzled us. I read the bear story: Bear loses his red hat, looks under the bed, asks the rabbit, and finds the hat on the deer's head. Here are detail cards: a red hat, a blue boat, a rabbit, a rocket. Which ones were in our story? The red hat and the rabbit were. The boat and the rocket were not. Now, one part puzzled me: why was the hat on the deer? I hold up my question card and press 'why deer' on my board. That is asking about the unclear part. We pick a detail that happened, then we ask about one part we are not sure of. One idea at a time: I show one example, then we look at it again together.",
+    "After a story, we can show what happened and ask about parts that puzzled us. I read the bear story: Bear loses his red hat, looks under the bed, asks the rabbit, and finds the hat on the deer's head. Here are detail cards: a red hat, a blue boat, a rabbit, a rocket. Which ones were in our story? The red hat and the rabbit were. The boat and the rocket were not. Now, one part puzzled me: why was the hat on the deer? I hold up my question card and press 'why deer' on my board. That is asking about the unclear part. We pick a detail that happened, then we ask about one part we are not sure of. Watch and listen; point to what I name.",
+    "After a story, we can show what happened and ask about parts that puzzled us. I read the bear story: Bear loses his red hat, looks under the bed, asks the rabbit, and finds the hat on the deer's head. Here are detail cards: a red hat, a blue boat, a rabbit, a rocket. Which ones were in our story? The red hat and the rabbit were. The boat and the rocket were not. Now, one part puzzled me: why was the hat on the deer? I hold up my question card and press 'why deer' on my board. That is asking about the unclear part. We pick a detail that happened, then we ask about one part we are not sure of. Watch the picture; point to or look at what I name.",
+    "show it with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: After a story, we can show what happened and ask about parts that puzzled us. I read the bear story: Bear loses his red hat, looks under the bed, asks the rabbit, and finds the hat on the deer's head. Here are detail cards: a red hat, a blue boat, a rabbit, a rocket. Which ones were in our story? The red hat and the rabbit were. The boat and the rocket were not. Now, one part puzzled me: why was the hat on the deer? I hold up my question card and press 'why deer' on my board. That is asking about the unclear part. We pick a detail that happened, then we ask about one part we are not sure of.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-guided", title: "Ask about something missing from a story: try it together",
@@ -1602,10 +1602,10 @@ const activities: Activity[] = [
     prompt: "We just read the bear story. Here are three detail cards. Which one shows something that happened in the story? Hint: Think about where Bear searched for his hat.",
     choices: kChoices(["A rocket flying to the moon","Bear looking under the bed for his hat","A fish swimming in a bowl"], 1),
   }, [
-    "We just read the bear story. One step at a time: I show one, then you try one.",
-    "We just read the bear story. Point to it or say one word.",
-    "We just read the bear story. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, we just read the bear story. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We just read the bear story. Here are three detail cards. Which one shows something that happened in the story? One step at a time: I show one, then you try one.",
+    "We just read the bear story. Here are three detail cards. Which one shows something that happened in the story? Point to it or say one word.",
+    "We just read the bear story. Here are three detail cards. Which one shows something that happened in the story? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, we just read the bear story. Here are three detail cards. Which one shows something that happened in the story? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-independent", title: "Ask about something missing from a story: your turn",
@@ -1614,10 +1614,10 @@ const activities: Activity[] = [
     prompt: "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Which message asks about that unclear part?",
     choices: kChoices(["Pointing to the rabbit card and the question card together","Pointing to the red hat card","Closing the book"], 0),
   }, [
-    "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. One step at a time: I show one, then you try one.",
-    "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Point to it or say one word.",
-    "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, in the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Which message asks about that unclear part? One step at a time: I show one, then you try one.",
+    "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Which message asks about that unclear part? Point to it or say one word.",
+    "In the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Which message asks about that unclear part? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, in the story, Bear asked the rabbit about the hat, but we never found out where the rabbit went afterward. Which message asks about that unclear part? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-match", title: "Ask about something missing from a story: match them up",
@@ -1643,10 +1643,10 @@ const activities: Activity[] = [
     prompt: "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Which detail card shows something that happened in the clip?",
     choices: kChoices(["A girl eating a sandwich","A girl watering the seeds","A tall sunflower in bloom"], 1),
   }, [
-    "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. One step at a time: I show one, then you try one.",
-    "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Point to it or say one word.",
-    "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, we watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Which detail card shows something that happened in the clip? One step at a time: I show one, then you try one.",
+    "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Which detail card shows something that happened in the clip? Point to it or say one word.",
+    "We watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Which detail card shows something that happened in the clip? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, we watch a short clip of a girl planting seeds, watering them, and then the clip ends before the plant grows. Which detail card shows something that happened in the clip? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-reteach", title: "Ask about something missing from a story: another way in",
@@ -1654,10 +1654,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-2","steps"],
     prompt: "Let's go one page at a time. I open to the first page: Bear and his red hat. I put the red hat card on the page. Next page: Bear looks under the bed. I put the bed card there. Now you try: this page shows Bear and the rabbit. Which card goes here? Now I close the book and spread the cards out. Point to any card that had a page. Good. Last step, the question card. Think of one page that puzzled you. Put the question card on that card, or press a question word like 'why' or 'where' on your device. That is asking about an unclear part.",
   }, [
-    "Let's go one page at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's go one page at a time. Watch and listen; point to what I name.",
-    "Let's go one page at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's go one page at a time. I open to the first page: Bear and his red hat. I put the red hat card on the page. Next page: Bear looks under the bed. I put the bed card there. Now you try: this page shows Bear and the rabbit. Which card goes here? Now I close the book and spread the cards out. Point to any card that had a page. Good. Last step, the question card. Think of one page that puzzled you. Put the question card on that card, or press a question word like 'why' or 'where' on your device. That is asking about an unclear part. One idea at a time: I show one example, then we look at it again together.",
+    "Let's go one page at a time. I open to the first page: Bear and his red hat. I put the red hat card on the page. Next page: Bear looks under the bed. I put the bed card there. Now you try: this page shows Bear and the rabbit. Which card goes here? Now I close the book and spread the cards out. Point to any card that had a page. Good. Last step, the question card. Think of one page that puzzled you. Put the question card on that card, or press a question word like 'why' or 'where' on your device. That is asking about an unclear part. Watch and listen; point to what I name.",
+    "Let's go one page at a time. I open to the first page: Bear and his red hat. I put the red hat card on the page. Next page: Bear looks under the bed. I put the bed card there. Now you try: this page shows Bear and the rabbit. Which card goes here? Now I close the book and spread the cards out. Point to any card that had a page. Good. Last step, the question card. Think of one page that puzzled you. Put the question card on that card, or press a question word like 'why' or 'where' on your device. That is asking about an unclear part. Watch the picture; point to or look at what I name.",
+    "show it with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's go one page at a time. I open to the first page: Bear and his red hat. I put the red hat card on the page. Next page: Bear looks under the bed. I put the bed card there. Now you try: this page shows Bear and the rabbit. Which card goes here? Now I close the book and spread the cards out. Point to any card that had a page. Good. Last step, the question card. Think of one page that puzzled you. Put the question card on that card, or press a question word like 'why' or 'where' on your device. That is asking about an unclear part.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-transfer", title: "Ask about something missing from a story: during the class video",
@@ -1667,10 +1667,10 @@ const activities: Activity[] = [
     prompt: "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Which card shows a detail from the video, and what could you ask?",
     choices: kChoices(["The fire truck card, and point to the question card to ask where it went","The school bus card, and say nothing","The fire truck card, and ask what is for lunch"], 0),
   }, [
-    "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. One step at a time: I show one, then you try one.",
-    "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Point to it or say one word.",
-    "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, during the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Which card shows a detail from the video, and what could you ask? One step at a time: I show one, then you try one.",
+    "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Which card shows a detail from the video, and what could you ask? Point to it or say one word.",
+    "During the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Which card shows a detail from the video, and what could you ask? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, during the class video about a fire truck, the truck drives away with its siren on, and we do not see where it goes. Which card shows a detail from the video, and what could you ask? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-2-show", title: "Ask about something missing from a story: show what you know",
@@ -1680,10 +1680,10 @@ const activities: Activity[] = [
     choices: kChoices(["A detail that happened, then a question about a puzzling part","Two detail cards and no question","A card that was not in the story, then a question"], 0),
     rubric: kRubric("selected a pictured detail that occurred in an accessible read-aloud or clip and asked about one unclear part by speech, sign or AAC", "Picks a card that was not in the story, or picks a card but does not show or send any question.", "Picks a detail that happened and asks about an unclear part after the adult holds up the question card.", "Picks a detail that happened and asks about an unclear part on their own, by speech, sign or device."),
   }, [
-    "Listen to a new short story. One step at a time: I show one, then you try one.",
-    "Listen to a new short story. Point to it or say one word.",
-    "Listen to a new short story. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, listen to a new short story. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to a new short story. Afterward, pick one detail card that happened, and use your voice, sign or device to ask about one part that was not clear. Which pair shows the whole task? One step at a time: I show one, then you try one.",
+    "Listen to a new short story. Afterward, pick one detail card that happened, and use your voice, sign or device to ask about one part that was not clear. Which pair shows the whole task? Point to it or say one word.",
+    "Listen to a new short story. Afterward, pick one detail card that happened, and use your voice, sign or device to ask about one part that was not clear. Which pair shows the whole task? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture book about a bear who loses his hat, a set of story detail cards and the question card with a question mark on the table, listen to a new short story. Afterward, pick one detail card that happened, and use your voice, sign or device to ask about one part that was not clear. Which pair shows the whole task? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-instruction", title: "Ask for the help I need: watch and listen",
@@ -1691,10 +1691,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-3","steps"],
     prompt: "When something is stuck or missing, a question gets you help. Here is my puzzle, and one piece is missing. I hold up the help card and press 'help' on my board. The grown-up comes over and asks a follow-up question: 'Which piece are you missing?' I point to the empty spot in the puzzle. That is my answer. Now the grown-up knows exactly what to look for. Asking is step one; answering the follow-up is step two. You can ask with the help card, the where card, a sign or your device, and you can answer by pointing, signing, speaking or sending a message.",
   }, [
-    "When something is stuck or missing, a question gets you help. One idea at a time: I show one example, then we look at it again together.",
-    "When something is stuck or missing, a question gets you help. Watch and listen; point to what I name.",
-    "When something is stuck or missing, a question gets you help. Watch the picture; point to or look at what I name.",
-    "show it with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When something is stuck or missing, a question gets you help. Here is my puzzle, and one piece is missing. I hold up the help card and press 'help' on my board. The grown-up comes over and asks a follow-up question: 'Which piece are you missing?' I point to the empty spot in the puzzle. That is my answer. Now the grown-up knows exactly what to look for. Asking is step one; answering the follow-up is step two. You can ask with the help card, the where card, a sign or your device, and you can answer by pointing, signing, speaking or sending a message. One idea at a time: I show one example, then we look at it again together.",
+    "When something is stuck or missing, a question gets you help. Here is my puzzle, and one piece is missing. I hold up the help card and press 'help' on my board. The grown-up comes over and asks a follow-up question: 'Which piece are you missing?' I point to the empty spot in the puzzle. That is my answer. Now the grown-up knows exactly what to look for. Asking is step one; answering the follow-up is step two. You can ask with the help card, the where card, a sign or your device, and you can answer by pointing, signing, speaking or sending a message. Watch and listen; point to what I name.",
+    "When something is stuck or missing, a question gets you help. Here is my puzzle, and one piece is missing. I hold up the help card and press 'help' on my board. The grown-up comes over and asks a follow-up question: 'Which piece are you missing?' I point to the empty spot in the puzzle. That is my answer. Now the grown-up knows exactly what to look for. Asking is step one; answering the follow-up is step two. You can ask with the help card, the where card, a sign or your device, and you can answer by pointing, signing, speaking or sending a message. Watch the picture; point to or look at what I name.",
+    "show it with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When something is stuck or missing, a question gets you help. Here is my puzzle, and one piece is missing. I hold up the help card and press 'help' on my board. The grown-up comes over and asks a follow-up question: 'Which piece are you missing?' I point to the empty spot in the puzzle. That is my answer. Now the grown-up knows exactly what to look for. Asking is step one; answering the follow-up is step two. You can ask with the help card, the where card, a sign or your device, and you can answer by pointing, signing, speaking or sending a message.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-guided", title: "Ask for the help I need: try it together",
@@ -1703,10 +1703,10 @@ const activities: Activity[] = [
     prompt: "Your juice box is closed and you cannot open it. Which card or message asks for the help you need? Hint: Look for the card with the raised hand. That asks for help.",
     choices: kChoices(["The help card or pressing 'help' on your device","The all-done symbol","Pointing to the window"], 0),
   }, [
-    "Your juice box is closed and you cannot open it. One step at a time: I show one, then you try one.",
-    "Your juice box is closed and you cannot open it. Point to it or say one word.",
-    "Your juice box is closed and you cannot open it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, your juice box is closed and you cannot open it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your juice box is closed and you cannot open it. Which card or message asks for the help you need? One step at a time: I show one, then you try one.",
+    "Your juice box is closed and you cannot open it. Which card or message asks for the help you need? Point to it or say one word.",
+    "Your juice box is closed and you cannot open it. Which card or message asks for the help you need? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, your juice box is closed and you cannot open it. Which card or message asks for the help you need? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-independent", title: "Ask for the help I need: your turn",
@@ -1715,10 +1715,10 @@ const activities: Activity[] = [
     prompt: "You asked for help with your coat zipper. The grown-up asks, 'Is it stuck at the bottom or the top?' Which answer tells the grown-up what they need to know?",
     choices: kChoices(["Pointing to the bottom of the zipper where it is stuck","Pointing to your shoes","Holding up the help card again"], 0),
   }, [
-    "You asked for help with your coat zipper. One step at a time: I show one, then you try one.",
-    "You asked for help with your coat zipper. Point to it or say one word.",
-    "You asked for help with your coat zipper. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, you asked for help with your coat zipper. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You asked for help with your coat zipper. The grown-up asks, 'Is it stuck at the bottom or the top?' Which answer tells the grown-up what they need to know? One step at a time: I show one, then you try one.",
+    "You asked for help with your coat zipper. The grown-up asks, 'Is it stuck at the bottom or the top?' Which answer tells the grown-up what they need to know? Point to it or say one word.",
+    "You asked for help with your coat zipper. The grown-up asks, 'Is it stuck at the bottom or the top?' Which answer tells the grown-up what they need to know? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, you asked for help with your coat zipper. The grown-up asks, 'Is it stuck at the bottom or the top?' Which answer tells the grown-up what they need to know? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-match", title: "Ask for the help I need: match them up",
@@ -1743,10 +1743,10 @@ const activities: Activity[] = [
     prompt: "You pressed 'where' and pointed to your empty shoe cubby. The grown-up asks, 'Are you looking for your boots or your sneakers?' What do you do?",
     choices: kChoices(["Press 'where' again without choosing","Point to the picture of the boots, or sign boots","Walk to the snack table"], 1),
   }, [
-    "You pressed 'where' and pointed to your empty shoe cubby. One step at a time: I show one, then you try one.",
-    "You pressed 'where' and pointed to your empty shoe cubby. Point to it or say one word.",
-    "You pressed 'where' and pointed to your empty shoe cubby. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, you pressed 'where' and pointed to your empty shoe cubby. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You pressed 'where' and pointed to your empty shoe cubby. The grown-up asks, 'Are you looking for your boots or your sneakers?' What do you do? One step at a time: I show one, then you try one.",
+    "You pressed 'where' and pointed to your empty shoe cubby. The grown-up asks, 'Are you looking for your boots or your sneakers?' What do you do? Point to it or say one word.",
+    "You pressed 'where' and pointed to your empty shoe cubby. The grown-up asks, 'Are you looking for your boots or your sneakers?' What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, you pressed 'where' and pointed to your empty shoe cubby. The grown-up asks, 'Are you looking for your boots or your sneakers?' What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-reteach", title: "Ask for the help I need: another way in",
@@ -1754,10 +1754,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-3","steps"],
     prompt: "Let's practice with a problem we can see. Here is a jar with a tight lid and a cracker inside. You want the cracker. Step one: ask. Touch the help card, sign help, or press help. I come over. Step two: I ask a follow-up, 'Do you want it opened, or do you want a different snack?' You point to the jar. Now I know, and I open it. Let's do it again with the puzzle piece. Step one, ask. Step two, when I ask which piece, point to the empty space. Ask, then answer. Now you try with the snack basket.",
   }, [
-    "Let's practice with a problem we can see. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice with a problem we can see. Watch and listen; point to what I name.",
-    "Let's practice with a problem we can see. Watch the picture; point to or look at what I name.",
-    "show it with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice with a problem we can see. Here is a jar with a tight lid and a cracker inside. You want the cracker. Step one: ask. Touch the help card, sign help, or press help. I come over. Step two: I ask a follow-up, 'Do you want it opened, or do you want a different snack?' You point to the jar. Now I know, and I open it. Let's do it again with the puzzle piece. Step one, ask. Step two, when I ask which piece, point to the empty space. Ask, then answer. Now you try with the snack basket. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice with a problem we can see. Here is a jar with a tight lid and a cracker inside. You want the cracker. Step one: ask. Touch the help card, sign help, or press help. I come over. Step two: I ask a follow-up, 'Do you want it opened, or do you want a different snack?' You point to the jar. Now I know, and I open it. Let's do it again with the puzzle piece. Step one, ask. Step two, when I ask which piece, point to the empty space. Ask, then answer. Now you try with the snack basket. Watch and listen; point to what I name.",
+    "Let's practice with a problem we can see. Here is a jar with a tight lid and a cracker inside. You want the cracker. Step one: ask. Touch the help card, sign help, or press help. I come over. Step two: I ask a follow-up, 'Do you want it opened, or do you want a different snack?' You point to the jar. Now I know, and I open it. Let's do it again with the puzzle piece. Step one, ask. Step two, when I ask which piece, point to the empty space. Ask, then answer. Now you try with the snack basket. Watch the picture; point to or look at what I name.",
+    "show it with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice with a problem we can see. Here is a jar with a tight lid and a cracker inside. You want the cracker. Step one: ask. Touch the help card, sign help, or press help. I come over. Step two: I ask a follow-up, 'Do you want it opened, or do you want a different snack?' You point to the jar. Now I know, and I open it. Let's do it again with the puzzle piece. Step one, ask. Step two, when I ask which piece, point to the empty space. Ask, then answer. Now you try with the snack basket.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-transfer", title: "Ask for the help I need: in the school library",
@@ -1767,10 +1767,10 @@ const activities: Activity[] = [
     prompt: "In the school library you want the dinosaur book but cannot see it on the shelf. You hold up the where card. The librarian asks, 'A big dinosaur book or a small one?' What is your answer?",
     choices: kChoices(["Holding your hands far apart for big, or pointing to the big-book picture","Holding up the where card again","Sitting down on the carpet"], 0),
   }, [
-    "In the school library you want the dinosaur book but cannot see it on the shelf. One step at a time: I show one, then you try one.",
-    "In the school library you want the dinosaur book but cannot see it on the shelf. Point to it or say one word.",
-    "In the school library you want the dinosaur book but cannot see it on the shelf. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, in the school library you want the dinosaur book but cannot see it on the shelf. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the school library you want the dinosaur book but cannot see it on the shelf. You hold up the where card. The librarian asks, 'A big dinosaur book or a small one?' What is your answer? One step at a time: I show one, then you try one.",
+    "In the school library you want the dinosaur book but cannot see it on the shelf. You hold up the where card. The librarian asks, 'A big dinosaur book or a small one?' What is your answer? Point to it or say one word.",
+    "In the school library you want the dinosaur book but cannot see it on the shelf. You hold up the where card. The librarian asks, 'A big dinosaur book or a small one?' What is your answer? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, in the school library you want the dinosaur book but cannot see it on the shelf. You hold up the where card. The librarian asks, 'A big dinosaur book or a small one?' What is your answer? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-3-show", title: "Ask for the help I need: show what you know",
@@ -1780,10 +1780,10 @@ const activities: Activity[] = [
     choices: kChoices(["Help card, then pointing to the color you want","Help card, then no answer","Pointing to the window, then the help card"], 0),
     rubric: kRubric("used a question card, sign or AAC to request help or information in a familiar situation and pointed to or sent an answer to a follow-up question", "Waits or shows frustration without using a question card, sign or device message to ask.", "Asks with a card, sign or device and answers the follow-up after the adult offers two choices to point to.", "Asks on their own and answers the adult's follow-up question by pointing, signing, speaking or device without extra choices being offered."),
   }, [
-    "Here is a familiar problem: your crayon box is empty and you want to color. One step at a time: I show one, then you try one.",
-    "Here is a familiar problem: your crayon box is empty and you want to color. Point to it or say one word.",
-    "Here is a familiar problem: your crayon box is empty and you want to color. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, here is a familiar problem: your crayon box is empty and you want to color. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a familiar problem: your crayon box is empty and you want to color. Ask for help your way. When I ask a follow-up question, show me your answer. Which pair completes the task? One step at a time: I show one, then you try one.",
+    "Here is a familiar problem: your crayon box is empty and you want to color. Ask for help your way. When I ask a follow-up question, show me your answer. Which pair completes the task? Point to it or say one word.",
+    "Here is a familiar problem: your crayon box is empty and you want to color. Ask for help your way. When I ask a follow-up question, show me your answer. Which pair completes the task? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a help question card, a where question card, a what question card, a puzzle with one missing piece, a jar with a tight lid and a snack basket on the table, here is a familiar problem: your crayon box is empty and you want to color. Ask for help your way. When I ask a follow-up question, show me your answer. Which pair completes the task? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-instruction", title: "Add one detail to something familiar: watch and listen",
@@ -1791,10 +1791,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-4","steps"],
     prompt: "First we show what something is, then we tell one more thing about it. Here is a photo of our classroom fish tank. I point to the fish. That is the thing I am sharing. Now the teacher asks, 'Tell me one thing about the fish.' I press 'orange' on my feature board, because our fish really is orange. One true thing about it. If I had pressed 'furry,' that would not match our fish. So it goes: show the person, place, thing or event, then add one true detail when someone asks. You can use a photo, a real object, a sign, a word or your device for both parts.",
   }, [
-    "First we show what something is, then we tell one more thing about it. One idea at a time: I show one example, then we look at it again together.",
-    "First we show what something is, then we tell one more thing about it. Watch and listen; point to what I name.",
-    "First we show what something is, then we tell one more thing about it. Watch the picture; point to or look at what I name.",
-    "show it with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "First we show what something is, then we tell one more thing about it. Here is a photo of our classroom fish tank. I point to the fish. That is the thing I am sharing. Now the teacher asks, 'Tell me one thing about the fish.' I press 'orange' on my feature board, because our fish really is orange. One true thing about it. If I had pressed 'furry,' that would not match our fish. So it goes: show the person, place, thing or event, then add one true detail when someone asks. You can use a photo, a real object, a sign, a word or your device for both parts. One idea at a time: I show one example, then we look at it again together.",
+    "First we show what something is, then we tell one more thing about it. Here is a photo of our classroom fish tank. I point to the fish. That is the thing I am sharing. Now the teacher asks, 'Tell me one thing about the fish.' I press 'orange' on my feature board, because our fish really is orange. One true thing about it. If I had pressed 'furry,' that would not match our fish. So it goes: show the person, place, thing or event, then add one true detail when someone asks. You can use a photo, a real object, a sign, a word or your device for both parts. Watch and listen; point to what I name.",
+    "First we show what something is, then we tell one more thing about it. Here is a photo of our classroom fish tank. I point to the fish. That is the thing I am sharing. Now the teacher asks, 'Tell me one thing about the fish.' I press 'orange' on my feature board, because our fish really is orange. One true thing about it. If I had pressed 'furry,' that would not match our fish. So it goes: show the person, place, thing or event, then add one true detail when someone asks. You can use a photo, a real object, a sign, a word or your device for both parts. Watch the picture; point to or look at what I name.",
+    "show it with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: First we show what something is, then we tell one more thing about it. Here is a photo of our classroom fish tank. I point to the fish. That is the thing I am sharing. Now the teacher asks, 'Tell me one thing about the fish.' I press 'orange' on my feature board, because our fish really is orange. One true thing about it. If I had pressed 'furry,' that would not match our fish. So it goes: show the person, place, thing or event, then add one true detail when someone asks. You can use a photo, a real object, a sign, a word or your device for both parts.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-guided", title: "Add one detail to something familiar: try it together",
@@ -1803,10 +1803,10 @@ const activities: Activity[] = [
     prompt: "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? Hint: Look closely at the bus in the photo. What color is it?.",
     choices: kChoices(["It is yellow","It is tiny like a mouse","It flies in the sky"], 0),
   }, [
-    "Here is a photo of the school bus. One step at a time: I show one, then you try one.",
-    "Here is a photo of the school bus. Point to it or say one word.",
-    "Here is a photo of the school bus. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, here is a photo of the school bus. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? One step at a time: I show one, then you try one.",
+    "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? Point to it or say one word.",
+    "Here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, here is a photo of the school bus. You point to it. Now I ask, 'Tell me one thing about the bus.' Which detail is true about the school bus? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-independent", title: "Add one detail to something familiar: your turn",
@@ -1815,10 +1815,10 @@ const activities: Activity[] = [
     prompt: "You pull the ball out of the bag and hold it up. I ask, 'What is one thing about the ball?' Which feature fits the ball?",
     choices: kChoices(["It is square","It is round and it bounces","It is for drinking"], 1),
   }, [
-    "You pull the ball out of the bag and hold it up. One step at a time: I show one, then you try one.",
-    "You pull the ball out of the bag and hold it up. Point to it or say one word.",
-    "You pull the ball out of the bag and hold it up. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, you pull the ball out of the bag and hold it up. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You pull the ball out of the bag and hold it up. I ask, 'What is one thing about the ball?' Which feature fits the ball? One step at a time: I show one, then you try one.",
+    "You pull the ball out of the bag and hold it up. I ask, 'What is one thing about the ball?' Which feature fits the ball? Point to it or say one word.",
+    "You pull the ball out of the bag and hold it up. I ask, 'What is one thing about the ball?' Which feature fits the ball? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, you pull the ball out of the bag and hold it up. I ask, 'What is one thing about the ball?' Which feature fits the ball? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-match", title: "Add one detail to something familiar: match them up",
@@ -1844,10 +1844,10 @@ const activities: Activity[] = [
     prompt: "Here is a photo of the playground slide. You point to it. I ask, 'Tell me about the slide.' Which detail is accurate?",
     choices: kChoices(["It is tall and smooth","It is wet like the ocean","It is a place to eat lunch"], 0),
   }, [
-    "Here is a photo of the playground slide. One step at a time: I show one, then you try one.",
-    "Here is a photo of the playground slide. Point to it or say one word.",
-    "Here is a photo of the playground slide. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, here is a photo of the playground slide. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a photo of the playground slide. You point to it. I ask, 'Tell me about the slide.' Which detail is accurate? One step at a time: I show one, then you try one.",
+    "Here is a photo of the playground slide. You point to it. I ask, 'Tell me about the slide.' Which detail is accurate? Point to it or say one word.",
+    "Here is a photo of the playground slide. You point to it. I ask, 'Tell me about the slide.' Which detail is accurate? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, here is a photo of the playground slide. You point to it. I ask, 'Tell me about the slide.' Which detail is accurate? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-reteach", title: "Add one detail to something familiar: another way in",
@@ -1855,10 +1855,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-4","steps"],
     prompt: "Let's hold the real thing while we talk about it. Take the cup out of the bag. Put it in your hands. That is the thing. Now feel it: is it hard or soft? Hard. Look at it: what color? Blue. Here are two feature cards, hard and soft. Point to the one that matches the cup in your hand. Now the shoe. Hold it. Is it big or small next to your foot? Point to the size card that fits. When the real thing is in your hands, the true detail is easy to find. Now pick the last object from the bag and show me one true thing about it.",
   }, [
-    "Let's hold the real thing while we talk about it. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold the real thing while we talk about it. Watch and listen; point to what I name.",
-    "Let's hold the real thing while we talk about it. Watch the picture; point to or look at what I name.",
-    "show it with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold the real thing while we talk about it. Take the cup out of the bag. Put it in your hands. That is the thing. Now feel it: is it hard or soft? Hard. Look at it: what color? Blue. Here are two feature cards, hard and soft. Point to the one that matches the cup in your hand. Now the shoe. Hold it. Is it big or small next to your foot? Point to the size card that fits. When the real thing is in your hands, the true detail is easy to find. Now pick the last object from the bag and show me one true thing about it. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold the real thing while we talk about it. Take the cup out of the bag. Put it in your hands. That is the thing. Now feel it: is it hard or soft? Hard. Look at it: what color? Blue. Here are two feature cards, hard and soft. Point to the one that matches the cup in your hand. Now the shoe. Hold it. Is it big or small next to your foot? Point to the size card that fits. When the real thing is in your hands, the true detail is easy to find. Now pick the last object from the bag and show me one true thing about it. Watch and listen; point to what I name.",
+    "Let's hold the real thing while we talk about it. Take the cup out of the bag. Put it in your hands. That is the thing. Now feel it: is it hard or soft? Hard. Look at it: what color? Blue. Here are two feature cards, hard and soft. Point to the one that matches the cup in your hand. Now the shoe. Hold it. Is it big or small next to your foot? Point to the size card that fits. When the real thing is in your hands, the true detail is easy to find. Now pick the last object from the bag and show me one true thing about it. Watch the picture; point to or look at what I name.",
+    "show it with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold the real thing while we talk about it. Take the cup out of the bag. Put it in your hands. That is the thing. Now feel it: is it hard or soft? Hard. Look at it: what color? Blue. Here are two feature cards, hard and soft. Point to the one that matches the cup in your hand. Now the shoe. Hold it. Is it big or small next to your foot? Point to the size card that fits. When the real thing is in your hands, the true detail is easy to find. Now pick the last object from the bag and show me one true thing about it.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-transfer", title: "Add one detail to something familiar: on the field trip bus",
@@ -1868,10 +1868,10 @@ const activities: Activity[] = [
     prompt: "On the field trip bus, you look out the window and point to a cow in a field. Your partner asks, 'What is one thing about that cow?' Which detail could be true?",
     choices: kChoices(["It is black and white with spots","It has wings like a bird","It is as small as a bug"], 0),
   }, [
-    "On the field trip bus, you look out the window and point to a cow in a field. One step at a time: I show one, then you try one.",
-    "On the field trip bus, you look out the window and point to a cow in a field. Point to it or say one word.",
-    "On the field trip bus, you look out the window and point to a cow in a field. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, on the field trip bus, you look out the window and point to a cow in a field. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the field trip bus, you look out the window and point to a cow in a field. Your partner asks, 'What is one thing about that cow?' Which detail could be true? One step at a time: I show one, then you try one.",
+    "On the field trip bus, you look out the window and point to a cow in a field. Your partner asks, 'What is one thing about that cow?' Which detail could be true? Point to it or say one word.",
+    "On the field trip bus, you look out the window and point to a cow in a field. Your partner asks, 'What is one thing about that cow?' Which detail could be true? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, on the field trip bus, you look out the window and point to a cow in a field. Your partner asks, 'What is one thing about that cow?' Which detail could be true? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-4-show", title: "Add one detail to something familiar: show what you know",
@@ -1881,10 +1881,10 @@ const activities: Activity[] = [
     choices: kChoices(["A true feature of the thing you showed, like its color, size or sound","The name of a different object","A feature that does not match the thing"], 0),
     rubric: kRubric("identified a familiar person, place, thing or event and supplied an accurate feature after a prompt, using pictures, objects, signs, speech or AAC", "Shows the item but does not add any feature when asked, or adds a feature that does not match the item.", "Adds an accurate feature after the adult offers two feature cards to choose from.", "Identifies the item and adds one accurate feature on their own when asked, in any mode."),
   }, [
-    "Pick one photo or object you know well and show me what it is. One step at a time: I show one, then you try one.",
-    "Pick one photo or object you know well and show me what it is. Point to it or say one word.",
-    "Pick one photo or object you know well and show me what it is. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, pick one photo or object you know well and show me what it is. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick one photo or object you know well and show me what it is. Then I ask you to tell one thing about it. Which answer finishes the task? One step at a time: I show one, then you try one.",
+    "Pick one photo or object you know well and show me what it is. Then I ask you to tell one thing about it. Which answer finishes the task? Point to it or say one word.",
+    "Pick one photo or object you know well and show me what it is. Then I ask you to tell one thing about it. Which answer finishes the task? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a family and school photo set, a bag of familiar objects (a cup, a ball, a shoe), and a feature board with color, size and sound words on the table, pick one photo or object you know well and show me what it is. Then I ask you to tell one thing about it. Which answer finishes the task? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-instruction", title: "Show one extra thing in a drawing: watch and listen",
@@ -1892,10 +1892,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-5","steps"],
     prompt: "A picture can show a detail that words alone leave out. Here is my message: 'my house.' Here is my drawing of my house: just a square with a roof. The grown-up asks, 'What else is at your house?' I choose the dog sticker and put it beside the door, because a dog lives at my house. Then I point to the dog sticker and show which part of my message it is: this dog is the new part of 'my house.' I added a detail you could not know from just the words. You can choose a sticker, draw with a crayon, or build the detail with blocks, and then point to show what your new piece tells about.",
   }, [
-    "A picture can show a detail that words alone leave out. One idea at a time: I show one example, then we look at it again together.",
-    "A picture can show a detail that words alone leave out. Watch and listen; point to what I name.",
-    "A picture can show a detail that words alone leave out. Watch the picture; point to or look at what I name.",
-    "show it with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A picture can show a detail that words alone leave out. Here is my message: 'my house.' Here is my drawing of my house: just a square with a roof. The grown-up asks, 'What else is at your house?' I choose the dog sticker and put it beside the door, because a dog lives at my house. Then I point to the dog sticker and show which part of my message it is: this dog is the new part of 'my house.' I added a detail you could not know from just the words. You can choose a sticker, draw with a crayon, or build the detail with blocks, and then point to show what your new piece tells about. One idea at a time: I show one example, then we look at it again together.",
+    "A picture can show a detail that words alone leave out. Here is my message: 'my house.' Here is my drawing of my house: just a square with a roof. The grown-up asks, 'What else is at your house?' I choose the dog sticker and put it beside the door, because a dog lives at my house. Then I point to the dog sticker and show which part of my message it is: this dog is the new part of 'my house.' I added a detail you could not know from just the words. You can choose a sticker, draw with a crayon, or build the detail with blocks, and then point to show what your new piece tells about. Watch and listen; point to what I name.",
+    "A picture can show a detail that words alone leave out. Here is my message: 'my house.' Here is my drawing of my house: just a square with a roof. The grown-up asks, 'What else is at your house?' I choose the dog sticker and put it beside the door, because a dog lives at my house. Then I point to the dog sticker and show which part of my message it is: this dog is the new part of 'my house.' I added a detail you could not know from just the words. You can choose a sticker, draw with a crayon, or build the detail with blocks, and then point to show what your new piece tells about. Watch the picture; point to or look at what I name.",
+    "show it with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A picture can show a detail that words alone leave out. Here is my message: 'my house.' Here is my drawing of my house: just a square with a roof. The grown-up asks, 'What else is at your house?' I choose the dog sticker and put it beside the door, because a dog lives at my house. Then I point to the dog sticker and show which part of my message it is: this dog is the new part of 'my house.' I added a detail you could not know from just the words. You can choose a sticker, draw with a crayon, or build the detail with blocks, and then point to show what your new piece tells about.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-guided", title: "Show one extra thing in a drawing: try it together",
@@ -1904,10 +1904,10 @@ const activities: Activity[] = [
     prompt: "Your drawing shows a house with no door. The grown-up asks, 'How do you get inside your house?' Which sticker adds that detail? Hint: Think about what you walk through to go inside.",
     choices: kChoices(["The sun sticker","The door sticker","The dog sticker"], 1),
   }, [
-    "Your drawing shows a house with no door. One step at a time: I show one, then you try one.",
-    "Your drawing shows a house with no door. Point to it or say one word.",
-    "Your drawing shows a house with no door. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, your drawing shows a house with no door. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your drawing shows a house with no door. The grown-up asks, 'How do you get inside your house?' Which sticker adds that detail? One step at a time: I show one, then you try one.",
+    "Your drawing shows a house with no door. The grown-up asks, 'How do you get inside your house?' Which sticker adds that detail? Point to it or say one word.",
+    "Your drawing shows a house with no door. The grown-up asks, 'How do you get inside your house?' Which sticker adds that detail? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, your drawing shows a house with no door. The grown-up asks, 'How do you get inside your house?' Which sticker adds that detail? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-independent", title: "Show one extra thing in a drawing: your turn",
@@ -1916,10 +1916,10 @@ const activities: Activity[] = [
     prompt: "You added a tree sticker next to your house. The grown-up asks what the new part shows. Which answer tells them what the tree is about?",
     choices: kChoices(["Pointing to the tree and signing or pressing 'tree in my yard'","Pointing to the roof","Covering the tree sticker with your hand"], 0),
   }, [
-    "You added a tree sticker next to your house. One step at a time: I show one, then you try one.",
-    "You added a tree sticker next to your house. Point to it or say one word.",
-    "You added a tree sticker next to your house. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, you added a tree sticker next to your house. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You added a tree sticker next to your house. The grown-up asks what the new part shows. Which answer tells them what the tree is about? One step at a time: I show one, then you try one.",
+    "You added a tree sticker next to your house. The grown-up asks what the new part shows. Which answer tells them what the tree is about? Point to it or say one word.",
+    "You added a tree sticker next to your house. The grown-up asks what the new part shows. Which answer tells them what the tree is about? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, you added a tree sticker next to your house. The grown-up asks what the new part shows. Which answer tells them what the tree is about? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-match", title: "Show one extra thing in a drawing: match them up",
@@ -1945,10 +1945,10 @@ const activities: Activity[] = [
     prompt: "Your message is 'my birthday.' Your drawing shows a cake. The grown-up asks how old you turned. Which drawing adds that detail?",
     choices: kChoices(["Drawing five candles on the cake","Coloring the cake a different color","Drawing a car next to the cake"], 0),
   }, [
-    "Your message is 'my birthday.' Your drawing shows a cake. One step at a time: I show one, then you try one.",
-    "Your message is 'my birthday.' Your drawing shows a cake. Point to it or say one word.",
-    "Your message is 'my birthday.' Your drawing shows a cake. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, your message is 'my birthday.' Your drawing shows a cake. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your message is 'my birthday.' Your drawing shows a cake. The grown-up asks how old you turned. Which drawing adds that detail? One step at a time: I show one, then you try one.",
+    "Your message is 'my birthday.' Your drawing shows a cake. The grown-up asks how old you turned. Which drawing adds that detail? Point to it or say one word.",
+    "Your message is 'my birthday.' Your drawing shows a cake. The grown-up asks how old you turned. Which drawing adds that detail? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, your message is 'my birthday.' Your drawing shows a cake. The grown-up asks how old you turned. Which drawing adds that detail? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-reteach", title: "Show one extra thing in a drawing: another way in",
@@ -1956,10 +1956,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-5","steps"],
     prompt: "Let's build the detail with blocks before drawing it. Your message is 'my house.' Here is the house drawing. I ask, 'Who lives there with you?' Pick up one block for each person. Three blocks? Put them in front of the house. Now point to the blocks and tell me with words, sign or device what they show: 'my family.' That is the new part. Now let's turn the blocks into a drawing: draw one line for each person right where the blocks were. Point to your drawing and show me what it tells. You added something I could not know from 'my house' alone.",
   }, [
-    "Let's build the detail with blocks before drawing it. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the detail with blocks before drawing it. Watch and listen; point to what I name.",
-    "Let's build the detail with blocks before drawing it. Watch the picture; point to or look at what I name.",
-    "show it with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the detail with blocks before drawing it. Your message is 'my house.' Here is the house drawing. I ask, 'Who lives there with you?' Pick up one block for each person. Three blocks? Put them in front of the house. Now point to the blocks and tell me with words, sign or device what they show: 'my family.' That is the new part. Now let's turn the blocks into a drawing: draw one line for each person right where the blocks were. Point to your drawing and show me what it tells. You added something I could not know from 'my house' alone. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the detail with blocks before drawing it. Your message is 'my house.' Here is the house drawing. I ask, 'Who lives there with you?' Pick up one block for each person. Three blocks? Put them in front of the house. Now point to the blocks and tell me with words, sign or device what they show: 'my family.' That is the new part. Now let's turn the blocks into a drawing: draw one line for each person right where the blocks were. Point to your drawing and show me what it tells. You added something I could not know from 'my house' alone. Watch and listen; point to what I name.",
+    "Let's build the detail with blocks before drawing it. Your message is 'my house.' Here is the house drawing. I ask, 'Who lives there with you?' Pick up one block for each person. Three blocks? Put them in front of the house. Now point to the blocks and tell me with words, sign or device what they show: 'my family.' That is the new part. Now let's turn the blocks into a drawing: draw one line for each person right where the blocks were. Point to your drawing and show me what it tells. You added something I could not know from 'my house' alone. Watch the picture; point to or look at what I name.",
+    "show it with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the detail with blocks before drawing it. Your message is 'my house.' Here is the house drawing. I ask, 'Who lives there with you?' Pick up one block for each person. Three blocks? Put them in front of the house. Now point to the blocks and tell me with words, sign or device what they show: 'my family.' That is the new part. Now let's turn the blocks into a drawing: draw one line for each person right where the blocks were. Point to your drawing and show me what it tells. You added something I could not know from 'my house' alone.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-transfer", title: "Show one extra thing in a drawing: at the zoo mural",
@@ -1969,10 +1969,10 @@ const activities: Activity[] = [
     prompt: "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Which drawing adds that detail?",
     choices: kChoices(["Drawing water spraying from the trunk","Drawing a second elephant exactly the same","Drawing a bigger frame around the mural"], 0),
   }, [
-    "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. One step at a time: I show one, then you try one.",
-    "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Point to it or say one word.",
-    "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, at the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Which drawing adds that detail? One step at a time: I show one, then you try one.",
+    "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Which drawing adds that detail? Point to it or say one word.",
+    "At the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Which drawing adds that detail? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, at the zoo mural, your message is 'the elephant.' The teacher asks what the elephant was doing when you saw it. Which drawing adds that detail? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-5-show", title: "Show one extra thing in a drawing: show what you know",
@@ -1982,10 +1982,10 @@ const activities: Activity[] = [
     choices: kChoices(["A new visual detail, plus pointing to show what it tells","A copy of the picture you already had","A detail with no sign of what it shows"], 0),
     rubric: kRubric("chose, drew or built a visual feature that added a new detail to a familiar description and indicated which part of the message it shows", "Adds a sticker or mark without connecting it to the question, or does not show what it stands for.", "Adds a fitting visual detail and names what it shows after the adult points to it and asks.", "Adds a fitting visual detail and points to or names what part of the message it shows without being asked twice."),
   }, [
-    "Share a familiar message about something you know, like your room or your pet. One step at a time: I show one, then you try one.",
-    "Share a familiar message about something you know, like your room or your pet. Point to it or say one word.",
-    "Share a familiar message about something you know, like your room or your pet. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, share a familiar message about something you know, like your room or your pet. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Share a familiar message about something you know, like your room or your pet. When I ask for one more thing, add a sticker, drawing or block detail, and show me what part of your message it tells about. Which completes the task? One step at a time: I show one, then you try one.",
+    "Share a familiar message about something you know, like your room or your pet. When I ask for one more thing, add a sticker, drawing or block detail, and show me what part of your message it tells about. Which completes the task? Point to it or say one word.",
+    "Share a familiar message about something you know, like your room or your pet. When I ask for one more thing, add a sticker, drawing or block detail, and show me what part of your message it tells about. Which completes the task? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drawing of a house, crayons, sticker details (a door, a sun, a dog, a tree), small blocks and a message strip that says 'my house' on the table, share a familiar message about something you know, like your room or your pet. When I ask for one more thing, add a sticker, drawing or block detail, and show me what part of your message it tells about. Which completes the task? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-6-instruction", title: "Help a partner get my message: watch and listen",
@@ -1993,10 +1993,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-6","steps"],
     prompt: "When we share a feeling, we want our partner to really get it. Here are feeling-cards: happy, tired, excited, sad. I feel excited about the field trip, so I hold up the excited card and bounce a little. Then I check: did Bea get my message? Bea says, 'You feel tired?' That is not what I meant. So I show the excited card again and point to it slowly. Bea says, 'Oh, excited!' Now she got it. Sharing is step one. Checking that your partner got the right message is step two, and if they did not, you can show it another way: a card, a sign, your device, or comfortable words. Every way is a good way.",
   }, [
-    "When we share a feeling, we want our partner to really get it. One idea at a time: I show one example, then we look at it again together.",
-    "When we share a feeling, we want our partner to really get it. Watch and listen; point to what I name.",
-    "When we share a feeling, we want our partner to really get it. Watch the picture; point to or look at what I name.",
-    "show it with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we share a feeling, we want our partner to really get it. Here are feeling-cards: happy, tired, excited, sad. I feel excited about the field trip, so I hold up the excited card and bounce a little. Then I check: did Bea get my message? Bea says, 'You feel tired?' That is not what I meant. So I show the excited card again and point to it slowly. Bea says, 'Oh, excited!' Now she got it. Sharing is step one. Checking that your partner got the right message is step two, and if they did not, you can show it another way: a card, a sign, your device, or comfortable words. Every way is a good way. One idea at a time: I show one example, then we look at it again together.",
+    "When we share a feeling, we want our partner to really get it. Here are feeling-cards: happy, tired, excited, sad. I feel excited about the field trip, so I hold up the excited card and bounce a little. Then I check: did Bea get my message? Bea says, 'You feel tired?' That is not what I meant. So I show the excited card again and point to it slowly. Bea says, 'Oh, excited!' Now she got it. Sharing is step one. Checking that your partner got the right message is step two, and if they did not, you can show it another way: a card, a sign, your device, or comfortable words. Every way is a good way. Watch and listen; point to what I name.",
+    "When we share a feeling, we want our partner to really get it. Here are feeling-cards: happy, tired, excited, sad. I feel excited about the field trip, so I hold up the excited card and bounce a little. Then I check: did Bea get my message? Bea says, 'You feel tired?' That is not what I meant. So I show the excited card again and point to it slowly. Bea says, 'Oh, excited!' Now she got it. Sharing is step one. Checking that your partner got the right message is step two, and if they did not, you can show it another way: a card, a sign, your device, or comfortable words. Every way is a good way. Watch the picture; point to or look at what I name.",
+    "show it with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we share a feeling, we want our partner to really get it. Here are feeling-cards: happy, tired, excited, sad. I feel excited about the field trip, so I hold up the excited card and bounce a little. Then I check: did Bea get my message? Bea says, 'You feel tired?' That is not what I meant. So I show the excited card again and point to it slowly. Bea says, 'Oh, excited!' Now she got it. Sharing is step one. Checking that your partner got the right message is step two, and if they did not, you can show it another way: a card, a sign, your device, or comfortable words. Every way is a good way.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-6-guided", title: "Help a partner get my message: try it together",
@@ -2005,10 +2005,10 @@ const activities: Activity[] = [
     prompt: "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? Hint: Think about which card you held up. Is that what Bea said?.",
     choices: kChoices(["Yes, happy and tired are the same","No, so show the tired card again or sign tired","Yes, so put the card away"], 1),
   }, [
-    "You feel tired and you hold up the tired card to Bea. One step at a time: I show one, then you try one.",
-    "You feel tired and you hold up the tired card to Bea. Point to it or say one word.",
-    "You feel tired and you hold up the tired card to Bea. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, you feel tired and you hold up the tired card to Bea. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? One step at a time: I show one, then you try one.",
+    "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? Point to it or say one word.",
+    "You feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, you feel tired and you hold up the tired card to Bea. Bea says, 'You feel happy?' Did Bea get your message? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-6-independent", title: "Help a partner get my message: your turn",
@@ -2046,10 +2046,10 @@ const activities: Activity[] = [
     prompt: "You sign 'sad' and Bea just shrugs and looks puzzled. Which is a good next step?",
     choices: kChoices(["Hold up the sad card so Bea can see it","Give up on sharing the feeling","Sign something different instead"], 0),
   }, [
-    "You sign 'sad' and Bea just shrugs and looks puzzled. One step at a time: I show one, then you try one.",
-    "You sign 'sad' and Bea just shrugs and looks puzzled. Point to it or say one word.",
-    "You sign 'sad' and Bea just shrugs and looks puzzled. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, you sign 'sad' and Bea just shrugs and looks puzzled. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You sign 'sad' and Bea just shrugs and looks puzzled. Which is a good next step? One step at a time: I show one, then you try one.",
+    "You sign 'sad' and Bea just shrugs and looks puzzled. Which is a good next step? Point to it or say one word.",
+    "You sign 'sad' and Bea just shrugs and looks puzzled. Which is a good next step? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, you sign 'sad' and Bea just shrugs and looks puzzled. Which is a good next step? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-6-reteach", title: "Help a partner get my message: another way in",
@@ -2057,10 +2057,10 @@ const activities: Activity[] = [
     assetRefs: ["board-ccss-ela-k-sl-6","steps"],
     prompt: "Let's make the check into a little game with the thought bubble card. You pick a feeling-card for how you feel right now and show it to Bea. Bea has to guess by pointing to a card. If Bea points to the same card, we put the check mark in the thought bubble: message landed! If Bea points to a different card, no check mark yet, so you show your feeling a second way, maybe a sign or a face. We keep going until the check mark goes up. The goal is Bea pointing to the same card you meant. Now you choose a card and we start.",
   }, [
-    "Let's make the check into a little game with the thought bubble card. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the check into a little game with the thought bubble card. Watch and listen; point to what I name.",
-    "Let's make the check into a little game with the thought bubble card. Watch the picture; point to or look at what I name.",
-    "show it with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the check into a little game with the thought bubble card. You pick a feeling-card for how you feel right now and show it to Bea. Bea has to guess by pointing to a card. If Bea points to the same card, we put the check mark in the thought bubble: message landed! If Bea points to a different card, no check mark yet, so you show your feeling a second way, maybe a sign or a face. We keep going until the check mark goes up. The goal is Bea pointing to the same card you meant. Now you choose a card and we start. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the check into a little game with the thought bubble card. You pick a feeling-card for how you feel right now and show it to Bea. Bea has to guess by pointing to a card. If Bea points to the same card, we put the check mark in the thought bubble: message landed! If Bea points to a different card, no check mark yet, so you show your feeling a second way, maybe a sign or a face. We keep going until the check mark goes up. The goal is Bea pointing to the same card you meant. Now you choose a card and we start. Watch and listen; point to what I name.",
+    "Let's make the check into a little game with the thought bubble card. You pick a feeling-card for how you feel right now and show it to Bea. Bea has to guess by pointing to a card. If Bea points to the same card, we put the check mark in the thought bubble: message landed! If Bea points to a different card, no check mark yet, so you show your feeling a second way, maybe a sign or a face. We keep going until the check mark goes up. The goal is Bea pointing to the same card you meant. Now you choose a card and we start. Watch the picture; point to or look at what I name.",
+    "show it with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the check into a little game with the thought bubble card. You pick a feeling-card for how you feel right now and show it to Bea. Bea has to guess by pointing to a card. If Bea points to the same card, we put the check mark in the thought bubble: message landed! If Bea points to a different card, no check mark yet, so you show your feeling a second way, maybe a sign or a face. We keep going until the check mark goes up. The goal is Bea pointing to the same card you meant. Now you choose a card and we start.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-6-transfer", title: "Help a partner get my message: with a classmate at recess",
@@ -2070,10 +2070,10 @@ const activities: Activity[] = [
     prompt: "At recess, a classmate instead of Bea is your partner. You show the happy card and the classmate says, 'You are sad?' What do you do?",
     choices: kChoices(["Show the happy card again and smile, or press 'happy' on your device","Walk away without a message","Agree even though you feel happy"], 0),
   }, [
-    "At recess, a classmate instead of Bea is your partner. One step at a time: I show one, then you try one.",
-    "At recess, a classmate instead of Bea is your partner. Point to it or say one word.",
-    "At recess, a classmate instead of Bea is your partner. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, at recess, a classmate instead of Bea is your partner. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At recess, a classmate instead of Bea is your partner. You show the happy card and the classmate says, 'You are sad?' What do you do? One step at a time: I show one, then you try one.",
+    "At recess, a classmate instead of Bea is your partner. You show the happy card and the classmate says, 'You are sad?' What do you do? Point to it or say one word.",
+    "At recess, a classmate instead of Bea is your partner. You show the happy card and the classmate says, 'You are sad?' What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, at recess, a classmate instead of Bea is your partner. You show the happy card and the classmate says, 'You are sad?' What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
   lesson({
     id: "speech-k-ccss-ela-k-sl-6-show", title: "Help a partner get my message: show what you know",
@@ -2083,10 +2083,10 @@ const activities: Activity[] = [
     choices: kChoices(["Sharing a feeling, then checking what Bea thinks you said","Sharing a feeling and then turning away","Waiting for Bea to guess without sharing"], 0),
     rubric: kRubric("shared one thought or feeling by comfortable speech, sign, picture or AAC and checked whether the partner identified the message", "Shares a message and looks away, or does not share a thought or feeling in any mode.", "Shares a feeling and checks the partner's response after the adult asks if the partner understood.", "Shares a feeling, watches or asks for the partner's response, and reshares another way if the partner named something different, all without a reminder."),
   }, [
-    "Share one thought or feeling with Bea in the way that is most comfortable for you. One step at a time: I show one, then you try one.",
-    "Share one thought or feeling with Bea in the way that is most comfortable for you. Point to it or say one word.",
-    "Share one thought or feeling with Bea in the way that is most comfortable for you. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, share one thought or feeling with Bea in the way that is most comfortable for you. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Share one thought or feeling with Bea in the way that is most comfortable for you. Then find out if Bea got it. Which shows both steps? One step at a time: I show one, then you try one.",
+    "Share one thought or feeling with Bea in the way that is most comfortable for you. Then find out if Bea got it. Which shows both steps? Point to it or say one word.",
+    "Share one thought or feeling with Bea in the way that is most comfortable for you. Then find out if Bea got it. Which shows both steps? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real feeling-cards (happy, tired, excited, sad), a partner puppet named Bea, and a thought bubble card with a check mark on the table, share one thought or feeling with Bea in the way that is most comfortable for you. Then find out if Bea got it. Which shows both steps? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "speech-k-lessons"),
 ];
 

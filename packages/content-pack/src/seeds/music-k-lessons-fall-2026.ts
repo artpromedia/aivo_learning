@@ -69,10 +69,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-compare-two-pitches","steps"],
     prompt: "Some notes sound high like a little bird, and some sound low like a big bear. Listen while I play two notes on the xylophone. First note... second note. Did the second note climb up, higher like the bird, or drop down, lower like the bear? If it went higher, I point to the arrow that points up. If it went lower, I point to the arrow that points down. I can ask to hear the two notes again as many times as I want before I choose.",
   }, [
-    "Some notes sound high like a little bird, and some sound low like a big bear. One idea at a time: I show one example, then we look at it again together.",
-    "Some notes sound high like a little bird, and some sound low like a big bear. Watch and listen; point to what I name.",
-    "Some notes sound high like a little bird, and some sound low like a big bear. Watch the picture; point to or look at what I name.",
-    "show it with the real a xylophone with a low bar and a high bar, and the up and down arrow cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some notes sound high like a little bird, and some sound low like a big bear. Listen while I play two notes on the xylophone. First note... second note. Did the second note climb up, higher like the bird, or drop down, lower like the bear? If it went higher, I point to the arrow that points up. If it went lower, I point to the arrow that points down. I can ask to hear the two notes again as many times as I want before I choose. One idea at a time: I show one example, then we look at it again together.",
+    "Some notes sound high like a little bird, and some sound low like a big bear. Listen while I play two notes on the xylophone. First note... second note. Did the second note climb up, higher like the bird, or drop down, lower like the bear? If it went higher, I point to the arrow that points up. If it went lower, I point to the arrow that points down. I can ask to hear the two notes again as many times as I want before I choose. Watch and listen; point to what I name.",
+    "Some notes sound high like a little bird, and some sound low like a big bear. Listen while I play two notes on the xylophone. First note... second note. Did the second note climb up, higher like the bird, or drop down, lower like the bear? If it went higher, I point to the arrow that points up. If it went lower, I point to the arrow that points down. I can ask to hear the two notes again as many times as I want before I choose. Watch the picture; point to or look at what I name.",
+    "show it with the real a xylophone with a low bar and a high bar, and the up and down arrow cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some notes sound high like a little bird, and some sound low like a big bear. Listen while I play two notes on the xylophone. First note... second note. Did the second note climb up, higher like the bird, or drop down, lower like the bear? If it went higher, I point to the arrow that points up. If it went lower, I point to the arrow that points down. I can ask to hear the two notes again as many times as I want before I choose.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-compare-two-pitches-guided", title: "Notice a note moving higher or lower: try it together",
@@ -81,10 +81,10 @@ const activities: Activity[] = [
     prompt: "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? Hint: Think about the bird up in the tree. Did the second note sound like the bird or the bear?.",
     choices: kChoices(["The arrow pointing up","The arrow pointing down","The arrow pointing sideways"], 0),
   }, [
-    "Listen. One step at a time: I show one, then you try one.",
-    "Listen. Point to it or say one word.",
-    "Listen. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, listen. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? One step at a time: I show one, then you try one.",
+    "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? Point to it or say one word.",
+    "Listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, listen. I play the low bar, then the high bar: bong... ting! The second note sounded higher, like the bird. Which arrow card shows that? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-compare-two-pitches-independent", title: "Notice a note moving higher or lower: your turn",
@@ -93,10 +93,10 @@ const activities: Activity[] = [
     prompt: "Here are two more notes. The first one is the high ting, and the second one is the low bong. Which way did the second note move?",
     choices: kChoices(["Up, higher","Down, lower","It stayed the same"], 1),
   }, [
-    "Here are two more notes. One step at a time: I show one, then you try one.",
-    "Here are two more notes. Point to it or say one word.",
-    "Here are two more notes. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, here are two more notes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two more notes. The first one is the high ting, and the second one is the low bong. Which way did the second note move? One step at a time: I show one, then you try one.",
+    "Here are two more notes. The first one is the high ting, and the second one is the low bong. Which way did the second note move? Point to it or say one word.",
+    "Here are two more notes. The first one is the high ting, and the second one is the low bong. Which way did the second note move? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, here are two more notes. The first one is the high ting, and the second one is the low bong. Which way did the second note move? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-compare-two-pitches-match", title: "Notice a note moving higher or lower: match them up",
@@ -122,10 +122,10 @@ const activities: Activity[] = [
     prompt: "I play the two notes with a little bell this time: a low ring, then a higher ring. You can hear it once more. Which card do you point to?",
     choices: kChoices(["The down arrow","The sideways arrow","The up arrow"], 2),
   }, [
-    "I play the two notes with a little bell this time: a low ring, then a higher ring. One step at a time: I show one, then you try one.",
-    "I play the two notes with a little bell this time: a low ring, then a higher ring. Point to it or say one word.",
-    "I play the two notes with a little bell this time: a low ring, then a higher ring. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, i play the two notes with a little bell this time: a low ring, then a higher ring. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I play the two notes with a little bell this time: a low ring, then a higher ring. You can hear it once more. Which card do you point to? One step at a time: I show one, then you try one.",
+    "I play the two notes with a little bell this time: a low ring, then a higher ring. You can hear it once more. Which card do you point to? Point to it or say one word.",
+    "I play the two notes with a little bell this time: a low ring, then a higher ring. You can hear it once more. Which card do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, i play the two notes with a little bell this time: a low ring, then a higher ring. You can hear it once more. Which card do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-compare-two-pitches-reteach", title: "Notice a note moving higher or lower: another way in",
@@ -133,10 +133,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-compare-two-pitches","steps"],
     prompt: "Let's use our hands to feel the notes before we choose a card. Put your hand on your knee. I play the low bong, so your hand stays low on your knee, like the bear. Now I play the high ting, and your hand floats up to your shoulder, like the bird flying up. Your hand went up, so the second note went up, and the up arrow is our card. Now I play a high note and then a low note. Show me with your hand first, then point to the arrow.",
   }, [
-    "Let's use our hands to feel the notes before we choose a card. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use our hands to feel the notes before we choose a card. Watch and listen; point to what I name.",
-    "Let's use our hands to feel the notes before we choose a card. Watch the picture; point to or look at what I name.",
-    "show it with the real a xylophone with a low bar and a high bar, and the up and down arrow cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use our hands to feel the notes before we choose a card. Put your hand on your knee. I play the low bong, so your hand stays low on your knee, like the bear. Now I play the high ting, and your hand floats up to your shoulder, like the bird flying up. Your hand went up, so the second note went up, and the up arrow is our card. Now I play a high note and then a low note. Show me with your hand first, then point to the arrow. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use our hands to feel the notes before we choose a card. Put your hand on your knee. I play the low bong, so your hand stays low on your knee, like the bear. Now I play the high ting, and your hand floats up to your shoulder, like the bird flying up. Your hand went up, so the second note went up, and the up arrow is our card. Now I play a high note and then a low note. Show me with your hand first, then point to the arrow. Watch and listen; point to what I name.",
+    "Let's use our hands to feel the notes before we choose a card. Put your hand on your knee. I play the low bong, so your hand stays low on your knee, like the bear. Now I play the high ting, and your hand floats up to your shoulder, like the bird flying up. Your hand went up, so the second note went up, and the up arrow is our card. Now I play a high note and then a low note. Show me with your hand first, then point to the arrow. Watch the picture; point to or look at what I name.",
+    "show it with the real a xylophone with a low bar and a high bar, and the up and down arrow cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use our hands to feel the notes before we choose a card. Put your hand on your knee. I play the low bong, so your hand stays low on your knee, like the bear. Now I play the high ting, and your hand floats up to your shoulder, like the bird flying up. Your hand went up, so the second note went up, and the up arrow is our card. Now I play a high note and then a low note. Show me with your hand first, then point to the arrow.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-compare-two-pitches-transfer", title: "Notice a note moving higher or lower: with the singing voice",
@@ -146,10 +146,10 @@ const activities: Activity[] = [
     prompt: "This time there are no bars. I sing two sounds with my voice: a low 'ooo' like a foghorn, then a high 'ooo' like a mouse. Which arrow shows where the second sound went?",
     choices: kChoices(["Down arrow","Up arrow","No arrow, the sounds were the same"], 1),
   }, [
-    "This time there are no bars. One step at a time: I show one, then you try one.",
-    "This time there are no bars. Point to it or say one word.",
-    "This time there are no bars. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, this time there are no bars. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This time there are no bars. I sing two sounds with my voice: a low 'ooo' like a foghorn, then a high 'ooo' like a mouse. Which arrow shows where the second sound went? One step at a time: I show one, then you try one.",
+    "This time there are no bars. I sing two sounds with my voice: a low 'ooo' like a foghorn, then a high 'ooo' like a mouse. Which arrow shows where the second sound went? Point to it or say one word.",
+    "This time there are no bars. I sing two sounds with my voice: a low 'ooo' like a foghorn, then a high 'ooo' like a mouse. Which arrow shows where the second sound went? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, this time there are no bars. I sing two sounds with my voice: a low 'ooo' like a foghorn, then a high 'ooo' like a mouse. Which arrow shows where the second sound went? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-compare-two-pitches-show", title: "Notice a note moving higher or lower: show what you know",
@@ -159,10 +159,10 @@ const activities: Activity[] = [
     choices: kChoices(["The up arrow","The down arrow","Both arrows"], 1),
     rubric: kRubric("pointed to the up or down arrow that matches where the second of two clearly separated notes moved", "Points to an arrow before the second note plays, or picks the same arrow for every pair.", "Chooses the right arrow after the adult replays the notes and hums bird-high or bear-low.", "Listens to both notes, asks for a replay if wanted, and points to the matching arrow on their own."),
   }, [
-    "Listen to the two notes I play on the xylophone, and hear them again if you want. One step at a time: I show one, then you try one.",
-    "Listen to the two notes I play on the xylophone, and hear them again if you want. Point to it or say one word.",
-    "Listen to the two notes I play on the xylophone, and hear them again if you want. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, listen to the two notes I play on the xylophone, and hear them again if you want. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the two notes I play on the xylophone, and hear them again if you want. I play the high bar, then the low bar. Point to the arrow that shows where the second note went. One step at a time: I show one, then you try one.",
+    "Listen to the two notes I play on the xylophone, and hear them again if you want. I play the high bar, then the low bar. Point to the arrow that shows where the second note went. Point to it or say one word.",
+    "Listen to the two notes I play on the xylophone, and hear them again if you want. I play the high bar, then the low bar. Point to the arrow that shows where the second note went. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone with a low bar and a high bar, and the up and down arrow cards on the table, listen to the two notes I play on the xylophone, and hear them again if you want. I play the high bar, then the low bar. Point to the arrow that shows where the second note went. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-instruction", title: "Remember an invented sound sequence: watch and listen",
@@ -170,10 +170,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-create-sound-pattern","steps"],
     prompt: "Today you are the composer, the person who decides what the music will be. Here are four instruments: drum, shaker, triangle, wood block. Each one has its own picture card. I choose four sounds and put the cards on the strip in order: drum, drum, shaker, triangle. Now I play my pattern by touching each card and making that sound: boom, boom, shh-shh, ting. Then I play it again, the very same order, and it sounds the same both times. The cards help me remember my own pattern.",
   }, [
-    "Today you are the composer, the person who decides what the music will be. One idea at a time: I show one example, then we look at it again together.",
-    "Today you are the composer, the person who decides what the music will be. Watch and listen; point to what I name.",
-    "Today you are the composer, the person who decides what the music will be. Watch the picture; point to or look at what I name.",
-    "show it with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Today you are the composer, the person who decides what the music will be. Here are four instruments: drum, shaker, triangle, wood block. Each one has its own picture card. I choose four sounds and put the cards on the strip in order: drum, drum, shaker, triangle. Now I play my pattern by touching each card and making that sound: boom, boom, shh-shh, ting. Then I play it again, the very same order, and it sounds the same both times. The cards help me remember my own pattern. One idea at a time: I show one example, then we look at it again together.",
+    "Today you are the composer, the person who decides what the music will be. Here are four instruments: drum, shaker, triangle, wood block. Each one has its own picture card. I choose four sounds and put the cards on the strip in order: drum, drum, shaker, triangle. Now I play my pattern by touching each card and making that sound: boom, boom, shh-shh, ting. Then I play it again, the very same order, and it sounds the same both times. The cards help me remember my own pattern. Watch and listen; point to what I name.",
+    "Today you are the composer, the person who decides what the music will be. Here are four instruments: drum, shaker, triangle, wood block. Each one has its own picture card. I choose four sounds and put the cards on the strip in order: drum, drum, shaker, triangle. Now I play my pattern by touching each card and making that sound: boom, boom, shh-shh, ting. Then I play it again, the very same order, and it sounds the same both times. The cards help me remember my own pattern. Watch the picture; point to or look at what I name.",
+    "show it with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Today you are the composer, the person who decides what the music will be. Here are four instruments: drum, shaker, triangle, wood block. Each one has its own picture card. I choose four sounds and put the cards on the strip in order: drum, drum, shaker, triangle. Now I play my pattern by touching each card and making that sound: boom, boom, shh-shh, ting. Then I play it again, the very same order, and it sounds the same both times. The cards help me remember my own pattern.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-guided", title: "Remember an invented sound sequence: try it together",
@@ -182,10 +182,10 @@ const activities: Activity[] = [
     prompt: "You put your four cards on the strip: shaker, drum, shaker, triangle. You played it once. Now you play it again. Which sounds do you make? Hint: Touch each card on your strip, left to right, and make its sound as you touch it.",
     choices: kChoices(["Drum, shaker, drum, triangle","Shaker, drum, shaker, triangle","Triangle, triangle, drum, shaker"], 1),
   }, [
-    "You put your four cards on the strip: shaker, drum, shaker, triangle. One step at a time: I show one, then you try one.",
-    "You put your four cards on the strip: shaker, drum, shaker, triangle. Point to it or say one word.",
-    "You put your four cards on the strip: shaker, drum, shaker, triangle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, you put your four cards on the strip: shaker, drum, shaker, triangle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You put your four cards on the strip: shaker, drum, shaker, triangle. You played it once. Now you play it again. Which sounds do you make? One step at a time: I show one, then you try one.",
+    "You put your four cards on the strip: shaker, drum, shaker, triangle. You played it once. Now you play it again. Which sounds do you make? Point to it or say one word.",
+    "You put your four cards on the strip: shaker, drum, shaker, triangle. You played it once. Now you play it again. Which sounds do you make? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, you put your four cards on the strip: shaker, drum, shaker, triangle. You played it once. Now you play it again. Which sounds do you make? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-independent", title: "Remember an invented sound sequence: your turn",
@@ -194,10 +194,10 @@ const activities: Activity[] = [
     prompt: "A friend's strip shows wood block, triangle, drum, drum. The first time she played it that way. The second time she played drum, drum, wood block, triangle. Did her pattern come back the same?",
     choices: kChoices(["Yes, the drums were in it both times","No, the sounds came in a different order","No, she needs more than four sounds"], 1),
   }, [
-    "A friend's strip shows wood block, triangle, drum, drum. One step at a time: I show one, then you try one.",
-    "A friend's strip shows wood block, triangle, drum, drum. Point to it or say one word.",
-    "A friend's strip shows wood block, triangle, drum, drum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, a friend's strip shows wood block, triangle, drum, drum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend's strip shows wood block, triangle, drum, drum. The first time she played it that way. The second time she played drum, drum, wood block, triangle. Did her pattern come back the same? One step at a time: I show one, then you try one.",
+    "A friend's strip shows wood block, triangle, drum, drum. The first time she played it that way. The second time she played drum, drum, wood block, triangle. Did her pattern come back the same? Point to it or say one word.",
+    "A friend's strip shows wood block, triangle, drum, drum. The first time she played it that way. The second time she played drum, drum, wood block, triangle. Did her pattern come back the same? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, a friend's strip shows wood block, triangle, drum, drum. The first time she played it that way. The second time she played drum, drum, wood block, triangle. Did her pattern come back the same? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-match", title: "Remember an invented sound sequence: match them up",
@@ -223,10 +223,10 @@ const activities: Activity[] = [
     prompt: "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Which strip is yours?",
     choices: kChoices(["Triangle, drum, drum, shaker","Drum, shaker, drum, triangle","Shaker, drum, drum, triangle"], 2),
   }, [
-    "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. One step at a time: I show one, then you try one.",
-    "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Point to it or say one word.",
-    "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, you want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Which strip is yours? One step at a time: I show one, then you try one.",
+    "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Which strip is yours? Point to it or say one word.",
+    "You want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Which strip is yours? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, you want your pattern to start with the quiet shaker and end with the ringing triangle, with two drum booms in the middle. Which strip is yours? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-reteach", title: "Remember an invented sound sequence: another way in",
@@ -234,10 +234,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-create-sound-pattern","steps"],
     prompt: "Let's build the pattern one card at a time and play as we go. Pick one instrument you like. Put its card in the first box and play that sound once. Pick the next one, card in the second box, now play box one and box two. Keep going until all four boxes have a card. Now put your finger on box one and play the whole strip slowly: touch, play, touch, play. Rest. Do it one more time with your finger leading. Same cards, same order, same pattern. You put the first card down.",
   }, [
-    "Let's build the pattern one card at a time and play as we go. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the pattern one card at a time and play as we go. Watch and listen; point to what I name.",
-    "Let's build the pattern one card at a time and play as we go. Watch the picture; point to or look at what I name.",
-    "show it with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the pattern one card at a time and play as we go. Pick one instrument you like. Put its card in the first box and play that sound once. Pick the next one, card in the second box, now play box one and box two. Keep going until all four boxes have a card. Now put your finger on box one and play the whole strip slowly: touch, play, touch, play. Rest. Do it one more time with your finger leading. Same cards, same order, same pattern. You put the first card down. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the pattern one card at a time and play as we go. Pick one instrument you like. Put its card in the first box and play that sound once. Pick the next one, card in the second box, now play box one and box two. Keep going until all four boxes have a card. Now put your finger on box one and play the whole strip slowly: touch, play, touch, play. Rest. Do it one more time with your finger leading. Same cards, same order, same pattern. You put the first card down. Watch and listen; point to what I name.",
+    "Let's build the pattern one card at a time and play as we go. Pick one instrument you like. Put its card in the first box and play that sound once. Pick the next one, card in the second box, now play box one and box two. Keep going until all four boxes have a card. Now put your finger on box one and play the whole strip slowly: touch, play, touch, play. Rest. Do it one more time with your finger leading. Same cards, same order, same pattern. You put the first card down. Watch the picture; point to or look at what I name.",
+    "show it with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the pattern one card at a time and play as we go. Pick one instrument you like. Put its card in the first box and play that sound once. Pick the next one, card in the second box, now play box one and box two. Keep going until all four boxes have a card. Now put your finger on box one and play the whole strip slowly: touch, play, touch, play. Rest. Do it one more time with your finger leading. Same cards, same order, same pattern. You put the first card down.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-transfer", title: "Remember an invented sound sequence: with body sounds",
@@ -247,10 +247,10 @@ const activities: Activity[] = [
     prompt: "No instruments this time. Your four sound cards are a clap, a stomp, a knee pat and a tongue click. You lay them out as stomp, clap, clap, click and perform it. What do you do to bring your pattern back?",
     choices: kChoices(["Perform stomp, clap, clap, click again from the cards","Mix the cards up and perform the new order","Perform only the two claps"], 0),
   }, [
-    "No instruments this time. One step at a time: I show one, then you try one.",
-    "No instruments this time. Point to it or say one word.",
-    "No instruments this time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, no instruments this time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "No instruments this time. Your four sound cards are a clap, a stomp, a knee pat and a tongue click. You lay them out as stomp, clap, clap, click and perform it. What do you do to bring your pattern back? One step at a time: I show one, then you try one.",
+    "No instruments this time. Your four sound cards are a clap, a stomp, a knee pat and a tongue click. You lay them out as stomp, clap, clap, click and perform it. What do you do to bring your pattern back? Point to it or say one word.",
+    "No instruments this time. Your four sound cards are a clap, a stomp, a knee pat and a tongue click. You lay them out as stomp, clap, clap, click and perform it. What do you do to bring your pattern back? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, no instruments this time. Your four sound cards are a clap, a stomp, a knee pat and a tongue click. You lay them out as stomp, clap, clap, click and perform it. What do you do to bring your pattern back? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-create-sound-pattern-show", title: "Remember an invented sound sequence: show what you know",
@@ -260,10 +260,10 @@ const activities: Activity[] = [
     choices: kChoices(["Four cards played in the same order both times","Four cards played, then the cards swapped and played again","Three sounds the first time and four the second time"], 0),
     rubric: kRubric("chose four sounds, showed their order with cards, and played that same order twice", "Plays sounds freely without laying cards, or the second playing follows a different order from the strip.", "Lays the cards and repeats the order when the adult touches each card to lead the way.", "Lays four cards, plays the sequence, and plays it again in the same order using only their own cards."),
   }, [
-    "Choose four sounds, lay their cards on the strip, and play your pattern two times. One step at a time: I show one, then you try one.",
-    "Choose four sounds, lay their cards on the strip, and play your pattern two times. Point to it or say one word.",
-    "Choose four sounds, lay their cards on the strip, and play your pattern two times. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, choose four sounds, lay their cards on the strip, and play your pattern two times. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose four sounds, lay their cards on the strip, and play your pattern two times. Which is a pattern that came back the same? One step at a time: I show one, then you try one.",
+    "Choose four sounds, lay their cards on the strip, and play your pattern two times. Which is a pattern that came back the same? Point to it or say one word.",
+    "Choose four sounds, lay their cards on the strip, and play your pattern two times. Which is a pattern that came back the same? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a drum, a shaker, a triangle, a wood block, and four picture cards of them on a strip on the table, choose four sounds, lay their cards on the strip, and play your pattern two times. Which is a pattern that came back the same? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-instruction", title: "Return a short rhythm: watch and listen",
@@ -271,10 +271,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-echo-short-patterns","steps"],
     prompt: "An echo gives back exactly what it heard. I tap a short call on my sticks, and you tap it back the same way after I finish. Listen: tap, tap. Now your turn: tap, tap. Longer call: tap, tap, shh, tap. The shh is a rest, a little silent space where no sound happens, and the echo keeps that quiet space too. I will always play my call twice first so you can hear it well, and you start your echo whenever you are ready.",
   }, [
-    "An echo gives back exactly what it heard. One idea at a time: I show one example, then we look at it again together.",
-    "An echo gives back exactly what it heard. Watch and listen; point to what I name.",
-    "An echo gives back exactly what it heard. Watch the picture; point to or look at what I name.",
-    "show it with the real two pairs of rhythm sticks and a quiet rest card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "An echo gives back exactly what it heard. I tap a short call on my sticks, and you tap it back the same way after I finish. Listen: tap, tap. Now your turn: tap, tap. Longer call: tap, tap, shh, tap. The shh is a rest, a little silent space where no sound happens, and the echo keeps that quiet space too. I will always play my call twice first so you can hear it well, and you start your echo whenever you are ready. One idea at a time: I show one example, then we look at it again together.",
+    "An echo gives back exactly what it heard. I tap a short call on my sticks, and you tap it back the same way after I finish. Listen: tap, tap. Now your turn: tap, tap. Longer call: tap, tap, shh, tap. The shh is a rest, a little silent space where no sound happens, and the echo keeps that quiet space too. I will always play my call twice first so you can hear it well, and you start your echo whenever you are ready. Watch and listen; point to what I name.",
+    "An echo gives back exactly what it heard. I tap a short call on my sticks, and you tap it back the same way after I finish. Listen: tap, tap. Now your turn: tap, tap. Longer call: tap, tap, shh, tap. The shh is a rest, a little silent space where no sound happens, and the echo keeps that quiet space too. I will always play my call twice first so you can hear it well, and you start your echo whenever you are ready. Watch the picture; point to or look at what I name.",
+    "show it with the real two pairs of rhythm sticks and a quiet rest card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: An echo gives back exactly what it heard. I tap a short call on my sticks, and you tap it back the same way after I finish. Listen: tap, tap. Now your turn: tap, tap. Longer call: tap, tap, shh, tap. The shh is a rest, a little silent space where no sound happens, and the echo keeps that quiet space too. I will always play my call twice first so you can hear it well, and you start your echo whenever you are ready.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-guided", title: "Return a short rhythm: try it together",
@@ -283,10 +283,10 @@ const activities: Activity[] = [
     prompt: "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? Hint: Count the taps you heard on your fingers, then count how many you tapped back. Did you save a space for the quiet?.",
     choices: kChoices(["Tap, tap, tap, rest","Tap, rest, tap, tap","Tap, tap, tap, tap"], 0),
   }, [
-    "I tap tap, tap, tap, then a silent rest. One step at a time: I show one, then you try one.",
-    "I tap tap, tap, tap, then a silent rest. Point to it or say one word.",
-    "I tap tap, tap, tap, then a silent rest. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two pairs of rhythm sticks and a quiet rest card on the table, i tap tap, tap, tap, then a silent rest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? One step at a time: I show one, then you try one.",
+    "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? Point to it or say one word.",
+    "I tap tap, tap, tap, then a silent rest. Which echo gives back my call? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two pairs of rhythm sticks and a quiet rest card on the table, i tap tap, tap, tap, then a silent rest. Which echo gives back my call? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-independent", title: "Return a short rhythm: your turn",
@@ -295,10 +295,10 @@ const activities: Activity[] = [
     prompt: "Listen two times: tap, rest, tap, rest. Now echo it when you are ready. Which echo is right?",
     choices: kChoices(["Tap, tap, rest, rest","Tap, rest, tap, rest","Tap, tap, tap, tap"], 1),
   }, [
-    "Listen two times: tap, rest, tap, rest. One step at a time: I show one, then you try one.",
-    "Listen two times: tap, rest, tap, rest. Point to it or say one word.",
-    "Listen two times: tap, rest, tap, rest. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two pairs of rhythm sticks and a quiet rest card on the table, listen two times: tap, rest, tap, rest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen two times: tap, rest, tap, rest. Now echo it when you are ready. Which echo is right? One step at a time: I show one, then you try one.",
+    "Listen two times: tap, rest, tap, rest. Now echo it when you are ready. Which echo is right? Point to it or say one word.",
+    "Listen two times: tap, rest, tap, rest. Now echo it when you are ready. Which echo is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two pairs of rhythm sticks and a quiet rest card on the table, listen two times: tap, rest, tap, rest. Now echo it when you are ready. Which echo is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-match", title: "Return a short rhythm: match them up",
@@ -323,10 +323,10 @@ const activities: Activity[] = [
     prompt: "I tap a four-beat call on the drum: boom, boom, rest, boom. A friend echoes boom, boom, boom, boom. What did the echo miss?",
     choices: kChoices(["The rest, the quiet beat before the last boom","One extra boom","It was too soft"], 0),
   }, [
-    "I tap a four-beat call on the drum: boom, boom, rest, boom. One step at a time: I show one, then you try one.",
-    "I tap a four-beat call on the drum: boom, boom, rest, boom. Point to it or say one word.",
-    "I tap a four-beat call on the drum: boom, boom, rest, boom. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two pairs of rhythm sticks and a quiet rest card on the table, i tap a four-beat call on the drum: boom, boom, rest, boom. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I tap a four-beat call on the drum: boom, boom, rest, boom. A friend echoes boom, boom, boom, boom. What did the echo miss? One step at a time: I show one, then you try one.",
+    "I tap a four-beat call on the drum: boom, boom, rest, boom. A friend echoes boom, boom, boom, boom. What did the echo miss? Point to it or say one word.",
+    "I tap a four-beat call on the drum: boom, boom, rest, boom. A friend echoes boom, boom, boom, boom. What did the echo miss? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two pairs of rhythm sticks and a quiet rest card on the table, i tap a four-beat call on the drum: boom, boom, rest, boom. A friend echoes boom, boom, boom, boom. What did the echo miss? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-reteach", title: "Return a short rhythm: another way in",
@@ -334,10 +334,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-echo-short-patterns","steps"],
     prompt: "Let's make the rest something we can see. Put the sticks on your lap. Four beats means four little pats on the floor with my hand: pat, pat, pat, pat. Now I show the call: tap, tap, hands up open for the rest, tap. See my open hands? That is the quiet beat. Now you copy with your hands only, no sticks: tap, tap, open hands, tap. Good, the quiet was in it. Now pick up your sticks and tap the same call.",
   }, [
-    "Let's make the rest something we can see. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the rest something we can see. Watch and listen; point to what I name.",
-    "Let's make the rest something we can see. Watch the picture; point to or look at what I name.",
-    "show it with the real two pairs of rhythm sticks and a quiet rest card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the rest something we can see. Put the sticks on your lap. Four beats means four little pats on the floor with my hand: pat, pat, pat, pat. Now I show the call: tap, tap, hands up open for the rest, tap. See my open hands? That is the quiet beat. Now you copy with your hands only, no sticks: tap, tap, open hands, tap. Good, the quiet was in it. Now pick up your sticks and tap the same call. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the rest something we can see. Put the sticks on your lap. Four beats means four little pats on the floor with my hand: pat, pat, pat, pat. Now I show the call: tap, tap, hands up open for the rest, tap. See my open hands? That is the quiet beat. Now you copy with your hands only, no sticks: tap, tap, open hands, tap. Good, the quiet was in it. Now pick up your sticks and tap the same call. Watch and listen; point to what I name.",
+    "Let's make the rest something we can see. Put the sticks on your lap. Four beats means four little pats on the floor with my hand: pat, pat, pat, pat. Now I show the call: tap, tap, hands up open for the rest, tap. See my open hands? That is the quiet beat. Now you copy with your hands only, no sticks: tap, tap, open hands, tap. Good, the quiet was in it. Now pick up your sticks and tap the same call. Watch the picture; point to or look at what I name.",
+    "show it with the real two pairs of rhythm sticks and a quiet rest card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the rest something we can see. Put the sticks on your lap. Four beats means four little pats on the floor with my hand: pat, pat, pat, pat. Now I show the call: tap, tap, hands up open for the rest, tap. See my open hands? That is the quiet beat. Now you copy with your hands only, no sticks: tap, tap, open hands, tap. Good, the quiet was in it. Now pick up your sticks and tap the same call.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-transfer", title: "Return a short rhythm: with a sound button",
@@ -347,10 +347,10 @@ const activities: Activity[] = [
     prompt: "On the tablet there is a drum button. I play a call: boom, rest, boom, rest. You press the button to echo me. Which pressing gives back the call?",
     choices: kChoices(["Press, press, press, press","Press, wait, press, wait","Press, press, wait, wait"], 1),
   }, [
-    "On the tablet there is a drum button. One step at a time: I show one, then you try one.",
-    "On the tablet there is a drum button. Point to it or say one word.",
-    "On the tablet there is a drum button. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two pairs of rhythm sticks and a quiet rest card on the table, on the tablet there is a drum button. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet there is a drum button. I play a call: boom, rest, boom, rest. You press the button to echo me. Which pressing gives back the call? One step at a time: I show one, then you try one.",
+    "On the tablet there is a drum button. I play a call: boom, rest, boom, rest. You press the button to echo me. Which pressing gives back the call? Point to it or say one word.",
+    "On the tablet there is a drum button. I play a call: boom, rest, boom, rest. You press the button to echo me. Which pressing gives back the call? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two pairs of rhythm sticks and a quiet rest card on the table, on the tablet there is a drum button. I play a call: boom, rest, boom, rest. You press the button to echo me. Which pressing gives back the call? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-short-patterns-show", title: "Return a short rhythm: show what you know",
@@ -360,10 +360,10 @@ const activities: Activity[] = [
     choices: kChoices(["Tap, tap, rest, tap","Tap, rest, tap, rest","Tap, tap, tap, rest"], 0),
     rubric: kRubric("recreated two-beat and four-beat calls, including the rest, in order at a comfortable pace", "Taps along while the call is playing, or taps a different number of sounds than the call.", "Echoes the two-beat call alone and the four-beat call after the adult shows open hands for the rest.", "Waits for the call to finish, then taps each sound and rest in order for both calls without a model."),
   }, [
-    "I tap a two-beat call, and then a four-beat call with one rest, each twice. One step at a time: I show one, then you try one.",
-    "I tap a two-beat call, and then a four-beat call with one rest, each twice. Point to it or say one word.",
-    "I tap a two-beat call, and then a four-beat call with one rest, each twice. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two pairs of rhythm sticks and a quiet rest card on the table, i tap a two-beat call, and then a four-beat call with one rest, each twice. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I tap a two-beat call, and then a four-beat call with one rest, each twice. You echo each call when you are ready. My four-beat call has two taps, then a quiet beat, then one more tap. Which echo gives it back? One step at a time: I show one, then you try one.",
+    "I tap a two-beat call, and then a four-beat call with one rest, each twice. You echo each call when you are ready. My four-beat call has two taps, then a quiet beat, then one more tap. Which echo gives it back? Point to it or say one word.",
+    "I tap a two-beat call, and then a four-beat call with one rest, each twice. You echo each call when you are ready. My four-beat call has two taps, then a quiet beat, then one more tap. Which echo gives it back? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two pairs of rhythm sticks and a quiet rest card on the table, i tap a two-beat call, and then a four-beat call with one rest, each twice. You echo each call when you are ready. My four-beat call has two taps, then a quiet beat, then one more tap. Which echo gives it back? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-instruction", title: "Repeat a two-note call: watch and listen",
@@ -371,10 +371,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-echo-sol-mi","steps"],
     prompt: "Cuckoo birds sing with only two notes: a higher one and a lower one. On our xylophone the blue bar is the higher note and the green bar is the lower note. Listen to my call: blue, green, cu-ckoo. Now I send it back: blue, green. Sometimes my call turns around: green, blue, blue. The echo has to use the same bars in the same order. You can sing it or play it, and you start whenever you are ready.",
   }, [
-    "Cuckoo birds sing with only two notes: a higher one and a lower one. One idea at a time: I show one example, then we look at it again together.",
-    "Cuckoo birds sing with only two notes: a higher one and a lower one. Watch and listen; point to what I name.",
-    "Cuckoo birds sing with only two notes: a higher one and a lower one. Watch the picture; point to or look at what I name.",
-    "show it with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Cuckoo birds sing with only two notes: a higher one and a lower one. On our xylophone the blue bar is the higher note and the green bar is the lower note. Listen to my call: blue, green, cu-ckoo. Now I send it back: blue, green. Sometimes my call turns around: green, blue, blue. The echo has to use the same bars in the same order. You can sing it or play it, and you start whenever you are ready. One idea at a time: I show one example, then we look at it again together.",
+    "Cuckoo birds sing with only two notes: a higher one and a lower one. On our xylophone the blue bar is the higher note and the green bar is the lower note. Listen to my call: blue, green, cu-ckoo. Now I send it back: blue, green. Sometimes my call turns around: green, blue, blue. The echo has to use the same bars in the same order. You can sing it or play it, and you start whenever you are ready. Watch and listen; point to what I name.",
+    "Cuckoo birds sing with only two notes: a higher one and a lower one. On our xylophone the blue bar is the higher note and the green bar is the lower note. Listen to my call: blue, green, cu-ckoo. Now I send it back: blue, green. Sometimes my call turns around: green, blue, blue. The echo has to use the same bars in the same order. You can sing it or play it, and you start whenever you are ready. Watch the picture; point to or look at what I name.",
+    "show it with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Cuckoo birds sing with only two notes: a higher one and a lower one. On our xylophone the blue bar is the higher note and the green bar is the lower note. Listen to my call: blue, green, cu-ckoo. Now I send it back: blue, green. Sometimes my call turns around: green, blue, blue. The echo has to use the same bars in the same order. You can sing it or play it, and you start whenever you are ready.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-guided", title: "Repeat a two-note call: try it together",
@@ -383,10 +383,10 @@ const activities: Activity[] = [
     prompt: "My call is blue, green, cu-ckoo, high then low. You send it back on your bars. Which bars do you tap? Hint: Watch which bar my stick touches first. Yours touches the same color first.",
     choices: kChoices(["Green, then blue","Blue, then green","Blue, blue, blue"], 1),
   }, [
-    "My call is blue, green, cu-ckoo, high then low. One step at a time: I show one, then you try one.",
-    "My call is blue, green, cu-ckoo, high then low. Point to it or say one word.",
-    "My call is blue, green, cu-ckoo, high then low. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, my call is blue, green, cu-ckoo, high then low. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "My call is blue, green, cu-ckoo, high then low. You send it back on your bars. Which bars do you tap? One step at a time: I show one, then you try one.",
+    "My call is blue, green, cu-ckoo, high then low. You send it back on your bars. Which bars do you tap? Point to it or say one word.",
+    "My call is blue, green, cu-ckoo, high then low. You send it back on your bars. Which bars do you tap? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, my call is blue, green, cu-ckoo, high then low. You send it back on your bars. Which bars do you tap? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-independent", title: "Repeat a two-note call: your turn",
@@ -395,10 +395,10 @@ const activities: Activity[] = [
     prompt: "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Which bar order gives the call back?",
     choices: kChoices(["Blue, blue, green","Green, green, blue","Blue, green, blue"], 0),
   }, [
-    "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. One step at a time: I show one, then you try one.",
-    "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Point to it or say one word.",
-    "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Which bar order gives the call back? One step at a time: I show one, then you try one.",
+    "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Which bar order gives the call back? Point to it or say one word.",
+    "Now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Which bar order gives the call back? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, now I sing a new call with three sounds: high, high, low, like 'yoo-hoo, you'. Which bar order gives the call back? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-match", title: "Repeat a two-note call: match them up",
@@ -424,10 +424,10 @@ const activities: Activity[] = [
     prompt: "I play green, blue, green: low, high, low. A friend echoes blue, green, blue. Did the echo match my call?",
     choices: kChoices(["Yes, the same two bars were used","No, every note is turned around","Yes, it had three notes"], 1),
   }, [
-    "I play green, blue, green: low, high, low. One step at a time: I show one, then you try one.",
-    "I play green, blue, green: low, high, low. Point to it or say one word.",
-    "I play green, blue, green: low, high, low. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, i play green, blue, green: low, high, low. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I play green, blue, green: low, high, low. A friend echoes blue, green, blue. Did the echo match my call? One step at a time: I show one, then you try one.",
+    "I play green, blue, green: low, high, low. A friend echoes blue, green, blue. Did the echo match my call? Point to it or say one word.",
+    "I play green, blue, green: low, high, low. A friend echoes blue, green, blue. Did the echo match my call? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, i play green, blue, green: low, high, low. A friend echoes blue, green, blue. Did the echo match my call? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-reteach", title: "Repeat a two-note call: another way in",
@@ -435,10 +435,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-echo-sol-mi","steps"],
     prompt: "Let's put the two notes in our bodies first. The high blue note lives up by your head, so tap your head when you hear it. The low green note lives down on your knees, so tap your knees. I sing: high, low. You tap: head, knees. Again: low, low, high. You tap: knees, knees, head. Now move to the bars. The blue bar is head, the green bar is knees. I sing high, low, and you play blue, green. Now you echo one call on the bars.",
   }, [
-    "Let's put the two notes in our bodies first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's put the two notes in our bodies first. Watch and listen; point to what I name.",
-    "Let's put the two notes in our bodies first. Watch the picture; point to or look at what I name.",
-    "show it with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's put the two notes in our bodies first. The high blue note lives up by your head, so tap your head when you hear it. The low green note lives down on your knees, so tap your knees. I sing: high, low. You tap: head, knees. Again: low, low, high. You tap: knees, knees, head. Now move to the bars. The blue bar is head, the green bar is knees. I sing high, low, and you play blue, green. Now you echo one call on the bars. One idea at a time: I show one example, then we look at it again together.",
+    "Let's put the two notes in our bodies first. The high blue note lives up by your head, so tap your head when you hear it. The low green note lives down on your knees, so tap your knees. I sing: high, low. You tap: head, knees. Again: low, low, high. You tap: knees, knees, head. Now move to the bars. The blue bar is head, the green bar is knees. I sing high, low, and you play blue, green. Now you echo one call on the bars. Watch and listen; point to what I name.",
+    "Let's put the two notes in our bodies first. The high blue note lives up by your head, so tap your head when you hear it. The low green note lives down on your knees, so tap your knees. I sing: high, low. You tap: head, knees. Again: low, low, high. You tap: knees, knees, head. Now move to the bars. The blue bar is head, the green bar is knees. I sing high, low, and you play blue, green. Now you echo one call on the bars. Watch the picture; point to or look at what I name.",
+    "show it with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's put the two notes in our bodies first. The high blue note lives up by your head, so tap your head when you hear it. The low green note lives down on your knees, so tap your knees. I sing: high, low. You tap: head, knees. Again: low, low, high. You tap: knees, knees, head. Now move to the bars. The blue bar is head, the green bar is knees. I sing high, low, and you play blue, green. Now you echo one call on the bars.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-transfer", title: "Repeat a two-note call: on the pitch pads",
@@ -448,10 +448,10 @@ const activities: Activity[] = [
     prompt: "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. I sing a call: low, high, high. Which pads do you press to echo it?",
     choices: kChoices(["Tall, tall, short","Short, tall, tall","Short, short, tall"], 1),
   }, [
-    "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. One step at a time: I show one, then you try one.",
-    "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. Point to it or say one word.",
-    "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, on the tablet there are two pads: a tall pad for the high note and a short pad for the low note. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. I sing a call: low, high, high. Which pads do you press to echo it? One step at a time: I show one, then you try one.",
+    "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. I sing a call: low, high, high. Which pads do you press to echo it? Point to it or say one word.",
+    "On the tablet there are two pads: a tall pad for the high note and a short pad for the low note. I sing a call: low, high, high. Which pads do you press to echo it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, on the tablet there are two pads: a tall pad for the high note and a short pad for the low note. I sing a call: low, high, high. Which pads do you press to echo it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-echo-sol-mi-show", title: "Repeat a two-note call: show what you know",
@@ -461,10 +461,10 @@ const activities: Activity[] = [
     choices: kChoices(["Blue, green, blue","Green, blue, green","Blue, blue, green"], 0),
     rubric: kRubric("reproduced the note order of a modeled sol-mi call using bars, pads, voice, or selected playback", "Plays or sings two notes but the high and low come in a different order from the call.", "Gives back the right order after the adult points to each bar in turn.", "Starts when ready and gives back the same high-low order without pointing or a second model."),
   }, [
-    "Listen to my two-note call on the blue and green bars: blue, green, blue. One step at a time: I show one, then you try one.",
-    "Listen to my two-note call on the blue and green bars: blue, green, blue. Point to it or say one word.",
-    "Listen to my two-note call on the blue and green bars: blue, green, blue. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, listen to my two-note call on the blue and green bars: blue, green, blue. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to my two-note call on the blue and green bars: blue, green, blue. When you are ready, send it back on your bars or with your voice. Which order is the echo? One step at a time: I show one, then you try one.",
+    "Listen to my two-note call on the blue and green bars: blue, green, blue. When you are ready, send it back on your bars or with your voice. Which order is the echo? Point to it or say one word.",
+    "Listen to my two-note call on the blue and green bars: blue, green, blue. When you are ready, send it back on your bars or with your voice. Which order is the echo? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two xylophone bars, a blue high bar and a green low bar, with matching sticker cards on the table, listen to my two-note call on the blue and green bars: blue, green, blue. When you are ready, send it back on your bars or with your voice. Which order is the echo? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-instruction", title: "Maintain a song's pulse: watch and listen",
@@ -472,10 +472,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-keep-beat-sticks","steps"],
     prompt: "Every song has a heartbeat inside it called the steady beat. It keeps going, even, like walking feet: step, step, step, step. Listen to the song and watch my sticks: tap, tap, tap, tap. My taps do not follow the words, they follow the walking feet, and they do not stop until the song ends. If the song is slow, my taps are slow; the beat stays even. You can tap sticks together, pat your knees, or press a pad, and we can pick a song that is short enough to tap all the way through.",
   }, [
-    "Every song has a heartbeat inside it called the steady beat. One idea at a time: I show one example, then we look at it again together.",
-    "Every song has a heartbeat inside it called the steady beat. Watch and listen; point to what I name.",
-    "Every song has a heartbeat inside it called the steady beat. Watch the picture; point to or look at what I name.",
-    "show it with the real a pair of rhythm sticks and a short recorded song while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every song has a heartbeat inside it called the steady beat. It keeps going, even, like walking feet: step, step, step, step. Listen to the song and watch my sticks: tap, tap, tap, tap. My taps do not follow the words, they follow the walking feet, and they do not stop until the song ends. If the song is slow, my taps are slow; the beat stays even. You can tap sticks together, pat your knees, or press a pad, and we can pick a song that is short enough to tap all the way through. One idea at a time: I show one example, then we look at it again together.",
+    "Every song has a heartbeat inside it called the steady beat. It keeps going, even, like walking feet: step, step, step, step. Listen to the song and watch my sticks: tap, tap, tap, tap. My taps do not follow the words, they follow the walking feet, and they do not stop until the song ends. If the song is slow, my taps are slow; the beat stays even. You can tap sticks together, pat your knees, or press a pad, and we can pick a song that is short enough to tap all the way through. Watch and listen; point to what I name.",
+    "Every song has a heartbeat inside it called the steady beat. It keeps going, even, like walking feet: step, step, step, step. Listen to the song and watch my sticks: tap, tap, tap, tap. My taps do not follow the words, they follow the walking feet, and they do not stop until the song ends. If the song is slow, my taps are slow; the beat stays even. You can tap sticks together, pat your knees, or press a pad, and we can pick a song that is short enough to tap all the way through. Watch the picture; point to or look at what I name.",
+    "show it with the real a pair of rhythm sticks and a short recorded song while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every song has a heartbeat inside it called the steady beat. It keeps going, even, like walking feet: step, step, step, step. Listen to the song and watch my sticks: tap, tap, tap, tap. My taps do not follow the words, they follow the walking feet, and they do not stop until the song ends. If the song is slow, my taps are slow; the beat stays even. You can tap sticks together, pat your knees, or press a pad, and we can pick a song that is short enough to tap all the way through.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-guided", title: "Maintain a song's pulse: try it together",
@@ -484,10 +484,10 @@ const activities: Activity[] = [
     prompt: "The song is playing and we are tapping the beat together: tap, tap, tap, tap. The words get bunched up and busy in the middle. What do your sticks do? Hint: Feel the walking feet, not the words. Step, step, step, step.",
     choices: kChoices(["Stop tapping until the words calm down","Keep the same even tap, tap, tap","Tap on every word"], 1),
   }, [
-    "The song is playing and we are tapping the beat together: tap, tap, tap, tap. One step at a time: I show one, then you try one.",
-    "The song is playing and we are tapping the beat together: tap, tap, tap, tap. Point to it or say one word.",
-    "The song is playing and we are tapping the beat together: tap, tap, tap, tap. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pair of rhythm sticks and a short recorded song on the table, the song is playing and we are tapping the beat together: tap, tap, tap, tap. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The song is playing and we are tapping the beat together: tap, tap, tap, tap. The words get bunched up and busy in the middle. What do your sticks do? One step at a time: I show one, then you try one.",
+    "The song is playing and we are tapping the beat together: tap, tap, tap, tap. The words get bunched up and busy in the middle. What do your sticks do? Point to it or say one word.",
+    "The song is playing and we are tapping the beat together: tap, tap, tap, tap. The words get bunched up and busy in the middle. What do your sticks do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pair of rhythm sticks and a short recorded song on the table, the song is playing and we are tapping the beat together: tap, tap, tap, tap. The words get bunched up and busy in the middle. What do your sticks do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-independent", title: "Maintain a song's pulse: your turn",
@@ -496,10 +496,10 @@ const activities: Activity[] = [
     prompt: "Three friends tap sticks during the song. One taps even, even, even until the end. One taps a burst of taps and then stops. One taps only at the start. Who kept the steady beat?",
     choices: kChoices(["The friend who tapped a burst and stopped","The friend who tapped only at the start","The friend who tapped even until the end"], 2),
   }, [
-    "Three friends tap sticks during the song. One step at a time: I show one, then you try one.",
-    "Three friends tap sticks during the song. Point to it or say one word.",
-    "Three friends tap sticks during the song. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pair of rhythm sticks and a short recorded song on the table, three friends tap sticks during the song. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Three friends tap sticks during the song. One taps even, even, even until the end. One taps a burst of taps and then stops. One taps only at the start. Who kept the steady beat? One step at a time: I show one, then you try one.",
+    "Three friends tap sticks during the song. One taps even, even, even until the end. One taps a burst of taps and then stops. One taps only at the start. Who kept the steady beat? Point to it or say one word.",
+    "Three friends tap sticks during the song. One taps even, even, even until the end. One taps a burst of taps and then stops. One taps only at the start. Who kept the steady beat? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pair of rhythm sticks and a short recorded song on the table, three friends tap sticks during the song. One taps even, even, even until the end. One taps a burst of taps and then stops. One taps only at the start. Who kept the steady beat? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-match", title: "Maintain a song's pulse: match them up",
@@ -525,10 +525,10 @@ const activities: Activity[] = [
     prompt: "We tap the beat on our knees to a slow lullaby. Someone taps lots of taps bunched together. What should the taps be like for this slow song?",
     choices: kChoices(["Slow and even, like slow walking feet","Bunched together with no space","One tap at the very end"], 0),
   }, [
-    "We tap the beat on our knees to a slow lullaby. One step at a time: I show one, then you try one.",
-    "We tap the beat on our knees to a slow lullaby. Point to it or say one word.",
-    "We tap the beat on our knees to a slow lullaby. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pair of rhythm sticks and a short recorded song on the table, we tap the beat on our knees to a slow lullaby. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We tap the beat on our knees to a slow lullaby. Someone taps lots of taps bunched together. What should the taps be like for this slow song? One step at a time: I show one, then you try one.",
+    "We tap the beat on our knees to a slow lullaby. Someone taps lots of taps bunched together. What should the taps be like for this slow song? Point to it or say one word.",
+    "We tap the beat on our knees to a slow lullaby. Someone taps lots of taps bunched together. What should the taps be like for this slow song? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pair of rhythm sticks and a short recorded song on the table, we tap the beat on our knees to a slow lullaby. Someone taps lots of taps bunched together. What should the taps be like for this slow song? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-reteach", title: "Maintain a song's pulse: another way in",
@@ -536,10 +536,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-keep-beat-sticks","steps"],
     prompt: "Let's find the beat with our whole bodies first. Stand up or sit tall. The song plays and I say step, step, step, step, and we march our feet in place, even and gentle. Our feet are the beat. Now sit, keep your feet stepping, and let your hands pat your knees at the same time as your feet. Feet and hands together, step-pat, step-pat. Now pick up the sticks and let them tap where your hands were patting. Try the first line of the song with your sticks.",
   }, [
-    "Let's find the beat with our whole bodies first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find the beat with our whole bodies first. Watch and listen; point to what I name.",
-    "Let's find the beat with our whole bodies first. Watch the picture; point to or look at what I name.",
-    "show it with the real a pair of rhythm sticks and a short recorded song while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find the beat with our whole bodies first. Stand up or sit tall. The song plays and I say step, step, step, step, and we march our feet in place, even and gentle. Our feet are the beat. Now sit, keep your feet stepping, and let your hands pat your knees at the same time as your feet. Feet and hands together, step-pat, step-pat. Now pick up the sticks and let them tap where your hands were patting. Try the first line of the song with your sticks. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find the beat with our whole bodies first. Stand up or sit tall. The song plays and I say step, step, step, step, and we march our feet in place, even and gentle. Our feet are the beat. Now sit, keep your feet stepping, and let your hands pat your knees at the same time as your feet. Feet and hands together, step-pat, step-pat. Now pick up the sticks and let them tap where your hands were patting. Try the first line of the song with your sticks. Watch and listen; point to what I name.",
+    "Let's find the beat with our whole bodies first. Stand up or sit tall. The song plays and I say step, step, step, step, and we march our feet in place, even and gentle. Our feet are the beat. Now sit, keep your feet stepping, and let your hands pat your knees at the same time as your feet. Feet and hands together, step-pat, step-pat. Now pick up the sticks and let them tap where your hands were patting. Try the first line of the song with your sticks. Watch the picture; point to or look at what I name.",
+    "show it with the real a pair of rhythm sticks and a short recorded song while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find the beat with our whole bodies first. Stand up or sit tall. The song plays and I say step, step, step, step, and we march our feet in place, even and gentle. Our feet are the beat. Now sit, keep your feet stepping, and let your hands pat your knees at the same time as your feet. Feet and hands together, step-pat, step-pat. Now pick up the sticks and let them tap where your hands were patting. Try the first line of the song with your sticks.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-transfer", title: "Maintain a song's pulse: with the pulse pad",
@@ -549,10 +549,10 @@ const activities: Activity[] = [
     prompt: "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Your pad taps go with the blinking light. Which tapping shows you kept the pulse through the whole song?",
     choices: kChoices(["One press each time the light blinks, until the song ends","Many presses between the blinks","Presses only when you like a word in the song"], 0),
   }, [
-    "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. One step at a time: I show one, then you try one.",
-    "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Point to it or say one word.",
-    "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pair of rhythm sticks and a short recorded song on the table, on the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Your pad taps go with the blinking light. Which tapping shows you kept the pulse through the whole song? One step at a time: I show one, then you try one.",
+    "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Your pad taps go with the blinking light. Which tapping shows you kept the pulse through the whole song? Point to it or say one word.",
+    "On the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Your pad taps go with the blinking light. Which tapping shows you kept the pulse through the whole song? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pair of rhythm sticks and a short recorded song on the table, on the tablet you choose a pulse track that blinks a light on every beat, and a longer song. Your pad taps go with the blinking light. Which tapping shows you kept the pulse through the whole song? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-keep-beat-sticks-show", title: "Maintain a song's pulse: show what you know",
@@ -562,10 +562,10 @@ const activities: Activity[] = [
     choices: kChoices(["Taps that start and then fade out in the middle","Evenly spaced taps from the first note to the last","Taps that only follow the words"], 1),
     rubric: kRubric("kept regular beat events going through a complete short song with sticks, body percussion or a pad", "Taps at the start and stops, or taps with no even spacing while the song plays.", "Keeps the beat even while the adult taps alongside, drifting when the adult stops.", "Keeps even beat taps from the first line to the last on their own, matching the song's pulse."),
   }, [
-    "Pick a short song and your sticks, knee pats or pad. One step at a time: I show one, then you try one.",
-    "Pick a short song and your sticks, knee pats or pad. Point to it or say one word.",
-    "Pick a short song and your sticks, knee pats or pad. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a pair of rhythm sticks and a short recorded song on the table, pick a short song and your sticks, knee pats or pad. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick a short song and your sticks, knee pats or pad. Keep the steady beat from the beginning to the end. Which picture shows what the beat should look like? One step at a time: I show one, then you try one.",
+    "Pick a short song and your sticks, knee pats or pad. Keep the steady beat from the beginning to the end. Which picture shows what the beat should look like? Point to it or say one word.",
+    "Pick a short song and your sticks, knee pats or pad. Keep the steady beat from the beginning to the end. Which picture shows what the beat should look like? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a pair of rhythm sticks and a short recorded song on the table, pick a short song and your sticks, knee pats or pad. Keep the steady beat from the beginning to the end. Which picture shows what the beat should look like? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-instruction", title: "Separate loudness from speed: watch and listen",
@@ -573,10 +573,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-match-dynamic-cards","steps"],
     prompt: "Music can change in two different ways, and we have a card for each. Loud and quiet is one way: the big speaker card means louder, the small speaker card means quieter. Fast and slow is the other way: the rabbit card means the beats come closer together, faster; the turtle card means the beats are spread out, slower. Listen to two clips of the same drum. Clip one: boom, boom, boom. Clip two: BOOM, BOOM, BOOM, the same spacing but bigger. Only the loudness changed, so I pick the big speaker card. The volume always stays comfortable for your ears.",
   }, [
-    "Music can change in two different ways, and we have a card for each. One idea at a time: I show one example, then we look at it again together.",
-    "Music can change in two different ways, and we have a card for each. Watch and listen; point to what I name.",
-    "Music can change in two different ways, and we have a card for each. Watch the picture; point to or look at what I name.",
-    "show it with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Music can change in two different ways, and we have a card for each. Loud and quiet is one way: the big speaker card means louder, the small speaker card means quieter. Fast and slow is the other way: the rabbit card means the beats come closer together, faster; the turtle card means the beats are spread out, slower. Listen to two clips of the same drum. Clip one: boom, boom, boom. Clip two: BOOM, BOOM, BOOM, the same spacing but bigger. Only the loudness changed, so I pick the big speaker card. The volume always stays comfortable for your ears. One idea at a time: I show one example, then we look at it again together.",
+    "Music can change in two different ways, and we have a card for each. Loud and quiet is one way: the big speaker card means louder, the small speaker card means quieter. Fast and slow is the other way: the rabbit card means the beats come closer together, faster; the turtle card means the beats are spread out, slower. Listen to two clips of the same drum. Clip one: boom, boom, boom. Clip two: BOOM, BOOM, BOOM, the same spacing but bigger. Only the loudness changed, so I pick the big speaker card. The volume always stays comfortable for your ears. Watch and listen; point to what I name.",
+    "Music can change in two different ways, and we have a card for each. Loud and quiet is one way: the big speaker card means louder, the small speaker card means quieter. Fast and slow is the other way: the rabbit card means the beats come closer together, faster; the turtle card means the beats are spread out, slower. Listen to two clips of the same drum. Clip one: boom, boom, boom. Clip two: BOOM, BOOM, BOOM, the same spacing but bigger. Only the loudness changed, so I pick the big speaker card. The volume always stays comfortable for your ears. Watch the picture; point to or look at what I name.",
+    "show it with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Music can change in two different ways, and we have a card for each. Loud and quiet is one way: the big speaker card means louder, the small speaker card means quieter. Fast and slow is the other way: the rabbit card means the beats come closer together, faster; the turtle card means the beats are spread out, slower. Listen to two clips of the same drum. Clip one: boom, boom, boom. Clip two: BOOM, BOOM, BOOM, the same spacing but bigger. Only the loudness changed, so I pick the big speaker card. The volume always stays comfortable for your ears.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-guided", title: "Separate loudness from speed: try it together",
@@ -585,10 +585,10 @@ const activities: Activity[] = [
     prompt: "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? Hint: Did your ears hear a bigger sound, or did the shakes just come closer together?.",
     choices: kChoices(["The big speaker card","The rabbit card","The turtle card"], 1),
   }, [
-    "Here are two shaker clips. One step at a time: I show one, then you try one.",
-    "Here are two shaker clips. Point to it or say one word.",
-    "Here are two shaker clips. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, here are two shaker clips. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? One step at a time: I show one, then you try one.",
+    "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? Point to it or say one word.",
+    "Here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, here are two shaker clips. Both have the same quiet sound, but in the second clip the shakes come much closer together. Which card shows what changed? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-independent", title: "Separate loudness from speed: your turn",
@@ -597,10 +597,10 @@ const activities: Activity[] = [
     prompt: "Two bell clips. Same spacing between the rings, but the second clip is so soft you lean in to hear it. Which card matches the second clip?",
     choices: kChoices(["Small speaker card","Rabbit card","Big speaker card"], 0),
   }, [
-    "Two bell clips. One step at a time: I show one, then you try one.",
-    "Two bell clips. Point to it or say one word.",
-    "Two bell clips. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, two bell clips. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two bell clips. Same spacing between the rings, but the second clip is so soft you lean in to hear it. Which card matches the second clip? One step at a time: I show one, then you try one.",
+    "Two bell clips. Same spacing between the rings, but the second clip is so soft you lean in to hear it. Which card matches the second clip? Point to it or say one word.",
+    "Two bell clips. Same spacing between the rings, but the second clip is so soft you lean in to hear it. Which card matches the second clip? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, two bell clips. Same spacing between the rings, but the second clip is so soft you lean in to hear it. Which card matches the second clip? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-match", title: "Separate loudness from speed: match them up",
@@ -626,10 +626,10 @@ const activities: Activity[] = [
     prompt: "Two drum clips. In the second, the booms are spread far apart with long waits between them, but each boom is just as loud as before. Which card?",
     choices: kChoices(["Big speaker card","Small speaker card","Turtle card"], 2),
   }, [
-    "Two drum clips. One step at a time: I show one, then you try one.",
-    "Two drum clips. Point to it or say one word.",
-    "Two drum clips. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, two drum clips. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two drum clips. In the second, the booms are spread far apart with long waits between them, but each boom is just as loud as before. Which card? One step at a time: I show one, then you try one.",
+    "Two drum clips. In the second, the booms are spread far apart with long waits between them, but each boom is just as loud as before. Which card? Point to it or say one word.",
+    "Two drum clips. In the second, the booms are spread far apart with long waits between them, but each boom is just as loud as before. Which card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, two drum clips. In the second, the booms are spread far apart with long waits between them, but each boom is just as loud as before. Which card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-reteach", title: "Separate loudness from speed: another way in",
@@ -637,10 +637,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-match-dynamic-cards","steps"],
     prompt: "Let's feel the two changes with our bodies so they stay apart. Loud and quiet live in our arms: big wide arms for loud, tiny close arms for quiet. Fast and slow live in our feet: feet stepping close together for fast, feet stepping with long waits for slow. I play the two clips. Ask yourself one question at a time. First, arms: did it get bigger or smaller? Second, feet: did the beats bunch up or spread out? Only one of these changed. Show me with arms or feet, then pick that card.",
   }, [
-    "Let's feel the two changes with our bodies so they stay apart. One idea at a time: I show one example, then we look at it again together.",
-    "Let's feel the two changes with our bodies so they stay apart. Watch and listen; point to what I name.",
-    "Let's feel the two changes with our bodies so they stay apart. Watch the picture; point to or look at what I name.",
-    "show it with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's feel the two changes with our bodies so they stay apart. Loud and quiet live in our arms: big wide arms for loud, tiny close arms for quiet. Fast and slow live in our feet: feet stepping close together for fast, feet stepping with long waits for slow. I play the two clips. Ask yourself one question at a time. First, arms: did it get bigger or smaller? Second, feet: did the beats bunch up or spread out? Only one of these changed. Show me with arms or feet, then pick that card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's feel the two changes with our bodies so they stay apart. Loud and quiet live in our arms: big wide arms for loud, tiny close arms for quiet. Fast and slow live in our feet: feet stepping close together for fast, feet stepping with long waits for slow. I play the two clips. Ask yourself one question at a time. First, arms: did it get bigger or smaller? Second, feet: did the beats bunch up or spread out? Only one of these changed. Show me with arms or feet, then pick that card. Watch and listen; point to what I name.",
+    "Let's feel the two changes with our bodies so they stay apart. Loud and quiet live in our arms: big wide arms for loud, tiny close arms for quiet. Fast and slow live in our feet: feet stepping close together for fast, feet stepping with long waits for slow. I play the two clips. Ask yourself one question at a time. First, arms: did it get bigger or smaller? Second, feet: did the beats bunch up or spread out? Only one of these changed. Show me with arms or feet, then pick that card. Watch the picture; point to or look at what I name.",
+    "show it with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's feel the two changes with our bodies so they stay apart. Loud and quiet live in our arms: big wide arms for loud, tiny close arms for quiet. Fast and slow live in our feet: feet stepping close together for fast, feet stepping with long waits for slow. I play the two clips. Ask yourself one question at a time. First, arms: did it get bigger or smaller? Second, feet: did the beats bunch up or spread out? Only one of these changed. Show me with arms or feet, then pick that card.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-transfer", title: "Separate loudness from speed: with a singing clip",
@@ -650,10 +650,10 @@ const activities: Activity[] = [
     prompt: "Now the clips are a person singing la, la, la. In clip two the la's come quicker, close together, but the voice is just as loud as in clip one. Which card do you point to?",
     choices: kChoices(["Rabbit card","Turtle card","Big speaker card"], 0),
   }, [
-    "Now the clips are a person singing la, la, la. One step at a time: I show one, then you try one.",
-    "Now the clips are a person singing la, la, la. Point to it or say one word.",
-    "Now the clips are a person singing la, la, la. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, now the clips are a person singing la, la, la. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the clips are a person singing la, la, la. In clip two the la's come quicker, close together, but the voice is just as loud as in clip one. Which card do you point to? One step at a time: I show one, then you try one.",
+    "Now the clips are a person singing la, la, la. In clip two the la's come quicker, close together, but the voice is just as loud as in clip one. Which card do you point to? Point to it or say one word.",
+    "Now the clips are a person singing la, la, la. In clip two the la's come quicker, close together, but the voice is just as loud as in clip one. Which card do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, now the clips are a person singing la, la, la. In clip two the la's come quicker, close together, but the voice is just as loud as in clip one. Which card do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-match-dynamic-cards-show", title: "Separate loudness from speed: show what you know",
@@ -663,10 +663,10 @@ const activities: Activity[] = [
     choices: kChoices(["Rabbit card","Big speaker card","Turtle card"], 1),
     rubric: kRubric("matched paired clips that differ only in loudness or only in tempo to the louder/quieter or faster/slower symbol", "Picks a speed card when the loudness changed, or picks the same card for every pair.", "Picks the right card after the adult asks the arms question and the feet question.", "Hears the pair and points to the matching card for both loudness pairs and tempo pairs without prompting."),
   }, [
-    "Listen to the pair of clips. One step at a time: I show one, then you try one.",
-    "Listen to the pair of clips. Point to it or say one word.",
-    "Listen to the pair of clips. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, listen to the pair of clips. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the pair of clips. Only one thing changes. Point to the card that shows the change in the second clip. For the pair where the drum gets much bigger with the same spacing, which card? One step at a time: I show one, then you try one.",
+    "Listen to the pair of clips. Only one thing changes. Point to the card that shows the change in the second clip. For the pair where the drum gets much bigger with the same spacing, which card? Point to it or say one word.",
+    "Listen to the pair of clips. Only one thing changes. Point to the card that shows the change in the second clip. For the pair where the drum gets much bigger with the same spacing, which card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a tablet with paired sound clips and four picture cards: big speaker, small speaker, rabbit, turtle on the table, listen to the pair of clips. Only one thing changes. Point to the card that shows the change in the second clip. For the pair where the drum gets much bigger with the same spacing, which card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-instruction", title: "Respond when a musical feature changes: watch and listen",
@@ -674,10 +674,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-move-to-changes","steps"],
     prompt: "Dancers listen for changes and move differently when the music changes. First you choose two moves, like marching and swaying. The music starts with a steady pulse and you do move one, marching. Keep listening. When the pulse slows down, or the sound gets quieter, that is your cue: switch to move two, swaying. After the music stops, point to the card that tells what changed: the turtle for slowing down, or the small speaker for getting quieter. If you are seated, your moves can be arm marching and head swaying, or two animations you pick on the tablet.",
   }, [
-    "Dancers listen for changes and move differently when the music changes. One idea at a time: I show one example, then we look at it again together.",
-    "Dancers listen for changes and move differently when the music changes. Watch and listen; point to what I name.",
-    "Dancers listen for changes and move differently when the music changes. Watch the picture; point to or look at what I name.",
-    "show it with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Dancers listen for changes and move differently when the music changes. First you choose two moves, like marching and swaying. The music starts with a steady pulse and you do move one, marching. Keep listening. When the pulse slows down, or the sound gets quieter, that is your cue: switch to move two, swaying. After the music stops, point to the card that tells what changed: the turtle for slowing down, or the small speaker for getting quieter. If you are seated, your moves can be arm marching and head swaying, or two animations you pick on the tablet. One idea at a time: I show one example, then we look at it again together.",
+    "Dancers listen for changes and move differently when the music changes. First you choose two moves, like marching and swaying. The music starts with a steady pulse and you do move one, marching. Keep listening. When the pulse slows down, or the sound gets quieter, that is your cue: switch to move two, swaying. After the music stops, point to the card that tells what changed: the turtle for slowing down, or the small speaker for getting quieter. If you are seated, your moves can be arm marching and head swaying, or two animations you pick on the tablet. Watch and listen; point to what I name.",
+    "Dancers listen for changes and move differently when the music changes. First you choose two moves, like marching and swaying. The music starts with a steady pulse and you do move one, marching. Keep listening. When the pulse slows down, or the sound gets quieter, that is your cue: switch to move two, swaying. After the music stops, point to the card that tells what changed: the turtle for slowing down, or the small speaker for getting quieter. If you are seated, your moves can be arm marching and head swaying, or two animations you pick on the tablet. Watch the picture; point to or look at what I name.",
+    "show it with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Dancers listen for changes and move differently when the music changes. First you choose two moves, like marching and swaying. The music starts with a steady pulse and you do move one, marching. Keep listening. When the pulse slows down, or the sound gets quieter, that is your cue: switch to move two, swaying. After the music stops, point to the card that tells what changed: the turtle for slowing down, or the small speaker for getting quieter. If you are seated, your moves can be arm marching and head swaying, or two animations you pick on the tablet.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-guided", title: "Respond when a musical feature changes: try it together",
@@ -686,10 +686,10 @@ const activities: Activity[] = [
     prompt: "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? Hint: Listen to the drum. Are the beats still coming the same way as at the start?.",
     choices: kChoices(["Keep marching the same way","Switch to swaying","Sit down and stop"], 1),
   }, [
-    "You chose marching and swaying. One step at a time: I show one, then you try one.",
-    "You chose marching and swaying. Point to it or say one word.",
-    "You chose marching and swaying. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, you chose marching and swaying. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? One step at a time: I show one, then you try one.",
+    "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? Point to it or say one word.",
+    "You chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, you chose marching and swaying. The drum pulse is going along and you march. Then the pulse gets slower and slower. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-independent", title: "Respond when a musical feature changes: your turn",
@@ -698,10 +698,10 @@ const activities: Activity[] = [
     prompt: "The music began loud with you tapping your knees. Then it got quiet, so you switched to gentle finger wiggles. Which card tells what the music did?",
     choices: kChoices(["Turtle card for slower","Small speaker card for quieter","Rabbit card for faster"], 1),
   }, [
-    "The music began loud with you tapping your knees. One step at a time: I show one, then you try one.",
-    "The music began loud with you tapping your knees. Point to it or say one word.",
-    "The music began loud with you tapping your knees. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, the music began loud with you tapping your knees. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The music began loud with you tapping your knees. Then it got quiet, so you switched to gentle finger wiggles. Which card tells what the music did? One step at a time: I show one, then you try one.",
+    "The music began loud with you tapping your knees. Then it got quiet, so you switched to gentle finger wiggles. Which card tells what the music did? Point to it or say one word.",
+    "The music began loud with you tapping your knees. Then it got quiet, so you switched to gentle finger wiggles. Which card tells what the music did? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, the music began loud with you tapping your knees. Then it got quiet, so you switched to gentle finger wiggles. Which card tells what the music did? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-match", title: "Respond when a musical feature changes: match them up",
@@ -726,10 +726,10 @@ const activities: Activity[] = [
     prompt: "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. The frog jumps while the pulse is steady. The pulse slows down, but the frog keeps jumping. What should have happened?",
     choices: kChoices(["The frog should jump bigger","The cat should start when the pulse slowed","The music should start over"], 1),
   }, [
-    "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. One step at a time: I show one, then you try one.",
-    "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. Point to it or say one word.",
-    "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, a friend picks two animations on the tablet: a jumping frog and a sleeping cat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. The frog jumps while the pulse is steady. The pulse slows down, but the frog keeps jumping. What should have happened? One step at a time: I show one, then you try one.",
+    "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. The frog jumps while the pulse is steady. The pulse slows down, but the frog keeps jumping. What should have happened? Point to it or say one word.",
+    "A friend picks two animations on the tablet: a jumping frog and a sleeping cat. The frog jumps while the pulse is steady. The pulse slows down, but the frog keeps jumping. What should have happened? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, a friend picks two animations on the tablet: a jumping frog and a sleeping cat. The frog jumps while the pulse is steady. The pulse slows down, but the frog keeps jumping. What should have happened? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-reteach", title: "Respond when a musical feature changes: another way in",
@@ -737,10 +737,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-move-to-changes","steps"],
     prompt: "Let's practice the switch with just our hands before adding the music. Hand one is tapping on the table, that is move one. Hand two is a slow wave, that is move two. I say 'steady' and you tap. I say 'change' and you wave. Good. Now the music does the talking instead of me. Tap while the pulse stays steady. The moment you notice it slowing, or getting quieter, wave. When it ends, I hold up the turtle and the small speaker, and you point to the one that happened. Try it with just the drum track.",
   }, [
-    "Let's practice the switch with just our hands before adding the music. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice the switch with just our hands before adding the music. Watch and listen; point to what I name.",
-    "Let's practice the switch with just our hands before adding the music. Watch the picture; point to or look at what I name.",
-    "show it with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice the switch with just our hands before adding the music. Hand one is tapping on the table, that is move one. Hand two is a slow wave, that is move two. I say 'steady' and you tap. I say 'change' and you wave. Good. Now the music does the talking instead of me. Tap while the pulse stays steady. The moment you notice it slowing, or getting quieter, wave. When it ends, I hold up the turtle and the small speaker, and you point to the one that happened. Try it with just the drum track. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice the switch with just our hands before adding the music. Hand one is tapping on the table, that is move one. Hand two is a slow wave, that is move two. I say 'steady' and you tap. I say 'change' and you wave. Good. Now the music does the talking instead of me. Tap while the pulse stays steady. The moment you notice it slowing, or getting quieter, wave. When it ends, I hold up the turtle and the small speaker, and you point to the one that happened. Try it with just the drum track. Watch and listen; point to what I name.",
+    "Let's practice the switch with just our hands before adding the music. Hand one is tapping on the table, that is move one. Hand two is a slow wave, that is move two. I say 'steady' and you tap. I say 'change' and you wave. Good. Now the music does the talking instead of me. Tap while the pulse stays steady. The moment you notice it slowing, or getting quieter, wave. When it ends, I hold up the turtle and the small speaker, and you point to the one that happened. Try it with just the drum track. Watch the picture; point to or look at what I name.",
+    "show it with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice the switch with just our hands before adding the music. Hand one is tapping on the table, that is move one. Hand two is a slow wave, that is move two. I say 'steady' and you tap. I say 'change' and you wave. Good. Now the music does the talking instead of me. Tap while the pulse stays steady. The moment you notice it slowing, or getting quieter, wave. When it ends, I hold up the turtle and the small speaker, and you point to the one that happened. Try it with just the drum track.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-transfer", title: "Respond when a musical feature changes: at the parachute",
@@ -750,10 +750,10 @@ const activities: Activity[] = [
     prompt: "Everyone holds the parachute. While the music is loud, you shake it high. The music gets quieter and quieter. What do you do, and which card do you point to after?",
     choices: kChoices(["Keep shaking high and point to the turtle","Switch to slow low ripples and point to the small speaker","Let go of the parachute and point to the rabbit"], 1),
   }, [
-    "Everyone holds the parachute. One step at a time: I show one, then you try one.",
-    "Everyone holds the parachute. Point to it or say one word.",
-    "Everyone holds the parachute. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, everyone holds the parachute. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Everyone holds the parachute. While the music is loud, you shake it high. The music gets quieter and quieter. What do you do, and which card do you point to after? One step at a time: I show one, then you try one.",
+    "Everyone holds the parachute. While the music is loud, you shake it high. The music gets quieter and quieter. What do you do, and which card do you point to after? Point to it or say one word.",
+    "Everyone holds the parachute. While the music is loud, you shake it high. The music gets quieter and quieter. What do you do, and which card do you point to after? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, everyone holds the parachute. While the music is loud, you shake it high. The music gets quieter and quieter. What do you do, and which card do you point to after? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-move-to-changes-show", title: "Respond when a musical feature changes: show what you know",
@@ -763,10 +763,10 @@ const activities: Activity[] = [
     choices: kChoices(["Small speaker card","Rabbit card","Turtle card"], 2),
     rubric: kRubric("switched from the first chosen move to the second when the pulse slowed or the sound fell, and picked the symbol for the change", "Does move one through the whole track, or switches moves at a moment when the music did not change.", "Switches moves when the adult says 'now', or switches on their own but needs help picking the cue card.", "Switches to move two during the change on their own and points to the matching cue card."),
   }, [
-    "Choose your two moves. One step at a time: I show one, then you try one.",
-    "Choose your two moves. Point to it or say one word.",
-    "Choose your two moves. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, choose your two moves. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose your two moves. Do move one while the pulse is steady, switch to move two when it changes, then point to the card that names the change. In this track the pulse slows down. Which card? One step at a time: I show one, then you try one.",
+    "Choose your two moves. Do move one while the pulse is steady, switch to move two when it changes, then point to the card that names the change. In this track the pulse slows down. Which card? Point to it or say one word.",
+    "Choose your two moves. Do move one while the pulse is steady, switch to move two when it changes, then point to the card that names the change. In this track the pulse slows down. Which card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recorded pulse track that slows or gets quieter partway, two move cards, and the turtle and small speaker cue cards on the table, choose your two moves. Do move one while the pulse is steady, switch to move two when it changes, then point to the card that names the change. In this track the pulse slows down. Which card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-instruction", title: "Control two sound levels: watch and listen",
@@ -774,10 +774,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-play-to-dynamic-cues","steps"],
     prompt: "A drum can speak in a big voice and a small voice. This big circle card means play loud, a strong boom that fills the room but does not hurt our ears. This small circle card means play soft, a gentle tap you can barely hear. I keep the same drum the whole time; only my hand changes. I hold up the big card: BOOM, BOOM. I hold up the small card: tip, tip. Watch the card, and let the size of the circle tell your hand what size sound to make.",
   }, [
-    "A drum can speak in a big voice and a small voice. One idea at a time: I show one example, then we look at it again together.",
-    "A drum can speak in a big voice and a small voice. Watch and listen; point to what I name.",
-    "A drum can speak in a big voice and a small voice. Watch the picture; point to or look at what I name.",
-    "show it with the real one hand drum and two cue cards: a big circle and a small circle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A drum can speak in a big voice and a small voice. This big circle card means play loud, a strong boom that fills the room but does not hurt our ears. This small circle card means play soft, a gentle tap you can barely hear. I keep the same drum the whole time; only my hand changes. I hold up the big card: BOOM, BOOM. I hold up the small card: tip, tip. Watch the card, and let the size of the circle tell your hand what size sound to make. One idea at a time: I show one example, then we look at it again together.",
+    "A drum can speak in a big voice and a small voice. This big circle card means play loud, a strong boom that fills the room but does not hurt our ears. This small circle card means play soft, a gentle tap you can barely hear. I keep the same drum the whole time; only my hand changes. I hold up the big card: BOOM, BOOM. I hold up the small card: tip, tip. Watch the card, and let the size of the circle tell your hand what size sound to make. Watch and listen; point to what I name.",
+    "A drum can speak in a big voice and a small voice. This big circle card means play loud, a strong boom that fills the room but does not hurt our ears. This small circle card means play soft, a gentle tap you can barely hear. I keep the same drum the whole time; only my hand changes. I hold up the big card: BOOM, BOOM. I hold up the small card: tip, tip. Watch the card, and let the size of the circle tell your hand what size sound to make. Watch the picture; point to or look at what I name.",
+    "show it with the real one hand drum and two cue cards: a big circle and a small circle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A drum can speak in a big voice and a small voice. This big circle card means play loud, a strong boom that fills the room but does not hurt our ears. This small circle card means play soft, a gentle tap you can barely hear. I keep the same drum the whole time; only my hand changes. I hold up the big card: BOOM, BOOM. I hold up the small card: tip, tip. Watch the card, and let the size of the circle tell your hand what size sound to make.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-guided", title: "Control two sound levels: try it together",
@@ -786,10 +786,10 @@ const activities: Activity[] = [
     prompt: "I hold up the small circle card. You are holding the drum. What sound do you make? Hint: Small circle, small sound. Make your hand as gentle as the little circle.",
     choices: kChoices(["A gentle, soft tap","A big, strong boom","No sound at all"], 0),
   }, [
-    "I hold up the small circle card. One step at a time: I show one, then you try one.",
-    "I hold up the small circle card. Point to it or say one word.",
-    "I hold up the small circle card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, i hold up the small circle card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hold up the small circle card. You are holding the drum. What sound do you make? One step at a time: I show one, then you try one.",
+    "I hold up the small circle card. You are holding the drum. What sound do you make? Point to it or say one word.",
+    "I hold up the small circle card. You are holding the drum. What sound do you make? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, i hold up the small circle card. You are holding the drum. What sound do you make? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-independent", title: "Control two sound levels: your turn",
@@ -798,10 +798,10 @@ const activities: Activity[] = [
     prompt: "I show the big circle, then the big circle again, then the small circle. Which sounds do you play on your drum?",
     choices: kChoices(["Soft, soft, loud","Loud, loud, soft","Loud, soft, loud"], 1),
   }, [
-    "I show the big circle, then the big circle again, then the small circle. One step at a time: I show one, then you try one.",
-    "I show the big circle, then the big circle again, then the small circle. Point to it or say one word.",
-    "I show the big circle, then the big circle again, then the small circle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, i show the big circle, then the big circle again, then the small circle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I show the big circle, then the big circle again, then the small circle. Which sounds do you play on your drum? One step at a time: I show one, then you try one.",
+    "I show the big circle, then the big circle again, then the small circle. Which sounds do you play on your drum? Point to it or say one word.",
+    "I show the big circle, then the big circle again, then the small circle. Which sounds do you play on your drum? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, i show the big circle, then the big circle again, then the small circle. Which sounds do you play on your drum? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-match", title: "Control two sound levels: match them up",
@@ -826,10 +826,10 @@ const activities: Activity[] = [
     prompt: "A friend sees the big circle and plays a boom you can hear across the room. Then she sees the small circle and plays a boom just as big. What should the second sound have been?",
     choices: kChoices(["Even bigger than the first","A soft tap, clearly smaller than the first","The same as the first"], 1),
   }, [
-    "A friend sees the big circle and plays a boom you can hear across the room. One step at a time: I show one, then you try one.",
-    "A friend sees the big circle and plays a boom you can hear across the room. Point to it or say one word.",
-    "A friend sees the big circle and plays a boom you can hear across the room. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, a friend sees the big circle and plays a boom you can hear across the room. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend sees the big circle and plays a boom you can hear across the room. Then she sees the small circle and plays a boom just as big. What should the second sound have been? One step at a time: I show one, then you try one.",
+    "A friend sees the big circle and plays a boom you can hear across the room. Then she sees the small circle and plays a boom just as big. What should the second sound have been? Point to it or say one word.",
+    "A friend sees the big circle and plays a boom you can hear across the room. Then she sees the small circle and plays a boom just as big. What should the second sound have been? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, a friend sees the big circle and plays a boom you can hear across the room. Then she sees the small circle and plays a boom just as big. What should the second sound have been? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-reteach", title: "Control two sound levels: another way in",
@@ -837,10 +837,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-play-to-dynamic-cues","steps"],
     prompt: "Let's find the two sounds in our hands before we look at any cards. Put your hand flat on the drum. Push it like you are pushing a heavy door: that is loud. Now touch the drum like you are petting a sleeping kitten: that is soft. Heavy door, kitten. Heavy door, kitten. Now I add the cards. Big circle means heavy door. Small circle means kitten. I hold one up and you make the matching hand. Try two cards with me.",
   }, [
-    "Let's find the two sounds in our hands before we look at any cards. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find the two sounds in our hands before we look at any cards. Watch and listen; point to what I name.",
-    "Let's find the two sounds in our hands before we look at any cards. Watch the picture; point to or look at what I name.",
-    "show it with the real one hand drum and two cue cards: a big circle and a small circle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find the two sounds in our hands before we look at any cards. Put your hand flat on the drum. Push it like you are pushing a heavy door: that is loud. Now touch the drum like you are petting a sleeping kitten: that is soft. Heavy door, kitten. Heavy door, kitten. Now I add the cards. Big circle means heavy door. Small circle means kitten. I hold one up and you make the matching hand. Try two cards with me. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find the two sounds in our hands before we look at any cards. Put your hand flat on the drum. Push it like you are pushing a heavy door: that is loud. Now touch the drum like you are petting a sleeping kitten: that is soft. Heavy door, kitten. Heavy door, kitten. Now I add the cards. Big circle means heavy door. Small circle means kitten. I hold one up and you make the matching hand. Try two cards with me. Watch and listen; point to what I name.",
+    "Let's find the two sounds in our hands before we look at any cards. Put your hand flat on the drum. Push it like you are pushing a heavy door: that is loud. Now touch the drum like you are petting a sleeping kitten: that is soft. Heavy door, kitten. Heavy door, kitten. Now I add the cards. Big circle means heavy door. Small circle means kitten. I hold one up and you make the matching hand. Try two cards with me. Watch the picture; point to or look at what I name.",
+    "show it with the real one hand drum and two cue cards: a big circle and a small circle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find the two sounds in our hands before we look at any cards. Put your hand flat on the drum. Push it like you are pushing a heavy door: that is loud. Now touch the drum like you are petting a sleeping kitten: that is soft. Heavy door, kitten. Heavy door, kitten. Now I add the cards. Big circle means heavy door. Small circle means kitten. I hold one up and you make the matching hand. Try two cards with me.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-transfer", title: "Control two sound levels: on the tablet drum",
@@ -850,10 +850,10 @@ const activities: Activity[] = [
     prompt: "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. I hold up the small circle, then the big circle. How do you press?",
     choices: kChoices(["Light press, then hard press","Hard press, then light press","Hard press both times"], 0),
   }, [
-    "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. One step at a time: I show one, then you try one.",
-    "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. Point to it or say one word.",
-    "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, on the tablet, the drum button plays louder when you press hard and softer when you press lightly. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. I hold up the small circle, then the big circle. How do you press? One step at a time: I show one, then you try one.",
+    "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. I hold up the small circle, then the big circle. How do you press? Point to it or say one word.",
+    "On the tablet, the drum button plays louder when you press hard and softer when you press lightly. I hold up the small circle, then the big circle. How do you press? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, on the tablet, the drum button plays louder when you press hard and softer when you press lightly. I hold up the small circle, then the big circle. How do you press? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-play-to-dynamic-cues-show", title: "Control two sound levels: show what you know",
@@ -863,10 +863,10 @@ const activities: Activity[] = [
     choices: kChoices(["Soft, loud, loud, soft","Loud, loud, soft, soft","Loud, soft, soft, loud"], 2),
     rubric: kRubric("played two clearly different, comfortable sound levels on one instrument in response to big and small cue cards", "Plays the same level for both cards, or changes instruments instead of changing the sound.", "Plays loud for big and soft for small after the adult models the hand or names the card aloud.", "Looks at each card and plays a clearly loud or clearly soft sound on the same instrument without a model."),
   }, [
-    "Keep the drum you have. One step at a time: I show one, then you try one.",
-    "Keep the drum you have. Point to it or say one word.",
-    "Keep the drum you have. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, keep the drum you have. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Keep the drum you have. I hold up cards one at a time: big, small, small, big. Play a sound for each. Which row of sounds matches the cards? One step at a time: I show one, then you try one.",
+    "Keep the drum you have. I hold up cards one at a time: big, small, small, big. Play a sound for each. Which row of sounds matches the cards? Point to it or say one word.",
+    "Keep the drum you have. I hold up cards one at a time: big, small, small, big. Play a sound for each. Which row of sounds matches the cards? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real one hand drum and two cue cards: a big circle and a small circle on the table, keep the drum you have. I hold up cards one at a time: big, small, small, big. Play a sound for each. Which row of sounds matches the cards? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-instruction", title: "Recognize a classroom sound source: watch and listen",
@@ -874,10 +874,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-point-to-instrument","steps"],
     prompt: "Every instrument has its own voice. Let's meet them. The drum says boom, deep and round, when I pat it. The shaker says shh-shh, like rain on a roof, when I shake it. The triangle says ting, bright and ringing, when I tap it with its little stick. Now I hide all three behind the screen and play just one. I listen: shh-shh. That is the rain sound, the shaker, so I point to the shaker picture. Take all the time you need; the sound can come again.",
   }, [
-    "Every instrument has its own voice. One idea at a time: I show one example, then we look at it again together.",
-    "Every instrument has its own voice. Watch and listen; point to what I name.",
-    "Every instrument has its own voice. Watch the picture; point to or look at what I name.",
-    "show it with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Every instrument has its own voice. Let's meet them. The drum says boom, deep and round, when I pat it. The shaker says shh-shh, like rain on a roof, when I shake it. The triangle says ting, bright and ringing, when I tap it with its little stick. Now I hide all three behind the screen and play just one. I listen: shh-shh. That is the rain sound, the shaker, so I point to the shaker picture. Take all the time you need; the sound can come again. One idea at a time: I show one example, then we look at it again together.",
+    "Every instrument has its own voice. Let's meet them. The drum says boom, deep and round, when I pat it. The shaker says shh-shh, like rain on a roof, when I shake it. The triangle says ting, bright and ringing, when I tap it with its little stick. Now I hide all three behind the screen and play just one. I listen: shh-shh. That is the rain sound, the shaker, so I point to the shaker picture. Take all the time you need; the sound can come again. Watch and listen; point to what I name.",
+    "Every instrument has its own voice. Let's meet them. The drum says boom, deep and round, when I pat it. The shaker says shh-shh, like rain on a roof, when I shake it. The triangle says ting, bright and ringing, when I tap it with its little stick. Now I hide all three behind the screen and play just one. I listen: shh-shh. That is the rain sound, the shaker, so I point to the shaker picture. Take all the time you need; the sound can come again. Watch the picture; point to or look at what I name.",
+    "show it with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Every instrument has its own voice. Let's meet them. The drum says boom, deep and round, when I pat it. The shaker says shh-shh, like rain on a roof, when I shake it. The triangle says ting, bright and ringing, when I tap it with its little stick. Now I hide all three behind the screen and play just one. I listen: shh-shh. That is the rain sound, the shaker, so I point to the shaker picture. Take all the time you need; the sound can come again.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-guided", title: "Recognize a classroom sound source: try it together",
@@ -886,10 +886,10 @@ const activities: Activity[] = [
     prompt: "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? Hint: Which instrument did you pat with your hand to make a boom?.",
     choices: kChoices(["The triangle picture","The drum picture","The shaker picture"], 1),
   }, [
-    "Behind the screen I play one instrument. One step at a time: I show one, then you try one.",
-    "Behind the screen I play one instrument. Point to it or say one word.",
-    "Behind the screen I play one instrument. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, behind the screen I play one instrument. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? One step at a time: I show one, then you try one.",
+    "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? Point to it or say one word.",
+    "Behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, behind the screen I play one instrument. You hear a deep, round boom. Which picture do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-independent", title: "Recognize a classroom sound source: your turn",
@@ -898,10 +898,10 @@ const activities: Activity[] = [
     prompt: "Now from behind the screen comes a bright ting that rings on and on. Which instrument made it?",
     choices: kChoices(["The shaker","The drum","The triangle"], 2),
   }, [
-    "Now from behind the screen comes a bright ting that rings on and on. One step at a time: I show one, then you try one.",
-    "Now from behind the screen comes a bright ting that rings on and on. Point to it or say one word.",
-    "Now from behind the screen comes a bright ting that rings on and on. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, now from behind the screen comes a bright ting that rings on and on. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now from behind the screen comes a bright ting that rings on and on. Which instrument made it? One step at a time: I show one, then you try one.",
+    "Now from behind the screen comes a bright ting that rings on and on. Which instrument made it? Point to it or say one word.",
+    "Now from behind the screen comes a bright ting that rings on and on. Which instrument made it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, now from behind the screen comes a bright ting that rings on and on. Which instrument made it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-match", title: "Recognize a classroom sound source: match them up",
@@ -926,10 +926,10 @@ const activities: Activity[] = [
     prompt: "I play two hidden sounds in a row: first shh-shh, then boom. Which two pictures do you point to, in order?",
     choices: kChoices(["Shaker, then drum","Drum, then shaker","Triangle, then drum"], 0),
   }, [
-    "I play two hidden sounds in a row: first shh-shh, then boom. One step at a time: I show one, then you try one.",
-    "I play two hidden sounds in a row: first shh-shh, then boom. Point to it or say one word.",
-    "I play two hidden sounds in a row: first shh-shh, then boom. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, i play two hidden sounds in a row: first shh-shh, then boom. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I play two hidden sounds in a row: first shh-shh, then boom. Which two pictures do you point to, in order? One step at a time: I show one, then you try one.",
+    "I play two hidden sounds in a row: first shh-shh, then boom. Which two pictures do you point to, in order? Point to it or say one word.",
+    "I play two hidden sounds in a row: first shh-shh, then boom. Which two pictures do you point to, in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, i play two hidden sounds in a row: first shh-shh, then boom. Which two pictures do you point to, in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-reteach", title: "Recognize a classroom sound source: another way in",
@@ -937,10 +937,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-point-to-instrument","steps"],
     prompt: "Let's hold each instrument while we hear it, so our hands remember the sound. Hold the drum. Pat it: boom. Say boom. Now hold the shaker. Shake it: shh-shh. Say shh. Now the triangle. Tap it: ting. Say ting. Now I take them behind the screen, but you keep your three pictures in front of you. I play one. If you hear boom, touch the drum picture. If shh, the shaker. If ting, the triangle. You hear a sound as many times as you like before you touch. Here comes one.",
   }, [
-    "Let's hold each instrument while we hear it, so our hands remember the sound. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold each instrument while we hear it, so our hands remember the sound. Watch and listen; point to what I name.",
-    "Let's hold each instrument while we hear it, so our hands remember the sound. Watch the picture; point to or look at what I name.",
-    "show it with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold each instrument while we hear it, so our hands remember the sound. Hold the drum. Pat it: boom. Say boom. Now hold the shaker. Shake it: shh-shh. Say shh. Now the triangle. Tap it: ting. Say ting. Now I take them behind the screen, but you keep your three pictures in front of you. I play one. If you hear boom, touch the drum picture. If shh, the shaker. If ting, the triangle. You hear a sound as many times as you like before you touch. Here comes one. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold each instrument while we hear it, so our hands remember the sound. Hold the drum. Pat it: boom. Say boom. Now hold the shaker. Shake it: shh-shh. Say shh. Now the triangle. Tap it: ting. Say ting. Now I take them behind the screen, but you keep your three pictures in front of you. I play one. If you hear boom, touch the drum picture. If shh, the shaker. If ting, the triangle. You hear a sound as many times as you like before you touch. Here comes one. Watch and listen; point to what I name.",
+    "Let's hold each instrument while we hear it, so our hands remember the sound. Hold the drum. Pat it: boom. Say boom. Now hold the shaker. Shake it: shh-shh. Say shh. Now the triangle. Tap it: ting. Say ting. Now I take them behind the screen, but you keep your three pictures in front of you. I play one. If you hear boom, touch the drum picture. If shh, the shaker. If ting, the triangle. You hear a sound as many times as you like before you touch. Here comes one. Watch the picture; point to or look at what I name.",
+    "show it with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold each instrument while we hear it, so our hands remember the sound. Hold the drum. Pat it: boom. Say boom. Now hold the shaker. Shake it: shh-shh. Say shh. Now the triangle. Tap it: ting. Say ting. Now I take them behind the screen, but you keep your three pictures in front of you. I play one. If you hear boom, touch the drum picture. If shh, the shaker. If ting, the triangle. You hear a sound as many times as you like before you touch. Here comes one.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-transfer", title: "Recognize a classroom sound source: with the kitchen band",
@@ -950,10 +950,10 @@ const activities: Activity[] = [
     prompt: "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. You hear a soft shh-shh, rice sliding around. Which picture is it?",
     choices: kChoices(["The pot lid","The jar of rice","The spoon on the glass"], 1),
   }, [
-    "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. One step at a time: I show one, then you try one.",
-    "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. Point to it or say one word.",
-    "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. You hear a soft shh-shh, rice sliding around. Which picture is it? One step at a time: I show one, then you try one.",
+    "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. You hear a soft shh-shh, rice sliding around. Which picture is it? Point to it or say one word.",
+    "Now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. You hear a soft shh-shh, rice sliding around. Which picture is it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, now three new things hide behind the screen: a pot lid, a jar of rice, and a metal spoon on a glass. You hear a soft shh-shh, rice sliding around. Which picture is it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-point-to-instrument-show", title: "Recognize a classroom sound source: show what you know",
@@ -963,10 +963,10 @@ const activities: Activity[] = [
     choices: kChoices(["Triangle","Drum","Shaker"], 0),
     rubric: kRubric("matched each hidden drum, shaker or triangle sound to its object or picture", "Points to a picture before the sound plays, or chooses the same picture no matter which sound is heard.", "Matches two of the three sounds, or matches all three after the adult plays each one in view first.", "Matches all three hidden sounds to the right picture or object, asking for replay as needed, with no reminder."),
   }, [
-    "I play one of the three hidden instruments. One step at a time: I show one, then you try one.",
-    "I play one of the three hidden instruments. Point to it or say one word.",
-    "I play one of the three hidden instruments. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, i play one of the three hidden instruments. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I play one of the three hidden instruments. Listen as many times as you need, then point to its picture or the real instrument. The sound is a ting that keeps ringing. Which one? One step at a time: I show one, then you try one.",
+    "I play one of the three hidden instruments. Listen as many times as you need, then point to its picture or the real instrument. The sound is a ting that keeps ringing. Which one? Point to it or say one word.",
+    "I play one of the three hidden instruments. Listen as many times as you need, then point to its picture or the real instrument. The sound is a ting that keeps ringing. Which one? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a hand drum, a shaker and a triangle, a screen to hide them, and their three picture cards on the table, i play one of the three hidden instruments. Listen as many times as you need, then point to its picture or the real instrument. The sound is a ting that keeps ringing. Which one? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-instruction", title: "Turn picture lengths into rhythm: watch and listen",
@@ -974,10 +974,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-read-icon-rhythms","steps"],
     prompt: "Pictures can tell us how long to make a sound. This key card shows a short line: it means one beat, a tap that is done right away, 'ta'. The long line means two beats, a sound that stretches across two boxes, 'ta-aa'. Here is a strip with four boxes: short, short, long. I keep a soft beat in my foot and tap each picture as I come to it: ta, ta, ta-aa. The long line gets a longer sound, and my stick waits in the air for its second beat. We choose a slow enough beat that the pictures are easy to follow.",
   }, [
-    "Pictures can tell us how long to make a sound. One idea at a time: I show one example, then we look at it again together.",
-    "Pictures can tell us how long to make a sound. Watch and listen; point to what I name.",
-    "Pictures can tell us how long to make a sound. Watch the picture; point to or look at what I name.",
-    "show it with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Pictures can tell us how long to make a sound. This key card shows a short line: it means one beat, a tap that is done right away, 'ta'. The long line means two beats, a sound that stretches across two boxes, 'ta-aa'. Here is a strip with four boxes: short, short, long. I keep a soft beat in my foot and tap each picture as I come to it: ta, ta, ta-aa. The long line gets a longer sound, and my stick waits in the air for its second beat. We choose a slow enough beat that the pictures are easy to follow. One idea at a time: I show one example, then we look at it again together.",
+    "Pictures can tell us how long to make a sound. This key card shows a short line: it means one beat, a tap that is done right away, 'ta'. The long line means two beats, a sound that stretches across two boxes, 'ta-aa'. Here is a strip with four boxes: short, short, long. I keep a soft beat in my foot and tap each picture as I come to it: ta, ta, ta-aa. The long line gets a longer sound, and my stick waits in the air for its second beat. We choose a slow enough beat that the pictures are easy to follow. Watch and listen; point to what I name.",
+    "Pictures can tell us how long to make a sound. This key card shows a short line: it means one beat, a tap that is done right away, 'ta'. The long line means two beats, a sound that stretches across two boxes, 'ta-aa'. Here is a strip with four boxes: short, short, long. I keep a soft beat in my foot and tap each picture as I come to it: ta, ta, ta-aa. The long line gets a longer sound, and my stick waits in the air for its second beat. We choose a slow enough beat that the pictures are easy to follow. Watch the picture; point to or look at what I name.",
+    "show it with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Pictures can tell us how long to make a sound. This key card shows a short line: it means one beat, a tap that is done right away, 'ta'. The long line means two beats, a sound that stretches across two boxes, 'ta-aa'. Here is a strip with four boxes: short, short, long. I keep a soft beat in my foot and tap each picture as I come to it: ta, ta, ta-aa. The long line gets a longer sound, and my stick waits in the air for its second beat. We choose a slow enough beat that the pictures are easy to follow.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-guided", title: "Turn picture lengths into rhythm: try it together",
@@ -986,10 +986,10 @@ const activities: Activity[] = [
     prompt: "The strip shows a long line and then two short lines. The key says short is one beat, long is two. Which rhythm do you tap? Hint: Look at the first picture. Is it the long line? Then the first sound stretches.",
     choices: kChoices(["Ta, ta, ta-aa","Ta-aa, ta, ta","Ta, ta, ta, ta"], 1),
   }, [
-    "The strip shows a long line and then two short lines. One step at a time: I show one, then you try one.",
-    "The strip shows a long line and then two short lines. Point to it or say one word.",
-    "The strip shows a long line and then two short lines. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, the strip shows a long line and then two short lines. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The strip shows a long line and then two short lines. The key says short is one beat, long is two. Which rhythm do you tap? One step at a time: I show one, then you try one.",
+    "The strip shows a long line and then two short lines. The key says short is one beat, long is two. Which rhythm do you tap? Point to it or say one word.",
+    "The strip shows a long line and then two short lines. The key says short is one beat, long is two. Which rhythm do you tap? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, the strip shows a long line and then two short lines. The key says short is one beat, long is two. Which rhythm do you tap? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-independent", title: "Turn picture lengths into rhythm: your turn",
@@ -998,10 +998,10 @@ const activities: Activity[] = [
     prompt: "A new strip: short, long, short. Which sounds does it ask for?",
     choices: kChoices(["Ta, ta-aa, ta","Ta-aa, ta-aa","Ta, ta, ta-aa"], 0),
   }, [
-    "A new strip: short, long, short. One step at a time: I show one, then you try one.",
-    "A new strip: short, long, short. Point to it or say one word.",
-    "A new strip: short, long, short. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, a new strip: short, long, short. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A new strip: short, long, short. Which sounds does it ask for? One step at a time: I show one, then you try one.",
+    "A new strip: short, long, short. Which sounds does it ask for? Point to it or say one word.",
+    "A new strip: short, long, short. Which sounds does it ask for? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, a new strip: short, long, short. Which sounds does it ask for? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-match", title: "Turn picture lengths into rhythm: match them up",
@@ -1027,10 +1027,10 @@ const activities: Activity[] = [
     prompt: "The strip shows four short lines in a row. A friend taps ta, ta-aa, ta. Which part of the strip did he not follow?",
     choices: kChoices(["He made the second sound long when the picture was short","He tapped too quietly","He should have tapped only once"], 0),
   }, [
-    "The strip shows four short lines in a row. One step at a time: I show one, then you try one.",
-    "The strip shows four short lines in a row. Point to it or say one word.",
-    "The strip shows four short lines in a row. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, the strip shows four short lines in a row. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The strip shows four short lines in a row. A friend taps ta, ta-aa, ta. Which part of the strip did he not follow? One step at a time: I show one, then you try one.",
+    "The strip shows four short lines in a row. A friend taps ta, ta-aa, ta. Which part of the strip did he not follow? Point to it or say one word.",
+    "The strip shows four short lines in a row. A friend taps ta, ta-aa, ta. Which part of the strip did he not follow? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, the strip shows four short lines in a row. A friend taps ta, ta-aa, ta. Which part of the strip did he not follow? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-reteach", title: "Turn picture lengths into rhythm: another way in",
@@ -1038,10 +1038,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-read-icon-rhythms","steps"],
     prompt: "Let's walk the strip with a finger first. Put your finger on box one and say what you see: short. Say ta and lift your finger. Box two: short, ta. Box three and four share one long line, so your finger slides across both boxes while you say ta-aa, long. Now do it with your sticks and your finger together: tap on the short, tap and hold the stick up for the long while the long line goes by. Short is quick, long stretches. Now you tap the strip once, your own pace.",
   }, [
-    "Let's walk the strip with a finger first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's walk the strip with a finger first. Watch and listen; point to what I name.",
-    "Let's walk the strip with a finger first. Watch the picture; point to or look at what I name.",
-    "show it with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's walk the strip with a finger first. Put your finger on box one and say what you see: short. Say ta and lift your finger. Box two: short, ta. Box three and four share one long line, so your finger slides across both boxes while you say ta-aa, long. Now do it with your sticks and your finger together: tap on the short, tap and hold the stick up for the long while the long line goes by. Short is quick, long stretches. Now you tap the strip once, your own pace. One idea at a time: I show one example, then we look at it again together.",
+    "Let's walk the strip with a finger first. Put your finger on box one and say what you see: short. Say ta and lift your finger. Box two: short, ta. Box three and four share one long line, so your finger slides across both boxes while you say ta-aa, long. Now do it with your sticks and your finger together: tap on the short, tap and hold the stick up for the long while the long line goes by. Short is quick, long stretches. Now you tap the strip once, your own pace. Watch and listen; point to what I name.",
+    "Let's walk the strip with a finger first. Put your finger on box one and say what you see: short. Say ta and lift your finger. Box two: short, ta. Box three and four share one long line, so your finger slides across both boxes while you say ta-aa, long. Now do it with your sticks and your finger together: tap on the short, tap and hold the stick up for the long while the long line goes by. Short is quick, long stretches. Now you tap the strip once, your own pace. Watch the picture; point to or look at what I name.",
+    "show it with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's walk the strip with a finger first. Put your finger on box one and say what you see: short. Say ta and lift your finger. Box two: short, ta. Box three and four share one long line, so your finger slides across both boxes while you say ta-aa, long. Now do it with your sticks and your finger together: tap on the short, tap and hold the stick up for the long while the long line goes by. Short is quick, long stretches. Now you tap the strip once, your own pace.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-transfer", title: "Turn picture lengths into rhythm: on the sequencer app",
@@ -1051,10 +1051,10 @@ const activities: Activity[] = [
     prompt: "On the tablet, a strip shows long, short, short with the same key. You tap the boxes to program the drum, and the app plays it back. Which playback matches the strip?",
     choices: kChoices(["Boom, boom, boo-oom","Boo-oom, boom, boom","Boom, boom, boom, boom"], 1),
   }, [
-    "On the tablet, a strip shows long, short, short with the same key. One step at a time: I show one, then you try one.",
-    "On the tablet, a strip shows long, short, short with the same key. Point to it or say one word.",
-    "On the tablet, a strip shows long, short, short with the same key. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, on the tablet, a strip shows long, short, short with the same key. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet, a strip shows long, short, short with the same key. You tap the boxes to program the drum, and the app plays it back. Which playback matches the strip? One step at a time: I show one, then you try one.",
+    "On the tablet, a strip shows long, short, short with the same key. You tap the boxes to program the drum, and the app plays it back. Which playback matches the strip? Point to it or say one word.",
+    "On the tablet, a strip shows long, short, short with the same key. You tap the boxes to program the drum, and the app plays it back. Which playback matches the strip? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, on the tablet, a strip shows long, short, short with the same key. You tap the boxes to program the drum, and the app plays it back. Which playback matches the strip? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-read-icon-rhythms-show", title: "Turn picture lengths into rhythm: show what you know",
@@ -1064,10 +1064,10 @@ const activities: Activity[] = [
     choices: kChoices(["Ta-aa, ta, ta","Ta, ta, ta, ta","Ta, ta, ta-aa"], 2),
     rubric: kRubric("followed a four-beat icon strip with the stated one-beat and two-beat key to produce the indicated duration pattern", "Taps once for every icon with the same length, or taps without looking at the strip.", "Makes the long icon longer after the adult slides a finger across the strip with them.", "Reads the strip left to right and taps short icons as one beat and long icons as two at a chosen pace, unaided."),
   }, [
-    "Here is a four-beat strip: short, short, long, with the key beside it. One step at a time: I show one, then you try one.",
-    "Here is a four-beat strip: short, short, long, with the key beside it. Point to it or say one word.",
-    "Here is a four-beat strip: short, short, long, with the key beside it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, here is a four-beat strip: short, short, long, with the key beside it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a four-beat strip: short, short, long, with the key beside it. Keep a gentle beat and tap the strip at your own pace. Which rhythm does the strip ask for? One step at a time: I show one, then you try one.",
+    "Here is a four-beat strip: short, short, long, with the key beside it. Keep a gentle beat and tap the strip at your own pace. Which rhythm does the strip ask for? Point to it or say one word.",
+    "Here is a four-beat strip: short, short, long, with the key beside it. Keep a gentle beat and tap the strip at your own pace. Which rhythm does the strip ask for? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a four-box rhythm strip with short line and long line icons, a key card, and rhythm sticks on the table, here is a four-beat strip: short, short, long, with the key beside it. Keep a gentle beat and tap the strip at your own pace. Which rhythm does the strip ask for? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-instruction", title: "Compare two sound patterns: watch and listen",
@@ -1075,10 +1075,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-same-or-different","steps"],
     prompt: "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Listen to the drum: boom, boom, ba-boom. Now listen again: boom, boom, ba-boom. It came back the same, so I hold up the twin stars card. Here is another pair on the xylophone: low, high, high. Then: low, high, low. The last note dropped down, so something changed, and I hold up the star and moon card. If you are not sure, we listen to both patterns again.",
   }, [
-    "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Watch and listen; point to what I name.",
-    "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Watch the picture; point to or look at what I name.",
-    "show it with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Listen to the drum: boom, boom, ba-boom. Now listen again: boom, boom, ba-boom. It came back the same, so I hold up the twin stars card. Here is another pair on the xylophone: low, high, high. Then: low, high, low. The last note dropped down, so something changed, and I hold up the star and moon card. If you are not sure, we listen to both patterns again. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Listen to the drum: boom, boom, ba-boom. Now listen again: boom, boom, ba-boom. It came back the same, so I hold up the twin stars card. Here is another pair on the xylophone: low, high, high. Then: low, high, low. The last note dropped down, so something changed, and I hold up the star and moon card. If you are not sure, we listen to both patterns again. Watch and listen; point to what I name.",
+    "Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Listen to the drum: boom, boom, ba-boom. Now listen again: boom, boom, ba-boom. It came back the same, so I hold up the twin stars card. Here is another pair on the xylophone: low, high, high. Then: low, high, low. The last note dropped down, so something changed, and I hold up the star and moon card. If you are not sure, we listen to both patterns again. Watch the picture; point to or look at what I name.",
+    "show it with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes a little sound pattern comes back exactly as it was, and sometimes something in it changes. Listen to the drum: boom, boom, ba-boom. Now listen again: boom, boom, ba-boom. It came back the same, so I hold up the twin stars card. Here is another pair on the xylophone: low, high, high. Then: low, high, low. The last note dropped down, so something changed, and I hold up the star and moon card. If you are not sure, we listen to both patterns again.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-guided", title: "Compare two sound patterns: try it together",
@@ -1087,10 +1087,10 @@ const activities: Activity[] = [
     prompt: "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? Hint: Count the taps in each pattern on your fingers. Same number, same spaces?.",
     choices: kChoices(["Different, one tap was added","Same, nothing changed","Different, it got slower"], 1),
   }, [
-    "Pattern one on the drum: tap, tap, tap. One step at a time: I show one, then you try one.",
-    "Pattern one on the drum: tap, tap, tap. Point to it or say one word.",
-    "Pattern one on the drum: tap, tap, tap. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, pattern one on the drum: tap, tap, tap. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? One step at a time: I show one, then you try one.",
+    "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? Point to it or say one word.",
+    "Pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, pattern one on the drum: tap, tap, tap. Pattern two: tap, tap, tap. Did it come back the same or different? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-independent", title: "Compare two sound patterns: your turn",
@@ -1099,10 +1099,10 @@ const activities: Activity[] = [
     prompt: "Pattern one on the xylophone: high, high, low. Pattern two: high, low, low. Which card do you hold up?",
     choices: kChoices(["Twin stars, same","Star and moon, different","No card, they were not patterns"], 1),
   }, [
-    "Pattern one on the xylophone: high, high, low. One step at a time: I show one, then you try one.",
-    "Pattern one on the xylophone: high, high, low. Point to it or say one word.",
-    "Pattern one on the xylophone: high, high, low. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, pattern one on the xylophone: high, high, low. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pattern one on the xylophone: high, high, low. Pattern two: high, low, low. Which card do you hold up? One step at a time: I show one, then you try one.",
+    "Pattern one on the xylophone: high, high, low. Pattern two: high, low, low. Which card do you hold up? Point to it or say one word.",
+    "Pattern one on the xylophone: high, high, low. Pattern two: high, low, low. Which card do you hold up? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, pattern one on the xylophone: high, high, low. Pattern two: high, low, low. Which card do you hold up? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-match", title: "Compare two sound patterns: match them up",
@@ -1128,10 +1128,10 @@ const activities: Activity[] = [
     prompt: "Pattern one: ta, ta, ta-aa. Pattern two: ta, ta, ta, ta. You may hear them both again. Which card?",
     choices: kChoices(["Star and moon, different, because the long sound became two short ones","Twin stars, same, because both used the drum","Twin stars, same, because both had sounds"], 0),
   }, [
-    "Pattern one: ta, ta, ta-aa. One step at a time: I show one, then you try one.",
-    "Pattern one: ta, ta, ta-aa. Point to it or say one word.",
-    "Pattern one: ta, ta, ta-aa. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, pattern one: ta, ta, ta-aa. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pattern one: ta, ta, ta-aa. Pattern two: ta, ta, ta, ta. You may hear them both again. Which card? One step at a time: I show one, then you try one.",
+    "Pattern one: ta, ta, ta-aa. Pattern two: ta, ta, ta, ta. You may hear them both again. Which card? Point to it or say one word.",
+    "Pattern one: ta, ta, ta-aa. Pattern two: ta, ta, ta, ta. You may hear them both again. Which card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, pattern one: ta, ta, ta-aa. Pattern two: ta, ta, ta, ta. You may hear them both again. Which card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-reteach", title: "Compare two sound patterns: another way in",
@@ -1139,10 +1139,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-same-or-different","steps"],
     prompt: "Let's catch the change with our hands. I play pattern one on the xylophone, and you show each note with your hand: low is knee, high is shoulder. Knee, shoulder, shoulder. Now pattern two, hands again: knee, shoulder, knee. Did your hand go the same places? The last one was different, shoulder then knee. So the star and moon card. If every hand place had been the same, twin stars. Now listen to a drum pair and tap each sound on the table so you can count them. Then choose your card.",
   }, [
-    "Let's catch the change with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's catch the change with our hands. Watch and listen; point to what I name.",
-    "Let's catch the change with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's catch the change with our hands. I play pattern one on the xylophone, and you show each note with your hand: low is knee, high is shoulder. Knee, shoulder, shoulder. Now pattern two, hands again: knee, shoulder, knee. Did your hand go the same places? The last one was different, shoulder then knee. So the star and moon card. If every hand place had been the same, twin stars. Now listen to a drum pair and tap each sound on the table so you can count them. Then choose your card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's catch the change with our hands. I play pattern one on the xylophone, and you show each note with your hand: low is knee, high is shoulder. Knee, shoulder, shoulder. Now pattern two, hands again: knee, shoulder, knee. Did your hand go the same places? The last one was different, shoulder then knee. So the star and moon card. If every hand place had been the same, twin stars. Now listen to a drum pair and tap each sound on the table so you can count them. Then choose your card. Watch and listen; point to what I name.",
+    "Let's catch the change with our hands. I play pattern one on the xylophone, and you show each note with your hand: low is knee, high is shoulder. Knee, shoulder, shoulder. Now pattern two, hands again: knee, shoulder, knee. Did your hand go the same places? The last one was different, shoulder then knee. So the star and moon card. If every hand place had been the same, twin stars. Now listen to a drum pair and tap each sound on the table so you can count them. Then choose your card. Watch the picture; point to or look at what I name.",
+    "show it with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's catch the change with our hands. I play pattern one on the xylophone, and you show each note with your hand: low is knee, high is shoulder. Knee, shoulder, shoulder. Now pattern two, hands again: knee, shoulder, knee. Did your hand go the same places? The last one was different, shoulder then knee. So the star and moon card. If every hand place had been the same, twin stars. Now listen to a drum pair and tap each sound on the table so you can count them. Then choose your card.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-transfer", title: "Compare two sound patterns: with two sung phrases",
@@ -1152,10 +1152,10 @@ const activities: Activity[] = [
     prompt: "I sing a tiny tune: la, la, lee. Then I sing it again: la, la, lee. Same voice, same notes, same rhythm. Which card do you pick?",
     choices: kChoices(["Star and moon, different","Twin stars, same","Both cards"], 1),
   }, [
-    "I sing a tiny tune: la, la, lee. One step at a time: I show one, then you try one.",
-    "I sing a tiny tune: la, la, lee. Point to it or say one word.",
-    "I sing a tiny tune: la, la, lee. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, i sing a tiny tune: la, la, lee. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I sing a tiny tune: la, la, lee. Then I sing it again: la, la, lee. Same voice, same notes, same rhythm. Which card do you pick? One step at a time: I show one, then you try one.",
+    "I sing a tiny tune: la, la, lee. Then I sing it again: la, la, lee. Same voice, same notes, same rhythm. Which card do you pick? Point to it or say one word.",
+    "I sing a tiny tune: la, la, lee. Then I sing it again: la, la, lee. Same voice, same notes, same rhythm. Which card do you pick? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, i sing a tiny tune: la, la, lee. Then I sing it again: la, la, lee. Same voice, same notes, same rhythm. Which card do you pick? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-same-or-different-show", title: "Compare two sound patterns: show what you know",
@@ -1165,10 +1165,10 @@ const activities: Activity[] = [
     choices: kChoices(["Twin stars, same","Both cards at once","Star and moon, different"], 2),
     rubric: kRubric("indicated same or different for two short patterns where changed examples differ in one clear pitch or rhythm feature", "Holds up a card before the second pattern finishes, or holds up the same card for every pair.", "Chooses correctly after the adult replays the pair and shows the notes with hand places.", "Listens to both patterns, uses replay if wanted, and chooses the matching card on their own for same and for changed pairs."),
   }, [
-    "Listen to two short patterns, as many times as you want. One step at a time: I show one, then you try one.",
-    "Listen to two short patterns, as many times as you want. Point to it or say one word.",
-    "Listen to two short patterns, as many times as you want. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, listen to two short patterns, as many times as you want. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to two short patterns, as many times as you want. Hold up twin stars if the second one came back the same, or star and moon if something changed. Pattern one: boom, ting, ting. Pattern two: boom, boom, ting. Which card? One step at a time: I show one, then you try one.",
+    "Listen to two short patterns, as many times as you want. Hold up twin stars if the second one came back the same, or star and moon if something changed. Pattern one: boom, ting, ting. Pattern two: boom, boom, ting. Which card? Point to it or say one word.",
+    "Listen to two short patterns, as many times as you want. Hold up twin stars if the second one came back the same, or star and moon if something changed. Pattern one: boom, ting, ting. Pattern two: boom, boom, ting. Which card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a drum, and two cards: twin stars for same and a star with a moon for different on the table, listen to two short patterns, as many times as you want. Hold up twin stars if the second one came back the same, or star and moon if something changed. Pattern one: boom, ting, ting. Pattern two: boom, boom, ting. Which card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-instruction", title: "Keep track of sound order: watch and listen",
@@ -1176,10 +1176,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-sequence-sound-cards","steps"],
     prompt: "A picture path shows what we heard, in order, from the first sound to the last. Our path board has footprints: one, two, three, four. Listen to the recording: boom, ting, shh-shh. Three sounds. The first was the drum, so the drum card goes on footprint one. Then the triangle on footprint two. Then the shaker on footprint three. Now I play the recording again and touch each card as its sound comes: boom, drum card; ting, triangle card; shh, shaker card. If a card does not match its sound when I check, I move it.",
   }, [
-    "A picture path shows what we heard, in order, from the first sound to the last. One idea at a time: I show one example, then we look at it again together.",
-    "A picture path shows what we heard, in order, from the first sound to the last. Watch and listen; point to what I name.",
-    "A picture path shows what we heard, in order, from the first sound to the last. Watch the picture; point to or look at what I name.",
-    "show it with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A picture path shows what we heard, in order, from the first sound to the last. Our path board has footprints: one, two, three, four. Listen to the recording: boom, ting, shh-shh. Three sounds. The first was the drum, so the drum card goes on footprint one. Then the triangle on footprint two. Then the shaker on footprint three. Now I play the recording again and touch each card as its sound comes: boom, drum card; ting, triangle card; shh, shaker card. If a card does not match its sound when I check, I move it. One idea at a time: I show one example, then we look at it again together.",
+    "A picture path shows what we heard, in order, from the first sound to the last. Our path board has footprints: one, two, three, four. Listen to the recording: boom, ting, shh-shh. Three sounds. The first was the drum, so the drum card goes on footprint one. Then the triangle on footprint two. Then the shaker on footprint three. Now I play the recording again and touch each card as its sound comes: boom, drum card; ting, triangle card; shh, shaker card. If a card does not match its sound when I check, I move it. Watch and listen; point to what I name.",
+    "A picture path shows what we heard, in order, from the first sound to the last. Our path board has footprints: one, two, three, four. Listen to the recording: boom, ting, shh-shh. Three sounds. The first was the drum, so the drum card goes on footprint one. Then the triangle on footprint two. Then the shaker on footprint three. Now I play the recording again and touch each card as its sound comes: boom, drum card; ting, triangle card; shh, shaker card. If a card does not match its sound when I check, I move it. Watch the picture; point to or look at what I name.",
+    "show it with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A picture path shows what we heard, in order, from the first sound to the last. Our path board has footprints: one, two, three, four. Listen to the recording: boom, ting, shh-shh. Three sounds. The first was the drum, so the drum card goes on footprint one. Then the triangle on footprint two. Then the shaker on footprint three. Now I play the recording again and touch each card as its sound comes: boom, drum card; ting, triangle card; shh, shaker card. If a card does not match its sound when I check, I move it.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-guided", title: "Keep track of sound order: try it together",
@@ -1188,10 +1188,10 @@ const activities: Activity[] = [
     prompt: "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? Hint: Listen again. After the shh-shh, what sound came next?.",
     choices: kChoices(["The drum card","The triangle card","Another shaker card"], 0),
   }, [
-    "The recording plays: shh-shh, boom, ting. One step at a time: I show one, then you try one.",
-    "The recording plays: shh-shh, boom, ting. Point to it or say one word.",
-    "The recording plays: shh-shh, boom, ting. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, the recording plays: shh-shh, boom, ting. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? One step at a time: I show one, then you try one.",
+    "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? Point to it or say one word.",
+    "The recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, the recording plays: shh-shh, boom, ting. You put the shaker card on footprint one. Which card goes on footprint two? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-independent", title: "Keep track of sound order: your turn",
@@ -1200,10 +1200,10 @@ const activities: Activity[] = [
     prompt: "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. On the replay, the second boom plays while her finger is on the triangle card. What should she do?",
     choices: kChoices(["Leave it, two drums is enough","Swap the triangle and the second drum card so the path matches","Take all the cards off"], 1),
   }, [
-    "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. One step at a time: I show one, then you try one.",
-    "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. Point to it or say one word.",
-    "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, a friend built this path for the recording boom, boom, ting: drum, triangle, drum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. On the replay, the second boom plays while her finger is on the triangle card. What should she do? One step at a time: I show one, then you try one.",
+    "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. On the replay, the second boom plays while her finger is on the triangle card. What should she do? Point to it or say one word.",
+    "A friend built this path for the recording boom, boom, ting: drum, triangle, drum. On the replay, the second boom plays while her finger is on the triangle card. What should she do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, a friend built this path for the recording boom, boom, ting: drum, triangle, drum. On the replay, the second boom plays while her finger is on the triangle card. What should she do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-match", title: "Keep track of sound order: match them up",
@@ -1229,10 +1229,10 @@ const activities: Activity[] = [
     prompt: "The recording has four sounds: boom, shh-shh, shh-shh, ting. Which path is right?",
     choices: kChoices(["Drum, shaker, shaker, triangle","Shaker, shaker, drum, triangle","Drum, shaker, triangle, triangle"], 0),
   }, [
-    "The recording has four sounds: boom, shh-shh, shh-shh, ting. One step at a time: I show one, then you try one.",
-    "The recording has four sounds: boom, shh-shh, shh-shh, ting. Point to it or say one word.",
-    "The recording has four sounds: boom, shh-shh, shh-shh, ting. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, the recording has four sounds: boom, shh-shh, shh-shh, ting. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The recording has four sounds: boom, shh-shh, shh-shh, ting. Which path is right? One step at a time: I show one, then you try one.",
+    "The recording has four sounds: boom, shh-shh, shh-shh, ting. Which path is right? Point to it or say one word.",
+    "The recording has four sounds: boom, shh-shh, shh-shh, ting. Which path is right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, the recording has four sounds: boom, shh-shh, shh-shh, ting. Which path is right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-reteach", title: "Keep track of sound order: another way in",
@@ -1240,10 +1240,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-sequence-sound-cards","steps"],
     prompt: "Let's build the path one sound at a time with the pause button. Play the recording and pause after the very first sound. What did you hear? Boom. Find the drum card and put it on footprint one. Play, pause after the second sound. Ting. Triangle card on footprint two. Play, pause after the third. Shh. Shaker on footprint three. Now play the whole thing without pausing and walk your finger along the path, one footprint per sound. Did each footprint get its own sound? You pause and place the next one.",
   }, [
-    "Let's build the path one sound at a time with the pause button. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the path one sound at a time with the pause button. Watch and listen; point to what I name.",
-    "Let's build the path one sound at a time with the pause button. Watch the picture; point to or look at what I name.",
-    "show it with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the path one sound at a time with the pause button. Play the recording and pause after the very first sound. What did you hear? Boom. Find the drum card and put it on footprint one. Play, pause after the second sound. Ting. Triangle card on footprint two. Play, pause after the third. Shh. Shaker on footprint three. Now play the whole thing without pausing and walk your finger along the path, one footprint per sound. Did each footprint get its own sound? You pause and place the next one. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the path one sound at a time with the pause button. Play the recording and pause after the very first sound. What did you hear? Boom. Find the drum card and put it on footprint one. Play, pause after the second sound. Ting. Triangle card on footprint two. Play, pause after the third. Shh. Shaker on footprint three. Now play the whole thing without pausing and walk your finger along the path, one footprint per sound. Did each footprint get its own sound? You pause and place the next one. Watch and listen; point to what I name.",
+    "Let's build the path one sound at a time with the pause button. Play the recording and pause after the very first sound. What did you hear? Boom. Find the drum card and put it on footprint one. Play, pause after the second sound. Ting. Triangle card on footprint two. Play, pause after the third. Shh. Shaker on footprint three. Now play the whole thing without pausing and walk your finger along the path, one footprint per sound. Did each footprint get its own sound? You pause and place the next one. Watch the picture; point to or look at what I name.",
+    "show it with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the path one sound at a time with the pause button. Play the recording and pause after the very first sound. What did you hear? Boom. Find the drum card and put it on footprint one. Play, pause after the second sound. Ting. Triangle card on footprint two. Play, pause after the third. Shh. Shaker on footprint three. Now play the whole thing without pausing and walk your finger along the path, one footprint per sound. Did each footprint get its own sound? You pause and place the next one.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-transfer", title: "Keep track of sound order: with animal sounds",
@@ -1253,10 +1253,10 @@ const activities: Activity[] = [
     prompt: "Now the recording has animals instead of instruments: moo, quack, woof. You have a cow, a duck and a dog card and the same footprint path. Which path matches, first to last?",
     choices: kChoices(["Duck, cow, dog","Cow, duck, dog","Dog, cow, duck"], 1),
   }, [
-    "Now the recording has animals instead of instruments: moo, quack, woof. One step at a time: I show one, then you try one.",
-    "Now the recording has animals instead of instruments: moo, quack, woof. Point to it or say one word.",
-    "Now the recording has animals instead of instruments: moo, quack, woof. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, now the recording has animals instead of instruments: moo, quack, woof. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the recording has animals instead of instruments: moo, quack, woof. You have a cow, a duck and a dog card and the same footprint path. Which path matches, first to last? One step at a time: I show one, then you try one.",
+    "Now the recording has animals instead of instruments: moo, quack, woof. You have a cow, a duck and a dog card and the same footprint path. Which path matches, first to last? Point to it or say one word.",
+    "Now the recording has animals instead of instruments: moo, quack, woof. You have a cow, a duck and a dog card and the same footprint path. Which path matches, first to last? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, now the recording has animals instead of instruments: moo, quack, woof. You have a cow, a duck and a dog card and the same footprint path. Which path matches, first to last? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sequence-sound-cards-show", title: "Keep track of sound order: show what you know",
@@ -1266,10 +1266,10 @@ const activities: Activity[] = [
     choices: kChoices(["Triangle, drum, shaker, drum","Drum, triangle, shaker, drum","Triangle, shaker, drum, drum"], 0),
     rubric: kRubric("built a picture path matching a card to each sound of a three- or four-event recording and checked each position on replay", "Places cards without listening, or lays the right cards in a different order and does not check.", "Places the cards correctly with the adult pausing after each sound, or fixes the order only when the adult points to a footprint.", "Builds the full path in order and checks each footprint on the replay, fixing any card on their own."),
   }, [
-    "Listen to the recording and build its path with your cards, then check each footprint on the replay. One step at a time: I show one, then you try one.",
-    "Listen to the recording and build its path with your cards, then check each footprint on the replay. Point to it or say one word.",
-    "Listen to the recording and build its path with your cards, then check each footprint on the replay. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, listen to the recording and build its path with your cards, then check each footprint on the replay. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the recording and build its path with your cards, then check each footprint on the replay. The recording is ting, boom, shh-shh, boom. Which path did you build? One step at a time: I show one, then you try one.",
+    "Listen to the recording and build its path with your cards, then check each footprint on the replay. The recording is ting, boom, shh-shh, boom. Which path did you build? Point to it or say one word.",
+    "Listen to the recording and build its path with your cards, then check each footprint on the replay. The recording is ting, boom, shh-shh, boom. Which path did you build? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of three or four instrument sounds in a row, picture cards of each instrument, and a path board with numbered footprints on the table, listen to the recording and build its path with your cards, then check each footprint on the replay. The recording is ting, boom, shh-shh, boom. Which path did you build? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-instruction", title: "Follow a changing sound level: watch and listen",
@@ -1277,10 +1277,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-show-dynamic-changes","steps"],
     prompt: "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Listen to the drum roll: it starts as a whisper and grows and grows until it is big. As it grows, my hands spread wider and wider apart. When the music fades, my hands come closer and closer together. Here is a tricky part: if a tune climbs up high but stays the same loudness, my hands do not spread, because high is not the same as loud. You can show the change with your hands, a slider on the tablet, or the balloon cards.",
   }, [
-    "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. One idea at a time: I show one example, then we look at it again together.",
-    "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Watch and listen; point to what I name.",
-    "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Watch the picture; point to or look at what I name.",
-    "show it with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Listen to the drum roll: it starts as a whisper and grows and grows until it is big. As it grows, my hands spread wider and wider apart. When the music fades, my hands come closer and closer together. Here is a tricky part: if a tune climbs up high but stays the same loudness, my hands do not spread, because high is not the same as loud. You can show the change with your hands, a slider on the tablet, or the balloon cards. One idea at a time: I show one example, then we look at it again together.",
+    "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Listen to the drum roll: it starts as a whisper and grows and grows until it is big. As it grows, my hands spread wider and wider apart. When the music fades, my hands come closer and closer together. Here is a tricky part: if a tune climbs up high but stays the same loudness, my hands do not spread, because high is not the same as loud. You can show the change with your hands, a slider on the tablet, or the balloon cards. Watch and listen; point to what I name.",
+    "Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Listen to the drum roll: it starts as a whisper and grows and grows until it is big. As it grows, my hands spread wider and wider apart. When the music fades, my hands come closer and closer together. Here is a tricky part: if a tune climbs up high but stays the same loudness, my hands do not spread, because high is not the same as loud. You can show the change with your hands, a slider on the tablet, or the balloon cards. Watch the picture; point to or look at what I name.",
+    "show it with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Music can grow louder a little at a time, like a balloon slowly filling up, or fade softer a little at a time, like a balloon letting its air out. Listen to the drum roll: it starts as a whisper and grows and grows until it is big. As it grows, my hands spread wider and wider apart. When the music fades, my hands come closer and closer together. Here is a tricky part: if a tune climbs up high but stays the same loudness, my hands do not spread, because high is not the same as loud. You can show the change with your hands, a slider on the tablet, or the balloon cards.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-guided", title: "Follow a changing sound level: try it together",
@@ -1289,10 +1289,10 @@ const activities: Activity[] = [
     prompt: "The shaker starts very soft and gets louder and louder over a long slow stretch. What do your hands do while it plays? Hint: Is the balloon filling up or letting its air out? Make your hands do what the balloon does.",
     choices: kChoices(["Stay still in your lap","Spread wider and wider apart","Come closer and closer together"], 1),
   }, [
-    "The shaker starts very soft and gets louder and louder over a long slow stretch. One step at a time: I show one, then you try one.",
-    "The shaker starts very soft and gets louder and louder over a long slow stretch. Point to it or say one word.",
-    "The shaker starts very soft and gets louder and louder over a long slow stretch. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, the shaker starts very soft and gets louder and louder over a long slow stretch. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The shaker starts very soft and gets louder and louder over a long slow stretch. What do your hands do while it plays? One step at a time: I show one, then you try one.",
+    "The shaker starts very soft and gets louder and louder over a long slow stretch. What do your hands do while it plays? Point to it or say one word.",
+    "The shaker starts very soft and gets louder and louder over a long slow stretch. What do your hands do while it plays? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, the shaker starts very soft and gets louder and louder over a long slow stretch. What do your hands do while it plays? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-independent", title: "Follow a changing sound level: your turn",
@@ -1301,10 +1301,10 @@ const activities: Activity[] = [
     prompt: "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Which balloon card shows what happened?",
     choices: kChoices(["Balloon filling up","Balloon letting air out","Balloon staying the same"], 1),
   }, [
-    "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. One step at a time: I show one, then you try one.",
-    "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Point to it or say one word.",
-    "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, the whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Which balloon card shows what happened? One step at a time: I show one, then you try one.",
+    "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Which balloon card shows what happened? Point to it or say one word.",
+    "The whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Which balloon card shows what happened? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, the whole class hums one big sound, and the teacher waves them softer and softer until the room is quiet. Which balloon card shows what happened? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-match", title: "Follow a changing sound level: match them up",
@@ -1329,10 +1329,10 @@ const activities: Activity[] = [
     prompt: "A xylophone plays notes going up and up, low to high, but every note is the same loudness. A friend spreads his arms wider and wider. What should his arms have done?",
     choices: kChoices(["Spread even wider","Stayed the same width, because only the pitch changed","Closed all the way"], 1),
   }, [
-    "A xylophone plays notes going up and up, low to high, but every note is the same loudness. One step at a time: I show one, then you try one.",
-    "A xylophone plays notes going up and up, low to high, but every note is the same loudness. Point to it or say one word.",
-    "A xylophone plays notes going up and up, low to high, but every note is the same loudness. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, a xylophone plays notes going up and up, low to high, but every note is the same loudness. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A xylophone plays notes going up and up, low to high, but every note is the same loudness. A friend spreads his arms wider and wider. What should his arms have done? One step at a time: I show one, then you try one.",
+    "A xylophone plays notes going up and up, low to high, but every note is the same loudness. A friend spreads his arms wider and wider. What should his arms have done? Point to it or say one word.",
+    "A xylophone plays notes going up and up, low to high, but every note is the same loudness. A friend spreads his arms wider and wider. What should his arms have done? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, a xylophone plays notes going up and up, low to high, but every note is the same loudness. A friend spreads his arms wider and wider. What should his arms have done? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-reteach", title: "Follow a changing sound level: another way in",
@@ -1340,10 +1340,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-show-dynamic-changes","steps"],
     prompt: "Let's hold a balloon card and move with just one change at a time. The music grows. I hold the filling-up balloon and we breathe in, chests getting bigger, hands moving apart, slowly, slowly. Freeze. Now the music fades. Flip to the emptying balloon, breathe out, hands drifting closer, slowly. Now I play a tune that climbs high but stays soft. Watch my hands: they do not move, because loud and quiet did not change. Now you try with the drum roll that grows, hands following the sound.",
   }, [
-    "Let's hold a balloon card and move with just one change at a time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold a balloon card and move with just one change at a time. Watch and listen; point to what I name.",
-    "Let's hold a balloon card and move with just one change at a time. Watch the picture; point to or look at what I name.",
-    "show it with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold a balloon card and move with just one change at a time. The music grows. I hold the filling-up balloon and we breathe in, chests getting bigger, hands moving apart, slowly, slowly. Freeze. Now the music fades. Flip to the emptying balloon, breathe out, hands drifting closer, slowly. Now I play a tune that climbs high but stays soft. Watch my hands: they do not move, because loud and quiet did not change. Now you try with the drum roll that grows, hands following the sound. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold a balloon card and move with just one change at a time. The music grows. I hold the filling-up balloon and we breathe in, chests getting bigger, hands moving apart, slowly, slowly. Freeze. Now the music fades. Flip to the emptying balloon, breathe out, hands drifting closer, slowly. Now I play a tune that climbs high but stays soft. Watch my hands: they do not move, because loud and quiet did not change. Now you try with the drum roll that grows, hands following the sound. Watch and listen; point to what I name.",
+    "Let's hold a balloon card and move with just one change at a time. The music grows. I hold the filling-up balloon and we breathe in, chests getting bigger, hands moving apart, slowly, slowly. Freeze. Now the music fades. Flip to the emptying balloon, breathe out, hands drifting closer, slowly. Now I play a tune that climbs high but stays soft. Watch my hands: they do not move, because loud and quiet did not change. Now you try with the drum roll that grows, hands following the sound. Watch the picture; point to or look at what I name.",
+    "show it with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold a balloon card and move with just one change at a time. The music grows. I hold the filling-up balloon and we breathe in, chests getting bigger, hands moving apart, slowly, slowly. Freeze. Now the music fades. Flip to the emptying balloon, breathe out, hands drifting closer, slowly. Now I play a tune that climbs high but stays soft. Watch my hands: they do not move, because loud and quiet did not change. Now you try with the drum roll that grows, hands following the sound.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-transfer", title: "Follow a changing sound level: with the tablet slider",
@@ -1353,10 +1353,10 @@ const activities: Activity[] = [
     prompt: "On the tablet you hold a slider. A trumpet recording starts big and bold and slowly fades to nothing. Which way does your finger move the slider while it plays?",
     choices: kChoices(["Up toward loud a little at a time","It stays in the middle","Down toward quiet a little at a time"], 2),
   }, [
-    "On the tablet you hold a slider. One step at a time: I show one, then you try one.",
-    "On the tablet you hold a slider. Point to it or say one word.",
-    "On the tablet you hold a slider. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, on the tablet you hold a slider. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet you hold a slider. A trumpet recording starts big and bold and slowly fades to nothing. Which way does your finger move the slider while it plays? One step at a time: I show one, then you try one.",
+    "On the tablet you hold a slider. A trumpet recording starts big and bold and slowly fades to nothing. Which way does your finger move the slider while it plays? Point to it or say one word.",
+    "On the tablet you hold a slider. A trumpet recording starts big and bold and slowly fades to nothing. Which way does your finger move the slider while it plays? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, on the tablet you hold a slider. A trumpet recording starts big and bold and slowly fades to nothing. Which way does your finger move the slider while it plays? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-dynamic-changes-show", title: "Follow a changing sound level: show what you know",
@@ -1366,10 +1366,10 @@ const activities: Activity[] = [
     choices: kChoices(["Hands spreading apart as it grows","Hands closing together as it grows","Hands bouncing up and down"], 0),
     rubric: kRubric("followed a gradual loudness change with an expanding or contracting gesture, slider or direction symbol, without treating rising pitch as rising loudness", "Moves hands in a way unrelated to the loudness, or spreads them for every sound including a climbing tune at one loudness.", "Follows the change in the right direction once the adult starts the gesture alongside them.", "Spreads or closes the gesture or slider in the direction of the loudness change throughout, on their own, and keeps still for pitch-only changes."),
   }, [
-    "Listen to the recording and follow the change with your hands, the slider or a balloon card. One step at a time: I show one, then you try one.",
-    "Listen to the recording and follow the change with your hands, the slider or a balloon card. Point to it or say one word.",
-    "Listen to the recording and follow the change with your hands, the slider or a balloon card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, listen to the recording and follow the change with your hands, the slider or a balloon card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to the recording and follow the change with your hands, the slider or a balloon card. In this recording the cymbal starts soft and grows to a big crash. Which shows the change? One step at a time: I show one, then you try one.",
+    "Listen to the recording and follow the change with your hands, the slider or a balloon card. In this recording the cymbal starts soft and grows to a big crash. Which shows the change? Point to it or say one word.",
+    "Listen to the recording and follow the change with your hands, the slider or a balloon card. In this recording the cymbal starts soft and grows to a big crash. Which shows the change? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a recording of a drum roll that grows and fades, and two balloon cards: filling up and letting air out on the table, listen to the recording and follow the change with your hands, the slider or a balloon card. In this recording the cymbal starts soft and grows to a big crash. Which shows the change? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-instruction", title: "Distinguish held and brief sounds: watch and listen",
@@ -1377,10 +1377,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-show-long-short","steps"],
     prompt: "Some sounds stretch out for a long time, and some are over in a blink. Tap the triangle: tiiiing, it rings and rings. That is a long sound, and I show it by sliding my arm slowly through the air like a long ribbon, or by picking the long line card. Tap the wood block: tock. It is done right away. That is a short sound, and I show it with a quick little chop of my hand, or the short dot card. If arm movements are hard today, you can drag a finger slowly or briefly across the tablet to draw the sound instead.",
   }, [
-    "Some sounds stretch out for a long time, and some are over in a blink. One idea at a time: I show one example, then we look at it again together.",
-    "Some sounds stretch out for a long time, and some are over in a blink. Watch and listen; point to what I name.",
-    "Some sounds stretch out for a long time, and some are over in a blink. Watch the picture; point to or look at what I name.",
-    "show it with the real a triangle, a wood block, and two line cards: a long line and a short dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Some sounds stretch out for a long time, and some are over in a blink. Tap the triangle: tiiiing, it rings and rings. That is a long sound, and I show it by sliding my arm slowly through the air like a long ribbon, or by picking the long line card. Tap the wood block: tock. It is done right away. That is a short sound, and I show it with a quick little chop of my hand, or the short dot card. If arm movements are hard today, you can drag a finger slowly or briefly across the tablet to draw the sound instead. One idea at a time: I show one example, then we look at it again together.",
+    "Some sounds stretch out for a long time, and some are over in a blink. Tap the triangle: tiiiing, it rings and rings. That is a long sound, and I show it by sliding my arm slowly through the air like a long ribbon, or by picking the long line card. Tap the wood block: tock. It is done right away. That is a short sound, and I show it with a quick little chop of my hand, or the short dot card. If arm movements are hard today, you can drag a finger slowly or briefly across the tablet to draw the sound instead. Watch and listen; point to what I name.",
+    "Some sounds stretch out for a long time, and some are over in a blink. Tap the triangle: tiiiing, it rings and rings. That is a long sound, and I show it by sliding my arm slowly through the air like a long ribbon, or by picking the long line card. Tap the wood block: tock. It is done right away. That is a short sound, and I show it with a quick little chop of my hand, or the short dot card. If arm movements are hard today, you can drag a finger slowly or briefly across the tablet to draw the sound instead. Watch the picture; point to or look at what I name.",
+    "show it with the real a triangle, a wood block, and two line cards: a long line and a short dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Some sounds stretch out for a long time, and some are over in a blink. Tap the triangle: tiiiing, it rings and rings. That is a long sound, and I show it by sliding my arm slowly through the air like a long ribbon, or by picking the long line card. Tap the wood block: tock. It is done right away. That is a short sound, and I show it with a quick little chop of my hand, or the short dot card. If arm movements are hard today, you can drag a finger slowly or briefly across the tablet to draw the sound instead.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-guided", title: "Distinguish held and brief sounds: try it together",
@@ -1389,10 +1389,10 @@ const activities: Activity[] = [
     prompt: "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? Hint: Did the sound stop right away, or did it keep going while you listened?.",
     choices: kChoices(["The short dot card","The long line card","A card with three dots"], 1),
   }, [
-    "I hum one sound and hold it: mmmmmmm, for a long, long time. One step at a time: I show one, then you try one.",
-    "I hum one sound and hold it: mmmmmmm, for a long, long time. Point to it or say one word.",
-    "I hum one sound and hold it: mmmmmmm, for a long, long time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, i hum one sound and hold it: mmmmmmm, for a long, long time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? One step at a time: I show one, then you try one.",
+    "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? Point to it or say one word.",
+    "I hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, i hum one sound and hold it: mmmmmmm, for a long, long time. Which card shows that sound? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-independent", title: "Distinguish held and brief sounds: your turn",
@@ -1401,10 +1401,10 @@ const activities: Activity[] = [
     prompt: "I tap the wood block: tock. Then I tap the triangle and let it ring: tiiiing. Which arm movements show the two sounds in order?",
     choices: kChoices(["A quick chop, then a long slow ribbon slide","A long slow slide, then a quick chop","Two quick chops"], 0),
   }, [
-    "I tap the wood block: tock. One step at a time: I show one, then you try one.",
-    "I tap the wood block: tock. Point to it or say one word.",
-    "I tap the wood block: tock. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, i tap the wood block: tock. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I tap the wood block: tock. Then I tap the triangle and let it ring: tiiiing. Which arm movements show the two sounds in order? One step at a time: I show one, then you try one.",
+    "I tap the wood block: tock. Then I tap the triangle and let it ring: tiiiing. Which arm movements show the two sounds in order? Point to it or say one word.",
+    "I tap the wood block: tock. Then I tap the triangle and let it ring: tiiiing. Which arm movements show the two sounds in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, i tap the wood block: tock. Then I tap the triangle and let it ring: tiiiing. Which arm movements show the two sounds in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-match", title: "Distinguish held and brief sounds: match them up",
@@ -1430,10 +1430,10 @@ const activities: Activity[] = [
     prompt: "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. What does the gong sound really need?",
     choices: kChoices(["Two quick chops","A slow arm slide that lasts as long as the ringing","A tap on his knee"], 1),
   }, [
-    "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. One step at a time: I show one, then you try one.",
-    "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. Point to it or say one word.",
-    "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, a friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. What does the gong sound really need? One step at a time: I show one, then you try one.",
+    "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. What does the gong sound really need? Point to it or say one word.",
+    "A friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. What does the gong sound really need? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, a friend hears a long gong sound that fades slowly, and he makes a quick chop with his hand. What does the gong sound really need? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-reteach", title: "Distinguish held and brief sounds: another way in",
@@ -1441,10 +1441,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-show-long-short","steps"],
     prompt: "Let's make the sound and the movement happen at the same time. Hold your arm out. I tap the triangle and your arm slides slowly, slowly, and stops only when the ringing stops. Long sound, long slide. Now I tap the wood block, and your hand does one tiny chop, done. Short sound, short chop. Again, triangle, slide until it is quiet. Wood block, chop. Now I play one and you choose the long line or the short dot card after your arm shows me. Let's do the triangle together.",
   }, [
-    "Let's make the sound and the movement happen at the same time. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the sound and the movement happen at the same time. Watch and listen; point to what I name.",
-    "Let's make the sound and the movement happen at the same time. Watch the picture; point to or look at what I name.",
-    "show it with the real a triangle, a wood block, and two line cards: a long line and a short dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the sound and the movement happen at the same time. Hold your arm out. I tap the triangle and your arm slides slowly, slowly, and stops only when the ringing stops. Long sound, long slide. Now I tap the wood block, and your hand does one tiny chop, done. Short sound, short chop. Again, triangle, slide until it is quiet. Wood block, chop. Now I play one and you choose the long line or the short dot card after your arm shows me. Let's do the triangle together. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the sound and the movement happen at the same time. Hold your arm out. I tap the triangle and your arm slides slowly, slowly, and stops only when the ringing stops. Long sound, long slide. Now I tap the wood block, and your hand does one tiny chop, done. Short sound, short chop. Again, triangle, slide until it is quiet. Wood block, chop. Now I play one and you choose the long line or the short dot card after your arm shows me. Let's do the triangle together. Watch and listen; point to what I name.",
+    "Let's make the sound and the movement happen at the same time. Hold your arm out. I tap the triangle and your arm slides slowly, slowly, and stops only when the ringing stops. Long sound, long slide. Now I tap the wood block, and your hand does one tiny chop, done. Short sound, short chop. Again, triangle, slide until it is quiet. Wood block, chop. Now I play one and you choose the long line or the short dot card after your arm shows me. Let's do the triangle together. Watch the picture; point to or look at what I name.",
+    "show it with the real a triangle, a wood block, and two line cards: a long line and a short dot while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the sound and the movement happen at the same time. Hold your arm out. I tap the triangle and your arm slides slowly, slowly, and stops only when the ringing stops. Long sound, long slide. Now I tap the wood block, and your hand does one tiny chop, done. Short sound, short chop. Again, triangle, slide until it is quiet. Wood block, chop. Now I play one and you choose the long line or the short dot card after your arm shows me. Let's do the triangle together.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-transfer", title: "Distinguish held and brief sounds: on the tablet trace",
@@ -1454,10 +1454,10 @@ const activities: Activity[] = [
     prompt: "On the tablet, you draw a line with your finger while the sound plays. A siren sound goes on for a long slide and then a drum tock pops once. What do your two lines look like?",
     choices: kChoices(["Two short dots","A long line, then a tiny dot","A tiny dot, then a long line"], 1),
   }, [
-    "On the tablet, you draw a line with your finger while the sound plays. One step at a time: I show one, then you try one.",
-    "On the tablet, you draw a line with your finger while the sound plays. Point to it or say one word.",
-    "On the tablet, you draw a line with your finger while the sound plays. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, on the tablet, you draw a line with your finger while the sound plays. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the tablet, you draw a line with your finger while the sound plays. A siren sound goes on for a long slide and then a drum tock pops once. What do your two lines look like? One step at a time: I show one, then you try one.",
+    "On the tablet, you draw a line with your finger while the sound plays. A siren sound goes on for a long slide and then a drum tock pops once. What do your two lines look like? Point to it or say one word.",
+    "On the tablet, you draw a line with your finger while the sound plays. A siren sound goes on for a long slide and then a drum tock pops once. What do your two lines look like? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, on the tablet, you draw a line with your finger while the sound plays. A siren sound goes on for a long slide and then a drum tock pops once. What do your two lines look like? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-show-long-short-show", title: "Distinguish held and brief sounds: show what you know",
@@ -1467,10 +1467,10 @@ const activities: Activity[] = [
     choices: kChoices(["Short dot, then long line","Long line, then short dot","Long line, then long line"], 0),
     rubric: kRubric("matched sustained and brief sounds to long and short gestures, line cards or symbols while keeping their relative durations", "Uses the same gesture or card for every sound, or moves before the sound plays.", "Shows long and short correctly after the adult moves alongside or asks whether the sound kept going.", "Shows long sounds with a long gesture or card and short sounds with a short one, in order, without a model."),
   }, [
-    "I play a long sound and a short sound, one after another. One step at a time: I show one, then you try one.",
-    "I play a long sound and a short sound, one after another. Point to it or say one word.",
-    "I play a long sound and a short sound, one after another. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, i play a long sound and a short sound, one after another. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I play a long sound and a short sound, one after another. Show each one with your arm, a finger trace or a card. For a wood block tock followed by a long triangle ring, which cards do you pick in order? One step at a time: I show one, then you try one.",
+    "I play a long sound and a short sound, one after another. Show each one with your arm, a finger trace or a card. For a wood block tock followed by a long triangle ring, which cards do you pick in order? Point to it or say one word.",
+    "I play a long sound and a short sound, one after another. Show each one with your arm, a finger trace or a card. For a wood block tock followed by a long triangle ring, which cards do you pick in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a triangle, a wood block, and two line cards: a long line and a short dot on the table, i play a long sound and a short sound, one after another. Show each one with your arm, a finger trace or a card. For a wood block tock followed by a long triangle ring, which cards do you pick in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-instruction", title: "Give story events their own sounds: watch and listen",
@@ -1478,10 +1478,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-sounds-for-story","steps"],
     prompt: "Stories can have their own music. In this story, two things keep happening: rain falls, and thunder rumbles. We pick a sound for each. The shaker goes shh-shh like rain, so the shaker belongs to the rain cloud card. The drum goes boom like thunder, so the drum belongs to the thunder card. I read the story, and when I hold up the rain cloud, you shake the shaker. When I hold up the thunder flash, you play the drum. Your sound makes the story come alive, and you can use a switch or a helper's hand if that is easier.",
   }, [
-    "Stories can have their own music. One idea at a time: I show one example, then we look at it again together.",
-    "Stories can have their own music. Watch and listen; point to what I name.",
-    "Stories can have their own music. Watch the picture; point to or look at what I name.",
-    "show it with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Stories can have their own music. In this story, two things keep happening: rain falls, and thunder rumbles. We pick a sound for each. The shaker goes shh-shh like rain, so the shaker belongs to the rain cloud card. The drum goes boom like thunder, so the drum belongs to the thunder card. I read the story, and when I hold up the rain cloud, you shake the shaker. When I hold up the thunder flash, you play the drum. Your sound makes the story come alive, and you can use a switch or a helper's hand if that is easier. One idea at a time: I show one example, then we look at it again together.",
+    "Stories can have their own music. In this story, two things keep happening: rain falls, and thunder rumbles. We pick a sound for each. The shaker goes shh-shh like rain, so the shaker belongs to the rain cloud card. The drum goes boom like thunder, so the drum belongs to the thunder card. I read the story, and when I hold up the rain cloud, you shake the shaker. When I hold up the thunder flash, you play the drum. Your sound makes the story come alive, and you can use a switch or a helper's hand if that is easier. Watch and listen; point to what I name.",
+    "Stories can have their own music. In this story, two things keep happening: rain falls, and thunder rumbles. We pick a sound for each. The shaker goes shh-shh like rain, so the shaker belongs to the rain cloud card. The drum goes boom like thunder, so the drum belongs to the thunder card. I read the story, and when I hold up the rain cloud, you shake the shaker. When I hold up the thunder flash, you play the drum. Your sound makes the story come alive, and you can use a switch or a helper's hand if that is easier. Watch the picture; point to or look at what I name.",
+    "show it with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Stories can have their own music. In this story, two things keep happening: rain falls, and thunder rumbles. We pick a sound for each. The shaker goes shh-shh like rain, so the shaker belongs to the rain cloud card. The drum goes boom like thunder, so the drum belongs to the thunder card. I read the story, and when I hold up the rain cloud, you shake the shaker. When I hold up the thunder flash, you play the drum. Your sound makes the story come alive, and you can use a switch or a helper's hand if that is easier.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-guided", title: "Give story events their own sounds: try it together",
@@ -1490,10 +1490,10 @@ const activities: Activity[] = [
     prompt: "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? Hint: Look at the card. Which instrument did we say belongs to the rain cloud?.",
     choices: kChoices(["The drum","The shaker","Both at once"], 1),
   }, [
-    "We agreed: shaker for the rain cloud, drum for the thunder flash. One step at a time: I show one, then you try one.",
-    "We agreed: shaker for the rain cloud, drum for the thunder flash. Point to it or say one word.",
-    "We agreed: shaker for the rain cloud, drum for the thunder flash. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, we agreed: shaker for the rain cloud, drum for the thunder flash. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? One step at a time: I show one, then you try one.",
+    "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? Point to it or say one word.",
+    "We agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, we agreed: shaker for the rain cloud, drum for the thunder flash. I read 'and then the rain began to fall' and hold up the rain cloud card. What do you play? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-independent", title: "Give story events their own sounds: your turn",
@@ -1502,10 +1502,10 @@ const activities: Activity[] = [
     prompt: "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Which sound happens?",
     choices: kChoices(["Boom on the drum","Shh-shh on the shaker","Ting on the triangle"], 0),
   }, [
-    "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. One step at a time: I show one, then you try one.",
-    "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Point to it or say one word.",
-    "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, the story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Which sound happens? One step at a time: I show one, then you try one.",
+    "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Which sound happens? Point to it or say one word.",
+    "The story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Which sound happens? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, the story says 'a big thunder rumbled across the sky' and the thunder flash card goes up. Which sound happens? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-match", title: "Give story events their own sounds: match them up",
@@ -1530,10 +1530,10 @@ const activities: Activity[] = [
     prompt: "A new story has a cat who purrs and a door that slams. You choose the shaker for the purring cat and the drum for the slamming door. The cat card comes up. Which instrument do you play?",
     choices: kChoices(["The drum","The shaker","The triangle"], 1),
   }, [
-    "A new story has a cat who purrs and a door that slams. One step at a time: I show one, then you try one.",
-    "A new story has a cat who purrs and a door that slams. Point to it or say one word.",
-    "A new story has a cat who purrs and a door that slams. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, a new story has a cat who purrs and a door that slams. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A new story has a cat who purrs and a door that slams. You choose the shaker for the purring cat and the drum for the slamming door. The cat card comes up. Which instrument do you play? One step at a time: I show one, then you try one.",
+    "A new story has a cat who purrs and a door that slams. You choose the shaker for the purring cat and the drum for the slamming door. The cat card comes up. Which instrument do you play? Point to it or say one word.",
+    "A new story has a cat who purrs and a door that slams. You choose the shaker for the purring cat and the drum for the slamming door. The cat card comes up. Which instrument do you play? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, a new story has a cat who purrs and a door that slams. You choose the shaker for the purring cat and the drum for the slamming door. The cat card comes up. Which instrument do you play? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-reteach", title: "Give story events their own sounds: another way in",
@@ -1541,10 +1541,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-sounds-for-story","steps"],
     prompt: "Let's practice the two cues before we open the book. Put the shaker by the rain cloud card and the drum by the thunder card, right next to each other on the table. I hold up a card with no story yet: rain cloud. You look at the card, look at what is beside it, and shake. Thunder flash. Look, find the drum beside it, boom. Rain cloud. Thunder. Rain cloud. Now the story starts, slowly, and I hold each card up a little longer. You play on the next card.",
   }, [
-    "Let's practice the two cues before we open the book. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice the two cues before we open the book. Watch and listen; point to what I name.",
-    "Let's practice the two cues before we open the book. Watch the picture; point to or look at what I name.",
-    "show it with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice the two cues before we open the book. Put the shaker by the rain cloud card and the drum by the thunder card, right next to each other on the table. I hold up a card with no story yet: rain cloud. You look at the card, look at what is beside it, and shake. Thunder flash. Look, find the drum beside it, boom. Rain cloud. Thunder. Rain cloud. Now the story starts, slowly, and I hold each card up a little longer. You play on the next card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice the two cues before we open the book. Put the shaker by the rain cloud card and the drum by the thunder card, right next to each other on the table. I hold up a card with no story yet: rain cloud. You look at the card, look at what is beside it, and shake. Thunder flash. Look, find the drum beside it, boom. Rain cloud. Thunder. Rain cloud. Now the story starts, slowly, and I hold each card up a little longer. You play on the next card. Watch and listen; point to what I name.",
+    "Let's practice the two cues before we open the book. Put the shaker by the rain cloud card and the drum by the thunder card, right next to each other on the table. I hold up a card with no story yet: rain cloud. You look at the card, look at what is beside it, and shake. Thunder flash. Look, find the drum beside it, boom. Rain cloud. Thunder. Rain cloud. Now the story starts, slowly, and I hold each card up a little longer. You play on the next card. Watch the picture; point to or look at what I name.",
+    "show it with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice the two cues before we open the book. Put the shaker by the rain cloud card and the drum by the thunder card, right next to each other on the table. I hold up a card with no story yet: rain cloud. You look at the card, look at what is beside it, and shake. Thunder flash. Look, find the drum beside it, boom. Rain cloud. Thunder. Rain cloud. Now the story starts, slowly, and I hold each card up a little longer. You play on the next card.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-transfer", title: "Give story events their own sounds: at the puppet show",
@@ -1554,10 +1554,10 @@ const activities: Activity[] = [
     prompt: "At the puppet show, the puppet hops and the puppet sneezes. You choose the wood block for hopping and the triangle for sneezing. The sneeze card goes up. What do you play?",
     choices: kChoices(["Wood block tock","Drum boom","Triangle ting"], 2),
   }, [
-    "At the puppet show, the puppet hops and the puppet sneezes. One step at a time: I show one, then you try one.",
-    "At the puppet show, the puppet hops and the puppet sneezes. Point to it or say one word.",
-    "At the puppet show, the puppet hops and the puppet sneezes. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, at the puppet show, the puppet hops and the puppet sneezes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the puppet show, the puppet hops and the puppet sneezes. You choose the wood block for hopping and the triangle for sneezing. The sneeze card goes up. What do you play? One step at a time: I show one, then you try one.",
+    "At the puppet show, the puppet hops and the puppet sneezes. You choose the wood block for hopping and the triangle for sneezing. The sneeze card goes up. What do you play? Point to it or say one word.",
+    "At the puppet show, the puppet hops and the puppet sneezes. You choose the wood block for hopping and the triangle for sneezing. The sneeze card goes up. What do you play? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, at the puppet show, the puppet hops and the puppet sneezes. You choose the wood block for hopping and the triangle for sneezing. The sneeze card goes up. What do you play? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-sounds-for-story-show", title: "Give story events their own sounds: show what you know",
@@ -1567,10 +1567,10 @@ const activities: Activity[] = [
     choices: kChoices(["The shaker","The drum","Nothing plays"], 1),
     rubric: kRubric("assigned two instrument sounds to two story events and played each on its agreed picture cue", "Plays either instrument whenever a card appears, or plays during the reading without waiting for a cue.", "Plays the right instrument when the adult points to it beside the card, or matches one event alone.", "Chooses the two sounds, then plays the agreed instrument on each cue card through the story without pointing."),
   }, [
-    "Choose two instruments for the two events in our story and show me which goes with which card. One step at a time: I show one, then you try one.",
-    "Choose two instruments for the two events in our story and show me which goes with which card. Point to it or say one word.",
-    "Choose two instruments for the two events in our story and show me which goes with which card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, choose two instruments for the two events in our story and show me which goes with which card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose two instruments for the two events in our story and show me which goes with which card. Then play each sound when its card comes up during the reading. If you chose the shaker for rain and the drum for thunder, what plays on the thunder card? One step at a time: I show one, then you try one.",
+    "Choose two instruments for the two events in our story and show me which goes with which card. Then play each sound when its card comes up during the reading. If you chose the shaker for rain and the drum for thunder, what plays on the thunder card? Point to it or say one word.",
+    "Choose two instruments for the two events in our story and show me which goes with which card. Then play each sound when its card comes up during the reading. If you chose the shaker for rain and the drum for thunder, what plays on the thunder card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a short picture story about a rainy walk, a drum, a shaker, and two cue cards: a rain cloud and a thunder flash on the table, choose two instruments for the two events in our story and show me which goes with which card. Then play each sound when its card comes up during the reading. If you chose the shaker for rain and the drum for thunder, what plays on the thunder card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-instruction", title: "Follow a tune's path: watch and listen",
@@ -1578,10 +1578,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-trace-melodic-contour","steps"],
     prompt: "A tune takes a path, like walking on stairs. Each new note can step up, step down, or stay on the same step. Listen on the xylophone: low, higher, higher. My hand climbs up, up. Now: high, lower, lower. My hand steps down, down. And: same, same, same. My hand slides flat, level. We have three arrows: climbing, falling, flat. After each note I can hold up the arrow that says where the tune went, or draw the path with a crayon: up, down, or straight across.",
   }, [
-    "A tune takes a path, like walking on stairs. One idea at a time: I show one example, then we look at it again together.",
-    "A tune takes a path, like walking on stairs. Watch and listen; point to what I name.",
-    "A tune takes a path, like walking on stairs. Watch the picture; point to or look at what I name.",
-    "show it with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A tune takes a path, like walking on stairs. Each new note can step up, step down, or stay on the same step. Listen on the xylophone: low, higher, higher. My hand climbs up, up. Now: high, lower, lower. My hand steps down, down. And: same, same, same. My hand slides flat, level. We have three arrows: climbing, falling, flat. After each note I can hold up the arrow that says where the tune went, or draw the path with a crayon: up, down, or straight across. One idea at a time: I show one example, then we look at it again together.",
+    "A tune takes a path, like walking on stairs. Each new note can step up, step down, or stay on the same step. Listen on the xylophone: low, higher, higher. My hand climbs up, up. Now: high, lower, lower. My hand steps down, down. And: same, same, same. My hand slides flat, level. We have three arrows: climbing, falling, flat. After each note I can hold up the arrow that says where the tune went, or draw the path with a crayon: up, down, or straight across. Watch and listen; point to what I name.",
+    "A tune takes a path, like walking on stairs. Each new note can step up, step down, or stay on the same step. Listen on the xylophone: low, higher, higher. My hand climbs up, up. Now: high, lower, lower. My hand steps down, down. And: same, same, same. My hand slides flat, level. We have three arrows: climbing, falling, flat. After each note I can hold up the arrow that says where the tune went, or draw the path with a crayon: up, down, or straight across. Watch the picture; point to or look at what I name.",
+    "show it with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A tune takes a path, like walking on stairs. Each new note can step up, step down, or stay on the same step. Listen on the xylophone: low, higher, higher. My hand climbs up, up. Now: high, lower, lower. My hand steps down, down. And: same, same, same. My hand slides flat, level. We have three arrows: climbing, falling, flat. After each note I can hold up the arrow that says where the tune went, or draw the path with a crayon: up, down, or straight across.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-guided", title: "Follow a tune's path: try it together",
@@ -1590,10 +1590,10 @@ const activities: Activity[] = [
     prompt: "I play three notes: low, then higher, then higher again. Which path shows that tune? Hint: Did your hand want to climb up like going upstairs?.",
     choices: kChoices(["A line going up like stairs","A line going down","A flat, level line"], 0),
   }, [
-    "I play three notes: low, then higher, then higher again. One step at a time: I show one, then you try one.",
-    "I play three notes: low, then higher, then higher again. Point to it or say one word.",
-    "I play three notes: low, then higher, then higher again. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, i play three notes: low, then higher, then higher again. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I play three notes: low, then higher, then higher again. Which path shows that tune? One step at a time: I show one, then you try one.",
+    "I play three notes: low, then higher, then higher again. Which path shows that tune? Point to it or say one word.",
+    "I play three notes: low, then higher, then higher again. Which path shows that tune? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, i play three notes: low, then higher, then higher again. Which path shows that tune? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-independent", title: "Follow a tune's path: your turn",
@@ -1602,10 +1602,10 @@ const activities: Activity[] = [
     prompt: "Here is a tune: high, lower, lower, lower, like coming down the slide. Which arrows go with it, after the first note?",
     choices: kChoices(["Climbing, climbing, climbing","Falling, falling, falling","Flat, flat, flat"], 1),
   }, [
-    "Here is a tune: high, lower, lower, lower, like coming down the slide. One step at a time: I show one, then you try one.",
-    "Here is a tune: high, lower, lower, lower, like coming down the slide. Point to it or say one word.",
-    "Here is a tune: high, lower, lower, lower, like coming down the slide. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, here is a tune: high, lower, lower, lower, like coming down the slide. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a tune: high, lower, lower, lower, like coming down the slide. Which arrows go with it, after the first note? One step at a time: I show one, then you try one.",
+    "Here is a tune: high, lower, lower, lower, like coming down the slide. Which arrows go with it, after the first note? Point to it or say one word.",
+    "Here is a tune: high, lower, lower, lower, like coming down the slide. Which arrows go with it, after the first note? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, here is a tune: high, lower, lower, lower, like coming down the slide. Which arrows go with it, after the first note? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-match", title: "Follow a tune's path: match them up",
@@ -1630,10 +1630,10 @@ const activities: Activity[] = [
     prompt: "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. Which arrows show the tune, in order?",
     choices: kChoices(["Flat, flat, climbing","Climbing, climbing, flat","Falling, flat, flat"], 0),
   }, [
-    "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. One step at a time: I show one, then you try one.",
-    "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. Point to it or say one word.",
-    "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, listen: boo, boo, boo, three times the same note, then one note that jumps up high. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. Which arrows show the tune, in order? One step at a time: I show one, then you try one.",
+    "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. Which arrows show the tune, in order? Point to it or say one word.",
+    "Listen: boo, boo, boo, three times the same note, then one note that jumps up high. Which arrows show the tune, in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, listen: boo, boo, boo, three times the same note, then one note that jumps up high. Which arrows show the tune, in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-reteach", title: "Follow a tune's path: another way in",
@@ -1641,10 +1641,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-music-k-trace-melodic-contour","steps"],
     prompt: "Let's climb pretend stairs with our hands. I play one note, and your hand rests on the table, that is the first step. Next note is higher: your hand lifts to the next step, a little higher in the air. Next note is the same: your hand stays on its step, flat, does not move. Next note lower: your hand steps down. Up means higher, flat means same, down means lower. Now I play four notes, slowly, and your hand makes the stairs. After that, you pick arrows that match the stairs your hand made.",
   }, [
-    "Let's climb pretend stairs with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's climb pretend stairs with our hands. Watch and listen; point to what I name.",
-    "Let's climb pretend stairs with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's climb pretend stairs with our hands. I play one note, and your hand rests on the table, that is the first step. Next note is higher: your hand lifts to the next step, a little higher in the air. Next note is the same: your hand stays on its step, flat, does not move. Next note lower: your hand steps down. Up means higher, flat means same, down means lower. Now I play four notes, slowly, and your hand makes the stairs. After that, you pick arrows that match the stairs your hand made. One idea at a time: I show one example, then we look at it again together.",
+    "Let's climb pretend stairs with our hands. I play one note, and your hand rests on the table, that is the first step. Next note is higher: your hand lifts to the next step, a little higher in the air. Next note is the same: your hand stays on its step, flat, does not move. Next note lower: your hand steps down. Up means higher, flat means same, down means lower. Now I play four notes, slowly, and your hand makes the stairs. After that, you pick arrows that match the stairs your hand made. Watch and listen; point to what I name.",
+    "Let's climb pretend stairs with our hands. I play one note, and your hand rests on the table, that is the first step. Next note is higher: your hand lifts to the next step, a little higher in the air. Next note is the same: your hand stays on its step, flat, does not move. Next note lower: your hand steps down. Up means higher, flat means same, down means lower. Now I play four notes, slowly, and your hand makes the stairs. After that, you pick arrows that match the stairs your hand made. Watch the picture; point to or look at what I name.",
+    "show it with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's climb pretend stairs with our hands. I play one note, and your hand rests on the table, that is the first step. Next note is higher: your hand lifts to the next step, a little higher in the air. Next note is the same: your hand stays on its step, flat, does not move. Next note lower: your hand steps down. Up means higher, flat means same, down means lower. Now I play four notes, slowly, and your hand makes the stairs. After that, you pick arrows that match the stairs your hand made.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-transfer", title: "Follow a tune's path: with a hummed tune",
@@ -1654,10 +1654,10 @@ const activities: Activity[] = [
     prompt: "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Which crayon path matches?",
     choices: kChoices(["Up, down, up","Up, flat, down","Flat, flat, flat"], 1),
   }, [
-    "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. One step at a time: I show one, then you try one.",
-    "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Point to it or say one word.",
-    "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, i hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Which crayon path matches? One step at a time: I show one, then you try one.",
+    "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Which crayon path matches? Point to it or say one word.",
+    "I hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Which crayon path matches? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, i hum a tune with no xylophone: a hum, then a higher hum, then that same higher hum again, then a low hum. Which crayon path matches? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
   lesson({
     id: "music-k-aivo-music-k-trace-melodic-contour-show", title: "Follow a tune's path: show what you know",
@@ -1667,10 +1667,10 @@ const activities: Activity[] = [
     choices: kChoices(["Up, flat, down","Flat, down, up","Down, flat, up"], 2),
     rubric: kRubric("represented each move in a short melody as up, down or same with hand motion, arrows, a drawn path or selections", "Moves the hand or picks arrows without connection to the notes, or shows every move as up.", "Shows up and down correctly and the repeated note after the adult asks whether the note changed.", "Shows each upward, downward and repeated move correctly, in order, with hands, arrows or a drawn path, unprompted."),
   }, [
-    "Listen to a short tune and show its path with your hand, arrows or a crayon line. One step at a time: I show one, then you try one.",
-    "Listen to a short tune and show its path with your hand, arrows or a crayon line. Point to it or say one word.",
-    "Listen to a short tune and show its path with your hand, arrows or a crayon line. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, listen to a short tune and show its path with your hand, arrows or a crayon line. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to a short tune and show its path with your hand, arrows or a crayon line. The tune is: a note, a lower note, the same lower note again, then a higher note. Which path? One step at a time: I show one, then you try one.",
+    "Listen to a short tune and show its path with your hand, arrows or a crayon line. The tune is: a note, a lower note, the same lower note again, then a higher note. Which path? Point to it or say one word.",
+    "Listen to a short tune and show its path with your hand, arrows or a crayon line. The tune is: a note, a lower note, the same lower note again, then a higher note. Which path? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a xylophone, a stairs picture with climbing, falling and flat arrow cards, and a crayon path sheet on the table, listen to a short tune and show its path with your hand, arrows or a crayon line. The tune is: a note, a lower note, the same lower note again, then a higher note. Which path? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "music-k-lessons"),
 ];
 

@@ -65,10 +65,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-check-off-each-step","steps"],
     prompt: "A routine strip shows every part of a job, and a token tells us which parts are already done. Look at our snack strip: first picture, wash hands. Second picture, eat snack. Third picture, napkin in the bin. Watch me. I wash my hands, then I come back and slide a bear token onto the wash-hands picture. Now that part is done. I look along the strip for the first picture with no bear on it. That is eat snack, so I point to it. That is the next thing to do.",
   }, [
-    "A routine strip shows every part of a job, and a token tells us which parts are already done. One idea at a time: I show one example, then we look at it again together.",
-    "A routine strip shows every part of a job, and a token tells us which parts are already done. Watch and listen; point to what I name.",
-    "A routine strip shows every part of a job, and a token tells us which parts are already done. Watch the picture; point to or look at what I name.",
-    "show it with the real the three-picture snack routine strip and three bear tokens while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A routine strip shows every part of a job, and a token tells us which parts are already done. Look at our snack strip: first picture, wash hands. Second picture, eat snack. Third picture, napkin in the bin. Watch me. I wash my hands, then I come back and slide a bear token onto the wash-hands picture. Now that part is done. I look along the strip for the first picture with no bear on it. That is eat snack, so I point to it. That is the next thing to do. One idea at a time: I show one example, then we look at it again together.",
+    "A routine strip shows every part of a job, and a token tells us which parts are already done. Look at our snack strip: first picture, wash hands. Second picture, eat snack. Third picture, napkin in the bin. Watch me. I wash my hands, then I come back and slide a bear token onto the wash-hands picture. Now that part is done. I look along the strip for the first picture with no bear on it. That is eat snack, so I point to it. That is the next thing to do. Watch and listen; point to what I name.",
+    "A routine strip shows every part of a job, and a token tells us which parts are already done. Look at our snack strip: first picture, wash hands. Second picture, eat snack. Third picture, napkin in the bin. Watch me. I wash my hands, then I come back and slide a bear token onto the wash-hands picture. Now that part is done. I look along the strip for the first picture with no bear on it. That is eat snack, so I point to it. That is the next thing to do. Watch the picture; point to or look at what I name.",
+    "show it with the real the three-picture snack routine strip and three bear tokens while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A routine strip shows every part of a job, and a token tells us which parts are already done. Look at our snack strip: first picture, wash hands. Second picture, eat snack. Third picture, napkin in the bin. Watch me. I wash my hands, then I come back and slide a bear token onto the wash-hands picture. Now that part is done. I look along the strip for the first picture with no bear on it. That is eat snack, so I point to it. That is the next thing to do.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-guided", title: "Keep track of a routine: try it together",
@@ -77,10 +77,10 @@ const activities: Activity[] = [
     prompt: "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. Hint: Which picture has no bear token on it yet?.",
     choices: kChoices(["Wash hands","Napkin in the bin","Eat snack"], 1),
   }, [
-    "Here is the snack strip. One step at a time: I show one, then you try one.",
-    "Here is the snack strip. Point to it or say one word.",
-    "Here is the snack strip. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture snack routine strip and three bear tokens on the table, here is the snack strip. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. One step at a time: I show one, then you try one.",
+    "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. Point to it or say one word.",
+    "Here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture snack routine strip and three bear tokens on the table, here is the snack strip. A bear token sits on wash hands and another sits on eat snack. The napkin picture is empty. Tap the picture that still needs to be done. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-independent", title: "Keep track of a routine: your turn",
@@ -89,10 +89,10 @@ const activities: Activity[] = [
     prompt: "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. You have just hung your coat on the hook. Where does the token go now?",
     choices: kChoices(["On the boots picture","On the hat picture","On the coat picture"], 2),
   }, [
-    "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. One step at a time: I show one, then you try one.",
-    "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. Point to it or say one word.",
-    "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture snack routine strip and three bear tokens on the table, this strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. You have just hung your coat on the hook. Where does the token go now? One step at a time: I show one, then you try one.",
+    "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. You have just hung your coat on the hook. Where does the token go now? Point to it or say one word.",
+    "This strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. You have just hung your coat on the hook. Where does the token go now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture snack routine strip and three bear tokens on the table, this strip shows our coat routine: coat on the hook, boots in the box, hat in the basket. You have just hung your coat on the hook. Where does the token go now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-match", title: "Keep track of a routine: match them up",
@@ -118,10 +118,10 @@ const activities: Activity[] = [
     prompt: "On the painting strip, every picture has a token except the middle one, wash the brush. A friend asks what to do now. Which picture do you point to?",
     choices: kChoices(["Put on the smock, the first picture","Wash the brush, the middle picture","Hang the painting, the last picture"], 1),
   }, [
-    "On the painting strip, every picture has a token except the middle one, wash the brush. One step at a time: I show one, then you try one.",
-    "On the painting strip, every picture has a token except the middle one, wash the brush. Point to it or say one word.",
-    "On the painting strip, every picture has a token except the middle one, wash the brush. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture snack routine strip and three bear tokens on the table, on the painting strip, every picture has a token except the middle one, wash the brush. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the painting strip, every picture has a token except the middle one, wash the brush. A friend asks what to do now. Which picture do you point to? One step at a time: I show one, then you try one.",
+    "On the painting strip, every picture has a token except the middle one, wash the brush. A friend asks what to do now. Which picture do you point to? Point to it or say one word.",
+    "On the painting strip, every picture has a token except the middle one, wash the brush. A friend asks what to do now. Which picture do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture snack routine strip and three bear tokens on the table, on the painting strip, every picture has a token except the middle one, wash the brush. A friend asks what to do now. Which picture do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-reteach", title: "Keep track of a routine: another way in",
@@ -129,10 +129,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-check-off-each-step","steps"],
     prompt: "Let's use the real bears and move slowly. Hold one bear in your hand while you wash your hands. All dry? Now the bear is tired and wants to sit down. Set it right on the wash-hands picture. One part done. Hold a new bear while you eat your snack. Done eating? Bear sits on the eat picture. Now slide your finger along the strip and stop at the first picture with no bear. Say next and point to it. Now you move the bear for the napkin part.",
   }, [
-    "Let's use the real bears and move slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use the real bears and move slowly. Watch and listen; point to what I name.",
-    "Let's use the real bears and move slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real the three-picture snack routine strip and three bear tokens while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use the real bears and move slowly. Hold one bear in your hand while you wash your hands. All dry? Now the bear is tired and wants to sit down. Set it right on the wash-hands picture. One part done. Hold a new bear while you eat your snack. Done eating? Bear sits on the eat picture. Now slide your finger along the strip and stop at the first picture with no bear. Say next and point to it. Now you move the bear for the napkin part. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use the real bears and move slowly. Hold one bear in your hand while you wash your hands. All dry? Now the bear is tired and wants to sit down. Set it right on the wash-hands picture. One part done. Hold a new bear while you eat your snack. Done eating? Bear sits on the eat picture. Now slide your finger along the strip and stop at the first picture with no bear. Say next and point to it. Now you move the bear for the napkin part. Watch and listen; point to what I name.",
+    "Let's use the real bears and move slowly. Hold one bear in your hand while you wash your hands. All dry? Now the bear is tired and wants to sit down. Set it right on the wash-hands picture. One part done. Hold a new bear while you eat your snack. Done eating? Bear sits on the eat picture. Now slide your finger along the strip and stop at the first picture with no bear. Say next and point to it. Now you move the bear for the napkin part. Watch the picture; point to or look at what I name.",
+    "show it with the real the three-picture snack routine strip and three bear tokens while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use the real bears and move slowly. Hold one bear in your hand while you wash your hands. All dry? Now the bear is tired and wants to sit down. Set it right on the wash-hands picture. One part done. Hold a new bear while you eat your snack. Done eating? Bear sits on the eat picture. Now slide your finger along the strip and stop at the first picture with no bear. Say next and point to it. Now you move the bear for the napkin part.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-transfer", title: "Keep track of a routine: in the garden bed",
@@ -142,10 +142,10 @@ const activities: Activity[] = [
     prompt: "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. You have dug the hole and dropped in the seed, and two stones sit on those pictures. What is the next unfinished part?",
     choices: kChoices(["Dig a hole","Pour water","Drop in the seed"], 1),
   }, [
-    "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. One step at a time: I show one, then you try one.",
-    "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. Point to it or say one word.",
-    "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture snack routine strip and three bear tokens on the table, in the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. You have dug the hole and dropped in the seed, and two stones sit on those pictures. What is the next unfinished part? One step at a time: I show one, then you try one.",
+    "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. You have dug the hole and dropped in the seed, and two stones sit on those pictures. What is the next unfinished part? Point to it or say one word.",
+    "In the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. You have dug the hole and dropped in the seed, and two stones sit on those pictures. What is the next unfinished part? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture snack routine strip and three bear tokens on the table, in the garden bed there is a new strip with three pictures: dig a hole, drop in the seed, pour water. You have dug the hole and dropped in the seed, and two stones sit on those pictures. What is the next unfinished part? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-off-each-step-show", title: "Keep track of a routine: show what you know",
@@ -155,10 +155,10 @@ const activities: Activity[] = [
     choices: kChoices(["The empty picture at the end","The first picture with a bear","Any picture you like"], 0),
     rubric: kRubric("moved a token onto each finished picture of a three-part routine and pointed to the next unfinished picture", "Does the routine but leaves the tokens in the pile, or points to a picture that already has a token.", "Moves tokens after each part and points to the next picture once the adult asks what is left.", "Moves a token after each part on their own and points to or names the next unfinished picture without a prompt."),
   }, [
-    "Do the snack routine with the strip and the bears. One step at a time: I show one, then you try one.",
-    "Do the snack routine with the strip and the bears. Point to it or say one word.",
-    "Do the snack routine with the strip and the bears. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture snack routine strip and three bear tokens on the table, do the snack routine with the strip and the bears. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Do the snack routine with the strip and the bears. After each part, move a bear, then point to what comes next. When two bears are on the strip, which picture do you point to? One step at a time: I show one, then you try one.",
+    "Do the snack routine with the strip and the bears. After each part, move a bear, then point to what comes next. When two bears are on the strip, which picture do you point to? Point to it or say one word.",
+    "Do the snack routine with the strip and the bears. After each part, move a bear, then point to what comes next. When two bears are on the strip, which picture do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture snack routine strip and three bear tokens on the table, do the snack routine with the strip and the bears. After each part, move a bear, then point to what comes next. When two bears are on the strip, which picture do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-instruction", title: "Find the next part of the day: watch and listen",
@@ -166,10 +166,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-check-whats-next","steps"],
     prompt: "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Here are three pictures in a row: circle time, outside play, story rug. The clothespin is clipped on circle time because that is what we are doing now. To find what comes after, I slide my finger from the clothespin to the very next picture. Outside play. When the circle song ends and we line up, I unclip the pin and move it one picture over to outside play, because that is where we are now.",
   }, [
-    "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. One idea at a time: I show one example, then we look at it again together.",
-    "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Watch and listen; point to what I name.",
-    "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Watch the picture; point to or look at what I name.",
-    "show it with the real the three-picture day schedule and a clothespin marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Here are three pictures in a row: circle time, outside play, story rug. The clothespin is clipped on circle time because that is what we are doing now. To find what comes after, I slide my finger from the clothespin to the very next picture. Outside play. When the circle song ends and we line up, I unclip the pin and move it one picture over to outside play, because that is where we are now. One idea at a time: I show one example, then we look at it again together.",
+    "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Here are three pictures in a row: circle time, outside play, story rug. The clothespin is clipped on circle time because that is what we are doing now. To find what comes after, I slide my finger from the clothespin to the very next picture. Outside play. When the circle song ends and we line up, I unclip the pin and move it one picture over to outside play, because that is where we are now. Watch and listen; point to what I name.",
+    "Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Here are three pictures in a row: circle time, outside play, story rug. The clothespin is clipped on circle time because that is what we are doing now. To find what comes after, I slide my finger from the clothespin to the very next picture. Outside play. When the circle song ends and we line up, I unclip the pin and move it one picture over to outside play, because that is where we are now. Watch the picture; point to or look at what I name.",
+    "show it with the real the three-picture day schedule and a clothespin marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our picture schedule tells us what the day holds, and the clothespin marks where we are right now. Here are three pictures in a row: circle time, outside play, story rug. The clothespin is clipped on circle time because that is what we are doing now. To find what comes after, I slide my finger from the clothespin to the very next picture. Outside play. When the circle song ends and we line up, I unclip the pin and move it one picture over to outside play, because that is where we are now.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-guided", title: "Find the next part of the day: try it together",
@@ -178,10 +178,10 @@ const activities: Activity[] = [
     prompt: "The clothespin is on the outside play picture. Slide your finger to the next picture. Tap what we will do after outside play. Hint: Start at the clothespin and move one picture to the right.",
     choices: kChoices(["Story rug","Circle time","Outside play"], 0),
   }, [
-    "The clothespin is on the outside play picture. One step at a time: I show one, then you try one.",
-    "The clothespin is on the outside play picture. Point to it or say one word.",
-    "The clothespin is on the outside play picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture day schedule and a clothespin marker on the table, the clothespin is on the outside play picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The clothespin is on the outside play picture. Slide your finger to the next picture. Tap what we will do after outside play. One step at a time: I show one, then you try one.",
+    "The clothespin is on the outside play picture. Slide your finger to the next picture. Tap what we will do after outside play. Point to it or say one word.",
+    "The clothespin is on the outside play picture. Slide your finger to the next picture. Tap what we will do after outside play. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture day schedule and a clothespin marker on the table, the clothespin is on the outside play picture. Slide your finger to the next picture. Tap what we will do after outside play. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-independent", title: "Find the next part of the day: your turn",
@@ -190,10 +190,10 @@ const activities: Activity[] = [
     prompt: "This schedule shows snack, art table, then music. The clip is on art table and the clean-up song is playing. Where does the clothespin go now?",
     choices: kChoices(["Back to the snack picture","It stays on art table","Onto the music picture"], 2),
   }, [
-    "This schedule shows snack, art table, then music. One step at a time: I show one, then you try one.",
-    "This schedule shows snack, art table, then music. Point to it or say one word.",
-    "This schedule shows snack, art table, then music. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture day schedule and a clothespin marker on the table, this schedule shows snack, art table, then music. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This schedule shows snack, art table, then music. The clip is on art table and the clean-up song is playing. Where does the clothespin go now? One step at a time: I show one, then you try one.",
+    "This schedule shows snack, art table, then music. The clip is on art table and the clean-up song is playing. Where does the clothespin go now? Point to it or say one word.",
+    "This schedule shows snack, art table, then music. The clip is on art table and the clean-up song is playing. Where does the clothespin go now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture day schedule and a clothespin marker on the table, this schedule shows snack, art table, then music. The clip is on art table and the clean-up song is playing. Where does the clothespin go now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-match", title: "Find the next part of the day: match them up",
@@ -219,10 +219,10 @@ const activities: Activity[] = [
     prompt: "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. A friend asks what we do after rest. Which picture do you point to?",
     choices: kChoices(["Puzzles","Home time","Rest time"], 0),
   }, [
-    "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. One step at a time: I show one, then you try one.",
-    "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. Point to it or say one word.",
-    "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture day schedule and a clothespin marker on the table, on the afternoon schedule the clip is on rest time, then comes puzzles, then home time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. A friend asks what we do after rest. Which picture do you point to? One step at a time: I show one, then you try one.",
+    "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. A friend asks what we do after rest. Which picture do you point to? Point to it or say one word.",
+    "On the afternoon schedule the clip is on rest time, then comes puzzles, then home time. A friend asks what we do after rest. Which picture do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture day schedule and a clothespin marker on the table, on the afternoon schedule the clip is on rest time, then comes puzzles, then home time. A friend asks what we do after rest. Which picture do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-reteach", title: "Find the next part of the day: another way in",
@@ -230,10 +230,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-check-whats-next","steps"],
     prompt: "Let's walk the schedule with our hands. Put your hand flat on the clothespin picture. That is now. Say now. Hop your hand one picture over, like a frog taking one jump. That is next. Say next. Now listen for the bell that ends this activity. Ring. Pinch the clothespin open, lift it off, and clip it onto the picture your hand hopped to. Your hand and the clip are on the same picture. Now you hop your hand to show me what comes after that.",
   }, [
-    "Let's walk the schedule with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's walk the schedule with our hands. Watch and listen; point to what I name.",
-    "Let's walk the schedule with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real the three-picture day schedule and a clothespin marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's walk the schedule with our hands. Put your hand flat on the clothespin picture. That is now. Say now. Hop your hand one picture over, like a frog taking one jump. That is next. Say next. Now listen for the bell that ends this activity. Ring. Pinch the clothespin open, lift it off, and clip it onto the picture your hand hopped to. Your hand and the clip are on the same picture. Now you hop your hand to show me what comes after that. One idea at a time: I show one example, then we look at it again together.",
+    "Let's walk the schedule with our hands. Put your hand flat on the clothespin picture. That is now. Say now. Hop your hand one picture over, like a frog taking one jump. That is next. Say next. Now listen for the bell that ends this activity. Ring. Pinch the clothespin open, lift it off, and clip it onto the picture your hand hopped to. Your hand and the clip are on the same picture. Now you hop your hand to show me what comes after that. Watch and listen; point to what I name.",
+    "Let's walk the schedule with our hands. Put your hand flat on the clothespin picture. That is now. Say now. Hop your hand one picture over, like a frog taking one jump. That is next. Say next. Now listen for the bell that ends this activity. Ring. Pinch the clothespin open, lift it off, and clip it onto the picture your hand hopped to. Your hand and the clip are on the same picture. Now you hop your hand to show me what comes after that. Watch the picture; point to or look at what I name.",
+    "show it with the real the three-picture day schedule and a clothespin marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's walk the schedule with our hands. Put your hand flat on the clothespin picture. That is now. Say now. Hop your hand one picture over, like a frog taking one jump. That is next. Say next. Now listen for the bell that ends this activity. Ring. Pinch the clothespin open, lift it off, and clip it onto the picture your hand hopped to. Your hand and the clip are on the same picture. Now you hop your hand to show me what comes after that.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-transfer", title: "Find the next part of the day: in the gym",
@@ -243,10 +243,10 @@ const activities: Activity[] = [
     prompt: "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. The clip is on ball toss. When the balls are put away, which picture gets the clip?",
     choices: kChoices(["Stretches","Parachute","Ball toss"], 1),
   }, [
-    "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. One step at a time: I show one, then you try one.",
-    "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. Point to it or say one word.",
-    "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture day schedule and a clothespin marker on the table, in the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. The clip is on ball toss. When the balls are put away, which picture gets the clip? One step at a time: I show one, then you try one.",
+    "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. The clip is on ball toss. When the balls are put away, which picture gets the clip? Point to it or say one word.",
+    "In the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. The clip is on ball toss. When the balls are put away, which picture gets the clip? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture day schedule and a clothespin marker on the table, in the gym the coach has a picture plan on the wall: stretches, ball toss, parachute. The clip is on ball toss. When the balls are put away, which picture gets the clip? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-check-whats-next-show", title: "Find the next part of the day: show what you know",
@@ -256,10 +256,10 @@ const activities: Activity[] = [
     choices: kChoices(["The picture right after the clip","The picture the clip is on","The first picture on the schedule"], 0),
     rubric: kRubric("identified the next activity on a three-activity schedule and moved the marker at the transition", "Points to the picture under the clip or to a picture far from it, and the clip stays where it was after the transition.", "Points to the next picture, and moves the clip after the adult reminds them that the activity has changed.", "Points to the next picture and moves the clip to it at the transition without a reminder."),
   }, [
-    "Look at today's schedule with the clip on what we are doing now. One step at a time: I show one, then you try one.",
-    "Look at today's schedule with the clip on what we are doing now. Point to it or say one word.",
-    "Look at today's schedule with the clip on what we are doing now. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the three-picture day schedule and a clothespin marker on the table, look at today's schedule with the clip on what we are doing now. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at today's schedule with the clip on what we are doing now. Show me what comes next, then move the clip when the transition bell rings. Which picture do you tap to show what comes next? One step at a time: I show one, then you try one.",
+    "Look at today's schedule with the clip on what we are doing now. Show me what comes next, then move the clip when the transition bell rings. Which picture do you tap to show what comes next? Point to it or say one word.",
+    "Look at today's schedule with the clip on what we are doing now. Show me what comes next, then move the clip when the transition bell rings. Which picture do you tap to show what comes next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the three-picture day schedule and a clothespin marker on the table, look at today's schedule with the clip on what we are doing now. Show me what comes next, then move the clip when the transition bell rings. Which picture do you tap to show what comes next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-instruction", title: "Recreate a briefly shown sequence: watch and listen",
@@ -267,10 +267,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-copy-short-pattern","steps"],
     prompt: "Today we look carefully, then build the same thing from memory. I set three cubes in a row on the tray: red, then yellow, then red. Look at it for as long as you need. You can say the colors in a whisper, red, yellow, red, to help them stay in your head. Now I cover the tray with the cloth. The cubes are hiding, but the row is still in my mind. I pick up a red cube and set it first, a yellow cube next, and a red cube last. Then I lift the cloth and check: same colors, same order.",
   }, [
-    "Today we look carefully, then build the same thing from memory. One idea at a time: I show one example, then we look at it again together.",
-    "Today we look carefully, then build the same thing from memory. Watch and listen; point to what I name.",
-    "Today we look carefully, then build the same thing from memory. Watch the picture; point to or look at what I name.",
-    "show it with the real six colored cubes, a cloth and the pattern tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Today we look carefully, then build the same thing from memory. I set three cubes in a row on the tray: red, then yellow, then red. Look at it for as long as you need. You can say the colors in a whisper, red, yellow, red, to help them stay in your head. Now I cover the tray with the cloth. The cubes are hiding, but the row is still in my mind. I pick up a red cube and set it first, a yellow cube next, and a red cube last. Then I lift the cloth and check: same colors, same order. One idea at a time: I show one example, then we look at it again together.",
+    "Today we look carefully, then build the same thing from memory. I set three cubes in a row on the tray: red, then yellow, then red. Look at it for as long as you need. You can say the colors in a whisper, red, yellow, red, to help them stay in your head. Now I cover the tray with the cloth. The cubes are hiding, but the row is still in my mind. I pick up a red cube and set it first, a yellow cube next, and a red cube last. Then I lift the cloth and check: same colors, same order. Watch and listen; point to what I name.",
+    "Today we look carefully, then build the same thing from memory. I set three cubes in a row on the tray: red, then yellow, then red. Look at it for as long as you need. You can say the colors in a whisper, red, yellow, red, to help them stay in your head. Now I cover the tray with the cloth. The cubes are hiding, but the row is still in my mind. I pick up a red cube and set it first, a yellow cube next, and a red cube last. Then I lift the cloth and check: same colors, same order. Watch the picture; point to or look at what I name.",
+    "show it with the real six colored cubes, a cloth and the pattern tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Today we look carefully, then build the same thing from memory. I set three cubes in a row on the tray: red, then yellow, then red. Look at it for as long as you need. You can say the colors in a whisper, red, yellow, red, to help them stay in your head. Now I cover the tray with the cloth. The cubes are hiding, but the row is still in my mind. I pick up a red cube and set it first, a yellow cube next, and a red cube last. Then I lift the cloth and check: same colors, same order.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-guided", title: "Recreate a briefly shown sequence: try it together",
@@ -279,10 +279,10 @@ const activities: Activity[] = [
     prompt: "You saw two cubes on the tray, blue then green, and now the cloth covers them. Tap the row that shows what was under the cloth. Hint: Whisper the colors you saw before the cloth went on.",
     choices: kChoices(["Green then blue","Blue then green","Blue then blue"], 1),
   }, [
-    "You saw two cubes on the tray, blue then green, and now the cloth covers them. One step at a time: I show one, then you try one.",
-    "You saw two cubes on the tray, blue then green, and now the cloth covers them. Point to it or say one word.",
-    "You saw two cubes on the tray, blue then green, and now the cloth covers them. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six colored cubes, a cloth and the pattern tray on the table, you saw two cubes on the tray, blue then green, and now the cloth covers them. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You saw two cubes on the tray, blue then green, and now the cloth covers them. Tap the row that shows what was under the cloth. One step at a time: I show one, then you try one.",
+    "You saw two cubes on the tray, blue then green, and now the cloth covers them. Tap the row that shows what was under the cloth. Point to it or say one word.",
+    "You saw two cubes on the tray, blue then green, and now the cloth covers them. Tap the row that shows what was under the cloth. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six colored cubes, a cloth and the pattern tray on the table, you saw two cubes on the tray, blue then green, and now the cloth covers them. Tap the row that shows what was under the cloth. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-independent", title: "Recreate a briefly shown sequence: your turn",
@@ -291,10 +291,10 @@ const activities: Activity[] = [
     prompt: "Under the cloth there were three cubes: yellow, blue, yellow. Which row do you build to match the hidden one?",
     choices: kChoices(["Yellow, blue, yellow","Blue, yellow, blue","Yellow, yellow, blue"], 0),
   }, [
-    "Under the cloth there were three cubes: yellow, blue, yellow. One step at a time: I show one, then you try one.",
-    "Under the cloth there were three cubes: yellow, blue, yellow. Point to it or say one word.",
-    "Under the cloth there were three cubes: yellow, blue, yellow. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six colored cubes, a cloth and the pattern tray on the table, under the cloth there were three cubes: yellow, blue, yellow. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Under the cloth there were three cubes: yellow, blue, yellow. Which row do you build to match the hidden one? One step at a time: I show one, then you try one.",
+    "Under the cloth there were three cubes: yellow, blue, yellow. Which row do you build to match the hidden one? Point to it or say one word.",
+    "Under the cloth there were three cubes: yellow, blue, yellow. Which row do you build to match the hidden one? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six colored cubes, a cloth and the pattern tray on the table, under the cloth there were three cubes: yellow, blue, yellow. Which row do you build to match the hidden one? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-match", title: "Recreate a briefly shown sequence: match them up",
@@ -320,10 +320,10 @@ const activities: Activity[] = [
     prompt: "I clap, then stomp, then clap, and then I turn around so you cannot see me. Which movements do you do to copy my hidden pattern?",
     choices: kChoices(["Stomp, clap, stomp","Clap, stomp, clap","Clap, clap, stomp"], 1),
   }, [
-    "I clap, then stomp, then clap, and then I turn around so you cannot see me. One step at a time: I show one, then you try one.",
-    "I clap, then stomp, then clap, and then I turn around so you cannot see me. Point to it or say one word.",
-    "I clap, then stomp, then clap, and then I turn around so you cannot see me. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six colored cubes, a cloth and the pattern tray on the table, i clap, then stomp, then clap, and then I turn around so you cannot see me. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I clap, then stomp, then clap, and then I turn around so you cannot see me. Which movements do you do to copy my hidden pattern? One step at a time: I show one, then you try one.",
+    "I clap, then stomp, then clap, and then I turn around so you cannot see me. Which movements do you do to copy my hidden pattern? Point to it or say one word.",
+    "I clap, then stomp, then clap, and then I turn around so you cannot see me. Which movements do you do to copy my hidden pattern? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six colored cubes, a cloth and the pattern tray on the table, i clap, then stomp, then clap, and then I turn around so you cannot see me. Which movements do you do to copy my hidden pattern? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-reteach", title: "Recreate a briefly shown sequence: another way in",
@@ -331,10 +331,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-copy-short-pattern","steps"],
     prompt: "Let's start with just two cubes and touch each one. Touch the first cube and say its color out loud. Touch the second cube and say its color. Say them again together, like a tiny song: green, red, green, red. Now I lower the cloth. Keep singing the song. Pick up the cube for the first word and set it down. Pick up the cube for the second word and set it beside it. Lift the cloth. Point to each pair and check they match. Take all the time you want. Now you try a new two-cube song.",
   }, [
-    "Let's start with just two cubes and touch each one. One idea at a time: I show one example, then we look at it again together.",
-    "Let's start with just two cubes and touch each one. Watch and listen; point to what I name.",
-    "Let's start with just two cubes and touch each one. Watch the picture; point to or look at what I name.",
-    "show it with the real six colored cubes, a cloth and the pattern tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's start with just two cubes and touch each one. Touch the first cube and say its color out loud. Touch the second cube and say its color. Say them again together, like a tiny song: green, red, green, red. Now I lower the cloth. Keep singing the song. Pick up the cube for the first word and set it down. Pick up the cube for the second word and set it beside it. Lift the cloth. Point to each pair and check they match. Take all the time you want. Now you try a new two-cube song. One idea at a time: I show one example, then we look at it again together.",
+    "Let's start with just two cubes and touch each one. Touch the first cube and say its color out loud. Touch the second cube and say its color. Say them again together, like a tiny song: green, red, green, red. Now I lower the cloth. Keep singing the song. Pick up the cube for the first word and set it down. Pick up the cube for the second word and set it beside it. Lift the cloth. Point to each pair and check they match. Take all the time you want. Now you try a new two-cube song. Watch and listen; point to what I name.",
+    "Let's start with just two cubes and touch each one. Touch the first cube and say its color out loud. Touch the second cube and say its color. Say them again together, like a tiny song: green, red, green, red. Now I lower the cloth. Keep singing the song. Pick up the cube for the first word and set it down. Pick up the cube for the second word and set it beside it. Lift the cloth. Point to each pair and check they match. Take all the time you want. Now you try a new two-cube song. Watch the picture; point to or look at what I name.",
+    "show it with the real six colored cubes, a cloth and the pattern tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's start with just two cubes and touch each one. Touch the first cube and say its color out loud. Touch the second cube and say its color. Say them again together, like a tiny song: green, red, green, red. Now I lower the cloth. Keep singing the song. Pick up the cube for the first word and set it down. Pick up the cube for the second word and set it beside it. Lift the cloth. Point to each pair and check they match. Take all the time you want. Now you try a new two-cube song.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-transfer", title: "Recreate a briefly shown sequence: in the music corner",
@@ -344,10 +344,10 @@ const activities: Activity[] = [
     prompt: "In the music corner you watch three instrument taps: drum, bell, drum. Then the instruments go behind a screen. Which order do you tap to copy it?",
     choices: kChoices(["Bell, drum, bell","Drum, drum, bell","Drum, bell, drum"], 2),
   }, [
-    "In the music corner you watch three instrument taps: drum, bell, drum. One step at a time: I show one, then you try one.",
-    "In the music corner you watch three instrument taps: drum, bell, drum. Point to it or say one word.",
-    "In the music corner you watch three instrument taps: drum, bell, drum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six colored cubes, a cloth and the pattern tray on the table, in the music corner you watch three instrument taps: drum, bell, drum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the music corner you watch three instrument taps: drum, bell, drum. Then the instruments go behind a screen. Which order do you tap to copy it? One step at a time: I show one, then you try one.",
+    "In the music corner you watch three instrument taps: drum, bell, drum. Then the instruments go behind a screen. Which order do you tap to copy it? Point to it or say one word.",
+    "In the music corner you watch three instrument taps: drum, bell, drum. Then the instruments go behind a screen. Which order do you tap to copy it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six colored cubes, a cloth and the pattern tray on the table, in the music corner you watch three instrument taps: drum, bell, drum. Then the instruments go behind a screen. Which order do you tap to copy it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-copy-short-pattern-show", title: "Recreate a briefly shown sequence: show what you know",
@@ -357,10 +357,10 @@ const activities: Activity[] = [
     choices: kChoices(["Green, red, blue","Red, green, blue","Red, blue, green"], 1),
     rubric: kRubric("reproduced a two- or three-cube arrangement in the same order after the model was covered", "Places cubes of different colors, or the same colors in a different order, after the cloth goes on.", "Rebuilds the row correctly after one peek under the cloth or after the adult names the first color.", "Rebuilds the full row in the right order from memory, using their own rehearsal, and checks it when the cloth lifts."),
   }, [
-    "Look at the three cubes on the tray until you are ready, then I will cover them. One step at a time: I show one, then you try one.",
-    "Look at the three cubes on the tray until you are ready, then I will cover them. Point to it or say one word.",
-    "Look at the three cubes on the tray until you are ready, then I will cover them. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six colored cubes, a cloth and the pattern tray on the table, look at the three cubes on the tray until you are ready, then I will cover them. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at the three cubes on the tray until you are ready, then I will cover them. Build the same row. Which row matches if you saw red, green, blue? One step at a time: I show one, then you try one.",
+    "Look at the three cubes on the tray until you are ready, then I will cover them. Build the same row. Which row matches if you saw red, green, blue? Point to it or say one word.",
+    "Look at the three cubes on the tray until you are ready, then I will cover them. Build the same row. Which row matches if you saw red, green, blue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six colored cubes, a cloth and the pattern tray on the table, look at the three cubes on the tray until you are ready, then I will cover them. Build the same row. Which row matches if you saw red, green, blue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-instruction", title: "Build a short action sequence: watch and listen",
@@ -368,10 +368,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-first-next-last-cards","steps"],
     prompt: "A small job goes better when we put its pictures in order before we start. Here are three pictures for block time: the mat on the floor, a tower standing on the mat, and blocks back in the basket. Which happens first? We cannot build on a mat that is not down yet, so the mat picture goes first. Next comes building. Last comes clearing up. I lay the cards in a line, first, next, last. While I do the job, I keep my finger on the picture I am doing right now, so I always know where I am.",
   }, [
-    "A small job goes better when we put its pictures in order before we start. One idea at a time: I show one example, then we look at it again together.",
-    "A small job goes better when we put its pictures in order before we start. Watch and listen; point to what I name.",
-    "A small job goes better when we put its pictures in order before we start. Watch the picture; point to or look at what I name.",
-    "show it with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A small job goes better when we put its pictures in order before we start. Here are three pictures for block time: the mat on the floor, a tower standing on the mat, and blocks back in the basket. Which happens first? We cannot build on a mat that is not down yet, so the mat picture goes first. Next comes building. Last comes clearing up. I lay the cards in a line, first, next, last. While I do the job, I keep my finger on the picture I am doing right now, so I always know where I am. One idea at a time: I show one example, then we look at it again together.",
+    "A small job goes better when we put its pictures in order before we start. Here are three pictures for block time: the mat on the floor, a tower standing on the mat, and blocks back in the basket. Which happens first? We cannot build on a mat that is not down yet, so the mat picture goes first. Next comes building. Last comes clearing up. I lay the cards in a line, first, next, last. While I do the job, I keep my finger on the picture I am doing right now, so I always know where I am. Watch and listen; point to what I name.",
+    "A small job goes better when we put its pictures in order before we start. Here are three pictures for block time: the mat on the floor, a tower standing on the mat, and blocks back in the basket. Which happens first? We cannot build on a mat that is not down yet, so the mat picture goes first. Next comes building. Last comes clearing up. I lay the cards in a line, first, next, last. While I do the job, I keep my finger on the picture I am doing right now, so I always know where I am. Watch the picture; point to or look at what I name.",
+    "show it with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A small job goes better when we put its pictures in order before we start. Here are three pictures for block time: the mat on the floor, a tower standing on the mat, and blocks back in the basket. Which happens first? We cannot build on a mat that is not down yet, so the mat picture goes first. Next comes building. Last comes clearing up. I lay the cards in a line, first, next, last. While I do the job, I keep my finger on the picture I am doing right now, so I always know where I am.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-guided", title: "Build a short action sequence: try it together",
@@ -380,10 +380,10 @@ const activities: Activity[] = [
     prompt: "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? Hint: Can we put blocks away before we have built anything?.",
     choices: kChoices(["Blocks back in the basket","Tower on the mat","The mat picture again"], 1),
   }, [
-    "The mat picture is already first in the line. One step at a time: I show one, then you try one.",
-    "The mat picture is already first in the line. Point to it or say one word.",
-    "The mat picture is already first in the line. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, the mat picture is already first in the line. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? One step at a time: I show one, then you try one.",
+    "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? Point to it or say one word.",
+    "The mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, the mat picture is already first in the line. Two cards are left: the tower on the mat and the blocks in the basket. Which card goes next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-independent", title: "Build a short action sequence: your turn",
@@ -392,10 +392,10 @@ const activities: Activity[] = [
     prompt: "Here are three cards for planting: pot of soil, seed going in, watering can pouring. Which card goes last in the line?",
     choices: kChoices(["Watering can pouring","Pot of soil","Seed going in"], 0),
   }, [
-    "Here are three cards for planting: pot of soil, seed going in, watering can pouring. One step at a time: I show one, then you try one.",
-    "Here are three cards for planting: pot of soil, seed going in, watering can pouring. Point to it or say one word.",
-    "Here are three cards for planting: pot of soil, seed going in, watering can pouring. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, here are three cards for planting: pot of soil, seed going in, watering can pouring. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three cards for planting: pot of soil, seed going in, watering can pouring. Which card goes last in the line? One step at a time: I show one, then you try one.",
+    "Here are three cards for planting: pot of soil, seed going in, watering can pouring. Which card goes last in the line? Point to it or say one word.",
+    "Here are three cards for planting: pot of soil, seed going in, watering can pouring. Which card goes last in the line? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, here are three cards for planting: pot of soil, seed going in, watering can pouring. Which card goes last in the line? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-match", title: "Build a short action sequence: match them up",
@@ -420,10 +420,10 @@ const activities: Activity[] = [
     prompt: "You are building the tower right now, so your finger sits on the middle card. Someone bumps the cards and they slide apart. Which card do you put back in the first spot?",
     choices: kChoices(["Tower on the mat","Blocks in the basket","Mat on the floor"], 2),
   }, [
-    "You are building the tower right now, so your finger sits on the middle card. One step at a time: I show one, then you try one.",
-    "You are building the tower right now, so your finger sits on the middle card. Point to it or say one word.",
-    "You are building the tower right now, so your finger sits on the middle card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, you are building the tower right now, so your finger sits on the middle card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are building the tower right now, so your finger sits on the middle card. Someone bumps the cards and they slide apart. Which card do you put back in the first spot? One step at a time: I show one, then you try one.",
+    "You are building the tower right now, so your finger sits on the middle card. Someone bumps the cards and they slide apart. Which card do you put back in the first spot? Point to it or say one word.",
+    "You are building the tower right now, so your finger sits on the middle card. Someone bumps the cards and they slide apart. Which card do you put back in the first spot? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, you are building the tower right now, so your finger sits on the middle card. Someone bumps the cards and they slide apart. Which card do you put back in the first spot? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-reteach", title: "Build a short action sequence: another way in",
@@ -431,10 +431,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-first-next-last-cards","steps"],
     prompt: "Let's do the real job and lay the cards as we go. Put the mat down on the floor. Done? Find the picture that shows what you just did and set it at the start of the line. Now build a little tower on the mat. Find the picture of that and set it beside the first card. Now put the blocks back in the basket and set the last picture at the end. Look at your line: mat, build, clear. That is the order the job happened in. Now mix the cards up and you put them back in that order.",
   }, [
-    "Let's do the real job and lay the cards as we go. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do the real job and lay the cards as we go. Watch and listen; point to what I name.",
-    "Let's do the real job and lay the cards as we go. Watch the picture; point to or look at what I name.",
-    "show it with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do the real job and lay the cards as we go. Put the mat down on the floor. Done? Find the picture that shows what you just did and set it at the start of the line. Now build a little tower on the mat. Find the picture of that and set it beside the first card. Now put the blocks back in the basket and set the last picture at the end. Look at your line: mat, build, clear. That is the order the job happened in. Now mix the cards up and you put them back in that order. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do the real job and lay the cards as we go. Put the mat down on the floor. Done? Find the picture that shows what you just did and set it at the start of the line. Now build a little tower on the mat. Find the picture of that and set it beside the first card. Now put the blocks back in the basket and set the last picture at the end. Look at your line: mat, build, clear. That is the order the job happened in. Now mix the cards up and you put them back in that order. Watch and listen; point to what I name.",
+    "Let's do the real job and lay the cards as we go. Put the mat down on the floor. Done? Find the picture that shows what you just did and set it at the start of the line. Now build a little tower on the mat. Find the picture of that and set it beside the first card. Now put the blocks back in the basket and set the last picture at the end. Look at your line: mat, build, clear. That is the order the job happened in. Now mix the cards up and you put them back in that order. Watch the picture; point to or look at what I name.",
+    "show it with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do the real job and lay the cards as we go. Put the mat down on the floor. Done? Find the picture that shows what you just did and set it at the start of the line. Now build a little tower on the mat. Find the picture of that and set it beside the first card. Now put the blocks back in the basket and set the last picture at the end. Look at your line: mat, build, clear. That is the order the job happened in. Now mix the cards up and you put them back in that order.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-transfer", title: "Build a short action sequence: at the water table",
@@ -444,10 +444,10 @@ const activities: Activity[] = [
     prompt: "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Which card goes first in the line?",
     choices: kChoices(["Pour with the cups","Put on the apron","Hang the apron to dry"], 1),
   }, [
-    "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. One step at a time: I show one, then you try one.",
-    "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Point to it or say one word.",
-    "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, at the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Which card goes first in the line? One step at a time: I show one, then you try one.",
+    "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Which card goes first in the line? Point to it or say one word.",
+    "At the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Which card goes first in the line? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, at the water table there are three new pictures: put on the apron, pour with the cups, hang the apron to dry. Which card goes first in the line? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-next-last-cards-show", title: "Build a short action sequence: show what you know",
@@ -457,10 +457,10 @@ const activities: Activity[] = [
     choices: kChoices(["Clear, build, mat","Mat, build, clear","Build, mat, clear"], 1),
     rubric: kRubric("arranged three job pictures in a workable order and pointed to the current picture while doing or directing each step", "Lays the cards in an order that cannot be done, such as clearing before building, or does the job without touching the cards.", "Orders the cards correctly but points to the current card only when the adult asks which step this is.", "Orders the cards first, next, last on their own and moves their finger to each card as that step happens."),
   }, [
-    "Here are the mat, build and clear cards mixed up. One step at a time: I show one, then you try one.",
-    "Here are the mat, build and clear cards mixed up. Point to it or say one word.",
-    "Here are the mat, build and clear cards mixed up. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, here are the mat, build and clear cards mixed up. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are the mat, build and clear cards mixed up. Lay them in order, then do the job while pointing to the card you are on. Which line is in the right order? One step at a time: I show one, then you try one.",
+    "Here are the mat, build and clear cards mixed up. Lay them in order, then do the job while pointing to the card you are on. Which line is in the right order? Point to it or say one word.",
+    "Here are the mat, build and clear cards mixed up. Lay them in order, then do the job while pointing to the card you are on. Which line is in the right order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a work mat, a basket of blocks and three job pictures (mat, build, clear) on the table, here are the mat, build and clear cards mixed up. Lay them in order, then do the job while pointing to the card you are on. Which line is in the right order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-instruction", title: "Find an accessible way into a less preferred job: watch and listen",
@@ -468,10 +468,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-first-then-nonpreferred","steps"],
     prompt: "A first-then board helps us get started on a job we do not love. The board has two spaces. The first space shows the job: crayons back in the tub. The then space shows what we picked together: bubbles. When I look at the board, I do not think about the whole tub. I only look for the very first move: pick up one crayon. I pick it up and drop it in. That is starting. If the job is too hard today, I can tap the help card or the smaller-job card, and we change the plan together. The bubbles stay on the board no matter what, because the board is a plan, not a trade.",
   }, [
-    "A first-then board helps us get started on a job we do not love. One idea at a time: I show one example, then we look at it again together.",
-    "A first-then board helps us get started on a job we do not love. Watch and listen; point to what I name.",
-    "A first-then board helps us get started on a job we do not love. Watch the picture; point to or look at what I name.",
-    "show it with the real the first-then board, a tub of spilled crayons and the bubbles picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A first-then board helps us get started on a job we do not love. The board has two spaces. The first space shows the job: crayons back in the tub. The then space shows what we picked together: bubbles. When I look at the board, I do not think about the whole tub. I only look for the very first move: pick up one crayon. I pick it up and drop it in. That is starting. If the job is too hard today, I can tap the help card or the smaller-job card, and we change the plan together. The bubbles stay on the board no matter what, because the board is a plan, not a trade. One idea at a time: I show one example, then we look at it again together.",
+    "A first-then board helps us get started on a job we do not love. The board has two spaces. The first space shows the job: crayons back in the tub. The then space shows what we picked together: bubbles. When I look at the board, I do not think about the whole tub. I only look for the very first move: pick up one crayon. I pick it up and drop it in. That is starting. If the job is too hard today, I can tap the help card or the smaller-job card, and we change the plan together. The bubbles stay on the board no matter what, because the board is a plan, not a trade. Watch and listen; point to what I name.",
+    "A first-then board helps us get started on a job we do not love. The board has two spaces. The first space shows the job: crayons back in the tub. The then space shows what we picked together: bubbles. When I look at the board, I do not think about the whole tub. I only look for the very first move: pick up one crayon. I pick it up and drop it in. That is starting. If the job is too hard today, I can tap the help card or the smaller-job card, and we change the plan together. The bubbles stay on the board no matter what, because the board is a plan, not a trade. Watch the picture; point to or look at what I name.",
+    "show it with the real the first-then board, a tub of spilled crayons and the bubbles picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A first-then board helps us get started on a job we do not love. The board has two spaces. The first space shows the job: crayons back in the tub. The then space shows what we picked together: bubbles. When I look at the board, I do not think about the whole tub. I only look for the very first move: pick up one crayon. I pick it up and drop it in. That is starting. If the job is too hard today, I can tap the help card or the smaller-job card, and we change the plan together. The bubbles stay on the board no matter what, because the board is a plan, not a trade.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-guided", title: "Find an accessible way into a less preferred job: try it together",
@@ -480,10 +480,10 @@ const activities: Activity[] = [
     prompt: "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. Hint: Look at the first space. What is one small move that starts that job?.",
     choices: kChoices(["Blow bubbles now","Pick up one crayon and drop it in the tub","Push all the crayons onto the floor"], 1),
   }, [
-    "The board shows first crayons in the tub, then bubbles. One step at a time: I show one, then you try one.",
-    "The board shows first crayons in the tub, then bubbles. Point to it or say one word.",
-    "The board shows first crayons in the tub, then bubbles. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, the board shows first crayons in the tub, then bubbles. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. One step at a time: I show one, then you try one.",
+    "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. Point to it or say one word.",
+    "The board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, the board shows first crayons in the tub, then bubbles. Crayons are all over the table. Tap the very first move you could make to begin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-independent", title: "Find an accessible way into a less preferred job: your turn",
@@ -492,10 +492,10 @@ const activities: Activity[] = [
     prompt: "Your board says first wipe the table, then puzzles. The cloth is on a shelf across the room where you cannot reach it. What do you point to on the board to begin?",
     choices: kChoices(["The help card, to ask for the cloth","The puzzles picture, to skip the job","Nothing, you wait quietly"], 0),
   }, [
-    "Your board says first wipe the table, then puzzles. One step at a time: I show one, then you try one.",
-    "Your board says first wipe the table, then puzzles. Point to it or say one word.",
-    "Your board says first wipe the table, then puzzles. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, your board says first wipe the table, then puzzles. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your board says first wipe the table, then puzzles. The cloth is on a shelf across the room where you cannot reach it. What do you point to on the board to begin? One step at a time: I show one, then you try one.",
+    "Your board says first wipe the table, then puzzles. The cloth is on a shelf across the room where you cannot reach it. What do you point to on the board to begin? Point to it or say one word.",
+    "Your board says first wipe the table, then puzzles. The cloth is on a shelf across the room where you cannot reach it. What do you point to on the board to begin? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, your board says first wipe the table, then puzzles. The cloth is on a shelf across the room where you cannot reach it. What do you point to on the board to begin? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-match", title: "Find an accessible way into a less preferred job: match them up",
@@ -521,10 +521,10 @@ const activities: Activity[] = [
     prompt: "The board says first put the books on the shelf, then the sand tray. You pick up one book and slide it onto the shelf. What did you just do?",
     choices: kChoices(["Finished the whole job","Took the first step of the job","Skipped to the then picture"], 1),
   }, [
-    "The board says first put the books on the shelf, then the sand tray. One step at a time: I show one, then you try one.",
-    "The board says first put the books on the shelf, then the sand tray. Point to it or say one word.",
-    "The board says first put the books on the shelf, then the sand tray. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, the board says first put the books on the shelf, then the sand tray. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The board says first put the books on the shelf, then the sand tray. You pick up one book and slide it onto the shelf. What did you just do? One step at a time: I show one, then you try one.",
+    "The board says first put the books on the shelf, then the sand tray. You pick up one book and slide it onto the shelf. What did you just do? Point to it or say one word.",
+    "The board says first put the books on the shelf, then the sand tray. You pick up one book and slide it onto the shelf. What did you just do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, the board says first put the books on the shelf, then the sand tray. You pick up one book and slide it onto the shelf. What did you just do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-reteach", title: "Find an accessible way into a less preferred job: another way in",
@@ -532,10 +532,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-first-then-nonpreferred","steps"],
     prompt: "Let's shrink the job until it fits in one hand. Look at the first space on the board: crayons in the tub. We are not doing all of them yet. I slide one crayon over to you. Pick it up. Drop it in the tub. Listen to the little clunk. That was the first move, and you made it. Now choose: one more crayon, or tap the smaller-job card and we finish the rest together. Either way, the bubbles picture stays right there in the then space. Now you pick up the next crayon or tap the card.",
   }, [
-    "Let's shrink the job until it fits in one hand. One idea at a time: I show one example, then we look at it again together.",
-    "Let's shrink the job until it fits in one hand. Watch and listen; point to what I name.",
-    "Let's shrink the job until it fits in one hand. Watch the picture; point to or look at what I name.",
-    "show it with the real the first-then board, a tub of spilled crayons and the bubbles picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's shrink the job until it fits in one hand. Look at the first space on the board: crayons in the tub. We are not doing all of them yet. I slide one crayon over to you. Pick it up. Drop it in the tub. Listen to the little clunk. That was the first move, and you made it. Now choose: one more crayon, or tap the smaller-job card and we finish the rest together. Either way, the bubbles picture stays right there in the then space. Now you pick up the next crayon or tap the card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's shrink the job until it fits in one hand. Look at the first space on the board: crayons in the tub. We are not doing all of them yet. I slide one crayon over to you. Pick it up. Drop it in the tub. Listen to the little clunk. That was the first move, and you made it. Now choose: one more crayon, or tap the smaller-job card and we finish the rest together. Either way, the bubbles picture stays right there in the then space. Now you pick up the next crayon or tap the card. Watch and listen; point to what I name.",
+    "Let's shrink the job until it fits in one hand. Look at the first space on the board: crayons in the tub. We are not doing all of them yet. I slide one crayon over to you. Pick it up. Drop it in the tub. Listen to the little clunk. That was the first move, and you made it. Now choose: one more crayon, or tap the smaller-job card and we finish the rest together. Either way, the bubbles picture stays right there in the then space. Now you pick up the next crayon or tap the card. Watch the picture; point to or look at what I name.",
+    "show it with the real the first-then board, a tub of spilled crayons and the bubbles picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's shrink the job until it fits in one hand. Look at the first space on the board: crayons in the tub. We are not doing all of them yet. I slide one crayon over to you. Pick it up. Drop it in the tub. Listen to the little clunk. That was the first move, and you made it. Now choose: one more crayon, or tap the smaller-job card and we finish the rest together. Either way, the bubbles picture stays right there in the then space. Now you pick up the next crayon or tap the card.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-transfer", title: "Find an accessible way into a less preferred job: in the coat area",
@@ -545,10 +545,10 @@ const activities: Activity[] = [
     prompt: "In the coat area your board says first boots in the cubby, then the reading tent. Your boots are stuck on your feet. Which move fits the first space?",
     choices: kChoices(["Run to the reading tent","Sit down and pull one boot, or tap the help card","Take the then picture off the board"], 1),
   }, [
-    "In the coat area your board says first boots in the cubby, then the reading tent. One step at a time: I show one, then you try one.",
-    "In the coat area your board says first boots in the cubby, then the reading tent. Point to it or say one word.",
-    "In the coat area your board says first boots in the cubby, then the reading tent. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, in the coat area your board says first boots in the cubby, then the reading tent. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the coat area your board says first boots in the cubby, then the reading tent. Your boots are stuck on your feet. Which move fits the first space? One step at a time: I show one, then you try one.",
+    "In the coat area your board says first boots in the cubby, then the reading tent. Your boots are stuck on your feet. Which move fits the first space? Point to it or say one word.",
+    "In the coat area your board says first boots in the cubby, then the reading tent. Your boots are stuck on your feet. Which move fits the first space? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, in the coat area your board says first boots in the cubby, then the reading tent. Your boots are stuck on your feet. Which move fits the first space? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-first-then-nonpreferred-show", title: "Find an accessible way into a less preferred job: show what you know",
@@ -558,10 +558,10 @@ const activities: Activity[] = [
     choices: kChoices(["Make one small move on the first job, or ask for a change with a card","Wait until the then picture is taken away","Start the then activity before the job"], 0),
     rubric: kRubric("selected the first action of a less preferred task on an agreed first-then board and began it or requested an adjustment", "Looks away from the board or moves toward the then activity without touching the first job or any card.", "Begins the first action or taps a card after the adult points to the first space.", "Looks at the first space, takes the first action or taps a help or smaller-job card on their own, and the then activity stays in place."),
   }, [
-    "Here is your first-then board with a job you did not pick and your chosen then picture. One step at a time: I show one, then you try one.",
-    "Here is your first-then board with a job you did not pick and your chosen then picture. Point to it or say one word.",
-    "Here is your first-then board with a job you did not pick and your chosen then picture. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, here is your first-then board with a job you did not pick and your chosen then picture. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is your first-then board with a job you did not pick and your chosen then picture. Show me how you begin. Which is a good way to start? One step at a time: I show one, then you try one.",
+    "Here is your first-then board with a job you did not pick and your chosen then picture. Show me how you begin. Which is a good way to start? Point to it or say one word.",
+    "Here is your first-then board with a job you did not pick and your chosen then picture. Show me how you begin. Which is a good way to start? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the first-then board, a tub of spilled crayons and the bubbles picture on the table, here is your first-then board with a job you did not pick and your chosen then picture. Show me how you begin. Which is a good way to start? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-instruction", title: "Prepare supplies before making: watch and listen",
@@ -569,10 +569,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-gather-pictured-materials","steps"],
     prompt: "Makers get their supplies ready before they start, so they do not have to stop in the middle. This plan card shows a bird collage. It has three pictures along the bottom: a glue stick, a paper circle, and feathers. Those are the things I need. I look at the first picture, glue stick, then I dig in the mixed basket until I find a glue stick and set it on my tray. Then the paper circle, onto the tray. Then feathers, onto the tray. Scissors and buttons are in the basket too, but they are not on my card, so they stay. If I cannot find a thing on the card, I point to its picture and ask for it.",
   }, [
-    "Makers get their supplies ready before they start, so they do not have to stop in the middle. One idea at a time: I show one example, then we look at it again together.",
-    "Makers get their supplies ready before they start, so they do not have to stop in the middle. Watch and listen; point to what I name.",
-    "Makers get their supplies ready before they start, so they do not have to stop in the middle. Watch the picture; point to or look at what I name.",
-    "show it with the real the bird collage plan card, a ready tray and a mixed supply basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Makers get their supplies ready before they start, so they do not have to stop in the middle. This plan card shows a bird collage. It has three pictures along the bottom: a glue stick, a paper circle, and feathers. Those are the things I need. I look at the first picture, glue stick, then I dig in the mixed basket until I find a glue stick and set it on my tray. Then the paper circle, onto the tray. Then feathers, onto the tray. Scissors and buttons are in the basket too, but they are not on my card, so they stay. If I cannot find a thing on the card, I point to its picture and ask for it. One idea at a time: I show one example, then we look at it again together.",
+    "Makers get their supplies ready before they start, so they do not have to stop in the middle. This plan card shows a bird collage. It has three pictures along the bottom: a glue stick, a paper circle, and feathers. Those are the things I need. I look at the first picture, glue stick, then I dig in the mixed basket until I find a glue stick and set it on my tray. Then the paper circle, onto the tray. Then feathers, onto the tray. Scissors and buttons are in the basket too, but they are not on my card, so they stay. If I cannot find a thing on the card, I point to its picture and ask for it. Watch and listen; point to what I name.",
+    "Makers get their supplies ready before they start, so they do not have to stop in the middle. This plan card shows a bird collage. It has three pictures along the bottom: a glue stick, a paper circle, and feathers. Those are the things I need. I look at the first picture, glue stick, then I dig in the mixed basket until I find a glue stick and set it on my tray. Then the paper circle, onto the tray. Then feathers, onto the tray. Scissors and buttons are in the basket too, but they are not on my card, so they stay. If I cannot find a thing on the card, I point to its picture and ask for it. Watch the picture; point to or look at what I name.",
+    "show it with the real the bird collage plan card, a ready tray and a mixed supply basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Makers get their supplies ready before they start, so they do not have to stop in the middle. This plan card shows a bird collage. It has three pictures along the bottom: a glue stick, a paper circle, and feathers. Those are the things I need. I look at the first picture, glue stick, then I dig in the mixed basket until I find a glue stick and set it on my tray. Then the paper circle, onto the tray. Then feathers, onto the tray. Scissors and buttons are in the basket too, but they are not on my card, so they stay. If I cannot find a thing on the card, I point to its picture and ask for it.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-guided", title: "Prepare supplies before making: try it together",
@@ -581,10 +581,10 @@ const activities: Activity[] = [
     prompt: "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. Hint: Look at the three pictures on the card. Which one is not on the tray yet?.",
     choices: kChoices(["Feathers","Buttons","Scissors"], 0),
   }, [
-    "The plan card shows glue stick, paper circle and feathers. One step at a time: I show one, then you try one.",
-    "The plan card shows glue stick, paper circle and feathers. Point to it or say one word.",
-    "The plan card shows glue stick, paper circle and feathers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, the plan card shows glue stick, paper circle and feathers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. One step at a time: I show one, then you try one.",
+    "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. Point to it or say one word.",
+    "The plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, the plan card shows glue stick, paper circle and feathers. The glue stick and circle are on your tray. Tap the thing you still need to pull from the basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-independent", title: "Prepare supplies before making: your turn",
@@ -593,10 +593,10 @@ const activities: Activity[] = [
     prompt: "This plan card shows a block boat: two long blocks, one square block and a paper sail. Your tray has the two long blocks and the square block. The basket has no paper sail anywhere. What do you do?",
     choices: kChoices(["Put a round block on the tray instead","Point to the sail picture and ask for one","Start building without it"], 1),
   }, [
-    "This plan card shows a block boat: two long blocks, one square block and a paper sail. One step at a time: I show one, then you try one.",
-    "This plan card shows a block boat: two long blocks, one square block and a paper sail. Point to it or say one word.",
-    "This plan card shows a block boat: two long blocks, one square block and a paper sail. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, this plan card shows a block boat: two long blocks, one square block and a paper sail. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This plan card shows a block boat: two long blocks, one square block and a paper sail. Your tray has the two long blocks and the square block. The basket has no paper sail anywhere. What do you do? One step at a time: I show one, then you try one.",
+    "This plan card shows a block boat: two long blocks, one square block and a paper sail. Your tray has the two long blocks and the square block. The basket has no paper sail anywhere. What do you do? Point to it or say one word.",
+    "This plan card shows a block boat: two long blocks, one square block and a paper sail. Your tray has the two long blocks and the square block. The basket has no paper sail anywhere. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, this plan card shows a block boat: two long blocks, one square block and a paper sail. Your tray has the two long blocks and the square block. The basket has no paper sail anywhere. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-match", title: "Prepare supplies before making: match them up",
@@ -622,10 +622,10 @@ const activities: Activity[] = [
     prompt: "The plan card for a paper crown shows a paper strip, star stickers and tape. Which tray is ready to start?",
     choices: kChoices(["Paper strip, star stickers, tape","Paper strip, crayons, glue stick","Star stickers, tape, scissors"], 0),
   }, [
-    "The plan card for a paper crown shows a paper strip, star stickers and tape. One step at a time: I show one, then you try one.",
-    "The plan card for a paper crown shows a paper strip, star stickers and tape. Point to it or say one word.",
-    "The plan card for a paper crown shows a paper strip, star stickers and tape. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, the plan card for a paper crown shows a paper strip, star stickers and tape. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The plan card for a paper crown shows a paper strip, star stickers and tape. Which tray is ready to start? One step at a time: I show one, then you try one.",
+    "The plan card for a paper crown shows a paper strip, star stickers and tape. Which tray is ready to start? Point to it or say one word.",
+    "The plan card for a paper crown shows a paper strip, star stickers and tape. Which tray is ready to start? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, the plan card for a paper crown shows a paper strip, star stickers and tape. Which tray is ready to start? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-reteach", title: "Prepare supplies before making: another way in",
@@ -633,10 +633,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-gather-pictured-materials","steps"],
     prompt: "Let's take the card one picture at a time with a finger and a hand. Put your finger on the first picture. Glue stick. Say it. Now your other hand goes into the basket and feels around until it finds a glue stick. Pull it out, set it on the tray, and rest it on that picture for a second so you know it is found. Finger on the second picture. Circle. Find it, tray. Finger on the third picture. Feathers. If your hand comes up empty, point to the feather picture and look at me, and I will bring them. Now you do the circle.",
   }, [
-    "Let's take the card one picture at a time with a finger and a hand. One idea at a time: I show one example, then we look at it again together.",
-    "Let's take the card one picture at a time with a finger and a hand. Watch and listen; point to what I name.",
-    "Let's take the card one picture at a time with a finger and a hand. Watch the picture; point to or look at what I name.",
-    "show it with the real the bird collage plan card, a ready tray and a mixed supply basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's take the card one picture at a time with a finger and a hand. Put your finger on the first picture. Glue stick. Say it. Now your other hand goes into the basket and feels around until it finds a glue stick. Pull it out, set it on the tray, and rest it on that picture for a second so you know it is found. Finger on the second picture. Circle. Find it, tray. Finger on the third picture. Feathers. If your hand comes up empty, point to the feather picture and look at me, and I will bring them. Now you do the circle. One idea at a time: I show one example, then we look at it again together.",
+    "Let's take the card one picture at a time with a finger and a hand. Put your finger on the first picture. Glue stick. Say it. Now your other hand goes into the basket and feels around until it finds a glue stick. Pull it out, set it on the tray, and rest it on that picture for a second so you know it is found. Finger on the second picture. Circle. Find it, tray. Finger on the third picture. Feathers. If your hand comes up empty, point to the feather picture and look at me, and I will bring them. Now you do the circle. Watch and listen; point to what I name.",
+    "Let's take the card one picture at a time with a finger and a hand. Put your finger on the first picture. Glue stick. Say it. Now your other hand goes into the basket and feels around until it finds a glue stick. Pull it out, set it on the tray, and rest it on that picture for a second so you know it is found. Finger on the second picture. Circle. Find it, tray. Finger on the third picture. Feathers. If your hand comes up empty, point to the feather picture and look at me, and I will bring them. Now you do the circle. Watch the picture; point to or look at what I name.",
+    "show it with the real the bird collage plan card, a ready tray and a mixed supply basket while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's take the card one picture at a time with a finger and a hand. Put your finger on the first picture. Glue stick. Say it. Now your other hand goes into the basket and feels around until it finds a glue stick. Pull it out, set it on the tray, and rest it on that picture for a second so you know it is found. Finger on the second picture. Circle. Find it, tray. Finger on the third picture. Feathers. If your hand comes up empty, point to the feather picture and look at me, and I will bring them. Now you do the circle.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-transfer", title: "Prepare supplies before making: at the snack-making table",
@@ -646,10 +646,10 @@ const activities: Activity[] = [
     prompt: "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. The supply basket holds crackers, napkins, spoons and raisins. What goes on your tray, and what do you ask for?",
     choices: kChoices(["Cracker and napkin on the tray, then point to the cheese picture to ask","Cracker, raisins and a spoon on the tray","Only the napkin on the tray, then ask for crackers"], 0),
   }, [
-    "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. One step at a time: I show one, then you try one.",
-    "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. Point to it or say one word.",
-    "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, at the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. The supply basket holds crackers, napkins, spoons and raisins. What goes on your tray, and what do you ask for? One step at a time: I show one, then you try one.",
+    "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. The supply basket holds crackers, napkins, spoons and raisins. What goes on your tray, and what do you ask for? Point to it or say one word.",
+    "At the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. The supply basket holds crackers, napkins, spoons and raisins. What goes on your tray, and what do you ask for? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, at the snack-making table the recipe card shows a cracker, a cheese slice and a napkin. The supply basket holds crackers, napkins, spoons and raisins. What goes on your tray, and what do you ask for? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-gather-pictured-materials-show", title: "Prepare supplies before making: show what you know",
@@ -659,10 +659,10 @@ const activities: Activity[] = [
     choices: kChoices(["Everything from the basket piled on the tray","Only the things pictured on the card, with a point to any missing one","The first pictured thing only"], 1),
     rubric: kRubric("selected each material pictured on a plan from a small mixed set onto a tray and requested any missing supply", "Takes items that are not on the card, or begins making before the pictured items are gathered.", "Gathers the pictured items once the adult points to each picture in turn, or needs a reminder to ask for the missing one.", "Pulls every pictured item from the mixed set onto the tray, leaves the extras, and points to or signs for a missing one without being asked."),
   }, [
-    "Here is a new plan card and the mixed basket. One step at a time: I show one, then you try one.",
-    "Here is a new plan card and the mixed basket. Point to it or say one word.",
-    "Here is a new plan card and the mixed basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, here is a new plan card and the mixed basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a new plan card and the mixed basket. Get your tray ready to begin. Which tray shows that you are ready? One step at a time: I show one, then you try one.",
+    "Here is a new plan card and the mixed basket. Get your tray ready to begin. Which tray shows that you are ready? Point to it or say one word.",
+    "Here is a new plan card and the mixed basket. Get your tray ready to begin. Which tray shows that you are ready? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the bird collage plan card, a ready tray and a mixed supply basket on the table, here is a new plan card and the mixed basket. Get your tray ready to begin. Which tray shows that you are ready? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-instruction", title: "Restore a familiar space: watch and listen",
@@ -670,10 +670,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-match-the-photo","steps"],
     prompt: "A photo of a tidy space shows us exactly where everything belongs. This is a photo of your cubby when it is ready: the coat hangs on the hook, the boots stand in the box on the floor, and the lunchbox sits on the top shelf. Now look at the real cubby. I hold the photo next to it and look at one spot at a time. Hook: in the photo there is a coat, but in the cubby the coat is on the floor. That does not match. Shelf: lunchbox in the photo, but in the cubby the boots are up there. Two things are out of place. I move the coat to the hook and the boots to the box, and look again. Now the cubby and the photo match.",
   }, [
-    "A photo of a tidy space shows us exactly where everything belongs. One idea at a time: I show one example, then we look at it again together.",
-    "A photo of a tidy space shows us exactly where everything belongs. Watch and listen; point to what I name.",
-    "A photo of a tidy space shows us exactly where everything belongs. Watch the picture; point to or look at what I name.",
-    "show it with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A photo of a tidy space shows us exactly where everything belongs. This is a photo of your cubby when it is ready: the coat hangs on the hook, the boots stand in the box on the floor, and the lunchbox sits on the top shelf. Now look at the real cubby. I hold the photo next to it and look at one spot at a time. Hook: in the photo there is a coat, but in the cubby the coat is on the floor. That does not match. Shelf: lunchbox in the photo, but in the cubby the boots are up there. Two things are out of place. I move the coat to the hook and the boots to the box, and look again. Now the cubby and the photo match. One idea at a time: I show one example, then we look at it again together.",
+    "A photo of a tidy space shows us exactly where everything belongs. This is a photo of your cubby when it is ready: the coat hangs on the hook, the boots stand in the box on the floor, and the lunchbox sits on the top shelf. Now look at the real cubby. I hold the photo next to it and look at one spot at a time. Hook: in the photo there is a coat, but in the cubby the coat is on the floor. That does not match. Shelf: lunchbox in the photo, but in the cubby the boots are up there. Two things are out of place. I move the coat to the hook and the boots to the box, and look again. Now the cubby and the photo match. Watch and listen; point to what I name.",
+    "A photo of a tidy space shows us exactly where everything belongs. This is a photo of your cubby when it is ready: the coat hangs on the hook, the boots stand in the box on the floor, and the lunchbox sits on the top shelf. Now look at the real cubby. I hold the photo next to it and look at one spot at a time. Hook: in the photo there is a coat, but in the cubby the coat is on the floor. That does not match. Shelf: lunchbox in the photo, but in the cubby the boots are up there. Two things are out of place. I move the coat to the hook and the boots to the box, and look again. Now the cubby and the photo match. Watch the picture; point to or look at what I name.",
+    "show it with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A photo of a tidy space shows us exactly where everything belongs. This is a photo of your cubby when it is ready: the coat hangs on the hook, the boots stand in the box on the floor, and the lunchbox sits on the top shelf. Now look at the real cubby. I hold the photo next to it and look at one spot at a time. Hook: in the photo there is a coat, but in the cubby the coat is on the floor. That does not match. Shelf: lunchbox in the photo, but in the cubby the boots are up there. Two things are out of place. I move the coat to the hook and the boots to the box, and look again. Now the cubby and the photo match.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-guided", title: "Restore a familiar space: try it together",
@@ -682,10 +682,10 @@ const activities: Activity[] = [
     prompt: "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. Hint: Look at the photo shelf, then the real shelf. Is the same thing there?.",
     choices: kChoices(["The lunchbox and the boots","The coat and the hook","The boots and the coat"], 0),
   }, [
-    "Look at the photo and then at the cubby. One step at a time: I show one, then you try one.",
-    "Look at the photo and then at the cubby. Point to it or say one word.",
-    "Look at the photo and then at the cubby. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, look at the photo and then at the cubby. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. One step at a time: I show one, then you try one.",
+    "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. Point to it or say one word.",
+    "Look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, look at the photo and then at the cubby. In the cubby, the lunchbox is in the boot box and the boots are on the top shelf. Tap the two things that are out of place. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-independent", title: "Restore a familiar space: your turn",
@@ -694,10 +694,10 @@ const activities: Activity[] = [
     prompt: "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. At the real paint spot the smock is lying on the easel and the paper is on the floor. Where does the smock go to match the photo?",
     choices: kChoices(["In the brush jar","On the hook","On the floor"], 1),
   }, [
-    "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. One step at a time: I show one, then you try one.",
-    "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. Point to it or say one word.",
-    "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, this is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. At the real paint spot the smock is lying on the easel and the paper is on the floor. Where does the smock go to match the photo? One step at a time: I show one, then you try one.",
+    "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. At the real paint spot the smock is lying on the easel and the paper is on the floor. Where does the smock go to match the photo? Point to it or say one word.",
+    "This is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. At the real paint spot the smock is lying on the easel and the paper is on the floor. Where does the smock go to match the photo? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, this is the photo of the paint spot: brushes in the jar, smock on the hook, paper on the easel. At the real paint spot the smock is lying on the easel and the paper is on the floor. Where does the smock go to match the photo? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-match", title: "Restore a familiar space: match them up",
@@ -723,10 +723,10 @@ const activities: Activity[] = [
     prompt: "At the reading nook, the photo shows pillows on the rug and books in the bin. Right now, two books lie on the pillows and one pillow is in the book bin. Which move makes the nook match the photo?",
     choices: kChoices(["Put the books in the bin and the pillow on the rug","Put all the pillows in the bin","Leave the books on the pillows"], 0),
   }, [
-    "At the reading nook, the photo shows pillows on the rug and books in the bin. One step at a time: I show one, then you try one.",
-    "At the reading nook, the photo shows pillows on the rug and books in the bin. Point to it or say one word.",
-    "At the reading nook, the photo shows pillows on the rug and books in the bin. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, at the reading nook, the photo shows pillows on the rug and books in the bin. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the reading nook, the photo shows pillows on the rug and books in the bin. Right now, two books lie on the pillows and one pillow is in the book bin. Which move makes the nook match the photo? One step at a time: I show one, then you try one.",
+    "At the reading nook, the photo shows pillows on the rug and books in the bin. Right now, two books lie on the pillows and one pillow is in the book bin. Which move makes the nook match the photo? Point to it or say one word.",
+    "At the reading nook, the photo shows pillows on the rug and books in the bin. Right now, two books lie on the pillows and one pillow is in the book bin. Which move makes the nook match the photo? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, at the reading nook, the photo shows pillows on the rug and books in the bin. Right now, two books lie on the pillows and one pillow is in the book bin. Which move makes the nook match the photo? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-reteach", title: "Restore a familiar space: another way in",
@@ -734,10 +734,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-match-the-photo","steps"],
     prompt: "Let's check one spot at a time and use our finger as a pointer. Put your finger on the hook in the photo. What is hanging there? A coat. Now point to the real hook. Is a coat there? No, the coat is on the floor. Pick it up and hang it. Finger on the photo box. Boots. Point to the real box. Boots in there? No, they are on the shelf. Carry them down. Finger on the photo shelf. Lunchbox. Real shelf, lunchbox. Yes. Photo, cubby, photo, cubby, one spot each time. Now you check the shelf with your finger.",
   }, [
-    "Let's check one spot at a time and use our finger as a pointer. One idea at a time: I show one example, then we look at it again together.",
-    "Let's check one spot at a time and use our finger as a pointer. Watch and listen; point to what I name.",
-    "Let's check one spot at a time and use our finger as a pointer. Watch the picture; point to or look at what I name.",
-    "show it with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's check one spot at a time and use our finger as a pointer. Put your finger on the hook in the photo. What is hanging there? A coat. Now point to the real hook. Is a coat there? No, the coat is on the floor. Pick it up and hang it. Finger on the photo box. Boots. Point to the real box. Boots in there? No, they are on the shelf. Carry them down. Finger on the photo shelf. Lunchbox. Real shelf, lunchbox. Yes. Photo, cubby, photo, cubby, one spot each time. Now you check the shelf with your finger. One idea at a time: I show one example, then we look at it again together.",
+    "Let's check one spot at a time and use our finger as a pointer. Put your finger on the hook in the photo. What is hanging there? A coat. Now point to the real hook. Is a coat there? No, the coat is on the floor. Pick it up and hang it. Finger on the photo box. Boots. Point to the real box. Boots in there? No, they are on the shelf. Carry them down. Finger on the photo shelf. Lunchbox. Real shelf, lunchbox. Yes. Photo, cubby, photo, cubby, one spot each time. Now you check the shelf with your finger. Watch and listen; point to what I name.",
+    "Let's check one spot at a time and use our finger as a pointer. Put your finger on the hook in the photo. What is hanging there? A coat. Now point to the real hook. Is a coat there? No, the coat is on the floor. Pick it up and hang it. Finger on the photo box. Boots. Point to the real box. Boots in there? No, they are on the shelf. Carry them down. Finger on the photo shelf. Lunchbox. Real shelf, lunchbox. Yes. Photo, cubby, photo, cubby, one spot each time. Now you check the shelf with your finger. Watch the picture; point to or look at what I name.",
+    "show it with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's check one spot at a time and use our finger as a pointer. Put your finger on the hook in the photo. What is hanging there? A coat. Now point to the real hook. Is a coat there? No, the coat is on the floor. Pick it up and hang it. Finger on the photo box. Boots. Point to the real box. Boots in there? No, they are on the shelf. Carry them down. Finger on the photo shelf. Lunchbox. Real shelf, lunchbox. Yes. Photo, cubby, photo, cubby, one spot each time. Now you check the shelf with your finger.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-transfer", title: "Restore a familiar space: at the science shelf",
@@ -747,10 +747,10 @@ const activities: Activity[] = [
     prompt: "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Right now the rocks are in the basket and the shells are in the tray. What do you move?",
     choices: kChoices(["Only the magnifying glass","Swap the rocks and the shells so each is in its own spot","Put the rocks in the tall cup"], 1),
   }, [
-    "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. One step at a time: I show one, then you try one.",
-    "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Point to it or say one word.",
-    "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, at the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Right now the rocks are in the basket and the shells are in the tray. What do you move? One step at a time: I show one, then you try one.",
+    "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Right now the rocks are in the basket and the shells are in the tray. What do you move? Point to it or say one word.",
+    "At the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Right now the rocks are in the basket and the shells are in the tray. What do you move? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, at the science shelf the photo shows the magnifying glass in the tall cup, the rocks in the tray, and the shells in the basket. Right now the rocks are in the basket and the shells are in the tray. What do you move? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-match-the-photo-show", title: "Restore a familiar space: show what you know",
@@ -760,10 +760,10 @@ const activities: Activity[] = [
     choices: kChoices(["Everything in the same spots as the photo","Everything stacked on the top shelf","The photo taped inside the cubby"], 0),
     rubric: kRubric("identified two misplaced objects by comparing the space with its photo and moved them so the space matched", "Looks at the cubby without the photo, or moves things that were already in the right place.", "Finds one misplaced object alone and the second after the adult points to that spot in the photo.", "Finds both misplaced objects by looking from photo to cubby and moves or directs each to its pictured spot without help."),
   }, [
-    "Here is your cubby photo and your real cubby with two things out of place. One step at a time: I show one, then you try one.",
-    "Here is your cubby photo and your real cubby with two things out of place. Point to it or say one word.",
-    "Here is your cubby photo and your real cubby with two things out of place. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, here is your cubby photo and your real cubby with two things out of place. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is your cubby photo and your real cubby with two things out of place. Find them and fix the cubby. What should the cubby look like when you are done? One step at a time: I show one, then you try one.",
+    "Here is your cubby photo and your real cubby with two things out of place. Find them and fix the cubby. What should the cubby look like when you are done? Point to it or say one word.",
+    "Here is your cubby photo and your real cubby with two things out of place. Find them and fix the cubby. What should the cubby look like when you are done? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the cubby photo and the real cubby with a hook, a boot box and a top shelf on the table, here is your cubby photo and your real cubby with two things out of place. Find them and fix the cubby. What should the cubby look like when you are done? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-instruction", title: "Use pictures to prepare a bag: watch and listen",
@@ -771,10 +771,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-pack-by-picture-list","steps"],
     prompt: "A picture list helps us pack a bag so nothing is left behind. Today the list shows three pictures: a water bottle, a sun hat and the library book. I touch the first picture, find the real water bottle, and slide it into the backpack. Touch the hat, hat into the bag. Touch the book, book into the bag. When we get to the rug, I unpack. The unpacking mat has three picture spaces, the same three pictures. Water bottle goes on the water bottle space, hat on the hat space, book on the book space. If one space stays empty, that thing is missing, and I point to the empty space to show it.",
   }, [
-    "A picture list helps us pack a bag so nothing is left behind. One idea at a time: I show one example, then we look at it again together.",
-    "A picture list helps us pack a bag so nothing is left behind. Watch and listen; point to what I name.",
-    "A picture list helps us pack a bag so nothing is left behind. Watch the picture; point to or look at what I name.",
-    "show it with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A picture list helps us pack a bag so nothing is left behind. Today the list shows three pictures: a water bottle, a sun hat and the library book. I touch the first picture, find the real water bottle, and slide it into the backpack. Touch the hat, hat into the bag. Touch the book, book into the bag. When we get to the rug, I unpack. The unpacking mat has three picture spaces, the same three pictures. Water bottle goes on the water bottle space, hat on the hat space, book on the book space. If one space stays empty, that thing is missing, and I point to the empty space to show it. One idea at a time: I show one example, then we look at it again together.",
+    "A picture list helps us pack a bag so nothing is left behind. Today the list shows three pictures: a water bottle, a sun hat and the library book. I touch the first picture, find the real water bottle, and slide it into the backpack. Touch the hat, hat into the bag. Touch the book, book into the bag. When we get to the rug, I unpack. The unpacking mat has three picture spaces, the same three pictures. Water bottle goes on the water bottle space, hat on the hat space, book on the book space. If one space stays empty, that thing is missing, and I point to the empty space to show it. Watch and listen; point to what I name.",
+    "A picture list helps us pack a bag so nothing is left behind. Today the list shows three pictures: a water bottle, a sun hat and the library book. I touch the first picture, find the real water bottle, and slide it into the backpack. Touch the hat, hat into the bag. Touch the book, book into the bag. When we get to the rug, I unpack. The unpacking mat has three picture spaces, the same three pictures. Water bottle goes on the water bottle space, hat on the hat space, book on the book space. If one space stays empty, that thing is missing, and I point to the empty space to show it. Watch the picture; point to or look at what I name.",
+    "show it with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A picture list helps us pack a bag so nothing is left behind. Today the list shows three pictures: a water bottle, a sun hat and the library book. I touch the first picture, find the real water bottle, and slide it into the backpack. Touch the hat, hat into the bag. Touch the book, book into the bag. When we get to the rug, I unpack. The unpacking mat has three picture spaces, the same three pictures. Water bottle goes on the water bottle space, hat on the hat space, book on the book space. If one space stays empty, that thing is missing, and I point to the empty space to show it.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-guided", title: "Use pictures to prepare a bag: try it together",
@@ -783,10 +783,10 @@ const activities: Activity[] = [
     prompt: "The list shows water bottle, sun hat and library book. The bottle and the hat are already in the backpack. Tap what still goes in. Hint: Touch each picture on the list and look in the bag for it.",
     choices: kChoices(["The lunchbox","The library book","A second hat"], 1),
   }, [
-    "The list shows water bottle, sun hat and library book. One step at a time: I show one, then you try one.",
-    "The list shows water bottle, sun hat and library book. Point to it or say one word.",
-    "The list shows water bottle, sun hat and library book. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, the list shows water bottle, sun hat and library book. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The list shows water bottle, sun hat and library book. The bottle and the hat are already in the backpack. Tap what still goes in. One step at a time: I show one, then you try one.",
+    "The list shows water bottle, sun hat and library book. The bottle and the hat are already in the backpack. Tap what still goes in. Point to it or say one word.",
+    "The list shows water bottle, sun hat and library book. The bottle and the hat are already in the backpack. Tap what still goes in. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, the list shows water bottle, sun hat and library book. The bottle and the hat are already in the backpack. Tap what still goes in. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-independent", title: "Use pictures to prepare a bag: your turn",
@@ -795,10 +795,10 @@ const activities: Activity[] = [
     prompt: "You unpack onto the mat. The bottle sits on its space and the book sits on its space, but the hat space is empty. What does the empty space tell you?",
     choices: kChoices(["The hat was never packed","The list has an extra picture","The bag is too small"], 0),
   }, [
-    "You unpack onto the mat. One step at a time: I show one, then you try one.",
-    "You unpack onto the mat. Point to it or say one word.",
-    "You unpack onto the mat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, you unpack onto the mat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You unpack onto the mat. The bottle sits on its space and the book sits on its space, but the hat space is empty. What does the empty space tell you? One step at a time: I show one, then you try one.",
+    "You unpack onto the mat. The bottle sits on its space and the book sits on its space, but the hat space is empty. What does the empty space tell you? Point to it or say one word.",
+    "You unpack onto the mat. The bottle sits on its space and the book sits on its space, but the hat space is empty. What does the empty space tell you? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, you unpack onto the mat. The bottle sits on its space and the book sits on its space, but the hat space is empty. What does the empty space tell you? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-match", title: "Use pictures to prepare a bag: match them up",
@@ -824,10 +824,10 @@ const activities: Activity[] = [
     prompt: "The rain-day list shows boots, raincoat and umbrella. In the bag you find boots, raincoat and a stuffed bear. Which picture space will stay empty on the mat?",
     choices: kChoices(["Boots","Raincoat","Umbrella"], 2),
   }, [
-    "The rain-day list shows boots, raincoat and umbrella. One step at a time: I show one, then you try one.",
-    "The rain-day list shows boots, raincoat and umbrella. Point to it or say one word.",
-    "The rain-day list shows boots, raincoat and umbrella. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, the rain-day list shows boots, raincoat and umbrella. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The rain-day list shows boots, raincoat and umbrella. In the bag you find boots, raincoat and a stuffed bear. Which picture space will stay empty on the mat? One step at a time: I show one, then you try one.",
+    "The rain-day list shows boots, raincoat and umbrella. In the bag you find boots, raincoat and a stuffed bear. Which picture space will stay empty on the mat? Point to it or say one word.",
+    "The rain-day list shows boots, raincoat and umbrella. In the bag you find boots, raincoat and a stuffed bear. Which picture space will stay empty on the mat? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, the rain-day list shows boots, raincoat and umbrella. In the bag you find boots, raincoat and a stuffed bear. Which picture space will stay empty on the mat? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-reteach", title: "Use pictures to prepare a bag: another way in",
@@ -835,10 +835,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-pack-by-picture-list","steps"],
     prompt: "Let's pack with a touch and a say. Touch the first picture on the list and say bottle. Find the bottle, hold it up next to the picture so they are twins, then put it in the bag. Touch the second picture, say hat, find the hat, twins, into the bag. Touch the third picture, say book, find it, twins, in. Now unpack: take one thing out, find its twin picture on the mat, and set it there. If a picture has no twin, pat the empty space twice so I know. Now you touch the list and pack the next thing.",
   }, [
-    "Let's pack with a touch and a say. One idea at a time: I show one example, then we look at it again together.",
-    "Let's pack with a touch and a say. Watch and listen; point to what I name.",
-    "Let's pack with a touch and a say. Watch the picture; point to or look at what I name.",
-    "show it with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's pack with a touch and a say. Touch the first picture on the list and say bottle. Find the bottle, hold it up next to the picture so they are twins, then put it in the bag. Touch the second picture, say hat, find the hat, twins, into the bag. Touch the third picture, say book, find it, twins, in. Now unpack: take one thing out, find its twin picture on the mat, and set it there. If a picture has no twin, pat the empty space twice so I know. Now you touch the list and pack the next thing. One idea at a time: I show one example, then we look at it again together.",
+    "Let's pack with a touch and a say. Touch the first picture on the list and say bottle. Find the bottle, hold it up next to the picture so they are twins, then put it in the bag. Touch the second picture, say hat, find the hat, twins, into the bag. Touch the third picture, say book, find it, twins, in. Now unpack: take one thing out, find its twin picture on the mat, and set it there. If a picture has no twin, pat the empty space twice so I know. Now you touch the list and pack the next thing. Watch and listen; point to what I name.",
+    "Let's pack with a touch and a say. Touch the first picture on the list and say bottle. Find the bottle, hold it up next to the picture so they are twins, then put it in the bag. Touch the second picture, say hat, find the hat, twins, into the bag. Touch the third picture, say book, find it, twins, in. Now unpack: take one thing out, find its twin picture on the mat, and set it there. If a picture has no twin, pat the empty space twice so I know. Now you touch the list and pack the next thing. Watch the picture; point to or look at what I name.",
+    "show it with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's pack with a touch and a say. Touch the first picture on the list and say bottle. Find the bottle, hold it up next to the picture so they are twins, then put it in the bag. Touch the second picture, say hat, find the hat, twins, into the bag. Touch the third picture, say book, find it, twins, in. Now unpack: take one thing out, find its twin picture on the mat, and set it there. If a picture has no twin, pat the empty space twice so I know. Now you touch the list and pack the next thing.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-transfer", title: "Use pictures to prepare a bag: for the field trip",
@@ -848,10 +848,10 @@ const activities: Activity[] = [
     prompt: "For the field trip the list shows a name tag, a snack box and a water bottle. You pack all three, and at the park you unpack onto the mat. Every space has its thing except the snack box space. What do you do?",
     choices: kChoices(["Put the water bottle in the snack space too","Point to the empty snack space to show it is missing","Pack the bag again"], 1),
   }, [
-    "For the field trip the list shows a name tag, a snack box and a water bottle. One step at a time: I show one, then you try one.",
-    "For the field trip the list shows a name tag, a snack box and a water bottle. Point to it or say one word.",
-    "For the field trip the list shows a name tag, a snack box and a water bottle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, for the field trip the list shows a name tag, a snack box and a water bottle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "For the field trip the list shows a name tag, a snack box and a water bottle. You pack all three, and at the park you unpack onto the mat. Every space has its thing except the snack box space. What do you do? One step at a time: I show one, then you try one.",
+    "For the field trip the list shows a name tag, a snack box and a water bottle. You pack all three, and at the park you unpack onto the mat. Every space has its thing except the snack box space. What do you do? Point to it or say one word.",
+    "For the field trip the list shows a name tag, a snack box and a water bottle. You pack all three, and at the park you unpack onto the mat. Every space has its thing except the snack box space. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, for the field trip the list shows a name tag, a snack box and a water bottle. You pack all three, and at the park you unpack onto the mat. Every space has its thing except the snack box space. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-pack-by-picture-list-show", title: "Use pictures to prepare a bag: show what you know",
@@ -861,10 +861,10 @@ const activities: Activity[] = [
     choices: kChoices(["Every picture space on the mat has its thing","The bag feels heavy","One space is empty and nobody noticed"], 0),
     rubric: kRubric("packed each pictured object into a bag, unpacked it into matching picture spaces and indicated an absent object", "Packs things that are not on the list, or sets unpacked things in a pile instead of on their picture spaces.", "Packs and unpacks onto the right spaces, but an empty space is noticed only when the adult asks what is missing.", "Packs all three pictured things, lands each on its picture space, and points to or signs for the one that is missing without being asked."),
   }, [
-    "Pack the backpack from today's list, carry it to the rug, and unpack onto the mat. One step at a time: I show one, then you try one.",
-    "Pack the backpack from today's list, carry it to the rug, and unpack onto the mat. Point to it or say one word.",
-    "Pack the backpack from today's list, carry it to the rug, and unpack onto the mat. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, pack the backpack from today's list, carry it to the rug, and unpack onto the mat. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pack the backpack from today's list, carry it to the rug, and unpack onto the mat. What shows that you packed everything? One step at a time: I show one, then you try one.",
+    "Pack the backpack from today's list, carry it to the rug, and unpack onto the mat. What shows that you packed everything? Point to it or say one word.",
+    "Pack the backpack from today's list, carry it to the rug, and unpack onto the mat. What shows that you packed everything? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a backpack, the three-picture packing list and the unpacking mat with three picture spaces on the table, pack the backpack from today's list, carry it to the rug, and unpack onto the mat. What shows that you packed everything? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-instruction", title: "Recognize a cue to begin: watch and listen",
@@ -872,10 +872,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-start-on-signal","steps"],
     prompt: "A start cue tells us it is time to begin. Our cues are: the chime rings, the green go card turns up, or a gentle tap on your shoulder. When I notice a cue, I think, what is the first step of my job? Today the job is the four-piece puzzle, and its first step is turning the pieces face up. Listen. Ding. That is the chime. I pick up one piece and turn it face up. I have started. If I am not sure what the first step is, I tap the help card instead. Nobody is counting, and I can take a breath first and begin when I am ready.",
   }, [
-    "A start cue tells us it is time to begin. One idea at a time: I show one example, then we look at it again together.",
-    "A start cue tells us it is time to begin. Watch and listen; point to what I name.",
-    "A start cue tells us it is time to begin. Watch the picture; point to or look at what I name.",
-    "show it with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A start cue tells us it is time to begin. Our cues are: the chime rings, the green go card turns up, or a gentle tap on your shoulder. When I notice a cue, I think, what is the first step of my job? Today the job is the four-piece puzzle, and its first step is turning the pieces face up. Listen. Ding. That is the chime. I pick up one piece and turn it face up. I have started. If I am not sure what the first step is, I tap the help card instead. Nobody is counting, and I can take a breath first and begin when I am ready. One idea at a time: I show one example, then we look at it again together.",
+    "A start cue tells us it is time to begin. Our cues are: the chime rings, the green go card turns up, or a gentle tap on your shoulder. When I notice a cue, I think, what is the first step of my job? Today the job is the four-piece puzzle, and its first step is turning the pieces face up. Listen. Ding. That is the chime. I pick up one piece and turn it face up. I have started. If I am not sure what the first step is, I tap the help card instead. Nobody is counting, and I can take a breath first and begin when I am ready. Watch and listen; point to what I name.",
+    "A start cue tells us it is time to begin. Our cues are: the chime rings, the green go card turns up, or a gentle tap on your shoulder. When I notice a cue, I think, what is the first step of my job? Today the job is the four-piece puzzle, and its first step is turning the pieces face up. Listen. Ding. That is the chime. I pick up one piece and turn it face up. I have started. If I am not sure what the first step is, I tap the help card instead. Nobody is counting, and I can take a breath first and begin when I am ready. Watch the picture; point to or look at what I name.",
+    "show it with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A start cue tells us it is time to begin. Our cues are: the chime rings, the green go card turns up, or a gentle tap on your shoulder. When I notice a cue, I think, what is the first step of my job? Today the job is the four-piece puzzle, and its first step is turning the pieces face up. Listen. Ding. That is the chime. I pick up one piece and turn it face up. I have started. If I am not sure what the first step is, I tap the help card instead. Nobody is counting, and I can take a breath first and begin when I am ready.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-guided", title: "Recognize a cue to begin: try it together",
@@ -884,10 +884,10 @@ const activities: Activity[] = [
     prompt: "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. Hint: What is the very first thing that happens before pieces can go together?.",
     choices: kChoices(["Fit the last piece in","Turn the puzzle pieces face up","Put the puzzle in the box"], 1),
   }, [
-    "The green go card just turned up on the table in front of the puzzle. One step at a time: I show one, then you try one.",
-    "The green go card just turned up on the table in front of the puzzle. Point to it or say one word.",
-    "The green go card just turned up on the table in front of the puzzle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, the green go card just turned up on the table in front of the puzzle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. One step at a time: I show one, then you try one.",
+    "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. Point to it or say one word.",
+    "The green go card just turned up on the table in front of the puzzle. Tap the first step you take. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, the green go card just turned up on the table in front of the puzzle. Tap the first step you take. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-independent", title: "Recognize a cue to begin: your turn",
@@ -896,10 +896,10 @@ const activities: Activity[] = [
     prompt: "At the easel the job is painting a line. You feel a gentle tap on your shoulder, which is your cue. What is the first step?",
     choices: kChoices(["Pick up the brush","Wash the brush","Hang the painting to dry"], 0),
   }, [
-    "At the easel the job is painting a line. One step at a time: I show one, then you try one.",
-    "At the easel the job is painting a line. Point to it or say one word.",
-    "At the easel the job is painting a line. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, at the easel the job is painting a line. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the easel the job is painting a line. You feel a gentle tap on your shoulder, which is your cue. What is the first step? One step at a time: I show one, then you try one.",
+    "At the easel the job is painting a line. You feel a gentle tap on your shoulder, which is your cue. What is the first step? Point to it or say one word.",
+    "At the easel the job is painting a line. You feel a gentle tap on your shoulder, which is your cue. What is the first step? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, at the easel the job is painting a line. You feel a gentle tap on your shoulder, which is your cue. What is the first step? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-match", title: "Recognize a cue to begin: match them up",
@@ -925,10 +925,10 @@ const activities: Activity[] = [
     prompt: "The chime rings for hand washing, but you cannot reach the soap pump. What do you do?",
     choices: kChoices(["Wait without doing anything","Tap the help card or point to the soap","Walk away from the sink"], 1),
   }, [
-    "The chime rings for hand washing, but you cannot reach the soap pump. One step at a time: I show one, then you try one.",
-    "The chime rings for hand washing, but you cannot reach the soap pump. Point to it or say one word.",
-    "The chime rings for hand washing, but you cannot reach the soap pump. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, the chime rings for hand washing, but you cannot reach the soap pump. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The chime rings for hand washing, but you cannot reach the soap pump. What do you do? One step at a time: I show one, then you try one.",
+    "The chime rings for hand washing, but you cannot reach the soap pump. What do you do? Point to it or say one word.",
+    "The chime rings for hand washing, but you cannot reach the soap pump. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, the chime rings for hand washing, but you cannot reach the soap pump. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-reteach", title: "Recognize a cue to begin: another way in",
@@ -936,10 +936,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-start-on-signal","steps"],
     prompt: "Let's practice noticing with our ears and eyes before anything else. Close your eyes and listen. Ding. Did you hear it? Open your eyes and put your hand on your heart, that means I heard the cue. Now look at the puzzle. Face-down pieces. The first step is to turn one over. Just one. Do it. You started. We will try again: this time watch for the green card. Card up. Hand on heart. Turn one piece. We will do a shoulder tap next. Now you show me the first step when the chime rings.",
   }, [
-    "Let's practice noticing with our ears and eyes before anything else. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice noticing with our ears and eyes before anything else. Watch and listen; point to what I name.",
-    "Let's practice noticing with our ears and eyes before anything else. Watch the picture; point to or look at what I name.",
-    "show it with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice noticing with our ears and eyes before anything else. Close your eyes and listen. Ding. Did you hear it? Open your eyes and put your hand on your heart, that means I heard the cue. Now look at the puzzle. Face-down pieces. The first step is to turn one over. Just one. Do it. You started. We will try again: this time watch for the green card. Card up. Hand on heart. Turn one piece. We will do a shoulder tap next. Now you show me the first step when the chime rings. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice noticing with our ears and eyes before anything else. Close your eyes and listen. Ding. Did you hear it? Open your eyes and put your hand on your heart, that means I heard the cue. Now look at the puzzle. Face-down pieces. The first step is to turn one over. Just one. Do it. You started. We will try again: this time watch for the green card. Card up. Hand on heart. Turn one piece. We will do a shoulder tap next. Now you show me the first step when the chime rings. Watch and listen; point to what I name.",
+    "Let's practice noticing with our ears and eyes before anything else. Close your eyes and listen. Ding. Did you hear it? Open your eyes and put your hand on your heart, that means I heard the cue. Now look at the puzzle. Face-down pieces. The first step is to turn one over. Just one. Do it. You started. We will try again: this time watch for the green card. Card up. Hand on heart. Turn one piece. We will do a shoulder tap next. Now you show me the first step when the chime rings. Watch the picture; point to or look at what I name.",
+    "show it with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice noticing with our ears and eyes before anything else. Close your eyes and listen. Ding. Did you hear it? Open your eyes and put your hand on your heart, that means I heard the cue. Now look at the puzzle. Face-down pieces. The first step is to turn one over. Just one. Do it. You started. We will try again: this time watch for the green card. Card up. Hand on heart. Turn one piece. We will do a shoulder tap next. Now you show me the first step when the chime rings.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-transfer", title: "Recognize a cue to begin: in the lunchroom",
@@ -949,10 +949,10 @@ const activities: Activity[] = [
     prompt: "In the lunchroom the light flashes once. That is the cue to begin lunch. The first step is opening your lunchbox. What do you do when you see the flash?",
     choices: kChoices(["Start eating from someone else's lunch","Open your lunchbox, or tap the help card if the latch is stuck","Put your lunchbox in your backpack"], 1),
   }, [
-    "In the lunchroom the light flashes once. One step at a time: I show one, then you try one.",
-    "In the lunchroom the light flashes once. Point to it or say one word.",
-    "In the lunchroom the light flashes once. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, in the lunchroom the light flashes once. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the lunchroom the light flashes once. That is the cue to begin lunch. The first step is opening your lunchbox. What do you do when you see the flash? One step at a time: I show one, then you try one.",
+    "In the lunchroom the light flashes once. That is the cue to begin lunch. The first step is opening your lunchbox. What do you do when you see the flash? Point to it or say one word.",
+    "In the lunchroom the light flashes once. That is the cue to begin lunch. The first step is opening your lunchbox. What do you do when you see the flash? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, in the lunchroom the light flashes once. That is the cue to begin lunch. The first step is opening your lunchbox. What do you do when you see the flash? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-start-on-signal-show", title: "Recognize a cue to begin: show what you know",
@@ -962,10 +962,10 @@ const activities: Activity[] = [
     choices: kChoices(["Turn one piece face up, or ask for help if you are stuck","Wait for a second and third cue","Count the pieces out loud"], 0),
     rubric: kRubric("recognized a visual, audible or tactile start cue and began the first step of a familiar task or requested help", "Does not look up or move toward the task when the cue is given, even after it is repeated.", "Begins the first step after the adult names the cue or asks what comes first.", "Notices the cue, begins the first step or taps the help card on their own, in their own time, with no deadline."),
   }, [
-    "I will give one of our start cues for the puzzle. One step at a time: I show one, then you try one.",
-    "I will give one of our start cues for the puzzle. Point to it or say one word.",
-    "I will give one of our start cues for the puzzle. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, i will give one of our start cues for the puzzle. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will give one of our start cues for the puzzle. Show me what you do. What is the right response to the cue? One step at a time: I show one, then you try one.",
+    "I will give one of our start cues for the puzzle. Show me what you do. What is the right response to the cue? Point to it or say one word.",
+    "I will give one of our start cues for the puzzle. Show me what you do. What is the right response to the cue? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a chime, the green go card, a gentle shoulder tap and a four-piece puzzle on the table, i will give one of our start cues for the puzzle. Show me what you do. What is the right response to the cue? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-instruction", title: "Notice a new sorting cue: watch and listen",
@@ -973,10 +973,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-switch-sort-rule","steps"],
     prompt: "Sometimes the sorting rule changes, and we have to notice. On the table there is a cue card. When the card shows a paint splash, we sort by color: red shapes in this bowl, blue shapes in that bowl. I pick up a red circle. Red, so it goes in the red bowl. Now watch, I flip the cue card. It shows a circle and a square. That means a new rule: sort by shape. Circles in this bowl, squares in that bowl. I pick up a red square. It used to go in the red bowl, but now I look at its shape. Square, so it goes in the square bowl. The card tells us the rule, not the last thing we did.",
   }, [
-    "Sometimes the sorting rule changes, and we have to notice. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes the sorting rule changes, and we have to notice. Watch and listen; point to what I name.",
-    "Sometimes the sorting rule changes, and we have to notice. Watch the picture; point to or look at what I name.",
-    "show it with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes the sorting rule changes, and we have to notice. On the table there is a cue card. When the card shows a paint splash, we sort by color: red shapes in this bowl, blue shapes in that bowl. I pick up a red circle. Red, so it goes in the red bowl. Now watch, I flip the cue card. It shows a circle and a square. That means a new rule: sort by shape. Circles in this bowl, squares in that bowl. I pick up a red square. It used to go in the red bowl, but now I look at its shape. Square, so it goes in the square bowl. The card tells us the rule, not the last thing we did. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes the sorting rule changes, and we have to notice. On the table there is a cue card. When the card shows a paint splash, we sort by color: red shapes in this bowl, blue shapes in that bowl. I pick up a red circle. Red, so it goes in the red bowl. Now watch, I flip the cue card. It shows a circle and a square. That means a new rule: sort by shape. Circles in this bowl, squares in that bowl. I pick up a red square. It used to go in the red bowl, but now I look at its shape. Square, so it goes in the square bowl. The card tells us the rule, not the last thing we did. Watch and listen; point to what I name.",
+    "Sometimes the sorting rule changes, and we have to notice. On the table there is a cue card. When the card shows a paint splash, we sort by color: red shapes in this bowl, blue shapes in that bowl. I pick up a red circle. Red, so it goes in the red bowl. Now watch, I flip the cue card. It shows a circle and a square. That means a new rule: sort by shape. Circles in this bowl, squares in that bowl. I pick up a red square. It used to go in the red bowl, but now I look at its shape. Square, so it goes in the square bowl. The card tells us the rule, not the last thing we did. Watch the picture; point to or look at what I name.",
+    "show it with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes the sorting rule changes, and we have to notice. On the table there is a cue card. When the card shows a paint splash, we sort by color: red shapes in this bowl, blue shapes in that bowl. I pick up a red circle. Red, so it goes in the red bowl. Now watch, I flip the cue card. It shows a circle and a square. That means a new rule: sort by shape. Circles in this bowl, squares in that bowl. I pick up a red square. It used to go in the red bowl, but now I look at its shape. Square, so it goes in the square bowl. The card tells us the rule, not the last thing we did.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-guided", title: "Notice a new sorting cue: try it together",
@@ -985,10 +985,10 @@ const activities: Activity[] = [
     prompt: "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. Hint: Look at the card first. Is it asking for color or shape now?.",
     choices: kChoices(["The circle bowl","The blue bowl","The red bowl"], 0),
   }, [
-    "The card shows the paint splash, so we are sorting by color. One step at a time: I show one, then you try one.",
-    "The card shows the paint splash, so we are sorting by color. Point to it or say one word.",
-    "The card shows the paint splash, so we are sorting by color. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, the card shows the paint splash, so we are sorting by color. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. One step at a time: I show one, then you try one.",
+    "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. Point to it or say one word.",
+    "The card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, the card shows the paint splash, so we are sorting by color. Now I flip the card to the shape picture. Here is a blue circle. Tap the bowl it goes in. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-independent", title: "Notice a new sorting cue: your turn",
@@ -997,10 +997,10 @@ const activities: Activity[] = [
     prompt: "The card has just flipped to the shape rule. You already put two circles in the circle bowl. Next comes a red square. Where does it go?",
     choices: kChoices(["The red bowl, because it is red","The circle bowl, because the last ones went there","The square bowl, because the card says shape"], 2),
   }, [
-    "The card has just flipped to the shape rule. One step at a time: I show one, then you try one.",
-    "The card has just flipped to the shape rule. Point to it or say one word.",
-    "The card has just flipped to the shape rule. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, the card has just flipped to the shape rule. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The card has just flipped to the shape rule. You already put two circles in the circle bowl. Next comes a red square. Where does it go? One step at a time: I show one, then you try one.",
+    "The card has just flipped to the shape rule. You already put two circles in the circle bowl. Next comes a red square. Where does it go? Point to it or say one word.",
+    "The card has just flipped to the shape rule. You already put two circles in the circle bowl. Next comes a red square. Where does it go? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, the card has just flipped to the shape rule. You already put two circles in the circle bowl. Next comes a red square. Where does it go? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-match", title: "Notice a new sorting cue: match them up",
@@ -1026,10 +1026,10 @@ const activities: Activity[] = [
     prompt: "The card shows the paint splash again, the color rule. Your friend puts a blue square in the square bowl. Which bowl does the card say it should go in?",
     choices: kChoices(["The blue bowl","The square bowl","The circle bowl"], 0),
   }, [
-    "The card shows the paint splash again, the color rule. One step at a time: I show one, then you try one.",
-    "The card shows the paint splash again, the color rule. Point to it or say one word.",
-    "The card shows the paint splash again, the color rule. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, the card shows the paint splash again, the color rule. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The card shows the paint splash again, the color rule. Your friend puts a blue square in the square bowl. Which bowl does the card say it should go in? One step at a time: I show one, then you try one.",
+    "The card shows the paint splash again, the color rule. Your friend puts a blue square in the square bowl. Which bowl does the card say it should go in? Point to it or say one word.",
+    "The card shows the paint splash again, the color rule. Your friend puts a blue square in the square bowl. Which bowl does the card say it should go in? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, the card shows the paint splash again, the color rule. Your friend puts a blue square in the square bowl. Which bowl does the card say it should go in? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-reteach", title: "Notice a new sorting cue: another way in",
@@ -1037,10 +1037,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-switch-sort-rule","steps"],
     prompt: "Let's say the rule out loud every time we pick up a shape. Look at the card. Paint splash. Say color. Pick up a shape and say its color: blue. Blue bowl. Again: card, color, red, red bowl. Now I flip the card. Look at it. Circle and square. Say shape. Pick up a shape and say its shape: square. Square bowl. The word we say first is always the card word, then the piece. Card, then piece. Now you pick up the next one and say the card word first.",
   }, [
-    "Let's say the rule out loud every time we pick up a shape. One idea at a time: I show one example, then we look at it again together.",
-    "Let's say the rule out loud every time we pick up a shape. Watch and listen; point to what I name.",
-    "Let's say the rule out loud every time we pick up a shape. Watch the picture; point to or look at what I name.",
-    "show it with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's say the rule out loud every time we pick up a shape. Look at the card. Paint splash. Say color. Pick up a shape and say its color: blue. Blue bowl. Again: card, color, red, red bowl. Now I flip the card. Look at it. Circle and square. Say shape. Pick up a shape and say its shape: square. Square bowl. The word we say first is always the card word, then the piece. Card, then piece. Now you pick up the next one and say the card word first. One idea at a time: I show one example, then we look at it again together.",
+    "Let's say the rule out loud every time we pick up a shape. Look at the card. Paint splash. Say color. Pick up a shape and say its color: blue. Blue bowl. Again: card, color, red, red bowl. Now I flip the card. Look at it. Circle and square. Say shape. Pick up a shape and say its shape: square. Square bowl. The word we say first is always the card word, then the piece. Card, then piece. Now you pick up the next one and say the card word first. Watch and listen; point to what I name.",
+    "Let's say the rule out loud every time we pick up a shape. Look at the card. Paint splash. Say color. Pick up a shape and say its color: blue. Blue bowl. Again: card, color, red, red bowl. Now I flip the card. Look at it. Circle and square. Say shape. Pick up a shape and say its shape: square. Square bowl. The word we say first is always the card word, then the piece. Card, then piece. Now you pick up the next one and say the card word first. Watch the picture; point to or look at what I name.",
+    "show it with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's say the rule out loud every time we pick up a shape. Look at the card. Paint splash. Say color. Pick up a shape and say its color: blue. Blue bowl. Again: card, color, red, red bowl. Now I flip the card. Look at it. Circle and square. Say shape. Pick up a shape and say its shape: square. Square bowl. The word we say first is always the card word, then the piece. Card, then piece. Now you pick up the next one and say the card word first.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-transfer", title: "Notice a new sorting cue: with the toy animals",
@@ -1050,10 +1050,10 @@ const activities: Activity[] = [
     prompt: "With the toy animals the card first shows a size cue, big and small bowls. Then it flips to a legs cue: two legs and four legs. A small cow comes next. Where does it go after the flip?",
     choices: kChoices(["The small bowl","The four-legs bowl","The two-legs bowl"], 1),
   }, [
-    "With the toy animals the card first shows a size cue, big and small bowls. One step at a time: I show one, then you try one.",
-    "With the toy animals the card first shows a size cue, big and small bowls. Point to it or say one word.",
-    "With the toy animals the card first shows a size cue, big and small bowls. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, with the toy animals the card first shows a size cue, big and small bowls. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "With the toy animals the card first shows a size cue, big and small bowls. Then it flips to a legs cue: two legs and four legs. A small cow comes next. Where does it go after the flip? One step at a time: I show one, then you try one.",
+    "With the toy animals the card first shows a size cue, big and small bowls. Then it flips to a legs cue: two legs and four legs. A small cow comes next. Where does it go after the flip? Point to it or say one word.",
+    "With the toy animals the card first shows a size cue, big and small bowls. Then it flips to a legs cue: two legs and four legs. A small cow comes next. Where does it go after the flip? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, with the toy animals the card first shows a size cue, big and small bowls. Then it flips to a legs cue: two legs and four legs. A small cow comes next. Where does it go after the flip? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-switch-sort-rule-show", title: "Notice a new sorting cue: show what you know",
@@ -1063,10 +1063,10 @@ const activities: Activity[] = [
     choices: kChoices(["The next three shapes go in bowls by color","The next three shapes go in bowls by shape","The next three shapes go back in the pile"], 1),
     rubric: kRubric("began grouping shapes by one visible cue and placed three objects by a replacement cue after the card changed", "Keeps placing shapes by the first rule after the card changes, or sorts without looking at the card.", "Switches to the new rule for the second or third shape, or after the adult taps the new card.", "Looks at the new card and places all three shapes by the new rule without a reminder, or directs a partner to do so."),
   }, [
-    "Sort three shapes by the color card. One step at a time: I show one, then you try one.",
-    "Sort three shapes by the color card. Point to it or say one word.",
-    "Sort three shapes by the color card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, sort three shapes by the color card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Sort three shapes by the color card. Then I flip to the shape card and hand you three more. Which placement shows you noticed the new card? One step at a time: I show one, then you try one.",
+    "Sort three shapes by the color card. Then I flip to the shape card and hand you three more. Which placement shows you noticed the new card? Point to it or say one word.",
+    "Sort three shapes by the color card. Then I flip to the shape card and hand you three more. Which placement shows you noticed the new card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real red and blue circles and squares, two sorting bowls, the color cue card and the shape cue card on the table, sort three shapes by the color card. Then I flip to the shape card and hand you three more. Which placement shows you noticed the new card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-instruction", title: "Find another workable option: watch and listen",
@@ -1074,10 +1074,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-take-backup-choice","steps"],
     prompt: "Sometimes the tool we want is being used or is missing, and we can find another one that works. At the paint station I want the fat brush, but a friend has it. Instead of stopping, I look at two other tools on the tray: a sponge and a cotton swab. I pick each one up and look. Can it carry paint? Yes, both can. I pick the sponge, dip it, and press it on my paper. It makes a soft square. It is not the brush, but my painting is still happening. If I need a breath first, I can tap the pause card, and that is okay too.",
   }, [
-    "Sometimes the tool we want is being used or is missing, and we can find another one that works. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes the tool we want is being used or is missing, and we can find another one that works. Watch and listen; point to what I name.",
-    "Sometimes the tool we want is being used or is missing, and we can find another one that works. Watch the picture; point to or look at what I name.",
-    "show it with the real the paint station with the brush tray, a sponge and a cotton swab while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes the tool we want is being used or is missing, and we can find another one that works. At the paint station I want the fat brush, but a friend has it. Instead of stopping, I look at two other tools on the tray: a sponge and a cotton swab. I pick each one up and look. Can it carry paint? Yes, both can. I pick the sponge, dip it, and press it on my paper. It makes a soft square. It is not the brush, but my painting is still happening. If I need a breath first, I can tap the pause card, and that is okay too. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes the tool we want is being used or is missing, and we can find another one that works. At the paint station I want the fat brush, but a friend has it. Instead of stopping, I look at two other tools on the tray: a sponge and a cotton swab. I pick each one up and look. Can it carry paint? Yes, both can. I pick the sponge, dip it, and press it on my paper. It makes a soft square. It is not the brush, but my painting is still happening. If I need a breath first, I can tap the pause card, and that is okay too. Watch and listen; point to what I name.",
+    "Sometimes the tool we want is being used or is missing, and we can find another one that works. At the paint station I want the fat brush, but a friend has it. Instead of stopping, I look at two other tools on the tray: a sponge and a cotton swab. I pick each one up and look. Can it carry paint? Yes, both can. I pick the sponge, dip it, and press it on my paper. It makes a soft square. It is not the brush, but my painting is still happening. If I need a breath first, I can tap the pause card, and that is okay too. Watch the picture; point to or look at what I name.",
+    "show it with the real the paint station with the brush tray, a sponge and a cotton swab while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes the tool we want is being used or is missing, and we can find another one that works. At the paint station I want the fat brush, but a friend has it. Instead of stopping, I look at two other tools on the tray: a sponge and a cotton swab. I pick each one up and look. Can it carry paint? Yes, both can. I pick the sponge, dip it, and press it on my paper. It makes a soft square. It is not the brush, but my painting is still happening. If I need a breath first, I can tap the pause card, and that is okay too.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-guided", title: "Find another workable option: try it together",
@@ -1086,10 +1086,10 @@ const activities: Activity[] = [
     prompt: "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. Hint: Which thing can soak up paint and press it onto the paper?.",
     choices: kChoices(["The sponge","The empty paint cup","The paper towel"], 0),
   }, [
-    "You want the fat brush and it is not on the tray. One step at a time: I show one, then you try one.",
-    "You want the fat brush and it is not on the tray. Point to it or say one word.",
-    "You want the fat brush and it is not on the tray. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, you want the fat brush and it is not on the tray. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. One step at a time: I show one, then you try one.",
+    "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. Point to it or say one word.",
+    "You want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, you want the fat brush and it is not on the tray. Two tools are there: a sponge and a cotton swab. Tap a tool that can put paint on your paper. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-independent", title: "Find another workable option: your turn",
@@ -1098,10 +1098,10 @@ const activities: Activity[] = [
     prompt: "At the block corner the long blue block you want is at the bottom of someone's tower. Two blocks are free: a long red block and a long yellow block. Which can take the blue block's place as the bridge?",
     choices: kChoices(["A tiny cube","The long red block or the long yellow block","Nothing, the bridge must wait"], 1),
   }, [
-    "At the block corner the long blue block you want is at the bottom of someone's tower. One step at a time: I show one, then you try one.",
-    "At the block corner the long blue block you want is at the bottom of someone's tower. Point to it or say one word.",
-    "At the block corner the long blue block you want is at the bottom of someone's tower. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, at the block corner the long blue block you want is at the bottom of someone's tower. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the block corner the long blue block you want is at the bottom of someone's tower. Two blocks are free: a long red block and a long yellow block. Which can take the blue block's place as the bridge? One step at a time: I show one, then you try one.",
+    "At the block corner the long blue block you want is at the bottom of someone's tower. Two blocks are free: a long red block and a long yellow block. Which can take the blue block's place as the bridge? Point to it or say one word.",
+    "At the block corner the long blue block you want is at the bottom of someone's tower. Two blocks are free: a long red block and a long yellow block. Which can take the blue block's place as the bridge? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, at the block corner the long blue block you want is at the bottom of someone's tower. Two blocks are free: a long red block and a long yellow block. Which can take the blue block's place as the bridge? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-match", title: "Find another workable option: match them up",
@@ -1127,10 +1127,10 @@ const activities: Activity[] = [
     prompt: "You want the purple marker and it is dry. On the table are a purple crayon, a purple pencil and a green marker. You want purple. Which two are good backups to look at?",
     choices: kChoices(["The green marker and the purple crayon","The purple crayon and the purple pencil","The green marker only"], 1),
   }, [
-    "You want the purple marker and it is dry. One step at a time: I show one, then you try one.",
-    "You want the purple marker and it is dry. Point to it or say one word.",
-    "You want the purple marker and it is dry. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, you want the purple marker and it is dry. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You want the purple marker and it is dry. On the table are a purple crayon, a purple pencil and a green marker. You want purple. Which two are good backups to look at? One step at a time: I show one, then you try one.",
+    "You want the purple marker and it is dry. On the table are a purple crayon, a purple pencil and a green marker. You want purple. Which two are good backups to look at? Point to it or say one word.",
+    "You want the purple marker and it is dry. On the table are a purple crayon, a purple pencil and a green marker. You want purple. Which two are good backups to look at? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, you want the purple marker and it is dry. On the table are a purple crayon, a purple pencil and a green marker. You want purple. Which two are good backups to look at? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-reteach", title: "Find another workable option: another way in",
@@ -1138,10 +1138,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-take-backup-choice","steps"],
     prompt: "Let's hold each backup and try it on scrap paper before we choose. Here is the sponge. Dip the corner. Press. Look at the mark. Here is the cotton swab. Dip. Dab. Look at its mark. Two marks, two tools that both work. Which mark do you like more? Point to it. That is your choice. Pick it up and use it on your real paper. If you feel stuck, tap the pause card and we sit for a moment, then look again. Now you dip the one you pointed to.",
   }, [
-    "Let's hold each backup and try it on scrap paper before we choose. One idea at a time: I show one example, then we look at it again together.",
-    "Let's hold each backup and try it on scrap paper before we choose. Watch and listen; point to what I name.",
-    "Let's hold each backup and try it on scrap paper before we choose. Watch the picture; point to or look at what I name.",
-    "show it with the real the paint station with the brush tray, a sponge and a cotton swab while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's hold each backup and try it on scrap paper before we choose. Here is the sponge. Dip the corner. Press. Look at the mark. Here is the cotton swab. Dip. Dab. Look at its mark. Two marks, two tools that both work. Which mark do you like more? Point to it. That is your choice. Pick it up and use it on your real paper. If you feel stuck, tap the pause card and we sit for a moment, then look again. Now you dip the one you pointed to. One idea at a time: I show one example, then we look at it again together.",
+    "Let's hold each backup and try it on scrap paper before we choose. Here is the sponge. Dip the corner. Press. Look at the mark. Here is the cotton swab. Dip. Dab. Look at its mark. Two marks, two tools that both work. Which mark do you like more? Point to it. That is your choice. Pick it up and use it on your real paper. If you feel stuck, tap the pause card and we sit for a moment, then look again. Now you dip the one you pointed to. Watch and listen; point to what I name.",
+    "Let's hold each backup and try it on scrap paper before we choose. Here is the sponge. Dip the corner. Press. Look at the mark. Here is the cotton swab. Dip. Dab. Look at its mark. Two marks, two tools that both work. Which mark do you like more? Point to it. That is your choice. Pick it up and use it on your real paper. If you feel stuck, tap the pause card and we sit for a moment, then look again. Now you dip the one you pointed to. Watch the picture; point to or look at what I name.",
+    "show it with the real the paint station with the brush tray, a sponge and a cotton swab while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's hold each backup and try it on scrap paper before we choose. Here is the sponge. Dip the corner. Press. Look at the mark. Here is the cotton swab. Dip. Dab. Look at its mark. Two marks, two tools that both work. Which mark do you like more? Point to it. That is your choice. Pick it up and use it on your real paper. If you feel stuck, tap the pause card and we sit for a moment, then look again. Now you dip the one you pointed to.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-transfer", title: "Find another workable option: in the dress-up corner",
@@ -1151,10 +1151,10 @@ const activities: Activity[] = [
     prompt: "In the dress-up corner the firefighter hat you want is on another child's head. Two hats are on the hook: a hard hat and a chef hat. What do you do to keep playing?",
     choices: kChoices(["Pull the firefighter hat off your friend","Look at both hats on the hook, pick one, and put it on","Sit down and stop playing"], 1),
   }, [
-    "In the dress-up corner the firefighter hat you want is on another child's head. One step at a time: I show one, then you try one.",
-    "In the dress-up corner the firefighter hat you want is on another child's head. Point to it or say one word.",
-    "In the dress-up corner the firefighter hat you want is on another child's head. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, in the dress-up corner the firefighter hat you want is on another child's head. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the dress-up corner the firefighter hat you want is on another child's head. Two hats are on the hook: a hard hat and a chef hat. What do you do to keep playing? One step at a time: I show one, then you try one.",
+    "In the dress-up corner the firefighter hat you want is on another child's head. Two hats are on the hook: a hard hat and a chef hat. What do you do to keep playing? Point to it or say one word.",
+    "In the dress-up corner the firefighter hat you want is on another child's head. Two hats are on the hook: a hard hat and a chef hat. What do you do to keep playing? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, in the dress-up corner the firefighter hat you want is on another child's head. Two hats are on the hook: a hard hat and a chef hat. What do you do to keep playing? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-take-backup-choice-show", title: "Find another workable option: show what you know",
@@ -1164,10 +1164,10 @@ const activities: Activity[] = [
     choices: kChoices(["Look at both tools, point to one, and try it","Wait until the favorite tool is free","Use nothing and watch"], 0),
     rubric: kRubric("inspected two suitable alternatives when a preferred tool was unavailable, selected one and tried it", "Stops the activity or keeps reaching for the unavailable tool without looking at the other tools.", "Picks a backup after the adult hands both alternatives over and asks which one.", "Looks at both alternatives, points to or signs for one and uses it on their own, or asks for a pause and then chooses."),
   }, [
-    "Your favorite tool for this activity is not available today. One step at a time: I show one, then you try one.",
-    "Your favorite tool for this activity is not available today. Point to it or say one word.",
-    "Your favorite tool for this activity is not available today. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, your favorite tool for this activity is not available today. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your favorite tool for this activity is not available today. Two other tools are on the tray. Show me what you do. Which is the move we practiced? One step at a time: I show one, then you try one.",
+    "Your favorite tool for this activity is not available today. Two other tools are on the tray. Show me what you do. Which is the move we practiced? Point to it or say one word.",
+    "Your favorite tool for this activity is not available today. Two other tools are on the tray. Show me what you do. Which is the move we practiced? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the paint station with the brush tray, a sponge and a cotton swab on the table, your favorite tool for this activity is not available today. Two other tools are on the tray. Show me what you do. Which is the move we practiced? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-instruction", title: "Compare work with two clear checks: watch and listen",
@@ -1175,10 +1175,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-two-item-work-check","steps"],
     prompt: "When our work is done, we check it against a short list. This house drawing has a two-picture checklist beside it: one picture of a door, one picture of a window. I look at the first picture, door, then I search my drawing. There it is, a door at the bottom. I touch it and touch the door picture. Check. Now the window picture. I search the house. No window anywhere. That part is missing. I pick up the crayon and draw a square window. Now I touch the window picture and the window in my drawing. Both things on the list are there.",
   }, [
-    "When our work is done, we check it against a short list. One idea at a time: I show one example, then we look at it again together.",
-    "When our work is done, we check it against a short list. Watch and listen; point to what I name.",
-    "When our work is done, we check it against a short list. Watch the picture; point to or look at what I name.",
-    "show it with the real a crayon drawing of a house and the two-picture checklist (door and window) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When our work is done, we check it against a short list. This house drawing has a two-picture checklist beside it: one picture of a door, one picture of a window. I look at the first picture, door, then I search my drawing. There it is, a door at the bottom. I touch it and touch the door picture. Check. Now the window picture. I search the house. No window anywhere. That part is missing. I pick up the crayon and draw a square window. Now I touch the window picture and the window in my drawing. Both things on the list are there. One idea at a time: I show one example, then we look at it again together.",
+    "When our work is done, we check it against a short list. This house drawing has a two-picture checklist beside it: one picture of a door, one picture of a window. I look at the first picture, door, then I search my drawing. There it is, a door at the bottom. I touch it and touch the door picture. Check. Now the window picture. I search the house. No window anywhere. That part is missing. I pick up the crayon and draw a square window. Now I touch the window picture and the window in my drawing. Both things on the list are there. Watch and listen; point to what I name.",
+    "When our work is done, we check it against a short list. This house drawing has a two-picture checklist beside it: one picture of a door, one picture of a window. I look at the first picture, door, then I search my drawing. There it is, a door at the bottom. I touch it and touch the door picture. Check. Now the window picture. I search the house. No window anywhere. That part is missing. I pick up the crayon and draw a square window. Now I touch the window picture and the window in my drawing. Both things on the list are there. Watch the picture; point to or look at what I name.",
+    "show it with the real a crayon drawing of a house and the two-picture checklist (door and window) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When our work is done, we check it against a short list. This house drawing has a two-picture checklist beside it: one picture of a door, one picture of a window. I look at the first picture, door, then I search my drawing. There it is, a door at the bottom. I touch it and touch the door picture. Check. Now the window picture. I search the house. No window anywhere. That part is missing. I pick up the crayon and draw a square window. Now I touch the window picture and the window in my drawing. Both things on the list are there.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-guided", title: "Compare work with two clear checks: try it together",
@@ -1187,10 +1187,10 @@ const activities: Activity[] = [
     prompt: "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. The drawing has a sail but no flag. Tap the part that is missing. Hint: Touch each checklist picture, then look for it in the boat.",
     choices: kChoices(["The sail","The flag","The water"], 1),
   }, [
-    "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. One step at a time: I show one, then you try one.",
-    "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. Point to it or say one word.",
-    "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, here is a drawing of a boat with a checklist of two pictures: a sail and a flag. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. The drawing has a sail but no flag. Tap the part that is missing. One step at a time: I show one, then you try one.",
+    "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. The drawing has a sail but no flag. Tap the part that is missing. Point to it or say one word.",
+    "Here is a drawing of a boat with a checklist of two pictures: a sail and a flag. The drawing has a sail but no flag. Tap the part that is missing. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, here is a drawing of a boat with a checklist of two pictures: a sail and a flag. The drawing has a sail but no flag. Tap the part that is missing. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-independent", title: "Compare work with two clear checks: your turn",
@@ -1199,10 +1199,10 @@ const activities: Activity[] = [
     prompt: "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Your tower has a roof but the bottom is solid blocks all the way across. What do you add?",
     choices: kChoices(["Take out a bottom block to make a door opening","Add another roof block","Knock the tower down and start over"], 0),
   }, [
-    "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. One step at a time: I show one, then you try one.",
-    "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Point to it or say one word.",
-    "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, the checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Your tower has a roof but the bottom is solid blocks all the way across. What do you add? One step at a time: I show one, then you try one.",
+    "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Your tower has a roof but the bottom is solid blocks all the way across. What do you add? Point to it or say one word.",
+    "The checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Your tower has a roof but the bottom is solid blocks all the way across. What do you add? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, the checklist for your block tower shows two pictures: a door opening at the bottom and a roof block on top. Your tower has a roof but the bottom is solid blocks all the way across. What do you add? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-match", title: "Compare work with two clear checks: match them up",
@@ -1227,10 +1227,10 @@ const activities: Activity[] = [
     prompt: "Your face drawing has a checklist with two pictures: two eyes and a mouth. The drawing shows one eye and a mouth. What does the checklist help you notice?",
     choices: kChoices(["The mouth is missing","One eye is missing","The drawing needs ears"], 1),
   }, [
-    "Your face drawing has a checklist with two pictures: two eyes and a mouth. One step at a time: I show one, then you try one.",
-    "Your face drawing has a checklist with two pictures: two eyes and a mouth. Point to it or say one word.",
-    "Your face drawing has a checklist with two pictures: two eyes and a mouth. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, your face drawing has a checklist with two pictures: two eyes and a mouth. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your face drawing has a checklist with two pictures: two eyes and a mouth. The drawing shows one eye and a mouth. What does the checklist help you notice? One step at a time: I show one, then you try one.",
+    "Your face drawing has a checklist with two pictures: two eyes and a mouth. The drawing shows one eye and a mouth. What does the checklist help you notice? Point to it or say one word.",
+    "Your face drawing has a checklist with two pictures: two eyes and a mouth. The drawing shows one eye and a mouth. What does the checklist help you notice? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, your face drawing has a checklist with two pictures: two eyes and a mouth. The drawing shows one eye and a mouth. What does the checklist help you notice? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-reteach", title: "Compare work with two clear checks: another way in",
@@ -1238,10 +1238,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-two-item-work-check","steps"],
     prompt: "Let's check with one hand on the list and one hand on the work. Left hand on the door picture. Right hand hunts across the drawing for a door. Found one? Both hands tap twice. Left hand slides down to the window picture. Right hand hunts. Hunting, hunting, no window. That is the missing part. Right hand picks up a crayon and makes a square on the wall. Now right hand finds the window and both hands tap twice. Two pictures, two taps each. Now you check the window picture again.",
   }, [
-    "Let's check with one hand on the list and one hand on the work. One idea at a time: I show one example, then we look at it again together.",
-    "Let's check with one hand on the list and one hand on the work. Watch and listen; point to what I name.",
-    "Let's check with one hand on the list and one hand on the work. Watch the picture; point to or look at what I name.",
-    "show it with the real a crayon drawing of a house and the two-picture checklist (door and window) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's check with one hand on the list and one hand on the work. Left hand on the door picture. Right hand hunts across the drawing for a door. Found one? Both hands tap twice. Left hand slides down to the window picture. Right hand hunts. Hunting, hunting, no window. That is the missing part. Right hand picks up a crayon and makes a square on the wall. Now right hand finds the window and both hands tap twice. Two pictures, two taps each. Now you check the window picture again. One idea at a time: I show one example, then we look at it again together.",
+    "Let's check with one hand on the list and one hand on the work. Left hand on the door picture. Right hand hunts across the drawing for a door. Found one? Both hands tap twice. Left hand slides down to the window picture. Right hand hunts. Hunting, hunting, no window. That is the missing part. Right hand picks up a crayon and makes a square on the wall. Now right hand finds the window and both hands tap twice. Two pictures, two taps each. Now you check the window picture again. Watch and listen; point to what I name.",
+    "Let's check with one hand on the list and one hand on the work. Left hand on the door picture. Right hand hunts across the drawing for a door. Found one? Both hands tap twice. Left hand slides down to the window picture. Right hand hunts. Hunting, hunting, no window. That is the missing part. Right hand picks up a crayon and makes a square on the wall. Now right hand finds the window and both hands tap twice. Two pictures, two taps each. Now you check the window picture again. Watch the picture; point to or look at what I name.",
+    "show it with the real a crayon drawing of a house and the two-picture checklist (door and window) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's check with one hand on the list and one hand on the work. Left hand on the door picture. Right hand hunts across the drawing for a door. Found one? Both hands tap twice. Left hand slides down to the window picture. Right hand hunts. Hunting, hunting, no window. That is the missing part. Right hand picks up a crayon and makes a square on the wall. Now right hand finds the window and both hands tap twice. Two pictures, two taps each. Now you check the window picture again.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-transfer", title: "Compare work with two clear checks: in the play kitchen",
@@ -1251,10 +1251,10 @@ const activities: Activity[] = [
     prompt: "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. The place has a plate and a spoon but no cup. What is the correction?",
     choices: kChoices(["Take away the spoon","Add a cup","Add a second plate"], 1),
   }, [
-    "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. One step at a time: I show one, then you try one.",
-    "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. Point to it or say one word.",
-    "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, in the play kitchen you set a place at the table, and the checklist shows a plate and a cup. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. The place has a plate and a spoon but no cup. What is the correction? One step at a time: I show one, then you try one.",
+    "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. The place has a plate and a spoon but no cup. What is the correction? Point to it or say one word.",
+    "In the play kitchen you set a place at the table, and the checklist shows a plate and a cup. The place has a plate and a spoon but no cup. What is the correction? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, in the play kitchen you set a place at the table, and the checklist shows a plate and a cup. The place has a plate and a spoon but no cup. What is the correction? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-item-work-check-show", title: "Compare work with two clear checks: show what you know",
@@ -1264,10 +1264,10 @@ const activities: Activity[] = [
     choices: kChoices(["Add the missing part or tell me which part to add","Erase the part that is there","Put the checklist away"], 0),
     rubric: kRubric("pointed to evidence for each of two checklist requirements, found a deliberately missing part and added or directed the correction", "Says the work is done without touching the checklist, or does not find the missing part.", "Points to the part that is present and finds the missing part after the adult taps its checklist picture.", "Touches evidence for both pictures, finds the missing part alone and adds it or directs the adult to add it."),
   }, [
-    "Here is your finished drawing and its two-picture checklist. One step at a time: I show one, then you try one.",
-    "Here is your finished drawing and its two-picture checklist. Point to it or say one word.",
-    "Here is your finished drawing and its two-picture checklist. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, here is your finished drawing and its two-picture checklist. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is your finished drawing and its two-picture checklist. Check it. One part was left out on purpose. What do you do when you find it? One step at a time: I show one, then you try one.",
+    "Here is your finished drawing and its two-picture checklist. Check it. One part was left out on purpose. What do you do when you find it? Point to it or say one word.",
+    "Here is your finished drawing and its two-picture checklist. Check it. One part was left out on purpose. What do you do when you find it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a crayon drawing of a house and the two-picture checklist (door and window) on the table, here is your finished drawing and its two-picture checklist. Check it. One part was left out on purpose. What do you do when you find it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-instruction", title: "Remember a pair of actions: watch and listen",
@@ -1275,10 +1275,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-two-step-direction","steps"],
     prompt: "A two-step direction has a get part and a put part, and we keep both in our head. Listen: get the red cup and put it on the low shelf. I say it back to myself quietly, red cup, low shelf. First the get part: I walk to the table and pick up the red cup, not the blue bowl. Then the put part: I carry it to the low shelf and set it down. Both parts, in order. If the words slip away, I look at the two backup pictures by the door: a cup picture, then a shelf picture. The pictures hold the direction for me.",
   }, [
-    "A two-step direction has a get part and a put part, and we keep both in our head. One idea at a time: I show one example, then we look at it again together.",
-    "A two-step direction has a get part and a put part, and we keep both in our head. Watch and listen; point to what I name.",
-    "A two-step direction has a get part and a put part, and we keep both in our head. Watch the picture; point to or look at what I name.",
-    "show it with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A two-step direction has a get part and a put part, and we keep both in our head. Listen: get the red cup and put it on the low shelf. I say it back to myself quietly, red cup, low shelf. First the get part: I walk to the table and pick up the red cup, not the blue bowl. Then the put part: I carry it to the low shelf and set it down. Both parts, in order. If the words slip away, I look at the two backup pictures by the door: a cup picture, then a shelf picture. The pictures hold the direction for me. One idea at a time: I show one example, then we look at it again together.",
+    "A two-step direction has a get part and a put part, and we keep both in our head. Listen: get the red cup and put it on the low shelf. I say it back to myself quietly, red cup, low shelf. First the get part: I walk to the table and pick up the red cup, not the blue bowl. Then the put part: I carry it to the low shelf and set it down. Both parts, in order. If the words slip away, I look at the two backup pictures by the door: a cup picture, then a shelf picture. The pictures hold the direction for me. Watch and listen; point to what I name.",
+    "A two-step direction has a get part and a put part, and we keep both in our head. Listen: get the red cup and put it on the low shelf. I say it back to myself quietly, red cup, low shelf. First the get part: I walk to the table and pick up the red cup, not the blue bowl. Then the put part: I carry it to the low shelf and set it down. Both parts, in order. If the words slip away, I look at the two backup pictures by the door: a cup picture, then a shelf picture. The pictures hold the direction for me. Watch the picture; point to or look at what I name.",
+    "show it with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A two-step direction has a get part and a put part, and we keep both in our head. Listen: get the red cup and put it on the low shelf. I say it back to myself quietly, red cup, low shelf. First the get part: I walk to the table and pick up the red cup, not the blue bowl. Then the put part: I carry it to the low shelf and set it down. Both parts, in order. If the words slip away, I look at the two backup pictures by the door: a cup picture, then a shelf picture. The pictures hold the direction for me.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-guided", title: "Remember a pair of actions: try it together",
@@ -1287,10 +1287,10 @@ const activities: Activity[] = [
     prompt: "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. Hint: Say the direction again quietly. Where did the bowl go?.",
     choices: kChoices(["On the low shelf","In the sink basket","Back on the table"], 1),
   }, [
-    "The direction is: get the blue bowl and put it in the sink basket. One step at a time: I show one, then you try one.",
-    "The direction is: get the blue bowl and put it in the sink basket. Point to it or say one word.",
-    "The direction is: get the blue bowl and put it in the sink basket. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, the direction is: get the blue bowl and put it in the sink basket. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. One step at a time: I show one, then you try one.",
+    "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. Point to it or say one word.",
+    "The direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, the direction is: get the blue bowl and put it in the sink basket. You have picked up the blue bowl. Tap where it goes. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-independent", title: "Remember a pair of actions: your turn",
@@ -1299,10 +1299,10 @@ const activities: Activity[] = [
     prompt: "The direction is: get the sponge and put it by the sink. Which two backup pictures, in order, would hold this direction for you?",
     choices: kChoices(["Sponge, then sink","Cup, then shelf","Sink, then sponge"], 0),
   }, [
-    "The direction is: get the sponge and put it by the sink. One step at a time: I show one, then you try one.",
-    "The direction is: get the sponge and put it by the sink. Point to it or say one word.",
-    "The direction is: get the sponge and put it by the sink. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, the direction is: get the sponge and put it by the sink. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The direction is: get the sponge and put it by the sink. Which two backup pictures, in order, would hold this direction for you? One step at a time: I show one, then you try one.",
+    "The direction is: get the sponge and put it by the sink. Which two backup pictures, in order, would hold this direction for you? Point to it or say one word.",
+    "The direction is: get the sponge and put it by the sink. Which two backup pictures, in order, would hold this direction for you? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, the direction is: get the sponge and put it by the sink. Which two backup pictures, in order, would hold this direction for you? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-match", title: "Remember a pair of actions: match them up",
@@ -1328,10 +1328,10 @@ const activities: Activity[] = [
     prompt: "I say: get the toy frog and put it in the water tub. A friend picks up the frog and sets it on the chair. Which part did the friend not finish?",
     choices: kChoices(["The get part","The put part","Both parts"], 1),
   }, [
-    "I say: get the toy frog and put it in the water tub. One step at a time: I show one, then you try one.",
-    "I say: get the toy frog and put it in the water tub. Point to it or say one word.",
-    "I say: get the toy frog and put it in the water tub. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, i say: get the toy frog and put it in the water tub. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I say: get the toy frog and put it in the water tub. A friend picks up the frog and sets it on the chair. Which part did the friend not finish? One step at a time: I show one, then you try one.",
+    "I say: get the toy frog and put it in the water tub. A friend picks up the frog and sets it on the chair. Which part did the friend not finish? Point to it or say one word.",
+    "I say: get the toy frog and put it in the water tub. A friend picks up the frog and sets it on the chair. Which part did the friend not finish? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, i say: get the toy frog and put it in the water tub. A friend picks up the frog and sets it on the chair. Which part did the friend not finish? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-reteach", title: "Remember a pair of actions: another way in",
@@ -1339,10 +1339,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-two-step-direction","steps"],
     prompt: "Let's say it, show it, then do it. I say: get the red cup and put it on the shelf. Say it with me, cup, shelf. Point at the cup. Point at the shelf. Your finger just did the whole direction. Now your feet follow your finger. Walk to the cup, pick it up. Say cup. Walk to the shelf, set it down. Say shelf. If you forget halfway, stop and look at the two pictures by the door; the first picture is what you hold, the second is where it goes. Now you point to both places before you move.",
   }, [
-    "Let's say it, show it, then do it. One idea at a time: I show one example, then we look at it again together.",
-    "Let's say it, show it, then do it. Watch and listen; point to what I name.",
-    "Let's say it, show it, then do it. Watch the picture; point to or look at what I name.",
-    "show it with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's say it, show it, then do it. I say: get the red cup and put it on the shelf. Say it with me, cup, shelf. Point at the cup. Point at the shelf. Your finger just did the whole direction. Now your feet follow your finger. Walk to the cup, pick it up. Say cup. Walk to the shelf, set it down. Say shelf. If you forget halfway, stop and look at the two pictures by the door; the first picture is what you hold, the second is where it goes. Now you point to both places before you move. One idea at a time: I show one example, then we look at it again together.",
+    "Let's say it, show it, then do it. I say: get the red cup and put it on the shelf. Say it with me, cup, shelf. Point at the cup. Point at the shelf. Your finger just did the whole direction. Now your feet follow your finger. Walk to the cup, pick it up. Say cup. Walk to the shelf, set it down. Say shelf. If you forget halfway, stop and look at the two pictures by the door; the first picture is what you hold, the second is where it goes. Now you point to both places before you move. Watch and listen; point to what I name.",
+    "Let's say it, show it, then do it. I say: get the red cup and put it on the shelf. Say it with me, cup, shelf. Point at the cup. Point at the shelf. Your finger just did the whole direction. Now your feet follow your finger. Walk to the cup, pick it up. Say cup. Walk to the shelf, set it down. Say shelf. If you forget halfway, stop and look at the two pictures by the door; the first picture is what you hold, the second is where it goes. Now you point to both places before you move. Watch the picture; point to or look at what I name.",
+    "show it with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's say it, show it, then do it. I say: get the red cup and put it on the shelf. Say it with me, cup, shelf. Point at the cup. Point at the shelf. Your finger just did the whole direction. Now your feet follow your finger. Walk to the cup, pick it up. Say cup. Walk to the shelf, set it down. Say shelf. If you forget halfway, stop and look at the two pictures by the door; the first picture is what you hold, the second is where it goes. Now you point to both places before you move.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-transfer", title: "Remember a pair of actions: on the playground",
@@ -1352,10 +1352,10 @@ const activities: Activity[] = [
     prompt: "On the playground I say: get the yellow ball and put it in the ball bag by the fence. Which pair of actions is the whole direction, in order?",
     choices: kChoices(["Pick up the yellow ball, then drop it in the ball bag","Drop a ball in the bag, then pick up the yellow ball","Pick up the yellow ball, then put it on the slide"], 0),
   }, [
-    "On the playground I say: get the yellow ball and put it in the ball bag by the fence. One step at a time: I show one, then you try one.",
-    "On the playground I say: get the yellow ball and put it in the ball bag by the fence. Point to it or say one word.",
-    "On the playground I say: get the yellow ball and put it in the ball bag by the fence. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, on the playground I say: get the yellow ball and put it in the ball bag by the fence. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the playground I say: get the yellow ball and put it in the ball bag by the fence. Which pair of actions is the whole direction, in order? One step at a time: I show one, then you try one.",
+    "On the playground I say: get the yellow ball and put it in the ball bag by the fence. Which pair of actions is the whole direction, in order? Point to it or say one word.",
+    "On the playground I say: get the yellow ball and put it in the ball bag by the fence. Which pair of actions is the whole direction, in order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, on the playground I say: get the yellow ball and put it in the ball bag by the fence. Which pair of actions is the whole direction, in order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-two-step-direction-show", title: "Remember a pair of actions: show what you know",
@@ -1365,10 +1365,10 @@ const activities: Activity[] = [
     choices: kChoices(["The named object is in the named place","The object is still in your hand","A different object is in the named place"], 0),
     rubric: kRubric("completed or directed both actions of a collect-and-place direction in order after a single instruction", "Picks up a different object, or holds the right object without taking it anywhere.", "Completes both parts after a second telling or after looking at the two backup pictures with the adult.", "Collects the named object and places it in the named location in order, from one telling, using the backup pictures only if they choose to."),
   }, [
-    "Listen to one direction with a get part and a put part, then do it. One step at a time: I show one, then you try one.",
-    "Listen to one direction with a get part and a put part, then do it. Point to it or say one word.",
-    "Listen to one direction with a get part and a put part, then do it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, listen to one direction with a get part and a put part, then do it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Listen to one direction with a get part and a put part, then do it. What does finished look like? One step at a time: I show one, then you try one.",
+    "Listen to one direction with a get part and a put part, then do it. What does finished look like? Point to it or say one word.",
+    "Listen to one direction with a get part and a put part, then do it. What does finished look like? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a red cup, a blue bowl, the low shelf, the sink basket and two backup pictures on the table, listen to one direction with a get part and a put part, then do it. What does finished look like? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-instruction", title: "Use a timer as a check-in cue: watch and listen",
@@ -1376,10 +1376,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-work-until-timer-ends","steps"],
     prompt: "A timer is a helper that tells us when to stop and check in; it is not a contest. Today we agreed to string beads while the sand timer runs. I turn it over. Sand falls while I string. I do not need to go quickly; the sand falls the same no matter what I do. When the last sand drops, that is the signal. I stop and look at my string. I put a sticker on the tray to mark the beads I did. Then I pick a card: more, if I want to keep going; pause, if I want a rest; help, if a bead is stuck. All three cards are good choices, and I can always turn the timer again if I want more time.",
   }, [
-    "A timer is a helper that tells us when to stop and check in; it is not a contest. One idea at a time: I show one example, then we look at it again together.",
-    "A timer is a helper that tells us when to stop and check in; it is not a contest. Watch and listen; point to what I name.",
-    "A timer is a helper that tells us when to stop and check in; it is not a contest. Watch the picture; point to or look at what I name.",
-    "show it with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A timer is a helper that tells us when to stop and check in; it is not a contest. Today we agreed to string beads while the sand timer runs. I turn it over. Sand falls while I string. I do not need to go quickly; the sand falls the same no matter what I do. When the last sand drops, that is the signal. I stop and look at my string. I put a sticker on the tray to mark the beads I did. Then I pick a card: more, if I want to keep going; pause, if I want a rest; help, if a bead is stuck. All three cards are good choices, and I can always turn the timer again if I want more time. One idea at a time: I show one example, then we look at it again together.",
+    "A timer is a helper that tells us when to stop and check in; it is not a contest. Today we agreed to string beads while the sand timer runs. I turn it over. Sand falls while I string. I do not need to go quickly; the sand falls the same no matter what I do. When the last sand drops, that is the signal. I stop and look at my string. I put a sticker on the tray to mark the beads I did. Then I pick a card: more, if I want to keep going; pause, if I want a rest; help, if a bead is stuck. All three cards are good choices, and I can always turn the timer again if I want more time. Watch and listen; point to what I name.",
+    "A timer is a helper that tells us when to stop and check in; it is not a contest. Today we agreed to string beads while the sand timer runs. I turn it over. Sand falls while I string. I do not need to go quickly; the sand falls the same no matter what I do. When the last sand drops, that is the signal. I stop and look at my string. I put a sticker on the tray to mark the beads I did. Then I pick a card: more, if I want to keep going; pause, if I want a rest; help, if a bead is stuck. All three cards are good choices, and I can always turn the timer again if I want more time. Watch the picture; point to or look at what I name.",
+    "show it with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A timer is a helper that tells us when to stop and check in; it is not a contest. Today we agreed to string beads while the sand timer runs. I turn it over. Sand falls while I string. I do not need to go quickly; the sand falls the same no matter what I do. When the last sand drops, that is the signal. I stop and look at my string. I put a sticker on the tray to mark the beads I did. Then I pick a card: more, if I want to keep going; pause, if I want a rest; help, if a bead is stuck. All three cards are good choices, and I can always turn the timer again if I want more time.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-guided", title: "Use a timer as a check-in cue: try it together",
@@ -1388,10 +1388,10 @@ const activities: Activity[] = [
     prompt: "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. Hint: What did we say the empty timer means?.",
     choices: kChoices(["Keep stringing without looking up","Stop, mark the beads you did with the sticker, then pick a card","Tip the beads out"], 1),
   }, [
-    "The last bit of sand has dropped. One step at a time: I show one, then you try one.",
-    "The last bit of sand has dropped. Point to it or say one word.",
-    "The last bit of sand has dropped. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, the last bit of sand has dropped. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. One step at a time: I show one, then you try one.",
+    "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. Point to it or say one word.",
+    "The last bit of sand has dropped. You have four beads on your string. Tap what you do first. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, the last bit of sand has dropped. You have four beads on your string. Tap what you do first. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-independent", title: "Use a timer as a check-in cue: your turn",
@@ -1400,10 +1400,10 @@ const activities: Activity[] = [
     prompt: "The timer is empty, you marked your work, and your hands feel tired. Which card do you pick?",
     choices: kChoices(["Pause","More","Help"], 0),
   }, [
-    "The timer is empty, you marked your work, and your hands feel tired. One step at a time: I show one, then you try one.",
-    "The timer is empty, you marked your work, and your hands feel tired. Point to it or say one word.",
-    "The timer is empty, you marked your work, and your hands feel tired. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, the timer is empty, you marked your work, and your hands feel tired. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The timer is empty, you marked your work, and your hands feel tired. Which card do you pick? One step at a time: I show one, then you try one.",
+    "The timer is empty, you marked your work, and your hands feel tired. Which card do you pick? Point to it or say one word.",
+    "The timer is empty, you marked your work, and your hands feel tired. Which card do you pick? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, the timer is empty, you marked your work, and your hands feel tired. Which card do you pick? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-match", title: "Use a timer as a check-in cue: match them up",
@@ -1429,10 +1429,10 @@ const activities: Activity[] = [
     prompt: "The sand has run out while you are threading a bead. What is the signal telling you?",
     choices: kChoices(["Finish every bead on the tray right now","Stop, look at what you did, and choose a card","Throw the timer away"], 1),
   }, [
-    "The sand has run out while you are threading a bead. One step at a time: I show one, then you try one.",
-    "The sand has run out while you are threading a bead. Point to it or say one word.",
-    "The sand has run out while you are threading a bead. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, the sand has run out while you are threading a bead. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The sand has run out while you are threading a bead. What is the signal telling you? One step at a time: I show one, then you try one.",
+    "The sand has run out while you are threading a bead. What is the signal telling you? Point to it or say one word.",
+    "The sand has run out while you are threading a bead. What is the signal telling you? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, the sand has run out while you are threading a bead. What is the signal telling you? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-reteach", title: "Use a timer as a check-in cue: another way in",
@@ -1440,10 +1440,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-executive-function-k-work-until-timer-ends","steps"],
     prompt: "Let's watch the timer together before we work. Turn it over. See the sand pour. Point to where the sand is. Now string one bead and look again. The sand kept falling while your hands were busy, and that is fine. When the top is empty, I will put my hand flat on the table and you can copy me: stop. Then you press a sticker on the tray next to your beads. Then I hold up the three cards, more, pause, help, and you tap one. Any card is a good answer. Now you turn the timer over and we begin.",
   }, [
-    "Let's watch the timer together before we work. One idea at a time: I show one example, then we look at it again together.",
-    "Let's watch the timer together before we work. Watch and listen; point to what I name.",
-    "Let's watch the timer together before we work. Watch the picture; point to or look at what I name.",
-    "show it with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's watch the timer together before we work. Turn it over. See the sand pour. Point to where the sand is. Now string one bead and look again. The sand kept falling while your hands were busy, and that is fine. When the top is empty, I will put my hand flat on the table and you can copy me: stop. Then you press a sticker on the tray next to your beads. Then I hold up the three cards, more, pause, help, and you tap one. Any card is a good answer. Now you turn the timer over and we begin. One idea at a time: I show one example, then we look at it again together.",
+    "Let's watch the timer together before we work. Turn it over. See the sand pour. Point to where the sand is. Now string one bead and look again. The sand kept falling while your hands were busy, and that is fine. When the top is empty, I will put my hand flat on the table and you can copy me: stop. Then you press a sticker on the tray next to your beads. Then I hold up the three cards, more, pause, help, and you tap one. Any card is a good answer. Now you turn the timer over and we begin. Watch and listen; point to what I name.",
+    "Let's watch the timer together before we work. Turn it over. See the sand pour. Point to where the sand is. Now string one bead and look again. The sand kept falling while your hands were busy, and that is fine. When the top is empty, I will put my hand flat on the table and you can copy me: stop. Then you press a sticker on the tray next to your beads. Then I hold up the three cards, more, pause, help, and you tap one. Any card is a good answer. Now you turn the timer over and we begin. Watch the picture; point to or look at what I name.",
+    "show it with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's watch the timer together before we work. Turn it over. See the sand pour. Point to where the sand is. Now string one bead and look again. The sand kept falling while your hands were busy, and that is fine. When the top is empty, I will put my hand flat on the table and you can copy me: stop. Then you press a sticker on the tray next to your beads. Then I hold up the three cards, more, pause, help, and you tap one. Any card is a good answer. Now you turn the timer over and we begin.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-transfer", title: "Use a timer as a check-in cue: at the drawing table",
@@ -1453,10 +1453,10 @@ const activities: Activity[] = [
     prompt: "At the drawing table you agreed to color with a red disk timer instead of sand. The red disk has disappeared, which is its signal. What do you do?",
     choices: kChoices(["Mark your drawing, then choose more, pause or help","Color until the paper is full","Turn the timer back without looking at your work"], 0),
   }, [
-    "At the drawing table you agreed to color with a red disk timer instead of sand. One step at a time: I show one, then you try one.",
-    "At the drawing table you agreed to color with a red disk timer instead of sand. Point to it or say one word.",
-    "At the drawing table you agreed to color with a red disk timer instead of sand. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, at the drawing table you agreed to color with a red disk timer instead of sand. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the drawing table you agreed to color with a red disk timer instead of sand. The red disk has disappeared, which is its signal. What do you do? One step at a time: I show one, then you try one.",
+    "At the drawing table you agreed to color with a red disk timer instead of sand. The red disk has disappeared, which is its signal. What do you do? Point to it or say one word.",
+    "At the drawing table you agreed to color with a red disk timer instead of sand. The red disk has disappeared, which is its signal. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, at the drawing table you agreed to color with a red disk timer instead of sand. The red disk has disappeared, which is its signal. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
   lesson({
     id: "executive-function-k-aivo-executive-function-k-work-until-timer-ends-show", title: "Use a timer as a check-in cue: show what you know",
@@ -1466,10 +1466,10 @@ const activities: Activity[] = [
     choices: kChoices(["Keep going until someone tells you to stop","Mark what you finished and tap a choice card","Put all the materials away"], 1),
     rubric: kRubric("noticed the visual timer's signal during an agreed activity, marked the completed work and chose the next action", "Keeps working past the signal without looking at the timer, or leaves before the signal without marking or choosing.", "Stops at the signal after the adult points to the timer, then marks work and picks a card.", "Notices the signal alone, marks their work and taps more, pause or help without a prompt; pauses or extra time are used freely."),
   }, [
-    "Choose a short activity, and we start the timer. One step at a time: I show one, then you try one.",
-    "Choose a short activity, and we start the timer. Point to it or say one word.",
-    "Choose a short activity, and we start the timer. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, choose a short activity, and we start the timer. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Choose a short activity, and we start the timer. Watch for its signal while you work. When the signal comes, what do you do? One step at a time: I show one, then you try one.",
+    "Choose a short activity, and we start the timer. Watch for its signal while you work. When the signal comes, what do you do? Point to it or say one word.",
+    "Choose a short activity, and we start the timer. Watch for its signal while you work. When the signal comes, what do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a sand timer, a bead-stringing tray and the three choice cards (more, pause, help) on the table, choose a short activity, and we start the timer. Watch for its signal while you work. When the signal comes, what do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "executive-function-k-lessons"),
 ];
 

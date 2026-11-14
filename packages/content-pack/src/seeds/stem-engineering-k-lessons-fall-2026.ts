@@ -43,10 +43,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-engineering-k-copy-structure-model","steps"],
     prompt: "Builders look at a picture and make the real thing. Look at this card: it shows an arch made of four blocks. Two blocks stand up like legs, and two blocks lie across the top like a roof. See the opening in the middle? That is where a toy car could drive through. When I build, I look at the card, pick up one block, and put it exactly where the card shows it. Legs first, then the roof. Then I look again to check: does my arch have the same opening as the card?",
   }, [
-    "Builders look at a picture and make the real thing. One idea at a time: I show one example, then we look at it again together.",
-    "Builders look at a picture and make the real thing. Watch and listen; point to what I name.",
-    "Builders look at a picture and make the real thing. Watch the picture; point to or look at what I name.",
-    "show it with the real four wooden blocks and the arch picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Builders look at a picture and make the real thing. Look at this card: it shows an arch made of four blocks. Two blocks stand up like legs, and two blocks lie across the top like a roof. See the opening in the middle? That is where a toy car could drive through. When I build, I look at the card, pick up one block, and put it exactly where the card shows it. Legs first, then the roof. Then I look again to check: does my arch have the same opening as the card? One idea at a time: I show one example, then we look at it again together.",
+    "Builders look at a picture and make the real thing. Look at this card: it shows an arch made of four blocks. Two blocks stand up like legs, and two blocks lie across the top like a roof. See the opening in the middle? That is where a toy car could drive through. When I build, I look at the card, pick up one block, and put it exactly where the card shows it. Legs first, then the roof. Then I look again to check: does my arch have the same opening as the card? Watch and listen; point to what I name.",
+    "Builders look at a picture and make the real thing. Look at this card: it shows an arch made of four blocks. Two blocks stand up like legs, and two blocks lie across the top like a roof. See the opening in the middle? That is where a toy car could drive through. When I build, I look at the card, pick up one block, and put it exactly where the card shows it. Legs first, then the roof. Then I look again to check: does my arch have the same opening as the card? Watch the picture; point to or look at what I name.",
+    "show it with the real four wooden blocks and the arch picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Builders look at a picture and make the real thing. Look at this card: it shows an arch made of four blocks. Two blocks stand up like legs, and two blocks lie across the top like a roof. See the opening in the middle? That is where a toy car could drive through. When I build, I look at the card, pick up one block, and put it exactly where the card shows it. Legs first, then the roof. Then I look again to check: does my arch have the same opening as the card?",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-guided", title: "Build from a picture: try it together",
@@ -55,10 +55,10 @@ const activities: Activity[] = [
     prompt: "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? Hint: Look at the top of the card. Are those blocks standing up or lying down?.",
     choices: kChoices(["Two blocks lying flat across the top of the legs","Two more blocks standing up beside the legs","One block pushed into the opening in the middle"], 0),
   }, [
-    "Here is the arch card and the two leg blocks, already standing up. One step at a time: I show one, then you try one.",
-    "Here is the arch card and the two leg blocks, already standing up. Point to it or say one word.",
-    "Here is the arch card and the two leg blocks, already standing up. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four wooden blocks and the arch picture card on the table, here is the arch card and the two leg blocks, already standing up. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? One step at a time: I show one, then you try one.",
+    "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? Point to it or say one word.",
+    "Here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four wooden blocks and the arch picture card on the table, here is the arch card and the two leg blocks, already standing up. Which blocks go on next to finish the arch? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-independent", title: "Build from a picture: your turn",
@@ -67,10 +67,10 @@ const activities: Activity[] = [
     prompt: "Look at this new card. It shows an arch with its legs far apart and a wide opening. Which build matches the card?",
     choices: kChoices(["Legs close together with a tiny opening","Legs far apart with a wide opening and the roof across","A tall stack of four blocks with no opening"], 1),
   }, [
-    "Look at this new card. One step at a time: I show one, then you try one.",
-    "Look at this new card. Point to it or say one word.",
-    "Look at this new card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four wooden blocks and the arch picture card on the table, look at this new card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at this new card. It shows an arch with its legs far apart and a wide opening. Which build matches the card? One step at a time: I show one, then you try one.",
+    "Look at this new card. It shows an arch with its legs far apart and a wide opening. Which build matches the card? Point to it or say one word.",
+    "Look at this new card. It shows an arch with its legs far apart and a wide opening. Which build matches the card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four wooden blocks and the arch picture card on the table, look at this new card. It shows an arch with its legs far apart and a wide opening. Which build matches the card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-match", title: "Build from a picture: match them up",
@@ -96,10 +96,10 @@ const activities: Activity[] = [
     prompt: "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. What does not match the card?",
     choices: kChoices(["The legs are the wrong color","The roof is not across the top and the opening is closed","There are too many blocks"], 1),
   }, [
-    "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. One step at a time: I show one, then you try one.",
-    "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. Point to it or say one word.",
-    "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four wooden blocks and the arch picture card on the table, a friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. What does not match the card? One step at a time: I show one, then you try one.",
+    "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. What does not match the card? Point to it or say one word.",
+    "A friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. What does not match the card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four wooden blocks and the arch picture card on the table, a friend built this arch: both legs are standing, but the roof block is leaning against one leg and the opening is closed. What does not match the card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-reteach", title: "Build from a picture: another way in",
@@ -107,10 +107,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-engineering-k-copy-structure-model","steps"],
     prompt: "Let's build it one block at a time with our fingers on the card. Put your finger on the first standing block in the picture. Now pick up a real block and stand it up in the same spot on the table. Finger on the second standing block, pick up a block, stand it up, and leave a gap in between so the car can fit. Finger on the roof block, lay a block across the two legs. Look at the card, look at your arch: same legs, same roof, same opening. Now you try the roof block.",
   }, [
-    "Let's build it one block at a time with our fingers on the card. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build it one block at a time with our fingers on the card. Watch and listen; point to what I name.",
-    "Let's build it one block at a time with our fingers on the card. Watch the picture; point to or look at what I name.",
-    "show it with the real four wooden blocks and the arch picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build it one block at a time with our fingers on the card. Put your finger on the first standing block in the picture. Now pick up a real block and stand it up in the same spot on the table. Finger on the second standing block, pick up a block, stand it up, and leave a gap in between so the car can fit. Finger on the roof block, lay a block across the two legs. Look at the card, look at your arch: same legs, same roof, same opening. Now you try the roof block. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build it one block at a time with our fingers on the card. Put your finger on the first standing block in the picture. Now pick up a real block and stand it up in the same spot on the table. Finger on the second standing block, pick up a block, stand it up, and leave a gap in between so the car can fit. Finger on the roof block, lay a block across the two legs. Look at the card, look at your arch: same legs, same roof, same opening. Now you try the roof block. Watch and listen; point to what I name.",
+    "Let's build it one block at a time with our fingers on the card. Put your finger on the first standing block in the picture. Now pick up a real block and stand it up in the same spot on the table. Finger on the second standing block, pick up a block, stand it up, and leave a gap in between so the car can fit. Finger on the roof block, lay a block across the two legs. Look at the card, look at your arch: same legs, same roof, same opening. Now you try the roof block. Watch the picture; point to or look at what I name.",
+    "show it with the real four wooden blocks and the arch picture card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build it one block at a time with our fingers on the card. Put your finger on the first standing block in the picture. Now pick up a real block and stand it up in the same spot on the table. Finger on the second standing block, pick up a block, stand it up, and leave a gap in between so the car can fit. Finger on the roof block, lay a block across the two legs. Look at the card, look at your arch: same legs, same roof, same opening. Now you try the roof block.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-transfer", title: "Build from a picture: at the sand table",
@@ -120,10 +120,10 @@ const activities: Activity[] = [
     prompt: "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Which build matches the new card?",
     choices: kChoices(["Two cups standing apart with two cups lying across them","Four cups in a row on the sand","Two cups stacked on top of each other"], 0),
   }, [
-    "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. One step at a time: I show one, then you try one.",
-    "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Point to it or say one word.",
-    "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four wooden blocks and the arch picture card on the table, at the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Which build matches the new card? One step at a time: I show one, then you try one.",
+    "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Which build matches the new card? Point to it or say one word.",
+    "At the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Which build matches the new card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four wooden blocks and the arch picture card on the table, at the sand table there is a new card: an arch made of four plastic cups instead of blocks, with two cups standing and two lying across. Which build matches the new card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-copy-structure-model-show", title: "Build from a picture: show what you know",
@@ -133,10 +133,10 @@ const activities: Activity[] = [
     choices: kChoices(["Two standing legs, two flat blocks across the top, an opening in the middle","Four blocks in a tower","Two blocks lying flat side by side"], 0),
     rubric: kRubric("positioned the feet and top of the four-block arch so the opening and positions match the card", "Blocks are placed but the legs or roof do not match the card, or there is no opening.", "Legs and opening match the card but the roof is placed only after the adult points to the top of the card.", "Legs stand apart, both roof blocks lie across, and the opening matches the card with no adult pointing."),
   }, [
-    "Here is the four-block arch card. One step at a time: I show one, then you try one.",
-    "Here is the four-block arch card. Point to it or say one word.",
-    "Here is the four-block arch card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real four wooden blocks and the arch picture card on the table, here is the four-block arch card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the four-block arch card. Build it with your blocks. Which picture shows what your finished arch should look like? One step at a time: I show one, then you try one.",
+    "Here is the four-block arch card. Build it with your blocks. Which picture shows what your finished arch should look like? Point to it or say one word.",
+    "Here is the four-block arch card. Build it with your blocks. Which picture shows what your finished arch should look like? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real four wooden blocks and the arch picture card on the table, here is the four-block arch card. Build it with your blocks. Which picture shows what your finished arch should look like? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-instruction", title: "Close the fence: watch and listen",
@@ -144,10 +144,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-engineering-k-enclose-toy-animal","steps"],
     prompt: "A fence keeps an animal safe inside. Look at this toy sheep. If I build a fence around it, the fence has to be tall enough that the sheep cannot climb over, and it cannot have gaps the sheep could squeeze through. This size card shows how tall the fence must be: I hold the card next to a fence block, and the block has to reach the line. Then I walk the sheep around the inside of the fence. If the sheep fits through a gap, I add a block to close it.",
   }, [
-    "A fence keeps an animal safe inside. One idea at a time: I show one example, then we look at it again together.",
-    "A fence keeps an animal safe inside. Watch and listen; point to what I name.",
-    "A fence keeps an animal safe inside. Watch the picture; point to or look at what I name.",
-    "show it with the real a toy sheep, a pile of blocks and the height size card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A fence keeps an animal safe inside. Look at this toy sheep. If I build a fence around it, the fence has to be tall enough that the sheep cannot climb over, and it cannot have gaps the sheep could squeeze through. This size card shows how tall the fence must be: I hold the card next to a fence block, and the block has to reach the line. Then I walk the sheep around the inside of the fence. If the sheep fits through a gap, I add a block to close it. One idea at a time: I show one example, then we look at it again together.",
+    "A fence keeps an animal safe inside. Look at this toy sheep. If I build a fence around it, the fence has to be tall enough that the sheep cannot climb over, and it cannot have gaps the sheep could squeeze through. This size card shows how tall the fence must be: I hold the card next to a fence block, and the block has to reach the line. Then I walk the sheep around the inside of the fence. If the sheep fits through a gap, I add a block to close it. Watch and listen; point to what I name.",
+    "A fence keeps an animal safe inside. Look at this toy sheep. If I build a fence around it, the fence has to be tall enough that the sheep cannot climb over, and it cannot have gaps the sheep could squeeze through. This size card shows how tall the fence must be: I hold the card next to a fence block, and the block has to reach the line. Then I walk the sheep around the inside of the fence. If the sheep fits through a gap, I add a block to close it. Watch the picture; point to or look at what I name.",
+    "show it with the real a toy sheep, a pile of blocks and the height size card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A fence keeps an animal safe inside. Look at this toy sheep. If I build a fence around it, the fence has to be tall enough that the sheep cannot climb over, and it cannot have gaps the sheep could squeeze through. This size card shows how tall the fence must be: I hold the card next to a fence block, and the block has to reach the line. Then I walk the sheep around the inside of the fence. If the sheep fits through a gap, I add a block to close it.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-guided", title: "Close the fence: try it together",
@@ -156,10 +156,10 @@ const activities: Activity[] = [
     prompt: "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. What should we do? Hint: Walk the sheep to the gap. Does it fit through? Then the gap needs a block.",
     choices: kChoices(["Put a block in the gap so the sheep cannot get out","Take the sheep out of the fence","Make the other blocks taller"], 0),
   }, [
-    "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. One step at a time: I show one, then you try one.",
-    "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. Point to it or say one word.",
-    "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy sheep, a pile of blocks and the height size card on the table, the fence is built except for one spot where two blocks are far apart and the sheep can walk right out. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. What should we do? One step at a time: I show one, then you try one.",
+    "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. What should we do? Point to it or say one word.",
+    "The fence is built except for one spot where two blocks are far apart and the sheep can walk right out. What should we do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy sheep, a pile of blocks and the height size card on the table, the fence is built except for one spot where two blocks are far apart and the sheep can walk right out. What should we do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-independent", title: "Close the fence: your turn",
@@ -168,10 +168,10 @@ const activities: Activity[] = [
     prompt: "Hold the size card next to this fence block. The block only comes up to the middle of the card, not to the line. What does that tell you?",
     choices: kChoices(["The block is tall enough","The block is too short and needs another block on top","The block is too wide"], 1),
   }, [
-    "Hold the size card next to this fence block. One step at a time: I show one, then you try one.",
-    "Hold the size card next to this fence block. Point to it or say one word.",
-    "Hold the size card next to this fence block. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy sheep, a pile of blocks and the height size card on the table, hold the size card next to this fence block. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Hold the size card next to this fence block. The block only comes up to the middle of the card, not to the line. What does that tell you? One step at a time: I show one, then you try one.",
+    "Hold the size card next to this fence block. The block only comes up to the middle of the card, not to the line. What does that tell you? Point to it or say one word.",
+    "Hold the size card next to this fence block. The block only comes up to the middle of the card, not to the line. What does that tell you? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy sheep, a pile of blocks and the height size card on the table, hold the size card next to this fence block. The block only comes up to the middle of the card, not to the line. What does that tell you? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-match", title: "Close the fence: match them up",
@@ -196,10 +196,10 @@ const activities: Activity[] = [
     prompt: "You walk the sheep all the way around the inside of the fence and it never fits through. Every block reaches the line on the size card. Is the fence finished?",
     choices: kChoices(["Yes, no gaps and every block is tall enough","No, it needs more sheep","No, the blocks must be laid flat"], 0),
   }, [
-    "You walk the sheep all the way around the inside of the fence and it never fits through. One step at a time: I show one, then you try one.",
-    "You walk the sheep all the way around the inside of the fence and it never fits through. Point to it or say one word.",
-    "You walk the sheep all the way around the inside of the fence and it never fits through. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy sheep, a pile of blocks and the height size card on the table, you walk the sheep all the way around the inside of the fence and it never fits through. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You walk the sheep all the way around the inside of the fence and it never fits through. Every block reaches the line on the size card. Is the fence finished? One step at a time: I show one, then you try one.",
+    "You walk the sheep all the way around the inside of the fence and it never fits through. Every block reaches the line on the size card. Is the fence finished? Point to it or say one word.",
+    "You walk the sheep all the way around the inside of the fence and it never fits through. Every block reaches the line on the size card. Is the fence finished? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy sheep, a pile of blocks and the height size card on the table, you walk the sheep all the way around the inside of the fence and it never fits through. Every block reaches the line on the size card. Is the fence finished? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-reteach", title: "Close the fence: another way in",
@@ -207,10 +207,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-engineering-k-enclose-toy-animal","steps"],
     prompt: "Let's check the fence two ways, slowly. First way: height. Hold the size card next to the first block and look at the line. Reaches the line? Good. Move to the next block and check it too, all the way around. Second way: gaps. Hold the sheep and walk it along the inside of the fence, touching each block. Wherever the sheep's nose pokes out between blocks, that is a gap. Pick up a block and close it. Now you check two blocks with the card.",
   }, [
-    "Let's check the fence two ways, slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's check the fence two ways, slowly. Watch and listen; point to what I name.",
-    "Let's check the fence two ways, slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real a toy sheep, a pile of blocks and the height size card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's check the fence two ways, slowly. First way: height. Hold the size card next to the first block and look at the line. Reaches the line? Good. Move to the next block and check it too, all the way around. Second way: gaps. Hold the sheep and walk it along the inside of the fence, touching each block. Wherever the sheep's nose pokes out between blocks, that is a gap. Pick up a block and close it. Now you check two blocks with the card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's check the fence two ways, slowly. First way: height. Hold the size card next to the first block and look at the line. Reaches the line? Good. Move to the next block and check it too, all the way around. Second way: gaps. Hold the sheep and walk it along the inside of the fence, touching each block. Wherever the sheep's nose pokes out between blocks, that is a gap. Pick up a block and close it. Now you check two blocks with the card. Watch and listen; point to what I name.",
+    "Let's check the fence two ways, slowly. First way: height. Hold the size card next to the first block and look at the line. Reaches the line? Good. Move to the next block and check it too, all the way around. Second way: gaps. Hold the sheep and walk it along the inside of the fence, touching each block. Wherever the sheep's nose pokes out between blocks, that is a gap. Pick up a block and close it. Now you check two blocks with the card. Watch the picture; point to or look at what I name.",
+    "show it with the real a toy sheep, a pile of blocks and the height size card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's check the fence two ways, slowly. First way: height. Hold the size card next to the first block and look at the line. Reaches the line? Good. Move to the next block and check it too, all the way around. Second way: gaps. Hold the sheep and walk it along the inside of the fence, touching each block. Wherever the sheep's nose pokes out between blocks, that is a gap. Pick up a block and close it. Now you check two blocks with the card.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-transfer", title: "Close the fence: in the dinosaur corner",
@@ -220,10 +220,10 @@ const activities: Activity[] = [
     prompt: "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. One block reaches the sheep line but not the new dinosaur line. What should you do?",
     choices: kChoices(["Stack another block on it until it reaches the dinosaur line","Leave it, the sheep line is enough","Take the dinosaur out of the pen"], 0),
   }, [
-    "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. One step at a time: I show one, then you try one.",
-    "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. Point to it or say one word.",
-    "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy sheep, a pile of blocks and the height size card on the table, in the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. One block reaches the sheep line but not the new dinosaur line. What should you do? One step at a time: I show one, then you try one.",
+    "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. One block reaches the sheep line but not the new dinosaur line. What should you do? Point to it or say one word.",
+    "In the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. One block reaches the sheep line but not the new dinosaur line. What should you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy sheep, a pile of blocks and the height size card on the table, in the dinosaur corner you build a pen for a big toy dinosaur with a taller size card. One block reaches the sheep line but not the new dinosaur line. What should you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-enclose-toy-animal-show", title: "Close the fence: show what you know",
@@ -233,10 +233,10 @@ const activities: Activity[] = [
     choices: kChoices(["Every block reaches the card's line and the sheep cannot fit through any gap","The fence is tall on one side and open on the other","The blocks reach the line but there is one wide gap"], 0),
     rubric: kRubric("built a fence around the toy and checked height with the size card and gaps with the toy", "Builds blocks near the toy but does not use the card or walk the toy around to check.", "Checks height or gaps on their own, and does the other check after the adult hands them the card or the toy.", "Checks every section with the card and walks the toy around, closing any gap, without being told to check."),
   }, [
-    "Build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. One step at a time: I show one, then you try one.",
-    "Build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Point to it or say one word.",
-    "Build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a toy sheep, a pile of blocks and the height size card on the table, build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Which fence is done? One step at a time: I show one, then you try one.",
+    "Build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Which fence is done? Point to it or say one word.",
+    "Build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Which fence is done? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a toy sheep, a pile of blocks and the height size card on the table, build a fence around the toy sheep, then check it with the size card and by walking the sheep around inside. Which fence is done? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-instruction", title: "Pick a base that stays put: watch and listen",
@@ -244,10 +244,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-engineering-k-pick-steady-base","steps"],
     prompt: "A tower needs a steady base so it does not fall when the ground moves. Here is the same two-block top on two different bases: one base is wide and flat, one base is narrow and tall. I put each tower on the tray and mark where it stands with a chalk circle. Then a grown-up tips the tray very gently, like a tiny earthquake. Watch: the tower on the wide base stays inside its circle. The tower on the narrow base slides or tips over. The base that keeps the tower in its circle is the steady base, and I put the steady-base card next to it.",
   }, [
-    "A tower needs a steady base so it does not fall when the ground moves. One idea at a time: I show one example, then we look at it again together.",
-    "A tower needs a steady base so it does not fall when the ground moves. Watch and listen; point to what I name.",
-    "A tower needs a steady base so it does not fall when the ground moves. Watch the picture; point to or look at what I name.",
-    "show it with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A tower needs a steady base so it does not fall when the ground moves. Here is the same two-block top on two different bases: one base is wide and flat, one base is narrow and tall. I put each tower on the tray and mark where it stands with a chalk circle. Then a grown-up tips the tray very gently, like a tiny earthquake. Watch: the tower on the wide base stays inside its circle. The tower on the narrow base slides or tips over. The base that keeps the tower in its circle is the steady base, and I put the steady-base card next to it. One idea at a time: I show one example, then we look at it again together.",
+    "A tower needs a steady base so it does not fall when the ground moves. Here is the same two-block top on two different bases: one base is wide and flat, one base is narrow and tall. I put each tower on the tray and mark where it stands with a chalk circle. Then a grown-up tips the tray very gently, like a tiny earthquake. Watch: the tower on the wide base stays inside its circle. The tower on the narrow base slides or tips over. The base that keeps the tower in its circle is the steady base, and I put the steady-base card next to it. Watch and listen; point to what I name.",
+    "A tower needs a steady base so it does not fall when the ground moves. Here is the same two-block top on two different bases: one base is wide and flat, one base is narrow and tall. I put each tower on the tray and mark where it stands with a chalk circle. Then a grown-up tips the tray very gently, like a tiny earthquake. Watch: the tower on the wide base stays inside its circle. The tower on the narrow base slides or tips over. The base that keeps the tower in its circle is the steady base, and I put the steady-base card next to it. Watch the picture; point to or look at what I name.",
+    "show it with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A tower needs a steady base so it does not fall when the ground moves. Here is the same two-block top on two different bases: one base is wide and flat, one base is narrow and tall. I put each tower on the tray and mark where it stands with a chalk circle. Then a grown-up tips the tray very gently, like a tiny earthquake. Watch: the tower on the wide base stays inside its circle. The tower on the narrow base slides or tips over. The base that keeps the tower in its circle is the steady base, and I put the steady-base card next to it.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-guided", title: "Pick a base that stays put: try it together",
@@ -256,10 +256,10 @@ const activities: Activity[] = [
     prompt: "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? Hint: Which tower is still inside its chalk circle?.",
     choices: kChoices(["Next to the wide block that stayed in its circle","Next to the narrow block that slid","In the middle of the tray"], 0),
   }, [
-    "The grown-up tilts the tray. One step at a time: I show one, then you try one.",
-    "The grown-up tilts the tray. Point to it or say one word.",
-    "The grown-up tilts the tray. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, the grown-up tilts the tray. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? One step at a time: I show one, then you try one.",
+    "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? Point to it or say one word.",
+    "The grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, the grown-up tilts the tray. The tower on the wide block stays in its circle. The tower on the narrow block slides out of its circle. Where does the steady-base card go? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-independent", title: "Pick a base that stays put: your turn",
@@ -268,10 +268,10 @@ const activities: Activity[] = [
     prompt: "This time the two bases are a flat book and a round ball, with the same two-block top. After the gentle tilt, the tower on the book stayed and the tower on the ball rolled away. Which base was steady?",
     choices: kChoices(["The round ball","The flat book","Neither, both moved"], 1),
   }, [
-    "This time the two bases are a flat book and a round ball, with the same two-block top. One step at a time: I show one, then you try one.",
-    "This time the two bases are a flat book and a round ball, with the same two-block top. Point to it or say one word.",
-    "This time the two bases are a flat book and a round ball, with the same two-block top. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, this time the two bases are a flat book and a round ball, with the same two-block top. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "This time the two bases are a flat book and a round ball, with the same two-block top. After the gentle tilt, the tower on the book stayed and the tower on the ball rolled away. Which base was steady? One step at a time: I show one, then you try one.",
+    "This time the two bases are a flat book and a round ball, with the same two-block top. After the gentle tilt, the tower on the book stayed and the tower on the ball rolled away. Which base was steady? Point to it or say one word.",
+    "This time the two bases are a flat book and a round ball, with the same two-block top. After the gentle tilt, the tower on the book stayed and the tower on the ball rolled away. Which base was steady? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, this time the two bases are a flat book and a round ball, with the same two-block top. After the gentle tilt, the tower on the book stayed and the tower on the ball rolled away. Which base was steady? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-match", title: "Pick a base that stays put: match them up",
@@ -296,10 +296,10 @@ const activities: Activity[] = [
     prompt: "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. What is the fair way to find out?",
     choices: kChoices(["Agree because it looks strong","Tilt the tray gently and see which tower stays in its circle","Pick the base that is the prettiest color"], 1),
   }, [
-    "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. One step at a time: I show one, then you try one.",
-    "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. Point to it or say one word.",
-    "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, before the tilt, a friend says the tall narrow base is the steady one because it looks strong. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. What is the fair way to find out? One step at a time: I show one, then you try one.",
+    "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. What is the fair way to find out? Point to it or say one word.",
+    "Before the tilt, a friend says the tall narrow base is the steady one because it looks strong. What is the fair way to find out? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, before the tilt, a friend says the tall narrow base is the steady one because it looks strong. What is the fair way to find out? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-reteach", title: "Pick a base that stays put: another way in",
@@ -307,10 +307,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-engineering-k-pick-steady-base","steps"],
     prompt: "Let's test one tower at a time so it is easy to see. Put the wide base on the tray and draw its circle. Add the two-block top. The grown-up tilts the tray a tiny bit. Is the tower still in its circle? Say stayed. Now take it off. Put the narrow base in a circle, add the same top, tilt. Did it slide or tip? Say moved. Stayed means steady, moved means not steady. Put the steady-base card by the one that stayed. Now you put the top on the wide base for the test.",
   }, [
-    "Let's test one tower at a time so it is easy to see. One idea at a time: I show one example, then we look at it again together.",
-    "Let's test one tower at a time so it is easy to see. Watch and listen; point to what I name.",
-    "Let's test one tower at a time so it is easy to see. Watch the picture; point to or look at what I name.",
-    "show it with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's test one tower at a time so it is easy to see. Put the wide base on the tray and draw its circle. Add the two-block top. The grown-up tilts the tray a tiny bit. Is the tower still in its circle? Say stayed. Now take it off. Put the narrow base in a circle, add the same top, tilt. Did it slide or tip? Say moved. Stayed means steady, moved means not steady. Put the steady-base card by the one that stayed. Now you put the top on the wide base for the test. One idea at a time: I show one example, then we look at it again together.",
+    "Let's test one tower at a time so it is easy to see. Put the wide base on the tray and draw its circle. Add the two-block top. The grown-up tilts the tray a tiny bit. Is the tower still in its circle? Say stayed. Now take it off. Put the narrow base in a circle, add the same top, tilt. Did it slide or tip? Say moved. Stayed means steady, moved means not steady. Put the steady-base card by the one that stayed. Now you put the top on the wide base for the test. Watch and listen; point to what I name.",
+    "Let's test one tower at a time so it is easy to see. Put the wide base on the tray and draw its circle. Add the two-block top. The grown-up tilts the tray a tiny bit. Is the tower still in its circle? Say stayed. Now take it off. Put the narrow base in a circle, add the same top, tilt. Did it slide or tip? Say moved. Stayed means steady, moved means not steady. Put the steady-base card by the one that stayed. Now you put the top on the wide base for the test. Watch the picture; point to or look at what I name.",
+    "show it with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's test one tower at a time so it is easy to see. Put the wide base on the tray and draw its circle. Add the two-block top. The grown-up tilts the tray a tiny bit. Is the tower still in its circle? Say stayed. Now take it off. Put the narrow base in a circle, add the same top, tilt. Did it slide or tip? Say moved. Stayed means steady, moved means not steady. Put the steady-base card by the one that stayed. Now you put the top on the wide base for the test.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-transfer", title: "Pick a base that stays put: on the carpet",
@@ -320,10 +320,10 @@ const activities: Activity[] = [
     prompt: "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. The standing cup stays; the sideways cup rolls. Which base is steady?",
     choices: kChoices(["The cup standing up","The cup lying on its side","Both are steady"], 0),
   }, [
-    "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. One step at a time: I show one, then you try one.",
-    "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. Point to it or say one word.",
-    "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, on the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. The standing cup stays; the sideways cup rolls. Which base is steady? One step at a time: I show one, then you try one.",
+    "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. The standing cup stays; the sideways cup rolls. Which base is steady? Point to it or say one word.",
+    "On the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. The standing cup stays; the sideways cup rolls. Which base is steady? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, on the carpet, you test a paper cup standing up and the same cup lying on its side as bases for a small block, with a gentle push instead of a tray. The standing cup stays; the sideways cup rolls. Which base is steady? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
   lesson({
     id: "stem-engineering-k-aivo-engineering-k-pick-steady-base-show", title: "Pick a base that stays put: show what you know",
@@ -333,10 +333,10 @@ const activities: Activity[] = [
     choices: kChoices(["The base whose tower stayed in its marked circle","The base whose tower slid out of its circle","Whichever base is taller"], 0),
     rubric: kRubric("matched the steady-base card to the base whose tower stayed in its marked position after the tilt", "Places the card before the tilt, or next to the base that moved.", "Places the card correctly after the adult asks which tower is still in its circle.", "Watches the tilt and places the card next to the base that stayed, with no question from the adult."),
   }, [
-    "The grown-up set up two towers with the same top on two different bases and tilted the tray. One step at a time: I show one, then you try one.",
-    "The grown-up set up two towers with the same top on two different bases and tilted the tray. Point to it or say one word.",
-    "The grown-up set up two towers with the same top on two different bases and tilted the tray. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, the grown-up set up two towers with the same top on two different bases and tilted the tray. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The grown-up set up two towers with the same top on two different bases and tilted the tray. Watch, then place the steady-base card. Which base gets the card? One step at a time: I show one, then you try one.",
+    "The grown-up set up two towers with the same top on two different bases and tilted the tray. Watch, then place the steady-base card. Which base gets the card? Point to it or say one word.",
+    "The grown-up set up two towers with the same top on two different bases and tilted the tray. Watch, then place the steady-base card. Which base gets the card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real two bases (a wide block and a narrow block), a two-block top, a tray and the steady-base card on the table, the grown-up set up two towers with the same top on two different bases and tilted the tray. Watch, then place the steady-base card. Which base gets the card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "stem-engineering-k-lessons"),
 ];
 

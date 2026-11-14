@@ -69,10 +69,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-belly-breaths-cue","steps"],
     prompt: "Sometimes our body wants a pause, and a picture can help. Look at this balloon card. It shows a belly with a balloon inside and three circles along the bottom. Put one hand flat on your belly, or rest the stuffed bear on your lap or tummy. Breathe in slow through your nose and feel your belly grow round like the balloon filling. Breathe out slow through your mouth and feel it go small. That is one breath, so I trace one circle with my finger. I do it three times, one circle each, gentle and slow. If a breath ever feels uncomfortable or makes you dizzy, you stop and rest, and that is always okay. You can do this lying down, sitting in a chair, or with a grown-up tracing the circles while you breathe.",
   }, [
-    "Sometimes our body wants a pause, and a picture can help. One idea at a time: I show one example, then we look at it again together.",
-    "Sometimes our body wants a pause, and a picture can help. Watch and listen; point to what I name.",
-    "Sometimes our body wants a pause, and a picture can help. Watch the picture; point to or look at what I name.",
-    "show it with the real the balloon belly-breath card with three circles and a small stuffed bear while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Sometimes our body wants a pause, and a picture can help. Look at this balloon card. It shows a belly with a balloon inside and three circles along the bottom. Put one hand flat on your belly, or rest the stuffed bear on your lap or tummy. Breathe in slow through your nose and feel your belly grow round like the balloon filling. Breathe out slow through your mouth and feel it go small. That is one breath, so I trace one circle with my finger. I do it three times, one circle each, gentle and slow. If a breath ever feels uncomfortable or makes you dizzy, you stop and rest, and that is always okay. You can do this lying down, sitting in a chair, or with a grown-up tracing the circles while you breathe. One idea at a time: I show one example, then we look at it again together.",
+    "Sometimes our body wants a pause, and a picture can help. Look at this balloon card. It shows a belly with a balloon inside and three circles along the bottom. Put one hand flat on your belly, or rest the stuffed bear on your lap or tummy. Breathe in slow through your nose and feel your belly grow round like the balloon filling. Breathe out slow through your mouth and feel it go small. That is one breath, so I trace one circle with my finger. I do it three times, one circle each, gentle and slow. If a breath ever feels uncomfortable or makes you dizzy, you stop and rest, and that is always okay. You can do this lying down, sitting in a chair, or with a grown-up tracing the circles while you breathe. Watch and listen; point to what I name.",
+    "Sometimes our body wants a pause, and a picture can help. Look at this balloon card. It shows a belly with a balloon inside and three circles along the bottom. Put one hand flat on your belly, or rest the stuffed bear on your lap or tummy. Breathe in slow through your nose and feel your belly grow round like the balloon filling. Breathe out slow through your mouth and feel it go small. That is one breath, so I trace one circle with my finger. I do it three times, one circle each, gentle and slow. If a breath ever feels uncomfortable or makes you dizzy, you stop and rest, and that is always okay. You can do this lying down, sitting in a chair, or with a grown-up tracing the circles while you breathe. Watch the picture; point to or look at what I name.",
+    "show it with the real the balloon belly-breath card with three circles and a small stuffed bear while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Sometimes our body wants a pause, and a picture can help. Look at this balloon card. It shows a belly with a balloon inside and three circles along the bottom. Put one hand flat on your belly, or rest the stuffed bear on your lap or tummy. Breathe in slow through your nose and feel your belly grow round like the balloon filling. Breathe out slow through your mouth and feel it go small. That is one breath, so I trace one circle with my finger. I do it three times, one circle each, gentle and slow. If a breath ever feels uncomfortable or makes you dizzy, you stop and rest, and that is always okay. You can do this lying down, sitting in a chair, or with a grown-up tracing the circles while you breathe.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-guided", title: "Try a breathing picture cue: try it together",
@@ -81,10 +81,10 @@ const activities: Activity[] = [
     prompt: "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? Hint: Count the circles you have touched. One is done, so how many are left to breathe?.",
     choices: kChoices(["Trace the second circle while breathing in slow and out slow","Trace all three circles at once without breathing","Put the card away, because one breath is enough for three"], 0),
   }, [
-    "Here is the balloon card with three circles. One step at a time: I show one, then you try one.",
-    "Here is the balloon card with three circles. Point to it or say one word.",
-    "Here is the balloon card with three circles. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, here is the balloon card with three circles. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? One step at a time: I show one, then you try one.",
+    "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? Point to it or say one word.",
+    "Here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, here is the balloon card with three circles. We did one slow breath together and traced the first circle. What do we do next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-independent", title: "Try a breathing picture cue: your turn",
@@ -93,10 +93,10 @@ const activities: Activity[] = [
     prompt: "You are on your second belly breath and it starts to feel uncomfortable and tight. What is the safe thing to do with the card?",
     choices: kChoices(["Keep going until all three circles are traced no matter what","Stop, rest, and tell a grown-up it felt uncomfortable","Hold your breath until the card is finished"], 1),
   }, [
-    "You are on your second belly breath and it starts to feel uncomfortable and tight. One step at a time: I show one, then you try one.",
-    "You are on your second belly breath and it starts to feel uncomfortable and tight. Point to it or say one word.",
-    "You are on your second belly breath and it starts to feel uncomfortable and tight. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, you are on your second belly breath and it starts to feel uncomfortable and tight. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are on your second belly breath and it starts to feel uncomfortable and tight. What is the safe thing to do with the card? One step at a time: I show one, then you try one.",
+    "You are on your second belly breath and it starts to feel uncomfortable and tight. What is the safe thing to do with the card? Point to it or say one word.",
+    "You are on your second belly breath and it starts to feel uncomfortable and tight. What is the safe thing to do with the card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, you are on your second belly breath and it starts to feel uncomfortable and tight. What is the safe thing to do with the card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-match", title: "Try a breathing picture cue: match them up",
@@ -122,10 +122,10 @@ const activities: Activity[] = [
     prompt: "Mia wants a pause before story time, so she picks up the balloon card. Which picture shows Mia using the card the way we learned?",
     choices: kChoices(["Mia waving the card like a fan to cool her face","Mia blowing hard on the card to make it flutter","Mia tracing one circle for each slow breath, hand on her belly, three times"], 2),
   }, [
-    "Mia wants a pause before story time, so she picks up the balloon card. One step at a time: I show one, then you try one.",
-    "Mia wants a pause before story time, so she picks up the balloon card. Point to it or say one word.",
-    "Mia wants a pause before story time, so she picks up the balloon card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, mia wants a pause before story time, so she picks up the balloon card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Mia wants a pause before story time, so she picks up the balloon card. Which picture shows Mia using the card the way we learned? One step at a time: I show one, then you try one.",
+    "Mia wants a pause before story time, so she picks up the balloon card. Which picture shows Mia using the card the way we learned? Point to it or say one word.",
+    "Mia wants a pause before story time, so she picks up the balloon card. Which picture shows Mia using the card the way we learned? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, mia wants a pause before story time, so she picks up the balloon card. Which picture shows Mia using the card the way we learned? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-reteach", title: "Try a breathing picture cue: another way in",
@@ -133,10 +133,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-belly-breaths-cue","steps"],
     prompt: "Let's let the bear do the showing. Lie back on the mat or lean back in your chair, and we set the stuffed bear on your tummy or your lap. Breathe in slow and watch: the bear rides up. Breathe out slow and watch: the bear rides down. That was one bear ride, so I touch the first circle on the card. If reaching the card is hard, I will trace the circle while you breathe. Bear up, bear down, second circle. Bear up, bear down, third circle. If anything feels funny, we stop and just hold the bear. Now you try one bear ride and tap the circle.",
   }, [
-    "Let's let the bear do the showing. One idea at a time: I show one example, then we look at it again together.",
-    "Let's let the bear do the showing. Watch and listen; point to what I name.",
-    "Let's let the bear do the showing. Watch the picture; point to or look at what I name.",
-    "show it with the real the balloon belly-breath card with three circles and a small stuffed bear while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's let the bear do the showing. Lie back on the mat or lean back in your chair, and we set the stuffed bear on your tummy or your lap. Breathe in slow and watch: the bear rides up. Breathe out slow and watch: the bear rides down. That was one bear ride, so I touch the first circle on the card. If reaching the card is hard, I will trace the circle while you breathe. Bear up, bear down, second circle. Bear up, bear down, third circle. If anything feels funny, we stop and just hold the bear. Now you try one bear ride and tap the circle. One idea at a time: I show one example, then we look at it again together.",
+    "Let's let the bear do the showing. Lie back on the mat or lean back in your chair, and we set the stuffed bear on your tummy or your lap. Breathe in slow and watch: the bear rides up. Breathe out slow and watch: the bear rides down. That was one bear ride, so I touch the first circle on the card. If reaching the card is hard, I will trace the circle while you breathe. Bear up, bear down, second circle. Bear up, bear down, third circle. If anything feels funny, we stop and just hold the bear. Now you try one bear ride and tap the circle. Watch and listen; point to what I name.",
+    "Let's let the bear do the showing. Lie back on the mat or lean back in your chair, and we set the stuffed bear on your tummy or your lap. Breathe in slow and watch: the bear rides up. Breathe out slow and watch: the bear rides down. That was one bear ride, so I touch the first circle on the card. If reaching the card is hard, I will trace the circle while you breathe. Bear up, bear down, second circle. Bear up, bear down, third circle. If anything feels funny, we stop and just hold the bear. Now you try one bear ride and tap the circle. Watch the picture; point to or look at what I name.",
+    "show it with the real the balloon belly-breath card with three circles and a small stuffed bear while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's let the bear do the showing. Lie back on the mat or lean back in your chair, and we set the stuffed bear on your tummy or your lap. Breathe in slow and watch: the bear rides up. Breathe out slow and watch: the bear rides down. That was one bear ride, so I touch the first circle on the card. If reaching the card is hard, I will trace the circle while you breathe. Bear up, bear down, second circle. Bear up, bear down, third circle. If anything feels funny, we stop and just hold the bear. Now you try one bear ride and tap the circle.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-transfer", title: "Try a breathing picture cue: in the bus line",
@@ -146,10 +146,10 @@ const activities: Activity[] = [
     prompt: "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. How can you use that cue for your pause?",
     choices: kChoices(["Take one slow belly breath for each circle the finger draws, and stop if it feels uncomfortable","Draw a different picture in the air instead","Breathe in three times in a row without breathing out"], 0),
   }, [
-    "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. One step at a time: I show one, then you try one.",
-    "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. Point to it or say one word.",
-    "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, in the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. How can you use that cue for your pause? One step at a time: I show one, then you try one.",
+    "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. How can you use that cue for your pause? Point to it or say one word.",
+    "In the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. How can you use that cue for your pause? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, in the line for the bus there is no card, only a grown-up drawing three slow circles in the air with a finger. How can you use that cue for your pause? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-belly-breaths-cue-show", title: "Try a breathing picture cue: show what you know",
@@ -159,10 +159,10 @@ const activities: Activity[] = [
     choices: kChoices(["The balloon drawn tiny with no breathing yet","The belly went round and then small, and one circle got traced","All three circles traced before any breath was taken"], 1),
     rubric: kRubric("matched the balloon cue to three comfortable belly breaths or traced the three-circle sequence, stopping if uncomfortable", "Holds or looks at the card, but the breaths and the circles do not go together, or no slow breath is tried.", "Traces a circle for each breath when the adult counts aloud or points to the next circle.", "Traces one circle per slow, comfortable breath for all three on their own, and stops or signals if a breath feels uncomfortable."),
   }, [
-    "Use the balloon card to do your three gentle belly breaths while a grown-up watches. One step at a time: I show one, then you try one.",
-    "Use the balloon card to do your three gentle belly breaths while a grown-up watches. Point to it or say one word.",
-    "Use the balloon card to do your three gentle belly breaths while a grown-up watches. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, use the balloon card to do your three gentle belly breaths while a grown-up watches. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Use the balloon card to do your three gentle belly breaths while a grown-up watches. Which picture shows one breath done the way the card shows? One step at a time: I show one, then you try one.",
+    "Use the balloon card to do your three gentle belly breaths while a grown-up watches. Which picture shows one breath done the way the card shows? Point to it or say one word.",
+    "Use the balloon card to do your three gentle belly breaths while a grown-up watches. Which picture shows one breath done the way the card shows? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the balloon belly-breath card with three circles and a small stuffed bear on the table, use the balloon card to do your three gentle belly breaths while a grown-up watches. Which picture shows one breath done the way the card shows? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-instruction", title: "Do a helmet check before rolling: watch and listen",
@@ -170,10 +170,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-buckle-helmet-first","steps"],
     prompt: "Before anything with wheels rolls, we do a helmet check. Look at the helmet-check card: it has three pictures. First, the helmet sits flat on top of the head, two fingers above the eyebrows, not tipped back. Second, the straps make a V shape under each ear. Third, the buckle clicks shut under the chin and one finger fits between the strap and the chin. I pick the bike helmet for the trike, not a winter hat or a cap. I put it on, touch the top, touch the V, click the buckle. If the buckle is too tricky for my fingers, I point to my chin and say help, and a grown-up clicks it. If you ride in a chair or on a lap, you can do the same check on your own head for a pretend ride, or on the big doll.",
   }, [
-    "Before anything with wheels rolls, we do a helmet check. One idea at a time: I show one example, then we look at it again together.",
-    "Before anything with wheels rolls, we do a helmet check. Watch and listen; point to what I name.",
-    "Before anything with wheels rolls, we do a helmet check. Watch the picture; point to or look at what I name.",
-    "show it with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Before anything with wheels rolls, we do a helmet check. Look at the helmet-check card: it has three pictures. First, the helmet sits flat on top of the head, two fingers above the eyebrows, not tipped back. Second, the straps make a V shape under each ear. Third, the buckle clicks shut under the chin and one finger fits between the strap and the chin. I pick the bike helmet for the trike, not a winter hat or a cap. I put it on, touch the top, touch the V, click the buckle. If the buckle is too tricky for my fingers, I point to my chin and say help, and a grown-up clicks it. If you ride in a chair or on a lap, you can do the same check on your own head for a pretend ride, or on the big doll. One idea at a time: I show one example, then we look at it again together.",
+    "Before anything with wheels rolls, we do a helmet check. Look at the helmet-check card: it has three pictures. First, the helmet sits flat on top of the head, two fingers above the eyebrows, not tipped back. Second, the straps make a V shape under each ear. Third, the buckle clicks shut under the chin and one finger fits between the strap and the chin. I pick the bike helmet for the trike, not a winter hat or a cap. I put it on, touch the top, touch the V, click the buckle. If the buckle is too tricky for my fingers, I point to my chin and say help, and a grown-up clicks it. If you ride in a chair or on a lap, you can do the same check on your own head for a pretend ride, or on the big doll. Watch and listen; point to what I name.",
+    "Before anything with wheels rolls, we do a helmet check. Look at the helmet-check card: it has three pictures. First, the helmet sits flat on top of the head, two fingers above the eyebrows, not tipped back. Second, the straps make a V shape under each ear. Third, the buckle clicks shut under the chin and one finger fits between the strap and the chin. I pick the bike helmet for the trike, not a winter hat or a cap. I put it on, touch the top, touch the V, click the buckle. If the buckle is too tricky for my fingers, I point to my chin and say help, and a grown-up clicks it. If you ride in a chair or on a lap, you can do the same check on your own head for a pretend ride, or on the big doll. Watch the picture; point to or look at what I name.",
+    "show it with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Before anything with wheels rolls, we do a helmet check. Look at the helmet-check card: it has three pictures. First, the helmet sits flat on top of the head, two fingers above the eyebrows, not tipped back. Second, the straps make a V shape under each ear. Third, the buckle clicks shut under the chin and one finger fits between the strap and the chin. I pick the bike helmet for the trike, not a winter hat or a cap. I put it on, touch the top, touch the V, click the buckle. If the buckle is too tricky for my fingers, I point to my chin and say help, and a grown-up clicks it. If you ride in a chair or on a lap, you can do the same check on your own head for a pretend ride, or on the big doll.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-guided", title: "Do a helmet check before rolling: try it together",
@@ -182,10 +182,10 @@ const activities: Activity[] = [
     prompt: "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? Hint: Put two fingers above your eyebrows. Does the front of the helmet touch your fingers?.",
     choices: kChoices(["Leave it, because the back of the head is what matters","Pull it forward so it sits flat, two fingers above the eyebrows","Take it off and ride without it"], 1),
   }, [
-    "The helmet is on, but it has tipped way back and your whole forehead is bare. One step at a time: I show one, then you try one.",
-    "The helmet is on, but it has tipped way back and your whole forehead is bare. Point to it or say one word.",
-    "The helmet is on, but it has tipped way back and your whole forehead is bare. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, the helmet is on, but it has tipped way back and your whole forehead is bare. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? One step at a time: I show one, then you try one.",
+    "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? Point to it or say one word.",
+    "The helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, the helmet is on, but it has tipped way back and your whole forehead is bare. What does the helmet-check card tell us to do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-independent", title: "Do a helmet check before rolling: your turn",
@@ -194,10 +194,10 @@ const activities: Activity[] = [
     prompt: "You are getting ready for the scooter. On the table are a bike helmet, a woolly winter hat, and a baseball cap. Which one matches the ride?",
     choices: kChoices(["The woolly winter hat","The baseball cap","The bike helmet"], 2),
   }, [
-    "You are getting ready for the scooter. One step at a time: I show one, then you try one.",
-    "You are getting ready for the scooter. Point to it or say one word.",
-    "You are getting ready for the scooter. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, you are getting ready for the scooter. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are getting ready for the scooter. On the table are a bike helmet, a woolly winter hat, and a baseball cap. Which one matches the ride? One step at a time: I show one, then you try one.",
+    "You are getting ready for the scooter. On the table are a bike helmet, a woolly winter hat, and a baseball cap. Which one matches the ride? Point to it or say one word.",
+    "You are getting ready for the scooter. On the table are a bike helmet, a woolly winter hat, and a baseball cap. Which one matches the ride? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, you are getting ready for the scooter. On the table are a bike helmet, a woolly winter hat, and a baseball cap. Which one matches the ride? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-match", title: "Do a helmet check before rolling: match them up",
@@ -223,10 +223,10 @@ const activities: Activity[] = [
     prompt: "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. What is the safe move before he rolls?",
     choices: kChoices(["Ride with the buckle hanging open","Show the grown-up the buckle and ask for help clicking it","Tie the two straps in a knot by himself"], 1),
   }, [
-    "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. One step at a time: I show one, then you try one.",
-    "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. Point to it or say one word.",
-    "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. What is the safe move before he rolls? One step at a time: I show one, then you try one.",
+    "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. What is the safe move before he rolls? Point to it or say one word.",
+    "Jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. What is the safe move before he rolls? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, jonah's helmet is flat on his head and the straps make a V, but the buckle will not click for his fingers. What is the safe move before he rolls? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-reteach", title: "Do a helmet check before rolling: another way in",
@@ -234,10 +234,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-buckle-helmet-first","steps"],
     prompt: "Let's practice on the big doll first, with our hands. Say it with me: top, ears, chin. Top: set the helmet flat on the doll's head and lay two fingers above the doll's eyebrows. Ears: run your finger along each strap and make the V under the ear. Chin: hold the two buckle pieces and push until you hear the click, then slide one finger under. If the click is hard, say help and I will press with you. Now the doll is ready to ride. If holding the helmet is tricky for you, you point to each step on the card and I will do the hands. Now you try the top step on the doll.",
   }, [
-    "Let's practice on the big doll first, with our hands. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice on the big doll first, with our hands. Watch and listen; point to what I name.",
-    "Let's practice on the big doll first, with our hands. Watch the picture; point to or look at what I name.",
-    "show it with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice on the big doll first, with our hands. Say it with me: top, ears, chin. Top: set the helmet flat on the doll's head and lay two fingers above the doll's eyebrows. Ears: run your finger along each strap and make the V under the ear. Chin: hold the two buckle pieces and push until you hear the click, then slide one finger under. If the click is hard, say help and I will press with you. Now the doll is ready to ride. If holding the helmet is tricky for you, you point to each step on the card and I will do the hands. Now you try the top step on the doll. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice on the big doll first, with our hands. Say it with me: top, ears, chin. Top: set the helmet flat on the doll's head and lay two fingers above the doll's eyebrows. Ears: run your finger along each strap and make the V under the ear. Chin: hold the two buckle pieces and push until you hear the click, then slide one finger under. If the click is hard, say help and I will press with you. Now the doll is ready to ride. If holding the helmet is tricky for you, you point to each step on the card and I will do the hands. Now you try the top step on the doll. Watch and listen; point to what I name.",
+    "Let's practice on the big doll first, with our hands. Say it with me: top, ears, chin. Top: set the helmet flat on the doll's head and lay two fingers above the doll's eyebrows. Ears: run your finger along each strap and make the V under the ear. Chin: hold the two buckle pieces and push until you hear the click, then slide one finger under. If the click is hard, say help and I will press with you. Now the doll is ready to ride. If holding the helmet is tricky for you, you point to each step on the card and I will do the hands. Now you try the top step on the doll. Watch the picture; point to or look at what I name.",
+    "show it with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice on the big doll first, with our hands. Say it with me: top, ears, chin. Top: set the helmet flat on the doll's head and lay two fingers above the doll's eyebrows. Ears: run your finger along each strap and make the V under the ear. Chin: hold the two buckle pieces and push until you hear the click, then slide one finger under. If the click is hard, say help and I will press with you. Now the doll is ready to ride. If holding the helmet is tricky for you, you point to each step on the card and I will do the hands. Now you try the top step on the doll.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-transfer", title: "Do a helmet check before rolling: at the trike track",
@@ -247,10 +247,10 @@ const activities: Activity[] = [
     prompt: "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. What does the helmet check say about it?",
     choices: kChoices(["It fits, because it covers the eyes","Ride anyway and hold it with one hand","It does not fit yet, so ask the grown-up to fix the straps before riding"], 2),
   }, [
-    "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. One step at a time: I show one, then you try one.",
-    "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. Point to it or say one word.",
-    "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, at the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. What does the helmet check say about it? One step at a time: I show one, then you try one.",
+    "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. What does the helmet check say about it? Point to it or say one word.",
+    "At the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. What does the helmet check say about it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, at the trike track a friend hands you a helmet that wobbles and slides down over your eyes when you nod. What does the helmet check say about it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-buckle-helmet-first-show", title: "Do a helmet check before rolling: show what you know",
@@ -260,10 +260,10 @@ const activities: Activity[] = [
     choices: kChoices(["Flat on the head, straps in a V, buckle clicked under the chin","Tipped back with the buckle hanging open","Sitting on the handlebars of the trike"], 0),
     rubric: kRubric("matched the helmet to the ride, checked the fit with an adult, and fastened the buckle or showed where help was needed", "Puts the helmet on or near the head without checking the top, straps or buckle, and starts the ride anyway.", "Checks the fit when the adult names each step and fastens or asks for help with the buckle after a reminder.", "Picks the helmet, checks the flat fit and straps with the adult, and clicks the buckle or points to it for help before rolling, with no prompting."),
   }, [
-    "Pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. One step at a time: I show one, then you try one.",
-    "Pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Point to it or say one word.",
-    "Pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Which picture shows a helmet that is ready? One step at a time: I show one, then you try one.",
+    "Pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Which picture shows a helmet that is ready? Point to it or say one word.",
+    "Pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Which picture shows a helmet that is ready? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bike helmet, a big doll, the helmet-check card and a pretend ride (trike, scooter or chair) on the table, pick the helmet for the ride, put it on your head or the doll's, and do the whole check before the pretend ride. Which picture shows a helmet that is ready? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-instruction", title: "Pick a drink after moving: watch and listen",
@@ -271,10 +271,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-choose-water-play","steps"],
     prompt: "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. That is our body asking for a drink. The best drink after moving is water. Look at this water card: a clear cup with blue drops, no sugar inside. Look at the water-station sign: it has the same blue drops and a tap. When our game pauses, I pick the water card or I go to the sign where the water is. Soda and juice are sweet treats, not the drink for our moving pause. If you drink with a straw, a lidded cup, or a grown-up holds the cup for you, water is still the pick, and you can point to the card or the sign to show where you will get it.",
   }, [
-    "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. One idea at a time: I show one example, then we look at it again together.",
-    "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. Watch and listen; point to what I name.",
-    "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. Watch the picture; point to or look at what I name.",
-    "show it with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. That is our body asking for a drink. The best drink after moving is water. Look at this water card: a clear cup with blue drops, no sugar inside. Look at the water-station sign: it has the same blue drops and a tap. When our game pauses, I pick the water card or I go to the sign where the water is. Soda and juice are sweet treats, not the drink for our moving pause. If you drink with a straw, a lidded cup, or a grown-up holds the cup for you, water is still the pick, and you can point to the card or the sign to show where you will get it. One idea at a time: I show one example, then we look at it again together.",
+    "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. That is our body asking for a drink. The best drink after moving is water. Look at this water card: a clear cup with blue drops, no sugar inside. Look at the water-station sign: it has the same blue drops and a tap. When our game pauses, I pick the water card or I go to the sign where the water is. Soda and juice are sweet treats, not the drink for our moving pause. If you drink with a straw, a lidded cup, or a grown-up holds the cup for you, water is still the pick, and you can point to the card or the sign to show where you will get it. Watch and listen; point to what I name.",
+    "When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. That is our body asking for a drink. The best drink after moving is water. Look at this water card: a clear cup with blue drops, no sugar inside. Look at the water-station sign: it has the same blue drops and a tap. When our game pauses, I pick the water card or I go to the sign where the water is. Soda and juice are sweet treats, not the drink for our moving pause. If you drink with a straw, a lidded cup, or a grown-up holds the cup for you, water is still the pick, and you can point to the card or the sign to show where you will get it. Watch the picture; point to or look at what I name.",
+    "show it with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When we move a lot, our body gets warm, our cheeks get pink, and our mouth feels dry. That is our body asking for a drink. The best drink after moving is water. Look at this water card: a clear cup with blue drops, no sugar inside. Look at the water-station sign: it has the same blue drops and a tap. When our game pauses, I pick the water card or I go to the sign where the water is. Soda and juice are sweet treats, not the drink for our moving pause. If you drink with a straw, a lidded cup, or a grown-up holds the cup for you, water is still the pick, and you can point to the card or the sign to show where you will get it.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-guided", title: "Pick a drink after moving: try it together",
@@ -283,10 +283,10 @@ const activities: Activity[] = [
     prompt: "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? Hint: Which drink has the clear blue drops and no sugar in it?.",
     choices: kChoices(["The soda can","The cup of water","The juice box"], 1),
   }, [
-    "We just finished the bean bag game and everyone is warm. One step at a time: I show one, then you try one.",
-    "We just finished the bean bag game and everyone is warm. Point to it or say one word.",
-    "We just finished the bean bag game and everyone is warm. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, we just finished the bean bag game and everyone is warm. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? One step at a time: I show one, then you try one.",
+    "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? Point to it or say one word.",
+    "We just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, we just finished the bean bag game and everyone is warm. Here are three drink cards: a cup of water, a soda can, and a juice box. Which card do we pick for our pause? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-independent", title: "Pick a drink after moving: your turn",
@@ -295,10 +295,10 @@ const activities: Activity[] = [
     prompt: "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to where they should go for a drink.",
     choices: kChoices(["The water station with the tap sign","The snack basket full of cookies","The bin of balls by the wall"], 0),
   }, [
-    "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. One step at a time: I show one, then you try one.",
-    "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to it or say one word.",
-    "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to where they should go for a drink. One step at a time: I show one, then you try one.",
+    "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to where they should go for a drink. Point to it or say one word.",
+    "Look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to where they should go for a drink. Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, look at this picture: children have been jumping and rolling around the gym and now they are sitting down to rest. Point to where they should go for a drink. Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-match", title: "Pick a drink after moving: match them up",
@@ -324,10 +324,10 @@ const activities: Activity[] = [
     prompt: "After rolling around the cone path your face is warm and your mouth is dry. Which drink card do you tap for your pause?",
     choices: kChoices(["The soda can","The chocolate milk carton","The cup of water"], 2),
   }, [
-    "After rolling around the cone path your face is warm and your mouth is dry. One step at a time: I show one, then you try one.",
-    "After rolling around the cone path your face is warm and your mouth is dry. Point to it or say one word.",
-    "After rolling around the cone path your face is warm and your mouth is dry. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, after rolling around the cone path your face is warm and your mouth is dry. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "After rolling around the cone path your face is warm and your mouth is dry. Which drink card do you tap for your pause? One step at a time: I show one, then you try one.",
+    "After rolling around the cone path your face is warm and your mouth is dry. Which drink card do you tap for your pause? Point to it or say one word.",
+    "After rolling around the cone path your face is warm and your mouth is dry. Which drink card do you tap for your pause? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, after rolling around the cone path your face is warm and your mouth is dry. Which drink card do you tap for your pause? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-reteach", title: "Pick a drink after moving: another way in",
@@ -335,10 +335,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-choose-water-play","steps"],
     prompt: "Let's listen to our body first. Touch your forehead. Warm? Touch your lips. Dry? Your body is saying water, please. Now hold the water card up next to the water-station sign. Same blue drops, same clear water. They are a pair. Let's put the water card right on top of the sign so we remember they go together. Now look at the soda can and the juice box. Those are sweet treat drinks, so we slide them away to the side. Water stays. Now you point to the place in our room where you would get water.",
   }, [
-    "Let's listen to our body first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's listen to our body first. Watch and listen; point to what I name.",
-    "Let's listen to our body first. Watch the picture; point to or look at what I name.",
-    "show it with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's listen to our body first. Touch your forehead. Warm? Touch your lips. Dry? Your body is saying water, please. Now hold the water card up next to the water-station sign. Same blue drops, same clear water. They are a pair. Let's put the water card right on top of the sign so we remember they go together. Now look at the soda can and the juice box. Those are sweet treat drinks, so we slide them away to the side. Water stays. Now you point to the place in our room where you would get water. One idea at a time: I show one example, then we look at it again together.",
+    "Let's listen to our body first. Touch your forehead. Warm? Touch your lips. Dry? Your body is saying water, please. Now hold the water card up next to the water-station sign. Same blue drops, same clear water. They are a pair. Let's put the water card right on top of the sign so we remember they go together. Now look at the soda can and the juice box. Those are sweet treat drinks, so we slide them away to the side. Water stays. Now you point to the place in our room where you would get water. Watch and listen; point to what I name.",
+    "Let's listen to our body first. Touch your forehead. Warm? Touch your lips. Dry? Your body is saying water, please. Now hold the water card up next to the water-station sign. Same blue drops, same clear water. They are a pair. Let's put the water card right on top of the sign so we remember they go together. Now look at the soda can and the juice box. Those are sweet treat drinks, so we slide them away to the side. Water stays. Now you point to the place in our room where you would get water. Watch the picture; point to or look at what I name.",
+    "show it with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's listen to our body first. Touch your forehead. Warm? Touch your lips. Dry? Your body is saying water, please. Now hold the water card up next to the water-station sign. Same blue drops, same clear water. They are a pair. Let's put the water card right on top of the sign so we remember they go together. Now look at the soda can and the juice box. Those are sweet treat drinks, so we slide them away to the side. Water stays. Now you point to the place in our room where you would get water.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-transfer", title: "Pick a drink after moving: at the park picnic",
@@ -348,10 +348,10 @@ const activities: Activity[] = [
     prompt: "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Which one do you pick for your drink after moving?",
     choices: kChoices(["The orange soda","The bottle of water","The juice pouch"], 1),
   }, [
-    "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. One step at a time: I show one, then you try one.",
-    "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Point to it or say one word.",
-    "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, at the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Which one do you pick for your drink after moving? One step at a time: I show one, then you try one.",
+    "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Which one do you pick for your drink after moving? Point to it or say one word.",
+    "At the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Which one do you pick for your drink after moving? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, at the park, after the running and rolling game, the picnic blanket has a bottle of water, a bottle of orange soda, and a juice pouch. Which one do you pick for your drink after moving? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-choose-water-play-show", title: "Pick a drink after moving: show what you know",
@@ -361,10 +361,10 @@ const activities: Activity[] = [
     choices: kChoices(["Tapping the water card or heading to the water station","Tapping the soda card","Going to the toy shelf"], 0),
     rubric: kRubric("selected water from the picture choices or chose the water station after movement", "Picks a sugary drink card, or does not choose any drink or station when the pause comes.", "Points to water after the adult asks which drink has no sugar or holds up the station sign.", "Taps the water card or goes to the water station on their own when the game pauses."),
   }, [
-    "We finished the movement song and it is pause time. One step at a time: I show one, then you try one.",
-    "We finished the movement song and it is pause time. Point to it or say one word.",
-    "We finished the movement song and it is pause time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, we finished the movement song and it is pause time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "We finished the movement song and it is pause time. Show a grown-up where you will get water: pick the card or go to the station. Which choice shows the water pick? One step at a time: I show one, then you try one.",
+    "We finished the movement song and it is pause time. Show a grown-up where you will get water: pick the card or go to the station. Which choice shows the water pick? Point to it or say one word.",
+    "We finished the movement song and it is pause time. Show a grown-up where you will get water: pick the card or go to the station. Which choice shows the water pick? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three drink picture cards (water cup, soda can, juice box) and the water-station sign with the tap picture on the table, we finished the movement song and it is pause time. Show a grown-up where you will get water: pick the card or go to the station. Which choice shows the water pick? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-instruction", title: "Notice my heart after play: watch and listen",
@@ -372,10 +372,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-feel-fast-heartbeat","steps"],
     prompt: "Your heart is a muscle inside your chest, and it beats like a little drum. Listen: when we sit still, I tap the drum slow, thump... thump... thump. That is a resting heart, like the card with drops far apart. Now I do big arm circles, or march, or push my wheels around the spot. Afterward I put my hand flat on my chest, or two fingers on the side of my neck, and I feel thump-thump-thump close together. That is a quick heart, like the card with drops close together. If you cannot feel your own heart, you can rest your hand on a grown-up's chest after we both move, or watch me tap the drum to match. Then you pick the card that fits what you felt.",
   }, [
-    "Your heart is a muscle inside your chest, and it beats like a little drum. One idea at a time: I show one example, then we look at it again together.",
-    "Your heart is a muscle inside your chest, and it beats like a little drum. Watch and listen; point to what I name.",
-    "Your heart is a muscle inside your chest, and it beats like a little drum. Watch the picture; point to or look at what I name.",
-    "show it with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Your heart is a muscle inside your chest, and it beats like a little drum. Listen: when we sit still, I tap the drum slow, thump... thump... thump. That is a resting heart, like the card with drops far apart. Now I do big arm circles, or march, or push my wheels around the spot. Afterward I put my hand flat on my chest, or two fingers on the side of my neck, and I feel thump-thump-thump close together. That is a quick heart, like the card with drops close together. If you cannot feel your own heart, you can rest your hand on a grown-up's chest after we both move, or watch me tap the drum to match. Then you pick the card that fits what you felt. One idea at a time: I show one example, then we look at it again together.",
+    "Your heart is a muscle inside your chest, and it beats like a little drum. Listen: when we sit still, I tap the drum slow, thump... thump... thump. That is a resting heart, like the card with drops far apart. Now I do big arm circles, or march, or push my wheels around the spot. Afterward I put my hand flat on my chest, or two fingers on the side of my neck, and I feel thump-thump-thump close together. That is a quick heart, like the card with drops close together. If you cannot feel your own heart, you can rest your hand on a grown-up's chest after we both move, or watch me tap the drum to match. Then you pick the card that fits what you felt. Watch and listen; point to what I name.",
+    "Your heart is a muscle inside your chest, and it beats like a little drum. Listen: when we sit still, I tap the drum slow, thump... thump... thump. That is a resting heart, like the card with drops far apart. Now I do big arm circles, or march, or push my wheels around the spot. Afterward I put my hand flat on my chest, or two fingers on the side of my neck, and I feel thump-thump-thump close together. That is a quick heart, like the card with drops close together. If you cannot feel your own heart, you can rest your hand on a grown-up's chest after we both move, or watch me tap the drum to match. Then you pick the card that fits what you felt. Watch the picture; point to or look at what I name.",
+    "show it with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Your heart is a muscle inside your chest, and it beats like a little drum. Listen: when we sit still, I tap the drum slow, thump... thump... thump. That is a resting heart, like the card with drops far apart. Now I do big arm circles, or march, or push my wheels around the spot. Afterward I put my hand flat on my chest, or two fingers on the side of my neck, and I feel thump-thump-thump close together. That is a quick heart, like the card with drops close together. If you cannot feel your own heart, you can rest your hand on a grown-up's chest after we both move, or watch me tap the drum to match. Then you pick the card that fits what you felt.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-guided", title: "Notice my heart after play: try it together",
@@ -384,10 +384,10 @@ const activities: Activity[] = [
     prompt: "You just did ten big arm circles and now your hand is flat on your chest. The grown-up taps the drum quick: tap-tap-tap-tap. Which heartbeat card matches? Hint: Is the drum tapping slow or quick? Find the card whose drops are close together.",
     choices: kChoices(["The card with slow drops far apart","The card with quick drops close together","The card with no drops at all"], 1),
   }, [
-    "You just did ten big arm circles and now your hand is flat on your chest. One step at a time: I show one, then you try one.",
-    "You just did ten big arm circles and now your hand is flat on your chest. Point to it or say one word.",
-    "You just did ten big arm circles and now your hand is flat on your chest. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, you just did ten big arm circles and now your hand is flat on your chest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You just did ten big arm circles and now your hand is flat on your chest. The grown-up taps the drum quick: tap-tap-tap-tap. Which heartbeat card matches? One step at a time: I show one, then you try one.",
+    "You just did ten big arm circles and now your hand is flat on your chest. The grown-up taps the drum quick: tap-tap-tap-tap. Which heartbeat card matches? Point to it or say one word.",
+    "You just did ten big arm circles and now your hand is flat on your chest. The grown-up taps the drum quick: tap-tap-tap-tap. Which heartbeat card matches? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, you just did ten big arm circles and now your hand is flat on your chest. The grown-up taps the drum quick: tap-tap-tap-tap. Which heartbeat card matches? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-independent", title: "Notice my heart after play: your turn",
@@ -396,10 +396,10 @@ const activities: Activity[] = [
     prompt: "Before the game you sat quietly on your spot and felt your chest. Your heart went thump... thump... slow and gentle. Which card fits what you felt?",
     choices: kChoices(["Slow drops far apart","Quick drops close together","A drum with a crack in it"], 0),
   }, [
-    "Before the game you sat quietly on your spot and felt your chest. One step at a time: I show one, then you try one.",
-    "Before the game you sat quietly on your spot and felt your chest. Point to it or say one word.",
-    "Before the game you sat quietly on your spot and felt your chest. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, before the game you sat quietly on your spot and felt your chest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Before the game you sat quietly on your spot and felt your chest. Your heart went thump... thump... slow and gentle. Which card fits what you felt? One step at a time: I show one, then you try one.",
+    "Before the game you sat quietly on your spot and felt your chest. Your heart went thump... thump... slow and gentle. Which card fits what you felt? Point to it or say one word.",
+    "Before the game you sat quietly on your spot and felt your chest. Your heart went thump... thump... slow and gentle. Which card fits what you felt? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, before the game you sat quietly on your spot and felt your chest. Your heart went thump... thump... slow and gentle. Which card fits what you felt? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-match", title: "Notice my heart after play: match them up",
@@ -425,10 +425,10 @@ const activities: Activity[] = [
     prompt: "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. The beat goes thump-thump-thump close together. Which card does Ava pick?",
     choices: kChoices(["The sleeping moon card","Slow drops far apart","Quick drops close together"], 2),
   }, [
-    "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. One step at a time: I show one, then you try one.",
-    "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. Point to it or say one word.",
-    "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. The beat goes thump-thump-thump close together. Which card does Ava pick? One step at a time: I show one, then you try one.",
+    "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. The beat goes thump-thump-thump close together. Which card does Ava pick? Point to it or say one word.",
+    "Ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. The beat goes thump-thump-thump close together. Which card does Ava pick? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, ava cannot feel her own heart with her hand, so after they both dance the grown-up rests Ava's hand on the grown-up's chest. The beat goes thump-thump-thump close together. Which card does Ava pick? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-reteach", title: "Notice my heart after play: another way in",
@@ -436,10 +436,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-feel-fast-heartbeat","steps"],
     prompt: "Let's start with the drum only, no moving yet. I tap slow: thump... thump. Point to the slow card, the one with drops far apart. I tap quick: thump-thump-thump. Point to the quick card. Good. Now pick a move you like: bounce in your seat, march your feet, or roll your arms like wheels. Do it while I count to ten. Stop. Hand on your chest, or give me your wrist and I will tap the drum to match what I feel in it. Hear it? Thump-thump-thump, close together. Now you tap the drum the way your heart feels, and then point to the card that matches.",
   }, [
-    "Let's start with the drum only, no moving yet. One idea at a time: I show one example, then we look at it again together.",
-    "Let's start with the drum only, no moving yet. Watch and listen; point to what I name.",
-    "Let's start with the drum only, no moving yet. Watch the picture; point to or look at what I name.",
-    "show it with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's start with the drum only, no moving yet. I tap slow: thump... thump. Point to the slow card, the one with drops far apart. I tap quick: thump-thump-thump. Point to the quick card. Good. Now pick a move you like: bounce in your seat, march your feet, or roll your arms like wheels. Do it while I count to ten. Stop. Hand on your chest, or give me your wrist and I will tap the drum to match what I feel in it. Hear it? Thump-thump-thump, close together. Now you tap the drum the way your heart feels, and then point to the card that matches. One idea at a time: I show one example, then we look at it again together.",
+    "Let's start with the drum only, no moving yet. I tap slow: thump... thump. Point to the slow card, the one with drops far apart. I tap quick: thump-thump-thump. Point to the quick card. Good. Now pick a move you like: bounce in your seat, march your feet, or roll your arms like wheels. Do it while I count to ten. Stop. Hand on your chest, or give me your wrist and I will tap the drum to match what I feel in it. Hear it? Thump-thump-thump, close together. Now you tap the drum the way your heart feels, and then point to the card that matches. Watch and listen; point to what I name.",
+    "Let's start with the drum only, no moving yet. I tap slow: thump... thump. Point to the slow card, the one with drops far apart. I tap quick: thump-thump-thump. Point to the quick card. Good. Now pick a move you like: bounce in your seat, march your feet, or roll your arms like wheels. Do it while I count to ten. Stop. Hand on your chest, or give me your wrist and I will tap the drum to match what I feel in it. Hear it? Thump-thump-thump, close together. Now you tap the drum the way your heart feels, and then point to the card that matches. Watch the picture; point to or look at what I name.",
+    "show it with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's start with the drum only, no moving yet. I tap slow: thump... thump. Point to the slow card, the one with drops far apart. I tap quick: thump-thump-thump. Point to the quick card. Good. Now pick a move you like: bounce in your seat, march your feet, or roll your arms like wheels. Do it while I count to ten. Stop. Hand on your chest, or give me your wrist and I will tap the drum to match what I feel in it. Hear it? Thump-thump-thump, close together. Now you tap the drum the way your heart feels, and then point to the card that matches.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-transfer", title: "Notice my heart after play: on the playground hill",
@@ -449,10 +449,10 @@ const activities: Activity[] = [
     prompt: "On the playground you rolled or ran up the little hill and back down. At the top you put two fingers on your neck and feel quick thumps. Which picture fits your heart right now?",
     choices: kChoices(["Slow drops far apart","Quick drops close together","A still, empty drum"], 1),
   }, [
-    "On the playground you rolled or ran up the little hill and back down. One step at a time: I show one, then you try one.",
-    "On the playground you rolled or ran up the little hill and back down. Point to it or say one word.",
-    "On the playground you rolled or ran up the little hill and back down. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, on the playground you rolled or ran up the little hill and back down. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the playground you rolled or ran up the little hill and back down. At the top you put two fingers on your neck and feel quick thumps. Which picture fits your heart right now? One step at a time: I show one, then you try one.",
+    "On the playground you rolled or ran up the little hill and back down. At the top you put two fingers on your neck and feel quick thumps. Which picture fits your heart right now? Point to it or say one word.",
+    "On the playground you rolled or ran up the little hill and back down. At the top you put two fingers on your neck and feel quick thumps. Which picture fits your heart right now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, on the playground you rolled or ran up the little hill and back down. At the top you put two fingers on your neck and feel quick thumps. Which picture fits your heart right now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-feel-fast-heartbeat-show", title: "Notice my heart after play: show what you know",
@@ -462,10 +462,10 @@ const activities: Activity[] = [
     choices: kChoices(["Slow drops far apart","A drum with no drops","Quick drops close together"], 2),
     rubric: kRubric("checked their heartbeat after a chosen movement with an accessible method and selected the quick-beat picture from two contrasting cues", "Moves but does not check chest, neck, or the model, or picks a card without checking.", "Checks the heartbeat after the adult places the hand or taps the drum, then picks the quick card.", "Chooses a movement, checks with hand, neck, or model on their own, and taps the quick-beat card."),
   }, [
-    "Pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. One step at a time: I show one, then you try one.",
-    "Pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Point to it or say one word.",
-    "Pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Which card shows what your heart is doing right after moving? One step at a time: I show one, then you try one.",
+    "Pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Which card shows what your heart is doing right after moving? Point to it or say one word.",
+    "Pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Which card shows what your heart is doing right after moving? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a small hand drum, two heartbeat cards (slow drops far apart, quick drops close together) and a hand-on-chest picture on the table, pick a movement you like, do it, then check your heartbeat your way: hand on chest, fingers on neck, or the grown-up's drum. Which card shows what your heart is doing right after moving? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-instruction", title: "Use game rule pictures while playing: watch and listen",
@@ -473,10 +473,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-follow-picture-rules","steps"],
     prompt: "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Before we play, we look at the three rule cards on the wall. The walking feet card means we walk between the hoops, or roll our wheels slow. The gentle hands card means we hold our own bag softly and never pull a friend's bag. The one bag card means we take one bean bag from the basket, plant it, and come back for another. When a moment comes in the game, I look up at the card that matches and I do what it shows. At the basket, I look at the one bag card. On the way to a hoop, I look at walking feet. If a friend has the bag I wanted, I look at gentle hands.",
   }, [
-    "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. One idea at a time: I show one example, then we look at it again together.",
-    "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Watch and listen; point to what I name.",
-    "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Watch the picture; point to or look at what I name.",
-    "show it with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Before we play, we look at the three rule cards on the wall. The walking feet card means we walk between the hoops, or roll our wheels slow. The gentle hands card means we hold our own bag softly and never pull a friend's bag. The one bag card means we take one bean bag from the basket, plant it, and come back for another. When a moment comes in the game, I look up at the card that matches and I do what it shows. At the basket, I look at the one bag card. On the way to a hoop, I look at walking feet. If a friend has the bag I wanted, I look at gentle hands. One idea at a time: I show one example, then we look at it again together.",
+    "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Before we play, we look at the three rule cards on the wall. The walking feet card means we walk between the hoops, or roll our wheels slow. The gentle hands card means we hold our own bag softly and never pull a friend's bag. The one bag card means we take one bean bag from the basket, plant it, and come back for another. When a moment comes in the game, I look up at the card that matches and I do what it shows. At the basket, I look at the one bag card. On the way to a hoop, I look at walking feet. If a friend has the bag I wanted, I look at gentle hands. Watch and listen; point to what I name.",
+    "Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Before we play, we look at the three rule cards on the wall. The walking feet card means we walk between the hoops, or roll our wheels slow. The gentle hands card means we hold our own bag softly and never pull a friend's bag. The one bag card means we take one bean bag from the basket, plant it, and come back for another. When a moment comes in the game, I look up at the card that matches and I do what it shows. At the basket, I look at the one bag card. On the way to a hoop, I look at walking feet. If a friend has the bag I wanted, I look at gentle hands. Watch the picture; point to or look at what I name.",
+    "show it with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Our game is called Bean Bag Garden: we carry a bean bag from the basket and plant it in a hoop. Before we play, we look at the three rule cards on the wall. The walking feet card means we walk between the hoops, or roll our wheels slow. The gentle hands card means we hold our own bag softly and never pull a friend's bag. The one bag card means we take one bean bag from the basket, plant it, and come back for another. When a moment comes in the game, I look up at the card that matches and I do what it shows. At the basket, I look at the one bag card. On the way to a hoop, I look at walking feet. If a friend has the bag I wanted, I look at gentle hands.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-guided", title: "Use game rule pictures while playing: try it together",
@@ -485,10 +485,10 @@ const activities: Activity[] = [
     prompt: "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? Hint: Look at the card with a bag drawn on it. How many bags does it show?.",
     choices: kChoices(["The walking feet card","The one bag card: take one bag, plant it, come back","The gentle hands card"], 1),
   }, [
-    "You are at the basket and you want to scoop up three bean bags at once. One step at a time: I show one, then you try one.",
-    "You are at the basket and you want to scoop up three bean bags at once. Point to it or say one word.",
-    "You are at the basket and you want to scoop up three bean bags at once. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, you are at the basket and you want to scoop up three bean bags at once. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? One step at a time: I show one, then you try one.",
+    "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? Point to it or say one word.",
+    "You are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, you are at the basket and you want to scoop up three bean bags at once. Which rule card tells you what to do at this moment? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-independent", title: "Use game rule pictures while playing: your turn",
@@ -497,10 +497,10 @@ const activities: Activity[] = [
     prompt: "Leo sees an empty hoop far across the gym and wants to get there. Which rule card is for this moment in the game?",
     choices: kChoices(["Walking feet or slow wheels card","One bag card","Gentle hands card"], 0),
   }, [
-    "Leo sees an empty hoop far across the gym and wants to get there. One step at a time: I show one, then you try one.",
-    "Leo sees an empty hoop far across the gym and wants to get there. Point to it or say one word.",
-    "Leo sees an empty hoop far across the gym and wants to get there. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, leo sees an empty hoop far across the gym and wants to get there. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Leo sees an empty hoop far across the gym and wants to get there. Which rule card is for this moment in the game? One step at a time: I show one, then you try one.",
+    "Leo sees an empty hoop far across the gym and wants to get there. Which rule card is for this moment in the game? Point to it or say one word.",
+    "Leo sees an empty hoop far across the gym and wants to get there. Which rule card is for this moment in the game? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, leo sees an empty hoop far across the gym and wants to get there. Which rule card is for this moment in the game? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-match", title: "Use game rule pictures while playing: match them up",
@@ -525,10 +525,10 @@ const activities: Activity[] = [
     prompt: "Two children reach for the same green bean bag at the same time. Which rule card fits this moment, and what does it say to do?",
     choices: kChoices(["Walking feet: walk somewhere else with the bag","One bag: take two bags instead","Gentle hands: let go softly and pick a different bag"], 2),
   }, [
-    "Two children reach for the same green bean bag at the same time. One step at a time: I show one, then you try one.",
-    "Two children reach for the same green bean bag at the same time. Point to it or say one word.",
-    "Two children reach for the same green bean bag at the same time. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, two children reach for the same green bean bag at the same time. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two children reach for the same green bean bag at the same time. Which rule card fits this moment, and what does it say to do? One step at a time: I show one, then you try one.",
+    "Two children reach for the same green bean bag at the same time. Which rule card fits this moment, and what does it say to do? Point to it or say one word.",
+    "Two children reach for the same green bean bag at the same time. Which rule card fits this moment, and what does it say to do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, two children reach for the same green bean bag at the same time. Which rule card fits this moment, and what does it say to do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-reteach", title: "Use game rule pictures while playing: another way in",
@@ -536,10 +536,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-follow-picture-rules","steps"],
     prompt: "Let's practice one card at a time with no game yet. I hold up walking feet. Show me walking feet, or slow wheels, to that hoop and back, no bag. Now I hold up gentle hands. Here is a bag; pass it to me softly, and I pass it back softly. Now I hold up one bag. Reach in the basket and take exactly one. Count it: one. Now we play one slow round, and at each moment I will point to the card before you move. If you cannot carry the bag, you can point to the card and a partner carries. Now you show me the walking feet rule.",
   }, [
-    "Let's practice one card at a time with no game yet. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice one card at a time with no game yet. Watch and listen; point to what I name.",
-    "Let's practice one card at a time with no game yet. Watch the picture; point to or look at what I name.",
-    "show it with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice one card at a time with no game yet. I hold up walking feet. Show me walking feet, or slow wheels, to that hoop and back, no bag. Now I hold up gentle hands. Here is a bag; pass it to me softly, and I pass it back softly. Now I hold up one bag. Reach in the basket and take exactly one. Count it: one. Now we play one slow round, and at each moment I will point to the card before you move. If you cannot carry the bag, you can point to the card and a partner carries. Now you show me the walking feet rule. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice one card at a time with no game yet. I hold up walking feet. Show me walking feet, or slow wheels, to that hoop and back, no bag. Now I hold up gentle hands. Here is a bag; pass it to me softly, and I pass it back softly. Now I hold up one bag. Reach in the basket and take exactly one. Count it: one. Now we play one slow round, and at each moment I will point to the card before you move. If you cannot carry the bag, you can point to the card and a partner carries. Now you show me the walking feet rule. Watch and listen; point to what I name.",
+    "Let's practice one card at a time with no game yet. I hold up walking feet. Show me walking feet, or slow wheels, to that hoop and back, no bag. Now I hold up gentle hands. Here is a bag; pass it to me softly, and I pass it back softly. Now I hold up one bag. Reach in the basket and take exactly one. Count it: one. Now we play one slow round, and at each moment I will point to the card before you move. If you cannot carry the bag, you can point to the card and a partner carries. Now you show me the walking feet rule. Watch the picture; point to or look at what I name.",
+    "show it with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice one card at a time with no game yet. I hold up walking feet. Show me walking feet, or slow wheels, to that hoop and back, no bag. Now I hold up gentle hands. Here is a bag; pass it to me softly, and I pass it back softly. Now I hold up one bag. Reach in the basket and take exactly one. Count it: one. Now we play one slow round, and at each moment I will point to the card before you move. If you cannot carry the bag, you can point to the card and a partner carries. Now you show me the walking feet rule.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-transfer", title: "Use game rule pictures while playing: in the parachute game",
@@ -549,10 +549,10 @@ const activities: Activity[] = [
     prompt: "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. The grown-up has not given the shake signal yet. Which card do you look at right now?",
     choices: kChoices(["The two hands card","The wait for the shake signal card","The one bag card from the garden game"], 1),
   }, [
-    "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. One step at a time: I show one, then you try one.",
-    "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. Point to it or say one word.",
-    "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, in the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. The grown-up has not given the shake signal yet. Which card do you look at right now? One step at a time: I show one, then you try one.",
+    "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. The grown-up has not given the shake signal yet. Which card do you look at right now? Point to it or say one word.",
+    "In the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. The grown-up has not given the shake signal yet. Which card do you look at right now? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, in the parachute game the rule cards are new: a two hands card and a wait for the shake signal card. The grown-up has not given the shake signal yet. Which card do you look at right now? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-picture-rules-show", title: "Use game rule pictures while playing: show what you know",
@@ -562,10 +562,10 @@ const activities: Activity[] = [
     choices: kChoices(["Grab the closest bag before a friend does","Hold your own bag softly and do not pull a friend's","Walk between the hoops"], 1),
     rubric: kRubric("matched two or three rule icons to their actions and used them at the matching moments in a short group game", "Plays without looking at the cards, or shows the same action for every card.", "Matches cards to actions when asked, and uses a rule at the right moment after the adult points to its card.", "Looks at the matching card on their own at the basket, between hoops, and when sharing, and does what it shows."),
   }, [
-    "Play one round of Bean Bag Garden with the three rule cards on the wall. One step at a time: I show one, then you try one.",
-    "Play one round of Bean Bag Garden with the three rule cards on the wall. Point to it or say one word.",
-    "Play one round of Bean Bag Garden with the three rule cards on the wall. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, play one round of Bean Bag Garden with the three rule cards on the wall. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Play one round of Bean Bag Garden with the three rule cards on the wall. When the grown-up points to the gentle hands card, which action should you show? One step at a time: I show one, then you try one.",
+    "Play one round of Bean Bag Garden with the three rule cards on the wall. When the grown-up points to the gentle hands card, which action should you show? Point to it or say one word.",
+    "Play one round of Bean Bag Garden with the three rule cards on the wall. When the grown-up points to the gentle hands card, which action should you show? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three rule cards (walking feet or slow wheels, gentle hands, one bag), a basket of bean bags and four hoops on the table, play one round of Bean Bag Garden with the three rule cards on the wall. When the grown-up points to the gentle hands card, which action should you show? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-instruction", title: "Match a playground picture to a safe move: watch and listen",
@@ -573,10 +573,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-follow-playground-pictures","steps"],
     prompt: "Playgrounds have picture signs that keep everyone safe. Look at the feet-first card: a child sitting at the top of the slide with feet pointing down. That is how we go: bottom on the slide, feet first, never head first. Look at the one-at-a-time card: one child on the slide and one child waiting at the top of the ladder. We wait until the friend at the bottom has moved out of the way before we go. We also leave an arm's length of space so we never bump anyone. On the model playground I set the figure sitting up, feet first, and keep the second figure waiting until the slide is empty. If a slide is not for your body, you can show the safe way with the figures or point to the cards while a grown-up moves them.",
   }, [
-    "Playgrounds have picture signs that keep everyone safe. One idea at a time: I show one example, then we look at it again together.",
-    "Playgrounds have picture signs that keep everyone safe. Watch and listen; point to what I name.",
-    "Playgrounds have picture signs that keep everyone safe. Watch the picture; point to or look at what I name.",
-    "show it with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Playgrounds have picture signs that keep everyone safe. Look at the feet-first card: a child sitting at the top of the slide with feet pointing down. That is how we go: bottom on the slide, feet first, never head first. Look at the one-at-a-time card: one child on the slide and one child waiting at the top of the ladder. We wait until the friend at the bottom has moved out of the way before we go. We also leave an arm's length of space so we never bump anyone. On the model playground I set the figure sitting up, feet first, and keep the second figure waiting until the slide is empty. If a slide is not for your body, you can show the safe way with the figures or point to the cards while a grown-up moves them. One idea at a time: I show one example, then we look at it again together.",
+    "Playgrounds have picture signs that keep everyone safe. Look at the feet-first card: a child sitting at the top of the slide with feet pointing down. That is how we go: bottom on the slide, feet first, never head first. Look at the one-at-a-time card: one child on the slide and one child waiting at the top of the ladder. We wait until the friend at the bottom has moved out of the way before we go. We also leave an arm's length of space so we never bump anyone. On the model playground I set the figure sitting up, feet first, and keep the second figure waiting until the slide is empty. If a slide is not for your body, you can show the safe way with the figures or point to the cards while a grown-up moves them. Watch and listen; point to what I name.",
+    "Playgrounds have picture signs that keep everyone safe. Look at the feet-first card: a child sitting at the top of the slide with feet pointing down. That is how we go: bottom on the slide, feet first, never head first. Look at the one-at-a-time card: one child on the slide and one child waiting at the top of the ladder. We wait until the friend at the bottom has moved out of the way before we go. We also leave an arm's length of space so we never bump anyone. On the model playground I set the figure sitting up, feet first, and keep the second figure waiting until the slide is empty. If a slide is not for your body, you can show the safe way with the figures or point to the cards while a grown-up moves them. Watch the picture; point to or look at what I name.",
+    "show it with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Playgrounds have picture signs that keep everyone safe. Look at the feet-first card: a child sitting at the top of the slide with feet pointing down. That is how we go: bottom on the slide, feet first, never head first. Look at the one-at-a-time card: one child on the slide and one child waiting at the top of the ladder. We wait until the friend at the bottom has moved out of the way before we go. We also leave an arm's length of space so we never bump anyone. On the model playground I set the figure sitting up, feet first, and keep the second figure waiting until the slide is empty. If a slide is not for your body, you can show the safe way with the figures or point to the cards while a grown-up moves them.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-guided", title: "Match a playground picture to a safe move: try it together",
@@ -585,10 +585,10 @@ const activities: Activity[] = [
     prompt: "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? Hint: Look at the feet on the card. Which way are they pointing?.",
     choices: kChoices(["The feet-first card: sit the figure up with feet pointing down the slide","The one-at-a-time card: put a second figure on the slide too","No card is needed, head first is fine on a toy slide"], 0),
   }, [
-    "A toy figure is lying at the top of the slide on its tummy, head pointing down. One step at a time: I show one, then you try one.",
-    "A toy figure is lying at the top of the slide on its tummy, head pointing down. Point to it or say one word.",
-    "A toy figure is lying at the top of the slide on its tummy, head pointing down. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, a toy figure is lying at the top of the slide on its tummy, head pointing down. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? One step at a time: I show one, then you try one.",
+    "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? Point to it or say one word.",
+    "A toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, a toy figure is lying at the top of the slide on its tummy, head pointing down. Which card shows the safe way, and how should we set the figure? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-independent", title: "Match a playground picture to a safe move: your turn",
@@ -597,10 +597,10 @@ const activities: Activity[] = [
     prompt: "One figure is halfway down the slide. Another figure is waiting at the top of the ladder. What does the one-at-a-time card tell the waiting figure?",
     choices: kChoices(["Slide down right now next to the friend","Wait until the friend has reached the bottom and moved away","Climb up the slide from the bottom to meet the friend"], 1),
   }, [
-    "One figure is halfway down the slide. One step at a time: I show one, then you try one.",
-    "One figure is halfway down the slide. Point to it or say one word.",
-    "One figure is halfway down the slide. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, one figure is halfway down the slide. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "One figure is halfway down the slide. Another figure is waiting at the top of the ladder. What does the one-at-a-time card tell the waiting figure? One step at a time: I show one, then you try one.",
+    "One figure is halfway down the slide. Another figure is waiting at the top of the ladder. What does the one-at-a-time card tell the waiting figure? Point to it or say one word.",
+    "One figure is halfway down the slide. Another figure is waiting at the top of the ladder. What does the one-at-a-time card tell the waiting figure? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, one figure is halfway down the slide. Another figure is waiting at the top of the ladder. What does the one-at-a-time card tell the waiting figure? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-match", title: "Match a playground picture to a safe move: match them up",
@@ -626,10 +626,10 @@ const activities: Activity[] = [
     prompt: "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. Priya is at the top, ready to go. Which action respects Sam's space?",
     choices: kChoices(["Priya slides down and nudges Sam to make her move","Priya shouts and slides anyway","Priya waits and says ready when you move until Sam is clear"], 2),
   }, [
-    "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. One step at a time: I show one, then you try one.",
-    "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. Point to it or say one word.",
-    "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, at the real playground, Sam is sitting at the bottom of the slide tying her shoe. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. Priya is at the top, ready to go. Which action respects Sam's space? One step at a time: I show one, then you try one.",
+    "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. Priya is at the top, ready to go. Which action respects Sam's space? Point to it or say one word.",
+    "At the real playground, Sam is sitting at the bottom of the slide tying her shoe. Priya is at the top, ready to go. Which action respects Sam's space? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, at the real playground, Sam is sitting at the bottom of the slide tying her shoe. Priya is at the top, ready to go. Which action respects Sam's space? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-reteach", title: "Match a playground picture to a safe move: another way in",
@@ -637,10 +637,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-follow-playground-pictures","steps"],
     prompt: "Let's use my arm as the slide and your two figures. Say the chant with me: sit on your seat, feet first, wait till the bottom is clear. First figure: you sit it on my arm, feet pointing down. Second figure: it stands at my shoulder, the top of the ladder, and waits. Now slide the first figure down and move it away from the bottom. Is the slide empty? Now the second figure can sit, feet first, and go. If gripping the figures is hard, you point to the card and I will move the figure the way you show. Now you set the first figure for feet first.",
   }, [
-    "Let's use my arm as the slide and your two figures. One idea at a time: I show one example, then we look at it again together.",
-    "Let's use my arm as the slide and your two figures. Watch and listen; point to what I name.",
-    "Let's use my arm as the slide and your two figures. Watch the picture; point to or look at what I name.",
-    "show it with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's use my arm as the slide and your two figures. Say the chant with me: sit on your seat, feet first, wait till the bottom is clear. First figure: you sit it on my arm, feet pointing down. Second figure: it stands at my shoulder, the top of the ladder, and waits. Now slide the first figure down and move it away from the bottom. Is the slide empty? Now the second figure can sit, feet first, and go. If gripping the figures is hard, you point to the card and I will move the figure the way you show. Now you set the first figure for feet first. One idea at a time: I show one example, then we look at it again together.",
+    "Let's use my arm as the slide and your two figures. Say the chant with me: sit on your seat, feet first, wait till the bottom is clear. First figure: you sit it on my arm, feet pointing down. Second figure: it stands at my shoulder, the top of the ladder, and waits. Now slide the first figure down and move it away from the bottom. Is the slide empty? Now the second figure can sit, feet first, and go. If gripping the figures is hard, you point to the card and I will move the figure the way you show. Now you set the first figure for feet first. Watch and listen; point to what I name.",
+    "Let's use my arm as the slide and your two figures. Say the chant with me: sit on your seat, feet first, wait till the bottom is clear. First figure: you sit it on my arm, feet pointing down. Second figure: it stands at my shoulder, the top of the ladder, and waits. Now slide the first figure down and move it away from the bottom. Is the slide empty? Now the second figure can sit, feet first, and go. If gripping the figures is hard, you point to the card and I will move the figure the way you show. Now you set the first figure for feet first. Watch the picture; point to or look at what I name.",
+    "show it with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's use my arm as the slide and your two figures. Say the chant with me: sit on your seat, feet first, wait till the bottom is clear. First figure: you sit it on my arm, feet pointing down. Second figure: it stands at my shoulder, the top of the ladder, and waits. Now slide the first figure down and move it away from the bottom. Is the slide empty? Now the second figure can sit, feet first, and go. If gripping the figures is hard, you point to the card and I will move the figure the way you show. Now you set the first figure for feet first.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-transfer", title: "Match a playground picture to a safe move: on the climbing frame",
@@ -650,10 +650,10 @@ const activities: Activity[] = [
     prompt: "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Which picture card do you follow before you go in?",
     choices: kChoices(["The one-at-a-time card: wait until the friend comes out the other end","The feet-first card: go in head first","The ladder card: climb on top of the tunnel instead"], 0),
   }, [
-    "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. One step at a time: I show one, then you try one.",
-    "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Point to it or say one word.",
-    "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, on the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Which picture card do you follow before you go in? One step at a time: I show one, then you try one.",
+    "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Which picture card do you follow before you go in? Point to it or say one word.",
+    "On the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Which picture card do you follow before you go in? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, on the climbing frame there is a tunnel instead of a slide, and a friend is already crawling inside it. Which picture card do you follow before you go in? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-follow-playground-pictures-show", title: "Match a playground picture to a safe move: show what you know",
@@ -663,10 +663,10 @@ const activities: Activity[] = [
     choices: kChoices(["Feet-first and one-at-a-time, with the second figure waiting at the top","Both figures sliding down together","The figure going head first while the other climbs up the slide"], 0),
     rubric: kRubric("matched the slide and turn-taking cards to feet-first, one-at-a-time use and chose an action that respects another person's space", "Moves the figure or self down the slide head first or alongside another, without looking at the cards.", "Sets feet first or waits for an empty slide after the adult holds up the matching card.", "Points to or follows the feet-first and one-at-a-time cards on their own and leaves space for the waiting friend."),
   }, [
-    "At the model playground, show with the figures how to use the slide while a second figure waits for a turn. One step at a time: I show one, then you try one.",
-    "At the model playground, show with the figures how to use the slide while a second figure waits for a turn. Point to it or say one word.",
-    "At the model playground, show with the figures how to use the slide while a second figure waits for a turn. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, at the model playground, show with the figures how to use the slide while a second figure waits for a turn. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the model playground, show with the figures how to use the slide while a second figure waits for a turn. Which set of cards did you follow? One step at a time: I show one, then you try one.",
+    "At the model playground, show with the figures how to use the slide while a second figure waits for a turn. Which set of cards did you follow? Point to it or say one word.",
+    "At the model playground, show with the figures how to use the slide while a second figure waits for a turn. Which set of cards did you follow? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a model playground with a toy slide, two small figures, the feet-first card and the one-at-a-time card on the table, at the model playground, show with the figures how to use the slide while a second figure waits for a turn. Which set of cards did you follow? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-instruction", title: "Show three movement heights: watch and listen",
@@ -674,10 +674,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-high-middle-low","steps"],
     prompt: "Movements can happen at different heights. Look at these three cards. The cloud card has a cloud at the very top: that means high, so I reach my scarf up over my head toward the ceiling. The tree trunk card shows the middle of a tree: that means middle, so I hold my scarf out in front at belly height. The grass card shows grass at the bottom: that means low, so I bring my scarf down near the floor, or toward my footrest if I am sitting. You can use a hand, a foot, an elbow, or the scarf, standing or seated. When I see a card, I look where the picture is, top, middle, or bottom, and I move my scarf to that same height.",
   }, [
-    "Movements can happen at different heights. One idea at a time: I show one example, then we look at it again together.",
-    "Movements can happen at different heights. Watch and listen; point to what I name.",
-    "Movements can happen at different heights. Watch the picture; point to or look at what I name.",
-    "show it with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Movements can happen at different heights. Look at these three cards. The cloud card has a cloud at the very top: that means high, so I reach my scarf up over my head toward the ceiling. The tree trunk card shows the middle of a tree: that means middle, so I hold my scarf out in front at belly height. The grass card shows grass at the bottom: that means low, so I bring my scarf down near the floor, or toward my footrest if I am sitting. You can use a hand, a foot, an elbow, or the scarf, standing or seated. When I see a card, I look where the picture is, top, middle, or bottom, and I move my scarf to that same height. One idea at a time: I show one example, then we look at it again together.",
+    "Movements can happen at different heights. Look at these three cards. The cloud card has a cloud at the very top: that means high, so I reach my scarf up over my head toward the ceiling. The tree trunk card shows the middle of a tree: that means middle, so I hold my scarf out in front at belly height. The grass card shows grass at the bottom: that means low, so I bring my scarf down near the floor, or toward my footrest if I am sitting. You can use a hand, a foot, an elbow, or the scarf, standing or seated. When I see a card, I look where the picture is, top, middle, or bottom, and I move my scarf to that same height. Watch and listen; point to what I name.",
+    "Movements can happen at different heights. Look at these three cards. The cloud card has a cloud at the very top: that means high, so I reach my scarf up over my head toward the ceiling. The tree trunk card shows the middle of a tree: that means middle, so I hold my scarf out in front at belly height. The grass card shows grass at the bottom: that means low, so I bring my scarf down near the floor, or toward my footrest if I am sitting. You can use a hand, a foot, an elbow, or the scarf, standing or seated. When I see a card, I look where the picture is, top, middle, or bottom, and I move my scarf to that same height. Watch the picture; point to or look at what I name.",
+    "show it with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Movements can happen at different heights. Look at these three cards. The cloud card has a cloud at the very top: that means high, so I reach my scarf up over my head toward the ceiling. The tree trunk card shows the middle of a tree: that means middle, so I hold my scarf out in front at belly height. The grass card shows grass at the bottom: that means low, so I bring my scarf down near the floor, or toward my footrest if I am sitting. You can use a hand, a foot, an elbow, or the scarf, standing or seated. When I see a card, I look where the picture is, top, middle, or bottom, and I move my scarf to that same height.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-guided", title: "Show three movement heights: try it together",
@@ -686,10 +686,10 @@ const activities: Activity[] = [
     prompt: "I hold up the card with the cloud at the top. Where does your scarf go to match this card? Hint: Where do clouds live, up high or down low?.",
     choices: kChoices(["Down by your toes or footrest","Up high above your head, toward the ceiling","Resting on your lap"], 1),
   }, [
-    "I hold up the card with the cloud at the top. One step at a time: I show one, then you try one.",
-    "I hold up the card with the cloud at the top. Point to it or say one word.",
-    "I hold up the card with the cloud at the top. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, i hold up the card with the cloud at the top. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hold up the card with the cloud at the top. Where does your scarf go to match this card? One step at a time: I show one, then you try one.",
+    "I hold up the card with the cloud at the top. Where does your scarf go to match this card? Point to it or say one word.",
+    "I hold up the card with the cloud at the top. Where does your scarf go to match this card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, i hold up the card with the cloud at the top. Where does your scarf go to match this card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-independent", title: "Show three movement heights: your turn",
@@ -698,10 +698,10 @@ const activities: Activity[] = [
     prompt: "Now I show the grass card with grass along the bottom. Which picture shows a body matching the card?",
     choices: kChoices(["Arms stretched up to the ceiling","Hands resting at belly height","Hands reaching down toward the floor or footrest"], 2),
   }, [
-    "Now I show the grass card with grass along the bottom. One step at a time: I show one, then you try one.",
-    "Now I show the grass card with grass along the bottom. Point to it or say one word.",
-    "Now I show the grass card with grass along the bottom. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, now I show the grass card with grass along the bottom. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now I show the grass card with grass along the bottom. Which picture shows a body matching the card? One step at a time: I show one, then you try one.",
+    "Now I show the grass card with grass along the bottom. Which picture shows a body matching the card? Point to it or say one word.",
+    "Now I show the grass card with grass along the bottom. Which picture shows a body matching the card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, now I show the grass card with grass along the bottom. Which picture shows a body matching the card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-match", title: "Show three movement heights: match them up",
@@ -726,10 +726,10 @@ const activities: Activity[] = [
     prompt: "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Did the movement match the card?",
     choices: kChoices(["Yes, the tree trunk is the middle height","No, the tree trunk means up high","No, the tree trunk means down at the floor"], 0),
   }, [
-    "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. One step at a time: I show one, then you try one.",
-    "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Point to it or say one word.",
-    "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, a friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Did the movement match the card? One step at a time: I show one, then you try one.",
+    "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Did the movement match the card? Point to it or say one word.",
+    "A friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Did the movement match the card? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, a friend holds up the tree trunk card, and you point your elbow out in the middle, right at your belly. Did the movement match the card? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-reteach", title: "Show three movement heights: another way in",
@@ -737,10 +737,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-high-middle-low","steps"],
     prompt: "Let's build the picture on the wall so your body can touch it. I tape the cloud card up high, the tree trunk card at your belly, and the grass card down by the floor or your footrest. Now when I say high, you reach and touch the cloud card. Hear my voice go high? When I say middle, touch the trunk card with your hand or elbow. When I say low, my voice goes low, and you touch the grass card, or point your foot at it. One at a time, and I will do it beside you. If reaching is hard, a small nod up, straight, or down counts too. Now you touch the grass card.",
   }, [
-    "Let's build the picture on the wall so your body can touch it. One idea at a time: I show one example, then we look at it again together.",
-    "Let's build the picture on the wall so your body can touch it. Watch and listen; point to what I name.",
-    "Let's build the picture on the wall so your body can touch it. Watch the picture; point to or look at what I name.",
-    "show it with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's build the picture on the wall so your body can touch it. I tape the cloud card up high, the tree trunk card at your belly, and the grass card down by the floor or your footrest. Now when I say high, you reach and touch the cloud card. Hear my voice go high? When I say middle, touch the trunk card with your hand or elbow. When I say low, my voice goes low, and you touch the grass card, or point your foot at it. One at a time, and I will do it beside you. If reaching is hard, a small nod up, straight, or down counts too. Now you touch the grass card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's build the picture on the wall so your body can touch it. I tape the cloud card up high, the tree trunk card at your belly, and the grass card down by the floor or your footrest. Now when I say high, you reach and touch the cloud card. Hear my voice go high? When I say middle, touch the trunk card with your hand or elbow. When I say low, my voice goes low, and you touch the grass card, or point your foot at it. One at a time, and I will do it beside you. If reaching is hard, a small nod up, straight, or down counts too. Now you touch the grass card. Watch and listen; point to what I name.",
+    "Let's build the picture on the wall so your body can touch it. I tape the cloud card up high, the tree trunk card at your belly, and the grass card down by the floor or your footrest. Now when I say high, you reach and touch the cloud card. Hear my voice go high? When I say middle, touch the trunk card with your hand or elbow. When I say low, my voice goes low, and you touch the grass card, or point your foot at it. One at a time, and I will do it beside you. If reaching is hard, a small nod up, straight, or down counts too. Now you touch the grass card. Watch the picture; point to or look at what I name.",
+    "show it with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's build the picture on the wall so your body can touch it. I tape the cloud card up high, the tree trunk card at your belly, and the grass card down by the floor or your footrest. Now when I say high, you reach and touch the cloud card. Hear my voice go high? When I say middle, touch the trunk card with your hand or elbow. When I say low, my voice goes low, and you touch the grass card, or point your foot at it. One at a time, and I will do it beside you. If reaching is hard, a small nod up, straight, or down counts too. Now you touch the grass card.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-transfer", title: "Show three movement heights: with the big ball",
@@ -750,10 +750,10 @@ const activities: Activity[] = [
     prompt: "Now use the big ball instead of the scarf. I show the cloud card, then the grass card. Which picture shows the ball moving in the right order?",
     choices: kChoices(["Ball lifted over the head, then ball rolled down on the floor","Ball held at the belly both times","Ball on the floor first, then ball at the belly"], 0),
   }, [
-    "Now use the big ball instead of the scarf. One step at a time: I show one, then you try one.",
-    "Now use the big ball instead of the scarf. Point to it or say one word.",
-    "Now use the big ball instead of the scarf. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, now use the big ball instead of the scarf. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now use the big ball instead of the scarf. I show the cloud card, then the grass card. Which picture shows the ball moving in the right order? One step at a time: I show one, then you try one.",
+    "Now use the big ball instead of the scarf. I show the cloud card, then the grass card. Which picture shows the ball moving in the right order? Point to it or say one word.",
+    "Now use the big ball instead of the scarf. I show the cloud card, then the grass card. Which picture shows the ball moving in the right order? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, now use the big ball instead of the scarf. I show the cloud card, then the grass card. Which picture shows the ball moving in the right order? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-high-middle-low-show", title: "Show three movement heights: show what you know",
@@ -763,10 +763,10 @@ const activities: Activity[] = [
     choices: kChoices(["Scarf at the belly for all three cards","Scarf up high for the cloud, at the belly for the trunk, low for the grass","Scarf up high for every card"], 1),
     rubric: kRubric("made or modeled a movement at each of the three relative heights shown on the cards", "Moves a hand or scarf but at one height for every card, or the movement does not change with the card.", "Matches high and low on their own and finds the middle after the adult touches the belly.", "Moves a body part or object to high, middle, and low to match each card without a model."),
   }, [
-    "I will show the three height cards one at a time in a mixed-up order. One step at a time: I show one, then you try one.",
-    "I will show the three height cards one at a time in a mixed-up order. Point to it or say one word.",
-    "I will show the three height cards one at a time in a mixed-up order. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, i will show the three height cards one at a time in a mixed-up order. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will show the three height cards one at a time in a mixed-up order. Move your hand, foot, or scarf to each height. Which picture shows all three matched? One step at a time: I show one, then you try one.",
+    "I will show the three height cards one at a time in a mixed-up order. Move your hand, foot, or scarf to each height. Which picture shows all three matched? Point to it or say one word.",
+    "I will show the three height cards one at a time in a mixed-up order. Move your hand, foot, or scarf to each height. Which picture shows all three matched? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three height cards (cloud, tree trunk, grass), a light scarf and a spot marker on the table, i will show the three height cards one at a time in a mixed-up order. Move your hand, foot, or scarf to each height. Which picture shows all three matched? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-instruction", title: "Find where a feeling shows up: watch and listen",
@@ -774,10 +774,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-point-feeling-body","steps"],
     prompt: "Feelings show up in our bodies. Here is a story: Bear is nervous about the big slide, and his tummy feels fluttery like butterflies. Where did Bear's nervous feeling show up? In his tummy, so I point to the tummy on this body outline. Fox gets angry when his tower falls, and his cheeks get hot, so I point to the cheeks. Sometimes we feel something but we are not sure where it lives in our body. That is fine. For that we pick this question-mark card that means not sure. When I ask about your own feeling, you can point on the outline, touch the spot on yourself, or pick the question mark. If pointing is hard, look at the spot and I will put my finger there and you nod.",
   }, [
-    "Feelings show up in our bodies. One idea at a time: I show one example, then we look at it again together.",
-    "Feelings show up in our bodies. Watch and listen; point to what I name.",
-    "Feelings show up in our bodies. Watch the picture; point to or look at what I name.",
-    "show it with the real a body outline card, four animal feeling story cards and the question-mark not-sure card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Feelings show up in our bodies. Here is a story: Bear is nervous about the big slide, and his tummy feels fluttery like butterflies. Where did Bear's nervous feeling show up? In his tummy, so I point to the tummy on this body outline. Fox gets angry when his tower falls, and his cheeks get hot, so I point to the cheeks. Sometimes we feel something but we are not sure where it lives in our body. That is fine. For that we pick this question-mark card that means not sure. When I ask about your own feeling, you can point on the outline, touch the spot on yourself, or pick the question mark. If pointing is hard, look at the spot and I will put my finger there and you nod. One idea at a time: I show one example, then we look at it again together.",
+    "Feelings show up in our bodies. Here is a story: Bear is nervous about the big slide, and his tummy feels fluttery like butterflies. Where did Bear's nervous feeling show up? In his tummy, so I point to the tummy on this body outline. Fox gets angry when his tower falls, and his cheeks get hot, so I point to the cheeks. Sometimes we feel something but we are not sure where it lives in our body. That is fine. For that we pick this question-mark card that means not sure. When I ask about your own feeling, you can point on the outline, touch the spot on yourself, or pick the question mark. If pointing is hard, look at the spot and I will put my finger there and you nod. Watch and listen; point to what I name.",
+    "Feelings show up in our bodies. Here is a story: Bear is nervous about the big slide, and his tummy feels fluttery like butterflies. Where did Bear's nervous feeling show up? In his tummy, so I point to the tummy on this body outline. Fox gets angry when his tower falls, and his cheeks get hot, so I point to the cheeks. Sometimes we feel something but we are not sure where it lives in our body. That is fine. For that we pick this question-mark card that means not sure. When I ask about your own feeling, you can point on the outline, touch the spot on yourself, or pick the question mark. If pointing is hard, look at the spot and I will put my finger there and you nod. Watch the picture; point to or look at what I name.",
+    "show it with the real a body outline card, four animal feeling story cards and the question-mark not-sure card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Feelings show up in our bodies. Here is a story: Bear is nervous about the big slide, and his tummy feels fluttery like butterflies. Where did Bear's nervous feeling show up? In his tummy, so I point to the tummy on this body outline. Fox gets angry when his tower falls, and his cheeks get hot, so I point to the cheeks. Sometimes we feel something but we are not sure where it lives in our body. That is fine. For that we pick this question-mark card that means not sure. When I ask about your own feeling, you can point on the outline, touch the spot on yourself, or pick the question mark. If pointing is hard, look at the spot and I will put my finger there and you nod.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-guided", title: "Find where a feeling shows up: try it together",
@@ -786,10 +786,10 @@ const activities: Activity[] = [
     prompt: "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? Hint: Listen to the story again: which part of Bear flutters?.",
     choices: kChoices(["The tummy","The knees","The ears"], 0),
   }, [
-    "In the story, Bear's tummy flutters when he is nervous about the big slide. One step at a time: I show one, then you try one.",
-    "In the story, Bear's tummy flutters when he is nervous about the big slide. Point to it or say one word.",
-    "In the story, Bear's tummy flutters when he is nervous about the big slide. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, in the story, Bear's tummy flutters when he is nervous about the big slide. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? One step at a time: I show one, then you try one.",
+    "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? Point to it or say one word.",
+    "In the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, in the story, Bear's tummy flutters when he is nervous about the big slide. Where on the body outline would you point for Bear's nervous feeling? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-independent", title: "Find where a feeling shows up: your turn",
@@ -798,10 +798,10 @@ const activities: Activity[] = [
     prompt: "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Where on the outline fits Rabbit's excited feeling?",
     choices: kChoices(["The nose","The feet","The hands"], 2),
   }, [
-    "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. One step at a time: I show one, then you try one.",
-    "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Point to it or say one word.",
-    "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, in the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Where on the outline fits Rabbit's excited feeling? One step at a time: I show one, then you try one.",
+    "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Where on the outline fits Rabbit's excited feeling? Point to it or say one word.",
+    "In the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Where on the outline fits Rabbit's excited feeling? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, in the next story, Rabbit is so excited for the party that her hands wiggle and bounce. Where on the outline fits Rabbit's excited feeling? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-match", title: "Find where a feeling shows up: match them up",
@@ -827,10 +827,10 @@ const activities: Activity[] = [
     prompt: "Owl says he feels worried but he does not know where the worry is in his body. Which card should Owl pick to show that?",
     choices: kChoices(["Point to his tail anyway","The question-mark not-sure card","Put the feeling card down and say nothing"], 1),
   }, [
-    "Owl says he feels worried but he does not know where the worry is in his body. One step at a time: I show one, then you try one.",
-    "Owl says he feels worried but he does not know where the worry is in his body. Point to it or say one word.",
-    "Owl says he feels worried but he does not know where the worry is in his body. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, owl says he feels worried but he does not know where the worry is in his body. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Owl says he feels worried but he does not know where the worry is in his body. Which card should Owl pick to show that? One step at a time: I show one, then you try one.",
+    "Owl says he feels worried but he does not know where the worry is in his body. Which card should Owl pick to show that? Point to it or say one word.",
+    "Owl says he feels worried but he does not know where the worry is in his body. Which card should Owl pick to show that? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, owl says he feels worried but he does not know where the worry is in his body. Which card should Owl pick to show that? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-reteach", title: "Find where a feeling shows up: another way in",
@@ -838,10 +838,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-point-feeling-body","steps"],
     prompt: "Let's find feelings on your own body first, then on the outline. Make a great big sleepy yawn. Where do you feel the yawn? Touch it. Maybe your mouth, maybe your chest. Now make a giggly face and giggle. Where does the giggle live? Touch it. Now find that same spot on the outline card and tap it. If you are not sure where a feeling is, hold up the question mark and that is a good answer too. We will do one more: a surprised jump. Where did you feel it? Now you try one feeling with the outline card.",
   }, [
-    "Let's find feelings on your own body first, then on the outline. One idea at a time: I show one example, then we look at it again together.",
-    "Let's find feelings on your own body first, then on the outline. Watch and listen; point to what I name.",
-    "Let's find feelings on your own body first, then on the outline. Watch the picture; point to or look at what I name.",
-    "show it with the real a body outline card, four animal feeling story cards and the question-mark not-sure card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's find feelings on your own body first, then on the outline. Make a great big sleepy yawn. Where do you feel the yawn? Touch it. Maybe your mouth, maybe your chest. Now make a giggly face and giggle. Where does the giggle live? Touch it. Now find that same spot on the outline card and tap it. If you are not sure where a feeling is, hold up the question mark and that is a good answer too. We will do one more: a surprised jump. Where did you feel it? Now you try one feeling with the outline card. One idea at a time: I show one example, then we look at it again together.",
+    "Let's find feelings on your own body first, then on the outline. Make a great big sleepy yawn. Where do you feel the yawn? Touch it. Maybe your mouth, maybe your chest. Now make a giggly face and giggle. Where does the giggle live? Touch it. Now find that same spot on the outline card and tap it. If you are not sure where a feeling is, hold up the question mark and that is a good answer too. We will do one more: a surprised jump. Where did you feel it? Now you try one feeling with the outline card. Watch and listen; point to what I name.",
+    "Let's find feelings on your own body first, then on the outline. Make a great big sleepy yawn. Where do you feel the yawn? Touch it. Maybe your mouth, maybe your chest. Now make a giggly face and giggle. Where does the giggle live? Touch it. Now find that same spot on the outline card and tap it. If you are not sure where a feeling is, hold up the question mark and that is a good answer too. We will do one more: a surprised jump. Where did you feel it? Now you try one feeling with the outline card. Watch the picture; point to or look at what I name.",
+    "show it with the real a body outline card, four animal feeling story cards and the question-mark not-sure card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's find feelings on your own body first, then on the outline. Make a great big sleepy yawn. Where do you feel the yawn? Touch it. Maybe your mouth, maybe your chest. Now make a giggly face and giggle. Where does the giggle live? Touch it. Now find that same spot on the outline card and tap it. If you are not sure where a feeling is, hold up the question mark and that is a good answer too. We will do one more: a surprised jump. Where did you feel it? Now you try one feeling with the outline card.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-transfer", title: "Find where a feeling shows up: after recess",
@@ -851,10 +851,10 @@ const activities: Activity[] = [
     prompt: "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. How do you show where you notice it?",
     choices: kChoices(["Point to the spot on the outline or on yourself where you notice it, or show the question-mark card","Point to the ceiling","Pick a friend's feeling instead of yours"], 0),
   }, [
-    "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. One step at a time: I show one, then you try one.",
-    "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. Point to it or say one word.",
-    "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, you come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. How do you show where you notice it? One step at a time: I show one, then you try one.",
+    "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. How do you show where you notice it? Point to it or say one word.",
+    "You come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. How do you show where you notice it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, you come in from recess and the grown-up asks how your body feels after the chasing game, maybe tired or maybe happy. How do you show where you notice it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-point-feeling-body-show", title: "Find where a feeling shows up: show what you know",
@@ -864,10 +864,10 @@ const activities: Activity[] = [
     choices: kChoices(["Pointing to the same spot every time without listening","Pointing to the body spot you notice, or the question-mark card when not sure","Covering the outline card with your hand"], 1),
     rubric: kRubric("pointed to a place on the body outline for a named feeling or selected the uncertainty symbol", "Does not point to the outline or the not-sure card when a feeling is named, or points away from the body card.", "Points to a spot or the not-sure card after the adult repeats the feeling and offers the outline.", "Listens to the feeling and points to a body spot or picks the question-mark card on their own, for the story and for themself."),
   }, [
-    "I will read one more story feeling, then ask about one feeling of your own. One step at a time: I show one, then you try one.",
-    "I will read one more story feeling, then ask about one feeling of your own. Point to it or say one word.",
-    "I will read one more story feeling, then ask about one feeling of your own. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, i will read one more story feeling, then ask about one feeling of your own. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I will read one more story feeling, then ask about one feeling of your own. Which answer shows the skill we practiced? One step at a time: I show one, then you try one.",
+    "I will read one more story feeling, then ask about one feeling of your own. Which answer shows the skill we practiced? Point to it or say one word.",
+    "I will read one more story feeling, then ask about one feeling of your own. Which answer shows the skill we practiced? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a body outline card, four animal feeling story cards and the question-mark not-sure card on the table, i will read one more story feeling, then ask about one feeling of your own. Which answer shows the skill we practiced? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-instruction", title: "Find each item's parking spot: watch and listen",
@@ -875,10 +875,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-return-equipment-spot","steps"],
     prompt: "When a game ends, every piece of equipment has a parking spot with a picture label. Look at this bin: it has a bean bag picture on it. Look at this hook: it has a hoop picture on it. I hold my bean bag next to the bin label. Same shape, same thing, so the bean bag parks in the bin. I hold the hoop next to the hook label. Same, so the hoop hangs on the hook. If an item is too big or heavy for me to carry, I point to the label and my partner places it there. Then I look back: is every spot's picture matched with its real thing? That means clean-up is done.",
   }, [
-    "When a game ends, every piece of equipment has a parking spot with a picture label. One idea at a time: I show one example, then we look at it again together.",
-    "When a game ends, every piece of equipment has a parking spot with a picture label. Watch and listen; point to what I name.",
-    "When a game ends, every piece of equipment has a parking spot with a picture label. Watch the picture; point to or look at what I name.",
-    "show it with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "When a game ends, every piece of equipment has a parking spot with a picture label. Look at this bin: it has a bean bag picture on it. Look at this hook: it has a hoop picture on it. I hold my bean bag next to the bin label. Same shape, same thing, so the bean bag parks in the bin. I hold the hoop next to the hook label. Same, so the hoop hangs on the hook. If an item is too big or heavy for me to carry, I point to the label and my partner places it there. Then I look back: is every spot's picture matched with its real thing? That means clean-up is done. One idea at a time: I show one example, then we look at it again together.",
+    "When a game ends, every piece of equipment has a parking spot with a picture label. Look at this bin: it has a bean bag picture on it. Look at this hook: it has a hoop picture on it. I hold my bean bag next to the bin label. Same shape, same thing, so the bean bag parks in the bin. I hold the hoop next to the hook label. Same, so the hoop hangs on the hook. If an item is too big or heavy for me to carry, I point to the label and my partner places it there. Then I look back: is every spot's picture matched with its real thing? That means clean-up is done. Watch and listen; point to what I name.",
+    "When a game ends, every piece of equipment has a parking spot with a picture label. Look at this bin: it has a bean bag picture on it. Look at this hook: it has a hoop picture on it. I hold my bean bag next to the bin label. Same shape, same thing, so the bean bag parks in the bin. I hold the hoop next to the hook label. Same, so the hoop hangs on the hook. If an item is too big or heavy for me to carry, I point to the label and my partner places it there. Then I look back: is every spot's picture matched with its real thing? That means clean-up is done. Watch the picture; point to or look at what I name.",
+    "show it with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: When a game ends, every piece of equipment has a parking spot with a picture label. Look at this bin: it has a bean bag picture on it. Look at this hook: it has a hoop picture on it. I hold my bean bag next to the bin label. Same shape, same thing, so the bean bag parks in the bin. I hold the hoop next to the hook label. Same, so the hoop hangs on the hook. If an item is too big or heavy for me to carry, I point to the label and my partner places it there. Then I look back: is every spot's picture matched with its real thing? That means clean-up is done.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-guided", title: "Find each item's parking spot: try it together",
@@ -887,10 +887,10 @@ const activities: Activity[] = [
     prompt: "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? Hint: Look at your bag, then look at each label. Which picture looks the same?.",
     choices: kChoices(["The hook with the hoop picture","The bin with the bean bag picture","The shelf with the scarf picture"], 1),
   }, [
-    "The game is over and you are holding a bean bag. One step at a time: I show one, then you try one.",
-    "The game is over and you are holding a bean bag. Point to it or say one word.",
-    "The game is over and you are holding a bean bag. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, the game is over and you are holding a bean bag. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? One step at a time: I show one, then you try one.",
+    "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? Point to it or say one word.",
+    "The game is over and you are holding a bean bag. Which parking spot matches what is in your hand? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, the game is over and you are holding a bean bag. Which parking spot matches what is in your hand? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-independent", title: "Find each item's parking spot: your turn",
@@ -899,10 +899,10 @@ const activities: Activity[] = [
     prompt: "Your partner is holding the hoop and you are the pointer today. Where should you tell your partner to put the hoop?",
     choices: kChoices(["On the hook with the hoop picture","In the bin with the bean bag picture","On the floor by the door"], 0),
   }, [
-    "Your partner is holding the hoop and you are the pointer today. One step at a time: I show one, then you try one.",
-    "Your partner is holding the hoop and you are the pointer today. Point to it or say one word.",
-    "Your partner is holding the hoop and you are the pointer today. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, your partner is holding the hoop and you are the pointer today. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Your partner is holding the hoop and you are the pointer today. Where should you tell your partner to put the hoop? One step at a time: I show one, then you try one.",
+    "Your partner is holding the hoop and you are the pointer today. Where should you tell your partner to put the hoop? Point to it or say one word.",
+    "Your partner is holding the hoop and you are the pointer today. Where should you tell your partner to put the hoop? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, your partner is holding the hoop and you are the pointer today. Where should you tell your partner to put the hoop? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-match", title: "Find each item's parking spot: match them up",
@@ -928,10 +928,10 @@ const activities: Activity[] = [
     prompt: "Two friends finish the game. One has a scarf and one has a spot marker. The scarf goes in the scarf basket. Where does the spot marker park?",
     choices: kChoices(["In the scarf basket too","On the stack with the spot marker picture","In the bean bag bin"], 1),
   }, [
-    "Two friends finish the game. One step at a time: I show one, then you try one.",
-    "Two friends finish the game. Point to it or say one word.",
-    "Two friends finish the game. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, two friends finish the game. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Two friends finish the game. One has a scarf and one has a spot marker. The scarf goes in the scarf basket. Where does the spot marker park? One step at a time: I show one, then you try one.",
+    "Two friends finish the game. One has a scarf and one has a spot marker. The scarf goes in the scarf basket. Where does the spot marker park? Point to it or say one word.",
+    "Two friends finish the game. One has a scarf and one has a spot marker. The scarf goes in the scarf basket. Where does the spot marker park? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, two friends finish the game. One has a scarf and one has a spot marker. The scarf goes in the scarf basket. Where does the spot marker park? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-reteach", title: "Find each item's parking spot: another way in",
@@ -939,10 +939,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-return-equipment-spot","steps"],
     prompt: "Let's do just one item, slowly. Hold the bean bag up next to the hoop hook label. Same or different? Different. Now hold it next to the bean bag bin label. Same or different? Same. So this is its spot, and in it goes. Now the hoop: next to the bin label, different; next to the hook label, same. Hang it. If carrying is hard, you tap the label that is the same and I will put the item there. Let's look back: bag in the bag bin, hoop on the hoop hook, labels matched. Now you find the hoop's spot.",
   }, [
-    "Let's do just one item, slowly. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do just one item, slowly. Watch and listen; point to what I name.",
-    "Let's do just one item, slowly. Watch the picture; point to or look at what I name.",
-    "show it with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do just one item, slowly. Hold the bean bag up next to the hoop hook label. Same or different? Different. Now hold it next to the bean bag bin label. Same or different? Same. So this is its spot, and in it goes. Now the hoop: next to the bin label, different; next to the hook label, same. Hang it. If carrying is hard, you tap the label that is the same and I will put the item there. Let's look back: bag in the bag bin, hoop on the hoop hook, labels matched. Now you find the hoop's spot. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do just one item, slowly. Hold the bean bag up next to the hoop hook label. Same or different? Different. Now hold it next to the bean bag bin label. Same or different? Same. So this is its spot, and in it goes. Now the hoop: next to the bin label, different; next to the hook label, same. Hang it. If carrying is hard, you tap the label that is the same and I will put the item there. Let's look back: bag in the bag bin, hoop on the hoop hook, labels matched. Now you find the hoop's spot. Watch and listen; point to what I name.",
+    "Let's do just one item, slowly. Hold the bean bag up next to the hoop hook label. Same or different? Different. Now hold it next to the bean bag bin label. Same or different? Same. So this is its spot, and in it goes. Now the hoop: next to the bin label, different; next to the hook label, same. Hang it. If carrying is hard, you tap the label that is the same and I will put the item there. Let's look back: bag in the bag bin, hoop on the hoop hook, labels matched. Now you find the hoop's spot. Watch the picture; point to or look at what I name.",
+    "show it with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do just one item, slowly. Hold the bean bag up next to the hoop hook label. Same or different? Different. Now hold it next to the bean bag bin label. Same or different? Same. So this is its spot, and in it goes. Now the hoop: next to the bin label, different; next to the hook label, same. Hang it. If carrying is hard, you tap the label that is the same and I will put the item there. Let's look back: bag in the bag bin, hoop on the hoop hook, labels matched. Now you find the hoop's spot.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-transfer", title: "Find each item's parking spot: in the music room",
@@ -952,10 +952,10 @@ const activities: Activity[] = [
     prompt: "In the music room you used a shaker and a drum. The shelf has a shaker picture on one side and a drum picture on the other. Where do the two instruments park?",
     choices: kChoices(["Both on the drum side","Shaker by the shaker picture and drum by the drum picture","Back in the gym bean bag bin"], 1),
   }, [
-    "In the music room you used a shaker and a drum. One step at a time: I show one, then you try one.",
-    "In the music room you used a shaker and a drum. Point to it or say one word.",
-    "In the music room you used a shaker and a drum. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, in the music room you used a shaker and a drum. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the music room you used a shaker and a drum. The shelf has a shaker picture on one side and a drum picture on the other. Where do the two instruments park? One step at a time: I show one, then you try one.",
+    "In the music room you used a shaker and a drum. The shelf has a shaker picture on one side and a drum picture on the other. Where do the two instruments park? Point to it or say one word.",
+    "In the music room you used a shaker and a drum. The shelf has a shaker picture on one side and a drum picture on the other. Where do the two instruments park? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, in the music room you used a shaker and a drum. The shelf has a shaker picture on one side and a drum picture on the other. Where do the two instruments park? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-return-equipment-spot-show", title: "Find each item's parking spot: show what you know",
@@ -965,10 +965,10 @@ const activities: Activity[] = [
     choices: kChoices(["Bean bag on the hoop hook and hoop in the bin","Bean bag in the bean bag bin and hoop on the hoop hook","Both left on the floor by the door"], 1),
     rubric: kRubric("matched two used items to their labeled storage spots and returned them or indicated where a partner should place them", "Leaves the items where the game ended, or puts both in one spot without looking at the labels.", "Parks one item on their own and the second after the adult points to its label.", "Matches both items to their picture labels and returns them or directs a partner, without a prompt."),
   }, [
-    "Clean-up time: you used a bean bag and a hoop. One step at a time: I show one, then you try one.",
-    "Clean-up time: you used a bean bag and a hoop. Point to it or say one word.",
-    "Clean-up time: you used a bean bag and a hoop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, clean-up time: you used a bean bag and a hoop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Clean-up time: you used a bean bag and a hoop. Put them away or point to where your partner should put them. Which picture shows both parked right? One step at a time: I show one, then you try one.",
+    "Clean-up time: you used a bean bag and a hoop. Put them away or point to where your partner should put them. Which picture shows both parked right? Point to it or say one word.",
+    "Clean-up time: you used a bean bag and a hoop. Put them away or point to where your partner should put them. Which picture shows both parked right? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a bean bag, a hoop, the bin with the bean bag picture label and the hook with the hoop picture label on the table, clean-up time: you used a bean bag and a hoop. Put them away or point to where your partner should put them. Which picture shows both parked right? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-instruction", title: "Put food pictures with their groups: watch and listen",
@@ -976,10 +976,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-sort-food-groups","steps"],
     prompt: "Foods that are alike belong in a group together. Look at these three group pictures. The fruit bowl has an apple on it: fruits are sweet and grow on trees and plants, like apples and bananas. The vegetable basket has a carrot on it: vegetables are crunchy plant foods, like carrots and broccoli. The grain basket has bread on it: grains are made from wheat and rice, like bread, rice, and cereal. I pick up the banana card. Sweet, grows on a plant, goes with the apple, so I place it beside the fruit bowl. You can point, slide the card, or press your talker button to show the group.",
   }, [
-    "Foods that are alike belong in a group together. One idea at a time: I show one example, then we look at it again together.",
-    "Foods that are alike belong in a group together. Watch and listen; point to what I name.",
-    "Foods that are alike belong in a group together. Watch the picture; point to or look at what I name.",
-    "show it with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Foods that are alike belong in a group together. Look at these three group pictures. The fruit bowl has an apple on it: fruits are sweet and grow on trees and plants, like apples and bananas. The vegetable basket has a carrot on it: vegetables are crunchy plant foods, like carrots and broccoli. The grain basket has bread on it: grains are made from wheat and rice, like bread, rice, and cereal. I pick up the banana card. Sweet, grows on a plant, goes with the apple, so I place it beside the fruit bowl. You can point, slide the card, or press your talker button to show the group. One idea at a time: I show one example, then we look at it again together.",
+    "Foods that are alike belong in a group together. Look at these three group pictures. The fruit bowl has an apple on it: fruits are sweet and grow on trees and plants, like apples and bananas. The vegetable basket has a carrot on it: vegetables are crunchy plant foods, like carrots and broccoli. The grain basket has bread on it: grains are made from wheat and rice, like bread, rice, and cereal. I pick up the banana card. Sweet, grows on a plant, goes with the apple, so I place it beside the fruit bowl. You can point, slide the card, or press your talker button to show the group. Watch and listen; point to what I name.",
+    "Foods that are alike belong in a group together. Look at these three group pictures. The fruit bowl has an apple on it: fruits are sweet and grow on trees and plants, like apples and bananas. The vegetable basket has a carrot on it: vegetables are crunchy plant foods, like carrots and broccoli. The grain basket has bread on it: grains are made from wheat and rice, like bread, rice, and cereal. I pick up the banana card. Sweet, grows on a plant, goes with the apple, so I place it beside the fruit bowl. You can point, slide the card, or press your talker button to show the group. Watch the picture; point to or look at what I name.",
+    "show it with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Foods that are alike belong in a group together. Look at these three group pictures. The fruit bowl has an apple on it: fruits are sweet and grow on trees and plants, like apples and bananas. The vegetable basket has a carrot on it: vegetables are crunchy plant foods, like carrots and broccoli. The grain basket has bread on it: grains are made from wheat and rice, like bread, rice, and cereal. I pick up the banana card. Sweet, grows on a plant, goes with the apple, so I place it beside the fruit bowl. You can point, slide the card, or press your talker button to show the group.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-guided", title: "Put food pictures with their groups: try it together",
@@ -988,10 +988,10 @@ const activities: Activity[] = [
     prompt: "Here is the banana card. Look at the three group pictures. Where does the banana go? Hint: Bananas are sweet and grow on a plant like apples do. Which group has the apple?.",
     choices: kChoices(["Beside the fruit bowl with the apple on it","Beside the vegetable basket with the carrot","Beside the grain basket with the bread"], 0),
   }, [
-    "Here is the banana card. One step at a time: I show one, then you try one.",
-    "Here is the banana card. Point to it or say one word.",
-    "Here is the banana card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, here is the banana card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here is the banana card. Look at the three group pictures. Where does the banana go? One step at a time: I show one, then you try one.",
+    "Here is the banana card. Look at the three group pictures. Where does the banana go? Point to it or say one word.",
+    "Here is the banana card. Look at the three group pictures. Where does the banana go? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, here is the banana card. Look at the three group pictures. Where does the banana go? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-independent", title: "Put food pictures with their groups: your turn",
@@ -1000,10 +1000,10 @@ const activities: Activity[] = [
     prompt: "Now the broccoli card. It is green with little tree tops, and it is a vegetable. Which group picture does it match?",
     choices: kChoices(["The fruit bowl","The grain basket","The vegetable basket"], 2),
   }, [
-    "Now the broccoli card. One step at a time: I show one, then you try one.",
-    "Now the broccoli card. Point to it or say one word.",
-    "Now the broccoli card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, now the broccoli card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the broccoli card. It is green with little tree tops, and it is a vegetable. Which group picture does it match? One step at a time: I show one, then you try one.",
+    "Now the broccoli card. It is green with little tree tops, and it is a vegetable. Which group picture does it match? Point to it or say one word.",
+    "Now the broccoli card. It is green with little tree tops, and it is a vegetable. Which group picture does it match? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, now the broccoli card. It is green with little tree tops, and it is a vegetable. Which group picture does it match? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-match", title: "Put food pictures with their groups: match them up",
@@ -1029,10 +1029,10 @@ const activities: Activity[] = [
     prompt: "The cereal card comes out of the pile. Cereal is made from grain, just like bread. Which group picture does it belong beside?",
     choices: kChoices(["The grain basket","The fruit bowl","The vegetable basket"], 0),
   }, [
-    "The cereal card comes out of the pile. One step at a time: I show one, then you try one.",
-    "The cereal card comes out of the pile. Point to it or say one word.",
-    "The cereal card comes out of the pile. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, the cereal card comes out of the pile. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The cereal card comes out of the pile. Cereal is made from grain, just like bread. Which group picture does it belong beside? One step at a time: I show one, then you try one.",
+    "The cereal card comes out of the pile. Cereal is made from grain, just like bread. Which group picture does it belong beside? Point to it or say one word.",
+    "The cereal card comes out of the pile. Cereal is made from grain, just like bread. Which group picture does it belong beside? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, the cereal card comes out of the pile. Cereal is made from grain, just like bread. Which group picture does it belong beside? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-reteach", title: "Put food pictures with their groups: another way in",
@@ -1040,10 +1040,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-sort-food-groups","steps"],
     prompt: "Let's do one group at a time with real snack foods on the table. Here are apple slices, a banana, and a strawberry. Taste or smell one. Sweet! They all grow on plants and trees. All fruit, all in the fruit bowl. Now carrot sticks and broccoli. Crunchy plant foods: vegetables, into the vegetable basket. Now bread, crackers, and rice. Made from grain: into the grain basket. Now I mix up just two cards, apple and carrot. Which basket? You can point, slide the card, or press the button. Now you put the carrot card where it goes.",
   }, [
-    "Let's do one group at a time with real snack foods on the table. One idea at a time: I show one example, then we look at it again together.",
-    "Let's do one group at a time with real snack foods on the table. Watch and listen; point to what I name.",
-    "Let's do one group at a time with real snack foods on the table. Watch the picture; point to or look at what I name.",
-    "show it with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's do one group at a time with real snack foods on the table. Here are apple slices, a banana, and a strawberry. Taste or smell one. Sweet! They all grow on plants and trees. All fruit, all in the fruit bowl. Now carrot sticks and broccoli. Crunchy plant foods: vegetables, into the vegetable basket. Now bread, crackers, and rice. Made from grain: into the grain basket. Now I mix up just two cards, apple and carrot. Which basket? You can point, slide the card, or press the button. Now you put the carrot card where it goes. One idea at a time: I show one example, then we look at it again together.",
+    "Let's do one group at a time with real snack foods on the table. Here are apple slices, a banana, and a strawberry. Taste or smell one. Sweet! They all grow on plants and trees. All fruit, all in the fruit bowl. Now carrot sticks and broccoli. Crunchy plant foods: vegetables, into the vegetable basket. Now bread, crackers, and rice. Made from grain: into the grain basket. Now I mix up just two cards, apple and carrot. Which basket? You can point, slide the card, or press the button. Now you put the carrot card where it goes. Watch and listen; point to what I name.",
+    "Let's do one group at a time with real snack foods on the table. Here are apple slices, a banana, and a strawberry. Taste or smell one. Sweet! They all grow on plants and trees. All fruit, all in the fruit bowl. Now carrot sticks and broccoli. Crunchy plant foods: vegetables, into the vegetable basket. Now bread, crackers, and rice. Made from grain: into the grain basket. Now I mix up just two cards, apple and carrot. Which basket? You can point, slide the card, or press the button. Now you put the carrot card where it goes. Watch the picture; point to or look at what I name.",
+    "show it with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's do one group at a time with real snack foods on the table. Here are apple slices, a banana, and a strawberry. Taste or smell one. Sweet! They all grow on plants and trees. All fruit, all in the fruit bowl. Now carrot sticks and broccoli. Crunchy plant foods: vegetables, into the vegetable basket. Now bread, crackers, and rice. Made from grain: into the grain basket. Now I mix up just two cards, apple and carrot. Which basket? You can point, slide the card, or press the button. Now you put the carrot card where it goes.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-transfer", title: "Put food pictures with their groups: at the lunch table",
@@ -1053,10 +1053,10 @@ const activities: Activity[] = [
     prompt: "At lunch your tray has grapes, corn, and a tortilla. Which food on the tray goes with the grain basket picture?",
     choices: kChoices(["The grapes","The corn","The tortilla"], 2),
   }, [
-    "At lunch your tray has grapes, corn, and a tortilla. One step at a time: I show one, then you try one.",
-    "At lunch your tray has grapes, corn, and a tortilla. Point to it or say one word.",
-    "At lunch your tray has grapes, corn, and a tortilla. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, at lunch your tray has grapes, corn, and a tortilla. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At lunch your tray has grapes, corn, and a tortilla. Which food on the tray goes with the grain basket picture? One step at a time: I show one, then you try one.",
+    "At lunch your tray has grapes, corn, and a tortilla. Which food on the tray goes with the grain basket picture? Point to it or say one word.",
+    "At lunch your tray has grapes, corn, and a tortilla. Which food on the tray goes with the grain basket picture? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, at lunch your tray has grapes, corn, and a tortilla. Which food on the tray goes with the grain basket picture? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-sort-food-groups-show", title: "Put food pictures with their groups: show what you know",
@@ -1066,10 +1066,10 @@ const activities: Activity[] = [
     choices: kChoices(["Strawberry with fruit, green beans with vegetables, crackers with grains","All three beside the fruit bowl","Strawberry with grains, crackers with fruit, green beans with vegetables"], 0),
     rubric: kRubric("placed a familiar fruit, vegetable, and grain example beside its category picture by pointing, matching, or AAC", "Puts the food cards in one pile, or beside group pictures without looking at them.", "Places two foods beside the right picture and the third after the adult names its group.", "Places the fruit, vegetable, and grain beside the matching group picture without a prompt."),
   }, [
-    "Here are three new cards: strawberry, green beans, and crackers. One step at a time: I show one, then you try one.",
-    "Here are three new cards: strawberry, green beans, and crackers. Point to it or say one word.",
-    "Here are three new cards: strawberry, green beans, and crackers. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, here are three new cards: strawberry, green beans, and crackers. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Here are three new cards: strawberry, green beans, and crackers. Place each one beside its group picture. Which answer shows all three in their groups? One step at a time: I show one, then you try one.",
+    "Here are three new cards: strawberry, green beans, and crackers. Place each one beside its group picture. Which answer shows all three in their groups? Point to it or say one word.",
+    "Here are three new cards: strawberry, green beans, and crackers. Place each one beside its group picture. Which answer shows all three in their groups? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six food picture cards (apple, banana, carrot, broccoli, bread, rice) and three group pictures (fruit bowl, vegetable basket, grain basket) on the table, here are three new cards: strawberry, green beans, and crackers. Place each one beside its group picture. Which answer shows all three in their groups? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-instruction", title: "Choose ways to move with music: watch and listen",
@@ -1077,10 +1077,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-stay-active-song","steps"],
     prompt: "Moving to music is a way to keep our bodies strong and happy. Look at these six movement cards. Some are standing moves, like marching, and some work great sitting down, like shoulder shrugs, toe taps, or pushing wheels. Before the song, I pick two cards I like best. I choose arm circles and sway. When the music plays, I do my arm circles. When the song changes to a new part, I can switch to my sway, or keep going. If I get tired, I hold up the pause card, rest and breathe, and join again when I am ready. There is no clock and no finish line; the game is to keep joining in your own way while the song plays.",
   }, [
-    "Moving to music is a way to keep our bodies strong and happy. One idea at a time: I show one example, then we look at it again together.",
-    "Moving to music is a way to keep our bodies strong and happy. Watch and listen; point to what I name.",
-    "Moving to music is a way to keep our bodies strong and happy. Watch the picture; point to or look at what I name.",
-    "show it with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Moving to music is a way to keep our bodies strong and happy. Look at these six movement cards. Some are standing moves, like marching, and some work great sitting down, like shoulder shrugs, toe taps, or pushing wheels. Before the song, I pick two cards I like best. I choose arm circles and sway. When the music plays, I do my arm circles. When the song changes to a new part, I can switch to my sway, or keep going. If I get tired, I hold up the pause card, rest and breathe, and join again when I am ready. There is no clock and no finish line; the game is to keep joining in your own way while the song plays. One idea at a time: I show one example, then we look at it again together.",
+    "Moving to music is a way to keep our bodies strong and happy. Look at these six movement cards. Some are standing moves, like marching, and some work great sitting down, like shoulder shrugs, toe taps, or pushing wheels. Before the song, I pick two cards I like best. I choose arm circles and sway. When the music plays, I do my arm circles. When the song changes to a new part, I can switch to my sway, or keep going. If I get tired, I hold up the pause card, rest and breathe, and join again when I am ready. There is no clock and no finish line; the game is to keep joining in your own way while the song plays. Watch and listen; point to what I name.",
+    "Moving to music is a way to keep our bodies strong and happy. Look at these six movement cards. Some are standing moves, like marching, and some work great sitting down, like shoulder shrugs, toe taps, or pushing wheels. Before the song, I pick two cards I like best. I choose arm circles and sway. When the music plays, I do my arm circles. When the song changes to a new part, I can switch to my sway, or keep going. If I get tired, I hold up the pause card, rest and breathe, and join again when I am ready. There is no clock and no finish line; the game is to keep joining in your own way while the song plays. Watch the picture; point to or look at what I name.",
+    "show it with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Moving to music is a way to keep our bodies strong and happy. Look at these six movement cards. Some are standing moves, like marching, and some work great sitting down, like shoulder shrugs, toe taps, or pushing wheels. Before the song, I pick two cards I like best. I choose arm circles and sway. When the music plays, I do my arm circles. When the song changes to a new part, I can switch to my sway, or keep going. If I get tired, I hold up the pause card, rest and breathe, and join again when I am ready. There is no clock and no finish line; the game is to keep joining in your own way while the song plays.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-guided", title: "Choose ways to move with music: try it together",
@@ -1089,10 +1089,10 @@ const activities: Activity[] = [
     prompt: "Before the song starts, you look at the six movement cards. Which choice shows picking two movements for yourself? Hint: Point to the two cards that look the most fun to you.",
     choices: kChoices(["Taking all six cards at once","Picking arm circles and toe taps because you like them","Waiting for a friend to pick for you"], 1),
   }, [
-    "Before the song starts, you look at the six movement cards. One step at a time: I show one, then you try one.",
-    "Before the song starts, you look at the six movement cards. Point to it or say one word.",
-    "Before the song starts, you look at the six movement cards. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, before the song starts, you look at the six movement cards. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Before the song starts, you look at the six movement cards. Which choice shows picking two movements for yourself? One step at a time: I show one, then you try one.",
+    "Before the song starts, you look at the six movement cards. Which choice shows picking two movements for yourself? Point to it or say one word.",
+    "Before the song starts, you look at the six movement cards. Which choice shows picking two movements for yourself? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, before the song starts, you look at the six movement cards. Which choice shows picking two movements for yourself? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-independent", title: "Choose ways to move with music: your turn",
@@ -1101,10 +1101,10 @@ const activities: Activity[] = [
     prompt: "The song changes to a slow, gentle part. You chose sway and shoulder shrugs. What can you do now to stay in the game?",
     choices: kChoices(["Stop joining and leave the circle","Keep swaying or switch to shrugs, slow along with the music","Pick up the music player and turn it off"], 1),
   }, [
-    "The song changes to a slow, gentle part. One step at a time: I show one, then you try one.",
-    "The song changes to a slow, gentle part. Point to it or say one word.",
-    "The song changes to a slow, gentle part. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, the song changes to a slow, gentle part. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The song changes to a slow, gentle part. You chose sway and shoulder shrugs. What can you do now to stay in the game? One step at a time: I show one, then you try one.",
+    "The song changes to a slow, gentle part. You chose sway and shoulder shrugs. What can you do now to stay in the game? Point to it or say one word.",
+    "The song changes to a slow, gentle part. You chose sway and shoulder shrugs. What can you do now to stay in the game? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, the song changes to a slow, gentle part. You chose sway and shoulder shrugs. What can you do now to stay in the game? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-match", title: "Choose ways to move with music: match them up",
@@ -1130,10 +1130,10 @@ const activities: Activity[] = [
     prompt: "Halfway through the song Noor feels tired and out of breath. What is a good move for Noor?",
     choices: kChoices(["Hold up the pause card, rest, then rejoin when she wants","Keep going even though it feels like too much","Tell everyone else to stop the song"], 0),
   }, [
-    "Halfway through the song Noor feels tired and out of breath. One step at a time: I show one, then you try one.",
-    "Halfway through the song Noor feels tired and out of breath. Point to it or say one word.",
-    "Halfway through the song Noor feels tired and out of breath. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, halfway through the song Noor feels tired and out of breath. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Halfway through the song Noor feels tired and out of breath. What is a good move for Noor? One step at a time: I show one, then you try one.",
+    "Halfway through the song Noor feels tired and out of breath. What is a good move for Noor? Point to it or say one word.",
+    "Halfway through the song Noor feels tired and out of breath. What is a good move for Noor? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, halfway through the song Noor feels tired and out of breath. What is a good move for Noor? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-reteach", title: "Choose ways to move with music: another way in",
@@ -1141,10 +1141,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-stay-active-song","steps"],
     prompt: "Let's try the cards one at a time with no music yet. I hold up march and do it sitting beside you: lift one foot, lift the other. You try. Now arm circles: small circles, like stirring soup. Now sway: lean left, lean right. Shoulder shrugs, toe taps, wheel pushes, each one a few times. Which two made you smile? Put those two cards in front of you. Now practice the pause card: hold it up, we both stop and take a breath, then put it down and we start again. Now I turn the music on low, and you show me your first pick.",
   }, [
-    "Let's try the cards one at a time with no music yet. One idea at a time: I show one example, then we look at it again together.",
-    "Let's try the cards one at a time with no music yet. Watch and listen; point to what I name.",
-    "Let's try the cards one at a time with no music yet. Watch the picture; point to or look at what I name.",
-    "show it with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's try the cards one at a time with no music yet. I hold up march and do it sitting beside you: lift one foot, lift the other. You try. Now arm circles: small circles, like stirring soup. Now sway: lean left, lean right. Shoulder shrugs, toe taps, wheel pushes, each one a few times. Which two made you smile? Put those two cards in front of you. Now practice the pause card: hold it up, we both stop and take a breath, then put it down and we start again. Now I turn the music on low, and you show me your first pick. One idea at a time: I show one example, then we look at it again together.",
+    "Let's try the cards one at a time with no music yet. I hold up march and do it sitting beside you: lift one foot, lift the other. You try. Now arm circles: small circles, like stirring soup. Now sway: lean left, lean right. Shoulder shrugs, toe taps, wheel pushes, each one a few times. Which two made you smile? Put those two cards in front of you. Now practice the pause card: hold it up, we both stop and take a breath, then put it down and we start again. Now I turn the music on low, and you show me your first pick. Watch and listen; point to what I name.",
+    "Let's try the cards one at a time with no music yet. I hold up march and do it sitting beside you: lift one foot, lift the other. You try. Now arm circles: small circles, like stirring soup. Now sway: lean left, lean right. Shoulder shrugs, toe taps, wheel pushes, each one a few times. Which two made you smile? Put those two cards in front of you. Now practice the pause card: hold it up, we both stop and take a breath, then put it down and we start again. Now I turn the music on low, and you show me your first pick. Watch the picture; point to or look at what I name.",
+    "show it with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's try the cards one at a time with no music yet. I hold up march and do it sitting beside you: lift one foot, lift the other. You try. Now arm circles: small circles, like stirring soup. Now sway: lean left, lean right. Shoulder shrugs, toe taps, wheel pushes, each one a few times. Which two made you smile? Put those two cards in front of you. Now practice the pause card: hold it up, we both stop and take a breath, then put it down and we start again. Now I turn the music on low, and you show me your first pick.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-transfer", title: "Choose ways to move with music: at circle time",
@@ -1154,10 +1154,10 @@ const activities: Activity[] = [
     prompt: "At circle time the teacher plays a new song with a clapping part and a stomping part. You have your two cards with you. What shows staying in the game?",
     choices: kChoices(["Doing one of your moves for each part, or clapping and stomping along, with a pause when you need one","Sitting away from the circle","Holding up the pause card for the whole song and not joining"], 0),
   }, [
-    "At circle time the teacher plays a new song with a clapping part and a stomping part. One step at a time: I show one, then you try one.",
-    "At circle time the teacher plays a new song with a clapping part and a stomping part. Point to it or say one word.",
-    "At circle time the teacher plays a new song with a clapping part and a stomping part. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, at circle time the teacher plays a new song with a clapping part and a stomping part. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At circle time the teacher plays a new song with a clapping part and a stomping part. You have your two cards with you. What shows staying in the game? One step at a time: I show one, then you try one.",
+    "At circle time the teacher plays a new song with a clapping part and a stomping part. You have your two cards with you. What shows staying in the game? Point to it or say one word.",
+    "At circle time the teacher plays a new song with a clapping part and a stomping part. You have your two cards with you. What shows staying in the game? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, at circle time the teacher plays a new song with a clapping part and a stomping part. You have your two cards with you. What shows staying in the game? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stay-active-song-show", title: "Choose ways to move with music: show what you know",
@@ -1167,10 +1167,10 @@ const activities: Activity[] = [
     choices: kChoices(["A child holding six cards and not moving","A child with two chosen cards moving with the music, pausing and rejoining","A child doing one move while the music is off"], 1),
     rubric: kRubric("chose two safe movement or seated movement cards and used them in a short movement-song activity with optional pauses", "Does not choose cards, or does not join the movement when the song plays.", "Chooses two cards with the adult's help and does the moves when the adult models each one.", "Picks two cards, moves with the song, switches or pauses on their own, and comes back in."),
   }, [
-    "Pick your two movement cards and join the movement song with the group. One step at a time: I show one, then you try one.",
-    "Pick your two movement cards and join the movement song with the group. Point to it or say one word.",
-    "Pick your two movement cards and join the movement song with the group. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, pick your two movement cards and join the movement song with the group. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Pick your two movement cards and join the movement song with the group. Which picture shows the skill? One step at a time: I show one, then you try one.",
+    "Pick your two movement cards and join the movement song with the group. Which picture shows the skill? Point to it or say one word.",
+    "Pick your two movement cards and join the movement song with the group. Which picture shows the skill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real six movement cards (march, arm circles, sway, shoulder shrugs, toe taps, wheel pushes), a music player and the pause card on the table, pick your two movement cards and join the movement song with the group. Which picture shows the skill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-instruction", title: "Move and pause with control: watch and listen",
@@ -1178,10 +1178,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-stop-start-signal","steps"],
     prompt: "In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means freeze right where you are, in your own space, hands still and wheels still. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I freeze like a statue with space all around me. When I see green or hear the tambourine, I move again.",
   }, [
-    "In this game two cues tell us what to do. One idea at a time: I show one example, then we look at it again together.",
-    "In this game two cues tell us what to do. Watch and listen; point to what I name.",
-    "In this game two cues tell us what to do. Watch the picture; point to or look at what I name.",
-    "show it with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means freeze right where you are, in your own space, hands still and wheels still. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I freeze like a statue with space all around me. When I see green or hear the tambourine, I move again. One idea at a time: I show one example, then we look at it again together.",
+    "In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means freeze right where you are, in your own space, hands still and wheels still. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I freeze like a statue with space all around me. When I see green or hear the tambourine, I move again. Watch and listen; point to what I name.",
+    "In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means freeze right where you are, in your own space, hands still and wheels still. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I freeze like a statue with space all around me. When I see green or hear the tambourine, I move again. Watch the picture; point to or look at what I name.",
+    "show it with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: In this game two cues tell us what to do. The green go card means move your way around the cones: walk, hop, scoot, roll your chair, or march your feet in your seat. The red stop card means freeze right where you are, in your own space, hands still and wheels still. We also have sounds: a tambourine shake means go, and one drum boom means stop. The important part is stopping in our own space, so we never bump a cone or a friend. When I see red or hear the drum, I freeze like a statue with space all around me. When I see green or hear the tambourine, I move again.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-guided", title: "Move and pause with control: try it together",
@@ -1190,10 +1190,10 @@ const activities: Activity[] = [
     prompt: "I hold up the red stop card while you are moving around the cones. What do your body and your wheels do? Hint: Red means stop. Still as a statue, with space around you.",
     choices: kChoices(["Keep moving to the next cone","Freeze still in your own space","Turn around and move the other way"], 1),
   }, [
-    "I hold up the red stop card while you are moving around the cones. One step at a time: I show one, then you try one.",
-    "I hold up the red stop card while you are moving around the cones. Point to it or say one word.",
-    "I hold up the red stop card while you are moving around the cones. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, i hold up the red stop card while you are moving around the cones. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I hold up the red stop card while you are moving around the cones. What do your body and your wheels do? One step at a time: I show one, then you try one.",
+    "I hold up the red stop card while you are moving around the cones. What do your body and your wheels do? Point to it or say one word.",
+    "I hold up the red stop card while you are moving around the cones. What do your body and your wheels do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, i hold up the red stop card while you are moving around the cones. What do your body and your wheels do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-independent", title: "Move and pause with control: your turn",
@@ -1202,10 +1202,10 @@ const activities: Activity[] = [
     prompt: "The tambourine shakes, and that is our go sound. Which picture shows the matching move?",
     choices: kChoices(["Moving your way around the cones with space from friends","Frozen still on your spot","Sitting down to rest by the wall"], 0),
   }, [
-    "The tambourine shakes, and that is our go sound. One step at a time: I show one, then you try one.",
-    "The tambourine shakes, and that is our go sound. Point to it or say one word.",
-    "The tambourine shakes, and that is our go sound. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, the tambourine shakes, and that is our go sound. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The tambourine shakes, and that is our go sound. Which picture shows the matching move? One step at a time: I show one, then you try one.",
+    "The tambourine shakes, and that is our go sound. Which picture shows the matching move? Point to it or say one word.",
+    "The tambourine shakes, and that is our go sound. Which picture shows the matching move? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, the tambourine shakes, and that is our go sound. Which picture shows the matching move? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-match", title: "Move and pause with control: match them up",
@@ -1231,10 +1231,10 @@ const activities: Activity[] = [
     prompt: "Kai sees the red stop card but keeps rolling and knocks a cone over. What did Kai miss?",
     choices: kChoices(["Nothing, because cones are for bumping","The red card means freeze before you reach the cone","The red card means spin in a circle"], 1),
   }, [
-    "Kai sees the red stop card but keeps rolling and knocks a cone over. One step at a time: I show one, then you try one.",
-    "Kai sees the red stop card but keeps rolling and knocks a cone over. Point to it or say one word.",
-    "Kai sees the red stop card but keeps rolling and knocks a cone over. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, kai sees the red stop card but keeps rolling and knocks a cone over. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Kai sees the red stop card but keeps rolling and knocks a cone over. What did Kai miss? One step at a time: I show one, then you try one.",
+    "Kai sees the red stop card but keeps rolling and knocks a cone over. What did Kai miss? Point to it or say one word.",
+    "Kai sees the red stop card but keeps rolling and knocks a cone over. What did Kai miss? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, kai sees the red stop card but keeps rolling and knocks a cone over. What did Kai miss? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-reteach", title: "Move and pause with control: another way in",
@@ -1242,10 +1242,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-stop-start-signal","steps"],
     prompt: "Let's practice with just our hands first, sitting on our spots. Green card: wiggle your fingers. Red card: fingers freeze. Again. Green, wiggle. Red, freeze. Now one step or one push: green, take one step or one push. Red, freeze with your feet or wheels still. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and freeze on red.",
   }, [
-    "Let's practice with just our hands first, sitting on our spots. One idea at a time: I show one example, then we look at it again together.",
-    "Let's practice with just our hands first, sitting on our spots. Watch and listen; point to what I name.",
-    "Let's practice with just our hands first, sitting on our spots. Watch the picture; point to or look at what I name.",
-    "show it with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's practice with just our hands first, sitting on our spots. Green card: wiggle your fingers. Red card: fingers freeze. Again. Green, wiggle. Red, freeze. Now one step or one push: green, take one step or one push. Red, freeze with your feet or wheels still. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and freeze on red. One idea at a time: I show one example, then we look at it again together.",
+    "Let's practice with just our hands first, sitting on our spots. Green card: wiggle your fingers. Red card: fingers freeze. Again. Green, wiggle. Red, freeze. Now one step or one push: green, take one step or one push. Red, freeze with your feet or wheels still. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and freeze on red. Watch and listen; point to what I name.",
+    "Let's practice with just our hands first, sitting on our spots. Green card: wiggle your fingers. Red card: fingers freeze. Again. Green, wiggle. Red, freeze. Now one step or one push: green, take one step or one push. Red, freeze with your feet or wheels still. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and freeze on red. Watch the picture; point to or look at what I name.",
+    "show it with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's practice with just our hands first, sitting on our spots. Green card: wiggle your fingers. Red card: fingers freeze. Again. Green, wiggle. Red, freeze. Now one step or one push: green, take one step or one push. Red, freeze with your feet or wheels still. Look around you: is there space between you and the cone? Between you and me? Good, that is your own space. Now two steps or two pushes, then red. Now you try: green, go your way, and freeze on red.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-transfer", title: "Move and pause with control: in the hallway",
@@ -1255,10 +1255,10 @@ const activities: Activity[] = [
     prompt: "In the hallway there are no cards. The grown-up says a whistle means go and a clap means stop. You are moving along and you hear a clap. What do you do?",
     choices: kChoices(["Keep walking to the door","Stop in your own space without touching anyone","Turn back to the classroom"], 1),
   }, [
-    "In the hallway there are no cards. One step at a time: I show one, then you try one.",
-    "In the hallway there are no cards. Point to it or say one word.",
-    "In the hallway there are no cards. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, in the hallway there are no cards. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the hallway there are no cards. The grown-up says a whistle means go and a clap means stop. You are moving along and you hear a clap. What do you do? One step at a time: I show one, then you try one.",
+    "In the hallway there are no cards. The grown-up says a whistle means go and a clap means stop. You are moving along and you hear a clap. What do you do? Point to it or say one word.",
+    "In the hallway there are no cards. The grown-up says a whistle means go and a clap means stop. You are moving along and you hear a clap. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, in the hallway there are no cards. The grown-up says a whistle means go and a clap means stop. You are moving along and you hear a clap. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-stop-start-signal-show", title: "Move and pause with control: show what you know",
@@ -1268,10 +1268,10 @@ const activities: Activity[] = [
     choices: kChoices(["Stopped still with space around you, no cone or friend touched","Stopped by grabbing a friend's arm","Stopped with one foot on top of a cone"], 0),
     rubric: kRubric("matched two agreed cues to starting and stopping their way of moving without bumping a marker or person", "Keeps moving after the stop cue, starts before the go cue, or bumps a cone or a friend.", "Stops and starts on cue when the adult says the word along with the card or sound.", "Starts on go and freezes on stop from the card or sound alone, clear of cones and people."),
   }, [
-    "Play two rounds of go and stop with the cards or the sounds. One step at a time: I show one, then you try one.",
-    "Play two rounds of go and stop with the cards or the sounds. Point to it or say one word.",
-    "Play two rounds of go and stop with the cards or the sounds. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, play two rounds of go and stop with the cards or the sounds. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Play two rounds of go and stop with the cards or the sounds. Which picture shows the stop done well? One step at a time: I show one, then you try one.",
+    "Play two rounds of go and stop with the cards or the sounds. Which picture shows the stop done well? Point to it or say one word.",
+    "Play two rounds of go and stop with the cards or the sounds. Which picture shows the stop done well? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real the green go card, the red stop card, a tambourine, a drum, a spot marker for each child and four cones on the table, play two rounds of go and stop with the cards or the sounds. Which picture shows the stop done well? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-instruction", title: "Send a bag toward a big target: watch and listen",
@@ -1279,10 +1279,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-toss-beanbag-underhand","steps"],
     prompt: "We can send a bean bag to a target with a low swing. I start on my spot marker, standing or sitting. I hold the bean bag in one hand, and my hand hangs down low by my hip, or by my lap if I am sitting. I swing my arm back a little, then forward, low like a swing on the playground, and when my hand points at the hoop I let go. The bag flies low and lands. Then I point to where it landed: in the hoop, or on the floor next to it, or just past it. If holding the bag is hard, you can rest it on your tray and push it off toward the hoop with your hand or arm, then point to where it went.",
   }, [
-    "We can send a bean bag to a target with a low swing. One idea at a time: I show one example, then we look at it again together.",
-    "We can send a bean bag to a target with a low swing. Watch and listen; point to what I name.",
-    "We can send a bean bag to a target with a low swing. Watch the picture; point to or look at what I name.",
-    "show it with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "We can send a bean bag to a target with a low swing. I start on my spot marker, standing or sitting. I hold the bean bag in one hand, and my hand hangs down low by my hip, or by my lap if I am sitting. I swing my arm back a little, then forward, low like a swing on the playground, and when my hand points at the hoop I let go. The bag flies low and lands. Then I point to where it landed: in the hoop, or on the floor next to it, or just past it. If holding the bag is hard, you can rest it on your tray and push it off toward the hoop with your hand or arm, then point to where it went. One idea at a time: I show one example, then we look at it again together.",
+    "We can send a bean bag to a target with a low swing. I start on my spot marker, standing or sitting. I hold the bean bag in one hand, and my hand hangs down low by my hip, or by my lap if I am sitting. I swing my arm back a little, then forward, low like a swing on the playground, and when my hand points at the hoop I let go. The bag flies low and lands. Then I point to where it landed: in the hoop, or on the floor next to it, or just past it. If holding the bag is hard, you can rest it on your tray and push it off toward the hoop with your hand or arm, then point to where it went. Watch and listen; point to what I name.",
+    "We can send a bean bag to a target with a low swing. I start on my spot marker, standing or sitting. I hold the bean bag in one hand, and my hand hangs down low by my hip, or by my lap if I am sitting. I swing my arm back a little, then forward, low like a swing on the playground, and when my hand points at the hoop I let go. The bag flies low and lands. Then I point to where it landed: in the hoop, or on the floor next to it, or just past it. If holding the bag is hard, you can rest it on your tray and push it off toward the hoop with your hand or arm, then point to where it went. Watch the picture; point to or look at what I name.",
+    "show it with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: We can send a bean bag to a target with a low swing. I start on my spot marker, standing or sitting. I hold the bean bag in one hand, and my hand hangs down low by my hip, or by my lap if I am sitting. I swing my arm back a little, then forward, low like a swing on the playground, and when my hand points at the hoop I let go. The bag flies low and lands. Then I point to where it landed: in the hoop, or on the floor next to it, or just past it. If holding the bag is hard, you can rest it on your tray and push it off toward the hoop with your hand or arm, then point to where it went.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-guided", title: "Send a bag toward a big target: try it together",
@@ -1291,10 +1291,10 @@ const activities: Activity[] = [
     prompt: "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? Hint: Low swing, like a swing on the playground. Where does a swing hang when it is still?.",
     choices: kChoices(["Up high over your head","Down low by your hip or your lap","Behind your back"], 1),
   }, [
-    "You are holding the bean bag on your spot. One step at a time: I show one, then you try one.",
-    "You are holding the bean bag on your spot. Point to it or say one word.",
-    "You are holding the bean bag on your spot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, you are holding the bean bag on your spot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? One step at a time: I show one, then you try one.",
+    "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? Point to it or say one word.",
+    "You are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, you are holding the bean bag on your spot. Where should your hand start before you send it to the hoop? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-independent", title: "Send a bag toward a big target: your turn",
@@ -1303,10 +1303,10 @@ const activities: Activity[] = [
     prompt: "You swung low and let go. The bag flew over the hoop and landed on the floor just past it. Which spot do you point to?",
     choices: kChoices(["Inside the hoop","The floor just past the hoop","The basket of bean bags"], 1),
   }, [
-    "You swung low and let go. One step at a time: I show one, then you try one.",
-    "You swung low and let go. Point to it or say one word.",
-    "You swung low and let go. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, you swung low and let go. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "You swung low and let go. The bag flew over the hoop and landed on the floor just past it. Which spot do you point to? One step at a time: I show one, then you try one.",
+    "You swung low and let go. The bag flew over the hoop and landed on the floor just past it. Which spot do you point to? Point to it or say one word.",
+    "You swung low and let go. The bag flew over the hoop and landed on the floor just past it. Which spot do you point to? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, you swung low and let go. The bag flew over the hoop and landed on the floor just past it. Which spot do you point to? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-match", title: "Send a bag toward a big target: match them up",
@@ -1332,10 +1332,10 @@ const activities: Activity[] = [
     prompt: "Maya's bean bag went sideways and landed on the floor beside the hoop. What does Maya do next?",
     choices: kChoices(["Point to where it landed, then try again from her spot","Walk to the hoop and drop the bag inside","Throw the next one over her head"], 0),
   }, [
-    "Maya's bean bag went sideways and landed on the floor beside the hoop. One step at a time: I show one, then you try one.",
-    "Maya's bean bag went sideways and landed on the floor beside the hoop. Point to it or say one word.",
-    "Maya's bean bag went sideways and landed on the floor beside the hoop. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, maya's bean bag went sideways and landed on the floor beside the hoop. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Maya's bean bag went sideways and landed on the floor beside the hoop. What does Maya do next? One step at a time: I show one, then you try one.",
+    "Maya's bean bag went sideways and landed on the floor beside the hoop. What does Maya do next? Point to it or say one word.",
+    "Maya's bean bag went sideways and landed on the floor beside the hoop. What does Maya do next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, maya's bean bag went sideways and landed on the floor beside the hoop. What does Maya do next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-reteach", title: "Send a bag toward a big target: another way in",
@@ -1343,10 +1343,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-toss-beanbag-underhand","steps"],
     prompt: "Let's swing with no bag first. Let your arm hang down by your hip or your lap. Swing it back and forward, low, like a clock: tick, tock, tick, tock. I will move the hoop closer, just one step away. Now hold the bag. Tick back, tock forward, and when your hand points at the hoop, open your fingers. Where did it land? Point. If the swing is hard, put the bag on your tray or your knee and push it off toward the hoop; that is a toss too. Now you swing low and let go.",
   }, [
-    "Let's swing with no bag first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's swing with no bag first. Watch and listen; point to what I name.",
-    "Let's swing with no bag first. Watch the picture; point to or look at what I name.",
-    "show it with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's swing with no bag first. Let your arm hang down by your hip or your lap. Swing it back and forward, low, like a clock: tick, tock, tick, tock. I will move the hoop closer, just one step away. Now hold the bag. Tick back, tock forward, and when your hand points at the hoop, open your fingers. Where did it land? Point. If the swing is hard, put the bag on your tray or your knee and push it off toward the hoop; that is a toss too. Now you swing low and let go. One idea at a time: I show one example, then we look at it again together.",
+    "Let's swing with no bag first. Let your arm hang down by your hip or your lap. Swing it back and forward, low, like a clock: tick, tock, tick, tock. I will move the hoop closer, just one step away. Now hold the bag. Tick back, tock forward, and when your hand points at the hoop, open your fingers. Where did it land? Point. If the swing is hard, put the bag on your tray or your knee and push it off toward the hoop; that is a toss too. Now you swing low and let go. Watch and listen; point to what I name.",
+    "Let's swing with no bag first. Let your arm hang down by your hip or your lap. Swing it back and forward, low, like a clock: tick, tock, tick, tock. I will move the hoop closer, just one step away. Now hold the bag. Tick back, tock forward, and when your hand points at the hoop, open your fingers. Where did it land? Point. If the swing is hard, put the bag on your tray or your knee and push it off toward the hoop; that is a toss too. Now you swing low and let go. Watch the picture; point to or look at what I name.",
+    "show it with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's swing with no bag first. Let your arm hang down by your hip or your lap. Swing it back and forward, low, like a clock: tick, tock, tick, tock. I will move the hoop closer, just one step away. Now hold the bag. Tick back, tock forward, and when your hand points at the hoop, open your fingers. Where did it land? Point. If the swing is hard, put the bag on your tray or your knee and push it off toward the hoop; that is a toss too. Now you swing low and let go.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-transfer", title: "Send a bag toward a big target: at the laundry basket",
@@ -1356,10 +1356,10 @@ const activities: Activity[] = [
     prompt: "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. How do you send the bean bag to it?",
     choices: kChoices(["Swing low from the hip or lap and let go toward the basket","Hold the bag high above your head and drop it","Kick it along the floor with your foot"], 0),
   }, [
-    "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. One step at a time: I show one, then you try one.",
-    "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. Point to it or say one word.",
-    "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, now the target is a tall laundry basket instead of the flat hoop, still two steps away. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. How do you send the bean bag to it? One step at a time: I show one, then you try one.",
+    "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. How do you send the bean bag to it? Point to it or say one word.",
+    "Now the target is a tall laundry basket instead of the flat hoop, still two steps away. How do you send the bean bag to it? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, now the target is a tall laundry basket instead of the flat hoop, still two steps away. How do you send the bean bag to it? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-toss-beanbag-underhand-show", title: "Send a bag toward a big target: show what you know",
@@ -1369,10 +1369,10 @@ const activities: Activity[] = [
     choices: kChoices(["Arm overhead throwing hard","Bag rolled along the floor with a foot","Arm swinging low, bag flying toward the hoop, finger pointing where it landed"], 2),
     rubric: kRubric("sent a beanbag from below waist or lap height toward a broad nearby target and pointed to where it landed", "Drops the bag at their feet, or sends it from above the shoulder without pointing to where it landed.", "Swings low after the adult guides the arm once, and points to the landing spot when asked.", "Swings low on their own, sends the bag toward the hoop, and points to where it landed each time."),
   }, [
-    "From your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. One step at a time: I show one, then you try one.",
-    "From your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Point to it or say one word.",
-    "From your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, from your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "From your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Which picture shows the toss done the way we practiced? One step at a time: I show one, then you try one.",
+    "From your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Which picture shows the toss done the way we practiced? Point to it or say one word.",
+    "From your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Which picture shows the toss done the way we practiced? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real soft bean bags, a hoop laid flat two steps away, a lap tray and a spot marker on the table, from your spot, send three bean bags toward the hoop with a low swing, and point to where each one lands. Which picture shows the toss done the way we practiced? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-instruction", title: "Stop a ball against my body or tray: watch and listen",
@@ -1380,10 +1380,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-trap-large-ball","steps"],
     prompt: "A big soft ball can be stopped without catching it in the air. I sit on my spot with my legs in a V, or I sit in my chair with my tray in front. The grown-up rolls the beach ball slowly toward me. I keep my eyes on the ball and hold my arms open in a circle in front of me, like a hoop. When the ball reaches me, I hug it to my tummy, or I let it roll up against my tray and stop. Then I point to where it came to rest: on my lap, against my tray, or by my knee. The ball is big and slow, so my arms, my body, or my tray can do the stopping.",
   }, [
-    "A big soft ball can be stopped without catching it in the air. One idea at a time: I show one example, then we look at it again together.",
-    "A big soft ball can be stopped without catching it in the air. Watch and listen; point to what I name.",
-    "A big soft ball can be stopped without catching it in the air. Watch the picture; point to or look at what I name.",
-    "show it with the real a big soft beach ball, a spot marker and a lap tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "A big soft ball can be stopped without catching it in the air. I sit on my spot with my legs in a V, or I sit in my chair with my tray in front. The grown-up rolls the beach ball slowly toward me. I keep my eyes on the ball and hold my arms open in a circle in front of me, like a hoop. When the ball reaches me, I hug it to my tummy, or I let it roll up against my tray and stop. Then I point to where it came to rest: on my lap, against my tray, or by my knee. The ball is big and slow, so my arms, my body, or my tray can do the stopping. One idea at a time: I show one example, then we look at it again together.",
+    "A big soft ball can be stopped without catching it in the air. I sit on my spot with my legs in a V, or I sit in my chair with my tray in front. The grown-up rolls the beach ball slowly toward me. I keep my eyes on the ball and hold my arms open in a circle in front of me, like a hoop. When the ball reaches me, I hug it to my tummy, or I let it roll up against my tray and stop. Then I point to where it came to rest: on my lap, against my tray, or by my knee. The ball is big and slow, so my arms, my body, or my tray can do the stopping. Watch and listen; point to what I name.",
+    "A big soft ball can be stopped without catching it in the air. I sit on my spot with my legs in a V, or I sit in my chair with my tray in front. The grown-up rolls the beach ball slowly toward me. I keep my eyes on the ball and hold my arms open in a circle in front of me, like a hoop. When the ball reaches me, I hug it to my tummy, or I let it roll up against my tray and stop. Then I point to where it came to rest: on my lap, against my tray, or by my knee. The ball is big and slow, so my arms, my body, or my tray can do the stopping. Watch the picture; point to or look at what I name.",
+    "show it with the real a big soft beach ball, a spot marker and a lap tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: A big soft ball can be stopped without catching it in the air. I sit on my spot with my legs in a V, or I sit in my chair with my tray in front. The grown-up rolls the beach ball slowly toward me. I keep my eyes on the ball and hold my arms open in a circle in front of me, like a hoop. When the ball reaches me, I hug it to my tummy, or I let it roll up against my tray and stop. Then I point to where it came to rest: on my lap, against my tray, or by my knee. The ball is big and slow, so my arms, my body, or my tray can do the stopping.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-guided", title: "Stop a ball against my body or tray: try it together",
@@ -1392,10 +1392,10 @@ const activities: Activity[] = [
     prompt: "The beach ball is rolling slowly toward your spot. Where are your arms before it arrives? Hint: Make a big circle with your arms, like a hoop for the ball to roll into.",
     choices: kChoices(["Folded behind your back","Open in a circle in front of you, ready to hug the ball","Covering your eyes"], 1),
   }, [
-    "The beach ball is rolling slowly toward your spot. One step at a time: I show one, then you try one.",
-    "The beach ball is rolling slowly toward your spot. Point to it or say one word.",
-    "The beach ball is rolling slowly toward your spot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big soft beach ball, a spot marker and a lap tray on the table, the beach ball is rolling slowly toward your spot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The beach ball is rolling slowly toward your spot. Where are your arms before it arrives? One step at a time: I show one, then you try one.",
+    "The beach ball is rolling slowly toward your spot. Where are your arms before it arrives? Point to it or say one word.",
+    "The beach ball is rolling slowly toward your spot. Where are your arms before it arrives? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big soft beach ball, a spot marker and a lap tray on the table, the beach ball is rolling slowly toward your spot. Where are your arms before it arrives? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-independent", title: "Stop a ball against my body or tray: your turn",
@@ -1404,10 +1404,10 @@ const activities: Activity[] = [
     prompt: "The ball rolls up, bumps into the front of your tray, and stops there. What do you do next?",
     choices: kChoices(["Point to the ball resting against the tray","Push it away as hard as you can","Look up at the ceiling"], 0),
   }, [
-    "The ball rolls up, bumps into the front of your tray, and stops there. One step at a time: I show one, then you try one.",
-    "The ball rolls up, bumps into the front of your tray, and stops there. Point to it or say one word.",
-    "The ball rolls up, bumps into the front of your tray, and stops there. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big soft beach ball, a spot marker and a lap tray on the table, the ball rolls up, bumps into the front of your tray, and stops there. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The ball rolls up, bumps into the front of your tray, and stops there. What do you do next? One step at a time: I show one, then you try one.",
+    "The ball rolls up, bumps into the front of your tray, and stops there. What do you do next? Point to it or say one word.",
+    "The ball rolls up, bumps into the front of your tray, and stops there. What do you do next? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big soft beach ball, a spot marker and a lap tray on the table, the ball rolls up, bumps into the front of your tray, and stops there. What do you do next? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-match", title: "Stop a ball against my body or tray: match them up",
@@ -1432,10 +1432,10 @@ const activities: Activity[] = [
     prompt: "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. What does Theo do?",
     choices: kChoices(["Pretend it did not happen","Kick it across the room","Point to where it stopped beside his knee"], 2),
   }, [
-    "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. One step at a time: I show one, then you try one.",
-    "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. Point to it or say one word.",
-    "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big soft beach ball, a spot marker and a lap tray on the table, theo hugs the ball but it slips, rolls off beside his knee, and stops there. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. What does Theo do? One step at a time: I show one, then you try one.",
+    "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. What does Theo do? Point to it or say one word.",
+    "Theo hugs the ball but it slips, rolls off beside his knee, and stops there. What does Theo do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big soft beach ball, a spot marker and a lap tray on the table, theo hugs the ball but it slips, rolls off beside his knee, and stops there. What does Theo do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-reteach", title: "Stop a ball against my body or tray: another way in",
@@ -1443,10 +1443,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-trap-large-ball","steps"],
     prompt: "Let's start close. I sit right in front of you, so the ball only rolls a tiny way. First, no ball: show me your arm hoop, then squeeze it closed like you are hugging the ball. Open, hug. Open, hug. Now the ball, one gentle push from me. Eyes on it. Arms open. Here it comes: hug! Or let it rest on your tray and lay your hand on top. Where is it now? Point. If your arms get tired, your tray or the wall behind you can be the stopper and you just show me where it rests. Now you get ready for a slow roll.",
   }, [
-    "Let's start close. One idea at a time: I show one example, then we look at it again together.",
-    "Let's start close. Watch and listen; point to what I name.",
-    "Let's start close. Watch the picture; point to or look at what I name.",
-    "show it with the real a big soft beach ball, a spot marker and a lap tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's start close. I sit right in front of you, so the ball only rolls a tiny way. First, no ball: show me your arm hoop, then squeeze it closed like you are hugging the ball. Open, hug. Open, hug. Now the ball, one gentle push from me. Eyes on it. Arms open. Here it comes: hug! Or let it rest on your tray and lay your hand on top. Where is it now? Point. If your arms get tired, your tray or the wall behind you can be the stopper and you just show me where it rests. Now you get ready for a slow roll. One idea at a time: I show one example, then we look at it again together.",
+    "Let's start close. I sit right in front of you, so the ball only rolls a tiny way. First, no ball: show me your arm hoop, then squeeze it closed like you are hugging the ball. Open, hug. Open, hug. Now the ball, one gentle push from me. Eyes on it. Arms open. Here it comes: hug! Or let it rest on your tray and lay your hand on top. Where is it now? Point. If your arms get tired, your tray or the wall behind you can be the stopper and you just show me where it rests. Now you get ready for a slow roll. Watch and listen; point to what I name.",
+    "Let's start close. I sit right in front of you, so the ball only rolls a tiny way. First, no ball: show me your arm hoop, then squeeze it closed like you are hugging the ball. Open, hug. Open, hug. Now the ball, one gentle push from me. Eyes on it. Arms open. Here it comes: hug! Or let it rest on your tray and lay your hand on top. Where is it now? Point. If your arms get tired, your tray or the wall behind you can be the stopper and you just show me where it rests. Now you get ready for a slow roll. Watch the picture; point to or look at what I name.",
+    "show it with the real a big soft beach ball, a spot marker and a lap tray while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's start close. I sit right in front of you, so the ball only rolls a tiny way. First, no ball: show me your arm hoop, then squeeze it closed like you are hugging the ball. Open, hug. Open, hug. Now the ball, one gentle push from me. Eyes on it. Arms open. Here it comes: hug! Or let it rest on your tray and lay your hand on top. Where is it now? Point. If your arms get tired, your tray or the wall behind you can be the stopper and you just show me where it rests. Now you get ready for a slow roll.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-transfer", title: "Stop a ball against my body or tray: on the grass outside",
@@ -1456,10 +1456,10 @@ const activities: Activity[] = [
     prompt: "On the grass outside the ball rolls slower and bumpier than on the gym floor. How do you meet it when it comes?",
     choices: kChoices(["Watch it, hold your arms open, and hug it to your body or tray when it arrives","Turn away so it rolls past you","Stand up and move away from it"], 0),
   }, [
-    "On the grass outside the ball rolls slower and bumpier than on the gym floor. One step at a time: I show one, then you try one.",
-    "On the grass outside the ball rolls slower and bumpier than on the gym floor. Point to it or say one word.",
-    "On the grass outside the ball rolls slower and bumpier than on the gym floor. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big soft beach ball, a spot marker and a lap tray on the table, on the grass outside the ball rolls slower and bumpier than on the gym floor. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "On the grass outside the ball rolls slower and bumpier than on the gym floor. How do you meet it when it comes? One step at a time: I show one, then you try one.",
+    "On the grass outside the ball rolls slower and bumpier than on the gym floor. How do you meet it when it comes? Point to it or say one word.",
+    "On the grass outside the ball rolls slower and bumpier than on the gym floor. How do you meet it when it comes? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big soft beach ball, a spot marker and a lap tray on the table, on the grass outside the ball rolls slower and bumpier than on the gym floor. How do you meet it when it comes? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-trap-large-ball-show", title: "Stop a ball against my body or tray: show what you know",
@@ -1469,10 +1469,10 @@ const activities: Activity[] = [
     choices: kChoices(["Ball rolling past a child who is looking away","Ball hugged to the tummy or stopped on the tray, with a finger pointing to it","Child throwing the ball back over the head"], 1),
     rubric: kRubric("received a large, soft, slowly delivered ball with an adapted catch against the body or tray and showed where it came to rest", "Does not look at the ball or move arms toward it, and does not show where it stopped.", "Traps the ball when the adult guides the arms or rolls it right onto the tray, then points when asked.", "Watches the ball, traps it against body or tray on their own, and shows where it rested."),
   }, [
-    "The grown-up rolls the big ball slowly to you three times. One step at a time: I show one, then you try one.",
-    "The grown-up rolls the big ball slowly to you three times. Point to it or say one word.",
-    "The grown-up rolls the big ball slowly to you three times. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a big soft beach ball, a spot marker and a lap tray on the table, the grown-up rolls the big ball slowly to you three times. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The grown-up rolls the big ball slowly to you three times. Stop it your way and show where it rested each time. Which picture shows the catch? One step at a time: I show one, then you try one.",
+    "The grown-up rolls the big ball slowly to you three times. Stop it your way and show where it rested each time. Which picture shows the catch? Point to it or say one word.",
+    "The grown-up rolls the big ball slowly to you three times. Stop it your way and show where it rested each time. Which picture shows the catch? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a big soft beach ball, a spot marker and a lap tray on the table, the grown-up rolls the big ball slowly to you three times. Stop it your way and show where it rested each time. Which picture shows the catch? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-instruction", title: "Follow the direction arrows: watch and listen",
@@ -1480,10 +1480,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-travel-three-directions","steps"],
     prompt: "Arrows tell us which way to move. The forward arrow points ahead: I look ahead to make sure the next spot marker is empty, then I walk, scoot, or roll forward to it. The backward arrow points behind me: I cannot see behind me, so I look over my shoulder, or ask a partner, is it clear, and then I step or roll backward. The sideways arrow points to the side: I look to that side, then I step or roll sideways. Look, then go, every time. If moving your whole body is not for today, you can push the toy car along the arrow on the table and still check that the path is clear before it moves.",
   }, [
-    "Arrows tell us which way to move. One idea at a time: I show one example, then we look at it again together.",
-    "Arrows tell us which way to move. Watch and listen; point to what I name.",
-    "Arrows tell us which way to move. Watch the picture; point to or look at what I name.",
-    "show it with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Arrows tell us which way to move. The forward arrow points ahead: I look ahead to make sure the next spot marker is empty, then I walk, scoot, or roll forward to it. The backward arrow points behind me: I cannot see behind me, so I look over my shoulder, or ask a partner, is it clear, and then I step or roll backward. The sideways arrow points to the side: I look to that side, then I step or roll sideways. Look, then go, every time. If moving your whole body is not for today, you can push the toy car along the arrow on the table and still check that the path is clear before it moves. One idea at a time: I show one example, then we look at it again together.",
+    "Arrows tell us which way to move. The forward arrow points ahead: I look ahead to make sure the next spot marker is empty, then I walk, scoot, or roll forward to it. The backward arrow points behind me: I cannot see behind me, so I look over my shoulder, or ask a partner, is it clear, and then I step or roll backward. The sideways arrow points to the side: I look to that side, then I step or roll sideways. Look, then go, every time. If moving your whole body is not for today, you can push the toy car along the arrow on the table and still check that the path is clear before it moves. Watch and listen; point to what I name.",
+    "Arrows tell us which way to move. The forward arrow points ahead: I look ahead to make sure the next spot marker is empty, then I walk, scoot, or roll forward to it. The backward arrow points behind me: I cannot see behind me, so I look over my shoulder, or ask a partner, is it clear, and then I step or roll backward. The sideways arrow points to the side: I look to that side, then I step or roll sideways. Look, then go, every time. If moving your whole body is not for today, you can push the toy car along the arrow on the table and still check that the path is clear before it moves. Watch the picture; point to or look at what I name.",
+    "show it with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Arrows tell us which way to move. The forward arrow points ahead: I look ahead to make sure the next spot marker is empty, then I walk, scoot, or roll forward to it. The backward arrow points behind me: I cannot see behind me, so I look over my shoulder, or ask a partner, is it clear, and then I step or roll backward. The sideways arrow points to the side: I look to that side, then I step or roll sideways. Look, then go, every time. If moving your whole body is not for today, you can push the toy car along the arrow on the table and still check that the path is clear before it moves.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-guided", title: "Follow the direction arrows: try it together",
@@ -1492,10 +1492,10 @@ const activities: Activity[] = [
     prompt: "I show you the backward arrow card. What is the first thing to do before you move? Hint: Can your eyes see what is behind you? How can you check?.",
     choices: kChoices(["Move backward right away","Look over your shoulder or ask, is it clear","Jump up and down on your spot"], 1),
   }, [
-    "I show you the backward arrow card. One step at a time: I show one, then you try one.",
-    "I show you the backward arrow card. Point to it or say one word.",
-    "I show you the backward arrow card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, i show you the backward arrow card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "I show you the backward arrow card. What is the first thing to do before you move? One step at a time: I show one, then you try one.",
+    "I show you the backward arrow card. What is the first thing to do before you move? Point to it or say one word.",
+    "I show you the backward arrow card. What is the first thing to do before you move? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, i show you the backward arrow card. What is the first thing to do before you move? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-independent", title: "Follow the direction arrows: your turn",
@@ -1504,10 +1504,10 @@ const activities: Activity[] = [
     prompt: "The sideways arrow points toward the window. Which picture shows the move that matches?",
     choices: kChoices(["Stepping or rolling toward the window with eyes on the space beside you","Walking forward to the door","Spinning in a circle on your spot"], 0),
   }, [
-    "The sideways arrow points toward the window. One step at a time: I show one, then you try one.",
-    "The sideways arrow points toward the window. Point to it or say one word.",
-    "The sideways arrow points toward the window. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, the sideways arrow points toward the window. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The sideways arrow points toward the window. Which picture shows the move that matches? One step at a time: I show one, then you try one.",
+    "The sideways arrow points toward the window. Which picture shows the move that matches? Point to it or say one word.",
+    "The sideways arrow points toward the window. Which picture shows the move that matches? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, the sideways arrow points toward the window. Which picture shows the move that matches? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-match", title: "Follow the direction arrows: match them up",
@@ -1532,10 +1532,10 @@ const activities: Activity[] = [
     prompt: "Ruby sees the forward arrow, but a friend is standing on the next spot marker. What should Ruby do?",
     choices: kChoices(["Move forward anyway","Wait until the space is clear, then move forward","Move backward instead without looking"], 1),
   }, [
-    "Ruby sees the forward arrow, but a friend is standing on the next spot marker. One step at a time: I show one, then you try one.",
-    "Ruby sees the forward arrow, but a friend is standing on the next spot marker. Point to it or say one word.",
-    "Ruby sees the forward arrow, but a friend is standing on the next spot marker. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, ruby sees the forward arrow, but a friend is standing on the next spot marker. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Ruby sees the forward arrow, but a friend is standing on the next spot marker. What should Ruby do? One step at a time: I show one, then you try one.",
+    "Ruby sees the forward arrow, but a friend is standing on the next spot marker. What should Ruby do? Point to it or say one word.",
+    "Ruby sees the forward arrow, but a friend is standing on the next spot marker. What should Ruby do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, ruby sees the forward arrow, but a friend is standing on the next spot marker. What should Ruby do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-reteach", title: "Follow the direction arrows: another way in",
@@ -1543,10 +1543,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-travel-three-directions","steps"],
     prompt: "Let's drive the toy car first. I lay the forward arrow on the table. Put the car behind it. Check: is the road clear? Push the car forward along the arrow. Now the backward arrow: turn your head and look where the car will go, then pull it back. Now the sideways arrow: look to the side, slide the car sideways. Say it with me: look, then go. Now your body, one arrow, one marker, and I stay right beside you. If a full step is hard, a lean or one wheel push in that direction counts. Now you try the sideways arrow with the car.",
   }, [
-    "Let's drive the toy car first. One idea at a time: I show one example, then we look at it again together.",
-    "Let's drive the toy car first. Watch and listen; point to what I name.",
-    "Let's drive the toy car first. Watch the picture; point to or look at what I name.",
-    "show it with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's drive the toy car first. I lay the forward arrow on the table. Put the car behind it. Check: is the road clear? Push the car forward along the arrow. Now the backward arrow: turn your head and look where the car will go, then pull it back. Now the sideways arrow: look to the side, slide the car sideways. Say it with me: look, then go. Now your body, one arrow, one marker, and I stay right beside you. If a full step is hard, a lean or one wheel push in that direction counts. Now you try the sideways arrow with the car. One idea at a time: I show one example, then we look at it again together.",
+    "Let's drive the toy car first. I lay the forward arrow on the table. Put the car behind it. Check: is the road clear? Push the car forward along the arrow. Now the backward arrow: turn your head and look where the car will go, then pull it back. Now the sideways arrow: look to the side, slide the car sideways. Say it with me: look, then go. Now your body, one arrow, one marker, and I stay right beside you. If a full step is hard, a lean or one wheel push in that direction counts. Now you try the sideways arrow with the car. Watch and listen; point to what I name.",
+    "Let's drive the toy car first. I lay the forward arrow on the table. Put the car behind it. Check: is the road clear? Push the car forward along the arrow. Now the backward arrow: turn your head and look where the car will go, then pull it back. Now the sideways arrow: look to the side, slide the car sideways. Say it with me: look, then go. Now your body, one arrow, one marker, and I stay right beside you. If a full step is hard, a lean or one wheel push in that direction counts. Now you try the sideways arrow with the car. Watch the picture; point to or look at what I name.",
+    "show it with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's drive the toy car first. I lay the forward arrow on the table. Put the car behind it. Check: is the road clear? Push the car forward along the arrow. Now the backward arrow: turn your head and look where the car will go, then pull it back. Now the sideways arrow: look to the side, slide the car sideways. Say it with me: look, then go. Now your body, one arrow, one marker, and I stay right beside you. If a full step is hard, a lean or one wheel push in that direction counts. Now you try the sideways arrow with the car.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-transfer", title: "Follow the direction arrows: in the pretend shop",
@@ -1556,10 +1556,10 @@ const activities: Activity[] = [
     prompt: "In the pretend grocery shop the arrows are taped on the floor between the shelves. The backward arrow points to the cart behind you. What do you do first?",
     choices: kChoices(["Push the shelf out of the way","Check behind you, then move back to the cart","Move forward to the counter instead"], 1),
   }, [
-    "In the pretend grocery shop the arrows are taped on the floor between the shelves. One step at a time: I show one, then you try one.",
-    "In the pretend grocery shop the arrows are taped on the floor between the shelves. Point to it or say one word.",
-    "In the pretend grocery shop the arrows are taped on the floor between the shelves. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, in the pretend grocery shop the arrows are taped on the floor between the shelves. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "In the pretend grocery shop the arrows are taped on the floor between the shelves. The backward arrow points to the cart behind you. What do you do first? One step at a time: I show one, then you try one.",
+    "In the pretend grocery shop the arrows are taped on the floor between the shelves. The backward arrow points to the cart behind you. What do you do first? Point to it or say one word.",
+    "In the pretend grocery shop the arrows are taped on the floor between the shelves. The backward arrow points to the cart behind you. What do you do first? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, in the pretend grocery shop the arrows are taped on the floor between the shelves. The backward arrow points to the cart behind you. What do you do first? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-travel-three-directions-show", title: "Follow the direction arrows: show what you know",
@@ -1569,10 +1569,10 @@ const activities: Activity[] = [
     choices: kChoices(["Checking the space, then moving forward, back, and sideways to match each card","Moving forward for every arrow","Moving without looking at the cards"], 0),
     rubric: kRubric("followed each of three arrow cards on a clear course, indicating or checking the space before movement", "Moves the same direction for each card, or moves without a look at the space first.", "Follows the arrows once the adult names the direction, and checks the space when reminded.", "Reads each arrow, checks or signals the space, and moves or guides the toy in that direction on their own."),
   }, [
-    "Follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. One step at a time: I show one, then you try one.",
-    "Follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Point to it or say one word.",
-    "Follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Which picture shows the skill? One step at a time: I show one, then you try one.",
+    "Follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Which picture shows the skill? Point to it or say one word.",
+    "Follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Which picture shows the skill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real three arrow cards (forward, backward, sideways), a line of spot markers and a toy car on the table, follow the three arrow cards one at a time along the spot markers, or guide the toy car along them. Which picture shows the skill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-instruction", title: "Wait for my turn cue: watch and listen",
@@ -1580,10 +1580,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-wait-for-turn","steps"],
     prompt: "In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot with my hands in my lap or on my wheels and I watch. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone.",
   }, [
-    "In our hoop toss game, each of us has a waiting spot and we take turns. One idea at a time: I show one example, then we look at it again together.",
-    "In our hoop toss game, each of us has a waiting spot and we take turns. Watch and listen; point to what I name.",
-    "In our hoop toss game, each of us has a waiting spot and we take turns. Watch the picture; point to or look at what I name.",
-    "show it with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot with my hands in my lap or on my wheels and I watch. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone. One idea at a time: I show one example, then we look at it again together.",
+    "In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot with my hands in my lap or on my wheels and I watch. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone. Watch and listen; point to what I name.",
+    "In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot with my hands in my lap or on my wheels and I watch. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone. Watch the picture; point to or look at what I name.",
+    "show it with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: In our hoop toss game, each of us has a waiting spot and we take turns. The turn card shows whose turn it is with a photo. If I see Priya's photo, it is Priya's turn, so I stay on my waiting spot with my hands in my lap or on my wheels and I watch. When the card flips to my photo, that is my cue: I go to the hoop and take my turn. Then I come back to my spot. If words are hard, you can hold the raised-hand turn symbol to say, I am ready when it is my turn. Waiting on the spot and going on your photo is what keeps the game fair and safe for everyone.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-guided", title: "Wait for my turn cue: try it together",
@@ -1592,10 +1592,10 @@ const activities: Activity[] = [
     prompt: "The turn card shows Priya's photo and you are on your waiting spot. What do you do? Hint: Whose face is on the card? Is it yours yet?.",
     choices: kChoices(["Stay on your spot until your photo shows","Go take a turn with Priya","Move to the front of the line"], 0),
   }, [
-    "The turn card shows Priya's photo and you are on your waiting spot. One step at a time: I show one, then you try one.",
-    "The turn card shows Priya's photo and you are on your waiting spot. Point to it or say one word.",
-    "The turn card shows Priya's photo and you are on your waiting spot. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, the turn card shows Priya's photo and you are on your waiting spot. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The turn card shows Priya's photo and you are on your waiting spot. What do you do? One step at a time: I show one, then you try one.",
+    "The turn card shows Priya's photo and you are on your waiting spot. What do you do? Point to it or say one word.",
+    "The turn card shows Priya's photo and you are on your waiting spot. What do you do? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, the turn card shows Priya's photo and you are on your waiting spot. What do you do? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-independent", title: "Wait for my turn cue: your turn",
@@ -1604,10 +1604,10 @@ const activities: Activity[] = [
     prompt: "The card flips, and now your photo is showing. What is the right move?",
     choices: kChoices(["Keep waiting on your spot","Begin your turn at the hoop","Hand the card to a friend"], 1),
   }, [
-    "The card flips, and now your photo is showing. One step at a time: I show one, then you try one.",
-    "The card flips, and now your photo is showing. Point to it or say one word.",
-    "The card flips, and now your photo is showing. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, the card flips, and now your photo is showing. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "The card flips, and now your photo is showing. What is the right move? One step at a time: I show one, then you try one.",
+    "The card flips, and now your photo is showing. What is the right move? Point to it or say one word.",
+    "The card flips, and now your photo is showing. What is the right move? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, the card flips, and now your photo is showing. What is the right move? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-match", title: "Wait for my turn cue: match them up",
@@ -1633,10 +1633,10 @@ const activities: Activity[] = [
     prompt: "Omar is waiting and starts to wander away from his spot while a friend is having a turn. Which choice shows the waiting rule?",
     choices: kChoices(["Omar comes back to his spot and watches the turn card","Omar takes a bean bag from his friend","Omar sits down inside the hoop"], 0),
   }, [
-    "Omar is waiting and starts to wander away from his spot while a friend is having a turn. One step at a time: I show one, then you try one.",
-    "Omar is waiting and starts to wander away from his spot while a friend is having a turn. Point to it or say one word.",
-    "Omar is waiting and starts to wander away from his spot while a friend is having a turn. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, omar is waiting and starts to wander away from his spot while a friend is having a turn. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Omar is waiting and starts to wander away from his spot while a friend is having a turn. Which choice shows the waiting rule? One step at a time: I show one, then you try one.",
+    "Omar is waiting and starts to wander away from his spot while a friend is having a turn. Which choice shows the waiting rule? Point to it or say one word.",
+    "Omar is waiting and starts to wander away from his spot while a friend is having a turn. Which choice shows the waiting rule? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, omar is waiting and starts to wander away from his spot while a friend is having a turn. Which choice shows the waiting rule? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-reteach", title: "Wait for my turn cue: another way in",
@@ -1644,10 +1644,10 @@ const activities: Activity[] = [
     assetRefs: ["board-aivo-physical-education-k-wait-for-turn","steps"],
     prompt: "Let's make the wait short: just you and me. You hold the raised-hand symbol on your spot. I flip the card slowly. My face? Then you stay, and I take a turn. Say with me: not my face, I stay. I flip again. Your face? Then you go to the hoop and toss. Say: my face, I go. Back to your spot. We do it two more times, and each time you tell me, stay or go, with your words, your symbol, or a nod. If you use a chair, your spot is where your wheels rest. Now you wait once and go when you see your photo.",
   }, [
-    "Let's make the wait short: just you and me. One idea at a time: I show one example, then we look at it again together.",
-    "Let's make the wait short: just you and me. Watch and listen; point to what I name.",
-    "Let's make the wait short: just you and me. Watch the picture; point to or look at what I name.",
-    "show it with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.",
+    "Let's make the wait short: just you and me. You hold the raised-hand symbol on your spot. I flip the card slowly. My face? Then you stay, and I take a turn. Say with me: not my face, I stay. I flip again. Your face? Then you go to the hoop and toss. Say: my face, I go. Back to your spot. We do it two more times, and each time you tell me, stay or go, with your words, your symbol, or a nod. If you use a chair, your spot is where your wheels rest. Now you wait once and go when you see your photo. One idea at a time: I show one example, then we look at it again together.",
+    "Let's make the wait short: just you and me. You hold the raised-hand symbol on your spot. I flip the card slowly. My face? Then you stay, and I take a turn. Say with me: not my face, I stay. I flip again. Your face? Then you go to the hoop and toss. Say: my face, I go. Back to your spot. We do it two more times, and each time you tell me, stay or go, with your words, your symbol, or a nod. If you use a chair, your spot is where your wheels rest. Now you wait once and go when you see your photo. Watch and listen; point to what I name.",
+    "Let's make the wait short: just you and me. You hold the raised-hand symbol on your spot. I flip the card slowly. My face? Then you stay, and I take a turn. Say with me: not my face, I stay. I flip again. Your face? Then you go to the hoop and toss. Say: my face, I go. Back to your spot. We do it two more times, and each time you tell me, stay or go, with your words, your symbol, or a nod. If you use a chair, your spot is where your wheels rest. Now you wait once and go when you see your photo. Watch the picture; point to or look at what I name.",
+    "show it with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: Let's make the wait short: just you and me. You hold the raised-hand symbol on your spot. I flip the card slowly. My face? Then you stay, and I take a turn. Say with me: not my face, I stay. I flip again. Your face? Then you go to the hoop and toss. Say: my face, I go. Back to your spot. We do it two more times, and each time you tell me, stay or go, with your words, your symbol, or a nod. If you use a chair, your spot is where your wheels rest. Now you wait once and go when you see your photo.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-transfer", title: "Wait for my turn cue: at the swings",
@@ -1657,10 +1657,10 @@ const activities: Activity[] = [
     prompt: "At the swings there is no photo card. The grown-up calls your name when it is your turn and points to a waiting spot in the grass. What shows the waiting skill?",
     choices: kChoices(["Standing or sitting on the waiting spot until you hear your name, then going","Pushing the swing while a friend is on it","Going to the swing whenever you want it"], 0),
   }, [
-    "At the swings there is no photo card. One step at a time: I show one, then you try one.",
-    "At the swings there is no photo card. Point to it or say one word.",
-    "At the swings there is no photo card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, at the swings there is no photo card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "At the swings there is no photo card. The grown-up calls your name when it is your turn and points to a waiting spot in the grass. What shows the waiting skill? One step at a time: I show one, then you try one.",
+    "At the swings there is no photo card. The grown-up calls your name when it is your turn and points to a waiting spot in the grass. What shows the waiting skill? Point to it or say one word.",
+    "At the swings there is no photo card. The grown-up calls your name when it is your turn and points to a waiting spot in the grass. What shows the waiting skill? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, at the swings there is no photo card. The grown-up calls your name when it is your turn and points to a waiting spot in the grass. What shows the waiting skill? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
   lesson({
     id: "pe-health-k-aivo-physical-education-k-wait-for-turn-show", title: "Wait for my turn cue: show what you know",
@@ -1670,10 +1670,10 @@ const activities: Activity[] = [
     choices: kChoices(["Taking a turn whenever the hoop is empty","Leaving your spot to look at the card up close","On your spot while the card shows a friend's face, going when it shows yours"], 2),
     rubric: kRubric("stayed in an agreed space or used a turn symbol and began when their individual turn was shown", "Leaves the waiting spot or begins while a friend's photo is on the card.", "Waits and begins when the adult says their name along with the card.", "Stays on the spot or holds the symbol and begins when their own photo appears, with no name reminder."),
   }, [
-    "Play the hoop toss turn game with three friends and the photo turn card. One step at a time: I show one, then you try one.",
-    "Play the hoop toss turn game with three friends and the photo turn card. Point to it or say one word.",
-    "Play the hoop toss turn game with three friends and the photo turn card. Point to, look at or tap your answer; the choices stay in the same places.",
-    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, play the hoop toss turn game with three friends and the photo turn card. Reaching, placing or handing over is the answer; the screen mirrors the table.",
+    "Play the hoop toss turn game with three friends and the photo turn card. Which picture shows you waiting and starting the right way? One step at a time: I show one, then you try one.",
+    "Play the hoop toss turn game with three friends and the photo turn card. Which picture shows you waiting and starting the right way? Point to it or say one word.",
+    "Play the hoop toss turn game with three friends and the photo turn card. Which picture shows you waiting and starting the right way? Point to, look at or tap your answer; the choices stay in the same places.",
+    "with the real a waiting spot marker for each child, the turn card with each child's photo, a hoop and bean bags on the table, play the hoop toss turn game with three friends and the photo turn card. Which picture shows you waiting and starting the right way? Reaching, placing or handing over is the answer; the screen mirrors the table.",
   ], "pe-health-k-lessons"),
 ];
 

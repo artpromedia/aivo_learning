@@ -213,25 +213,51 @@ export function validateSource(universeSubject, lessons, skills) {
 }
 
 // ─────────────────────────── generation ──────────────────────────
+// Every level variant restates the WHOLE prompt (the question or the teaching
+// script) and only adds the level's delivery cue. Taking just the first
+// sentence dropped the actual question from most keyed activities (e.g. a
+// "which number comes next?" item became "The pointer is on 29. Point to it or
+// say one word."), and the lesson shell serves the variant in place of the base
+// prompt, so a non-STANDARD learner would have been scored on an unanswerable
+// prompt. variantPromptProblems() below fails generation if that regresses.
 function cues(prompt, materials, kind) {
-  const first = firstSentence(prompt);
+  const full = prompt.trim();
   if (kind === "narration") {
     return [
-      `${first} One idea at a time: I show one example, then we look at it again together.`,
-      `${first} Watch and listen; point to what I name.`,
-      `${first} Watch the picture; point to or look at what I name.`,
-      `show it with the real ${materials} while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet.`,
+      `${full} One idea at a time: I show one example, then we look at it again together.`,
+      `${full} Watch and listen; point to what I name.`,
+      `${full} Watch the picture; point to or look at what I name.`,
+      `show it with the real ${materials} while the words play, one object at a time; the learner watches, reaches or holds; nothing is asked yet. Say: ${full}`,
     ];
   }
   return [
-    `${first} One step at a time: I show one, then you try one.`,
-    `${first} Point to it or say one word.`,
-    `${first} Point to, look at or tap your answer; the choices stay in the same places.`,
-    `with the real ${materials} on the table, ${lower(first)} Reaching, placing or handing over is the answer; the screen mirrors the table.`,
+    `${full} One step at a time: I show one, then you try one.`,
+    `${full} Point to it or say one word.`,
+    `${full} Point to, look at or tap your answer; the choices stay in the same places.`,
+    `with the real ${materials} on the table, ${lower(full)} Reaching, placing or handing over is the answer; the screen mirrors the table.`,
   ];
 }
 
-function activityTs(activity, cueList, ctx) {
+const norm = (s) => s.replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * A level variant must still ask what the base prompt asks: every variant
+ * prompt has to contain the full source prompt (question or teaching script,
+ * compared case-insensitively so "with the real beads on the table, count..."
+ * still matches "Count..."). Returns one problem string per violation.
+ */
+export function variantPromptProblems(id, sourcePrompt, cueList) {
+  const want = norm(sourcePrompt);
+  const levels = ["SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"];
+  const problems = [];
+  cueList.forEach((cue, i) => {
+    if (!norm(cue).includes(want)) problems.push(`${id} ${levels[i]}: level-variant prompt does not carry the full question/script of the base prompt`);
+  });
+  return problems;
+}
+
+function activityTs(activity, cueList, ctx, sink, sourcePrompt) {
+  if (sink) sink.push(...variantPromptProblems(activity.id, sourcePrompt, cueList));
   const lines = [];
   lines.push("  lesson({");
   lines.push(`    id: ${q(activity.id)}, title: ${q(activity.title)},`);
@@ -276,6 +302,7 @@ export function buildPack(universeSubject, skills, lessons) {
   }
 
   const acts = [];
+  const variantProblems = [];
   for (const s of skills) {
     const L = lessons[s.id];
     const slug = slugOf(s.id);
@@ -288,49 +315,49 @@ export function buildPack(universeSubject, skills, lessons) {
     acts.push(activityTs({
       id: `${base}-instruction`, title: `${title}: watch and listen`, skillConst: k, type: "narration", phase: "instruction", difficulty: "intro",
       assetRefs: [board, "steps"], prompt: L.teach.trim(),
-    }, cues(L.teach, mats, "narration"), ctx));
+    }, cues(L.teach, mats, "narration"), ctx, variantProblems, L.teach));
 
     acts.push(activityTs({
       id: `${base}-guided`, title: `${title}: try it together`, skillConst: k, type: "tap", phase: "guided_practice", difficulty: "intro",
       assetRefs: [board, "steps"], prompt: `${L.guided.prompt.trim()} Hint: ${strip(L.guided.hint.trim())}.`,
       choices: L.guided.choices, correct: L.guided.correct,
-    }, cues(L.guided.prompt, mats, "task"), ctx));
+    }, cues(L.guided.prompt, mats, "task"), ctx, variantProblems, L.guided.prompt));
 
     acts.push(activityTs({
       id: `${base}-independent`, title: `${title}: your turn`, skillConst: k, type: "multiple_choice", phase: "independent_practice", difficulty: "core",
       assetRefs: [board], prompt: L.practice.prompt.trim(), choices: L.practice.choices, correct: L.practice.correct,
-    }, cues(L.practice.prompt, mats, "task"), ctx));
+    }, cues(L.practice.prompt, mats, "task"), ctx, variantProblems, L.practice.prompt));
 
     acts.push(activityTs({
       id: `${base}-match`, title: `${title}: match them up`, skillConst: k, type: "match", phase: "independent_practice", difficulty: "core",
       assetRefs: [board], prompt: L.sort.prompt.trim(), pairs: L.sort.pairs, pairId: `${slug}-pair`,
     }, [
-      `${firstSentence(L.sort.prompt)} One pair at a time: I slide one card over, then you slide the next.`,
-      `${firstSentence(L.sort.prompt)} Point to the two that go together.`,
-      `${firstSentence(L.sort.prompt)} Look at or touch the two that go together; the cards stay in place.`,
-      `with the real ${mats} on the table, ${lower(firstSentence(L.sort.prompt))} Placing one thing beside its partner is the answer.`,
-    ], ctx));
+      `${L.sort.prompt.trim()} One pair at a time: I slide one card over, then you slide the next.`,
+      `${L.sort.prompt.trim()} Point to the two that go together.`,
+      `${L.sort.prompt.trim()} Look at or touch the two that go together; the cards stay in place.`,
+      `with the real ${mats} on the table, ${lower(L.sort.prompt.trim())} Placing one thing beside its partner is the answer.`,
+    ], ctx, variantProblems, L.sort.prompt));
 
     acts.push(activityTs({
       id: `${base}-check`, title: `${title}: quick check`, skillConst: k, type: "multiple_choice", phase: "formative_check", difficulty: "core",
       assetRefs: [board, "yes-not-yet"], prompt: L.check.prompt.trim(), choices: L.check.choices, correct: L.check.correct,
-    }, cues(L.check.prompt, mats, "task"), ctx));
+    }, cues(L.check.prompt, mats, "task"), ctx, variantProblems, L.check.prompt));
 
     acts.push(activityTs({
       id: `${base}-reteach`, title: `${title}: another way in`, skillConst: k, type: "narration", phase: "reteach", difficulty: "intro",
       assetRefs: [board, "steps"], prompt: L.reteach.trim(),
-    }, cues(L.reteach, mats, "narration"), ctx));
+    }, cues(L.reteach, mats, "narration"), ctx, variantProblems, L.reteach));
 
     acts.push(activityTs({
       id: `${base}-transfer`, title: `${title}: ${lower(L.transfer.setting.trim())}`, skillConst: k, type: "tap", phase: "transfer", difficulty: "stretch",
       tags: [`context:${ctx}-transfer`], assetRefs: [board], prompt: L.transfer.prompt.trim(), choices: L.transfer.choices, correct: L.transfer.correct,
-    }, cues(L.transfer.prompt, mats, "task"), ctx));
+    }, cues(L.transfer.prompt, mats, "task"), ctx, variantProblems, L.transfer.prompt));
 
     acts.push(activityTs({
       id: `${base}-show`, title: `${title}: show what you know`, skillConst: k, type: "multiple_choice", phase: "summative", difficulty: "core",
       assetRefs: [board, "yes-not-yet", "help-cards"], prompt: L.show.prompt.trim(), choices: L.show.choices, correct: L.show.correct,
       rubric: { what: strip(L.show.rubric.what.trim()), notYet: L.show.rubric.notYet.trim(), partly: L.show.rubric.partly.trim(), yes: L.show.rubric.yes.trim() },
-    }, cues(L.show.prompt, mats, "task"), ctx));
+    }, cues(L.show.prompt, mats, "task"), ctx, variantProblems, L.show.prompt));
   }
 
   const sourceFiles = [...new Set(skills.map((s) => lessons[s.id].__file.replace(REPO_ROOT + "/", "")))].sort();
@@ -388,7 +415,7 @@ const draft: Omit<ContentPack, "review"> = {
 export const ${exportName}: ContentPack = sealKLessonPack(draft, [${consts.map(([c]) => c).join(", ")}],
   ${q(`K12-6: ${meta.tutor} kindergarten skill-lesson pack generated from the authored K lesson sources for the ${skills.length} ${meta.title.toLowerCase()} K skills without a complete planner loop. Read aloud to the child, keyed at every scored step, rubric-scored summatives, nothing timed. Human read-through of the generated content: PENDING (not yet reviewed by the project owner); the sealed attestation records that the sources pass the generator's validator, not a human read-through.`)});
 `;
-  return { file: `${packId}.ts`, body: header, packId, exportName, skills: skills.length, activities: acts.length, universeSubject, slug: meta.slug, graphIds };
+  return { file: `${packId}.ts`, body: header, variantProblems, packId, exportName, skills: skills.length, activities: acts.length, universeSubject, slug: meta.slug, graphIds };
 }
 
 export async function generate({ strict = true } = {}) {
@@ -409,7 +436,9 @@ export async function generate({ strict = true } = {}) {
     if (issues.length) { problems.push(...issues.map((p) => `${universeSubject}: ${p}`)); if (strict) continue; }
     const taught = Object.keys(lessons).filter((id) => skills.has(id)).map((id) => skills.get(id)).sort((a, b) => a.id.localeCompare(b.id));
     if (taught.length === 0) continue;
-    outputs.push(buildPack(universeSubject, taught, lessons));
+    const built = buildPack(universeSubject, taught, lessons);
+    if (built.variantProblems.length) problems.push(...built.variantProblems.map((p) => `${universeSubject}: ${p}`));
+    outputs.push(built);
   }
   return { outputs, problems };
 }
