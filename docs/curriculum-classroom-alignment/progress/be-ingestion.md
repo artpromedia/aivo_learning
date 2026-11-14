@@ -3,7 +3,7 @@
 Branch: `devin/1794335004-sca-be-ingestion` (base `devin/1794335004-syllabus-classroom-alignment`).
 
 ## Done (all pushed)
-- Migration `0396_curriculum_ingestion_fidelity` (+ down, journal idx 396, destructive exports) and
+- Migration `0403_curriculum_ingestion_fidelity` (+ down, journal idx 403, destructive exports) and
   drizzle schema. `db:check:down` OK; up → down → up round trip run on local Postgres.
 - Extraction (`services/family-svc/src/lib/syllabus-alignment.ts`): `bodyText` (never the filename),
   `status`, `origin`, `coverage`, `omitted`, `retryable`; legacy `text`/`source` unchanged.

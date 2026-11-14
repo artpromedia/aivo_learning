@@ -21,7 +21,7 @@ Scope: contract section 6 — SG08, SG11, SG12, SG13.
   echoed; undecidable cases are `not-run` and the receipt says
   `semanticAlignment: "unverified"`. The fake generator is source-discriminating and has
   a `wrongConcept` hook that reproduces the audited defect.
-- **SG11 store + brain-svc** — migration `0399_pacing_application_receipts` (+ down,
+- **SG11 store + brain-svc** — migration `0406_pacing_application_receipts` (+ down,
   journal, destructive export, drizzle schema). brain-svc writes a `pending` receipt in
   the event transaction, drives the fan-out from it, resumes on replay, reconciles in a
   5-minute loop and via `POST /api/brain/pacing/internal/pacing-receipts/reconcile`,
@@ -51,7 +51,7 @@ Scope: contract section 6 — SG08, SG11, SG12, SG13.
 - The objective-alignment gate is English, maths concept families only; everything else
   is `unverified`, not judged.
 
-## Tests run locally (Postgres `aivo_sca_serving`, migrated through 0399)
+## Tests run locally (Postgres `aivo_sca_serving`, migrated through 0406)
 
 - ai-svc `tests/test_curriculum_grounded_generation.py` — 145 passed.
 - learning-svc `tests/sg13-objective-alignment-gate.test.ts` — 12/12; full suite
@@ -68,7 +68,7 @@ Scope: contract section 6 — SG08, SG11, SG12, SG13.
 
 ## Evidence not run
 
-- This branch merged with be-ingestion (migration 0396 columns holding real parsed
+- This branch merged with be-ingestion (migration 0403 columns holding real parsed
   constraints/anchors) — column names and stored shape were compared by reading that
   branch, not by running the two together.
 

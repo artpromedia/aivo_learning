@@ -47,7 +47,7 @@ const OBJECTIVE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
  *
  * `sinceRevision` is the plan revision in which the id's content first
  * appeared; null when that is unknown (an objective that predates ids and
- * was backfilled by migration 0398 — never guessed). `orderIndex` is
+ * was backfilled by migration 0405 — never guessed). `orderIndex` is
  * rewritten to the array position.
  */
 export function assignWeeklyObjectiveIds<T extends WeeklyObjectiveIdentityInput>(

@@ -334,7 +334,7 @@ export async function callTermParser(
 
 /**
  * Enqueue (idempotently) a parse job for a document. The idempotency key is
- * UNIQUE (migration 0396), so concurrent enqueues for the same content
+ * UNIQUE (migration 0403), so concurrent enqueues for the same content
  * collapse to one row: the loser of the race gets the winner's job id.
  */
 export async function enqueueParseJob(

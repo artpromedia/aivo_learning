@@ -78,7 +78,7 @@ the contract text.
   Retry keeps what the teacher typed when the extraction yields nothing; lines
   that came from a *replaced* file are dropped.
 - **Evidence equivalence policy** (`currentObjectiveForEvidence`): id + wording
-  digest → wording (pre-0398 evidence) → position only within the same
+  digest → wording (pre-0405 evidence) → position only within the same
   revision. Wording is compared case-, whitespace- and NFKC-insensitively.
   Evidence that matches no current objective is counted as `historical` and
   left on its session untouched.
@@ -91,8 +91,8 @@ the contract text.
   that is still pending the bridge now does nothing (it used to move the plan
   to `NEEDS_CORRECTION`).
 - The bridge reads `extractionFidelity`, `extractionOrigin` and
-  `extractorVersion` when the row has them (migration 0396) and works without
+  `extractorVersion` when the row has them (migration 0403) and works without
   them.
-- A database migrated to 0398 before 0395–0397 exist will skip those on the
+- A database migrated to 0405 before 0402–0404 exist will skip those on the
   next `db:migrate` (their journal `when` is earlier). Only affects a local
   database that ran this branch alone; recreate it after the merge.

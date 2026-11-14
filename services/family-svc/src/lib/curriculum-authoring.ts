@@ -3,7 +3,7 @@
  * (Syllabus → classroom alignment, SG05; contract §1 and §3).
  *
  * Pure projection / normalisation / diff logic plus two defensive reads.
- * The ingestion columns (migration 0396: objective source anchors, teacher
+ * The ingestion columns (migration 0403: objective source anchors, teacher
  * constraints, the source's own term label and dates, document extraction
  * fidelity) are read from `to_jsonb(row)` trees, so everything here works
  * whether or not that migration is applied: an absent column or value is
@@ -496,7 +496,7 @@ function firstRow(res: unknown): RawRow | null {
 
 /**
  * What the stored document row says about its extraction. Measured fidelity
- * (migration 0396) is reported as stored; a row that was never measured is
+ * (migration 0403) is reported as stored; a row that was never measured is
  * `unknown` — `extraction_status = 'extracted'` alone says nothing about
  * completeness. A filename is never an origin: with no body text the origin
  * is `none`.
@@ -627,7 +627,7 @@ let columnProbe: { at: number; columns: Set<string> } | null = null;
 /**
  * Which of the optional ingestion content columns exist (`table.column`).
  * Cached briefly; lets a save persist teacher-edited constraints / term
- * labels / stated dates once migration 0396 is applied and stay a no-op
+ * labels / stated dates once migration 0403 is applied and stay a no-op
  * before it.
  */
 export async function optionalContentColumns(db: any): Promise<Set<string>> {

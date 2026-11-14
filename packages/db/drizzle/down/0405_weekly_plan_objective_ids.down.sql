@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0398_weekly_plan_objective_ids
--- Reverses: drizzle/0398_weekly_plan_objective_ids.sql
+-- DOWN migration for journaled migration 0405_weekly_plan_objective_ids
+-- Reverses: drizzle/0405_weekly_plan_objective_ids.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 --
@@ -8,9 +8,9 @@
 -- none. The forward migration only added an `id` key inside the objects of
 -- the existing `weekly_plans.objectives` jsonb array. That key is deliberately
 -- KEPT on rollback:
---   * pre-0398 code reads `orderIndex` / `text` and ignores unknown keys, so
+--   * pre-0405 code reads `orderIndex` / `text` and ignores unknown keys, so
 --     the extra key changes nothing for it;
---   * lesson sessions completed while 0398 was applied record the objective
+--   * lesson sessions completed while 0405 was applied record the objective
 --     id they were earned for. Stripping the ids would orphan that evidence
 --     and a later re-apply would mint DIFFERENT ids, so the same completion
 --     could no longer be matched to its objective.

@@ -110,13 +110,13 @@ export const curriculumDocuments = pgTable(
     extractionStatus: varchar("extraction_status", { length: 24 }).notNull().default("pending"),
     /**
      * Safe extracted BODY text (input to the parser); never served to
-     * learners. The filename is never part of it (migration 0396 onward).
+     * learners. The filename is never part of it (migration 0403 onward).
      */
     extractedText: text("extracted_text"),
     /**
-     * What the extractor actually read (migration 0396), apart from the
+     * What the extractor actually read (migration 0403), apart from the
      * pipeline lifecycle above: full | partial | unreadable | unknown.
-     * 'unknown' = never measured (every pre-0396 row). An unreadable
+     * 'unknown' = never measured (every pre-0403 row). An unreadable
      * document has no extracted text and produces no units or objectives.
      */
     extractionFidelity: varchar("extraction_fidelity", { length: 16 }).notNull().default("unknown"),
@@ -166,7 +166,7 @@ export const curriculumParseJobs = pgTable(
     tenantId: uuid("tenant_id").references(() => tenants.id),
     /**
      * Stable idempotency key (documentId + content sha) — duplicate enqueues
-     * are no-ops. UNIQUE since migration 0396, so concurrent enqueues
+     * are no-ops. UNIQUE since migration 0403, so concurrent enqueues
      * collapse to one row.
      */
     idempotencyKey: varchar("idempotency_key", { length: 128 }).notNull(),
@@ -182,7 +182,7 @@ export const curriculumParseJobs = pgTable(
     resultMeta: jsonb("result_meta").notNull().default({}),
     requestedBy: uuid("requested_by").references(() => users.id),
     /**
-     * Crash-safe claim (migration 0396): the worker holding a `running` job,
+     * Crash-safe claim (migration 0403): the worker holding a `running` job,
      * until when, and its last heartbeat. A `running` job whose lease expired
      * is reclaimed (retried, or dead-lettered once attempts are spent).
      */
@@ -201,7 +201,7 @@ export const curriculumParseJobs = pgTable(
 );
 
 /**
- * Durable upload link INTENT (migration 0397, SG06): which class a teacher
+ * Durable upload link INTENT (migration 0404, SG06): which class a teacher
  * meant an uploaded syllabus for, so the review → publish → link journey
  * survives a reload. Never an authority and never a status: the link state
  * is derived at read time from the parse job, the draft version and the
@@ -212,7 +212,7 @@ export const curriculumLinkIntents = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     tenantId: uuid("tenant_id").references(() => tenants.id),
-    /** FK to classrooms(id) ON DELETE CASCADE (authored in migration 0397). */
+    /** FK to classrooms(id) ON DELETE CASCADE (authored in migration 0404). */
     classroomId: uuid("classroom_id").notNull(),
     documentId: uuid("document_id")
       .notNull()
@@ -284,7 +284,7 @@ export const curriculumVersions = pgTable(
      */
     parseMode: varchar("parse_mode", { length: 16 }),
     /**
-     * SG05 (migration 0395): compare-and-set identity of the draft content.
+     * SG05 (migration 0402): compare-and-set identity of the draft content.
      * Bumped by every content save (title / metadata / units / objectives /
      * standard codes); a save, a standards validation and a publish name the
      * revision they act on and a stale one is refused. Mapping decisions and
@@ -343,7 +343,7 @@ export const curriculumVersionUnits = pgTable(
     /**
      * The source's OWN term heading for this unit ("Term 2", "Spring
      * Semester"), verbatim; NULL when the source states no term (migration
-     * 0396). `termNumber` then only reflects an inferred split.
+     * 0403). `termNumber` then only reflects an inferred split.
      */
     termLabel: varchar("term_label", { length: 160 }),
     /**
@@ -394,7 +394,7 @@ export const curriculumUnitObjectives = pgTable(
     requirement: varchar("requirement", { length: 16 }).notNull().default("required"),
     confidence: real("confidence"),
     /**
-     * Where the objective sits in the source document (migration 0396):
+     * Where the objective sits in the source document (migration 0403):
      * { label, page, locator, charStart, charEnd } — offsets index the
      * document's extracted text. NULL when the parser could not place it
      * (never guessed) and for hand-authored objectives.

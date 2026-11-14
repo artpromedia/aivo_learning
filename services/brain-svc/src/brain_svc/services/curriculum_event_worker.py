@@ -361,7 +361,7 @@ def apply_curriculum_event(
 
 def _open_receipt_safely(db: Any, **kwargs: Any) -> dict | None:
     """Open the pacing application receipt in a SAVEPOINT. A receipt store
-    that is unavailable (e.g. migration 0399 not applied yet) must not make
+    that is unavailable (e.g. migration 0406 not applied yet) must not make
     event application less available than it was: the event still applies
     and the route falls back to the receipt-less best-effort refresh. With
     no receipt, every status surface reports ``unknown`` — never applied."""

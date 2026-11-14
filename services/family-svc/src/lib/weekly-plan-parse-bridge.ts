@@ -124,7 +124,7 @@ const squash = (t: unknown) => String(t ?? "").replace(/\s+/g, " ").trim().toLow
  *
  * `extractionFidelity` / `extractionOrigin` / `extractorVersion` are the
  * ingestion pipeline's own verdict where the row carries them (documents
- * extracted since migration 0396); they are honoured when present and
+ * extracted since migration 0403); they are honoured when present and
  * simply absent on older rows.
  */
 export function documentSourceText(

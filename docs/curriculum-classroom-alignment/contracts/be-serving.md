@@ -90,7 +90,7 @@ binding: {                       // ADDITIVE
 The gate is a deterministic concept-family check (English, maths families). It is a
 floor against id-echo, not a model-quality qualification.
 
-## 4. Pacing receipts (migration 0399)
+## 4. Pacing receipts (migration 0406)
 
 New table `pacing_application_receipts`, written only by brain-svc, read by family-svc.
 Stored statuses are `pending | applied | failed | superseded`; `superseded` is never
@@ -109,7 +109,7 @@ through `to_jsonb(row) -> '<column>'` so the query is valid on a database withou
 columns (absent column = no constraints, no anchor — never invented).
 
 Checked against the pushed `devin/1794335004-sca-be-ingestion` branch: its migration
-0396 adds exactly these two columns, stores the anchor as
+0403 adds exactly these two columns, stores the anchor as
 `{ label, page, locator, charStart, charEnd }`, and copies a unit's constraint lines onto
 each of its objectives — so serving does not read `curriculum_version_units.teacher_constraints`
 separately. The two branches have **not** been run together: the serving path is proven

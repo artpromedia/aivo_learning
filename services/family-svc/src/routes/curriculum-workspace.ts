@@ -381,7 +381,7 @@ async function saveUnitTree(
     keptUnits.add(unitId);
     // The source's own term label / stated dates / constraint lines are
     // written only when the request carries them, the column exists
-    // (migration 0396) and the value actually changes.
+    // (migration 0403) and the value actually changes.
     if ("termLabel" in unit && optional.has("curriculum_version_units.term_label") && (storedUnit?.term_label ?? null) !== unit.termLabel) {
       await tx.execute(sql`UPDATE curriculum_version_units SET term_label = ${unit.termLabel ?? null} WHERE id = ${unitId}`);
     }

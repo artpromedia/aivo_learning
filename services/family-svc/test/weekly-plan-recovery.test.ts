@@ -15,7 +15,7 @@
  *    the parser bridge, the real parse worker and retry;
  *  - a missing week is named (`missing_week`) and never invented;
  *  - reads carry `readOnly` and each plan `inUse`;
- *  - migration 0398 backfills ids onto legacy rows, idempotently.
+ *  - migration 0405 backfills ids onto legacy rows, idempotently.
  *
  * DB-gated: skipped without DATABASE_URL.
  */
@@ -915,8 +915,8 @@ test("reads carry readOnly, and inUse marks only the plan the resolver is servin
   assert.ok(after.json().plans.every((p: any) => p.inUse === false));
 });
 
-// ── migration 0398 ─────────────────────────────────────────────────────────
-test("migration 0398 gives legacy objectives an id, keeps existing ids, and is idempotent", { skip: SKIP }, async () => {
+// ── migration 0405 ─────────────────────────────────────────────────────────
+test("migration 0405 gives legacy objectives an id, keeps existing ids, and is idempotent", { skip: SKIP }, async () => {
   const { db, ids } = await bootstrap();
   const schema = await import("@aivo/db");
   const { sql } = await import("drizzle-orm");
@@ -942,7 +942,7 @@ test("migration 0398 gives legacy objectives an id, keeps existing ids, and is i
     .returning();
   const here = path.dirname(fileURLToPath(import.meta.url));
   const migration = readFileSync(
-    path.resolve(here, "../../../packages/db/drizzle/0398_weekly_plan_objective_ids.sql"),
+    path.resolve(here, "../../../packages/db/drizzle/0405_weekly_plan_objective_ids.sql"),
     "utf8",
   );
   await db.execute(sql.raw(migration));

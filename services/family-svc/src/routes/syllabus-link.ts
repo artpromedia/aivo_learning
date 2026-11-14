@@ -16,7 +16,7 @@
  *     (reuses the canonical documents → parse → NEEDS_REVIEW draft →
  *     publish lifecycle; AI output still lands as a reviewable draft — a
  *     human publishes, per curriculum truth rules). The target class is kept
- *     as a durable link INTENT (curriculum_link_intents, migration 0397) so
+ *     as a durable link INTENT (curriculum_link_intents, migration 0404) so
  *     the journey survives a reload; the intent never publishes or links.
  *   → lms_course: confirm the class's LMS mapping is the working source;
  *     honest response says whether a syllabus is also linked.

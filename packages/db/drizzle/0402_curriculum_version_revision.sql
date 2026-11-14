@@ -26,4 +26,11 @@ ALTER TABLE "curriculum_versions" ADD COLUMN IF NOT EXISTS "revision_saved_at" t
 --> statement-breakpoint
 ALTER TABLE "curriculum_versions" ADD COLUMN IF NOT EXISTS "validated_revision" integer;
 --> statement-breakpoint
-ALTER TABLE "curriculum_versions" ADD CONSTRAINT "curriculum_versions_revision_ck" CHECK ("revision" >= 1 AND ("validated_revision" IS NULL OR ("validated_revision" >= 1 AND "validated_revision" <= "revision")));
+-- Guarded so a re-run (journal heal, or db:migrate replaying an unrecorded
+-- entry) skips the CHECK instead of failing with duplicate_object.
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'curriculum_versions_revision_ck') THEN
+    ALTER TABLE "curriculum_versions" ADD CONSTRAINT "curriculum_versions_revision_ck" CHECK ("revision" >= 1 AND ("validated_revision" IS NULL OR ("validated_revision" >= 1 AND "validated_revision" <= "revision")));
+  END IF;
+END $$;

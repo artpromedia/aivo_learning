@@ -64,7 +64,7 @@ function evidenceFor(plan: ActiveWeeklyPlan, index: number, bindingState: string
   };
 }
 
-/** Pre-0398 evidence: plan + revision + position + wording, no objective id. */
+/** Pre-0405 evidence: plan + revision + position + wording, no objective id. */
 function legacyEvidence(revision: number, index: number, text: string | null): WeeklyEvidenceRow {
   return {
     planRevision: revision,
@@ -370,7 +370,7 @@ test("SG07 (Postgres): evidence persisted before objective ids existed follows t
   const { eq } = await import("drizzle-orm");
   const { fetchWeeklyObjectiveEvidence, normalizeWeeklyPlan } = await import("../src/services/weekly-plan-target.js");
 
-  // A pre-0398 plan (no ids) at revision 2, and the block the lesson shell
+  // A pre-0405 plan (no ids) at revision 2, and the block the lesson shell
   // wrote back then: plan, revision, position, wording.
   const [row] = await db
     .insert(d.weeklyPlans)

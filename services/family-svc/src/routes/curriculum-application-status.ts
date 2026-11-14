@@ -7,7 +7,7 @@
  * the curriculum assignment and an outbox event in one transaction;
  * brain-svc then accepts that event and fans the change out to each
  * learner's pacing plan. This route answers from the DURABLE record of that
- * fan-out (`pacing_application_receipts`, migration 0399, written by
+ * fan-out (`pacing_application_receipts`, migration 0406, written by
  * brain-svc) and from nothing else:
  *
  *   applied  every live scope of the version has a receipt brain-svc closed
@@ -236,7 +236,7 @@ export async function registerCurriculumApplicationStatusRoutes(app: FastifyInst
       try {
         return await loadCurriculumApplicationStatus(db, versionId);
       } catch (err) {
-        // The receipt store is unreachable (or migration 0399 is not applied
+        // The receipt store is unreachable (or migration 0406 is not applied
         // yet). Missing data is not an empty state and never a success: say
         // so explicitly instead of fabricating a status.
         request.log.warn({ err, versionId }, "curriculum application status unavailable");

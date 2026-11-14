@@ -98,7 +98,7 @@ function extractionFrom(raw: {
 
 /**
  * CONTRACT §2 `extraction` for a `curriculum_documents` row. A row extracted
- * before migration 0396 was never measured: `unknown`, not `full`.
+ * before migration 0403 was never measured: `unknown`, not `full`.
  */
 export function documentExtractionInfo(
   doc:

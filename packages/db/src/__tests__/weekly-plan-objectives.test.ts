@@ -89,7 +89,7 @@ describe("assignWeeklyObjectiveIds", () => {
   });
 
   it("does not invent a first revision for an objective that predates ids", () => {
-    // What migration 0398 leaves behind: an id, no sinceRevision.
+    // What migration 0405 leaves behind: an id, no sinceRevision.
     const backfilled = [{ id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", orderIndex: 0, text: "Legacy" }];
     const next = assignWeeklyObjectiveIds([{ text: "Legacy" }, { text: "New" }], backfilled, 6);
     expect(next[0]).toMatchObject({ id: backfilled[0].id, sinceRevision: null });

@@ -1291,7 +1291,7 @@ async def ingest_curriculum_event(
                 if advanced["refresh"]["learners"] or advanced["refresh"]["deferred"]:
                     pacing_refresh = {**advanced["refresh"], "degraded": None}
         elif not outcome.get("stale"):
-            # Either no receipt could be recorded (store predates 0399 —
+            # Either no receipt could be recorded (store predates 0406 —
             # status surfaces say "unknown"), or the assignment is scheduled
             # for a future date: the existing best-effort refresh still runs
             # now (it re-lays the plans this event flagged against whatever

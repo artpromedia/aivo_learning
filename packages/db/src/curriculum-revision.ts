@@ -1,5 +1,5 @@
 /**
- * Draft revision identity for curriculum versions (SG05, migration 0395).
+ * Draft revision identity for curriculum versions (SG05, migration 0402).
  *
  * `curriculum_versions.revision` is the compare-and-set token every content
  * save, standards validation and publish names. `content_hash` is the sha256
@@ -13,7 +13,7 @@
  * content it never saw.
  *
  * Rows are read with `to_jsonb(row)` so content columns added by a sibling
- * migration (0396: unit term labels / stated dates, unit and objective
+ * migration (0403: unit term labels / stated dates, unit and objective
  * teacher constraints) take part in the hash as soon as they exist, without this package's
  * schema having to declare them.
  */

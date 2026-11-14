@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0396_curriculum_ingestion_fidelity
--- Reverses: drizzle/0396_curriculum_ingestion_fidelity.sql
+-- DOWN migration for journaled migration 0403_curriculum_ingestion_fidelity
+-- Reverses: drizzle/0403_curriculum_ingestion_fidelity.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 --
@@ -12,9 +12,9 @@
 -- curriculum_unit_objectives. Those values are exported first
 -- (destructive-exports.json). The parse-job lease columns hold only
 -- in-flight claim state and are dropped without an export: a job left
--- 'running' is retried by the pre-0396 "retry parse" action. The unique
--- idempotency index goes back to a plain index; keys that 0396 rewrote
--- ('dup|…') stay rewritten, which pre-0396 code tolerates (it only reads the
+-- 'running' is retried by the pre-0403 "retry parse" action. The unique
+-- idempotency index goes back to a plain index; keys that 0403 rewrote
+-- ('dup|…') stay rewritten, which pre-0403 code tolerates (it only reads the
 -- key to skip a duplicate enqueue).
 -- ============================================================================
 

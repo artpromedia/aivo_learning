@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0395_curriculum_version_revision
--- Reverses: drizzle/0395_curriculum_version_revision.sql
+-- DOWN migration for journaled migration 0402_curriculum_version_revision
+-- Reverses: drizzle/0402_curriculum_version_revision.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 --
@@ -10,7 +10,7 @@
 -- validated_revision) tuples of every version that was saved through a
 -- revision-aware route are exported first (destructive-exports.json). The
 -- curriculum content itself (title, units, objectives, standards) lives in
--- pre-existing columns/tables and is KEPT. Pre-0395 code never reads these
+-- pre-existing columns/tables and is KEPT. Pre-0402 code never reads these
 -- columns: rolled-back services lose compare-and-set on draft saves and
 -- publication (last write wins again), nothing else.
 -- ============================================================================

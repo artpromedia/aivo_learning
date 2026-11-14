@@ -1,6 +1,6 @@
 /**
  * Syllabus → classroom alignment, SG05 + contract §1 / §3 — exact-revision
- * authoring against real Postgres (migration 0395):
+ * authoring against real Postgres (migration 0402):
  *
  *   * every content save names the revision it edited; a stale one is a 409
  *     `RevisionConflict` (current revision, stored content, field diff) and
@@ -102,7 +102,7 @@ test("source anchor / excerpt: only a stored anchor resolves; the excerpt is ine
     fileName: null,
     extraction: { status: "unknown", origin: "none", coverage: null, omitted: [] },
   });
-  // A pre-0396 row: 'extracted' says nothing about completeness; no body text → origin none (a filename is never text).
+  // A pre-0403 row: 'extracted' says nothing about completeness; no body text → origin none (a filename is never text).
   const legacy = sourceInfoFromDocument({ id: "d1", original_file_name: "Fractions Term 2.pdf", extraction_status: "extracted", extracted_text: "" });
   assert.equal(legacy.extraction.status, "unknown");
   assert.equal(legacy.extraction.origin, "none");
@@ -773,10 +773,10 @@ test("objective source: no stored anchor → 404 no_source_anchor; ownership is 
   assert.equal((await app.inject({ method: "GET", url: url(w.version.id, "nope"), headers })).statusCode, 400);
 });
 
-test("with the ingestion columns (0396): anchors, constraints and stated terms are read, survive a save, and the excerpt is inert", { skip: SKIP }, async () => {
+test("with the ingestion columns (0403): anchors, constraints and stated terms are read, survive a save, and the excerpt is inert", { skip: SKIP }, async () => {
   await withDedicatedDatabase("sg05_anchor", async ({ db }) => {
     const { sql } = await import("drizzle-orm");
-    // The be-ingestion columns this area only READS (IF NOT EXISTS: a no-op once 0396 is merged).
+    // The be-ingestion columns this area only READS (IF NOT EXISTS: a no-op once 0403 is merged).
     for (const ddl of [
       `ALTER TABLE curriculum_documents ADD COLUMN IF NOT EXISTS extraction_fidelity varchar(16) NOT NULL DEFAULT 'unknown'`,
       `ALTER TABLE curriculum_documents ADD COLUMN IF NOT EXISTS extraction_origin varchar(16)`,

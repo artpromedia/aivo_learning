@@ -63,7 +63,7 @@ export interface WeeklyPlanObjective {
   /**
    * SG07: the objective's stable id — it follows the wording across plan
    * revisions (family-svc `assignWeeklyObjectiveIds`). Null only on a row
-   * written before migration 0398 that was never backfilled.
+   * written before migration 0405 that was never backfilled.
    */
   id?: string | null;
   /** The plan revision in which this wording first appeared. */
@@ -263,13 +263,13 @@ export function selectWeeklyObjective(
 export interface WeeklyEvidenceRow {
   /** The plan revision the session was launched under. */
   planRevision: number | null;
-  /** SG07: the stable plan-objective id (absent on pre-0398 sessions). */
+  /** SG07: the stable plan-objective id (absent on pre-0405 sessions). */
   planObjectiveId: string | null;
   /** The position at launch — diagnostic; only ever trusted within the SAME revision. */
   objectiveIndex: number | null;
   /** The wording served at launch. */
   objectiveText: string | null;
-  /** Digest of that wording (absent on pre-0398 sessions). */
+  /** Digest of that wording (absent on pre-0405 sessions). */
   objectiveContentHash: string | null;
   /** `bound` | `unbound` | `bridge` (absent on pre-BX06 rows → `bound`). */
   bindingState: string | null;
@@ -473,7 +473,7 @@ export async function fetchCompletedWeeklyObjectiveIndexes(
 /**
  * The `weeklyPlan` provenance block a session persists at launch: the plan,
  * the exact revision, and the objective's stable id + wording digest. The
- * position rides along for display and for pre-0398 readers only.
+ * position rides along for display and for pre-0405 readers only.
  */
 export function weeklyPlanEvidenceBinding(selected: Pick<SelectedWeeklyObjective, "planObjectiveId" | "contentHash">): {
   planObjectiveId: string | null;

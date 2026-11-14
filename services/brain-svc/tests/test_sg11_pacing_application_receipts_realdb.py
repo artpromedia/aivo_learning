@@ -1,4 +1,4 @@
-"""SG11 — durable pacing application receipts, real Postgres (migration 0399).
+"""SG11 — durable pacing application receipts, real Postgres (migration 0406).
 
 "The curriculum event answered 2xx" and "pacing was applied for every
 learner the assignment governs" are different facts. These tests pin the

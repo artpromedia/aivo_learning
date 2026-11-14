@@ -2768,38 +2768,38 @@
       "breakpoints": true
     },
     {
-      "idx": 395,
+      "idx": 402,
       "version": "7",
-      "when": 1794585600000,
-      "tag": "0395_curriculum_version_revision",
+      "when": 1794672000000,
+      "tag": "0402_curriculum_version_revision",
       "breakpoints": true
     },
     {
-      "idx": 396,
+      "idx": 403,
       "version": "7",
-      "when": 1794585601000,
-      "tag": "0396_curriculum_ingestion_fidelity",
+      "when": 1794672001000,
+      "tag": "0403_curriculum_ingestion_fidelity",
       "breakpoints": true
     },
     {
-      "idx": 397,
+      "idx": 404,
       "version": "7",
-      "when": 1794585602000,
-      "tag": "0397_curriculum_link_intents",
+      "when": 1794672002000,
+      "tag": "0404_curriculum_link_intents",
       "breakpoints": true
     },
     {
-      "idx": 398,
+      "idx": 405,
       "version": "7",
-      "when": 1794585603000,
-      "tag": "0398_weekly_plan_objective_ids",
+      "when": 1794672003000,
+      "tag": "0405_weekly_plan_objective_ids",
       "breakpoints": true
     },
     {
-      "idx": 399,
+      "idx": 406,
       "version": "7",
-      "when": 1794585604000,
-      "tag": "0399_pacing_application_receipts",
+      "when": 1794672004000,
+      "tag": "0406_pacing_application_receipts",
       "breakpoints": true
     }
   ]

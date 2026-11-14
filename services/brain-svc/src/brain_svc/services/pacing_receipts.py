@@ -15,7 +15,7 @@ batch, then an in-memory background task a pod restart drops, and a
 replayed delivery never resumed it. Nothing durable recorded whether it
 finished, so the only thing a status surface could report was step 2.
 
-A receipt (``pacing_application_receipts``, migration 0399) is written in
+A receipt (``pacing_application_receipts``, migration 0406) is written in
 the SAME transaction as the event-log claim. ``pending_learner_ids`` is the
 durable fan-out remainder: a learner leaves it only after their refresh
 transaction committed. ``applied`` is reached only when that list is empty

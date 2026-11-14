@@ -27,7 +27,7 @@ contract leaves open.
   created; a stored row the body omits is deleted. Before this change every save re-created every
   row, so **objective ids are now stable across saves** when the client sends them.
   `termLabel` / `startDate` / `endDate` / `teacherConstraints` are persisted only once migration
-  0396 (be-ingestion) is applied; before that they are accepted and ignored.
+  0403 (be-ingestion) is applied; before that they are accepted and ignored.
 - The revision also advances (by one, on the next read or write) when a writer that does not know
   about revisions changed the draft's content — detected by comparing `content_hash`. Mapping
   decisions, catalogue verdicts, parser confidence, source anchors and computed pacing dates are
@@ -49,7 +49,7 @@ contract leaves open.
 ## Reads of be-ingestion columns
 
 `source`, `sourceAnchor`, `teacherConstraints`, `termLabel`, `startDate`, `endDate` are read from
-the row as stored (`to_jsonb`), so this branch works before and after migration 0396:
+the row as stored (`to_jsonb`), so this branch works before and after migration 0403:
 before it, `source.extraction` is `{ status: "unknown", origin: "none" | "text", coverage: null,
 omitted: [] }`, `sourceAnchor` is `null` and constraints are `[]`.
 `services/family-svc/src/lib/curriculum-authoring.ts` has its own small anchor / excerpt /

@@ -12,8 +12,8 @@ Contract notes: `../contracts/be-parent-sources.md`.
   authority check → end previous teacher-level link → new assignment →
   outbox events → audit in ONE transaction. `kickReResolve` stays as a
   latency optimisation only.
-- **SG06 / SI06 — durable upload intent.** Migration `0397_curriculum_link_intents`
-  (+ down, journal idx 397, destructive export). `source:"upload"` upserts the
+- **SG06 / SI06 — durable upload intent.** Migration `0404_curriculum_link_intents`
+  (+ down, journal idx 404, destructive export). `source:"upload"` upserts the
   (class, document, job, teacher) intent; responses carry a derived
   `linkState` so a parsed draft is never reported as linked.
   `GET /api/teacher/sync-jobs/:jobId[?classId=]` and new

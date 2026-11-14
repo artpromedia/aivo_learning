@@ -1,15 +1,15 @@
 {
-  "0399_pacing_application_receipts": [
+  "0406_pacing_application_receipts": [
     {
       "table": "pacing_application_receipts"
     }
   ],
-  "0397_curriculum_link_intents": [
+  "0404_curriculum_link_intents": [
     {
       "table": "curriculum_link_intents"
     }
   ],
-  "0396_curriculum_ingestion_fidelity": [
+  "0403_curriculum_ingestion_fidelity": [
     {
       "table": "curriculum_documents",
       "columns": [
@@ -45,7 +45,7 @@
       "where": "source_anchor IS NOT NULL OR teacher_constraints <> '[]'::jsonb"
     }
   ],
-  "0395_curriculum_version_revision": [
+  "0402_curriculum_version_revision": [
     {
       "table": "curriculum_versions",
       "columns": [

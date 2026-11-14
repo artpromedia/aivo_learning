@@ -1,7 +1,7 @@
 /**
  * SG11 — `GET /api/teacher/curriculum/versions/:versionId/application-status`.
  *
- * Real Postgres (migration 0399 applied by provisionTestDatabase). The
+ * Real Postgres (migration 0406 applied by provisionTestDatabase). The
  * publication goes through the canonical `publishCurriculumVersion` helper;
  * the receipts are written the way brain-svc writes them (their lifecycle
  * is pinned in brain-svc's test_sg11_pacing_application_receipts_realdb).

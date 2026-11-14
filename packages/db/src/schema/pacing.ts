@@ -181,7 +181,7 @@ export const pacingCurriculumEventLog = pgTable(
 );
 
 /**
- * Durable pacing application receipts (0399, SG11): one row per accepted
+ * Durable pacing application receipts (0406, SG11): one row per accepted
  * published/scheduled assignment event, written in the SAME transaction as
  * the event-log claim. "Event accepted" (a row here) and "pacing applied"
  * (`status = 'applied'`) are different facts: `pendingLearnerIds` is the

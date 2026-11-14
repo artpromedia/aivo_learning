@@ -1,6 +1,6 @@
 /**
  * Syllabus → classroom alignment, SG01–SG04: the parse-job runner against
- * real Postgres (migration 0396). The ai-svc term parser is stubbed at the
+ * real Postgres (migration 0403). The ai-svc term parser is stubbed at the
  * fetch boundary with its real response shape; extraction, storage, the
  * lease and the draft-tree transaction are the real code. DB-gated.
  */
@@ -362,7 +362,7 @@ test("SG04: a reclaimed job with no attempts left is dead-lettered, and a pre-le
   assert.equal(afterA.doc.parseStatus, "failed");
   assert.equal((await tree(db, a.doc.id)).versions.length, 0);
 
-  // A row a pre-0396 pod left `running` has no lease at all.
+  // A row a pre-0403 pod left `running` has no lease at all.
   const b = await makeDocument(db, { filename: "b.txt", contentType: "text/plain", body: Buffer.from(SYLLABUS) });
   const jobB = (await enqueueParseJob(db, { documentId: b.doc.id, tenantId: b.tenant.id, sha256: b.sha256, requestedBy: b.teacher.id })).jobId!;
   await db.update(curriculumParseJobs).set({ status: "running", attempts: 1, updatedAt: past }).where(eq(curriculumParseJobs.id, jobB));

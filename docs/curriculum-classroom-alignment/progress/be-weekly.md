@@ -12,7 +12,7 @@ Scope: contract §5, SG07, SG09 (weekly-plan part).
   follows its wording: a reorder keeps it, a rewrite mints a new one
   (`supersedesId` records what it replaced), an id the client invents is
   ignored. Written on create, PATCH, retry and by the parser bridge.
-- **Migration 0398** `weekly_plan_objective_ids`: backfills an `id` into every
+- **Migration 0405** `weekly_plan_objective_ids`: backfills an `id` into every
   existing `weekly_plans.objectives` element. No column change. The down keeps
   the ids (nothing destroyed → no destructive-exports entry).
 - **Evidence bound to objective id + revision (SG07).**
@@ -20,7 +20,7 @@ Scope: contract §5, SG07, SG09 (weekly-plan part).
   `weeklyPlan.planObjectiveId` + `objectiveContentHash` next to the plan
   revision; `fetchWeeklyObjectiveEvidence` reconciles persisted evidence onto
   the plan's current revision by identity (`currentObjectiveForEvidence`).
-  Pre-0398 evidence is matched by the wording the session recorded; a position
+  Pre-0405 evidence is matched by the wording the session recorded; a position
   is trusted only inside the exact revision it was earned in. The teacher
   coverage read uses the same rule.
 - **`expectedRevision`** on PATCH and withdraw; **`POST /:planId/retry`**;
@@ -50,7 +50,7 @@ Scope: contract §5, SG07, SG09 (weekly-plan part).
   `bx06-syllabus-steering.test.ts` (evidence now carries the plan revision,
   as the lesson shell has always written it).
 
-## Verified locally (Postgres 127.0.0.1, database migrated through 0398)
+## Verified locally (Postgres 127.0.0.1, database migrated through 0405)
 
 - family-svc: weekly-plans 7/7, weekly-plans-hardening 8/8,
   weekly-plan-parse-bridge 5/5, weekly-plan-recovery 14/14,
@@ -61,7 +61,7 @@ Scope: contract §5, SG07, SG09 (weekly-plan part).
   bx06-objective-binding 15/15, sessions.curriculum-topic 17/17.
 - `@aivo/db`: weekly-plan-objectives + schema-migration-parity 11/11;
   `db:check:down` OK; `tsc --noEmit` clean in family-svc and learning-svc.
-- Local trial merge with `be-ingestion` at `c76464b96` (schema 0396 + new
+- Local trial merge with `be-ingestion` at `c76464b96` (schema 0403 + new
   extractor; its parse-runner changes were not pushed yet): only
   `_journal.json` conflicted; the four family weekly suites passed on the
   merged tree against a fresh database.
