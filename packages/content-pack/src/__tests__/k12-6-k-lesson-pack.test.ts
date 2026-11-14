@@ -61,6 +61,21 @@ describe("K12-6 kindergarten skill-lesson packs", () => {
         }
       });
 
+      it("keeps the whole question (or teaching script) in every level-variant prompt", () => {
+        // The lesson shell serves a level's variant prompt in place of the base
+        // prompt, so a variant that drops the question is unanswerable for that
+        // learner. Compare case-insensitively: PRE_SYMBOLIC lower-cases the first
+        // letter after "with the real … on the table,".
+        const norm = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+        for (const a of pack.activities) {
+          const base = norm(a.prompt.split(" Hint: ")[0]!);
+          for (const level of LEVELS.slice(1)) {
+            const variant = norm(a.adaptations?.variants?.[level]?.prompt ?? "");
+            expect(variant.includes(base), `${a.id} ${level} lost the base prompt`).toBe(true);
+          }
+        }
+      });
+
       it("states that the human read-through of the generated content is pending", () => {
         expect(pack.review.releaseNotes).toMatch(/read-through[^.]*PENDING/i);
       });
