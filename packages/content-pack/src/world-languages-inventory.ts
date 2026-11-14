@@ -32,6 +32,7 @@
  * different question (the language the interface and tutor speak TO the
  * learner); this inventory is about the TARGET language being learned.
  */
+import { LOCALE_NATIVE_NAMES, type SupportedLocale } from "@aivo/i18n-contract";
 import type { ContentPack } from "./types.js";
 
 export const WORLD_LANGUAGE_BAND_GROUPS = ["PRE_K", "K-2", "3-5", "6-8", "9-12"] as const;
@@ -100,6 +101,16 @@ function candidate(code: string, name: string, nativeName: string): SupportedWor
 }
 
 /**
+ * A candidate that is also a platform locale takes its endonym from the one
+ * locale registry (@aivo/i18n-contract), so the two can never spell the
+ * same language differently. Only non-platform languages (ASL, Latin) name
+ * themselves here.
+ */
+function platformLocaleCandidate(code: SupportedLocale, name: string): SupportedWorldLanguage {
+  return candidate(code, name, LOCALE_NATIVE_NAMES[code]);
+}
+
+/**
  * Spanish is the only language with authored content. The K, 3-5 and 9-12
  * packs are Spanish-starter content on reviewed ACTFL graphs whose packs
  * do not anchor on a proficiency graph, so they claim `none`; only the
@@ -108,7 +119,7 @@ function candidate(code: string, name: string, nativeName: string): SupportedWor
 const SPANISH: SupportedWorldLanguage = {
   code: "es",
   name: "Spanish",
-  nativeName: "español",
+  nativeName: LOCALE_NATIVE_NAMES.es,
   programDecision: "offered",
   bands: {
     PRE_K: PREK_EXPOSURE,
@@ -127,14 +138,14 @@ const SPANISH: SupportedWorldLanguage = {
  */
 export const SUPPORTED_WORLD_LANGUAGES: readonly SupportedWorldLanguage[] = Object.freeze([
   SPANISH,
-  candidate("fr", "French", "français"),
-  candidate("zh", "Mandarin Chinese", "中文"),
-  candidate("de", "German", "Deutsch"),
+  platformLocaleCandidate("fr", "French"),
+  platformLocaleCandidate("zh", "Mandarin Chinese"),
+  platformLocaleCandidate("de", "German"),
   candidate("ase", "American Sign Language", "ASL"),
-  candidate("ar", "Arabic", "العربية"),
-  candidate("pt", "Portuguese", "português"),
-  candidate("ja", "Japanese", "日本語"),
-  candidate("ko", "Korean", "한국어"),
+  platformLocaleCandidate("ar", "Arabic"),
+  platformLocaleCandidate("pt", "Portuguese"),
+  platformLocaleCandidate("ja", "Japanese"),
+  platformLocaleCandidate("ko", "Korean"),
   candidate("la", "Latin", "Latina"),
 ]);
 

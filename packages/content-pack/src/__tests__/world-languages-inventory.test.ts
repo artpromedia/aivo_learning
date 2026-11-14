@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { LOCALE_NATIVE_NAMES, isSupportedLocale } from "@aivo/i18n-contract";
 import {
   PREK_EXPOSURE,
   SEEDED_PACKS,
@@ -17,6 +18,14 @@ import {
  * language-agnostic exposure that claims no proficiency.
  */
 describe("world-languages supported-language inventory", () => {
+  it("names every platform-locale language with the locale registry's endonym", () => {
+    const platform = SUPPORTED_WORLD_LANGUAGES.filter((l) => isSupportedLocale(l.code));
+    expect(platform.map((l) => l.code).sort()).toEqual(["ar", "de", "es", "fr", "ja", "ko", "pt", "zh"]);
+    for (const language of platform) {
+      expect(language.nativeName, language.code).toBe(LOCALE_NATIVE_NAMES[language.code as keyof typeof LOCALE_NATIVE_NAMES]);
+    }
+  });
+
   it("is consistent with the seed registry", () => {
     expect(validateWorldLanguageInventory(SEEDED_PACKS)).toEqual([]);
   });
