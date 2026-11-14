@@ -2806,6 +2806,9 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         );
       }
       const undeliverable = !isConfigured() || recipients.length === 0;
+      // Set when a moderator page that could not be made was written to the
+      // safety queue while the guardian send continues.
+      let moderatorQueued = false;
       if (undeliverable || moderatorUnpaged) {
         // Never silently drop a hard flag. Persist to the safety-queue
         // file so an out-of-band cron / on-call sweep can pick it up; if
@@ -2815,6 +2818,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         // guardian can still be emailed (that send continues below).
         const isHard = pagesModerator;
         if (isHard) {
+          // Whether the flag actually reached the durable queue. The write
+          // can fail (read-only root filesystem, full disk); a flag that
+          // reached neither a moderator nor the queue is never reported as
+          // "queued" below.
+          let queuedOk = false;
           try {
             const fs = await import("node:fs/promises");
             const path = await import("node:path");
@@ -2834,6 +2842,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
                 queued_at: new Date().toISOString(),
               }),
             );
+            queuedOk = true;
             logger.error(
               { file, category, correlationId, moderatorUnpaged },
               "Speech Buddy hard flag queued — no recipients/comms unconfigured",
@@ -2850,8 +2859,17 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
               .send({ error: "no recipients available for hard flag", category, correlationId });
           }
           if (undeliverable) {
+            if (!queuedOk) {
+              // Neither delivered nor queued: 5xx, so the caller keeps its
+              // own durable copy (ai-svc queues locally on a 5xx) instead of
+              // believing a "queued" that did not happen.
+              return reply
+                .code(500)
+                .send({ error: "hard flag could not be delivered or queued", category, correlationId });
+            }
             return reply.code(202).send({ status: "queued", recipients, subject, correlationId });
           }
+          moderatorQueued = queuedOk;
         } else {
           logger.warn(
             { recipientCount: Array.isArray(recipients) ? recipients.length : 0, category, severity, correlationId },
@@ -2889,10 +2907,22 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           ageBand: ageBand ?? null,
           recipientCount: recipients.length,
           moderatorPaged: pagesModerator ? !moderatorUnpaged : null,
+          moderatorQueued: moderatorUnpaged ? moderatorQueued : null,
         },
       });
       // moderatorUnpaged here means the guardian was emailed but the on-call
-      // moderator could not be: the flag is already in the safety queue.
+      // moderator could not be. The flag is in the safety queue unless that
+      // write failed; then nothing tracks the missing page, so the caller
+      // gets a 5xx and keeps its own durable copy (the guardian send above
+      // is not withheld — a human is still told).
+      if (moderatorUnpaged && !moderatorQueued) {
+        return reply.code(500).send({
+          error: "moderator not paged and the safety queue write failed",
+          category,
+          correlationId,
+          moderator: "unconfigured_unqueued",
+        });
+      }
       return moderatorUnpaged
         ? { status: "ok", results, moderator: "unconfigured_queued" }
         : { status: "ok", results };

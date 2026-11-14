@@ -10,6 +10,8 @@
  *     made-up recipient; the flag lands in the durable safety queue, the
  *     guardian is still emailed when there is one, and
  *     SAFETY_HARD_FLAG_FAIL_FATAL=1 answers 500;
+ *   - a flag that reached neither the moderator nor the queue (the queue
+ *     write failed) is answered 500, never "queued";
  *   - soft flags never page the moderator and never queue.
  *
  * Synthetic data only (example.test recipients, random correlation ids).
@@ -198,6 +200,57 @@ test("production, no moderator, SAFETY_HARD_FLAG_FAIL_FATAL=1: the caller gets a
   assert.equal(res.statusCode, 500, res.body);
   assert.deepEqual(await outboxRecipients(String(payload.correlationId)), []);
   assert.ok(await queued(String(payload.correlationId)));
+});
+
+// The queue write can fail (read-only root filesystem, full disk). A hard
+// flag that reached neither the moderator nor the queue must not be
+// acknowledged as "queued": the caller (ai-svc) keeps its own durable copy
+// only when this route answers 5xx.
+async function withUnwritableQueue(run: () => Promise<void>): Promise<void> {
+  const { writeFile } = await import("node:fs/promises");
+  const blocker = path.join(queueDir, `not-a-directory-${crypto.randomBytes(4).toString("hex")}`);
+  await writeFile(blocker, "synthetic");
+  process.env.SAFETY_QUEUE_DIR = path.join(blocker, "queue"); // mkdir fails: ENOTDIR
+  try {
+    await run();
+  } finally {
+    await rm(blocker, { force: true });
+  }
+}
+
+test("no moderator, no guardian, queue write fails: 500, never a false \"queued\"", { skip: SKIP }, async () => {
+  setEnv({ NODE_ENV: "production" });
+  await withUnwritableQueue(async () => {
+    const payload = flag();
+    const res = await post(payload);
+    assert.equal(res.statusCode, 500, res.body);
+    assert.notEqual(res.json().status, "queued");
+    assert.equal(res.json().correlationId, payload.correlationId);
+    assert.deepEqual(await outboxRecipients(String(payload.correlationId)), []);
+  });
+});
+
+test("no moderator, guardian present, queue write fails: the guardian is emailed and the caller gets a 500, never \"unconfigured_queued\"", { skip: SKIP }, async () => {
+  setEnv({ NODE_ENV: "production" });
+  await withUnwritableQueue(async () => {
+    const payload = flag({ to: GUARDIAN });
+    const res = await post(payload);
+    assert.equal(res.statusCode, 500, res.body);
+    assert.equal(res.json().moderator, "unconfigured_unqueued");
+    assert.doesNotMatch(res.body, /unconfigured_queued/);
+    // A human is still told: the guardian send is not withheld.
+    assert.deepEqual(await outboxRecipients(String(payload.correlationId)), [GUARDIAN]);
+  });
+});
+
+test("configured moderator: an unwritable queue is irrelevant, the page goes out", { skip: SKIP }, async () => {
+  setEnv({ NODE_ENV: "production", SAFETY_MODERATOR_EMAIL: MODERATOR });
+  await withUnwritableQueue(async () => {
+    const payload = flag({ to: GUARDIAN });
+    const res = await post(payload);
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual(await outboxRecipients(String(payload.correlationId)), [GUARDIAN, MODERATOR].sort());
+  });
 });
 
 test("an unknown NODE_ENV is treated like production: no local default leaks out", { skip: SKIP }, async () => {
