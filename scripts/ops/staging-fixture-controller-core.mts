@@ -3242,9 +3242,19 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             `baseline-handoff learner verification failed: namespace=${inNamespace} setup_needed=${setupNeeded}; refusing any readiness/baseline mutation`,
           ), { learnerId: learner.id, learnerName: display }, { setupNeeded, baselineEvidence: false });
         } else {
-          await api.pin.set(session, learner.id, pin);
+          // The guardian PIN route UPSERTS the credential and resets its
+          // lockout counters — a write. Only the verbs that re-arm mutable
+          // state perform it; verify / renew / cleanup READ whether a PIN is
+          // configured and report, exactly like learner.pin does.
+          if (convergesMutable) await api.pin.set(session, learner.id, pin);
           const configured = await api.pin.configured(session, learner.id);
-          if (!configured) throw new Error("canonical PIN route did not persist for baseline-handoff learner");
+          if (!configured) {
+            throw new Error(
+              convergesMutable
+                ? "canonical PIN route did not persist for baseline-handoff learner"
+                : `no canonical PIN is configured for the baseline-handoff learner and verb=${verb} does not write one (run provision or converge)`,
+            );
+          }
           if (!api.family.baselineReadiness) {
             throw new Error("canonical parent baseline readiness route is not wired");
           }

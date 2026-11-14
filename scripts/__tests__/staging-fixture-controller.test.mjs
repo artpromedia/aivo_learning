@@ -49,7 +49,7 @@ import {
 import { buildFixturesApi, buildLiveApi, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
 import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
-import { assertValidManifest, ALIAS_ENV_BRIDGE, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
+import { assertValidManifest, ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const CLI = path.resolve(HERE, "../ops/staging-fixture-controller.mts");
@@ -1359,6 +1359,46 @@ test("baseline handoff verify-only runs read readiness and do not submit parent 
   assert.deepEqual(calls.assessmentSectionSaved, []);
   assert.deepEqual(calls.assessmentSubmitted, []);
   assert.deepEqual(calls.parentAssessmentWrites, []);
+});
+
+test("baseline handoff read-only verbs never write the learner PIN — they read whether one is configured and report", async () => {
+  const BASELINE_ONLY = ["parent.primary", "learner.baseline_handoff"];
+  for (const verb of ["verify", "renew", "cleanup"]) {
+    const { api, calls, state, env, first } = await convergedFixture();
+    const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+    calls.pinSet.length = 0;
+
+    // Configured: the config read alone carries the verdict.
+    const healthy = await runController(...opts(verb, api, { env, only: BASELINE_ONLY }));
+    assert.deepEqual(calls.pinSet, [], `verb=${verb} does not rewrite a configured PIN (the guardian route resets lockout counters)`);
+    assert.equal(entryOf(healthy.manifest, "learner.baseline_handoff").verification.status, "verified", `verb=${verb}`);
+
+    // Unconfigured: reported as drift, never repaired by a read-only verb.
+    state.pinConfigured.delete(baselineLearnerId);
+    const drifted = await runController(...opts(verb, api, { env, only: BASELINE_ONLY }));
+    const entry = entryOf(drifted.manifest, "learner.baseline_handoff");
+    assert.equal(entry.verification.status, "failed", `verb=${verb}`);
+    assert.ok(
+      entry.verification.detail.includes(
+        `no canonical PIN is configured for the baseline-handoff learner and verb=${verb} does not write one (run provision or converge)`,
+      ),
+      entry.verification.detail,
+    );
+    assert.deepEqual(calls.pinSet, [], `verb=${verb} leaves the missing PIN missing`);
+    assert.equal(state.pinConfigured.has(baselineLearnerId), false);
+  }
+
+  // Control: a lane that re-arms mutable state still heals the same drift.
+  const { api, calls, state, env, first } = await convergedFixture();
+  const baselineLearnerId = entryOf(first.manifest, "learner.baseline_handoff").resolvedIds.learnerId;
+  state.pinConfigured.delete(baselineLearnerId);
+  calls.pinSet.length = 0;
+  const healed = await runController(...opts("preflight", api, {
+    env, leaseStore: new InMemoryLeaseStore(), lane: "baseline-pin-heal",
+    only: BASELINE_ONLY, leaseResources: ["learner.baseline_handoff.baseline"],
+  }));
+  assert.deepEqual(calls.pinSet.map((c) => c.learnerId), [baselineLearnerId], "preflight writes the PIN exactly once");
+  assert.equal(entryOf(healed.manifest, "learner.baseline_handoff").verification.status, "verified");
 });
 
 test("baseline handoff preflight does not submit parent evidence without its exclusive lease", async () => {
@@ -5300,6 +5340,212 @@ test("notification creation requires ownership of the notification mutation reso
   assert.match(entry.verification.detail, /parent\.notifications\.read-state exclusive lease is required/);
   assert.equal(calls.notification.length, 0);
   assert.equal(state.notifications.length, before);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// VERIFY IS READ-ONLY — fixture authority for the FULL contract. `verify` is
+// the verb an operator runs to ask "is staging ready?"; the CLI documents it
+// as "no mutations". The two tests above pin the notification alias; this one
+// arms a tripwire on EVERY write the controller can make and runs a
+// full-contract verify against converged AND deliberately drifted staging, so
+// each repair branch is offered the exact drift it exists to fix.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * The ControllerApi operations that only READ staging state. DENY BY DEFAULT:
+ * the tripwire treats every operation that is not listed here as a write, so
+ * an operation added to the API later is a write until someone classifies it.
+ */
+const CONTROLLER_READ_OPS = {
+  // Session mints are authentication, not fixture state: verify must sign in
+  // to read anything at all.
+  family: [
+    "login", "tokenSignIn", "tokenSession", "usersMe", "listLearners", "focusEntitlement", "baselineReadiness",
+    "guardianConsentActive", "canonicalLearnerIds", "therapistCaseload", "teacherLearningContexts",
+  ],
+  team: ["members", "entitlements", "careMembers"],
+  pin: ["configured"],
+  invites: ["list"],
+  notifications: ["list"],
+  grants: ["list"],
+  billing: ["planIds", "subjects"],
+  resources: ["slugs"],
+  language: ["read"],
+  lessonShell: ["summaries", "parentSessions"],
+  tutors: ["learnerGradeBand", "availability"],
+  learning: ["adaptiveDomains"],
+  // The REAL product preview route (GET /api/auth/invite/:token) — the only
+  // member of the fixtures group that is not a /api/__test__ write.
+  fixtures: ["previewInvite"],
+  // The run's own best-effort audit record (POST /api/audit): it describes the
+  // controller run and is not fixture state.
+  audit: ["post"],
+  diagnostics: ["setAlias"],
+};
+
+/**
+ * Replace every operation that is not an allow-listed read with a tripwire
+ * that RECORDS the call and throws. Recording (not just throwing) matters: the
+ * controller catches per-alias errors, so a write attempt would otherwise
+ * surface only as a failed alias — which verify reports anyway.
+ */
+function armWriteTripwire(api, { recordOnly = false } = {}) {
+  const writes = [];
+  for (const [group, ops] of Object.entries(api)) {
+    if (!ops || typeof ops !== "object") continue;
+    const reads = CONTROLLER_READ_OPS[group] ?? [];
+    for (const op of Object.keys(ops)) {
+      if (typeof ops[op] !== "function" || reads.includes(op)) continue;
+      const original = ops[op].bind(ops);
+      ops[op] = async (...args) => {
+        writes.push(`${group}.${op}`);
+        // recordOnly: the control run — the write goes through, so a mutating
+        // verb can be shown to reach the very operations the tripwire guards.
+        if (recordOnly) return original(...args);
+        throw new Error(`write tripwire: ${group}.${op} must not be called by a read-only verb`);
+      };
+    }
+  }
+  return writes;
+}
+
+/** A lease store whose compare-and-set (the only lease WRITE) is a tripwire too. */
+class WriteTripwireLeaseStore extends InMemoryLeaseStore {
+  writes = [];
+  async compareAndSet(resource) {
+    this.writes.push(`lease.compareAndSet(${resource})`);
+    throw new Error(`write tripwire: lease compare-and-set on ${resource} must not be called by a read-only verb`);
+  }
+}
+
+/**
+ * Every drift a mutating verb would repair, applied to an already-converged
+ * staging — one scenario per group of repairs that can be offered together
+ * (an absent learner blocks the aliases hanging off it, so a single "all
+ * drifts" state would never reach the later branches).
+ */
+const VERIFY_DRIFT_SCENARIOS = {
+  "converged staging": () => {},
+  "every re-armable state drifted": ({ state, alphaId, betaId, setupId }) => {
+    state.notifications.length = 3; // inbox below the scroll minimum (filler top-up)
+    state.entryChecks.set(alphaId, { status: "completed", sessionId: `ec-drift-${alphaId}` }); // entry-check reset
+    state.focusGranted.clear(); // focus-entitlement fixture
+    state.selectedSubjectIds = ["science", "coding"]; // subject re-arm (PUT subjects)
+    state.uiLocaleNative = "ar"; // language heal, both transports
+    state.uiLocaleWeb = "ar";
+    state.readiness.delete(alphaId); // learner-readiness fixture, both directions
+    state.readiness.set(setupId, true);
+    state.pinConfigured.clear(); // guardian PIN route (learner.pin + the baseline hand-off learner)
+    state.lessonShellSessions = []; // completed lesson-shell session (prepare + complete)
+    state.classrooms = []; // teacher classroom fixture
+    // The Beta teacher seat still held by the fixture invite (care-team revoke).
+    state.careTeamMembers = [
+      { id: "ct-drift-1", learnerId: betaId, role: "teacher", status: "accepted", email: "maestro-care-team-invite@example.test", source: "parent_invited" },
+    ];
+    // A stale E2E link on the therapist's caseload (caseload bound: learner-team remove).
+    state.therapistLinks.push({
+      id: "link-drift-stale", learnerId: betaId, email: THERAPIST_EMAIL,
+      userId: state.accounts.get(THERAPIST_EMAIL).userId, status: "ACCEPTED",
+    });
+  },
+  "roster, grants and parent evidence drifted": ({ state, alphaId, betaId }) => {
+    const parent = state.accounts.get(PARENT_EMAIL);
+    // learner.beta gone, an unexpected E2E-managed learner and a duplicate present (create + namespace repair).
+    parent.learners = parent.learners.filter((l) => l.id !== betaId);
+    parent.learners.push(
+      { id: "00000000-0000-4000-8000-00000000d001", firstName: "Stray E2E", gradeBand: "g35", canonical: true },
+      { id: "00000000-0000-4000-8000-00000000d002", firstName: "Alpha E2E", gradeBand: "g35", canonical: true },
+    );
+    // The baseline hand-off learner lost its parent evidence and consent (assessment PATCH/submit + consent grant).
+    state.parentAssessmentSubmitted.clear();
+    state.guardianConsent.clear();
+    // The caregiver's withheld section granted again, plus a duplicate ACCEPTED grant (restrict + revoke).
+    const grant = state.grants.find((g) => g.relationship === "caregiver" && g.learnerId === alphaId && g.status === "ACCEPTED");
+    assert.ok(grant, "the converged staging has the caregiver grant this scenario drifts");
+    grant.permissions = [...new Set([...grant.permissions, "caregiver.reports.view"])];
+    state.grants.push({ ...grant, permissions: [...grant.permissions], id: "grant-drift-duplicate" });
+    // The pending collaboration lease ran out (invite rotation).
+    for (const invite of state.invites) if (invite.status === "PENDING") invite.expiresAt = new Date(0).toISOString();
+  },
+  "entitlements and relationships absent": ({ state }) => {
+    // No plan anywhere (pro-entitlement fixtures, canonical + web-local, for alpha / beta / collaboration).
+    state.planCanonical = null;
+    state.planLocal = null;
+    state.planCanonicalByLearner.clear();
+    state.planLocalByLearner.clear();
+    // No caregiver grant, no therapist link, no invitation (product invite + accept, learner-team invite, mint).
+    state.grants = [];
+    state.therapistLinks = [];
+    state.invites = [];
+    // The transient baseline hand-off learner and the foreign family's learner are gone (create learner).
+    const parent = state.accounts.get(PARENT_EMAIL);
+    parent.learners = parent.learners.filter((l) => !String(l.firstName).includes("baseline-handoff"));
+    state.accounts.get(FOREIGN_EMAIL).learners = [];
+  },
+};
+
+test("a full-contract verify performs ZERO writes — fixture routes, product routes and leases — against converged and drifted staging", async () => {
+  for (const [scenario, drift] of Object.entries(VERIFY_DRIFT_SCENARIOS)) {
+    const { api, state, env } = await convergedFixture();
+    const learnerId = (name) => parentLearners(state).find((l) => l.firstName === name)?.id;
+    drift({ state, alphaId: learnerId("Alpha E2E"), betaId: learnerId("Beta E2E"), setupId: learnerId("Setup E2E") });
+    const before = structuredClone(state);
+    const writes = armWriteTripwire(api);
+    const leaseStore = new WriteTripwireLeaseStore();
+
+    // No --only: the FULL contract, every alias selected.
+    const result = await runController(...opts("verify", api, { env, leaseStore }));
+
+    assert.deepEqual(writes, [], `${scenario}: verify attempted write(s) — each one is a fixture-authority violation`);
+    assert.deepEqual(leaseStore.writes, [], `${scenario}: verify acquires and releases no lease`);
+    assert.deepEqual(result.leases, [], `${scenario}: verify reports no lease it did not take`);
+    assert.deepEqual(state, before, `${scenario}: staging state is exactly what it was before verify`);
+    assert.equal(
+      result.manifest.entries.filter((e) => e.action !== "reused").length,
+      0,
+      `${scenario}: verify claims no created / repaired / reset / renewed alias`,
+    );
+    // Every alias gets an EXPLICIT verdict — verified, or a named reason — never the generic gap.
+    assert.deepEqual(result.manifest.entries.map((e) => e.alias).sort(), [...FIXTURE_ALIASES].sort(), `${scenario}: the full contract is reported`);
+    for (const entry of result.manifest.entries) {
+      assert.doesNotMatch(entry.verification.detail, /internal gap/, `${scenario}: ${entry.alias} has an explicit verdict`);
+    }
+  }
+});
+
+test("the write tripwire is live: the same drifted staging DOES draw fixture and product writes from converge", async () => {
+  // Control for the test above — a tripwire that never fires proves nothing.
+  const { api, state, env } = await convergedFixture();
+  const learnerId = (name) => parentLearners(state).find((l) => l.firstName === name)?.id;
+  VERIFY_DRIFT_SCENARIOS["every re-armable state drifted"]({
+    state, alphaId: learnerId("Alpha E2E"), betaId: learnerId("Beta E2E"), setupId: learnerId("Setup E2E"),
+  });
+  const writes = armWriteTripwire(api, { recordOnly: true });
+  await runController(...opts("converge", api, { env }));
+  for (const expected of [
+    "fixtures.inAppNotification", "fixtures.entryCheckReset", "fixtures.focusEntitlement", "fixtures.learnerReadiness",
+    "fixtures.quizFixture", "fixtures.mintInvite", "fixtures.seedAccount", "fixtures.teacherClassroom",
+    "billing.putSubjects", "language.set", "pin.set", "lessonShell.prepare", "team.revokeCareMember", "team.removeMember",
+  ]) {
+    assert.ok(writes.includes(expected), `converge reaches ${expected} (recorded: ${[...new Set(writes)].join(", ")})`);
+  }
+});
+
+test("the read allow-list names only operations the ControllerApi fake actually has (a stale entry would hide a renamed write)", () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  for (const [group, ops] of Object.entries(CONTROLLER_READ_OPS)) {
+    if (group === "diagnostics") continue; // optional transport hook, absent from the fake
+    for (const op of ops) assert.equal(typeof api[group]?.[op], "function", `${group}.${op} exists on the fake`);
+  }
+  // Every /api/__test__ operation the fixtures group exposes is a tripwired WRITE.
+  const writes = armWriteTripwire(api);
+  assert.deepEqual(writes, []);
+  const tripwired = Object.keys(api.fixtures).filter((op) => !CONTROLLER_READ_OPS.fixtures.includes(op));
+  assert.deepEqual(tripwired.sort(), [
+    "baselineProfile", "brainState", "brainStateLocal", "entryCheckReset", "focusEntitlement", "homeworkAssignment",
+    "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement", "proEntitlementLocal",
+    "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
+  ]);
 });
 
 test("notification rows are created ONLY by a mutating verb that holds parent.notifications.read-state — every other verb creates nothing", async () => {
