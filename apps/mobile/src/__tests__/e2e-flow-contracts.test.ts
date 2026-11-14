@@ -23,7 +23,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NAV_REGISTRY } from "../../../../packages/nav-registry/src/registry.ts";
-// eslint-disable-next-line import/no-relative-packages -- repo-root contract modules
 import { ALIAS_ENV_BRIDGE, BRIDGE_PLATFORMS, type FixtureAlias } from "../../../../e2e/fixtures/schema.ts";
 import { parseYamlSubset } from "../../../../scripts/ops/staging-fixture-controller-core.mts";
 import { JOURNEY_GROUPS } from "../../scripts/e2e-journey-groups.mjs";
