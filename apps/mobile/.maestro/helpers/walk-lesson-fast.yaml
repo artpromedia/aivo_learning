@@ -245,7 +245,9 @@ appId: com.aivo.mobile
                       file: submit-lesson-band.yaml
                   - evalScript: '${output.lwActed = true}'
             # A band whose Check stays disabled until the task is worked (the
-            # balance arms it once x stands alone): the helper steps it.
+            # balance arms it once x stands alone, the coordinate plane once
+            # an area is typed, the evidence card once a sentence is picked,
+            # a print reader once a word is tapped): the helper works it.
             - runFlow:
                 when:
                   true: '${output.lwActed != true}'
@@ -258,6 +260,36 @@ appId: com.aivo.mobile
                         visible:
                           id: "band-adjuster-.*-increment"
                           enabled: true
+                      commands:
+                        - runFlow:
+                            file: submit-lesson-band.yaml
+                        - evalScript: '${output.lwActed = true}'
+                  - runFlow:
+                      when:
+                        true: '${output.lwActed != true}'
+                        visible:
+                          id: "band-(coordinate-area-input|evidence-option-0|reader-word-0-0)"
+                          enabled: true
+                      commands:
+                        - runFlow:
+                            file: submit-lesson-band.yaml
+                        - evalScript: '${output.lwActed = true}'
+            # A band card whose Check sits below the fold while its fields
+            # fill the screen (exact-release 43492141321, small-phone-api30:
+            # a drag from the screen centre started on a text field and never
+            # moved the column). The helper reveals Check from the gutter and
+            # works the card; the step-1 lookup cannot, nor can the generic
+            # reveal below.
+            - runFlow:
+                when:
+                  true: '${output.lwActed != true}'
+                  notVisible:
+                    id: "band-check"
+                commands:
+                  - runFlow:
+                      when:
+                        visible:
+                          id: "band-(adjuster-.*-increment|coordinate-(x|y|area)-input|angle-input|function-(slope|intercept)-input|evidence-option-0)"
                       commands:
                         - runFlow:
                             file: submit-lesson-band.yaml

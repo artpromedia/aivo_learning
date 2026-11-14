@@ -79,6 +79,20 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
   const dirty = seeded && !busy && (name.trim() !== savedName || (grade ?? "") !== savedGrade || dobState.kind !== "empty");
   const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
   const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
+  // What is on file, for the picker (same rule as the web page): a new date
+  // of birth moves the grade to the one that date suggests, except when the
+  // grade on file is the parent's explicit override, which stays until they
+  // ask for the suggestion.
+  //
+  // Whether it is an override is taken ONLY from what identity-svc answered
+  // on the onboarding-context request (`canonicalGradeSources`). A context
+  // row and the learner record can hold the source of an earlier save, and
+  // the family-svc detail read carries none. `undefined` is "not known": the
+  // context is still loading, could not be read, or identity-svc did not
+  // answer for this learner. A grade that may be an override is kept like
+  // one, so the suggestion is then offered and never applied.
+  const gradeSourceOnFile = context.status === "success" ? context.data?.canonicalGradeSources?.[learnerId] : undefined;
+  const keepGradeOnFile = gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override";
   useUnsavedChanges("learner-edit", dirty, tActions("discardBody"));
 
   if (!learnerId) {
@@ -165,6 +179,9 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
               place={place}
               serverDobProblem={serverDobProblem}
               initialMode="changing"
+              followDobSuggestion
+              gradeOnFile={savedGrade || null}
+              keepGradeOnFile={keepGradeOnFile}
             />
             {failure ? (
               <View accessibilityLiveRegion="assertive" style={s.errorBox} testID="edit-learner-error">

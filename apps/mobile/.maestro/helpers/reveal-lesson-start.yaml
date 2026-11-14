@@ -1,0 +1,63 @@
+# Bring the welcome card's Start (lesson-start) on screen, after declining a
+# resume offer when one greets the learner. The caller taps Start and then
+# asserts that the lesson really starts (lesson-root-step).
+#
+# IDEMPOTENCY ACROSS ATTEMPTS AND RUNS: the resume offer is a welcome VARIANT
+# (contract doc 02: lesson-root-welcome carrying lesson-resume-offer), and it
+# is DURABLE: an attempt that dies mid-lesson leaves an in-progress session
+# on the staging learner, so the offer greets the NEXT execution too (the
+# per-flow retry, the next shard, tomorrow's run). Decline it EXPLICITLY by
+# its contract id: Start fresh re-prepares the lesson and lands on the true
+# welcome step. A fresh welcome skips that block.
+#
+# SCROLL, never a bare wait: Start sits below the card's "why it matters"
+# copy and settles below the fold on small phones and at large font scale
+# (nightly 34184580919 on the 1080x1920 lane; nightly #525 on the a11y lane,
+# where a plain visibility wait timed out on a correct screen).
+#
+# The re-prepared welcome is SLOW and Start can be the column's last control
+# (exact-release 43492141321, every device lane's retry failed here with
+# Start on screen or one swipe away):
+#   - small-phone-api30: the re-prepared card arrived ~21 s after Start
+#     fresh; all 15 polls of the 30 s window ran before it.
+#   - small-iphone: the card was still settling with Start below the fold;
+#     6 polls fit the window.
+#   - ipad: Start was reported at Visibility Percent 1.0 on three tries and
+#     the scroll still failed: with centerElement, Maestro 2.8.0 keeps
+#     swiping to centre the column's last control, which it never can.
+# So: wait for the offer to leave and the welcome root to stand, reveal
+# Start WITHOUT centring (it returns on its first check when Start shows),
+# and only then try to centre it, optionally: centring keeps the tap point
+# clear of the screen edge where it is reachable, and must never fail a
+# correct screen where it is not.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      visible:
+        id: "lesson-resume-offer"
+    commands:
+      - tapOn:
+          id: "lesson-resume-start-fresh"
+      - extendedWaitUntil:
+          notVisible:
+            id: "lesson-resume-offer"
+          timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: "lesson-root-welcome"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "lesson-start"
+    direction: DOWN
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      id: "lesson-start"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+    optional: true
+- assertVisible:
+    id: "lesson-start"

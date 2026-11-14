@@ -95,7 +95,7 @@ export function CoordinatePlaneNative({ scene, tutor, awaitingNext, ladder, t, s
         const parsed = safeNumber(text);
         if (parsed !== null) setY(clampNumber(parsed, minY, maxY, stepY));
       }} />
-      <Text style={styles.label}>{t("areaQuestion")}</Text>
+      <Text style={styles.label} testID="band-coordinate-area-label">{t("areaQuestion")}</Text>
       <BandNumberInput testID="band-coordinate-area-input" label={t("areaQuestion")} value={areaText} decimal onChangeText={setAreaText} />
       <BandActionButton
         testID="band-check"

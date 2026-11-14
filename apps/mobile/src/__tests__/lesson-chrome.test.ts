@@ -340,7 +340,52 @@ test("all lesson walks submit native band controls initially and after a server 
   assert.match(helper, /visible:\s*\n\s*id: "band-check"\s*\n\s*enabled: true/);
   assert.match(helper, /tapOn:\s*\n\s*id: "band-adjuster-\.\*-increment"\s*\n\s*enabled: true\s*\n\s*index: 0/);
   assert.match(helper, /tapOn:\s*\n\s*id: "band-check"\s*\n\s*enabled: true\s*\n\s*retryTapIfNoChange: false/);
-  assert.doesNotMatch(helper, /lesson-next|lesson-finish-armed|inputText|band-revealed-answer/);
+  assert.doesNotMatch(helper, /lesson-next|lesson-finish-armed|band-revealed-answer/);
+  // The helper types only into a band's own answer field, the way a learner
+  // would (coordplot arms Check only once an area is typed: exact-release
+  // 43492141321). It never types anything read from the screen or a key.
+  const typed = [...helper.matchAll(/^\s*-\s*inputText:\s*(.+)$/gm)].map((m) => m[1].trim());
+  assert.deepEqual(typed, ['"1"'], "the only typed answer is a fixed learner value");
+  assert.match(helper, /tapOn:\s*\n\s*id: "band-coordinate-area-input"[\s\S]*?inputText: "1"\s*\n\s*- extendedWaitUntil:\s*\n\s*visible:\s*\n\s*id: "band-coordinate-area-input"\s*\n\s*text: "1"/);
+});
+
+test("the band helper arms every band whose Check starts disabled, and reveals Check from the column gutter", () => {
+  const helper = read("apps/mobile/.maestro/helpers/submit-lesson-band.yaml");
+  // coordplot: the typed area; evidence: a sentence; print reader: a word.
+  for (const control of ["band-coordinate-area-input", "band-evidence-option-0", "band-reader-word-0-0"]) {
+    assert.match(helper, new RegExp(`visible:\\s*\\n\\s*id: "${control}"`), `the helper works ${control}`);
+  }
+  // iOS: dismiss the decimal pad by the field's own label; Android: back.
+  assert.match(helper, /platform: iOS\s*\n\s*commands:\s*\n\s*- tapOn:\s*\n\s*id: "band-coordinate-area-label"/);
+  assert.match(helper, /platform: Android\s*\n\s*commands:\s*\n\s*- hideKeyboard/);
+  // Drags start in the right gutter, never on a band field at the centre.
+  assert.match(helper, /swipe:\s*\n\s*start: "97%, 70%"\s*\n\s*end: "97%, 40%"/);
+  const walk = read("apps/mobile/.maestro/helpers/walk-lesson-fast.yaml");
+  assert.match(walk, /id: "band-\(coordinate-area-input\|evidence-option-0\|reader-word-0-0\)"/, "the fast walk hands a disabled Check to the helper");
+  assert.match(walk, /notVisible:\s*\n\s*id: "band-check"\s*\n\s*commands:\s*\n\s*- runFlow:\s*\n\s*when:\s*\n\s*visible:\s*\n\s*id: "band-\(adjuster/, "the fast walk hands a below-the-fold Check to the helper");
+  for (const id of ["band-coordinate-area-label", "band-reader-word-"]) {
+    const sources = [read("apps/mobile/src/components/stage/band/CoordinatePlaneNative.tsx"), read("apps/mobile/src/components/stage/literacy/ReadingNative.tsx")].join("\n");
+    assert.ok(sources.includes(id), `${id} is rendered`);
+  }
+});
+
+test("lesson walks reveal Start through the shared helper, without a centring scroll that can fail a correct screen", () => {
+  const helper = read("apps/mobile/.maestro/helpers/reveal-lesson-start.yaml");
+  assert.match(helper, /tapOn:\s*\n\s*id: "lesson-resume-start-fresh"\s*\n\s*- extendedWaitUntil:\s*\n\s*notVisible:\s*\n\s*id: "lesson-resume-offer"\s*\n\s*timeout: 60000/);
+  // The required reveal never centres; the centring one is optional.
+  const scrolls = [...helper.matchAll(/- scrollUntilVisible:\s*\n\s*element:\s*\n\s*id: "lesson-start"\s*\n\s*direction: DOWN\s*\n\s*timeout: (\d+)((?:\s*\n\s*(?:centerElement|optional): true)*)/g)];
+  assert.equal(scrolls.length, 2);
+  assert.ok(Number(scrolls[0][1]) >= 60000 && !/centerElement/.test(scrolls[0][2]), "the required reveal is uncentred with a full budget");
+  assert.match(scrolls[1][2], /centerElement: true/);
+  assert.match(scrolls[1][2], /optional: true/);
+  assert.match(helper, /- assertVisible:\s*\n\s*id: "lesson-start"\s*$/);
+  for (const name of ["learner-lesson-complete", "learner-lesson-complete-recovery"]) {
+    const flow = read(`apps/mobile/.maestro/flows/${name}.yaml`);
+    assert.match(flow, /file: \.\.\/helpers\/reveal-lesson-start\.yaml/, `${name}: uses the helper`);
+    assert.doesNotMatch(flow, /id: "lesson-start"\s*\n\s*direction: DOWN\s*\n\s*timeout: \d+\s*\n\s*centerElement: true/, `${name}: no required centring scroll for Start`);
+    // The lesson still has to start: Start is tapped and the step root follows.
+    assert.match(flow, /- tapOn:\s*\n\s*id: "lesson-start"\s*\n[\s\S]*?- extendedWaitUntil:\s*\n\s*visible:\s*\n\s*id: "lesson-root-step"/, `${name}: the lesson really starts`);
+  }
 });
 
 /**
