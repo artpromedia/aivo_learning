@@ -226,6 +226,18 @@ function seededCandidateTiers(
       inGroup.push(layered(pack, `default:${ref}`));
     }
   }
+  // A pinned non-PreK band inside the K-2 group (K, 1, 2) with no exact pack
+  // falls back to the group, where the PRE_K-labelled packs come first in
+  // the refs. They stay reachable but never lead a non-PreK learner's
+  // fallback: the K-2 packs keep leading, as `pickDefaultPackForBand` does.
+  if (gradeBand && !isPreKBand(gradeBand)) {
+    const preK = inGroup.filter((c) => isPreKBand(c.pack.gradeBand));
+    if (preK.length > 0) {
+      const rest = inGroup.filter((c) => !isPreKBand(c.pack.gradeBand));
+      inGroup.length = 0;
+      inGroup.push(...rest, ...preK);
+    }
+  }
   // A grade-mismatched starter is acceptable ONLY when no band was pinned or
   // the starter's band group covers the learner's; a pinned band with no
   // group-covering pack is an honest refusal.

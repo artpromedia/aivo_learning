@@ -17,7 +17,7 @@ import { getSeedGraph, isServableGraph, PREK_OBSERVATION_LEVELS } from "@aivo/sk
 import { buildAdaptiveStateV2 } from "../src/agent/adaptive-state.js";
 import { getPedagogyPack } from "../src/agent/pedagogy/registry.js";
 import { composeLearningPlan, graphsForDefinition } from "../src/agent/planner.js";
-import { getTutorDefinition } from "../src/modes/registry.js";
+import { getTutorDefinition, listTutorDefinitions } from "../src/modes/registry.js";
 import { resolvePlanContentPacks } from "../src/routes/learningPlan.js";
 import { registerTutorAvailabilityRoutes } from "../src/routes/tutorAvailability.js";
 import { registerTutorSessionRoutes } from "../src/routes/tutorSession.js";
@@ -242,5 +242,45 @@ describe("K12-5 PreK packs never become a non-PreK learner's default", () => {
     const ids = await planActivityIds("PRE_K");
     assert.ok(ids.length > 0);
     assert.ok(ids.every((id) => id.startsWith("math-prek-")), ids.join(","));
+  });
+
+  // Integration regression: the B05 rewrite of the generic plan route selects
+  // through resolvePlanContentPacks instead of main's pickDefaultPackForBand.
+  // A grade-1/2 learner of a tutor with no exact grade-1/2 pack falls back to
+  // the K-2 group, where the PRE_K packs come first in the refs; they must
+  // not lead that fallback.
+  it("a pinned grade 1 or 2 learner never resolves a PRE_K pack first, for any tutor", () => {
+    for (const [tutorKey] of listTutorDefinitions()) {
+      for (const band of ["K", "1", "2"]) {
+        const candidates = resolvePlanContentPacks(tutorKey, undefined, band, DENY);
+        if (candidates.length === 0) continue;
+        assert.ok(!isPreKBand(candidates[0]!.pack.gradeBand), `${tutorKey}@${band} led with ${candidates[0]!.pack.id}`);
+        const firstPreK = candidates.findIndex((c) => isPreKBand(c.pack.gradeBand));
+        const lastNonPreK = candidates.map((c) => !isPreKBand(c.pack.gradeBand) && c.source.startsWith("default:")).lastIndexOf(true);
+        if (firstPreK >= 0) assert.ok(lastNonPreK < firstPreK, `${tutorKey}@${band}: every non-PreK default leads every PreK pack`);
+      }
+    }
+  });
+
+  it("the generic plan route never serves a PRE_K pack to a grade 1 learner of a tutor without a grade 1 pack", async () => {
+    const app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      (req as any).auth = { sub: "service", role: "service", tenantId: TENANT, serviceName: "web-bff" };
+    });
+    registerTutorSessionRoutes(app, {} as any);
+    try {
+      for (const gradeBand of ["1", "2"]) {
+        const res = await app.inject({
+          method: "POST",
+          url: "/api/tutors/spark/plan",
+          payload: { learnerId: LEARNER, tenantId: TENANT, functioningLevel: "STANDARD", consentRecordId: CONSENT, gradeBand },
+        });
+        assert.equal(res.statusCode, 200, res.body);
+        const ref = res.json().contentPackRef as { id: string; gradeBand: string };
+        assert.ok(!isPreKBand(ref.gradeBand), `grade ${gradeBand} was planned from ${ref.id}`);
+      }
+    } finally {
+      await app.close();
+    }
   });
 });
