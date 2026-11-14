@@ -464,7 +464,7 @@
         },
         {
           "file": "test/syllabus-link.test.ts",
-          "minCases": 12
+          "minCases": 13
         },
         {
           "file": "test/task-requests.test.ts",

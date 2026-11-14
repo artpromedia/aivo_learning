@@ -478,6 +478,81 @@ test("SG06: a mandate that appears on the class is never ended, and a version th
   assert.equal(draft.status, "NEEDS_REVIEW", "a link never publishes");
 });
 
+test("SG06: a link never rewrites the published version row (revision, content hash, validation receipt)", { skip: SKIP }, async () => {
+  const { app, db, ids } = await bootstrap();
+  const schema = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+
+  // A class of its own, so the outcome does not depend on what the earlier
+  // cases left linked to the shared class.
+  const [cls] = await db
+    .insert(schema.classrooms)
+    .values({ schoolId: ids.schoolId, tenantId: ids.tenantId, name: "Math 5 Frozen", subject: "math", teacherId: ids.teacherId })
+    .returning();
+
+  async function publishedVersion(title: string) {
+    const [v] = await db
+      .insert(schema.curriculumVersions)
+      .values({
+        sourceId: ids.sourceId,
+        tenantId: ids.tenantId,
+        title,
+        subject: "math",
+        status: "PUBLISHED",
+        publishedAt: new Date(),
+        createdBy: ids.teacherId,
+      })
+      .returning();
+    const [unit] = await db
+      .insert(schema.curriculumVersionUnits)
+      .values({ versionId: v.id, termNumber: 1, orderIndex: 0, title: "Fractions", durationWeeks: 2 })
+      .returning();
+    await db
+      .insert(schema.curriculumUnitObjectives)
+      .values({ unitId: unit.id, orderIndex: 0, objectiveText: "Add fractions with unlike denominators" });
+    return { id: String(v.id), unitId: String(unit.id) };
+  }
+  const versionRow = async (id: string) => {
+    const res = await db.execute(sql`SELECT to_jsonb(v) AS row FROM curriculum_versions v WHERE v.id = ${id}`);
+    const [first] = (Array.isArray(res) ? res : (res as any).rows) as Array<{ row: unknown }>;
+    return typeof first.row === "string" ? JSON.parse(first.row) : first.row;
+  };
+
+  // (1) Published before revisions were recorded: revision 1, no content hash.
+  const legacy = await publishedVersion("Math 5 Legacy Published");
+  // (2) Published with a recorded revision, then changed by a writer that
+  //     does not know about revisions: the stored content no longer matches
+  //     the hash recorded at publication.
+  const drifted = await publishedVersion("Math 5 Drifted Published");
+  const [driftedRow] = await db.select().from(schema.curriculumVersions).where(eq(schema.curriculumVersions.id, drifted.id));
+  const publishedHash = schema.curriculumContentHash(driftedRow, await schema.loadCurriculumTree(db, drifted.id));
+  await db
+    .update(schema.curriculumVersions)
+    .set({ revision: 4, contentHash: publishedHash, validatedRevision: 4, revisionSavedAt: new Date("2026-09-01T00:00:00Z") })
+    .where(eq(schema.curriculumVersions.id, drifted.id));
+  await db
+    .update(schema.curriculumVersionUnits)
+    .set({ title: "Fractions and decimals" })
+    .where(eq(schema.curriculumVersionUnits.id, drifted.unitId));
+
+  for (const v of [legacy, drifted]) {
+    const before = await versionRow(v.id);
+    const res = await link(app, ids.teacherToken, { classId: cls.id, source: "published", curriculumVersionId: v.id });
+    assert.equal(res.statusCode, 200);
+    const body = res.json();
+    assert.equal(body.linkState, "linked");
+    const live = await liveRows(db, cls.id);
+    assert.equal(live.length, 1);
+    assert.equal(String(live[0].curriculumVersionId), v.id, "the link itself took effect");
+    assert.deepEqual(await versionRow(v.id), before, "the published version row is byte-for-byte what it was");
+  }
+
+  const after = await versionRow(drifted.id);
+  assert.equal(after.revision, 4);
+  assert.equal(after.content_hash, publishedHash, "the hash recorded at publication is the receipt and stays");
+  assert.equal(after.validated_revision, 4);
+});
+
 // ── SG06 / SI06: durable upload intent; parsed is not linked ────────────────
 
 test("SG06: an upload link keeps the class intent and reports parsing, then needs_review — never linked", { skip: SKIP }, async () => {

@@ -277,7 +277,13 @@ export async function publishCurriculumVersion(
     // so the content read below is the content this transaction publishes.
     // Content an untracked writer changed since the last recorded revision
     // advances the revision first — a caller naming the old one is refused.
-    const settled = await settleCurriculumRevision(tx, versionRow, { bump: false });
+    // A link acts on a version that is already PUBLISHED: its revision and
+    // hash are the publication receipt, so they are read, never recorded or
+    // advanced here (the version row is not rewritten by a link).
+    const settled = await settleCurriculumRevision(tx, versionRow, {
+      bump: false,
+      frozen: Boolean(input.linkExisting),
+    });
     if (
       input.expectedRevision !== undefined &&
       input.expectedRevision !== null &&
