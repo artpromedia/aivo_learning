@@ -84,8 +84,10 @@ function renderEntry(json) {
 const STACKY = /\bat .+\(|Error:|Unhandled|exception/i;
 
 const matches = [];
+let linesRead = 0;
 const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
 rl.on("line", (raw) => {
+  linesRead += 1;
   const { json } = parseLine(raw);
   if (json) {
     if (isErrorEntry(json)) matches.push(renderEntry(json));
@@ -95,7 +97,7 @@ rl.on("line", (raw) => {
 });
 rl.on("close", () => {
   console.log(
-    `== ${process.env.DIAG_SERVICE ?? "service"} error-shaped log entries: ${matches.length} in window ==`,
+    `== ${process.env.DIAG_SERVICE ?? "service"} error-shaped log entries: ${matches.length} in window (${linesRead} log lines read) ==`,
   );
   if (matches.length === 0) {
     console.log(

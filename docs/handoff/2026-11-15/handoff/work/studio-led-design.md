@@ -393,6 +393,22 @@ Nothing in a K lesson moves mastery (`services/tutor-svc/src/routes/kLessons.ts:
 
 ## 4. Owner questions
 
+**Answered by the owner on 2026-11-15 at about 21:25 UTC, all through the question dialog.**
+
+| Question | Answer |
+|---|---|
+| Q1 graded work kept | (c): keep every graded step after the studio now (`gradedBlock: "all"`), and later draw the block inside the studio (L14). The build default is therefore `all`, not `one_check` |
+| Q2 presentation | (a): plain question cards, no tutor-speech card, check-in removed, "Ask {tutor}" kept |
+| Q3 unreviewed generated content | (a): staging and opted-in tenants only until a human review is recorded and the L6 gate opens |
+| Q4 skill with no authored lesson | (a): a studio lesson for that skill, practice-only and "Not scored" |
+| Q5 what may stay outside the studio | (a): accept both groups for now, each counted with a recorded reason |
+| Q6 teaching programs | (a): keep the flag off and record those lessons as `teaching_program` |
+| Build scope | "L1 to L13": everything that can be built now, the learner-visible lanes behind switches that default to off |
+
+Where the text below or in sections 1 to 3 says the default graded block is `one_check`, read `all`: the owner's answer to Q1 replaces the lead's default. `one_check` stays a pinned variant of the setting.
+
+The questions as they were asked:
+
 The owner's three instructions settle D1 (at least option (b)), D6 (kindergarten is in scope) and the scope of D7. These remain.
 
 **Q1. How much server-graded work does a studio-led lesson keep?** (D3, D9, and the lead's default.) Blocks production of L8, and L14.

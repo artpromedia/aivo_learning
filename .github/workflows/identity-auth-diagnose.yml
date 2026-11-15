@@ -88,7 +88,10 @@ jobs:
       - name: 2 — error-shaped log entries (masked)
         run: |
           set -uo pipefail
-          OUT="$(kubectl -n "${NAMESPACE}" logs deploy/"${SERVICE}" --all-containers --timestamps --since="${SINCE}" 2>&1 \
+          # Every pod of the deployment: `logs deploy/<name>` reads ONE pod,
+          # and a job that runs under a fleet lock (assessment-svc's finalize
+          # reconciliation) logs on whichever pod held the lock.
+          OUT="$(kubectl -n "${NAMESPACE}" logs -l "app.kubernetes.io/instance=${SERVICE}" --all-containers --prefix --timestamps --since="${SINCE}" --tail=-1 --max-log-requests=20 2>&1 \
                  | env "DIAG_SERVICE=${SERVICE}" node scripts/ci/diagnose-identity/error-log-filter.mjs)" || true
           echo "${OUT}"
           {
