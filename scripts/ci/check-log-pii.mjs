@@ -397,7 +397,6 @@ export const DEAD_LOGGER_BASELINE = {
   "services/reports-svc/src/server.ts": 2,
   "services/speech-eval-svc/src/routes/attempts.ts": 2,
   "services/speech-eval-svc/src/routes/evaluate.ts": 4,
-  "services/subject-brain-svc/src/routes/subject-context.ts": 1,
   "services/tutor-svc/src/index.ts": 3,
   "services/tutor-svc/src/lib/audit.ts": 1,
   "services/tutor-svc/src/lib/rai-gateway.ts": 1,
