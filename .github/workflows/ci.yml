@@ -528,6 +528,7 @@ jobs:
             scripts/ci/__tests__/install-android-system-image.test.mjs \
             scripts/ci/__tests__/install-maestro-cli.test.mjs \
             scripts/ci/__tests__/secret-preflight.test.mjs \
+            scripts/env/__tests__/check-env.test.mjs \
             scripts/ci/__tests__/verify-release-manifest.test.mjs \
             scripts/ci/__tests__/mobile-native-baseline.test.mjs \
             scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
