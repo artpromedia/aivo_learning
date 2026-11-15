@@ -60,7 +60,10 @@
    Migration `0412_tutor_addon_grace_provision` prints how many tutor add-ons
    (and tenants) in lapsed or end-less grace it gave seven days from the
    migrate time; see the production runbook, step 5, for the read-only count
-   and who to tell.
+   and who to tell. Staging has run the grace-ending code and the daily expiry
+   job before 0412 reached it, so add-ons whose grace lapsed there are already
+   `expired` (0412 never revives them) and staging's count is not a forecast
+   of production's: use the read-only count against production for that.
 
 6. **Smoke + host-routing gate.** Must pass before `certify` runs (see below).
 

@@ -114,18 +114,35 @@
    what to expect; the migrate log's numbers are the authoritative ones, since
    more rows can lapse in between:
    ```sql
+   -- ws = the readers' trim set (JavaScript String.prototype.trim()), the
+   -- same list 0412 uses on a UTF8 database. Do not write E'\v': in
+   -- PostgreSQL that is the letter v.
+   WITH ws AS (
+     SELECT chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(32)
+         || chr(160) || chr(5760) || chr(8192) || chr(8193) || chr(8194)
+         || chr(8195) || chr(8196) || chr(8197) || chr(8198) || chr(8199)
+         || chr(8200) || chr(8201) || chr(8202) || chr(8232) || chr(8233)
+         || chr(8239) || chr(8287) || chr(12288) || chr(65279) AS s
+   )
    SELECT count(*)                                         AS addons,
           count(DISTINCT tenant_id)                        AS tenants,
           count(*) FILTER (WHERE grace_ends_at IS NULL)    AS without_end,
           count(*) FILTER (WHERE status <> 'grace_period') AS noncanonical
-     FROM tutor_subscriptions
-    WHERE lower(btrim(status, E' \t\n\r\f\v')) = 'grace_period'
+     FROM tutor_subscriptions, ws
+    WHERE lower(btrim(status, ws.s)) = 'grace_period'
       AND (grace_ends_at IS NULL OR grace_ends_at <= now() AT TIME ZONE 'UTC');
    ```
    Who to tell, and by when: give the migrate log's `N` / `M` and the `until`
    time to the billing owner and support on the day the migrate step runs, so
    the affected families can be contacted well before that time (after it, the
-   tutors stop and the job expires the rows). If `K` is not 0, also tell the
+   tutors stop and the job expires the rows). The seven days start at the
+   migrate step, not at the deploy: the pending-migration gate makes the
+   migrate run before the new code serves traffic, and until the new code is
+   live the old code keeps granting these rows, so the days in between are
+   simply part of the seven. Deploy promptly after migrating; if the deploy
+   slips past the `until` time, the new readers stop those tutors the moment
+   they serve (0412 does not run again), so stop and ask the billing owner
+   before deploying. If `K` is not 0, also tell the
    billing owner: those rows' status is stored in a non-standard spelling, so
    the readers stop granting them at the new end but the job does not mark
    them `expired`. The down file keeps the new end dates (see
