@@ -509,6 +509,11 @@ test("ci.yml verify-build-target builds every package once and each Next.js app 
   const openapi = job.steps.find((s) => s.name === "OpenAPI coverage gate (family-svc)");
   assert.equal(openapi.if, "${{ matrix.target == 'packages' }}");
   assert.ok(job.steps.indexOf(openapi) > job.steps.indexOf(build), "the OpenAPI gate runs after the build it needs");
+  const apiCheck = job.steps.find((s) => s.name === "API client contract drift (api:check)");
+  assert.ok(apiCheck, "the packages leg runs the api-client drift check");
+  assert.equal(apiCheck.if, "${{ matrix.target == 'packages' }}");
+  assert.equal(apiCheck.run, "pnpm --filter @aivo/api-client run api:check");
+  assert.ok(job.steps.indexOf(apiCheck) > job.steps.indexOf(build), "api:check boots the services' dist/ the build compiles");
   const next = job.steps.find((s) => s.name === "Restore Next.js build cache");
   assert.equal(next.if, "${{ matrix.app-dir != '' && matrix.next-build-cache != 'off' }}");
   assert.equal(next.with.path, "${{ matrix.app-dir }}/.next/cache");

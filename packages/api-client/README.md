@@ -20,7 +20,8 @@ request/response shapes from here.
 - **5.last** — flip the drift workflow's `continue-on-error` to `false`
   and the `no-restricted-syntax` interface guard in
   `apps/{web,mobile}/eslint.config.mjs` from `warn` to `error` in the
-  same commit, after every service finishes 5.2.
+  same commit, after every service finishes 5.2. (The drift step was
+  added to CI blocking, with no `continue-on-error`, on 2026-11-15.)
 
 ## Schema authoring pattern (5.2)
 
@@ -115,8 +116,15 @@ Both `openapi/<svc>.json` and `src/<svc>.ts` are generated and
 committed. Re-running the pipeline on every PR and failing if the working
 tree differs from what was committed keeps the spec on disk in sync with
 the route schemas in the corresponding service — `pnpm --filter
-@aivo/api-client run api:check` is that gate (wire it into a CI workflow as
-the repo's tooling for this package matures; no such workflow exists yet).
+@aivo/api-client run api:check` is that gate. CI runs it, blocking, in
+`.github/workflows/ci.yml` job `verify-build-target`, `packages` leg, step
+"API client contract drift (api:check)", right after the Build step that
+compiles every service's `dist/` the dump boots (about 20 s on top of the
+build). `scripts/ci/__tests__/workspace-shards.test.mjs` pins that step.
+Locally: build the dumped services first (`pnpm turbo build
+--filter=@aivo/iep-svc --filter=@aivo/identity-svc --filter=@aivo/family-svc
+--filter=@aivo/admin-svc --filter=@aivo/tutor-svc --filter=@aivo/billing-svc
+--filter=@aivo/comms-svc`, about 2.5 min cold), then run `api:check`.
 
 `iep-svc` is onboarded (Phase 5.2 — every route carries a schema +
 `operationId`; service owned by `services/iep-svc`, canonical pattern
@@ -150,7 +158,7 @@ Root scripts:
 | `pnpm api:generate` | Run `api:dump`, then `openapi-typescript` per spec              |
 | `pnpm api:check`    | Run `api:generate`, fail if `git diff` is non-empty             |
 
-`api:check` is the CI gate.
+`api:check` is the CI gate (see "Pipeline" above for where it runs).
 
 ## Consuming the types
 

@@ -60,10 +60,11 @@ A new package with a `test` script must be added to a shard in
 
 ```bash
 pnpm turbo build --concurrency=2 && pnpm --filter @aivo/family-svc run check:openapi-coverage
+pnpm --filter @aivo/api-client run api:check   # regenerated contracts must equal the committed ones
 ```
 
 CI splits that build into `verify-build-target`: `packages` (every workspace
-package that is not a Next.js app, then the OpenAPI gate) and one runner per
+package that is not a Next.js app, then the OpenAPI gate and `api:check`) and one runner per
 Next.js app (`node scripts/ci/workspace-shards.mjs build-args @aivo/web` prints
 `--filter=@aivo/web...`), each restoring its own `.next/cache`; `verify-build`
 is the fail-closed fan-in.

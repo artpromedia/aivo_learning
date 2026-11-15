@@ -919,6 +919,16 @@ jobs:
         if: ${{ matrix.target == 'packages' }}
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
 
+      # Generated API contracts must match the routes. api:check boots each
+      # service in packages/api-client/scripts/dump-openapi.mjs in-process
+      # from the dist/ the Build step just compiled (stub DATABASE_URL, no
+      # socket, no network), regenerates openapi/*.json and src/<svc>.ts with
+      # openapi-typescript, and fails on any git diff. No workflow ran it
+      # before, so the committed contracts drifted unnoticed. About 20 s.
+      - name: API client contract drift (api:check)
+        if: ${{ matrix.target == 'packages' }}
+        run: pnpm --filter @aivo/api-client run api:check
+
   # Fail-closed fan-in under the job name the candidate-evidence policy and
   # the staging deploy's verify-candidate-ci gate require.
   verify-build:
