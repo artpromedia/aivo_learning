@@ -11,8 +11,15 @@ export const SKIP = !process.env.DATABASE_URL;
 export interface TestApp {
   app: any;
   db: any;
-  /** Every log line the app wrote (JSON strings), for the privacy checks. */
+  /**
+   * Every log line the app wrote (JSON strings), for the privacy checks:
+   * Fastify's own request lines and the route lines, which go through
+   * identityRouteLog because the service runs Fastify with `logger: false`
+   * (P1 review: the route lines used to be `req.log` / `app.log`).
+   */
   logLines: string[];
+  /** Puts the real identityRouteLog logger back. */
+  restoreRouteLog?: () => void;
 }
 
 export async function buildApp(): Promise<TestApp> {
@@ -20,6 +27,8 @@ export async function buildApp(): Promise<TestApp> {
   const cookie = (await import("@fastify/cookie")).default;
   const { createDb } = await import("@aivo/db");
   const { registerUserRoutes } = await import("../../src/routes/users.js");
+  const { identityRouteLog } = await import("../../src/lib/route-log.js");
+  const { createLogger } = await import("@aivo/observability");
   const logLines: string[] = [];
   const stream = new Writable({
     write(chunk, _enc, cb) {
@@ -28,16 +37,26 @@ export async function buildApp(): Promise<TestApp> {
     },
   });
   const db = createDb(process.env.DATABASE_URL!);
+  const realRouteLogger = identityRouteLog.logger;
+  const prevLevel = process.env.LOG_LEVEL;
+  process.env.LOG_LEVEL = "debug";
+  identityRouteLog.logger = createLogger("identity-svc.routes", undefined, stream);
+  if (prevLevel === undefined) delete process.env.LOG_LEVEL;
+  else process.env.LOG_LEVEL = prevLevel;
+  const restoreRouteLog = () => {
+    identityRouteLog.logger = realRouteLogger;
+  };
   const app = Fastify({ logger: { level: "trace", stream } });
   await app.register(cookie);
   (app as any).db = db;
   await registerUserRoutes(app);
   await app.ready();
-  return { app, db, logLines };
+  return { app, db, logLines, restoreRouteLog };
 }
 
 export async function closeApp(t: TestApp | null) {
   if (!t) return;
+  t.restoreRouteLog?.();
   await t.app.close();
   await t.db.$client?.end?.({ timeout: 5 });
 }
