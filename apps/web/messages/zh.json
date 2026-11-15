@@ -6230,8 +6230,8 @@
         "progress": "进度",
         "sessions": "{total} 节中已完成 {done} 节"
       },
-      "meta": "{age} 岁 · {grade} 年级 · 连续 {streak} 天 · 重点：阅读与数学",
-      "metaNamedGrade": "{age} 岁 · {grade} · 连续 {streak} 天 · 重点：阅读与数学",
+      "meta": "{age} 岁 · {grade} 年级 · 连续 {streak} 天",
+      "metaNamedGrade": "{age} 岁 · {grade} · 连续 {streak} 天",
       "notFound": "我们找不到该学习者。",
       "openLearning": "打开学习 →",
       "overview": {

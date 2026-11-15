@@ -114,6 +114,30 @@ describe("learner profile header: age and grade", () => {
     expect(bandMeta).not.toContain("3-5");
   });
 
+  it.each(WEB_LOCALES)("names no subject focus in %s: nothing reads the learner's selected subjects yet (C6)", async (locale) => {
+    // The sentence ended in a hard-coded "Reading & Math focus" whatever
+    // subjects the family chose. It now ends at the streak (age, grade,
+    // streak: two separators) until the header reads the selected subjects.
+    const messages = await messagesFor(locale);
+    intl = { locale, messages };
+    const profile = (messages as unknown as { parent: { learnerProfile: Record<string, string> } }).parent.learnerProfile;
+    for (const key of ["meta", "metaNamedGrade"]) {
+      expect(profile[key]!.split(" · ")).toHaveLength(3);
+      expect(profile[key]!.split(" · ")[2]).toContain("{streak}");
+    }
+    learner = record({ age: 10, gradeBand: "3-5", gradeLevel: "Grade 4" });
+    const single = (await header()).meta;
+    learner = record({ age: 5, gradeBand: "K-2", gradeLevel: "K" });
+    const named = (await header()).meta;
+    for (const meta of [single, named]) {
+      expect(meta).not.toMatch(/Reading|Math|Lesen|Mathe|Lectura|Matemáticas|lecture|maths|Leitura|Matemática|القراءة|गणित|読解|算数|읽기|수학|阅读|数学/);
+    }
+    if (locale === "en") {
+      expect(single).toBe("Age 10 · Grade 4 · 4-day streak");
+      expect(named).toBe("Age 5 · Kindergarten · 4-day streak");
+    }
+  });
+
   it("falls back to the band when the saved grade cannot be read", async () => {
     learner = record({ age: 9, gradeBand: "3-5", gradeLevel: "unspecified" });
     expect((await header()).meta).toContain("Age 9 · Grades 3–5 · 4-day streak");

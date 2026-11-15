@@ -6230,8 +6230,8 @@
         "progress": "प्रगति",
         "sessions": "{total} में से {done} सत्र"
       },
-      "meta": "आयु {age} · कक्षा {grade} · {streak}-दिन की लगातार सक्रियता · पठन और गणित पर फोकस",
-      "metaNamedGrade": "आयु {age} · {grade} · {streak}-दिन की लगातार सक्रियता · पठन और गणित पर फोकस",
+      "meta": "आयु {age} · कक्षा {grade} · {streak}-दिन की लगातार सक्रियता",
+      "metaNamedGrade": "आयु {age} · {grade} · {streak}-दिन की लगातार सक्रियता",
       "notFound": "हमें वह शिक्षार्थी नहीं मिल सका।",
       "openLearning": "लर्निंग खोलें →",
       "overview": {
