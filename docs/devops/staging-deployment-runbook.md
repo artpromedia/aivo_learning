@@ -57,6 +57,10 @@
 5. **Staging migrations** (`migrations.yml`, before/with rollout): advisory lock →
    backup verify → `status`/`validate`/`dry-run` → forward-only `migrate` → drift
    check → audit. Order: **identity-svc first**, then dependents. Never `db:push`.
+   Migration `0412_tutor_addon_grace_provision` prints how many tutor add-ons
+   (and tenants) in lapsed or end-less grace it gave seven days from the
+   migrate time; see the production runbook, step 5, for the read-only count
+   and who to tell.
 
 6. **Smoke + host-routing gate.** Must pass before `certify` runs (see below).
 
