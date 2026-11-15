@@ -96,14 +96,22 @@ export function registerBillingTestHelperRoutes(app: FastifyInstance, db: any): 
     if (!body.tenantId || !body.userId || !body.tutorSku) {
       return reply.code(400).send({ error: "tenantId, userId, tutorSku required" });
     }
+    const status = body.status ?? "active";
+    // A grace row carries an end, as every production writer stamps one
+    // (webhooks.ts, reconciliationService.ts, tutor-svc store): a NULL end
+    // would read as granting for ever (isTutorAddonGranting).
+    const inGrace = status === "grace_period";
     await db
       .insert(tutorSubscriptions)
       .values({
         tenantId: body.tenantId,
         userId: body.userId,
         tutorSku: body.tutorSku,
-        status: body.status ?? "active",
+        status,
         stripeItemId: `si_test_${Date.now()}`,
+        ...(inGrace
+          ? { deactivatedAt: new Date(), graceEndsAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000) }
+          : {}),
       })
       .onConflictDoNothing();
     return { status: "ok" };
