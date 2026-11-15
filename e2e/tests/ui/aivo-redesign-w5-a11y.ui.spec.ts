@@ -102,7 +102,7 @@ test.describe("W5 not-enabled-state golden", () => {
     await page.waitForLoadState("networkidle").catch(() => {});
     // Self-documenting: prove the golden IS the not-enabled state, so it can
     // never silently drift into a mislabelled data-bearing screenshot.
-    await expect(page.getByText(/this part of aivo isn't turned on here yet/i)).toBeVisible();
+    await expect(page.getByTestId("iep-not-enabled")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(400);
     await expect(page).toHaveScreenshot("w5-family-home-notenabled-1440.png", {

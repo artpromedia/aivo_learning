@@ -60,7 +60,7 @@ test.describe("homepage price teaser", () => {
     await dismissConsent(page);
     const teaser = page.getByTestId("home-band-price-teaser");
     await expect(teaser).toBeVisible();
-    if (await teaser.getByText(/\$\d/).count()) {
+    if (/\$\d/.test(await teaser.innerText())) {
       // Served catalog: the paid figure is per learner, never per household.
       await expect(teaser).toContainText(/\$\d[\d.,]*\/learner\/mo/i);
     } else {

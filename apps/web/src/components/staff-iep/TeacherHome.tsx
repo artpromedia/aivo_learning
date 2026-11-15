@@ -101,7 +101,7 @@ export function TeacherHome() {
 
       <StaffSection id="staff-teacher-queue" headingId="staff-teacher-queue-heading" title={t("queueTitle")} description={t("queueSubtitle")} bodyClassName="min-w-0">
         {roster.length === 0 ? (
-          <StaffStateBlock kind="empty" title={t("emptyTitle")} body={t("emptyBody")} />
+          <StaffStateBlock kind="empty" testId="staff-teacher-roster-empty" title={t("emptyTitle")} body={t("emptyBody")} />
         ) : withIep.length === 0 ? (
           <StaffStateBlock kind="empty" compact title={t("noIepTitle")} body={t("noIepBody")} />
         ) : (

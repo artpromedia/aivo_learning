@@ -48,7 +48,8 @@ export async function waitForSettledLearnerShell(
     }
   }
 
-  await expect(page.getByText(/All the helps are on today/i)).toHaveCount(0, {
+  // Settled past the safe-unknown first paint (LearnerHomeV2 board 1c), by id.
+  await expect(page.getByTestId("safe-unknown-banner")).toHaveCount(0, {
     timeout: 60_000,
   });
 }

@@ -90,10 +90,10 @@ test.describe("W4 staff role-home goldens", () => {
       await page.locator("h1").first().waitFor({ timeout: 60_000 });
       await page.waitForLoadState("networkidle").catch(() => {});
       if (screen.name === "teacher-home") {
-        await expect(page.getByText(/no learners on your roster yet/i)).toBeVisible();
+        await expect(page.getByTestId("staff-teacher-roster-empty")).toBeVisible();
         await expect(page.getByRole("heading", { name: /could not load your roster/i })).toHaveCount(0);
       } else {
-        await expect(page.getByText(/this part of aivo isn't turned on here yet/i)).toBeVisible();
+        await expect(page.getByTestId("iep-not-enabled")).toBeVisible();
       }
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(400);

@@ -348,7 +348,13 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
         className="mx-auto flex max-w-[1120px] flex-col"
         style={{ padding: `${narrow ? 16 : 26}px ${narrow ? 16 : 26}px 90px`, gap: p.vars.gap }}
       >
-        {notice && <p role="status" aria-live="polite">{ta(notice)}</p>}
+        {notice && (
+          // Semantic state contract (doc 09): the notice names its state by
+          // id, so a journey waits on the state, never on the copy.
+          <p role="status" aria-live="polite" data-testid="tutors-availability-notice" data-state={notice}>
+            {ta(notice)}
+          </p>
+        )}
         {/* Header row: back, title, read aloud (W1 §7.3). */}
         <div className="flex items-center gap-3.5">
           <Link

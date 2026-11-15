@@ -281,7 +281,7 @@ test("captures — unavailable home @375", async ({ browser, baseURL }) => {
   );
   await page.goto("/learner");
   // This capture deliberately exercises the unresolved safe-unknown shell.
-  await expect(page.getByText(/All the helps are on today/i)).toBeVisible();
+  await expect(page.getByTestId("safe-unknown-banner")).toBeVisible();
   await expect(page.getByTestId("lesson-shell-root")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Choose a lesson" })).toHaveCount(1, {
     timeout: 60_000,

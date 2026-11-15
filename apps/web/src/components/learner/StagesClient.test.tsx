@@ -32,7 +32,9 @@ import type { LearnerInterestsPayload } from "@/lib/api/learner-interests";
 import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
 
 const availabilityScope = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: (scope: unknown) => { availabilityScope(scope); return ({ result: { status: "ready", perTutor: {}, expiresAt: Date.now() + 60000 }, retry: vi.fn() }); } }));
+/** Set to override the availability result for one test; null = ready. */
+const availabilityOverride = vi.hoisted(() => ({ result: null as unknown }));
+vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: (scope: unknown) => { availabilityScope(scope); return ({ result: availabilityOverride.result ?? { status: "ready", perTutor: {}, expiresAt: Date.now() + 60000 }, retry: vi.fn() }); } }));
 
 const FRAGMENT: Record<string, string> = {
   "learner.discovery.catalogTitle": "The whole team",
@@ -249,6 +251,7 @@ async function click(el: HTMLElement | null) {
 }
 
 beforeEach(() => {
+  availabilityOverride.result = null;
   window.localStorage.clear();
   getLearner.mockReset();
   listLessonRuns.mockReset();
@@ -268,6 +271,23 @@ beforeEach(() => {
     data: [readyRun("r1", "nova", "Equal shares"), readyRun("r2", "sage", "Main idea")],
   });
   getLearnerInterests.mockResolvedValue({ status: "success", data: interests() });
+});
+
+describe("the availability notice names its state by id", () => {
+  it("marks the still-checking notice as loading, and renders none once availability is ready", async () => {
+    availabilityOverride.result = { status: "loading" };
+    await mount();
+    const notice = q("tutors-availability-notice");
+    expect(notice?.getAttribute("data-state")).toBe("loading");
+    expect(notice?.getAttribute("role")).toBe("status");
+    await act(async () => root!.unmount());
+    root = null;
+    host.remove();
+
+    availabilityOverride.result = null;
+    await mount();
+    expect(q("tutors-availability-notice")).toBeNull();
+  });
 });
 
 describe("readiness cards stay reachable and learner-scoped", () => {

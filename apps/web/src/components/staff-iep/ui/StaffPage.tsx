@@ -242,6 +242,7 @@ export function StaffStateBlock({
   action,
   compact,
   className,
+  testId,
 }: {
   kind: StaffStateKind;
   title: React.ReactNode;
@@ -251,6 +252,8 @@ export function StaffStateBlock({
   action?: React.ReactNode;
   compact?: boolean;
   className?: string;
+  /** Stable id for the state (design/e2e-state-contracts doc 09), never copy. */
+  testId?: string;
 }) {
   const Icon = STATE_ICON[kind];
   const alert = kind === "unavailable" || kind === "offline";
@@ -259,6 +262,7 @@ export function StaffStateBlock({
       role={kind === "loading" ? "status" : alert ? "alert" : "status"}
       aria-busy={kind === "loading" || undefined}
       data-state={kind}
+      data-testid={testId}
       className={cn(
         "flex flex-col items-center gap-2 rounded-lg border text-center",
         kind === "unavailable" || kind === "offline"

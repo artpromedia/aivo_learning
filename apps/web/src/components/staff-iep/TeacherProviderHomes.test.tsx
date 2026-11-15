@@ -133,6 +133,14 @@ describe("TeacherHome — composes the real /teacher/iep roster read", () => {
     expect(container!.querySelector('a[href="/teacher/iep"]')).toBeTruthy();
   });
 
+  it("a confirmed-empty roster renders the empty state under its stable id", async () => {
+    listStudentsForTeacher.mockResolvedValue({ status: "success", data: [] });
+    await render(<TeacherHome />);
+    const empty = container!.querySelector('[data-testid="staff-teacher-roster-empty"]');
+    expect(empty?.getAttribute("data-state")).toBe("empty");
+    expect(empty?.textContent).toContain("No learners on your roster yet");
+  });
+
   it("a failed roster read renders the truthful error state, not an empty roster", async () => {
     listStudentsForTeacher.mockResolvedValue({ status: "error", error: { code: "SVC_500", message: "family-svc down" } });
     await render(<TeacherHome />);
@@ -144,6 +152,7 @@ describe("TeacherHome — composes the real /teacher/iep roster read", () => {
     expect(text()).toContain('We couldn’t load this right now. Your data is safe — please try again.');
     expect(text()).not.toContain("family-svc");
     expect(text()).not.toMatch(/no learners on your roster/i);
+    expect(container!.querySelector('[data-testid="staff-teacher-roster-empty"]')).toBeNull();
   });
 });
 

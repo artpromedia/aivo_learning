@@ -51,6 +51,8 @@ describe("NotEnabledState", () => {
     // said in human words (implementation vocabulary in UI is a hard failure).
     expect(text()).toMatch(/hasn't switched this iep view on/i);
     expect(text()).not.toMatch(/error/i);
+    // Journeys find this state by id (design/e2e-state-contracts doc 09).
+    expect(container!.querySelector('[data-testid="iep-not-enabled"]')).toBeTruthy();
   });
 
   it("offers a back action only when a destination is given", () => {

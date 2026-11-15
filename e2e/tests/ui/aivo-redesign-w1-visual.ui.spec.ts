@@ -219,10 +219,9 @@ test.describe("aivo redesign W1 visual matrix", () => {
         await page.goto(screen.path);
         await waitForSettledLearnerShell(page, UI_LEARNER.name);
         if (screen.slug === "discovery") {
-          await page.getByText("Checking lessons…", { exact: true }).waitFor({
-            state: "detached",
-            timeout: 45_000,
-          });
+          await page
+            .locator('[data-testid="tutors-availability-notice"][data-state="loading"]')
+            .waitFor({ state: "detached", timeout: 45_000 });
           await page.getByTestId("tutors-root-loading").waitFor({
             state: "detached",
             timeout: 45_000,
@@ -231,10 +230,13 @@ test.describe("aivo redesign W1 visual matrix", () => {
             state: "visible",
             timeout: 45_000,
           });
-          await page.getByText("Nova · Comparing fractions", { exact: true }).waitFor({
-            state: "visible",
-            timeout: 45_000,
-          });
+          // The Continue-with card: the resume link to Nova's SHELL route,
+          // carrying the continue CTA by id; its title is the prepared run's.
+          const continueCard = page
+            .locator('a[href="/learner/stage/nova"]')
+            .filter({ has: page.locator('[data-testid="lesson-start-cta"][data-cta-kind="continue"]') });
+          await continueCard.waitFor({ state: "visible", timeout: 45_000 });
+          await expect(continueCard).toContainText("Nova · Comparing fractions");
           await availabilityFixture?.settled;
         } else {
           await page.getByTestId("plan-card-resume").waitFor({
