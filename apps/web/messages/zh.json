@@ -7125,7 +7125,7 @@
     },
     "sessions": {
       "details": "详情",
-      "empty": "暂无安排的课程",
+      "empty": "暂无过去的课程",
       "emptyBody": "当 {learner} 有课程或治疗安排时，将显示在这里。",
       "errorTitle": "我们无法加载课程",
       "olderEnd": "这就是全部已记录的课程。",
@@ -7137,7 +7137,7 @@
       "openSession": "打开课程",
       "readyBody": "一节由 {tutor} 主讲的 AI 课程已就绪，随时等待 {learner} 开始。",
       "readyTitle": "{subject}——现在即可开始",
-      "subtitle": "{learner} 各学科的进行中和即将开始的学习课程。",
+      "subtitle": "{learner} 各学科过去的学习课程（最新的在前），以及现在可以开始的课程。",
       "tag": {
         "ai_lesson": "AI 课程",
         "assessment": "评估",
@@ -22258,8 +22258,8 @@
       },
       "parentSessions": {
         "title": "课程",
-        "sub": "正在进行和即将开始的学习课程。",
-        "subForLearner": "{name} 正在进行和即将开始的学习课程。",
+        "sub": "过去的学习课程（最新的在前），以及现在可以开始的课程。",
+        "subForLearner": "{name} 过去的学习课程（最新的在前），以及现在可以开始的课程。",
         "masterySummary": "{pct}% 掌握度",
         "homeworkSummary": "{count} 项作业",
         "goalsSummary": "{count} 个目标",

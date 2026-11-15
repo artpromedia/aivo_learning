@@ -120,6 +120,20 @@ describe("parent Sessions view — older sessions control", () => {
     expect(document.body.textContent).not.toMatch(/upcoming sessions/i);
   });
 
+  it("describes the page and its empty state as past sessions, not live, upcoming or scheduled ones (C1 follow-up)", async () => {
+    listSessions.mockResolvedValueOnce(ok(range(0, 3)));
+    await render();
+    expect(document.body.textContent).toContain("Past learning sessions across Mia’s subjects, newest first");
+    expect(document.body.textContent).not.toMatch(/upcoming|scheduled|\blive\b/i);
+    act(() => root!.unmount());
+    container?.remove();
+    root = null;
+    listSessions.mockResolvedValueOnce(ok([]));
+    await render();
+    expect(document.body.textContent).toContain("No past sessions yet");
+    expect(document.body.textContent).not.toMatch(/upcoming|scheduled|\blive\b/i);
+  });
+
   it("asks for one row more than a page and shows no control with 20 or fewer rows", async () => {
     listSessions.mockResolvedValueOnce(ok(range(0, 20)));
     await render();

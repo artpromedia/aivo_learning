@@ -4280,7 +4280,7 @@
     },
     "sessions": {
       "title": "Sessions",
-      "subtitle": "Live and upcoming learning sessions across {learner}’s subjects.",
+      "subtitle": "Past learning sessions across {learner}’s subjects, newest first, and any lesson ready to start now.",
       "readyTitle": "{subject} — ready now",
       "readyBody": "An AI lesson with {tutor} is queued and ready for {learner} whenever they are.",
       "openSession": "Open session",
@@ -4292,7 +4292,7 @@
         "meeting": "Meeting",
         "assessment": "Assessment"
       },
-      "empty": "No sessions scheduled",
+      "empty": "No past sessions yet",
       "emptyBody": "When {learner} has a lesson or therapy session, it’ll appear here.",
       "errorTitle": "We couldn’t load sessions",
       "olderEnd": "That’s every session on record.",
@@ -23381,8 +23381,8 @@
       },
       "parentSessions": {
         "title": "Sessions",
-        "sub": "Live and upcoming learning sessions.",
-        "subForLearner": "Live and upcoming learning sessions for {name}.",
+        "sub": "Past learning sessions, newest first, and any lesson ready to start now.",
+        "subForLearner": "Past learning sessions for {name}, newest first, and any lesson ready to start now.",
         "masterySummary": "{pct}% mastery",
         "homeworkSummary": "{count} homework",
         "goalsSummary": "{count} goals",

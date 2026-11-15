@@ -7161,7 +7161,7 @@
     },
     "sessions": {
       "details": "Detalles",
-      "empty": "No hay sesiones programadas",
+      "empty": "Aún no hay sesiones anteriores",
       "emptyBody": "Cuando {learner} tenga una lección o sesión de terapia, aparecerá aquí.",
       "errorTitle": "No pudimos cargar las sesiones",
       "olderEnd": "Esas son todas las sesiones registradas.",
@@ -7173,7 +7173,7 @@
       "openSession": "Abrir sesión",
       "readyBody": "Una lección de IA con {tutor} está en cola y lista para {learner} cuando quiera.",
       "readyTitle": "{subject}: lista ahora",
-      "subtitle": "Sesiones de aprendizaje en vivo y próximas en las materias de {learner}.",
+      "subtitle": "Sesiones de aprendizaje anteriores en las materias de {learner}, de la más reciente a la más antigua, y cualquier lección lista para empezar ahora.",
       "tag": {
         "ai_lesson": "Lección de IA",
         "assessment": "Evaluación",
@@ -22258,8 +22258,8 @@
       },
       "parentSessions": {
         "title": "Sesiones",
-        "sub": "Sesiones de aprendizaje en curso y próximas.",
-        "subForLearner": "Sesiones de aprendizaje en curso y próximas para {name}.",
+        "sub": "Sesiones de aprendizaje anteriores, de la más reciente a la más antigua, y cualquier lección lista para empezar ahora.",
+        "subForLearner": "Sesiones de aprendizaje anteriores para {name}, de la más reciente a la más antigua, y cualquier lección lista para empezar ahora.",
         "masterySummary": "{pct}% de dominio",
         "homeworkSummary": "{count} tareas",
         "goalsSummary": "{count} objetivos",
