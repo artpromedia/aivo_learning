@@ -34,6 +34,10 @@ import {
   curriculumSourceSyncRuns,
   externalContentAlignments,
   weeklyPlans,
+  holidayLearningPlanItems,
+  learnerPacingPlans,
+  pacingApplicationReceipts,
+  planningAssistantSessions,
   learners,
   parentNotifications,
   publishCurriculumVersion,
@@ -193,8 +197,71 @@ async function draftReferences(tx: any, documentId: string, versionIds: string[]
         .where(or(inArray(curriculumSourceDiffs.previousVersionId, versionIds), inArray(curriculumSourceDiffs.candidateVersionId, versionIds)))
         .limit(1),
     );
+    // Soft references (no foreign key): a deleted draft would leave these
+    // rows naming a version that no longer exists, so they refuse too.
+    await any(
+      "learner_pacing_plans",
+      tx.select({ id: learnerPacingPlans.id }).from(learnerPacingPlans).where(inArray(learnerPacingPlans.curriculumVersionId, versionIds)).limit(1),
+    );
+    await any(
+      "pacing_application_receipts",
+      tx
+        .select({ id: pacingApplicationReceipts.id })
+        .from(pacingApplicationReceipts)
+        .where(inArray(pacingApplicationReceipts.curriculumVersionId, versionIds))
+        .limit(1),
+    );
+    await any(
+      "holiday_learning_plan_items",
+      tx
+        .select({ id: holidayLearningPlanItems.id })
+        .from(holidayLearningPlanItems)
+        .where(inArray(holidayLearningPlanItems.curriculumVersionId, versionIds))
+        .limit(1),
+    );
+    // A version of another document that names one of these drafts as the
+    // version it supersedes.
+    await any(
+      "curriculum_versions",
+      tx
+        .select({ id: curriculumVersions.id })
+        .from(curriculumVersions)
+        .where(
+          and(
+            inArray(curriculumVersions.supersedesVersionId, versionIds),
+            sql`${curriculumVersions.documentId} IS DISTINCT FROM ${documentId}`,
+          ),
+        )
+        .limit(1),
+    );
   }
+  // A teacher-syllabus planning-assistant session records the document and
+  // the draft it is working on (no foreign key on either column).
+  await any(
+    "planning_assistant_sessions",
+    tx
+      .select({ id: planningAssistantSessions.id })
+      .from(planningAssistantSessions)
+      .where(
+        versionIds.length > 0
+          ? or(eq(planningAssistantSessions.curriculumDocumentId, documentId), inArray(planningAssistantSessions.curriculumVersionId, versionIds))
+          : eq(planningAssistantSessions.curriculumDocumentId, documentId),
+      )
+      .limit(1),
+  );
+  // Not checked: learning, tutoring and homework sessions and assessments
+  // record curriculum_version_id too, but only the version the resolver
+  // served, and the resolver serves PUBLISHED versions only; a document with
+  // one is refused above (document_has_published_version).
   return found;
+}
+
+/** D13: the strict audit write inside the delete transaction failed. */
+class DocumentDeleteAuditError extends Error {
+  constructor(cause: unknown) {
+    super(`curriculum document delete audit failed: ${(cause as Error)?.message ?? String(cause)}`);
+    this.name = "DocumentDeleteAuditError";
+  }
 }
 
 async function findOrCreateTeacherSource(
@@ -978,10 +1045,14 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
    * run provenance, parent-facing history), so a document with one stays;
    * so does one whose draft is referenced by someone else's workflow (an
    * assignment, a weekly plan, a curriculum request, a classroom alignment,
-   * a source sync), and one whose parse is running. Otherwise the document,
-   * its parse jobs and link intents (FK cascade), its draft versions with
-   * their units, objectives and standards (FK cascade) and the audit row
-   * commit together; the stored object is removed after the commit.
+   * a source sync, or a soft reference: a pacing plan or receipt, a holiday
+   * plan item, a superseding version, a planning-assistant session), and one
+   * whose parse is running. Otherwise the document, its parse jobs and link
+   * intents (FK cascade), its draft versions with their units, objectives
+   * and standards (FK cascade) and the audit row commit together; the stored
+   * object is removed after the commit. A failed audit write rolls back with
+   * 503 audit_unavailable (retry); any other failure rolls back with 500
+   * document_delete_failed, so a caller does not retry a permanent error.
    */
   app.delete(
     "/api/teacher/curriculum/documents/:documentId",
@@ -1063,34 +1134,46 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
             await tx.delete(curriculumVersions).where(inArray(curriculumVersions.id, versionIds));
           }
           await tx.delete(curriculumDocuments).where(eq(curriculumDocuments.id, documentId));
-          // Strict: the delete commits only with its audit row.
-          await emitFamilyAudit({
-            db: tx,
-            request,
-            eventType: "CURRICULUM_DOCUMENT_DELETED",
-            tenantId: doc.tenantId ?? null,
-            learnerId: "",
-            resourceId: documentId,
-            details: {
-              fileName: doc.originalFileName,
-              sha256: doc.sha256,
-              byteSize: doc.byteSize,
-              deletedVersionIds: versionIds,
-              deletedParseJobIds: jobs.map((j: any) => String(j.id)),
-            },
-            actor: { userId: claims.sub, role: claims.role },
-            strict: true,
-          });
+          // Strict: the delete commits only with its audit row. Only this
+          // failure is a 503 (retryable); anything else is a 500.
+          try {
+            await emitFamilyAudit({
+              db: tx,
+              request,
+              eventType: "CURRICULUM_DOCUMENT_DELETED",
+              tenantId: doc.tenantId ?? null,
+              learnerId: "",
+              resourceId: documentId,
+              details: {
+                fileName: doc.originalFileName,
+                sha256: doc.sha256,
+                byteSize: doc.byteSize,
+                deletedVersionIds: versionIds,
+                deletedParseJobIds: jobs.map((j: any) => String(j.id)),
+              },
+              actor: { userId: claims.sub, role: claims.role },
+              strict: true,
+            });
+          } catch (auditErr) {
+            throw new DocumentDeleteAuditError(auditErr);
+          }
           return { kind: "deleted", storageKey: String(doc.storageKey), versionIds, tenantId: doc.tenantId ?? null };
         });
       } catch (err) {
+        const auditFailed = err instanceof DocumentDeleteAuditError;
         familyRouteLog.logger.error(
-          { err: (err as Error).message, documentId },
+          { err: (err as Error).message, documentId, auditFailed },
           "curriculum document delete rolled back",
         );
+        if (auditFailed) {
+          return reply
+            .code(503)
+            .send({ error: "The document was not deleted; try again.", code: "audit_unavailable" });
+        }
+        // A permanent failure: a retry would fail the same way.
         return reply
-          .code(503)
-          .send({ error: "The document was not deleted; try again.", code: "audit_unavailable" });
+          .code(500)
+          .send({ error: "The document was not deleted.", code: "document_delete_failed" });
       }
       if (outcome.kind === "refused") return reply.code(outcome.status).send(outcome.body);
 

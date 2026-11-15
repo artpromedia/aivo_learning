@@ -1719,6 +1719,7 @@ const curriculumDocumentDeleteRefusal = {
         "document_in_use",
         "document_parse_in_progress",
         "audit_unavailable",
+        "document_delete_failed",
       ],
     },
     versionIds: { type: "array", items: { type: "string" } },
@@ -1733,8 +1734,10 @@ export const deleteCurriculumDocumentSchema = {
   description:
     "Removes the caller's own uploaded curriculum document, its parse jobs and its never-published draft " +
     "versions, then the stored file. Refused (409) once any version was published from the document, or " +
-    "while a version is referenced by an assignment, weekly plan, curriculum request, classroom alignment or " +
-    "source sync, or while a parse is running.",
+    "while a version is referenced by an assignment, weekly plan, curriculum request, classroom alignment, " +
+    "source sync, pacing plan or receipt, holiday plan item, superseding version or planning-assistant " +
+    "session, or while a parse is running. 503 audit_unavailable (retryable): the audit write failed and " +
+    "nothing changed. 500 document_delete_failed: any other failure; nothing changed, a retry fails the same way.",
   params: documentIdParams,
   response: {
     200: {
@@ -1754,6 +1757,7 @@ export const deleteCurriculumDocumentSchema = {
     403: errorResponse,
     404: curriculumDocumentDeleteRefusal,
     409: curriculumDocumentDeleteRefusal,
+    500: curriculumDocumentDeleteRefusal,
     503: curriculumDocumentDeleteRefusal,
   },
 } as const;
