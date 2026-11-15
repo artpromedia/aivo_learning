@@ -4284,7 +4284,7 @@
       "readyTitle": "{subject} — ready now",
       "readyBody": "An AI lesson with {tutor} is queued and ready for {learner} whenever they are.",
       "openSession": "Open session",
-      "upcomingTitle": "Upcoming sessions",
+      "pastTitle": "Past sessions",
       "details": "Details",
       "tag": {
         "ai_lesson": "AI Lesson",

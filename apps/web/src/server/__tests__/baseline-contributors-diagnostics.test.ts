@@ -24,6 +24,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  compositeAuditDetails,
   inviteAndRequire,
   patchRequirement,
   remindContributor,
@@ -85,7 +86,7 @@ function captureWarnLines() {
   };
 }
 
-const FIELDS = ["ts", "level", "msg", "operation", "leg", "step", "status", "code", "retryable", "requestId"];
+const FIELDS = ["ts", "level", "msg", "operation", "leg", "step", "status", "code", "retryable", "requestId", "correlationId"];
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -349,5 +350,67 @@ describe("baseline-contributor leg failures are diagnosable server-side", () => 
 
     expect(result).toMatchObject({ partial: true, failedLeg: "requirement", retryable: true });
     expect(result.requirement).toMatchObject({ ok: false, status: 500, error: "internal", retryable: true });
+  });
+
+  it("joins the line to the BFF correlation id, and drops one that is not a plain token (C7)", async () => {
+    const routes = {
+      [INVITE_URL]: invited,
+      [REQUIREMENTS_URL]: (method: string) => (method === "GET" ? requirementsRead() : reply(500, { error: "internal" }, "assessment-req-500")),
+    };
+    stubUpstreams(routes);
+    const log = captureWarnLines();
+    await inviteAndRequire({ ...ctx, correlationId: "cid_mabc123_0f9e8d7c" }, { learnerId: LEARNER, role: "teacher", email: EMAIL });
+    await inviteAndRequire({ ...ctx, correlationId: `cid for ${EMAIL}` }, { learnerId: LEARNER, role: "teacher", email: EMAIL });
+    await inviteAndRequire(ctx, { learnerId: LEARNER, role: "teacher", email: EMAIL });
+    expect(log.lines().map((l) => l.correlationId)).toEqual(["cid_mabc123_0f9e8d7c", null, null]);
+    expect(log.raw()).not.toContain(EMAIL);
+  });
+});
+
+describe("the baseline-contributor audit row (C7)", () => {
+  it("names each leg's outcome and the correlation id beyond partial and failedLeg, in machine tokens only", async () => {
+    stubUpstreams({
+      [INVITE_URL]: invited,
+      [REQUIREMENTS_URL]: (method) =>
+        method === "GET"
+          ? requirementsRead()
+          : reply(409, { error: `requirement for ${EMAIL} conflicts`, code: "requirement_conflict" }, "assessment-req-409"),
+    });
+    captureWarnLines();
+    const result = await inviteAndRequire(ctx, { learnerId: LEARNER, role: "teacher", email: EMAIL });
+
+    const details = compositeAuditDetails(result, "cid_mabc123_0f9e8d7c");
+    expect(details).toEqual({
+      partial: true,
+      failedLeg: "requirement",
+      retryable: false,
+      legs: {
+        invitation: { ok: true, status: 201, step: null, code: null, retryable: null, requestId: null },
+        requirement: {
+          ok: false,
+          status: 409,
+          step: "requirements_write_failed",
+          code: "requirement_conflict",
+          retryable: false,
+          requestId: "assessment-req-409",
+        },
+      },
+      correlationId: "cid_mabc123_0f9e8d7c",
+    });
+    const raw = JSON.stringify(details);
+    for (const secret of [EMAIL, LEARNER, TOKEN, FAMILY, ASSESSMENT, "conflicts", "rel-diag-1"]) {
+      expect(raw).not.toContain(secret);
+    }
+  });
+
+  it("states a leg the saga never reached as null, and keeps partial and failedLeg as before", () => {
+    const details = compositeAuditDetails({ invitation: null, requirement: null, partial: false });
+    expect(details).toEqual({
+      partial: false,
+      failedLeg: null,
+      retryable: null,
+      legs: { invitation: null, requirement: null },
+      correlationId: null,
+    });
   });
 });

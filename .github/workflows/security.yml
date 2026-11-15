@@ -59,10 +59,13 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false # gitleaks runs --no-git on the tree; no git ops
+      # Same digest-pinned image as gitleaks.yml (X1); bump them together.
       - name: Run gitleaks (blocking)
+        env:
+          GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
         run: |
           set -euo pipefail
-          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest \
+          docker run --rm -v "$PWD:/repo" "${GITLEAKS_IMAGE}" \
             detect --no-git --source /repo --no-banner --redact -c /repo/.gitleaks.toml
 
   # --- BLOCKING: dependency review (PR only) ----------------------------------
@@ -377,10 +380,17 @@ jobs:
         run: |
           set -euo pipefail
           echo "Gate results: ${RESULTS}"
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave the loop empty and this
+          # required context green without having judged a single gate.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
           fail=0
+          seen=0
           # Iterate every needed job's result. Anything that is not 'success' is a
           # failure, EXCEPT dependency-review which is legitimately 'skipped' off-PR.
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" = "success" ]; then
               continue
             fi
@@ -390,6 +400,10 @@ jobs:
             fi
             echo "::error title=Security gate failed::${job} => ${result}"
             fail=1
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=Security gate failed::no gate results to judge"
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
           echo "All security gates passed." >> "$GITHUB_STEP_SUMMARY"

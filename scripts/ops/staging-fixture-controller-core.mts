@@ -58,6 +58,7 @@ import {
   isExpired,
   leaseOwner as buildLeaseOwner,
   sanitizeLane,
+  type LeaseRecord,
   type LeaseStore,
 } from "./fixture-lease.mts";
 import { canonicalEmail, deriveCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
@@ -1238,6 +1239,12 @@ export interface ControllerApi {
       session: Session,
       input: { filename: string; contentType: string; contentBase64: string; title: string; subject: string; gradeLevel: string; termCount: number },
     ): Promise<{ documentId: string; parseJobId: string | null }>;
+    /**
+     * POST /api/teacher/curriculum/versions/:id/archive — the teacher's own
+     * archive of an unpublished draft (D13 prune). Optional: an entrypoint
+     * that does not wire it re-arms without pruning and says so.
+     */
+    archiveVersion?(session: Session, versionId: string): Promise<void>;
   };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
@@ -1430,6 +1437,73 @@ export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Obje
     "iep-lifecycle creates a NEW draft IEP each run; prior IEPs never hide the learner from iep-create or block the draft → eligibility → living path",
 });
 
+/**
+ * Alias → the lease resource(s) whose EXCLUSIVE hold licenses its writes (O33).
+ *
+ * A lease-governed verb (`provision`, `converge`, `reset`, `preflight`) makes a
+ * write for an alias only while `mayMutateLeased` holds (no lease of this run
+ * was refused) AND it holds one of these resources exclusively — the one the
+ * write site names, which must be listed here. The seeding verbs cycle the
+ * full set, so a converge whose leases were granted writes exactly what it
+ * wrote before; a converge whose leases were refused writes nothing, and a
+ * scoped run writes only what it holds.
+ *
+ * An alias with no entry makes no write. The guard test records every write
+ * per alias across drifted staging states and fails on a write by an alias
+ * missing here, and runs converge holding everything EXCEPT an alias's
+ * resources to prove every one of its write sites is gated. Where
+ * required-state.yaml declares `writes:` for an alias, those resources are
+ * listed here too.
+ *
+ * Two writes stand outside this table, deliberately: the parent account's
+ * own register (it runs only when sign-in fails, before any lease can be
+ * tenant-scoped — an account that does not exist has no tenant any lane could
+ * hold), and `renew`, which takes no lease; its collaboration rotation checks
+ * the store's invite.collaboration record instead (S8: its own live record
+ * for a lane-bound run, no other owner's live record for a run with no lane).
+ */
+export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly string[]>>> = Object.freeze({
+  // Namespace repair, transient reaping and the canonical learners
+  // themselves (create + readiness evidence) are roster writes.
+  // The account-language heal is licensed by its own lease (exclusive, or
+  // shared for a reader healing residue — see healAccountLanguage).
+  "parent.primary": ["parent.roster", "parent.language-preferences"],
+  "learner.alpha": ["parent.roster"],
+  "learner.beta": ["parent.roster"],
+  "learner.setup_incomplete": ["parent.roster"],
+  "learner.collaboration": ["parent.roster"],
+  // The learner's PIN credential is part of the roster the lease guards.
+  "learner.pin": ["parent.roster"],
+  // The foreign family is the contract's second roster (canonical.foreignRoster).
+  "learner.foreign": ["parent.roster"],
+  // A per-namespace transient learner: created on the roster, then its PIN and
+  // parent evidence are the baseline hand-off domain.
+  "learner.baseline_handoff": ["parent.roster", "learner.baseline_handoff.baseline"],
+  "care-team.beta.teacher-seat": ["learner.beta.care-team", "tenant.entitlements"],
+  // Learner alpha's assigned work and lesson gates are its progress domain.
+  "quiz.assigned_unsubmitted": ["learner.alpha.progress"],
+  "homework.ready": ["learner.alpha.progress"],
+  "brain.approved": ["learner.alpha.progress"],
+  "baseline.completed": ["learner.alpha.progress"],
+  "lesson_run.beta_not_started": ["lesson_run.beta"],
+  "session.completed_alpha": ["learner.alpha.progress"],
+  "notification.destination_rows": ["parent.notifications.read-state"],
+  "focus.entitlement": ["learner.alpha.focus"],
+  "learner.alpha.entry_check": ["learner.alpha.entry_check"],
+  "invite.collaboration_existing_account": ["invite.collaboration"],
+  "invite.identity_new_account": ["invite.collaboration"],
+  "billing.pro_upgrade_subject": ["subjects:learner.alpha", "tenant.entitlements"],
+  // The people with access to learner alpha: caregiver grant + restriction,
+  // the therapist's learner-team link and its accounts.
+  "caregiver.primary": ["learner.alpha.care-team"],
+  "caregiver.restricted": ["learner.alpha.care-team"],
+  "therapist.primary": ["learner.alpha.care-team", "parent.roster"],
+  // The teacher account, its classroom and its curriculum drafts.
+  "teacher.primary": ["teacher.curriculum.version"],
+  "classroom.teacher_primary": ["teacher.curriculum.version"],
+  "curriculum.version_publishable": ["teacher.curriculum.version"],
+});
+
 // ── curriculum.version_publishable (teacher.curriculum.version re-arm) ──────
 
 /** The lease resource the teacher-curriculum journey group mutates. */
@@ -1468,6 +1542,42 @@ export const CURRICULUM_DRAFT_SLOTS: ReadonlyArray<{ slot: string; env: string; 
 /** The namespace-scoped title that marks ONE flow's fixture draft (per platform) in the teacher's own list. */
 export function curriculumFixtureTitle(namespace: string, slot: string, platform: BridgePlatform): string {
   return `E2E ${namespace} curriculum ${slot} ${platform}`;
+}
+
+/** Matches a title `curriculumFixtureTitle` generated, for ANY run namespace. */
+const CURRICULUM_FIXTURE_TITLE_RE = new RegExp(
+  `^E2E \\S+ curriculum (?:${CURRICULUM_DRAFT_SLOTS.map((s) => s.slot).join("|")}) (?:android|ios)$`,
+);
+/**
+ * Minimum age before an older generated fixture draft is archived (D13).
+ * Another run's seeding converge arms its drafts long before its
+ * teacher-curriculum lane adopts them (app builds run in between), and that
+ * lane only re-checks them; it cannot re-arm. A day is far longer than any
+ * Mobile E2E run, so a pruned draft can never be one a live run still needs.
+ */
+export const CURRICULUM_PRUNE_MIN_AGE_MS = 24 * 60 * 60_000;
+/** The statuses the teacher archive route accepts that are not a publication (family-svc archive route). */
+export const CURRICULUM_PRUNABLE_STATUSES: readonly string[] = ["DRAFT", "NEEDS_REVIEW", "APPROVED"];
+
+/**
+ * The teacher's versions a re-arm archives (D13): generated fixture drafts
+ * (title from `curriculumFixtureTitle`, any namespace), still an unpublished
+ * draft status, not one this run resolved (`keep`), and created at least
+ * CURRICULUM_PRUNE_MIN_AGE_MS before `now`. A row without a readable
+ * createdAt is kept: its age cannot be proven. PUBLISHED (and ARCHIVED) rows
+ * are never candidates.
+ */
+export function curriculumPruneCandidates(
+  versions: ReadonlyArray<{ id: string; title: string; status: string; createdAt?: string | null }>,
+  keep: ReadonlySet<string>,
+  now: Date,
+): Array<{ id: string; title: string; status: string }> {
+  return versions.filter((v) => {
+    if (keep.has(v.id) || !CURRICULUM_FIXTURE_TITLE_RE.test(v.title)) return false;
+    if (!CURRICULUM_PRUNABLE_STATUSES.includes(v.status)) return false;
+    const created = v.createdAt ? Date.parse(v.createdAt) : Number.NaN;
+    return Number.isFinite(created) && now.getTime() - created >= CURRICULUM_PRUNE_MIN_AGE_MS;
+  });
 }
 
 /** The manifest resolvedIds key of one slot's draft (`publishAndroidVersionId`). */
@@ -2038,12 +2148,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("parent.primary", "reused", failedV("parent credentials not provided to this run (E2E_STAGING_PARENT_EMAIL/PASSWORD)"));
   } else {
     try {
-      if (mutating && sel("parent.primary")) {
+      // Sign in FIRST (O33): an account that signs in exists, so this run
+      // registers nothing — the register would be a write made before any
+      // lease could be tenant-scoped. Only an account that cannot sign in is
+      // registered (409-tolerated), by a provisioning verb: an absent account
+      // has no tenant, so no lane can hold a lease over it.
+      try {
+        session = await api.family.login(parentEmail, parentPassword);
+      } catch (loginErr) {
+        if (!(mutating && sel("parent.primary"))) throw loginErr;
         const reg = await api.family.register(parentEmail, parentPassword, "E2E Parent", "PARENT");
         parentAction = reg === "created" ? "created" : "reused";
-        log(`[parent.primary] register: ${reg}`);
+        log(`[parent.primary] sign-in failed, register: ${reg}`);
+        session = await api.family.login(parentEmail, parentPassword);
       }
-      session = await api.family.login(parentEmail, parentPassword);
     } catch (err) {
       put("parent.primary", parentAction, failedV(`login failed: ${err instanceof Error ? err.message : String(err)}`));
       session = null;
@@ -2072,6 +2190,28 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   let leaseManager: FixtureLeaseManager | null = null;
   let leaseBlocked: string | null = null;
   const leaseOwnerId = buildLeaseOwner(lane, env);
+  /**
+   * S8: did this cleanup find its OWN live invite.collaboration lease before
+   * releasing it? Only then may it revoke pending collaboration invitations —
+   * otherwise another lane may be about to accept one.
+   */
+  let cleanupHeldCollaboration = false;
+  /**
+   * S8: may this run rotate or revoke the collaboration invitation, given the
+   * store's invite.collaboration record? A run bound to a lane (`--lane`: a
+   * mobile shard, which took the lease in its preflight) needs its OWN live
+   * record. A run with no lane (the web Playwright invitation lease, an
+   * operator's manual renew or the seed converge's failure cleanup) never
+   * holds the lease; it acts only while NO other owner holds a live record —
+   * an unheld pending invitation is no lane's, and every consuming lane mints
+   * its own under its lease before its flow runs.
+   */
+  const laneBound = opts.lane !== undefined && opts.lane !== null && opts.lane !== "";
+  const mayActOnCollaboration = (record: LeaseRecord | null | undefined, clock: Date, tenantId: string | null): boolean => {
+    const live = !!record && !isExpired(record, clock);
+    const ours = live && record!.owner === leaseOwnerId && (tenantId === null || record!.tenantId === tenantId);
+    return laneBound ? ours : !live || ours;
+  };
   // The lease scope: a lane preflight holds only what its shard's flows touch
   // (--lease-resources); the seeding verbs cycle the full contract set.
   if (opts.leaseResources) {
@@ -2111,6 +2251,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   const heldShared = new Set<string>();
   const LOCALE_RESOURCE = "parent.language-preferences";
   const ROSTER_RESOURCE = "parent.roster";
+  const COLLABORATION_RESOURCE = "invite.collaboration";
 
   // ── parent.primary interface language (canonical.accountLanguage) ─────────
   diagAlias("parent.primary");
@@ -2216,6 +2357,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // flows left behind (a failed flow's onFlowComplete never ran after a
         // timeout kill). Checked against the store, not this process's memory:
         // cleanup runs in a fresh process, and only OUR live record counts.
+        try {
+          const { record } = await deps.leaseStore.read(COLLABORATION_RESOURCE);
+          cleanupHeldCollaboration = mayActOnCollaboration(record, (opts.now ?? (() => new Date()))(), null);
+        } catch {
+          cleanupHeldCollaboration = false; // unreadable: not proven ours, so nothing is revoked
+        }
         let localeUnverified = false;
         if (leaseScope.includes(LOCALE_RESOURCE) && canonical.accountLanguage && api.language) {
           let record: Awaited<ReturnType<typeof deps.leaseStore.read>>["record"] = null;
@@ -2509,8 +2656,20 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    * prevent.
    */
   const holdsResource = (resource: string): boolean => mayMutateLeased && heldExclusive.has(resource);
-  /** This run may mutate the roster (namespace repair, transient reaping) only while holding parent.roster. */
-  const holdsRoster = holdsResource(ROSTER_RESOURCE);
+  /**
+   * O33: may this run make a write for `alias` that touches `resource`? The
+   * resource must be one ALIAS_WRITE_LEASES lists for the alias (a write site
+   * naming anything else is a programming error, thrown so the guard test
+   * finds it). Lease-governed verbs need it held exclusively; `renew` and
+   * `verify` take no lease, and their own verb rules decide.
+   */
+  const leaseGoverned = convergesMutable;
+  const mayWrite = (alias: FixtureAlias, resource: string = ALIAS_WRITE_LEASES[alias]?.[0] ?? ""): boolean => {
+    if (!(ALIAS_WRITE_LEASES[alias] ?? []).includes(resource)) {
+      throw new Error(`internal: ${alias} writes ${resource || "(no resource)"}, which ALIAS_WRITE_LEASES does not list for it`);
+    }
+    return mayMutateLeased && (!leaseGoverned || heldExclusive.has(resource));
+  };
 
   if (session && canonical.accountLanguage && sel("parent.primary") && verb !== "cleanup") {
     const want = canonical.accountLanguage.uiLocale;
@@ -2677,7 +2836,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // (mobile E2E P06): a lane that does not hold parent.roster could
       // otherwise delete the learner another lane's onboarding flow just
       // created, mid-flow. The seeding verbs hold every resource.
-      const repairNamespace = convergesNamespace && sel("learner.alpha") && mayMutateLeased && holdsRoster;
+      const repairNamespace = convergesNamespace && sel("learner.alpha") && mayWrite("parent.primary", ROSTER_RESOURCE);
       if (repairNamespace) {
         // 1. DUPLICATES of a canonical alias: keep the deterministic survivor
         //    (smallest id — every lane picks the same one, so two lanes never
@@ -2750,7 +2909,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         const rosterScoped = sel(alias) || repairNamespace;
         let learner = findCanonical(roster, name);
         let action: FixtureEntry["action"] = "reused";
-        if (!learner && mutating && rosterScoped) {
+        diagAlias(alias);
+        if (!learner && mutating && rosterScoped && mayWrite(alias, ROSTER_RESOURCE)) {
           learner = await api.family.createLearner(session, { firstName: name, gradeBand: band });
           const after = await api.family.canonicalLearnerIds(session);
           if (!after.has(learner.id)) {
@@ -2762,7 +2922,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           log(`[${alias}] created canonical learner ${learner.id} (${band})`);
         }
         if (!learner) {
-          put(alias, "reused", failedV(`no canonical learner named "${name}" exists and verb=${verb} does not create (run provision)`));
+          put(
+            alias,
+            "reused",
+            failedV(
+              mutating && rosterScoped && !mayWrite(alias, ROSTER_RESOURCE)
+                ? `no canonical learner named "${name}" exists and this run does not hold the ${ROSTER_RESOURCE} lease, so it creates none`
+                : `no canonical learner named "${name}" exists and verb=${verb} does not create (run provision)`,
+            ),
+          );
           continue;
         }
         if (which === "alpha") alphaId = learner.id;
@@ -2784,7 +2952,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // Readiness drift is a REPAIR of evidence rows that already exist, not a
         // creation — so `preflight` heals it too (that is exactly what a
         // lane-local reconvergence is for). It still never creates a learner.
-        if (setup !== wantReady && convergesNamespace && rosterScoped && mayMutateLeased) {
+        if (setup !== wantReady && convergesNamespace && rosterScoped && mayWrite(alias, ROSTER_RESOURCE)) {
           // Converge the evidence rows through the trusted fixture route,
           // then re-read the ordinary roster and judge from THAT alone.
           if (!api.fixtures?.learnerReadiness) {
@@ -3107,7 +3275,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // with this fixture reported healthy. The guardian route upserts the
       // credential and resets the lockout counters, so the write is idempotent
       // and spends none of identity-svc's brute-force budget.
-      if (mutating && pin && sel("learner.pin")) {
+      if (mutating && pin && sel("learner.pin") && mayWrite("learner.pin")) {
         const existed = configured;
         await api.pin.set(session, alphaId, pin);
         configured = await api.pin.configured(session, alphaId);
@@ -3151,7 +3319,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      if (mutating && sel("learner.foreign")) {
+      const mayWriteForeign = mutating && mayWrite("learner.foreign");
+      if (mayWriteForeign) {
         const reg = await api.family.register(foreignEmail, foreignPassword, "E2E Foreign", "PARENT");
         if (reg === "created") action = "created";
       }
@@ -3170,7 +3339,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       let flearner = froster.find(
         (l) => (l.firstName === ALIAS_NAMES.foreign || rosterDisplayName(l) === ALIAS_NAMES.foreign) && fcanon.has(l.id),
       );
-      if (!flearner && mutating && sel("learner.foreign")) {
+      if (!flearner && mayWriteForeign) {
         flearner = await api.family.createLearner(fs, { firstName: ALIAS_NAMES.foreign, gradeBand: "g35" });
         action = "created";
         // Re-observe AFTER the create: the pre-read above is the honest BEFORE
@@ -3207,6 +3376,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     verb === "reset" || verb === "converge" ? "reset" : "created";
 
   // quiz.assigned_unsubmitted — family-svc POST /api/__test__/quiz-fixture
+  diagAlias("quiz.assigned_unsubmitted");
   if (!api.fixtures) {
     fixturesDark("quiz.assigned_unsubmitted");
   } else if (!sel("quiz.assigned_unsubmitted")) {
@@ -3217,6 +3387,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("quiz.assigned_unsubmitted", "reused", failedV("blocked: teacher email unavailable (MAESTRO_TEACHER_EMAIL or parent-derived) — the quiz fixture links a teacher"));
   } else if (!contentConvergeVerb) {
     put("quiz.assigned_unsubmitted", "reused", failedV(`fixture route POST /api/__test__/quiz-fixture is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else if (!mayWrite("quiz.assigned_unsubmitted")) {
+    put("quiz.assigned_unsubmitted", "reused", failedV(`blocked: the ${ALIAS_WRITE_LEASES["quiz.assigned_unsubmitted"]![0]} exclusive lease is required to converge this fixture (this run does not hold it)`));
   } else {
     try {
       const q = await api.fixtures.quizFixture({ teacherEmail, learnerId: alphaId });
@@ -3237,6 +3409,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // homework.ready — tutor-svc POST /api/__test__/homework-assignment
+  diagAlias("homework.ready");
   if (!api.fixtures) {
     fixturesDark("homework.ready");
   } else if (!sel("homework.ready")) {
@@ -3245,6 +3418,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("homework.ready", "reused", failedV("blocked: learner.alpha unresolved"));
   } else if (!contentConvergeVerb) {
     put("homework.ready", "reused", failedV(`fixture route POST /api/__test__/homework-assignment is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else if (!mayWrite("homework.ready")) {
+    put("homework.ready", "reused", failedV(`blocked: the ${ALIAS_WRITE_LEASES["homework.ready"]![0]} exclusive lease is required to converge this fixture (this run does not hold it)`));
   } else {
     try {
       const hw = await api.fixtures.homeworkAssignment({ learnerId: alphaId, ...(verb === "reset" || verb === "converge" ? { replaceExisting: true } : {}) });
@@ -3259,6 +3434,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   }
 
   // lesson_run.beta_not_started — learning-svc POST /api/__test__/lesson-session
+  diagAlias("lesson_run.beta_not_started");
   if (!api.fixtures) {
     fixturesDark("lesson_run.beta_not_started");
   } else if (!sel("lesson_run.beta_not_started")) {
@@ -3267,6 +3443,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("lesson_run.beta_not_started", "reused", failedV("blocked: learner.beta unresolved"));
   } else if (!contentConvergeVerb) {
     put("lesson_run.beta_not_started", "reused", failedV(`fixture route POST /api/__test__/lesson-session is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else if (!mayWrite("lesson_run.beta_not_started")) {
+    put("lesson_run.beta_not_started", "reused", failedV(`blocked: the ${ALIAS_WRITE_LEASES["lesson_run.beta_not_started"]![0]} exclusive lease is required to converge this fixture (this run does not hold it)`));
   } else {
     try {
       // Pass the parent's tenant explicitly: a FRESHLY created learner.beta
@@ -3294,6 +3472,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // non-ready state with no sessionId and four lock journeys never ran).
   // Converges every resolved ready learner: alpha is required, beta when the
   // lane selected it (the web lane converges alpha alone).
+  diagAlias("brain.approved");
   if (!api.fixtures) {
     fixturesDark("brain.approved");
   } else if (!sel("brain.approved")) {
@@ -3302,6 +3481,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("brain.approved", "reused", failedV("blocked: learner.alpha unresolved"));
   } else if (!contentConvergeVerb) {
     put("brain.approved", "reused", failedV(`fixture route POST /api/__test__/brain-state is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else if (!mayWrite("brain.approved")) {
+    put("brain.approved", "reused", failedV(`blocked: the ${ALIAS_WRITE_LEASES["brain.approved"]![0]} exclusive lease is required to converge this fixture (this run does not hold it)`));
   } else {
     try {
       const targets = [alphaId, ...(betaId ? [betaId] : [])];
@@ -3340,6 +3521,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // assessment-svc artifact — and the web learner-readiness evidence only
   // covers the WEB mirror's learner_baselines (android shard-3 run
   // 33412259339: the stage rendered the warm-up gate instead of Step 1).
+  diagAlias("baseline.completed");
   if (!api.fixtures) {
     fixturesDark("baseline.completed");
   } else if (!sel("baseline.completed")) {
@@ -3348,6 +3530,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("baseline.completed", "reused", failedV("blocked: learner.alpha/learner.beta unresolved"));
   } else if (!contentConvergeVerb) {
     put("baseline.completed", "reused", failedV(`fixture route POST /api/__test__/baseline-profile is a converge WRITE — verb=${verb} does not converge content fixtures (run provision or reset)`));
+  } else if (!mayWrite("baseline.completed")) {
+    put("baseline.completed", "reused", failedV(`blocked: the ${ALIAS_WRITE_LEASES["baseline.completed"]![0]} exclusive lease is required to converge this fixture (this run does not hold it)`));
   } else {
     try {
       const results = [] as Array<{ learnerId: string; baselineCompletedAt: string | null; reused: boolean }>;
@@ -3392,7 +3576,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         return canon.has(l.id) && display.includes("baseline-handoff") && transientRe.test(display);
       });
       let action: FixtureEntry["action"] = "reused";
-      if (!learner && mutating) {
+      if (!learner && mutating && mayWrite("learner.baseline_handoff", ROSTER_RESOURCE)) {
         learner = await api.family.createLearner(session, { firstName: desiredName, gradeBand: "k2" });
         action = "created";
       }
@@ -3414,12 +3598,16 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           // lockout counters — a write. Only the verbs that re-arm mutable
           // state perform it; verify / renew / cleanup READ whether a PIN is
           // configured and report, exactly like learner.pin does.
-          if (convergesMutable) await api.pin.set(session, learner.id, pin);
+          // O33: the write also needs the baseline hand-off lease, never the verb alone.
+          const mayWritePin = convergesMutable && mayWrite("learner.baseline_handoff", "learner.baseline_handoff.baseline");
+          if (mayWritePin) await api.pin.set(session, learner.id, pin);
           const configured = await api.pin.configured(session, learner.id);
           if (!configured) {
             throw new Error(
-              convergesMutable
+              mayWritePin
                 ? "canonical PIN route did not persist for baseline-handoff learner"
+                : convergesMutable
+                  ? "no canonical PIN is configured for the baseline-handoff learner and this run does not hold the learner.baseline_handoff.baseline lease, so it writes none"
                 : `no canonical PIN is configured for the baseline-handoff learner and verb=${verb} does not write one (run provision or converge)`,
             );
           }
@@ -3431,7 +3619,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             (readiness.status === "ready" || readiness.status === "ready_optional_pending") &&
             readiness.canStart;
           const maySubmitParentEvidence =
-            convergesMutable && holdsResource("learner.baseline_handoff.baseline");
+            convergesMutable && mayWrite("learner.baseline_handoff", "learner.baseline_handoff.baseline");
           let guardianConsentGranted = false;
           if (!isStartable(lastReadiness) && maySubmitParentEvidence) {
             if (!api.family.saveAssessmentSection || !api.family.submitAssessment) {
@@ -3592,7 +3780,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         return index < 0 ? null : { sessionId: ids[index]!, rank: index + 1 };
       };
       let found = newestCompletedListed(listed, completedIds(summaries));
-      const mayRearm = mutating && holdsResource("learner.alpha.progress");
+      const mayRearm = mutating && mayWrite("session.completed_alpha");
       let action: FixtureEntry["action"] = "reused";
       if (mayRearm && found?.rank !== 1) {
         const prepared = await api.lessonShell.prepare(session, {
@@ -3678,7 +3866,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("notification.destination_rows", "reused", failedV("blocked: session.completed_alpha must verify before notification destinations"));
   } else if (!mutating) {
     put("notification.destination_rows", "reused", failedV(`fresh notification rows require a converge WRITE — verb=${verb} does not create them (run provision or converge)`));
-  } else if (!holdsResource("parent.notifications.read-state")) {
+  } else if (!mayWrite("notification.destination_rows")) {
     put("notification.destination_rows", "reused", failedV("blocked: parent.notifications.read-state exclusive lease is required to create notification rows"));
   } else if (!api.fixtures) {
     fixturesDark("notification.destination_rows");
@@ -3818,6 +4006,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     );
   } else {
     try {
+      // O33: the seeding verbs rotate and mint only under the invitation lease.
+      if (mutating && !mayWrite("invite.collaboration_existing_account")) {
+        throw new Error("blocked: the invite.collaboration exclusive lease is required to converge the collaboration invitation (this run does not hold it)");
+      }
       if (verb !== "cleanup") {
         // Both fixture endpoints update only this learner's assignment; its
         // plan and caregiver seat share the exclusive invitation lease.
@@ -3915,6 +4107,25 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         action = "renewed";
       };
 
+      if (verb === "renew" && deps.leaseStore) {
+        // S8: renew takes no lease of its own, so a shard's rotation could
+        // revoke the pending invitation another lane's flow is about to
+        // accept. It rotates only while THIS lane (same --lane, same run)
+        // holds invite.collaboration — the lease its preflight took for the
+        // collaboration flow — read from the store, never assumed.
+        const { record } = await deps.leaseStore.read(COLLABORATION_RESOURCE);
+        const clock = (opts.now ?? (() => new Date()))();
+        if (!mayActOnCollaboration(record, clock, session.tenantId ?? null)) {
+          throw new Error(
+            (laneBound
+              ? `blocked: renew rotates the collaboration invitation only while lane ${lane} holds the ${COLLABORATION_RESOURCE} lease `
+              : `blocked: renew without a lane rotates the collaboration invitation only while no other lane holds the ${COLLABORATION_RESOURCE} lease `) +
+              (record && !isExpired(record, clock)
+                ? `(held by ${record.owner})`
+                : "(not held — run this lane's preflight with the collaboration flow's lease scope first)"),
+          );
+        }
+      }
       if (verb === "renew" || verb === "converge") {
         // Renew/converge ALWAYS re-lease: consumed/expired/held tokens are
         // replaced with a fresh one (deterministic invitation reset).
@@ -3933,6 +4144,12 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           inviteRef = fresh;
           action = "created";
         }
+      } else if (verb === "cleanup" && deps.leaseStore && !cleanupHeldCollaboration) {
+        // S8: this run no longer (or never) held invite.collaboration, so a
+        // pending invitation may be another lane's, about to be accepted.
+        // Leave it; the next lease-holding converge rotates it.
+        inviteRef = null;
+        action = "reused";
       } else if (verb === "cleanup") {
         // Per-run artifact removal: pending invitations this controller
         // created, and the grant this lease's acceptance produced (so the next
@@ -3947,7 +4164,16 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         action = "reset";
       }
 
-      if (verb === "cleanup") {
+      if (verb === "cleanup" && deps.leaseStore && !cleanupHeldCollaboration) {
+        put(
+          "invite.collaboration_existing_account",
+          action,
+          verified(
+            `pending invitations left in place: this run did not hold the ${COLLABORATION_RESOURCE} lease at cleanup, so another lane may be ` +
+              "about to accept one (the next lease-holding converge rotates them)",
+          ),
+        );
+      } else if (verb === "cleanup") {
         put(
           "invite.collaboration_existing_account",
           action,
@@ -3994,7 +4220,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("invite.identity_new_account", "reused", failedV("blocked: parent email unavailable to derive a fresh recipient (E2E_STAGING_PARENT_EMAIL)"));
   } else {
     try {
-      if (verb === "provision" || verb === "renew" || verb === "converge") {
+      if (verb === "provision" || verb === "converge" ? !mayWrite("invite.identity_new_account") : false) {
+        put("invite.identity_new_account", "reused", failedV("blocked: the invite.collaboration exclusive lease is required to mint the identity invitation on a seeding verb (this run does not hold it)"));
+      } else if (verb === "provision" || verb === "renew" || verb === "converge") {
         const minted = await api.fixtures.mintInvite(deriveEmail(parentEmail, `new-${now.getTime()}`), state.inviteTtlMinutes);
         leaseSecret("invite.identity_new_account", minted.token);
         const preview = await api.fixtures.previewInvite(minted.token);
@@ -4055,7 +4283,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     try {
       let action: FixtureEntry["action"] = "reused";
       let observed = await api.family.focusEntitlement(session, alphaId);
-      if (!observed.granted && convergesMutable && holdsResource("learner.alpha.focus")) {
+      if (!observed.granted && convergesMutable && mayWrite("focus.entitlement")) {
         await api.fixtures.focusEntitlement({ learnerId: alphaId });
         observed = await api.family.focusEntitlement(session, alphaId);
         action = "created";
@@ -4677,7 +4905,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       };
       let rows = caseloadSnapshot ?? (await api.family.therapistCaseload(therapistSession));
       let cls = classify(rows);
-      const mayReap = convergesNamespace && holdsRoster;
+      const mayReap = convergesNamespace && mayWrite("therapist.primary", ROSTER_RESOURCE);
       let revoked = 0;
       // Mobile E2E #596: the web roster mirror can list a learner family-svc does not record as this
       // parent's; its 403 decides once learner.alpha's team read proves the route answers this parent.
@@ -4805,7 +5033,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         put(which.alias, "reused", failedV(`${which.role.toLowerCase()} credentials unavailable (derive from parent secret or set ${which.emailEnv}/${which.passwordEnv})`));
         continue;
       }
-      const res = mutating
+      // O33: accounts, grants and links are written only under the lease.
+      const mayWriteRelationship = mutating && mayWrite(which.alias, "learner.alpha.care-team");
+      const res = mayWriteRelationship
         ? await api.fixtures.seedAccount({ email, password, role: which.role, name: which.name })
         : { userId: "", created: false };
       const tok = await api.family.tokenSignIn(email, password);
@@ -4904,7 +5134,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // return first. The contract says exactly `grantCount`, so the surplus
         // is revoked — deterministically, keeping the same survivor findGrant
         // resolves.
-        if (grant && convergesNamespace && sel("caregiver.primary") && mayMutateLeased) {
+        if (grant && convergesNamespace && sel("caregiver.primary") && mayWrite("caregiver.primary")) {
           // The first read above IS the current state: this run has written
           // nothing since, so re-reading it only spent rate-limit budget
           // (Mobile E2E #588 lost a grants read to a 429). The post-revoke
@@ -4928,7 +5158,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             if (action === "reused") action = "repaired";
           }
         }
-        if (!grant && mutating) {
+        if (!grant && mayWriteRelationship) {
           const invite = await api.family.createCaregiverInvite(session, alphaId, email);
           const caregiverSession = await api.family.tokenSession(email, password);
           await api.family.acceptAccessInvitation(caregiverSession, invite.id, invite.token);
@@ -4940,9 +5170,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             which.alias,
             action,
             failedV(
-              mutating
+              mayWriteRelationship
                 ? "caregiver invitation was minted and accepted but the grants read still lists no ACCEPTED caregiver grant on learner.alpha"
-                : `no ACCEPTED caregiver grant on learner.alpha and verb=${verb} does not converge relationships (run provision or converge)`,
+                : mutating
+                  ? "no ACCEPTED caregiver grant on learner.alpha and this run does not hold the learner.alpha.care-team lease, so it converges none"
+                  : `no ACCEPTED caregiver grant on learner.alpha and verb=${verb} does not converge relationships (run provision or converge)`,
             ),
             res.userId ? { userId: res.userId } : {},
             { role: which.role },
@@ -4971,7 +5203,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           return lastCaseload.some((c) => c.id === alphaId);
         };
         let listed = await onCaseload();
-        if (!listed && mutating) {
+        if (!listed && mayWriteRelationship) {
           try {
             const inv = await api.family.inviteTherapistToTeam(session, alphaId, email);
             log(`[therapist.primary] learner-team invite → status=${inv.status}${inv.idempotent ? " (idempotent)" : ""}`);
@@ -5003,7 +5235,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           // against. Non-blocking on a reader verb; on a converge it must
           // succeed (the flow needs it), so a failure fails the alias.
           let sessionConverged: boolean | undefined;
-          if (mutating) {
+          if (mayWriteRelationship) {
             if (!api.fixtures?.therapySession) {
               put(
                 which.alias,
@@ -5047,9 +5279,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             which.alias,
             action,
             failedV(
-              mutating
+              mayWriteRelationship
                 ? "learner-team invitation completed but the therapist caseload read still does not list learner.alpha"
-                : `learner.alpha is not on this therapist's caseload and verb=${verb} does not converge relationships (run provision or converge)`,
+                : mutating
+                  ? "learner.alpha is not on this therapist's caseload and this run does not hold the learner.alpha.care-team lease, so it converges none"
+                  : `learner.alpha is not on this therapist's caseload and verb=${verb} does not converge relationships (run provision or converge)`,
             ),
             res.userId ? { userId: res.userId } : {},
             { role: which.role },
@@ -5070,7 +5304,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
-      if (mutating && sel("teacher.primary")) {
+      if (mutating && sel("teacher.primary") && mayWrite("teacher.primary")) {
         const reg = await api.family.register(teacherEmail, teacherPassword, "E2E Teacher", "TEACHER");
         if (reg === "created") action = "created";
       }
@@ -5095,8 +5329,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("classroom.teacher_primary", "reused", failedV("blocked: teacher credentials unavailable"));
   } else if (!sel("classroom.teacher_primary")) {
     /* excluded by --only — filled in by the exclusion pass below; its sign-in would only spend the login cooldown */
-  } else if (!mutating) {
-    // Read-only verbs (preflight/verify) prove the classroom context already
+  } else if (!mutating || !mayWrite("classroom.teacher_primary")) {
+    // Read-only verbs (preflight/verify) — and a mutating run that does not
+    // hold the teacher lease (O33) — prove the classroom context already
     // exists through the SAME read the mobile screen renders from.
     try {
       const teacherSession = await api.family.tokenSession(teacherEmail, teacherPassword);
@@ -5105,7 +5340,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (classroom) {
         put("classroom.teacher_primary", "reused", verified(`teacher classroom context present (${classroom.id})`), { classroomId: classroom.id });
       } else {
-        put("classroom.teacher_primary", "reused", failedV(`teacher has no classroom context — verb=${verb} cannot create one (run provision or converge)`));
+        put("classroom.teacher_primary", "reused", failedV(mutating ? "teacher has no classroom context — this run does not hold the teacher.curriculum.version lease, so it creates none" : `teacher has no classroom context — verb=${verb} cannot create one (run provision or converge)`));
       }
     } catch (err) {
       put("classroom.teacher_primary", "reused", failedV(darkOr(err, "teacher classroom verification errored")));
@@ -5255,7 +5490,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         return shared;
       };
       shareReasons();
-      const mayRearm = mutating && holdsResource(CURRICULUM_LEASE_RESOURCE);
+      const mayRearm = mutating && mayWrite("curriculum.version_publishable", CURRICULUM_LEASE_RESOURCE);
       const stale = drafts.filter((d) => d.reason !== null);
       if (stale.length > 0 && mayRearm) {
         const fresh = await prepareFixtureCurriculumDrafts(curriculum, teacherSession, stale.map((d) => d.title), deps);
@@ -5263,6 +5498,37 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           d.versionId = fresh.get(d.title) ?? null;
           d.rearmed = true;
           d.reason = d.versionId ? await notPublishable(d.versionId) : `the re-arm produced no draft for "${d.title}"`;
+        }
+      }
+      // PRUNE (D13): every re-arm adds one document and one draft per stale
+      // slot, and run namespaces differ, so the fixture teacher's lists grew
+      // without bound toward the 100-row cap. After a re-arm, ARCHIVE the
+      // teacher's older generated fixture drafts through the teacher's own
+      // archive route — never a row write, never a published version (its
+      // archive would end live assignments, which is evidence), never a draft
+      // this run resolved, and never one young enough that another run's lane
+      // could still be about to adopt it.
+      let pruneDetail = "";
+      if (mayRearm && stale.length > 0) {
+        if (!curriculum.archiveVersion) {
+          pruneDetail = "older fixture drafts not pruned: the teacher archive route is not wired";
+        } else {
+          const keep = new Set(drafts.map((d) => d.versionId).filter((id): id is string => !!id));
+          const candidates = curriculumPruneCandidates(await curriculum.versions(teacherSession), keep, now);
+          let archived = 0;
+          const failures: string[] = [];
+          for (const v of candidates) {
+            try {
+              await curriculum.archiveVersion(teacherSession, v.id);
+              archived += 1;
+            } catch (err) {
+              failures.push(`${v.id} (${err instanceof Error ? err.message : String(err)})`);
+            }
+          }
+          pruneDetail =
+            `${archived} older generated fixture draft(s) archived through the teacher archive route` +
+            (failures.length > 0 ? `; ${failures.length} could not be archived: ${failures.join(", ")}` : "");
+          log(`[curriculum.version_publishable] ${pruneDetail}`);
         }
       }
       const shared = shareReasons();
@@ -5301,7 +5567,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
               (rearmed.length > 0
                 ? ` — re-armed ${rearmed.map((d) => `${d.slot} ${d.platform}`).join(", ")}` +
                   (rearmed.some((d) => d.previous) ? ": the previous fixture version was no longer a publishable draft" : "")
-                : ""),
+                : "") +
+              (pruneDetail ? `; ${pruneDetail}` : ""),
           ),
           resolvedIds,
           { publishable: true, draftsPerFlow: 1 },
@@ -5355,7 +5622,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       if (!grant) {
         put("caregiver.restricted", "reused", failedV(holderMatches ? "no ACCEPTED caregiver grant for the caregiver.primary holder on learner.alpha to restrict (caregiver.primary converges it on provision/converge)" : "caregiver holder unresolvable — refusing to restrict a grant that may belong to another holder"));
       } else if (grant.permissions.includes(withheldKey)) {
-        if (convergesMutable && sel("caregiver.restricted") && mayMutateLeased) {
+        if (convergesMutable && sel("caregiver.restricted") && mayWrite("caregiver.restricted")) {
           await api.grants.patchPermissions(session, grant.id, grant.permissions.filter((p) => p !== withheldKey));
           const after = (await api.grants.list(session, alphaId)).find((g) => g.id === grant.id);
           if (after && !after.permissions.includes(withheldKey) && after.permissions.includes(CAREGIVER_BASELINE_PERMISSION)) {

@@ -39,8 +39,12 @@ vi.mock("next-intl/server", () => ({
     createTranslator({ locale: "en", messages: enMessages as never, namespace: namespace as never }),
 }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => ({ id: "parent-1", tenantId: "tenant-1" }) }));
+const accessCalls: unknown[][] = [];
 vi.mock("@/server/services/family/access", () => ({
-  resolveParentLearnerAccess: async () => ({ allowed, learner }),
+  resolveParentLearnerAccess: async (...args: unknown[]) => {
+    accessCalls.push(args);
+    return { allowed, learner };
+  },
 }));
 vi.mock("@/components/parent/learner-profile/LearnerTabs", () => ({ LearnerTabs: () => <nav data-testid="tabs" /> }));
 
@@ -61,6 +65,7 @@ async function header(): Promise<{ meta: string; html: string }> {
 }
 
 beforeEach(() => {
+  accessCalls.length = 0;
   allowed = true;
   learner = record({});
 });
@@ -85,6 +90,19 @@ describe("learner profile header: age and grade", () => {
     const { meta, html } = await header();
     expect(meta).toBe("Age and grade not available right now · 4-day streak");
     expect(html).not.toMatch(/Age 0\b/);
+  });
+
+  it("does not double the grade label when the read already carries it (C6)", async () => {
+    // The family-svc detail read answers the grade as "Grade 4" with a known age.
+    learner = record({ age: 9, gradeBand: "Grade 4" });
+    const { meta, html } = await header();
+    expect(meta).toContain("Age 9 · Grade 4 · 4-day streak");
+    expect(html).not.toContain("Grade Grade");
+  });
+
+  it("asks for the placement to be read back from identity-svc, so a child-settings save shows at once (C6)", async () => {
+    await header();
+    expect(accessCalls).toEqual([[expect.objectContaining({ id: "parent-1" }), "L1", { refreshPlacement: true }]]);
   });
 
   it("states the age alone when there is no grade band", async () => {

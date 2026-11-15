@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { fail, guard } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
-import { patchRequirement } from "@/server/services/assessment/baselineContributors";
+import { compositeAuditDetails, patchRequirement } from "@/server/services/assessment/baselineContributors";
 import { requireParentSagaContext, compositeResponse, clientIdempotencyKey } from "../shared";
 
 export const runtime = "nodejs";
@@ -19,9 +19,9 @@ export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ learnerId: string; requirementId: string }> },
 ) {
-  return guard(async () => {
+  return guard(async ({ correlationId }) => {
     const { learnerId, requirementId } = await params;
-    const setup = await requireParentSagaContext(learnerId);
+    const setup = await requireParentSagaContext(learnerId, correlationId);
     if (setup instanceof NextResponse) return setup;
 
     const body = (await req.json().catch(() => null)) as {
@@ -58,8 +58,7 @@ export async function PATCH(
         details: {
           required: body.required ?? null,
           dueAtChanged: body.dueAt !== undefined,
-          partial: result.partial,
-          failedLeg: result.failedLeg ?? null,
+          ...compositeAuditDetails(result, correlationId),
         },
       });
     } catch {

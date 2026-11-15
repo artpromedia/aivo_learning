@@ -239,6 +239,45 @@ describe("invite+require composition", () => {
     expect(json.data?.requirement).toMatchObject({ ok: false, status: 500 });
   });
 
+  it("joins the partial's audit row and diagnostic line to the response's correlation id, with each leg's outcome (C7)", async () => {
+    stubUpstreams({ putStatus: 500 });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { res } = await post(INPUT);
+    expect(res.status).toBe(207);
+    const correlationId = res.headers.get("x-correlation-id");
+    expect(correlationId).toMatch(/^cid_/);
+
+    const line = warn.mock.calls
+      .map(([l]) => JSON.parse(String(l)) as Record<string, unknown>)
+      .find((l) => l.msg === "baseline_contributors.leg_failed");
+    expect(line).toMatchObject({ operation: "invite", leg: "requirement", correlationId });
+
+    const { getDb } = await import("../db/client");
+    const { and, desc, eq } = await import("drizzle-orm");
+    const s = await import("../db/schema");
+    const [row] = await (await getDb())
+      .select()
+      .from(s.auditEvents)
+      .where(and(eq(s.auditEvents.action, "baseline_contributor_invited"), eq(s.auditEvents.subjectId, "liam")))
+      .orderBy(desc(s.auditEvents.createdAt))
+      .limit(1);
+    expect(row?.details).toEqual({
+      role: "teacher",
+      required: true,
+      partial: true,
+      failedLeg: "requirement",
+      retryable: true,
+      legs: {
+        invitation: { ok: true, status: 201, step: null, code: null, retryable: null, requestId: null },
+        requirement: { ok: false, status: 500, step: "requirements_write_failed", code: null, retryable: true, requestId: null },
+      },
+      correlationId,
+    });
+    // No personal data: not the contributor's email, not the token.
+    expect(JSON.stringify(row?.details)).not.toContain("ms.alvarez");
+    expect(JSON.stringify(row?.details)).not.toMatch(/Bearer|token/i);
+  });
+
   it("a guardian invite composes to /team/parents/invite + a member-specific parent_assessment requirement", async () => {
     const calls = stubUpstreams();
     const { res, json } = await post({

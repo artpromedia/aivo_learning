@@ -8,7 +8,7 @@ export function newCorrelationId(): string {
   return `cid_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export interface LogFields { level: "info" | "warn" | "error"; msg: string; correlationId?: string; [k: string]: unknown; }
+export interface LogFields { level: "info" | "warn" | "error"; msg: string; correlationId?: string | null; [k: string]: unknown; }
 export function logEvent(fields: LogFields): void {
   // structured JSON line — greppable, correlation-id tagged
   const line = JSON.stringify({ ts: new Date().toISOString(), ...fields });

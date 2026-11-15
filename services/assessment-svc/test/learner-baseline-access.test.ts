@@ -37,6 +37,23 @@
  *     route — never an allow, and never the 500 / 502 the route's own error
  *     handling would otherwise turn it into.
  *
+ * The two Discovery WRITES (chapter, complete) are decided by the run-write
+ * authority instead (O25, lib/baseline-run-authority.ts), because read access
+ * is not permission to answer for a learner:
+ *   • drive it — the learner's own session, the primary parent, a co-parent
+ *     seat or guardian grant, platform support and the SERVICE principal; what
+ *     complete writes records who sent it and whether it was adult-mediated;
+ *   • typed `assessment_capability_denied` (ai-svc never called, nothing
+ *     written) — a linked teacher, a therapist or caregiver with a progress
+ *     read (input-only contributors), and a campus-scoped school admin while
+ *     the learner's active policy does not permit school proctoring; where it
+ *     does, the linked teacher and the assigned admin proctor, read on every
+ *     request;
+ *   • the frozen 404 the status route gives (X34) — a district admin (tenant
+ *     membership is no relationship to the learner), every DENIED caller, an
+ *     admin of another campus, and an unknown or malformed id, byte for byte
+ *     the same answer.
+ *
  * Skips cleanly without DATABASE_URL (FAILS under AIVO_REQUIRE_DB_CERTIFICATION=1).
  */
 import { test, before, after } from "node:test";
@@ -298,8 +315,10 @@ before(async () => {
     return { questions: [], subjects: [], activities: [], note: "proxied" };
   });
   await aiApp.listen({ port: 0, host: "127.0.0.1" });
-  for (const k of ["AI_SVC_URL", FLAG, "INTERNAL_SERVICE_TOKEN"]) envPrev[k] = process.env[k];
+  for (const k of ["AI_SVC_URL", "BRAIN_SVC_URL", FLAG, "INTERNAL_SERVICE_TOKEN"]) envPrev[k] = process.env[k];
   process.env.AI_SVC_URL = `http://127.0.0.1:${(aiApp.server.address() as any).port}`;
+  // complete's best-effort brain clone goes nowhere (a refused port), never to a running service.
+  process.env.BRAIN_SVC_URL = "http://127.0.0.1:9";
   process.env.INTERNAL_SERVICE_TOKEN = SERVICE_TOKEN;
   delete process.env[FLAG];
 
@@ -324,7 +343,7 @@ after(async () => {
     await db
       .execute(sql`DELETE FROM access_grant_permissions WHERE grant_id IN (SELECT id FROM learner_access_grants WHERE tenant_id = ${tenantId})`)
       .catch(() => {});
-    for (const table of ["iep_profiles", "classroom_enrollments"]) {
+    for (const table of ["iep_profiles", "classroom_enrollments", "learner_profiles", "curriculum_alignment"]) {
       await db
         .execute(sql.raw(`DELETE FROM ${table} WHERE learner_id IN (SELECT id FROM learners WHERE tenant_id = '${tenantId}')`))
         .catch(() => {});
@@ -429,6 +448,46 @@ function assertDenied(res: any, label: string) {
   assert.deepEqual(res.json(), { error: "Access denied" }, label);
 }
 
+/**
+ * O25: the Discovery writes are decided by the run-write authority. Who may
+ * drive them, who is an input-only contributor told so, and who holds no
+ * relationship at all (and so is answered as for an unknown learner).
+ */
+const WRITE_DRIVERS = ["parent", "learner", "learnerWithClaim", "coParentSeat", "coParentGrant", "platformAdmin"] as const;
+const WRITE_CONTRIBUTORS = ["classroomTeacher", "linkedTeacher", "therapistGranted", "therapistCaseload", "caregiverProgress"] as const;
+/** Campus-scoped school staff: a proctor only where the learner's active policy permits it. */
+const WRITE_UNPERMITTED_PROCTORS = ["schoolAdmin"] as const;
+/** No relationship that confers anything on a write: answered as an unknown learner. */
+const WRITE_NO_AUTHORITY = [...DENIED, "districtAdmin"] as const;
+
+function assertCapabilityDenied(res: any, reason: string, label: string) {
+  assert.equal(res.statusCode, 403, `${label}: ${res.body}`);
+  assert.deepEqual(
+    res.json(),
+    {
+      error: "assessment_capability_denied",
+      code: "assessment_capability_denied",
+      reason,
+      permitted: ["adult_instrument"],
+      retryable: false,
+    },
+    label,
+  );
+}
+
+async function setSchoolProctoring(id: string, value: "permitted" | "not_permitted") {
+  const { sql } = await import("drizzle-orm");
+  await db.execute(
+    sql`UPDATE baseline_requirement_sets SET school_proctoring = ${value} WHERE learner_id = ${id} AND status = 'active'`,
+  );
+}
+
+async function attemptMetadata(attemptId: string): Promise<any> {
+  const { sql } = await import("drizzle-orm");
+  const rows = await db.execute(sql`SELECT metadata FROM assessment_attempts WHERE id = ${attemptId}`);
+  return ((rows as any)[0] ?? (rows as any).rows?.[0])?.metadata;
+}
+
 async function attemptCount(id = learnerId): Promise<number> {
   const { sql } = await import("drizzle-orm");
   const rows = await db.execute(sql`SELECT count(*)::int AS n FROM assessment_attempts WHERE learner_id = ${id}`);
@@ -438,8 +497,9 @@ async function attemptCount(id = learnerId): Promise<number> {
 /**
  * X34: the status route answers a learner the caller may not reach exactly as
  * it answers an id no learner has — the frozen 404 — so the answer does not
- * reveal whether the learner exists. (The other learner-baseline routes keep
- * their 403 `Access denied`.)
+ * reveal whether the learner exists. The Discovery writes (chapter,
+ * complete) give the same answer for a caller with no relationship. (The
+ * legacy baseline GET and generate-baseline keep their 403 `Access denied`.)
  */
 function assertStatusNotAvailable(res: any, label: string) {
   assert.equal(res.statusCode, 404, `${label}: ${res.body}`);
@@ -491,25 +551,128 @@ test("school scope is the learner's campus: the assigned admin reads it, an admi
 
   const before = aiBodies.length;
   assertStatusNotAvailable(await status(bearer("wrongCampusAdmin"), multiCampusLearnerId), "status");
-  assertDenied(await chapter(bearer("wrongCampusAdmin"), multiCampusLearnerId), "chapter");
+  assertStatusNotAvailable(await chapter(bearer("wrongCampusAdmin"), multiCampusLearnerId), "chapter");
+  // The assigned admin holds a current relationship, so it is told why it may not drive the run.
+  assertCapabilityDenied(await chapter(bearer("campusAdmin"), multiCampusLearnerId), "school_proctoring_not_permitted", "campus admin chapter");
   // An admin of the learner's own campus in ANOTHER tenant's roster is no one here.
   assertStatusNotAvailable(await status(bearer("schoolAdmin"), multiCampusLearnerId), "cross-tenant campus admin");
   assert.equal(aiBodies.length, before);
 });
 
-test("chapter: a denied caller never reaches ai-svc; an authorized one does", { skip: SKIP }, async () => {
-  const before = aiBodies.length;
-  for (const name of DENIED) assertDenied(await chapter(bearer(name)), name);
-  assert.equal(aiBodies.length, before, "no denied caller reached generation");
-
-  for (const name of ALLOWED) {
+test("chapter: the learner's session, the primary parent, co-guardians, platform support and the SERVICE principal drive it (O25)", { skip: SKIP }, async () => {
+  for (const name of WRITE_DRIVERS) {
+    const before = aiBodies.length;
     const res = await chapter(bearer(name));
-    assert.notEqual(res.statusCode, 401, `${name}: ${res.body}`);
-    assert.notEqual(res.statusCode, 403, `${name}: ${res.body}`);
+    // The fake ai-svc answers no activities, so the route reaches generation and reports that.
+    assert.equal(res.statusCode, 502, `${name}: ${res.body}`);
+    assert.equal(res.json().error, "ai_generated_invalid_activities", name);
+    assert.equal(aiBodies.length, before + 1, `${name} reached generation`);
   }
+  const before = aiBodies.length;
   const svc = await chapter(service());
-  assert.notEqual(svc.statusCode, 403, svc.body);
-  assert.ok(aiBodies.length > before, "authorized callers reached generation");
+  assert.equal(svc.statusCode, 502, svc.body);
+  assert.equal(aiBodies.length, before + 1, "the SERVICE principal reached generation");
+});
+
+test("chapter and complete: a linked teacher, a therapist or caregiver with a progress read and an unpermitted proctor get the typed refusal and reach nothing (O25)", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  try {
+    const before = aiBodies.length;
+    const attemptsBefore = await attemptCount();
+    for (const name of WRITE_CONTRIBUTORS) {
+      assertCapabilityDenied(await chapter(bearer(name)), "input_only_contributor", `chapter ${name}`);
+      assertCapabilityDenied(await complete(bearer(name)), "input_only_contributor", `complete ${name}`);
+    }
+    for (const name of WRITE_UNPERMITTED_PROCTORS) {
+      assertCapabilityDenied(await chapter(bearer(name)), "school_proctoring_not_permitted", `chapter ${name}`);
+      assertCapabilityDenied(await complete(bearer(name)), "school_proctoring_not_permitted", `complete ${name}`);
+    }
+    assert.equal(aiBodies.length, before, "no contributor reached ai-svc");
+    assert.equal(await attemptCount(), attemptsBefore, "no contributor wrote an attempt");
+    // Each of them still READS the status (the read rule is unchanged).
+    for (const name of [...WRITE_CONTRIBUTORS, ...WRITE_UNPERMITTED_PROCTORS]) {
+      assert.equal((await status(bearer(name))).statusCode, 200, `status ${name}`);
+    }
+  } finally {
+    delete process.env[FLAG];
+  }
+});
+
+test("chapter and complete: a caller with no relationship, a district admin included, is answered exactly as for an unknown or malformed id (O25, X34)", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  try {
+    const before = aiBodies.length;
+    const attemptsBefore = await attemptCount();
+    for (const [route, call] of [["chapter", chapter], ["complete", complete]] as const) {
+      for (const name of WRITE_NO_AUTHORITY) {
+        const byRow = await call(bearer(name));
+        assertStatusNotAvailable(byRow, `${route} ${name}`);
+        assertStatusNotAvailable(await call(bearer(name), learnerUserId), `${route} ${name} (by users.id)`);
+        const unknown = await call(bearer(name), randomUUID());
+        assert.equal(byRow.statusCode, unknown.statusCode, `${route} ${name}: unknown vs unreachable status`);
+        assert.equal(byRow.body, unknown.body, `${route} ${name}: unknown vs unreachable body`);
+        assert.equal(byRow.headers["content-type"], unknown.headers["content-type"], `${route} ${name}: unknown vs unreachable type`);
+      }
+      // An unknown or malformed id is the same answer for a driver and the SERVICE principal too.
+      for (const headers of [bearer("parent"), bearer("platformAdmin"), service()]) {
+        for (const id of [randomUUID(), "not-a-uuid", "00000000-0000-0000-0000-000000000000"]) {
+          assertStatusNotAvailable(await call(headers, id), `${route} ${id}`);
+        }
+      }
+    }
+    assert.equal(aiBodies.length, before, "no caller without authority reached ai-svc");
+    assert.equal(await attemptCount(), attemptsBefore, "and none wrote an attempt");
+  } finally {
+    delete process.env[FLAG];
+  }
+});
+
+test("school proctoring: where the learner's active policy permits it, the linked teacher and the assigned admin proctor; withdrawing it refuses the next write (O25)", { skip: SKIP }, async () => {
+  // The owner's chapter call materializes the learner's active policy.
+  await chapter(bearer("parent"));
+  await setSchoolProctoring(learnerId, "permitted");
+  try {
+    for (const name of ["linkedTeacher", "classroomTeacher", "schoolAdmin"]) {
+      const before = aiBodies.length;
+      const res = await chapter(bearer(name));
+      assert.equal(res.statusCode, 502, `${name}: ${res.body}`);
+      assert.equal(aiBodies.length, before + 1, `${name} proctors`);
+    }
+    // A caregiver or therapist is never a proctor, and a district admin is never anyone here.
+    assertCapabilityDenied(await chapter(bearer("caregiverProgress")), "input_only_contributor", "caregiver");
+    assertCapabilityDenied(await chapter(bearer("therapistGranted")), "input_only_contributor", "therapist");
+    assertStatusNotAvailable(await chapter(bearer("districtAdmin")), "district admin");
+  } finally {
+    await setSchoolProctoring(learnerId, "not_permitted");
+  }
+  assertCapabilityDenied(await chapter(bearer("linkedTeacher")), "input_only_contributor", "teacher after withdrawal");
+  assertCapabilityDenied(await chapter(bearer("schoolAdmin")), "school_proctoring_not_permitted", "admin after withdrawal");
+});
+
+test("flag ON: complete records who sent the results — the learner's own session, or adult-mediated under a guardian (O25)", { skip: SKIP }, async () => {
+  process.env[FLAG] = "true";
+  try {
+    const expected: Record<string, { capability: string | null; performance: string | null }> = {
+      learner: { capability: "learner_self", performance: "learner_session" },
+      parent: { capability: "guardian_facilitator", performance: "adult_mediated" },
+      coParentSeat: { capability: "guardian_facilitator", performance: "adult_mediated" },
+      coParentGrant: { capability: "guardian_facilitator", performance: "adult_mediated" },
+      platformAdmin: { capability: "platform_support", performance: "adult_mediated" },
+    };
+    for (const [name, want] of Object.entries(expected)) {
+      const res = await complete(bearer(name));
+      assert.equal(res.statusCode, 200, `${name}: ${res.body}`);
+      const metadata = await attemptMetadata(res.json().assessmentId);
+      assert.equal(metadata?.submittedBy?.capability, want.capability, name);
+      assert.equal(metadata?.submittedBy?.performance, want.performance, name);
+      assert.match(String(metadata?.submittedBy?.actorId), /^[0-9a-f-]{36}$/, `${name} actor`);
+    }
+    const svc = await complete(service());
+    assert.equal(svc.statusCode, 200, svc.body);
+    assert.equal((await attemptMetadata(svc.json().assessmentId))?.submittedBy, null, "SERVICE holds no learner capability");
+  } finally {
+    delete process.env[FLAG];
+  }
 });
 
 test("flag ON: complete, the legacy baseline GET and generate-baseline refuse the same callers and write nothing", { skip: SKIP }, async () => {
@@ -518,7 +681,7 @@ test("flag ON: complete, the legacy baseline GET and generate-baseline refuse th
     const before = aiBodies.length;
     const attemptsBefore = await attemptCount();
     for (const name of DENIED) {
-      assertDenied(await complete(bearer(name)), `complete ${name}`);
+      assertStatusNotAvailable(await complete(bearer(name)), `complete ${name}`);
       assertDenied(await legacyBaseline(bearer(name)), `legacy ${name}`);
       assertDenied(await generate(bearer(name)), `generate ${name}`);
       // The hint may also be the learner's users.id: same learner, same refusal.

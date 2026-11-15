@@ -192,6 +192,38 @@ test("billing-svc reads a household coupon only behind the ladder flag (why a mi
   assert.ok(calls >= 5, "the household pricing call sites were found");
 });
 
+test("STRIPE_WEBHOOK_SECRET missing in production is P0, because billing-svc refuses to boot without it (P13)", () => {
+  const prod = without(completeProductionEnv(), "STRIPE_WEBHOOK_SECRET");
+  assert.deepEqual(p0Names(prod), ["STRIPE_WEBHOOK_SECRET"]);
+  assert.equal(p1Names(prod).includes("STRIPE_WEBHOOK_SECRET"), false);
+  // Without the secret key as well: still P0 (the boot contract lists both).
+  assert.deepEqual(
+    p0Names(without(completeProductionEnv(), "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET")),
+    ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
+  );
+  // Outside production the gap stays a P1 (unsigned events hit the sandbox seam).
+  const dev = { ...prod, NODE_ENV: "development" };
+  assert.equal(p0Names(dev).includes("STRIPE_WEBHOOK_SECRET"), false);
+  assert.equal(p1Names(dev).includes("STRIPE_WEBHOOK_SECRET"), true);
+
+  // The severity follows the service: the secret is a boot requirement.
+  const boot = source("services", "billing-svc", "src", "boot-env.ts");
+  assert.match(boot, /\{\s*name:\s*"STRIPE_WEBHOOK_SECRET",\s*kind:\s*"secret"\s*\}/, "boot-required");
+
+  const run = cli([], prod);
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /\[P0\] STRIPE_WEBHOOK_SECRET /);
+});
+
+test("the rollout checklist runs the preflight with the household discount flag loaded (P13)", () => {
+  const runbook = source("docs", "deploy", "stripe-live-mode.md");
+  assert.match(
+    runbook,
+    new RegExp(`${HOUSEHOLD_DISCOUNT_FLAG_ENV}=true node scripts/check-billing-env\\.mjs`),
+    "the cutover checklist runs the preflight as the ladder rollout will configure it",
+  );
+});
+
 test("RTDN_PUSH_TOKEN is optional: missing in production is P1, never P0", () => {
   const prod = without(completeProductionEnv(), "RTDN_PUSH_TOKEN");
   assert.deepEqual(p0Names(prod), []);

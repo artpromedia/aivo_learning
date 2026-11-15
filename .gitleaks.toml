@@ -1,17 +1,161 @@
 title = "aivo-learning-enterprise-ready gitleaks"
 
-# Uses the gitleaks default ruleset (covers AWS, GCP, GitHub, Stripe, private keys, JWTs, etc.).
-# No custom rules needed; add [[rules]] here only to extend coverage.
+# Default ruleset of the PINNED gitleaks image (zricethezav/gitleaks v8.30.1
+# by digest in gitleaks.yml and security.yml): AWS, GCP, GitHub, Stripe,
+# private keys, JWTs, generic API keys, ... Without this `[extend]` block a
+# custom config loads NO rules at all (the file used to claim the default
+# ruleset and scanned with none). Add [[rules]] here only to extend coverage.
+[extend]
+useDefault = true
 
-[allowlist]
-description = "Files/paths that are safe by construction"
+# Every allowlist below is scoped to the rules it was triaged for
+# (`targetRules`), so a high-confidence rule (Stripe, AWS, private key, JWT,
+# GitHub, ...) is never silenced by a path pattern that was only reviewed for
+# generic-api-key's keyword matches. scripts/ci/__tests__/gitleaks-config.test.mjs
+# pins this shape. A finding outside these lists is a leak until proven
+# otherwise: fix the file; never widen a list without a reason on the line,
+# and never allowlist something that could be a live credential.
+#
+# Paths are matched against the scanned file path, which CI prefixes with the
+# mount point (/repo/...), hence `(^|/)` rather than `^`.
+#
+# Triage record (X1, 2026-11-15, v8.30.1 default rules on the committed tree):
+# 4,005 findings with no allowlist, 3,987 of them generic-api-key and 18 from
+# high-confidence rules. All 18 are fabricated test values (per-rule lists
+# below); the generic ones are identifiers, prose and test data in the paths
+# and shapes below.
+
+# ── generic-api-key ──────────────────────────────────────────────────────────
+# The generic rule fires on any `key` / `token` / `secret` / `password`
+# keyword followed by an entropic word, so identifiers and prose dominate.
+[[allowlists]]
+description = "generic-api-key: test sources, committed identifier data, and value shapes that are labels or public keys"
+targetRules = ["generic-api-key"]
 paths = [
-  '''(.*?)(test|spec|fixture|seed|demo)(.*?)''',
-  '''pnpm-lock\.yaml''',
-  '''.*\.dc\.html''',
+  # Test sources: a tests/test/__tests__/e2e directory, or a test file name.
+  '''(^|/)(__tests__|tests?|e2e)/''',
+  '''\.(test|spec)\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$''',
+  '''(^|/)test_[^/]+\.py$''',
+  # Lockfile integrity hashes and design-export HTML.
+  '''(^|/)pnpm-lock\.yaml$''',
+  '''\.dc\.html$''',
+  # Committed evidence / content data: "key", "fetchKey", "itemKey",
+  # "sourceKey" and "idempotencyKey" identifiers, plus artifact digests.
+  '''(^|/)docs/aivo-model-program/evidence/''',
+  '''(^|/)docs/learning-experience/task-support/''',
+  '''(^|/)packages/item-bank/data/''',
+  '''(^|/)ml/datasets/licensed-corpus/training_sources\.json$''',
+  '''(^|/)infra/runpod/deployments/''',
 ]
-# Demo creds intentionally shipped for the local stack (never real secrets).
 regexes = [
-  '''Demo123!''',
-  '''parent@demo\.aivo''',
+  # Demo credentials for the LOCAL stack only (packages/db seed-demo.ts, behind
+  # the demo-seed guard; scripts/dev-stack.sh, scripts/e2e-smoke.sh).
+  '''^Demo123!$''',
+  '''^parent@demo\.aivo$''',
+  # Clerk PUBLISHABLE keys (pk_test_/pk_live_) are public by design: they
+  # ship in every client bundle (apps/mobile/eas.json build profiles).
+  '''^pk_(test|live)_[A-Za-z0-9]+$''',
+  # Versioned storage-key / label constants: aivo.focus.schedule.v1,
+  # aivo.familyIep.engage.meetingQuestions.v1., aivo-comms-unsubscribe-v1.
+  '''^aivo[.-][A-Za-z0-9.-]*v\d+\.?$''',
+  # Curriculum / evidence item keys used as field values in source
+  # (sage.sent.compose-picture.k2-002, strengths.STR-01).
+  '''^(sage|nova|lingua|spark|atlas|chrono|harmony|muse|vigor|forge|compass|pixel|echo|cadence)\.[a-z0-9.-]+$''',
+  '''^(strengths|communication|routines)\.[A-Z]{3}-\d{2}$''',
+  # Code references and secret NAMES (not values).
+  '''^ctx\.[A-Za-z0-9_.]+$''',
+  '''^"?redis-password"?$''',
 ]
+
+# Prose and identifiers v8.30.1 reads as a generic key (they surfaced when the
+# default ruleset was turned on). Each entry is one file AND the exact matched
+# words, so the same file can still report a real value.
+[[allowlists]]
+description = "generic-api-key: a Maestro log label ('normalize-auth-state: final=signed-out')"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)apps/mobile/\.maestro/helpers/normalize-auth-state\.yaml$''']
+regexes = ['''^final=signed-out$''']
+
+[[allowlists]]
+description = "generic-api-key: a code comment ('Expired token, foreign/absent binding')"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)apps/web/src/lib/auth/session\.ts$''']
+regexes = ['''^foreign/absent$''']
+
+[[allowlists]]
+description = "generic-api-key: an API-doc table cell ('Missing key, duplicate/mismatched response scores')"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)docs/backend-dashboard-submission-review\.md$''']
+regexes = ['''^duplicate/mismatched$''']
+
+[[allowlists]]
+description = "generic-api-key: product prose ('artifact APIs, exposure/hint provenance')"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)docs/teaching-first/pixel\.md$''']
+regexes = ['''^exposure/hint$''']
+
+[[allowlists]]
+description = "generic-api-key: the keyword argument after max_new_tokens= (max_seconds=args.max_seconds)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)ml/scripts/run_full_evaluation\.py$''']
+regexes = ['''^max_seconds=args\.max_seconds$''']
+
+[[allowlists]]
+description = "generic-api-key: drizzle journal tags in a rehearsal script's expected list (0400_k_facilitator_observations)"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)scripts/migrations/staging-reconcile-rehearsal\.sh$''']
+regexes = ['''^0\d{3}_[a-z0-9_]+$''']
+
+# ── high-confidence rules: fabricated test values, file by file ──────────────
+# Each file below was read: the value is a placeholder shape (ascending
+# letters, a word, a short or truncated signature, a PEM header only) or a
+# fabricated fixture beside other fabricated values. A new file needs its own
+# reviewed entry.
+[[allowlists]]
+description = "stripe-access-token: fabricated sk_test_/sk_live_ fixtures for the key-shape checks (the boot-env sk_live_ values have the 24-character legacy body Stripe no longer issues, beside hex and whsec_ placeholders)"
+targetRules = ["stripe-access-token"]
+paths = [
+  '''(^|/)services/billing-svc/tests/boot-env\.test\.ts$''',
+  '''(^|/)services/billing-svc/tests/provider-inbox-quarantine\.postgres\.test\.ts$''',
+  '''(^|/)packages/observability/src/__tests__/role-context\.test\.ts$''',
+  '''(^|/)scripts/ops/tests/test_clerk_verify_instance\.py$''',
+]
+
+[[allowlists]]
+description = "jwt: hand-built test tokens (HS256 with a 'probe' or jwt.io sample subject, or RS256 headers with 16-character fake signatures)"
+targetRules = ["jwt"]
+paths = [
+  '''(^|/)e2e/tests/staging/canonical-host\.spec\.ts$''',
+  '''(^|/)scripts/__tests__/staging-fixture-controller\.test\.mjs$''',
+  '''(^|/)services/ai-svc/tests/test_self_hosted_workload_identity\.py$''',
+  '''(^|/)services/model-serving-svc/tests/test_operator_status_dtos\.py$''',
+]
+
+[[allowlists]]
+description = "aws-access-token: AKIA plus ascending letters, planted for the redaction tests"
+targetRules = ["aws-access-token"]
+paths = [
+  '''(^|/)ml/tests/test_orchestration_workflow\.py$''',
+  '''(^|/)services/model-serving-svc/tests/test_campaign_job_kinds\.py$''',
+]
+
+[[allowlists]]
+description = "private-key: a PEM header constant for the scanner tests, and a truncated 'MIIB…' placeholder"
+targetRules = ["private-key"]
+paths = [
+  '''(^|/)ml/tests/test_scanners\.py$''',
+  '''(^|/)apps/platform-admin/src/lib/__tests__/readiness\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "hashicorp-tf-password: the NAME of the Kubernetes secret key (redis-password), not a password"
+targetRules = ["hashicorp-tf-password"]
+condition = "AND"
+paths = ['''(^|/)infra/terraform/modules/redis/main\.tf$''']
+regexes = ['''^"?redis-password"?$''']

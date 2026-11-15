@@ -519,7 +519,9 @@ export const getTutorsHomeworkParentByParentIdSchema = {
     additionalProperties: true,
     properties: { parentId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  // 503: an audited support read could not append its audit row, so the
+  // homework is not returned (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const speechBuddySessionsSchema = {

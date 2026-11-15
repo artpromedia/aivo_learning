@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { fail, guard } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
-import { replaceContributor } from "@/server/services/assessment/baselineContributors";
+import { compositeAuditDetails, replaceContributor } from "@/server/services/assessment/baselineContributors";
 import { requireParentSagaContext, compositeResponse, clientIdempotencyKey } from "../../shared";
 
 export const runtime = "nodejs";
@@ -22,9 +22,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ learnerId: string; requirementId: string }> },
 ) {
-  return guard(async () => {
+  return guard(async ({ correlationId }) => {
     const { learnerId, requirementId } = await params;
-    const setup = await requireParentSagaContext(learnerId);
+    const setup = await requireParentSagaContext(learnerId, correlationId);
     if (setup instanceof NextResponse) return setup;
 
     const body = (await req.json().catch(() => null)) as { email?: string } | null;
@@ -49,7 +49,7 @@ export async function POST(
         action: "baseline_contributor_replaced",
         resource: `baseline-contributors/${learnerId}/${requirementId}`,
         subjectId: learnerId,
-        details: { partial: result.partial, failedLeg: result.failedLeg ?? null },
+        details: compositeAuditDetails(result, correlationId),
       });
     } catch {
       /* best-effort audit */

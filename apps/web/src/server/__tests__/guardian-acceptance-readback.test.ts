@@ -202,6 +202,52 @@ describe("assessment readback after a guardian accepts an invitation", () => {
     expect(await localLearner("readback-someone-elses-learner")).toBeUndefined();
   });
 
+  it("an acceptance proxied by this BFF closes the floor and the learner's window: the next read is 200 at once (O36)", async () => {
+    process.env.FAMILY_SVC_URL = FAMILY;
+    const parentId = "readback-parent-proxied-accept";
+    const acceptedId = "readback-proxied-accept-learner";
+    await signIn(parentId, "parent");
+    const own = { id: "readback-proxied-own-learner", name: "Own Learner" };
+    let roster: { id: string; name: string }[] = [own];
+    const ACCEPT_URL = `${FAMILY}/api/family/collaboration/accept-invite`;
+    const calls = stubFamily((url) =>
+      url === ACCEPT_URL
+        ? new Response(JSON.stringify({ accepted: [{ role: "parent", learnerId: acceptedId }] }), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          })
+        : rosterOf(roster),
+    );
+    const clock = freezeClock();
+
+    // The miss on the invited learner is answered with a roster that does not
+    // list it yet: that answer closes the learner's 60 s window AND the floor.
+    expect((await readAssessment(acceptedId)).status).toBe(403);
+    expect(calls).toHaveLength(1);
+
+    // The guardian accepts through this BFF's proxy, 1 ms later.
+    roster = [own, { id: acceptedId, name: "Accepted Learner" }];
+    clock.at(1);
+    const { POST: proxyPost } = await import("../../app/api/bff/[svc]/[...path]/route");
+    const accepted = await proxyPost(
+      new Request("http://localhost/api/bff/family/api/family/collaboration/accept-invite", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token: "synthetic-invite-token" }),
+      }),
+      { params: Promise.resolve({ svc: "family", path: ["api", "family", "collaboration", "accept-invite"] }) },
+    );
+    expect(accepted.status).toBe(200);
+    expect(calls.map((c) => c.url)).toEqual([rosterUrl(parentId), ACCEPT_URL]);
+
+    // Still inside both windows, the very next read asks family-svc and succeeds.
+    clock.at(2);
+    const after = await readAssessment(acceptedId);
+    expect(after.status).toBe(200);
+    expect(calls.map((c) => c.url)).toEqual([rosterUrl(parentId), ACCEPT_URL, rosterUrl(parentId)]);
+    expect((await localLearner(acceptedId))?.guardianIds).toEqual([parentId]);
+  });
+
   it("family-svc down at acceptance time fails closed, then recovers at the floor instead of 60s later", async () => {
     process.env.FAMILY_SVC_URL = FAMILY;
     const parentId = "readback-parent-outage";

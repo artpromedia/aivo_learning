@@ -270,6 +270,21 @@ async function proxy(req: Request, svc: string, segments: string[]): Promise<Res
     }
     await escalateSafetyRoute(safetyGate!.channel, learnerMessage!, learnerId);
   }
+  // O36: an invitation this user just accepted can add a learner to their
+  // family roster. Forget this instance's guardian-sync throttle for them so
+  // the next scope check asks family-svc instead of waiting out the 5 s floor
+  // or a 60 s per-learner window. Per instance only (see
+  // clearGuardianScopeSyncThrottle); never fails the relayed response.
+  if (session && upstream.ok && svc === "family" && req.method === "POST") {
+    try {
+      const sync = await import("@/server/services/family/guardian-scope-sync");
+      if (sync.isAcceptedInvitation(svc, req.method, segments, upstream.status, init.body as ArrayBuffer | undefined, body)) {
+        sync.clearGuardianScopeSyncThrottle(session.userId);
+      }
+    } catch {
+      /* the throttle then expires on its own schedule */
+    }
+  }
   const resHeaders = new Headers();
   const relayed = RATE_LIMIT_STATUSES.has(upstream.status) ? [...CACHE_HEADERS, ...RATE_LIMIT_HEADERS] : CACHE_HEADERS;
   for (const h of relayed) {

@@ -7181,7 +7181,7 @@
         "therapy": "थेरेपी"
       },
       "title": "सत्र",
-      "upcomingTitle": "आगामी सत्र"
+      "pastTitle": "पिछले सत्र"
     },
     "settings": {
       "accessibility": {

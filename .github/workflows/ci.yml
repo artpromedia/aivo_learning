@@ -91,6 +91,11 @@ jobs:
       - name: Verify tracked Dockerfile build contexts
         run: node scripts/ci/check-docker-build-context.mjs
 
+      # S23: the gate's own parser (COPY sources, flags, multi-stage) had a
+      # self-test that no workflow ran.
+      - name: Dockerfile build-context gate self-test
+        run: node --test scripts/ci/__tests__/check-docker-build-context.test.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
@@ -364,6 +369,8 @@ jobs:
             scripts/ci/__tests__/verify-candidate-evidence.test.mjs \
             scripts/ci/__tests__/production-mutation-graph.test.mjs \
             scripts/ci/__tests__/migrations-workflow-events.test.mjs \
+            scripts/ci/__tests__/journal-on-main.test.mjs \
+            scripts/__tests__/check-branch-protection.test.mjs \
             scripts/ci/__tests__/release-dag-seams.test.mjs \
             scripts/ci/__tests__/select-superseded-mobile-e2e-runs.test.mjs \
             scripts/ci/__tests__/backup-restore-drill-workflow.test.mjs \
@@ -390,6 +397,24 @@ jobs:
       # otherwise (CI run #2789 never started: migrations.yml's P01 job asked
       # for actions:read under ci.yml's contents:read). actionlint does not
       # model this; the checker walks every (nested) reusable-workflow edge.
+      # S23: actionlint over EVERY workflow (it ran only on two files, in
+      # launch-backend-completion.yml, so a changed workflow such as the
+      # staging fixture workflow was never linted). Same pinned release and
+      # checksum as that workflow; shellcheck / pyflakes stay off as there.
+      - name: actionlint (every workflow, pinned)
+        run: |
+          set -euo pipefail
+          actionlint_dir="$(mktemp -d "${RUNNER_TEMP}/actionlint.XXXXXX")"
+          trap 'rm -rf -- "$actionlint_dir"' EXIT
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$actionlint_dir/actionlint.tar.gz"
+          printf '%s  %s\n' \
+            '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' \
+            "$actionlint_dir/actionlint.tar.gz" | sha256sum --check --status
+          tar -xzf "$actionlint_dir/actionlint.tar.gz" -C "$actionlint_dir" actionlint
+          "$actionlint_dir/actionlint" -shellcheck= -pyflakes=
+
       - name: Reusable-workflow permission containment
         run: |
           node --test scripts/ci/__tests__/reusable-workflow-permissions.test.mjs
@@ -485,6 +510,30 @@ jobs:
             scripts/ci/__tests__/mobile-native-baseline.test.mjs \
             scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
             scripts/ci/__tests__/fixture-family.test.mjs
+
+      # X1: .gitleaks.toml loads the default ruleset, scopes every allowlist
+      # to the rules it was triaged for, and both gitleaks workflows run the
+      # same digest-pinned image. The canary scans run in gitleaks.yml with
+      # the pinned binary; here the shape checks run. Pure Node + python3.
+      - name: gitleaks config self-test
+        run: node --test scripts/ci/__tests__/gitleaks-config.test.mjs
+
+      # S23: docs/ci/run-ci-locally.md maps each check a session cannot run
+      # locally to the CI step that runs it; every row must name a real
+      # workflow / job / step and the required context that depends on it.
+      - name: CI check map self-test
+        run: node --test scripts/ci/__tests__/ci-check-map.test.mjs
+
+      # SEC-3 / X18: the credential matrix, the services' boot contracts
+      # (services/*/src/boot-env.ts) and the committed helm env must agree
+      # about production: a boot-required setting missing from the matrix, a
+      # matrix claim no contract backs, a required row with no recorded
+      # enforcement, or a non-secret boot requirement absent from
+      # values-{staging,production}.yaml fails here. Pure Node, no network.
+      - name: Credential matrix, boot contracts and helm env parity
+        run: |
+          node scripts/ci/boot-contract-parity.mjs
+          node --test scripts/ci/__tests__/boot-contract-parity.test.mjs
 
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
@@ -919,6 +968,8 @@ jobs:
   # ---------------------------------------------------------------------------
   db-certification-family:
     runs-on: ubuntu-latest
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
     # ~6 min of suites at the manifest's concurrency 3 measured locally on a
     # contended 4-CPU host (371 s; 358 s at concurrency 2); install + OCR
     # tools + migrate add ~5 min cold. The runner kills the whole suite
@@ -1001,6 +1052,8 @@ jobs:
 
   db-certification-iep:
     runs-on: ubuntu-latest
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
     # ~2.5 min of suites (files serialized: the C07 probes hold table locks)
     # measured locally, plus install + migrate. The runner kills at 25 min.
     timeout-minutes: 35
@@ -1085,8 +1138,10 @@ jobs:
   # as its database's owner, as it does in production.
   db-certification-web:
     runs-on: ubuntu-latest
-    # 18 cases in ~12 s of suites (serial) measured locally on a contended
-    # 4-CPU host; install dominates. The runner kills the suites at 15 min.
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # ~12 s of suites (serial) measured locally on a contended 4-CPU host
+    # when the leg was smaller; install dominates. The runner kills the suites at 15 min.
     timeout-minutes: 25
     services:
       postgres:
@@ -1154,12 +1209,13 @@ jobs:
   # owner, and none of its suites uses app_runtime).
   db-certification-learning:
     runs-on: ubuntu-latest
-    # 35 suites / 177 cases measured locally on a shared 4-CPU host: 304 s at
-    # the manifest's concurrency 3 (440 s at concurrency 2 under heavier
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # An earlier, smaller suite set took 304 s locally on a shared 4-CPU host
+    # at the manifest's concurrency 3 (440 s at concurrency 2 under heavier
     # contention). On a hosted runner each tsx file process is slower: the
-    # service's whole test script (76 files, 527 cases) took 982 s in
-    # billing-integration (CI 35904497320, job 107328878019), ~13 s per file,
-    # so these 35 files are expected to take ~8 min; setup + install +
+    # service's whole 76-file test script took 982 s in billing-integration
+    # (CI 35904497320, job 107328878019), ~13 s per file; setup + install +
     # migrate took ~4 min in the family leg of that run. The runner kills the
     # whole suite process tree at 25 min. CI 40388071842 (job 121801522185)
     # then hit 40 min with ZERO suite failures: the ffmpeg/fonts toolchain
@@ -1303,7 +1359,9 @@ jobs:
   # sandbox suites are named non-DB gates in the manifest, not certified here.
   db-certification-integration:
     runs-on: ubuntu-latest
-    # 12 suites / 79 cases in 30 s measured locally with files serialized;
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # An earlier, smaller suite set took 30 s locally with files serialized;
     # the whole 59-file vitest run took 53 s in billing-integration
     # (CI 35904497320, job 107328878019). Install dominates. The runner
     # kills the suites at 10 min.
@@ -1384,8 +1442,10 @@ jobs:
   # provisions its own database, so both run in this one leg.
   db-certification-assessment:
     runs-on: ubuntu-latest
-    # 29 suites / 179 cases in 72 s at the manifest's concurrency 3 measured
-    # locally on a shared 4-CPU host, plus ~33 s for the v2 bank import;
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # An earlier, smaller suite set took 72 s at the manifest's concurrency 3
+    # measured locally on a shared 4-CPU host, plus ~33 s for the v2 bank import;
     # install + migrate dominate. The runner kills the whole suite process
     # tree at 15 min.
     timeout-minutes: 30
@@ -1512,12 +1572,23 @@ jobs:
           status=0
           node scripts/ci/db-certification.mjs combine --expect-sha "${EXPECT_SHA}" \
             --out db-certification-attestation/db-certification-attestation.json "${files[@]}" || status=1
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave this judgement to combine
+          # alone. An empty verdict is refused too.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
+          seen=0
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" != "success" ]; then
               echo "::error title=db-certification leg::${job} => ${result}"
               status=1
             fi
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=db-certification leg::no leg results to judge"
+            status=1
+          fi
           exit "${status}"
 
       - name: Upload the combined attestation (stable name for the release verifier)
@@ -1565,14 +1636,25 @@ jobs:
         run: |
           set -euo pipefail
           echo "Leg results: ${RESULTS}"
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave the loop empty and this
+          # required context green without having judged a single leg.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
           fail=0
+          seen=0
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" = "success" ]; then
               continue
             fi
             echo "::error title=verify failed::${job} => ${result}"
             fail=1
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=verify failed::no leg results to judge"
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
           echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration and real-service-journeys all passed." >> "$GITHUB_STEP_SUMMARY"
 

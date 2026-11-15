@@ -798,6 +798,7 @@ const WRITE_REPLAY = {
   deviceProfile: "idempotent", // learner-profiles: cookie + audit line only; no fixture state
   setToValue: "idempotent", // PIN, language, subjects, grant permissions
   revokeGrant: "sequential-idempotent", // already REVOKED (409) / gone (404 "Grant not found") counts as done
+  archiveVersion: "sequential-idempotent", // a replay of a curriculum draft archive answers 409 (already ARCHIVED)
   teamInvite: "sequential-idempotent", // learner-team invite: idempotent for an existing active link
   familyCreateOrConsume: "pre-handler-429", // caregiver invite, invitation accept, team/invite removal
   lessonShellPrepare: "unsafe",
@@ -1429,6 +1430,23 @@ export function buildLiveApi(
           throw new Error(`teacher curriculum upload failed: HTTP ${r.status} ${describeUpstreamError(j)}`.trim());
         }
         return { documentId: j.document.id, parseJobId: typeof j.parseJobId === "string" ? j.parseJobId : null };
+      },
+      async archiveVersion(session, versionId) {
+        // The teacher's own archive (D13 prune of older fixture drafts). A
+        // replay after success answers 409 "Cannot archive a ARCHIVED version",
+        // which the caller reports rather than counts.
+        const r = await req(
+          "POST",
+          `/api/bff/family/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/archive`,
+          {},
+          session,
+          undefined,
+          WRITE_REPLAY.archiveVersion,
+        );
+        const j = r.json as { archived?: unknown } | null;
+        if (r.status !== 200 || j?.archived !== true) {
+          throw new Error(`teacher curriculum archive failed: HTTP ${r.status} ${describeUpstreamError(j)}`.trim());
+        }
       },
     },
     invites: {

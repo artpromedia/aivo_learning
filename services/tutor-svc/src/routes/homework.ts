@@ -3319,8 +3319,8 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             });
           }
         } catch {
-          // Not in the route's typed response map on purpose (the OpenAPI
-          // contract is unchanged); the status is the honest one.
+          // Listed in the route's response map (503, schemas.ts) and so in
+          // the generated tutor-svc OpenAPI document (T4).
           return (reply as FastifyReply).code(503).send({ error: "Audit trail unavailable" });
         }
       }

@@ -4,6 +4,7 @@ import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
 import {
   inviteAndRequire,
+  compositeAuditDetails,
   EVIDENCE_TYPE_FOR_ROLE,
   type ContributorRole,
 } from "@/server/services/assessment/baselineContributors";
@@ -24,9 +25,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * when one leg fails; both legs are idempotent so a retry never duplicates.
  */
 export async function POST(req: Request, { params }: { params: Promise<{ learnerId: string }> }) {
-  return guard(async () => {
+  return guard(async ({ correlationId }) => {
     const { learnerId } = await params;
-    const setup = await requireParentSagaContext(learnerId);
+    const setup = await requireParentSagaContext(learnerId, correlationId);
     if (setup instanceof NextResponse) return setup;
 
     const body = (await req.json().catch(() => null)) as {
@@ -74,8 +75,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ learner
         details: {
           role,
           required: body?.required !== false,
-          partial: result.partial,
-          failedLeg: result.failedLeg ?? null,
+          ...compositeAuditDetails(result, correlationId),
         },
       });
     } catch {

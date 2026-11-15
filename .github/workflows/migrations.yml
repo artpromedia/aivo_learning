@@ -63,6 +63,11 @@ on:
             backfill-journal-heal,
           ]
         required: true
+      allow_unmerged_journal:
+        description: "Staging only (H7): run migrate / backfill-journal[-heal] although this ref's packages/db journal has entries main lacks. Refused for production."
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   # One deploy-time migration per environment at a time; never cancel an
@@ -291,6 +296,7 @@ jobs:
       environment: staging
       action: ${{ inputs.action }}
       namespace: ${{ needs.plan.outputs.namespace }}
+      allow_unmerged_journal: ${{ inputs.allow_unmerged_journal }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}

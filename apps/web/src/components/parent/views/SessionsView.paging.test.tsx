@@ -112,6 +112,14 @@ const click = async (el: HTMLElement) => {
 };
 
 describe("parent Sessions view — older sessions control", () => {
+  it("heads the newest-first list of past sessions as past sessions, not upcoming ones (C1)", async () => {
+    listSessions.mockResolvedValueOnce(ok(range(0, 3)));
+    await render();
+    expect(M.pastTitle).toBe("Past sessions");
+    expect(document.body.textContent).toContain("Past sessions");
+    expect(document.body.textContent).not.toMatch(/upcoming sessions/i);
+  });
+
   it("asks for one row more than a page and shows no control with 20 or fewer rows", async () => {
     listSessions.mockResolvedValueOnce(ok(range(0, 20)));
     await render();

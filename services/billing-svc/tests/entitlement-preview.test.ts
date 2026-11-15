@@ -154,3 +154,24 @@ test("validation: outcome and proposal fields are checked with field issues", ()
   assert.equal(ok.outcome, "extend");
   assert.deepEqual(ok.proposed, { extendDays: 30 });
 });
+
+test("C3: a proposed plan change warns with what the plan-change route does, not the retired 'stored plan only' rule", async () => {
+  const p = computeEntitlementPreview({ rows: rows(), outcome: "revise", proposed: { planId: "pro" }, now: NOW });
+  const planWarnings = p.warnings.filter((w) => /plan change/.test(w));
+  assert.equal(planWarnings.length, 1);
+  const [w] = planWarnings;
+  assert.doesNotMatch(w, /stored plan only/);
+  assert.match(w, /provider_price_required/);
+  assert.match(w, /409/);
+  assert.match(w, /503/);
+  assert.match(w, /404/);
+  // The codes in the warning are the ones the route sends.
+  const { readFileSync } = await import("node:fs");
+  const seats = readFileSync(new URL("../src/routes/seats.ts", import.meta.url), "utf8");
+  for (const code of ["provider_price_required", "subscription_not_found", "provider_unconfigured"]) {
+    assert.ok(seats.includes(`"${code}"`), `routes/seats.ts still sends ${code}`);
+  }
+  // Same plan: no warning.
+  const same = computeEntitlementPreview({ rows: rows(), outcome: "revise", proposed: { planId: "enterprise" }, now: NOW });
+  assert.equal(same.warnings.some((x) => /plan change/.test(x)), false);
+});

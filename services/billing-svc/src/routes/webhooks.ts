@@ -3,6 +3,7 @@ import {
   actualPaidAt,
   invoiceIsSettled,
   invoiceOutcome,
+  recordedPaidAt,
   type InvoiceOutcome,
 } from "../domain/invoice-outcome.js";
 import { FastifyInstance } from "fastify";
@@ -53,6 +54,8 @@ import {
   recordFocusAddonAudit,
   isGrantingAddOnStatus,
   loadFocusAddonRowByIdentity,
+  addonInvoiceTransitionIsStale,
+  recordAddonInvoiceEvent,
 } from "../lib/focus-addons.js";
 import { reconcileLearnerAssignment } from "../lib/learner-assignments.js";
 import {
@@ -1258,6 +1261,27 @@ async function handleInvoiceUpsert(
       stripeSubscriptionId,
     );
     if (focusRow) {
+      if (paymentStatus === "finalized") return;
+      // O38: add-on invoices have no invoice mirror, so the paid-row guard
+      // below never sees them. Order them against the add-on row instead:
+      // a transition older than the last applied Stripe event (or a failure
+      // that ties with / follows the payment of the same invoice) is a late
+      // delivery, and applying it would put a paid-up add-on into retry.
+      if (
+        addonInvoiceTransitionIsStale(focusRow, {
+          outcome: paymentStatus,
+          invoiceId: invoice.id,
+          eventTime: eventCreated,
+        })
+      ) {
+        webhookEventsStale.increment(1, { type: eventType });
+        log.info("add-on invoice event ignored: older than the add-on's last applied event", {
+          eventType,
+          invoiceId: invoice.id,
+          eventCreated: eventCreated.toISOString(),
+        });
+        return;
+      }
       const nextStatus =
         paymentStatus === "payment_failed"
           ? "billing_retry"
@@ -1265,8 +1289,9 @@ async function handleInvoiceUpsert(
               (isGrantingAddOnStatus(focusRow.status) || focusRow.status === "billing_retry")
             ? "active"
             : null;
+      let applied = true;
       if (nextStatus && focusRow.status !== nextStatus) {
-        await applyFocusAddonState(db, {
+        const result = await applyFocusAddonState(db, {
           tenantId: focusRow.tenantId,
           learnerId: focusRow.learnerId,
           accountOwnerId: focusRow.accountOwnerId ?? null,
@@ -1279,12 +1304,25 @@ async function handleInvoiceUpsert(
           eventTime: eventCreated,
           eventPayload: { via: "invoice", invoiceId: invoice.id, paymentStatus },
         });
-        await recordFocusAddonAudit(db, {
-          eventType: "billing.focus.notification_applied",
-          tenantId: focusRow.tenantId,
-          userId: focusRow.accountOwnerId ?? null,
-          resourceId: stripeSubscriptionId,
-          details: { addOnId: focusRow.addOnId, status: nextStatus, invoiceId: invoice.id },
+        applied = result.applied;
+        if (applied) {
+          await recordFocusAddonAudit(db, {
+            eventType: "billing.focus.notification_applied",
+            tenantId: focusRow.tenantId,
+            userId: focusRow.accountOwnerId ?? null,
+            resourceId: stripeSubscriptionId,
+            details: { addOnId: focusRow.addOnId, status: nextStatus, invoiceId: invoice.id },
+          });
+        }
+      }
+      // A payment that confirms the current state is still the newest thing
+      // the add-on knows about its invoices: record it, so a failure
+      // delivered after it is recognised as older.
+      if (applied) {
+        await recordAddonInvoiceEvent(db, focusRow.id, {
+          at: eventCreated.toISOString(),
+          outcome: paymentStatus,
+          invoiceId: invoice.id,
         });
       }
       return;
@@ -1311,13 +1349,15 @@ async function handleInvoiceUpsert(
 
   const periodStart = unixToDate(invoice.period_start);
   const periodEnd = unixToDate(invoice.period_end);
-  // `paid_at` is Stripe's own payment time for a settled invoice, or
-  // nothing. It is never this process's clock: a replayed event would book
-  // the payment to the day of the replay.
+  // `paid_at` is Stripe's time for a settled invoice (recordedPaidAt): its
+  // status_transitions.paid_at, else a time already recorded on the paid
+  // row, else — for a payment — the event's own `event.created`. It is
+  // never this process's clock: a replayed event would book the payment to
+  // the day of the replay.
   const settled = invoiceIsSettled(invoice);
   const paidAt = settled ? actualPaidAt(invoice) : null;
   if (paymentStatus === "paid" && !paidAt) {
-    log.warn("paid invoice carries no status_transitions.paid_at — paid_at left unset", {
+    log.warn("paid invoice carries no status_transitions.paid_at — paid_at taken from event.created unless already recorded", {
       eventType,
       invoiceId: invoice.id,
     });
@@ -1344,7 +1384,7 @@ async function handleInvoiceUpsert(
       invoicePdf: invoice.invoice_pdf ?? null,
       periodStart,
       periodEnd,
-      paidAt,
+      paidAt: recordedPaidAt({ invoice, outcome: paymentStatus, eventCreated }),
       lastStripeEventAt: eventCreated,
     });
   } else {
@@ -1390,11 +1430,15 @@ async function handleInvoiceUpsert(
         // already PAID has one worth keeping: before the outcome rule, an
         // `invoice.finalized` stamped open invoices with the receiver's
         // clock, and that value must not be carried onto the paid row.
-        paidAt:
-          paidAt ??
-          (settled && existing[0].status === "paid"
-            ? ((existing[0].paidAt as Date | null) ?? null)
-            : null),
+        paidAt: recordedPaidAt({
+          invoice,
+          outcome: paymentStatus,
+          eventCreated,
+          previous: {
+            status: existing[0].status ?? null,
+            paidAt: (existing[0].paidAt as Date | null) ?? null,
+          },
+        }),
         lastStripeEventAt: eventCreated,
         updatedAt: new Date(),
       })

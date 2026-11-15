@@ -35,6 +35,16 @@ export function knownGradeBand(learner: PlacementSubject): string | null {
 }
 
 /**
+ * The grade band without a leading "Grade"/"Grades" label, for a sentence
+ * whose own label supplies it ("Grade {grade}"). The family-svc detail read
+ * answers `gradeBand: "Grade 4"`, which such a sentence printed as
+ * "Grade Grade 4". A band that is nothing but the label is kept as it is.
+ */
+export function gradeWithoutLabel(band: string): string {
+  return band.replace(/^(grades?\s+)+/i, "") || band;
+}
+
+/**
  * The age-and-grade wording for a learner whose age or grade band is not
  * known; null when both are, and the surface prints its own sentence.
  *
@@ -49,6 +59,6 @@ export function unknownPlacementText(tMeta: LearnerMetaTranslator, learner: Plac
   if (age !== null && grade !== null) return null;
   const parts = [age !== null ? tMeta("age", { age }) : tMeta("ageUnknown")];
   // The label supplies "Grade": a band that already carries it is not prefixed twice.
-  if (grade !== null) parts.push(tMeta("grade.single", { grade: grade.replace(/^(grades?\s+)+/i, "") || grade }));
+  if (grade !== null) parts.push(tMeta("grade.single", { grade: gradeWithoutLabel(grade) }));
   return parts.join(" · ");
 }

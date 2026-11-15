@@ -7145,7 +7145,7 @@
         "therapy": "治疗"
       },
       "title": "课程",
-      "upcomingTitle": "即将开始的课程"
+      "pastTitle": "过去的课程"
     },
     "settings": {
       "accessibility": {

@@ -47,6 +47,10 @@ import {
   type GoogleVerifier,
 } from "../src/lib/google.js";
 import type { AppleVerifier } from "../src/lib/apple.js";
+import {
+  ADDON_LAST_INVOICE_EVENT_KEY,
+  addonInvoiceTransitionIsStale,
+} from "../src/lib/focus-addons.js";
 import { makeDb, type FakeDb } from "./helpers/focus-fake-db.js";
 import { installEnrollmentPolicy } from "../src/lib/enrollment-qualification.js";
 
@@ -533,6 +537,155 @@ test("Stripe webhook projects add-on subscriptions onto the add-on domain, never
   assert.equal(db.rows(focusAddonSubscriptions)[0].status, "expired");
   assert.ok(
     db.rows(focusAddonEvents).some((e: any) => e.eventType === "focus.addon.deactivated"),
+  );
+});
+
+// O38: add-on invoices have no invoice mirror, so they are ordered against
+// the add-on row by Stripe's event.created (never the receiver's clock).
+async function stripeFocusAddon(created: number) {
+  const db = makeDb();
+  seedLearner(db);
+  await dispatchStripeEvent(
+    db,
+    {
+      id: "evt_o38_sub",
+      type: "customer.subscription.created",
+      created,
+      data: {
+        object: {
+          id: STRIPE_SUB,
+          status: "active",
+          customer: "cus_1",
+          cancel_at_period_end: false,
+          current_period_start: created - 60,
+          current_period_end: Math.floor(FUTURE().getTime() / 1000),
+          items: { data: [{ id: "si_1", price: { id: "price_focus_env_unset" } }] },
+          metadata: {
+            aivo_tenant_id: TENANT,
+            aivo_learner_id: LEARNER,
+            aivo_addon_id: "focus",
+            aivo_purchase_kind: "addon",
+            userId: USER,
+          },
+        },
+      },
+    } as any,
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+  return db;
+}
+
+function focusInvoiceEvent(
+  id: string,
+  type: "invoice.paid" | "invoice.payment_failed",
+  created: number,
+  invoiceId: string,
+) {
+  const object =
+    type === "invoice.paid"
+      ? { id: invoiceId, subscription: STRIPE_SUB, customer: "cus_1", status: "paid", paid: true }
+      : { id: invoiceId, subscription: STRIPE_SUB, customer: "cus_1", status: "open", paid: false };
+  return { id, type, created, data: { object } } as any;
+}
+
+test("O38: an older invoice.payment_failed delivered after invoice.paid leaves the add-on active", async () => {
+  const t0 = Math.floor(Date.now() / 1000);
+  const db = await stripeFocusAddon(t0);
+  // Renewal invoice: the first attempt failed at t0+10, the retry paid at
+  // t0+20. Stripe delivers the payment first.
+  await dispatchStripeEvent(db, focusInvoiceEvent("evt_paid", "invoice.paid", t0 + 20, "in_r1"), silentLog);
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+  await dispatchStripeEvent(
+    db,
+    focusInvoiceEvent("evt_fail", "invoice.payment_failed", t0 + 10, "in_r1"),
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+  assert.ok(!db.rows(focusAddonEvents).some((e: any) => e.status === "billing_retry"));
+});
+
+test("O38: invoice.payment_failed then a later invoice.paid (in order) → billing_retry then active", async () => {
+  const t0 = Math.floor(Date.now() / 1000);
+  const db = await stripeFocusAddon(t0);
+  await dispatchStripeEvent(
+    db,
+    focusInvoiceEvent("evt_fail", "invoice.payment_failed", t0 + 10, "in_r1"),
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "billing_retry");
+  await dispatchStripeEvent(db, focusInvoiceEvent("evt_paid", "invoice.paid", t0 + 20, "in_r1"), silentLog);
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+  // A failure on the NEXT renewal invoice, newer than the payment, still
+  // moves the add-on into retry.
+  await dispatchStripeEvent(
+    db,
+    focusInvoiceEvent("evt_fail2", "invoice.payment_failed", t0 + 30, "in_r2"),
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "billing_retry");
+});
+
+test("O38: a failure older than the last applied subscription event is ignored", async () => {
+  const t0 = Math.floor(Date.now() / 1000);
+  const db = await stripeFocusAddon(t0 + 50);
+  await dispatchStripeEvent(
+    db,
+    focusInvoiceEvent("evt_fail", "invoice.payment_failed", t0 + 10, "in_r1"),
+    silentLog,
+  );
+  assert.equal(db.rows(focusAddonSubscriptions)[0].status, "active");
+});
+
+test("O38: equal event.created — the payment wins the tie in either delivery order", async () => {
+  const t0 = Math.floor(Date.now() / 1000);
+  // Payment delivered first, failure stamped the same second: stays active.
+  const a = await stripeFocusAddon(t0);
+  await dispatchStripeEvent(a, focusInvoiceEvent("evt_paid", "invoice.paid", t0 + 20, "in_r1"), silentLog);
+  await dispatchStripeEvent(
+    a,
+    focusInvoiceEvent("evt_fail", "invoice.payment_failed", t0 + 20, "in_r1"),
+    silentLog,
+  );
+  assert.equal(a.rows(focusAddonSubscriptions)[0].status, "active");
+
+  // Failure delivered first, payment stamped the same second: active.
+  const b = await stripeFocusAddon(t0);
+  await dispatchStripeEvent(
+    b,
+    focusInvoiceEvent("evt_fail", "invoice.payment_failed", t0 + 20, "in_r1"),
+    silentLog,
+  );
+  assert.equal(b.rows(focusAddonSubscriptions)[0].status, "billing_retry");
+  await dispatchStripeEvent(b, focusInvoiceEvent("evt_paid", "invoice.paid", t0 + 20, "in_r1"), silentLog);
+  assert.equal(b.rows(focusAddonSubscriptions)[0].status, "active");
+});
+
+test("O38: addonInvoiceTransitionIsStale reads provider event times only", () => {
+  const paidAt = new Date("2026-11-01T00:00:20Z");
+  const row = {
+    lastStripeEventAt: new Date("2026-11-01T00:00:00Z"),
+    metadata: {
+      [ADDON_LAST_INVOICE_EVENT_KEY]: { at: paidAt.toISOString(), outcome: "paid", invoiceId: "in_a" },
+    },
+  };
+  const at = (s: number) => new Date(paidAt.getTime() + s * 1000);
+  const stale = (outcome: "paid" | "payment_failed", invoiceId: string, s: number) =>
+    addonInvoiceTransitionIsStale(row, { outcome, invoiceId, eventTime: at(s) });
+  assert.equal(stale("payment_failed", "in_b", -1), true);
+  assert.equal(stale("payment_failed", "in_b", 0), true);
+  assert.equal(stale("payment_failed", "in_b", 1), false);
+  // The invoice the row last saw paid never fails afterwards.
+  assert.equal(stale("payment_failed", "in_a", 5), true);
+  assert.equal(stale("paid", "in_a", 0), false);
+  assert.equal(stale("paid", "in_a", -1), true);
+  // No invoice record yet: only the subscription guard applies (ties pass).
+  assert.equal(
+    addonInvoiceTransitionIsStale(
+      { lastStripeEventAt: paidAt },
+      { outcome: "payment_failed", invoiceId: "in_a", eventTime: paidAt },
+    ),
+    false,
   );
 });
 

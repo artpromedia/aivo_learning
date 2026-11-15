@@ -269,16 +269,23 @@ export async function authorizeIepCanonicalRead(
   return { actor };
 }
 
+/** What `guard` hands the handler it wraps. */
+export interface GuardContext {
+  /** The id this request's response carries as `x-correlation-id`; join log lines and audit rows to it. */
+  correlationId: string;
+}
+
 /**
  * Wrap a handler with observability + error capture: generates a correlation id, times the call,
  * records request metrics, tags the response with `x-correlation-id`, and turns a thrown error into
- * a 500 Result (never an unhandled rejection).
+ * a 500 Result (never an unhandled rejection). The handler is given the correlation id, so what it
+ * logs or audits can be joined to the response the caller saw (C7).
  */
-export async function guard(fn: () => Promise<NextResponse>): Promise<NextResponse> {
+export async function guard(fn: (ctx: GuardContext) => Promise<NextResponse>): Promise<NextResponse> {
   const correlationId = newCorrelationId();
   const start = performance.now();
   try {
-    const res = await fn();
+    const res = await fn({ correlationId });
     recordRequest(res.status, performance.now() - start);
     res.headers.set("x-correlation-id", correlationId);
     return res;

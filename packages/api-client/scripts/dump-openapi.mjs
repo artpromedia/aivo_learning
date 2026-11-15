@@ -10,7 +10,7 @@
  * `scripts/dump-openapi.mjs` (referenced from `services/learning-svc/src/
  * index.ts`'s own doc comment) is the prior art this file follows, kept
  * here under this package (which this agent owns) rather than at the repo
- * root. `SERVICES` currently registers only `iep-svc`; onboarding another
+ * root. `SERVICES` lists every service whose document is generated; onboarding another
  * service is exactly the README's "Onboarding a new service" checklist —
  * export a `buildApp()`, register `@fastify/swagger`, add an entry below.
  *
@@ -27,6 +27,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 process.env.NODE_ENV = "test";
+// billing-svc registers its e2e test-helper routes only with
+// BILLING_TEST_MODE=1; they are not part of the client contract, and the
+// document must not depend on the caller's shell.
+delete process.env.BILLING_TEST_MODE;
 process.env.DATABASE_URL ??= "postgresql://stub:stub@127.0.0.1:5432/stub";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -64,6 +68,13 @@ const SERVICES = [
   {
     name: "tutor-svc",
     modulePath: path.join(REPO_ROOT, "services", "tutor-svc", "dist", "index.js"),
+  },
+  // T4: the committed billing-svc document was a 2026-08-31 snapshot no
+  // command reproduced, so the plan-change 404/409/503 refusals never
+  // reached it or src/billing-svc.ts.
+  {
+    name: "billing-svc",
+    modulePath: path.join(REPO_ROOT, "services", "billing-svc", "dist", "index.js"),
   },
 ];
 

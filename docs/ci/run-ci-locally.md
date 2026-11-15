@@ -190,7 +190,7 @@ remaining e2e jobs.
 
 ### Security tooling
 
-gitleaks (`docker run zricethezav/gitleaks:latest detect --no-git --source /repo -c /repo/.gitleaks.toml`),
+gitleaks (`docker run zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f detect --no-git --source /repo --redact -c /repo/.gitleaks.toml`, the digest both workflows pin),
 trivy 0.71.2 (`trivy fs --severity CRITICAL --ignore-unfixed --exit-code 1 .`
 and `trivy config`), kube-linter v0.7.1 on `infra/k8s`, actionlint,
 `zizmor==1.30.0 --persona regular`, syft. `pnpm ci:validate` already wraps
@@ -213,6 +213,43 @@ credentials, macOS for iOS), native EAS builds (`EXPO_TOKEN`), cosign signing
 (GitHub OIDC), agent-eval (`AGENT_EVAL_*` secrets), dependency-review and the
 `cross-platform-status` fan-in (GitHub API), infra-plan (Cloudflare), the
 image and translation workflows.
+
+## Where CI runs the checks a session could not (S23 map)
+
+The checks below need Docker, helm, kustomize, more memory, PostgreSQL 15 with
+pgBackRest, or the Expo toolchain, so a work session often could not run them
+and could only say "CI runs it". This table names the step that does, and
+whether a required status context (`scripts/ci/check-branch-protection.mjs`)
+depends on its job, directly or through `needs`. `scripts/ci/__tests__/ci-check-map.test.mjs`
+(verify-static) fails when a row names a workflow, job or step that does not
+exist or when the last column is wrong, so this table cannot silently drift.
+Recorded 2026-11-15 (item S23).
+
+<!-- ci-check-map:start -->
+| check | workflow | job | step | required via |
+| --- | --- | --- | --- | --- |
+| `learning-migration-compatibility.integration.test.ts` (testcontainers, Docker on the runner; no skip path) | ci.yml | verify-test-shard | Test (workspace suites — shard ${{ matrix.shard }}) | verify |
+| the same suite again, beside a real Postgres 16 | ci.yml | infra-integration | packages/db suite vs real Postgres (RLS policies, audit chain) | not required |
+| identity-svc helm-render cases (`tests/web-origin-deployment.test.ts`; `helm` from the runner image) | ci.yml | verify-static | identity-svc canonical-origin render and boot contract | verify |
+| Dockerfile build-context probe | ci.yml | verify-static | Verify tracked Dockerfile build contexts | verify |
+| Dockerfile build-context gate self-test (added for S23) | ci.yml | verify-static | Dockerfile build-context gate self-test | verify |
+| admin-svc render gate | ci.yml | verify-static | admin-svc rendered-deployment gate | verify |
+| admin-svc render gate self-test | ci.yml | verify-static | admin-svc render gate self-test | verify |
+| guardrail-flag render gate | ci.yml | verify-static | ai-svc / tutor-svc guardrail-flag render gate | verify |
+| guardrail-flag render gate self-test | ci.yml | verify-static | guardrail-flag render gate self-test | verify |
+| `pnpm ci:k8s-validate` (renders the staging values, e.g. the `LOG_LEVEL` change) | ci.yml | model-plane-network-policy | Kubernetes deploy-target render + kubeconform (incl. model plane + gateway) | not required |
+| actionlint on every workflow, the staging fixture workflow included (added for S23) | ci.yml | verify-static | actionlint (every workflow, pinned) | verify |
+| `pnpm --filter @aivo/learning-svc coverage:matrix --check` | ci.yml | coverage-matrix | Re-measure the 14×K-12 coverage matrix against the committed baseline | not required |
+| whole-app web typecheck at an 8 GB heap (`turbo typecheck`, `NODE_OPTIONS=--max-old-space-size=8192`) | ci.yml | verify-static | Typecheck (incl. the frozen contract schemas) | verify |
+| full Metro export (`expo export --platform all`) | mobile.yml | validate | Bundle check (Metro export — proves the OTA payload builds) | validate |
+| pgBackRest restore suites (`pnpm backup:restore:test`, `AIVO_REQUIRE_RESTORE_DRILL_TESTS=1`) | ci.yml | release-gate | Backup restore-drill gates (C08 — safety, manifest pin, real restore incl. pgBackRest) | release-gate |
+<!-- ci-check-map:end -->
+
+Three of these run on every PR but block nothing: infra-integration,
+model-plane-network-policy (`ci:k8s-validate`) and coverage-matrix are not
+required contexts and no required job needs them, so a red run there does not
+stop a merge. Making them required is an open choice for the CI owner (add
+each to `verify`'s `needs`, or to the required contexts).
 
 ## A practical pre-push sequence
 

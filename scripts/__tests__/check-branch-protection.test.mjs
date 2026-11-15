@@ -25,6 +25,7 @@ import { runInNewContext } from "node:vm";
 
 import { REQUIRED_CONTEXTS } from "../ci/check-branch-protection.mjs";
 import { loadWorkflows } from "../ci/check-reusable-workflow-permissions.mjs";
+import { evaluate } from "../ci/__tests__/github-expression.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..", "..");
@@ -48,8 +49,22 @@ test("the required migration context always comes from the full reusable cycle",
   assert.equal(caller.needs, undefined);
   assert.equal(caller["continue-on-error"], undefined);
   const cycle = WORKFLOWS["migrations.yml"].jobs["migration-cycle"];
-  assert.equal(cycle.if, "github.event_name != 'workflow_dispatch'");
+  // Inside a called workflow `github.event_name` is the CALLER's event, so a
+  // hand-dispatched CI run reaches migrations.yml as `workflow_dispatch`; the
+  // empty operator `environment` input is what tells it apart from an
+  // operator's dispatch of migrations.yml (see the comment on the job).
+  assert.equal(cycle.if, "github.event_name != 'workflow_dispatch' || inputs.environment == ''");
   assert.equal(cycle["continue-on-error"], undefined);
+  const runsFor = (event_name, inputs = {}) => evaluate(cycle.if, { github: { event_name }, inputs });
+  for (const event of ["pull_request", "push", "merge_group", "schedule"]) {
+    assert.equal(runsFor(event), true, `the required context runs on ${event}`);
+  }
+  assert.equal(runsFor("workflow_dispatch"), true, "a hand-dispatched CI run (workflow_call, no operator inputs) still runs the full cycle");
+  for (const environment of ["staging", "production"]) {
+    for (const action of ["status", "migrate"]) {
+      assert.equal(runsFor("workflow_dispatch", { environment, action }), false, `an operator ${environment} ${action} dispatch skips the cycle`);
+    }
+  }
 });
 
 test("cross-platform status rejects missing PR Mobile runs but permits path-filtered pushes", async () => {

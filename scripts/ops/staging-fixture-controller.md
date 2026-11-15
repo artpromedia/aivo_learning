@@ -291,17 +291,37 @@ open, and judges only its own platform's.
   the note that the verb does not re-arm it. The curriculum shard's preflight
   selects the alias (`preflightAliasesForFlows`) and blocks on it.
 
-Each re-armed draft leaves one more document and (once its flow publishes or
-saves it) one more spent version in the fixture teacher's lists; the lists are
-newest-first, so the fresh drafts are always on top. Run titles are
-namespace-scoped, so two runs never share a draft — which also means every run's
-converge prepares a fresh set (up to six drafts).
+Run titles are namespace-scoped, so two runs never share a draft — which also
+means every run's converge prepares a fresh set (up to six drafts).
+
+**Pruning older drafts (D13).** After a re-arm, the same mutating verb holding
+the lease ARCHIVES the teacher's older generated fixture drafts through the
+teacher's own route (`POST …/teacher/curriculum/versions/:id/archive`, as the
+fixture teacher): a version whose title is `E2E <any namespace> curriculum
+<slot> <platform>`, whose status is `DRAFT`, `NEEDS_REVIEW` or `APPROVED`, that
+this run did not resolve, and whose `createdAt` is at least 24 hours old
+(`CURRICULUM_PRUNE_MIN_AGE_MS`: another run's lane may still adopt a younger
+one, and a lane cannot re-arm). A row with no readable `createdAt`, any
+`PUBLISHED` version (its archive would end live assignments — publication
+evidence) and the teacher's non-fixture work are never touched. An archive the
+route refuses is reported on the alias detail; it never fails the re-armed
+drafts. A converge that re-arms nothing prunes nothing.
+
+What still accumulates: archived rows remain rows (the versions list is capped
+at 100 newest-first and has no default status filter, so the fresh drafts stay
+on top), every re-arm still leaves one **document**, and every published fixture
+version stays. family-svc has no teacher route that deletes or archives a
+curriculum document, and archiving a published version would end its
+assignments, so neither is pruned. Removing them would need a family-svc
+teacher route that archives an uploaded document (hiding it from
+`GET …/teacher/curriculum/documents`) and a versions list that excludes
+`ARCHIVED` by default; both are product changes outside the controller.
 
 ## Verbs
 
 | verb | what it does | exit-code scope |
 | --- | --- | --- |
-| `provision` | Converge everything convergeable: parent register (409-tolerated) → verified login; learners **alpha + beta** created only when absent (canonical grade bands `g35`/`k2`, screened against the family-svc canonical feed); foreign-tenant family; learner PIN via the guardian PIN route; collaboration invite minted only when no unconsumed one is inside TTL; caregiver/therapist accounts, identity invite, quiz, homework, and lesson session via the **staging fixture routes** (needs `FIXTURE_AUTH_TOKEN`); caregiver-grant restriction; billing/resource reads. | any failed alias fails the run |
+| `provision` | Converge everything convergeable, each write under its lease (see "Every write names its lease" in the lease model): verified login, with a parent register (409-tolerated) only when sign-in fails; learners **alpha + beta** created only when absent (canonical grade bands `g35`/`k2`, screened against the family-svc canonical feed); foreign-tenant family; learner PIN via the guardian PIN route; collaboration invite minted only when no unconsumed one is inside TTL; caregiver/therapist accounts, identity invite, quiz, homework, and lesson session via the **staging fixture routes** (needs `FIXTURE_AUTH_TOKEN`); caregiver-grant restriction; billing/resource reads. | any failed alias fails the run |
 | `verify` | Read-only semantic health per the `verify:` blocks — **no mutations** (no registers, no creates, no fixture-route POSTs — those are converge WRITES, so the content fixture aliases report honestly that `verify` cannot converge them). Learner-PIN verification is a **config read** (`POST /api/auth/learner-profiles`, 409 `PIN_REQUIRED` = unset) — **never a sign-in attempt** (identity-svc's brute-force guard counts every attempt) and never a PIN write, for `learner.pin` and the `learner.baseline_handoff` learner alike. `notification.destination_rows` creates no row and fails explicitly; `learner.alpha.entry_check` is observed through the ordinary adaptive-domains read with no lease and no reset. `verify` takes no lease. A unit test arms a tripwire on every controller operation outside an allow-list of reads (every fixture route, every product-route write, the lease compare-and-set) and runs a full-contract `verify` against converged and drifted staging: it must record none. The allow-list also passes what is not fixture state: the session sign-ins `verify` cannot read without, and the run's own best-effort audit record (`POST /api/audit`). | any failed alias fails the run |
 | `reset` | Re-arm mutated content state: re-converge the quiz via `/api/__test__/quiz-fixture` (clears submissions), replace the homework assignment (`replaceExisting: true`), re-seed the lesson session, and write the subject selection back to the **exact** canonical set. | content aliases only |
 | `renew` | Re-lease per-suite tokens: the caregiver grant an EARLIER collaboration lease's acceptance produced is released first (bound through the accepted invitation's `grantId`; a grant that cannot be released fails the alias loudly and leaves the previous pending lease intact, because the next acceptance would answer `409 policy.denied_duplicate_grant`), then pending collaboration invitations are revoked and a **fresh** one is minted via the real parent product route; a fresh identity invite is minted via `/api/__test__/mint-invite` with `ttl = leases.inviteTtlMinutes`. Tokens are fingerprinted in the manifest and exported raw only via `--secrets-out`; the lease window is re-computed from now + `ttlMinutes`. | invite aliases only |
@@ -369,6 +389,45 @@ holds the exclusive `parent.notifications.read-state` lease. A mutating verb
 without it fails with `blocked: parent.notifications.read-state exclusive lease
 is required to create notification rows`; every other verb fails with `fresh
 notification rows require a converge WRITE` and creates nothing.
+
+**Every write names its lease (O33).** `ALIAS_WRITE_LEASES` in the controller
+core maps each alias that writes to the lease resource(s) that license it. A
+lease-governed verb (`provision`, `converge`, `reset`, `preflight`) makes a
+write for an alias only while none of its leases was refused AND it holds the
+resource that write names exclusively; a write site naming a resource the
+table does not list for its alias throws. So a converge whose leases are
+refused writes nothing at all (no account register, PIN, content route,
+invite, relationship or classroom), and a scoped run writes only what it
+holds — including a lane preflight's learner-readiness repair, which now needs
+`parent.roster` like every other roster write (the seeding converge, which
+holds every resource, repairs readiness before the lanes start). The
+baseline hand-off PIN is written only under
+`learner.baseline_handoff.baseline`, never on the verb alone. Two writes stand
+outside the table: the parent account's register, which now runs only when the
+parent cannot sign in (an absent account has no tenant any lane could hold),
+and `renew`, which takes no lease of its own (below). The tests prove a
+refused converge and provision make zero writes against converged, drifted and
+fresh staging, that every alias seen writing has a table entry (a new alias
+with a write and none fails), and that a converge holding everything except an
+alias's resources makes no write for that alias.
+
+**Shard-local invite work (S8).** A shard's `renew` rotates the collaboration
+invitation only while the store shows THIS lane (`--lane`, the same one its
+preflight used) holding a live `invite.collaboration` record; otherwise it
+fails the alias with `blocked: renew rotates the collaboration invitation only
+while lane … holds the invite.collaboration lease` and revokes nothing. A
+run with NO `--lane` never holds that lease: the web Playwright invitation
+lease (`e2e/utils/invitation-lease.ts`, `renew`/`cleanup --platform web`), a
+manual `renew` from the provision workflow, and the seed converge's failure
+cleanup. Such a run rotates or revokes only while no OTHER owner holds a live
+`invite.collaboration` record (an unheld pending invitation is no lane's, and
+every consuming shard mints its own under its lease), and otherwise fails the
+renew with `blocked: renew without a lane …` or leaves the invitations in
+place on cleanup. A lane-bound `cleanup` revokes pending collaboration
+invitations only when it finds its own live `invite.collaboration` record
+before releasing, so another lane's pending invitation stays in place. The identity invitation `renew` mints is
+addressed to a fresh derived address each time, so no lane can consume
+another's; it needs no lease.
 
 Two distinct leases:
 

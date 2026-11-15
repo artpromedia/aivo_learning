@@ -21,8 +21,9 @@ vi.mock("@/lib/api", () => ({
   updateLearner: (...a: unknown[]) => updateLearner(...a),
 }));
 const push = vi.fn();
+const refresh = vi.fn();
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, refresh }),
   useParams: () => ({ learnerId: "l-1" }),
 }));
 
@@ -76,6 +77,7 @@ const learner = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   push.mockReset();
+  refresh.mockReset();
   getLearner.mockReset();
   getLearner.mockResolvedValue(learner());
   getParentOnboardingContext.mockReset();
@@ -111,6 +113,28 @@ describe("child settings edit — date of birth and exact grade", () => {
       dateOfBirth: "2019-04-12",
     });
     expect(push).toHaveBeenCalledWith("/parent/learners/l-1");
+  });
+
+  it("prefills and saves the whole name, not the first name alone (C6)", async () => {
+    getLearner.mockResolvedValue(learner({ firstName: "Maya", lastName: "Okoro Diaz" }));
+    view = await renderWithIntl(<EditLearnerPage />);
+    expect((q("#edit-name") as HTMLInputElement).value).toBe("Maya Okoro Diaz");
+    await click(saveButton());
+    expect(updateLearner).toHaveBeenCalledWith("l-1", { name: "Maya Okoro Diaz", gradeLevel: "Grade 2" });
+  });
+
+  it("refreshes the server-rendered profile header after a save, and only after a save that landed (C6)", async () => {
+    view = await renderWithIntl(<EditLearnerPage />);
+    await click(saveButton());
+    expect(push).toHaveBeenCalledWith("/parent/learners/l-1");
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    view.unmount();
+    refresh.mockReset();
+    updateLearner.mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "offline" } });
+    view = await renderWithIntl(<EditLearnerPage />);
+    await click(saveButton());
+    expect(refresh).not.toHaveBeenCalled();
   });
 
   it("leaves the date out when the field was not touched", async () => {

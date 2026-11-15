@@ -120,7 +120,7 @@ export function SessionsView() {
         />
       )}
 
-      <div className="mt-6 font-heading text-base font-bold text-ink">{t("upcomingTitle")}</div>
+      <div className="mt-6 font-heading text-base font-bold text-ink">{t("pastTitle")}</div>
 
       <div className="mt-3">
         {sessions.status === "loading" && <Loading label={tc("states.loading")} />}

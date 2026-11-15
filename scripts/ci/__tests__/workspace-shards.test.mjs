@@ -549,6 +549,74 @@ test("verify-test and verify-build are fail-closed fan-ins over every shard, and
   assert.equal(JOBS.verify.if, "${{ always() }}");
 });
 
+// T12: the three older fan-ins (ci.yml verify and db-certification,
+// security.yml security-gate) judged `needs` through `done < <(... | jq ...)`,
+// which stays green when jq fails. Each script is executed here against
+// success / failure / cancelled / skipped / empty / unparseable results.
+test("verify, db-certification and security-gate judge their legs fail closed, never through a process substitution", () => {
+  const SECURITY = loadWorkflow(".github/workflows/security.yml").jobs;
+  const stepOf = (job, re) => {
+    const step = (job?.steps ?? []).find((s) => re.test(s.name ?? ""));
+    assert.ok(step, `no step matching ${re}`);
+    return step;
+  };
+  const gates = [
+    { id: "verify", job: JOBS.verify, step: stepOf(JOBS.verify, /fail closed/) },
+    { id: "db-certification", job: JOBS["db-certification"], step: stepOf(JOBS["db-certification"], /^Combine and verify/) },
+    { id: "security-gate", job: SECURITY["security-gate"], step: stepOf(SECURITY["security-gate"], /fail closed/) },
+  ];
+  for (const { id, job, step } of gates) {
+    assert.equal(job.if, "${{ always() }}", `${id} must run even when a leg fails`);
+    assert.equal(step.env.RESULTS, "${{ toJson(needs) }}", `${id} reads every needs result`);
+    assert.doesNotMatch(step.run, /<\s*<\(/, `${id} must not judge legs through a process substitution`);
+    assert.match(step.run, /set -euo pipefail/, `${id} runs under set -e`);
+  }
+  if (spawnSync("bash", ["-c", "command -v jq"]).status !== 0) {
+    // The fan-ins run under jq on the runner; in CI the executed half must
+    // never be skipped silently.
+    assert.ok(!process.env.CI, "jq is missing: the fan-in scripts cannot be executed, and CI must execute them");
+    return;
+  }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "fan-in-"));
+  try {
+    // db-certification also runs `node .../db-certification.mjs combine`: a
+    // stub node isolates the needs judgement (exit 0) or proves combine still
+    // counts on its own (exit 1).
+    const shim = (code) => {
+      const dir = path.join(tmp, `node-${code}`);
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "node"), `#!/usr/bin/env bash\nexit ${code}\n`, { mode: 0o755 });
+      return dir;
+    };
+    const judge = (run, results, { event = "push", node = 0 } = {}) => {
+      const script = run.replaceAll("${{ github.event_name }}", event);
+      return spawnSync("bash", ["-c", script], {
+        cwd: tmp,
+        env: { ...process.env, PATH: `${shim(node)}:${process.env.PATH}`, RESULTS: results, EXPECT_SHA: "0".repeat(40), GITHUB_STEP_SUMMARY: path.join(tmp, "summary.md") },
+        encoding: "utf8",
+      }).status;
+    };
+    for (const { id, job, step } of gates) {
+      const ok = Object.fromEntries(needsOf(job).map((leg) => [leg, { result: "success" }]));
+      const last = needsOf(job).at(-1);
+      assert.equal(judge(step.run, JSON.stringify(ok)), 0, `${id}: every leg success passes`);
+      for (const bad of ["failure", "cancelled", "skipped"]) {
+        assert.equal(judge(step.run, JSON.stringify({ ...ok, [last]: { result: bad } })), 1, `${id}: a ${bad} leg fails the fan-in`);
+      }
+      assert.equal(judge(step.run, "{}"), 1, `${id}: no results at all fails the fan-in`);
+      assert.notEqual(judge(step.run, "not json"), 0, `${id}: unparseable results fail the fan-in`);
+      if (id === "db-certification") assert.equal(judge(step.run, JSON.stringify(ok), { node: 1 }), 1, "db-certification: a failed combine still fails");
+      if (id === "security-gate") {
+        const skippedReview = JSON.stringify({ ...ok, "dependency-review": { result: "skipped" } });
+        assert.equal(judge(step.run, skippedReview, { event: "push" }), 0, "security-gate: dependency-review may skip off-PR");
+        assert.equal(judge(step.run, skippedReview, { event: "pull_request" }), 1, "security-gate: dependency-review may not skip on a PR");
+      }
+    }
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("every turbo / Next cache in ci.yml has its own lineage (no two jobs save one key)", () => {
   const keys = [];
   for (const [id, job] of Object.entries(JOBS)) {
