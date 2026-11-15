@@ -1051,7 +1051,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_family_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_family_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1133,7 +1133,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_iep_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_iep_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1219,7 +1219,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_web_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_web_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1299,7 +1299,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_learning_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_learning_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1375,7 +1375,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_coverage_matrix"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_coverage_matrix"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1442,7 +1442,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_integration_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_integration_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1525,7 +1525,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_assessment_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_assessment_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1998,7 +1998,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_ci"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2201,7 +2201,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_ci"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2386,7 +2386,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_ci"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2557,7 +2557,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U agent_eval -d agent_eval"
+          --health-cmd "pg_isready -h 127.0.0.1 -U agent_eval -d agent_eval"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2758,7 +2758,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_infra_test_db"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_infra_test_db"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2927,7 +2927,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_admin_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_admin_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2987,7 +2987,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_journeys"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_journeys"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20

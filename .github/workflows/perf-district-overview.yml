@@ -58,7 +58,7 @@ jobs:
         # 64MB container default of shared memory.
         options: >-
           --shm-size=1gb
-          --health-cmd "pg_isready -U postgres -d aivo_perf"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_perf"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
