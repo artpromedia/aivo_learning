@@ -24,7 +24,7 @@
     "unknown": "Das konnten wir gerade nicht prüfen",
     "stale": "Diese Prüfung ist abgelaufen. Prüfen wir erneut",
     "loading": "Lektionen werden geprüft…",
-    "unauthorized": "Du darfst diese Lektionen nicht prüfen. Melde dich erneut an",
+    "unauthorized": "Wir konnten diese Lektionen gerade nicht für dich prüfen. Prüfe erneut, wähle einen anderen Tutor oder bitte einen Erwachsenen um Hilfe",
     "invalid": "Diese Prüfung konnten wir nicht bestätigen",
     "retry": "Erneut prüfen",
     "assignedGoal": "Dein zugewiesenes Lernziel bleibt gleich",

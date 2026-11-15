@@ -24,7 +24,7 @@
     "unknown": "We couldn't check this right now",
     "stale": "This check has expired. Let's check again",
     "loading": "Checking lessons…",
-    "unauthorized": "You don't have permission to check these lessons. Try signing in again",
+    "unauthorized": "We couldn't check these lessons for you. Check again, pick another tutor, or ask a grown-up for help",
     "invalid": "We couldn't verify this check",
     "retry": "Check again",
     "assignedGoal": "Your assigned goal stays the same",

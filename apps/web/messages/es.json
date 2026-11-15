@@ -24,7 +24,7 @@
     "unknown": "No pudimos comprobarlo ahora",
     "stale": "La comprobación caducó. Vamos a repetirla",
     "loading": "Comprobando las lecciones…",
-    "unauthorized": "No tienes permiso para consultar estas lecciones. Vuelve a iniciar sesión",
+    "unauthorized": "No pudimos comprobar estas lecciones para ti. Vuelve a comprobar, elige otro tutor o pide ayuda a una persona adulta",
     "invalid": "No pudimos verificar esta comprobación",
     "retry": "Volver a comprobar",
     "assignedGoal": "Tu meta asignada sigue siendo la misma",

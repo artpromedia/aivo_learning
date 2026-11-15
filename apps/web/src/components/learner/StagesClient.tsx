@@ -105,6 +105,9 @@ const INTENTS: { key: string; icon: LearnerUiIconName; tutorId: string }[] = [
   { key: "intentArt", icon: "palette", tutorId: "muse" },
 ];
 
+/** Page notices whose copy offers "check again" (tutorAvailability.*). */
+const RETRYABLE_NOTICES: ReadonlySet<string> = new Set(["unauthorized", "unavailable", "stale", "invalid"]);
+
 function relativeDay(iso?: string): string {
   const at = iso ? Date.parse(iso) : Number.NaN;
   if (Number.isNaN(at)) return "";
@@ -348,7 +351,27 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
         className="mx-auto flex max-w-[1120px] flex-col"
         style={{ padding: `${narrow ? 16 : 26}px ${narrow ? 16 : 26}px 90px`, gap: p.vars.gap }}
       >
-        {notice && <p role="status" aria-live="polite">{ta(notice)}</p>}
+        {notice && (
+          // Semantic state contract (doc 09): the notice names its state by
+          // id, so a journey waits on the state, never on the copy.
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p role="status" aria-live="polite" data-testid="tutors-availability-notice" data-state={notice}>
+              {ta(notice)}
+            </p>
+            {/* These states' copy offers "check again": it must be a control
+                the learner can actually press. */}
+            {RETRYABLE_NOTICES.has(notice) && (
+              <button
+                type="button"
+                data-testid="tutors-availability-retry"
+                onClick={() => availability.retry()}
+                className="min-h-12 px-4 font-extrabold focus-visible:outline"
+              >
+                {ta("retry")}
+              </button>
+            )}
+          </div>
+        )}
         {/* Header row: back, title, read aloud (W1 §7.3). */}
         <div className="flex items-center gap-3.5">
           <Link
@@ -907,7 +930,9 @@ export function TutorCard({
           fallback, never the emoji as identity. locked dims it. */}
       <TutorTileBox tutorKey={tutor.id} size={56} locked={locked} />
       <span className="min-w-0 flex-1">
-        <TutorAvailability result={availability} tutorKey={tutor.id} />
+        {/* A page-wide status (loading / unauthorized / unavailable) is said
+            once, in the page notice above; the tile keeps its state id. */}
+        <TutorAvailability result={availability} tutorKey={tutor.id} pageStatusCopy={false} />
         <span className="flex items-center gap-2">
           <span className="text-base font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
             {tutor.name}
