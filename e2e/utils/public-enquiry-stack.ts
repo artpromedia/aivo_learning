@@ -6,10 +6,21 @@ import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { allocatePorts } from "./ports";
-import type { PlaneAccount, PlaneRole } from "./plane-session";
+import { allocatePorts } from "./ports.ts";
+import type { PlaneAccount, PlaneRole } from "./plane-session.ts";
 
-const repoRoot = path.resolve(__dirname, "..", "..");
+/**
+ * The repository root. Playwright loads utils/ as CommonJS, where __dirname
+ * is set; node --test (utils/*.test.ts) loads it as an ES module, where it is
+ * not, so the module never reads it at load time and the unit tests pass a
+ * root of their own.
+ */
+function defaultRepoRoot(): string {
+  if (typeof __dirname !== "string") {
+    throw new Error("public-enquiry-stack: no __dirname in this module system; pass the repository root");
+  }
+  return path.resolve(__dirname, "..", "..");
+}
 
 export interface CrmDelivery {
   raw: string;
@@ -123,7 +134,10 @@ function signAccessToken(privateKeyPem: string, claims: Record<string, unknown>)
  */
 export const PRODUCTION_WEB_NODE_OPTIONS = "--max-old-space-size=2048";
 
-export function prebuiltWebDistDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
+export function prebuiltWebDistDir(
+  env: NodeJS.ProcessEnv = process.env,
+  repoRoot: string = defaultRepoRoot(),
+): string | undefined {
   const dir = env.E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR?.trim();
   if (!dir) {
     if (env.CI === "true") {
@@ -140,7 +154,22 @@ export function prebuiltWebDistDir(env: NodeJS.ProcessEnv = process.env): string
   return dir;
 }
 
+/**
+ * The Redis server the production web build needs. A production build's rate
+ * limiter fails closed without a shared store, so a build with no Redis URL
+ * is refused here instead of failing every enquiry later. The dev server
+ * needs none.
+ */
+export function webRedisUrlFor(webBuild: string | undefined, env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const url = env.E2E_PUBLIC_ENQUIRY_REDIS_URL?.trim();
+  if (webBuild && !url) {
+    throw new Error("E2E_PUBLIC_ENQUIRY_REDIS_URL must name a Redis server: the production web build's rate limiter fails closed without one. This journey never skips.");
+  }
+  return url || undefined;
+}
+
 export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
+  const repoRoot = defaultRepoRoot();
   const databaseUrl = process.env.E2E_PUBLIC_ENQUIRY_DATABASE_URL;
   if (!databaseUrl) {
     throw new Error("E2E_PUBLIC_ENQUIRY_DATABASE_URL must name a migrated, disposable local Postgres database; this journey never skips.");
@@ -155,11 +184,8 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
       throw new Error(`apps/${app} dependencies are missing; install the lockfile-pinned workspace before running this journey.`);
     }
   }
-  const webBuild = prebuiltWebDistDir();
-  const webRedisUrl = process.env.E2E_PUBLIC_ENQUIRY_REDIS_URL?.trim();
-  if (webBuild && !webRedisUrl) {
-    throw new Error("E2E_PUBLIC_ENQUIRY_REDIS_URL must name a Redis server: the production web build's rate limiter fails closed without one. This journey never skips.");
-  }
+  const webBuild = prebuiltWebDistDir(process.env, repoRoot);
+  const webRedisUrl = webRedisUrlFor(webBuild);
   const ports = await allocatePorts(["web", "platform", "comms", "admin"]);
   const webUrl = `http://127.0.0.1:${ports.web}`;
   const platformUrl = `http://127.0.0.1:${ports.platform}`;
