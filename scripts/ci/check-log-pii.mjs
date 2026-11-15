@@ -393,8 +393,6 @@ export const DEAD_LOGGER_BASELINE = {
   "services/recommendation-svc/src/routes/recommendations.ts": 2,
   "services/recommendation-svc/src/routes/support-cases.ts": 1,
   "services/recommendation-svc/src/server.ts": 8,
-  "services/reports-svc/src/routes/role-exports.ts": 4,
-  "services/reports-svc/src/server.ts": 2,
   "services/tutor-svc/src/index.ts": 3,
   "services/tutor-svc/src/lib/audit.ts": 1,
   "services/tutor-svc/src/lib/rai-gateway.ts": 1,

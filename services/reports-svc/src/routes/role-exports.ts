@@ -54,6 +54,7 @@ import { encodeRoleReportPdf } from "../runners/formats.js";
 import { putReportArtifact, readReportArtifact, sha256Hex } from "../lib/report-artifact-store.js";
 import { FamilyReadClient, SourceDeniedError, SourceUnavailableError } from "../role-exports/family-source.js";
 import { emitReportAudit } from "../audit.js";
+import { reportsRouteLog } from "../lib/route-log.js";
 
 type Db = any;
 type RunRow = typeof reportRuns.$inferSelect;
@@ -388,7 +389,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
         },
       });
     } catch (err) {
-      request.log?.error({ err: (err as Error)?.message }, "role export create unavailable");
+      reportsRouteLog.logger.error({ err }, "role export create unavailable");
       return unavailable(reply);
     }
     const snapshot = out.body as { requestDigest?: string; response?: unknown } | undefined;
@@ -419,7 +420,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
     try {
       await renderRoleExport(db, family, def, out.result, caller, now);
     } catch (err) {
-      request.log?.error({ err: (err as Error)?.message }, "role export render could not be recorded");
+      reportsRouteLog.logger.error({ err }, "role export render could not be recorded");
     }
     return reply.code(202).send(snapshot.response);
   });
@@ -447,7 +448,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
       }
       return { job: jobWire(row, now()), readAt: now().toISOString() };
     } catch (err) {
-      request.log?.error({ err: (err as Error)?.message }, "role export read unavailable");
+      reportsRouteLog.logger.error({ err }, "role export read unavailable");
       return unavailable(reply);
     }
   });
@@ -497,7 +498,7 @@ export function registerRoleExportRoutes(app: FastifyInstance, deps: RoleExportD
         expiresAt: expiresAt.toISOString(),
       };
     } catch (err) {
-      request.log?.error({ err: (err as Error)?.message }, "role export link unavailable");
+      reportsRouteLog.logger.error({ err }, "role export link unavailable");
       return unavailable(reply);
     }
   });
