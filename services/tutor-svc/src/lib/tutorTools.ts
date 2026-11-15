@@ -17,6 +17,7 @@
  * Network errors and non-2xx responses are surfaced as `ToolCallError`
  * so the caller can map them to a structured client response.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { TutorCapability, TutorDefinition } from "@aivo/tutor-sdk";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -29,7 +30,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 
 const AI_SVC_URL = requireUrl("AI_SVC_URL", "http://localhost:3005");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 export class ToolCallError extends Error {
   status: number;

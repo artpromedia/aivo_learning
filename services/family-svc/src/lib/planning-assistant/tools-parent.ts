@@ -14,6 +14,7 @@
  * (an item id, a date) — never invented content.
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, asc, eq, gte, inArray, lte } from "drizzle-orm";
 import {
   curriculumAssignments,
@@ -36,7 +37,7 @@ import { sanitizeSourceExcerpt } from "./source-sanitizer.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL || "http://localhost:3068";
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 const OPEN_STATES = [
   "CREATED",

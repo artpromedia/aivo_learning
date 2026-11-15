@@ -8,10 +8,10 @@
  * scratch pad can never move mastery down. event_id = scratch pad session
  * id keeps replays idempotent on the mastery side.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 const MASTERY_SVC_URL = process.env.MASTERY_SVC_URL ?? "http://localhost:3067";
 const INTERNAL_SERVICE_TOKEN =
-  process.env.INTERNAL_SERVICE_TOKEN ||
-  (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export interface ScratchPadMasteryInput {
   tenantId: string;

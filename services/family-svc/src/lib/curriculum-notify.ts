@@ -5,6 +5,7 @@
  * internal dispatch; the outbox row records sent/failed so delivery is
  * never silently lost. Minimal PII: learner first name + subject + kind.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, eq, sql } from "drizzle-orm";
 import { emailOutbox } from "@aivo/db";
 
@@ -13,8 +14,7 @@ const APP_URL = process.env.APP_URL || "http://localhost:3000";
 
 function internalKey(): string {
   return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+    internalSenderSecret("INTERNAL_SERVICE_KEY")
   );
 }
 

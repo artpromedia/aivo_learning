@@ -16,6 +16,7 @@ from typing import Any
 
 import httpx
 
+from .internal_secret import internal_sender_secret, is_deployed_environment
 from .log_redaction import content_digest
 
 logger = logging.getLogger("ai-svc.audit")
@@ -32,9 +33,10 @@ def _service_token() -> str:
     token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
     if token:
         return token
-    if os.environ.get("NODE_ENV") == "production" or os.environ.get("ENV") == "production":
+    # Production and staging never present the public dev token (X9).
+    if is_deployed_environment():
         return "\0PROD_TOKEN_NOT_CONFIGURED\0"
-    return "aivo-internal-dev-token"
+    return internal_sender_secret("INTERNAL_SERVICE_TOKEN")
 
 
 async def _get_client() -> httpx.AsyncClient:

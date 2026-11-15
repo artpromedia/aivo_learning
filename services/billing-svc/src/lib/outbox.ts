@@ -7,6 +7,7 @@
  * This decouples the request path from comms availability.
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, asc, eq, lte, sql } from "drizzle-orm";
 import { billingOutboxEvents } from "@aivo/db";
 
@@ -46,8 +47,7 @@ export type OutboxSender = (event: {
 export const commsSender: OutboxSender = async (event) => {
   const url = process.env.COMMS_SVC_URL ?? "http://comms-svc:3010";
   const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ??
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   const res = await fetch(`${url}/api/comms/internal/billing-notification`, {
     method: "POST",
     headers: {

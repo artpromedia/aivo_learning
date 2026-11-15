@@ -22,6 +22,8 @@ from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+from .internal_secret import internal_sender_secret
+
 logger = logging.getLogger("ai-svc.auth")
 
 IDENTITY_SVC_URL = os.environ.get("IDENTITY_SVC_URL", "http://localhost:3001")
@@ -473,9 +475,8 @@ def _internal_service_token() -> str | None:
     token = os.environ.get("INTERNAL_AI_TOKEN")
     if token:
         return token
-    if os.environ.get("NODE_ENV", "development") == "production":
-        return None
-    return "dev-tutor-svc-internal"
+    # Production and staging never accept the public dev default (X9).
+    return internal_sender_secret("INTERNAL_AI_TOKEN") or None
 
 
 def require_internal_service(

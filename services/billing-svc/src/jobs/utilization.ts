@@ -12,6 +12,7 @@
  * The HTTP fetch to identity-svc is injected so the aggregation core can be
  * unit-tested without a network or a database.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { eq } from "drizzle-orm";
 import { seatPools, seatAllocations } from "@aivo/db";
 import type { JobOutcome } from "@aivo/scheduling";
@@ -30,7 +31,7 @@ export type FetchActiveUsers = (poolTenantId: string) => Promise<ActiveUserCount
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const IDENTITY_URL = process.env.IDENTITY_SVC_URL || (IS_PROD ? "" : "http://localhost:3001");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 /**
  * Default identity-svc fetcher: GET active-user counts grouped by child

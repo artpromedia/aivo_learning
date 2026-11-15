@@ -39,6 +39,7 @@
  *   400 malformed body · 401 bad / missing internal key (before any query)
  *   503 the ledger could not be read (never a grant)
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { consents, learners, withTenantContext } from "@aivo/db";
@@ -82,8 +83,7 @@ export const internalTutorConsentVerifySchema = {
 
 function internalKeyAccepted(headerValue: unknown): boolean {
   const expectedKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   // Constant-time compare; an unset key never matches (SEC-2).
   return matchesLegacyInternalSecret(headerValue, expectedKey);
 }

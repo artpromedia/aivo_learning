@@ -27,6 +27,7 @@
  * publish or assign. Unit confidence is a deterministic estimate of parse
  * quality (structure completeness) — labeled as such, never an LLM claim.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createHash, randomUUID } from "node:crypto";
 import os from "node:os";
 import { and, asc, eq, isNull, lte, or, sql } from "drizzle-orm";
@@ -52,7 +53,7 @@ import { bridgeDocumentIntoWeeklyPlans } from "./weekly-plan-parse-bridge.js";
 import { dedupeStandardCodes, isFragmentOf } from "./objective-mapping.js";
 
 const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 const RETRY_BACKOFF_MS = [30_000, 5 * 60_000, 30 * 60_000];
 

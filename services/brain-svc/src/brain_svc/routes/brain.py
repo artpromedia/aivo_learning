@@ -22,6 +22,7 @@ from brain_svc.contracts.change_contract import (
     BrainProfileChangeRecord,
     change_requires_ack,
 )
+from brain_svc.internal_secret import internal_sender_secret
 from brain_svc.models.database import get_db
 from brain_svc.models.schemas import (
     BrainAmendRequest,
@@ -779,9 +780,7 @@ def _snapshot_fields(current, fields: list[str], overrides: dict | None = None) 
 
 
 def _internal_service_token() -> str:
-    return os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-    )
+    return internal_sender_secret("INTERNAL_SERVICE_TOKEN")
 
 
 def _signal_contribution_acknowledgement(

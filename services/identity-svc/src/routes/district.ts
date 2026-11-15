@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
   users,
@@ -126,7 +127,11 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const ASSESSMENT_SVC_URL = requireUrl("ASSESSMENT_SVC_URL", "http://localhost:3012");
 const COMMS_SVC_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3003");
-const DEV_INTERNAL_KEY = IS_PROD ? "" : "aivo-internal-dev-key";
+// The public dev key in local development only, never in production or staging (X9).
+const DEV_INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY", {
+  NODE_ENV: process.env.NODE_ENV,
+  ENV: process.env.ENV,
+});
 
 // Inc 41 (DIST-INVITE-001). District staff onboarding is invitation-based:
 // the admin issues a single-use, expiring invite; the invitee sets their own

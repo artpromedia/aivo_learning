@@ -21,6 +21,7 @@
  *     POST   /api/school/parents
  *     GET    /api/school/parents
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
   users,
@@ -124,8 +125,7 @@ async function emailParentInvite(opts: {
   inviteUrl: string;
 }): Promise<void> {
   const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   try {
     await fetch(`${COMMS_SVC_URL}/api/comms/internal/parent-invite`, {
       method: "POST",

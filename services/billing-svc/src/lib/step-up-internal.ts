@@ -14,6 +14,7 @@
  * enforcement in one place) and reported as `mode: "skipped"` so the
  * caller can record on the receipt that no grant was checked.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
 import type { StepUpScope } from "@aivo/security";
 
@@ -28,8 +29,7 @@ function identityUrl(): string {
 }
 function internalKey(): string {
   return (
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key")
+    internalSenderSecret("INTERNAL_SERVICE_KEY")
   );
 }
 

@@ -26,6 +26,7 @@
  * the one uniform `{ error, code }` body, identical for an unknown learner
  * id, so no read confirms that a learner exists.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
@@ -72,7 +73,7 @@ import {
 } from "../lib/learner-read-access.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 export const RECOMMEND_TIMEOUT_MS = 6000;
 
 /** brain-svc deterministic recommend endpoint for one learner (preview + BX08 proposer). */

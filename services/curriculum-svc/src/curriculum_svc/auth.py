@@ -61,6 +61,13 @@ def _is_production() -> bool:
     )
 
 
+def _is_deployed() -> bool:
+    """Production or staging (NODE_ENV or ENV): never accept the public dev token."""
+    return any(
+        (os.environ.get(name) or "").strip().lower() in ("production", "staging") for name in ("NODE_ENV", "ENV")
+    )
+
+
 def _service_token_configured() -> bool:
     return bool(os.environ.get("INTERNAL_SERVICE_TOKEN", ""))
 
@@ -107,8 +114,9 @@ def _expected_service_token() -> str:
     configured = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
     if configured:
         return configured
-    if _is_production():
-        # No token configured in production — fail closed. Return an
+    if _is_deployed():
+        # No token configured in production or staging — fail closed (X9:
+        # staging used to accept the public dev token). Return an
         # impossible-to-match sentinel so every comparison fails.
         return "\0PROD_TOKEN_NOT_CONFIGURED\0"
     return _DEV_FALLBACK_TOKEN

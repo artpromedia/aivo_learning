@@ -9,6 +9,7 @@
  * 503 { error: "persistence unavailable" } so production/staging can never
  * silently degrade to process-local state.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply } from "fastify";
 import {
   computeErrorBudget,
@@ -289,7 +290,7 @@ async function openAutoIncident(
         "content-type": "application/json",
         // Service-to-service: present platform role so RBAC permits the write.
         "x-actor-role": "platform_admin",
-        "x-service-token": process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token",
+        "x-service-token": internalSenderSecret("INTERNAL_SERVICE_TOKEN"),
       },
       body: JSON.stringify({
         title: alert.annotations?.summary ?? alert.labels.alertname ?? "Automated incident",

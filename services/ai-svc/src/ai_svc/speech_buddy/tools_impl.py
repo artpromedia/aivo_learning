@@ -15,6 +15,7 @@ from collections.abc import Iterable
 
 import httpx
 
+from ..internal_secret import is_deployed_environment
 from .types import AgeBand, SkillTag
 
 logger = logging.getLogger("ai-svc.speech_buddy.tools")
@@ -118,7 +119,7 @@ class DefaultToolset:
             self._internal_key = internal_key
         elif env_key:
             self._internal_key = env_key
-        elif os.environ.get("NODE_ENV") == "production":
+        elif is_deployed_environment():  # production or staging (X9)
             # Fail-closed: never silently fall back to the well-known dev
             # key when running in production.
             self._internal_key = ""

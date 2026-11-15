@@ -20,6 +20,8 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from brain_svc.internal_secret import internal_sender_secret
+
 logger = logging.getLogger("brain-svc.outbox")
 
 SERVICE_NAME = "brain-svc"
@@ -28,9 +30,7 @@ _DRAIN_LOCK_KEY = 0x6272_6169_6E5F_6F62  # "brain_ob"
 
 
 def _internal_service_token() -> str:
-    return os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-    )
+    return internal_sender_secret("INTERNAL_SERVICE_TOKEN")
 
 
 def enqueue_adaptive_event(

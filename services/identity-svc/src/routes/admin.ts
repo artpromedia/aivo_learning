@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
   users,
@@ -91,8 +92,7 @@ async function sendDistrictAdminInvite(input: {
   inviteUrl: string;
 }): Promise<{ inviteUrl?: string }> {
   const internalKey =
-    process.env.INTERNAL_SERVICE_KEY ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   const response = await fetch(`${COMMS_SVC_URL}/api/comms/internal/district-admin-invite`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-internal-key": internalKey },

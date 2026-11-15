@@ -25,6 +25,7 @@
  * provider errors never throw out of `transcribe()`. The route converts an
  * unavailable result into a retryable 503 without generating assessment data.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
 export interface AsrTranscript {
   text: string;
@@ -78,9 +79,6 @@ export const RETIRED_DIRECT_PROVIDERS = ["openai", "openai-whisper", "azure", "a
 export const RETIRED_DIRECT_PROVIDER_REASON = "direct_hosted_asr_removed_use_ai_svc";
 
 const IS_PROD = process.env.NODE_ENV === "production";
-
-/** Same dev fallback every other ai-svc caller uses outside production. */
-const DEV_INTERNAL_AI_TOKEN = "dev-tutor-svc-internal";
 
 class NullProvider implements AsrProvider {
   readonly name = "null";
@@ -196,7 +194,8 @@ let _instance: AsrProvider | null = null;
 function resolveInternalAiToken(): string {
   const configured = (process.env.INTERNAL_AI_TOKEN ?? "").trim();
   if (configured) return configured;
-  return IS_PROD ? "" : DEV_INTERNAL_AI_TOKEN;
+  // The public dev token in local development only, never production or staging (X9).
+  return internalSenderSecret("INTERNAL_AI_TOKEN", { NODE_ENV: process.env.NODE_ENV, ENV: process.env.ENV });
 }
 
 function resolveAiSvcUrl(): string {

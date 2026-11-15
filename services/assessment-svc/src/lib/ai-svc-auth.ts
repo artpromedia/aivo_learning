@@ -7,6 +7,7 @@
  * the callers. Production fails fast at import if the token is unset so a
  * misconfiguration surfaces at boot rather than as a 401 storm at first use.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 const IS_PROD = process.env.NODE_ENV === "production";
 
 if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
@@ -15,7 +16,7 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
   );
 }
 
-export const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+export const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 /** JSON headers plus the ai-svc internal-auth header. */
 export function aiSvcHeaders(extra?: Record<string, string>): Record<string, string> {

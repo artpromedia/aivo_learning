@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import {
   ACCOUNT_ROLE_FOR_INVITE,
   mayAutoAcceptInvite,
@@ -126,7 +127,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const COMMS_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3010");
 const APP_URL = requireUrl("APP_URL", "http://localhost:5000");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 // Best-effort dispatch of a "you're invited" email when a parent adds a
 // caregiver / co-parent / teacher / therapist. Failures are logged but

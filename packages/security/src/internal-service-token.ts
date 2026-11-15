@@ -17,7 +17,9 @@
  *   internalServiceToken()           the value a SENDER presents
  *   matchesInternalServiceToken(x)   a RECEIVER check — accepts any configured
  *                                    candidate (either env name; dev fallbacks
- *                                    only outside production)
+ *                                    only in local development)
+ *   internalSenderSecret(name)       the value a SENDER presents for one named
+ *                                    secret (dev fallback locally only)
  *   hasInternalServiceToken()        whether any candidate is configured (so a
  *                                    receiver can answer 503 "unconfigured" vs 401)
  *   matchesLegacyInternalSecret(x,e) a RECEIVER check for a route that accepts
@@ -30,11 +32,52 @@
  */
 import { timingSafeEqualAny, timingSafeEqualString } from "./timing-safe.js";
 
-/** Both legacy dev fallbacks are accepted off-prod so neither path regresses. */
+/** Both legacy dev fallbacks are accepted in local development so neither path regresses. */
 const DEV_FALLBACKS = ["aivo-internal-dev-token", "aivo-internal-dev-key"] as const;
 
+export type InternalSecretEnvSource = Record<string, string | undefined>;
+
+/**
+ * True in a deployed environment: NODE_ENV or ENV (trimmed, any case) is
+ * "production" or "staging", the boot-env contract's production-like set.
+ * Everything else is local development, where the PUBLIC dev fallbacks
+ * apply. A deployed service never sends or accepts them (deferred item X9:
+ * the old `NODE_ENV === "production"` guard sent the public dev token from
+ * staging, and some senders had no guard at all).
+ */
+export function isDeployedEnvironment(env: InternalSecretEnvSource = process.env): boolean {
+  const names = [env.NODE_ENV, env.ENV].map((v) => (v ?? "").trim().toLowerCase());
+  return names.includes("production") || names.includes("staging");
+}
+
 function isProd(): boolean {
-  return process.env.NODE_ENV === "production";
+  return isDeployedEnvironment(process.env);
+}
+
+/** The env names a sender reads, and the public dev value each falls back to locally. */
+const SENDER_DEV_FALLBACK = {
+  INTERNAL_SERVICE_TOKEN: DEV_FALLBACKS[0],
+  INTERNAL_SERVICE_KEY: DEV_FALLBACKS[1],
+  // ai-svc's internal bearer (tutor-svc, learning-svc, family-svc, ... -> ai-svc).
+  INTERNAL_AI_TOKEN: "dev-tutor-svc-internal",
+} as const;
+
+export type InternalSecretName = keyof typeof SENDER_DEV_FALLBACK;
+
+/**
+ * The value a SENDER presents for ONE named secret: the configured
+ * `env[name]`, else that name's public dev value in local development only,
+ * else "" (a deployed service with the secret unset presents nothing, so the
+ * receiver refuses the call; it never presents the public default). Use this
+ * in place of `process.env.X || "aivo-internal-dev-..."`.
+ */
+export function internalSenderSecret(
+  name: InternalSecretName,
+  env: InternalSecretEnvSource = process.env,
+): string {
+  const configured = env[name];
+  if (typeof configured === "string" && configured.length > 0) return configured;
+  return isDeployedEnvironment(env) ? "" : SENDER_DEV_FALLBACK[name];
 }
 
 /** Env-configured secrets (both names), in sender-precedence order. */
@@ -44,7 +87,7 @@ function configured(): string[] {
   );
 }
 
-/** Every value a receiver will accept. Dev fallbacks apply only outside production. */
+/** Every value a receiver will accept. Dev fallbacks apply only in local development. */
 export function internalServiceTokenCandidates(): string[] {
   const set = new Set<string>(configured());
   if (!isProd()) for (const d of DEV_FALLBACKS) set.add(d);
@@ -54,7 +97,8 @@ export function internalServiceTokenCandidates(): string[] {
 /**
  * The token a SENDER presents on `x-service-token` / `x-internal-key`. Prefers
  * `INTERNAL_SERVICE_TOKEN`, then `INTERNAL_SERVICE_KEY`, then the dev fallback
- * (empty in production so service-to-service auth fails closed when unconfigured).
+ * (empty in production and staging so service-to-service auth fails closed
+ * when unconfigured).
  */
 export function internalServiceToken(): string {
   return configured()[0] ?? (isProd() ? "" : DEV_FALLBACKS[0]);

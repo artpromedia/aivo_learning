@@ -9,12 +9,12 @@ from __future__ import annotations
 import hmac
 import json
 import logging
-import os
 from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..internal_secret import internal_sender_secret
 from ..log_redaction import content_digest
 from ..services.budget_caps import (
     BudgetExceeded,
@@ -26,9 +26,9 @@ from ..services.budget_caps import (
 from ..services.llm_gateway import generate_completion
 from ..vision.ocr_processor import process_ocr
 
-_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
-)
+# The public dev default in local development only; production and staging
+# refuse to boot without INTERNAL_AI_TOKEN (X9).
+_INTERNAL_TOKEN = internal_sender_secret("INTERNAL_AI_TOKEN") or None
 if _INTERNAL_TOKEN is None:
     raise RuntimeError("INTERNAL_AI_TOKEN must be set in production (shared with tutor-svc).")
 

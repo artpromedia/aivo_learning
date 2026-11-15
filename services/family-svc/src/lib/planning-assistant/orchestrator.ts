@@ -12,6 +12,7 @@
  * — defense in depth, not trust.
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createHash } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { and, eq, sql } from "drizzle-orm";
@@ -30,7 +31,7 @@ import "./tools-teacher.js";
 import "./tools-parent.js";
 
 const AI_SVC_URL = process.env.AI_SVC_URL || "http://localhost:3004";
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 export const MAX_TOOL_ROUNDTRIPS = 3;
 export const SESSION_TOKEN_LIMIT = 16_000;

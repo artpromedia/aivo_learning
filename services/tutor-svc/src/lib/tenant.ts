@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { eq } from "drizzle-orm";
 import { learners, users } from "@aivo/db";
@@ -31,9 +32,7 @@ declare module "fastify" {
  * for the full policy. Same Bearer/cookie/x-service-token rules apply.
  */
 export function registerAuthHook(app: FastifyInstance): void {
-  const expectedServiceToken =
-    INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  const expectedServiceToken = INTERNAL_SERVICE_TOKEN || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";

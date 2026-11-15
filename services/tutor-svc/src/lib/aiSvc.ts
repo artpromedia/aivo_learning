@@ -5,6 +5,7 @@
  * `x-internal-key` header is required and read from `INTERNAL_SERVICE_KEY`
  * (matches the comms-svc convention).
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -14,7 +15,7 @@ function requireUrl(name: string, devDefault: string): string {
   return devDefault;
 }
 const AI_SVC_URL = requireUrl("AI_SVC_URL", "http://localhost:3005");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 interface OwnerCtx {
   tenantId: string;

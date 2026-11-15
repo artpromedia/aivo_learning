@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { eq, and, desc } from "drizzle-orm";
 import { TUTORS } from "@aivo/brand";
@@ -107,7 +108,7 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
     "tutor-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
   );
 }
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 // ---- Sprint 05 adapter: subject-brain context ---------------------------
 const SUBJECT_BRAIN_SVC_URL = process.env.SUBJECT_BRAIN_SVC_URL ?? "http://localhost:3064";

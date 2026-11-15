@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { canonicalizeDistrictIdSync } from "./district-id-aliases.js";
 
 const US_STATE_FRAMEWORKS: Record<string, { framework: string; standards: string }> = {
@@ -1301,7 +1302,7 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
   if (opts.region) params.set("region", opts.region);
   if (opts.postalCode) params.set("postalCode", opts.postalCode);
   if (opts.districtId) params.set("districtId", opts.districtId);
-  const token = process.env.INTERNAL_SERVICE_TOKEN ?? "aivo-internal-dev-token";
+  const token = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
   try {
     const res = await fetch(
       `${CURRICULUM_SVC_URL}/api/curriculum/jurisdictions/resolve?${params.toString()}`,

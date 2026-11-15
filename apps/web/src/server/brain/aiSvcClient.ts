@@ -44,6 +44,7 @@
  * a hosted answer carries NO version hash at all — its only material would
  * be a vendor model id, of which the web never holds even a digest.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { randomUUID } from "node:crypto";
 
 export const BRAIN_GENERATE_SCHEMA_VERSION = "aivo.brain-generate.v1";
@@ -56,8 +57,6 @@ export const MAX_TIMEOUT_MS = 120_000;
 /** Closed purpose vocabulary — mirrors ai-svc routes/brain_generate.py PURPOSES. */
 export const BRAIN_PURPOSES = ["tutor_turn", "iep_draft", "iep_notice", "brain_generic"] as const;
 export type BrainPurpose = (typeof BRAIN_PURPOSES)[number];
-/** Non-production default shared with ai-svc's own dev default (routes/*.py). */
-const DEV_INTERNAL_AI_TOKEN = "dev-tutor-svc-internal";
 
 export type GenerationRoute = "self-hosted" | "hosted-fallback";
 export const FALLBACK_CLASSES = [
@@ -261,8 +260,12 @@ export function resolveAiSvcConfig(env: Record<string, string | undefined> = pro
   if (!baseUrl) return null;
   const token =
     (env.AI_SVC_TOKEN ?? "").trim() ||
-    (env.INTERNAL_AI_TOKEN ?? "").trim() ||
-    (env.NODE_ENV === "production" ? "" : DEV_INTERNAL_AI_TOKEN);
+    // ai-svc's public dev default only in local development, never production or staging (X9).
+    internalSenderSecret("INTERNAL_AI_TOKEN", {
+      NODE_ENV: env.NODE_ENV,
+      ENV: env.ENV,
+      INTERNAL_AI_TOKEN: (env.INTERNAL_AI_TOKEN ?? "").trim(),
+    });
   if (!token) return null;
   const rawFamily = (env.AI_SVC_BRAIN_MODEL_FAMILY ?? "").trim();
   let modelFamily: string | null = null;

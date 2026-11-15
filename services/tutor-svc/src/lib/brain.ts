@@ -19,6 +19,7 @@
  * "functioning_level_profile", {})`).
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createLogger } from "@aivo/observability";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -26,7 +27,7 @@ const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 const logger = createLogger("tutor-svc.brain-context");
 
 function serviceToken(): string {
-  return process.env.INTERNAL_SERVICE_TOKEN || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 function camelToSnake(name: string): string {

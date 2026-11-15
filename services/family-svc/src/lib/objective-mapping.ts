@@ -34,6 +34,7 @@
  * A teacher's own decision (mapped_by set, or source 'teacher') is never
  * overwritten by a later automatic pass.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, asc, eq, inArray, isNull, ne, notInArray, or } from "drizzle-orm";
 import {
   classrooms,
@@ -542,7 +543,7 @@ async function callMapObjectives(
   }
   // Read at call time so deployments (and tests) can point it elsewhere.
   const base = process.env.AI_SVC_URL || "http://localhost:3004";
-  const token = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+  const token = internalSenderSecret("INTERNAL_AI_TOKEN");
   let res: Response;
   try {
     res = await fetchImpl(`${base}/api/ai/curriculum/map-objectives`, {

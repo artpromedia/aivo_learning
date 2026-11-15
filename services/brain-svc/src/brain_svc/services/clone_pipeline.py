@@ -10,6 +10,7 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from brain_svc.internal_secret import internal_sender_secret
 from brain_svc.models.schemas import BrainCloneRequest
 
 LEARNING_SVC_URL = os.environ.get("LEARNING_SVC_URL", "http://localhost:3005")
@@ -574,9 +575,7 @@ def _seed_mastery_model(learner_id: str, tenant_id: str | None, discovery_result
     fire-and-forget — a clone never fails because mastery-svc is unreachable."""
     if not _mastery_model_enabled() or not discovery_results:
         return
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-        "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-    )
+    token = internal_sender_secret("INTERNAL_SERVICE_TOKEN")
     headers = {
         "x-internal-service": "brain-svc",
         "x-service-token": token,
@@ -775,9 +774,7 @@ def clone_brain(db: Session, request: BrainCloneRequest) -> dict:
 
     try:
         subjects = list(brain_data["mastery_levels"].keys())
-        internal_token = os.environ.get("INTERNAL_SERVICE_TOKEN") or (
-            "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-token"
-        )
+        internal_token = internal_sender_secret("INTERNAL_SERVICE_TOKEN")
         headers = {
             "x-internal-service": "brain-svc",
             "x-service-token": internal_token,

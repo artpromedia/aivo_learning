@@ -19,6 +19,7 @@
  * admin_audit_log. Idempotent: schools key on (tenant, name), teachers on
  * (tenant, email); a re-run updates in place.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 import crypto from "crypto";
 import { and, eq, isNull, sql } from "drizzle-orm";
@@ -57,7 +58,7 @@ async function sendTeacherInvite(opts: {
 }): Promise<boolean> {
   if (!COMMS_SVC_URL) return false;
   const internalKey =
-    process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+    internalSenderSecret("INTERNAL_SERVICE_KEY");
   try {
     const res = await fetch(`${COMMS_SVC_URL}/api/comms/internal/teacher-invite`, {
       method: "POST",

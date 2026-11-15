@@ -14,6 +14,7 @@ import {
   ACTIVE_ROLE_SPOOFING_EVENT,
   matchesLegacyInternalSecret,
   isServedApiDocsUrl,
+  internalSenderSecret,
 } from "@aivo/security";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
@@ -39,7 +40,7 @@ declare module "fastify" {
  */
 export function expectedInternalServiceToken(): string {
   const configured = process.env.INTERNAL_SERVICE_TOKEN || INTERNAL_SERVICE_TOKEN;
-  return configured || (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token");
+  return configured || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 /**

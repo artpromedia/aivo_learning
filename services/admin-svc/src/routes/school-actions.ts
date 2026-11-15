@@ -27,6 +27,7 @@
  * mutations. Platform operators enter only through audited impersonation,
  * whose token carries the customer role + tenant + impersonatedBy.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance } from "fastify";
 import { and, eq, gte, isNull, desc } from "drizzle-orm";
 import {
@@ -224,8 +225,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
       const commsUrl = process.env.COMMS_SVC_URL || (IS_PROD ? "" : "http://localhost:3010");
       const internalKey =
         process.env.INTERNAL_SERVICE_TOKEN ||
-        process.env.INTERNAL_SERVICE_KEY ||
-        (IS_PROD ? "" : "aivo-internal-dev-key");
+        internalSenderSecret("INTERNAL_SERVICE_KEY");
       if (!commsUrl || !internalKey) {
         return reply.code(503).send({ error: "comms_unconfigured" });
       }

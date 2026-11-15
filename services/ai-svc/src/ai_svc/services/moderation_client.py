@@ -20,12 +20,13 @@ from typing import Any
 
 import httpx
 
+from ..internal_secret import internal_sender_secret
+
 logger = logging.getLogger("ai-svc.moderation_client")
 
 ADMIN_SVC_URL = os.environ.get("ADMIN_SVC_URL", "http://localhost:3013")
-INTERNAL_KEY = os.environ.get("INTERNAL_SERVICE_KEY") or (
-    "" if os.environ.get("NODE_ENV") == "production" else "aivo-internal-dev-key"
-)
+# The public dev key in local development only, never production or staging (X9).
+INTERNAL_KEY = internal_sender_secret("INTERNAL_SERVICE_KEY")
 COMMS_SVC_URL = os.environ.get("COMMS_SVC_URL", "http://localhost:3010")
 # Local-only default; ``localhost`` can never be a deliverable address.
 LOCAL_ADMIN_ALERT_EMAIL = "safety@localhost"

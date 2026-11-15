@@ -19,13 +19,13 @@ from __future__ import annotations
 
 import hmac
 import logging
-import os
 from typing import Literal
 
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from ..internal_secret import internal_sender_secret
 from ..routing.errors import SelfHostedUnavailable
 from ..services import objective_skill_mapper as mapper
 from ..services.budget_caps import BudgetExceeded, quota_exhausted_envelope
@@ -33,9 +33,9 @@ from ..services.term_syllabus_parser import parse_term_syllabus
 
 logger = logging.getLogger("ai-svc.term_syllabus")
 
-_INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
-)
+# The public dev default in local development only; production and staging
+# refuse to boot without INTERNAL_AI_TOKEN (X9).
+_INTERNAL_TOKEN = internal_sender_secret("INTERNAL_AI_TOKEN") or None
 if _INTERNAL_TOKEN is None:
     raise RuntimeError("INTERNAL_AI_TOKEN must be set in production (shared with tutor-svc).")
 

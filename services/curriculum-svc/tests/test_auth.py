@@ -51,6 +51,21 @@ def test_wrong_service_token_is_rejected(monkeypatch):
     assert r.status_code == 401
 
 
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("NODE_ENV", "staging"), ("ENV", "staging"), ("NODE_ENV", "production"), ("ENV", "Production")],
+)
+def test_deployed_environment_refuses_the_public_dev_token(monkeypatch, name, value):
+    # X9: staging used to accept the public dev token when INTERNAL_SERVICE_TOKEN
+    # was unset (only NODE_ENV/ENV == "production" was checked).
+    monkeypatch.delenv("INTERNAL_SERVICE_TOKEN", raising=False)
+    monkeypatch.delenv("NODE_ENV", raising=False)
+    monkeypatch.delenv("ENV", raising=False)
+    monkeypatch.setenv(name, value)
+    r = _get_protected(**{"X-Service-Token": "aivo-internal-dev-token"})
+    assert r.status_code == 401
+
+
 def test_missing_credentials_is_rejected():
     r = client.get(_PROTECTED, params=_PROTECTED_PARAMS)
     assert r.status_code == 401

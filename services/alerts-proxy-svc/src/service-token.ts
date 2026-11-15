@@ -5,6 +5,7 @@
  * Lives in its own module (rather than index.ts) so route registrars can use
  * it without a circular import.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
 import { matchesLegacyInternalSecret } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
@@ -20,7 +21,7 @@ if (IS_PROD && !INTERNAL_SERVICE_TOKEN) {
   );
 }
 export const EXPECTED_SERVICE_TOKEN =
-  INTERNAL_SERVICE_TOKEN || (IS_PROD ? "" : "aivo-internal-dev-token");
+  INTERNAL_SERVICE_TOKEN || internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export function requireServiceToken(req: FastifyRequest): boolean {
   const presented = req.headers["x-service-token"];

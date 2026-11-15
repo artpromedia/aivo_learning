@@ -31,6 +31,7 @@ from typing import Any
 
 import httpx
 
+from ..internal_secret import is_deployed_environment
 from ..log_redaction import content_digest, hash_stable_id, redact_correlation_id
 from .types import AgeBand, SafetyFlag
 
@@ -116,7 +117,7 @@ class EventEmitter:
             self._internal_key = internal_key
         elif env_key:
             self._internal_key = env_key
-        elif os.environ.get("NODE_ENV") == "production":
+        elif is_deployed_environment():  # production or staging (X9)
             # Fail-closed: comms-svc will reject empty key, surfacing the
             # misconfiguration loudly instead of using a predictable dev key.
             self._internal_key = ""

@@ -13,11 +13,10 @@
  * production INTERNAL_SERVICE_TOKEN must be configured; absence fails closed
  * (503) to avoid silently permitting unauthenticated peers.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import { verifyJWT, type JWTPayload, matchesLegacyInternalSecret } from "@aivo/security";
 
-const IS_PROD = process.env.NODE_ENV === "production";
-const DEV_TOKEN = "aivo-internal-dev-token";
 
 /** Principal attached to the request after a successful auth check. Mirrors
  *  the `request.auth` shape used by tutor-svc / learning-svc / assessment-svc
@@ -32,10 +31,9 @@ declare module "fastify" {
   }
 }
 
+/** The configured token; the public dev token only in local development (never production or staging: X9). */
 function expectedServiceToken(): string {
-  const configured = process.env.INTERNAL_SERVICE_TOKEN ?? "";
-  if (configured) return configured;
-  return IS_PROD ? "" : DEV_TOKEN;
+  return internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 }
 
 function extractBearer(req: FastifyRequest): string | null {

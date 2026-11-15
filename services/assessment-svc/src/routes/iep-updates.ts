@@ -3,6 +3,7 @@
 // authored, AI-seeded narrative, parent-visible once sent), amendments to
 // finalised IEPs (parent must acknowledge), parent notification preferences,
 // and a merged-feed timeline for the parent IEP page.
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import {
   iepProfiles,
@@ -53,7 +54,7 @@ function requireUrl(name: string, devDefault: string): string {
 }
 const COMMS_URL = requireUrl("COMMS_SVC_URL", "http://localhost:3010");
 const APP_URL = requireUrl("APP_URL", "http://localhost:5000");
-const INTERNAL_KEY = process.env.INTERNAL_SERVICE_KEY || (IS_PROD ? "" : "aivo-internal-dev-key");
+const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 
 const NOTE_VISIBILITIES = ["parent", "team", "internal"] as const;
 type NoteVisibility = (typeof NOTE_VISIBILITIES)[number];

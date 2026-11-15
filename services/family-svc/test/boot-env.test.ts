@@ -13,6 +13,7 @@ describe("family-svc boot env contract", () => {
     assert.deepEqual(problems, [
       "DATABASE_URL is required but unset",
       "INTERNAL_SERVICE_KEY is required but unset",
+      "INTERNAL_SERVICE_TOKEN is required but unset",
     ]);
   });
 
@@ -21,6 +22,7 @@ describe("family-svc boot env contract", () => {
       env: {
         DATABASE_URL: "postgres://family:pw@db:5432/family",
         INTERNAL_SERVICE_KEY: "secret",
+        INTERNAL_SERVICE_TOKEN: "synthetic-family-internal-token-0123",
         RECOMMENDATION_SVC_URL: "not-a-url",
         SYLLABUS_S3_BUCKET: "Bad_Bucket_Name",
       } as NodeJS.ProcessEnv,

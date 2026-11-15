@@ -14,14 +14,14 @@
  * fall back to the legacy upload read, while the session row records the
  * degradation (never a silent blank).
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL ?? "http://localhost:3068";
 
 function serviceToken(): string {
   return (
-    process.env.INTERNAL_SERVICE_TOKEN ||
-    (process.env.NODE_ENV === "production" ? "" : "aivo-internal-dev-token")
+    internalSenderSecret("INTERNAL_SERVICE_TOKEN")
   );
 }
 

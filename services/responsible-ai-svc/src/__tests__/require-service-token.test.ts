@@ -78,6 +78,13 @@ describe("requireServiceToken", () => {
     }
   });
 
+  it("staging without a token is unavailable too: the public dev token is never a credential there (X9)", async () => {
+    const check = await guard({ NODE_ENV: "staging" });
+    for (const presented of [DEV_TOKEN, TOKEN, "", undefined]) {
+      expect(await check(presented), String(presented)).toBe(503);
+    }
+  });
+
   it("outside production the dev token still works, and only that exact value", async () => {
     const check = await guard({ NODE_ENV: "test" });
     expect(await check(DEV_TOKEN)).toBe(200);

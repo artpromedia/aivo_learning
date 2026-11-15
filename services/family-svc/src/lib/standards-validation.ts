@@ -37,6 +37,7 @@
  *     network or 5xx → the code stays `pending` (its mapping stays at most
  *     `proposed`) — never treated as valid, never as invalid.
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import {
   classrooms,
@@ -572,7 +573,7 @@ export async function validateVersionStandards(
 ): Promise<StandardsValidationOutcome> {
   const fetchImpl = opts.fetchImpl ?? globalThis.fetch;
   const baseUrl = opts.baseUrl ?? (process.env.CURRICULUM_SVC_URL || "http://localhost:3013");
-  const token = opts.token ?? (process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token");
+  const token = opts.token ?? (internalSenderSecret("INTERNAL_SERVICE_TOKEN"));
   const now = opts.now ?? new Date();
   const jur = await resolveVersionJurisdiction(db, input);
   const classBand = graphGradeBand(input.gradeLevel) ?? jur.scopeGrade;

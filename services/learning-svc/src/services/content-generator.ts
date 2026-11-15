@@ -1,3 +1,4 @@
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { TUTORS } from "@aivo/brand";
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -17,7 +18,7 @@ if (IS_PROD && !process.env.INTERNAL_AI_TOKEN) {
     "learning-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc).",
   );
 }
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || "dev-tutor-svc-internal";
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 
 export interface PersonalizedTopic {
   topic: string;

@@ -9,6 +9,7 @@
  * all rerun; publish/archive have no tool and never will.
  */
 
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   curriculumDocuments,
@@ -33,7 +34,7 @@ import { widerCalendarForClassroom } from "../holiday-calendar.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTEGRATION_SVC_URL = process.env.INTEGRATION_SVC_URL || "http://localhost:3068";
-const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "aivo-internal-dev-token";
+const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 const OPEN_STATES = [
   "CREATED",

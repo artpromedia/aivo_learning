@@ -17,13 +17,14 @@
  * deterministic/model-unavailable path instead of being persisted with a
  * fabricated identity (F07-B).
  */
+import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { ModelUnavailableError, type ModelClient } from "../domain/agent/orchestrator.js";
 import { modelTurnResultSchema } from "@aivo/iep-contracts/schema";
 import type { ModelTurnRequest, ModelTurnResult } from "@aivo/iep-contracts";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const AI_SVC_URL = process.env.AI_SVC_URL ?? "http://localhost:3004";
-const INTERNAL_AI_TOKEN = process.env.INTERNAL_AI_TOKEN || (IS_PROD ? "" : "dev-tutor-svc-internal");
+const INTERNAL_AI_TOKEN = internalSenderSecret("INTERNAL_AI_TOKEN");
 if (IS_PROD && !INTERNAL_AI_TOKEN) {
   throw new Error("iep-svc: INTERNAL_AI_TOKEN must be set in production (shared secret with ai-svc iep-agent routes).");
 }
