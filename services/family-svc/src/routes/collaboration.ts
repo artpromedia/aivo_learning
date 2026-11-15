@@ -111,6 +111,13 @@ import {
 
 const INVITE_TTL_HOURS = 72;
 
+/**
+ * The typed refusal for a caller whose account email is not verified. Same
+ * code as the access-invitation accept (access-grants.ts), which web and
+ * native already map to their "Verify your email first" state.
+ */
+const EMAIL_UNVERIFIED_CODE = "policy.denied_email_unverified";
+
 function hashInviteToken(raw: string): string {
   return crypto.createHash("sha256").update(raw).digest("hex");
 }
@@ -1559,11 +1566,16 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
 
       // SEC: only a caller who has VERIFIED control of this email may accept
-      // invitations addressed to it (see callerEmailVerified).
+      // invitations addressed to it (see callerEmailVerified). The code is the
+      // one the access-invitation accept sends for the same condition: without
+      // it a client can only read this 403 as a revoked invitation, and the
+      // web told an invitee who just had to verify their email that the
+      // invitation was no longer available.
       if (!(await callerEmailVerified(claims))) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before accepting invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before accepting invitations.",
+          code: EMAIL_UNVERIFIED_CODE,
+        });
       }
 
       // Optional single-use token from the emailed accept link. When present we
@@ -2246,9 +2258,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const userEmail = (claims.email || "").trim().toLowerCase();
       if (!userEmail) return reply.code(400).send({ error: "User email not found in token" });
       if (!(await callerEmailVerified(claims))) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before responding to invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before responding to invitations.",
+          code: EMAIL_UNVERIFIED_CODE,
+        });
       }
 
       const declineBody = (request.body ?? {}) as { token?: string; role?: string; learnerId?: string };
@@ -2509,9 +2522,10 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // Same verified-email gate as accept-invite: don't reveal pending
       // invitations to an unverified caller.
       if (!(await callerEmailVerified(claims))) {
-        return reply
-          .code(403)
-          .send({ error: "Verify your email address before viewing invitations." });
+        return reply.code(403).send({
+          error: "Verify your email address before viewing invitations.",
+          code: EMAIL_UNVERIFIED_CODE,
+        });
       }
 
       const now = new Date();
