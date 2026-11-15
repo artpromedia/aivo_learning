@@ -15,7 +15,9 @@
  * /api/district/admins/invites/:id (district-admins.ts), POST
  * /api/district/invitations/:id/revoke (district-invitations.ts), DELETE
  * /api/school/teachers/invites/:id (school.ts), DELETE
- * /api/district/staff/invites/:id (district.ts).
+ * /api/district/staff/invites/:id (district.ts). The platform revoke, POST
+ * /api/admin/district-invites/:id/revoke (admin.ts), keeps its 409 answer to
+ * a repeat; two concurrent ones still write one audit row.
  *
  * Skipped without DATABASE_URL.
  */
@@ -263,5 +265,85 @@ test("an accepted invite is still refused 400 and nothing is written", { skip: S
     const t = await trail(c, r, invite.id);
     assert.equal(t.revokedAt, null, r.name);
     assert.equal(t.admin, 0, r.name);
+  }
+});
+
+test("admin.ts: two concurrent platform revokes write one audit row; the loser answers 409 like a repeat", { skip: SKIP }, async () => {
+  const c = await ctx();
+  const Fastify = (await import("fastify")).default;
+  const { signJWT } = await import("@aivo/security");
+  const { registerAdminRoutes } = await import("../src/routes/admin.js");
+  const { and, eq } = await import("drizzle-orm");
+  // Both requests read the invite before either writes: every update of the
+  // invite waits (bounded) until two have arrived, so the race the guard
+  // closes happens on every run instead of by scheduling chance.
+  let arrived = 0;
+  let open: () => void = () => {};
+  const barrier = new Promise<void>((res) => {
+    open = res;
+    setTimeout(res, 2_000).unref();
+  });
+  const held = (builder: any): any =>
+    new Proxy(builder, {
+      get(t, p, r) {
+        const v = Reflect.get(t, p, r);
+        if (p === "then") {
+          return (ok: any, fail: any) => {
+            if (++arrived >= 2) open();
+            return barrier.then(() => v.call(t, ok, fail));
+          };
+        }
+        if (typeof v !== "function") return v;
+        return (...args: unknown[]) => {
+          const out = v.apply(t, args);
+          return out && typeof out === "object" ? held(out) : out;
+        };
+      },
+    });
+  const db = new Proxy(c.db, {
+    get(t, p, r) {
+      const v = Reflect.get(t, p, r);
+      if (p === "update") return (table: unknown) => (table === c.s.districtAdminInvites ? held(v.call(t, table)) : v.call(t, table));
+      return typeof v === "function" ? v.bind(t) : v;
+    },
+  });
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerAdminRoutes(app);
+  await app.ready();
+  try {
+    const [platformAdmin] = await c.db
+      .insert(c.s.users)
+      .values({ email: `revoke-pa-${c.stamp}@aivo.test`, name: "Pat Platform", role: "PLATFORM_ADMIN", passwordHash: "x" } as any)
+      .returning();
+    const authorization = `Bearer ${await signJWT({
+      sub: platformAdmin.id,
+      role: "PLATFORM_ADMIN",
+      email: platformAdmin.email,
+      name: platformAdmin.name,
+      tenantId: c.tenant.id,
+      token_use: "access",
+    } as any)}`;
+    const invite = await pendingInvite(c, "DISTRICT_ADMIN");
+    const post = () =>
+      app.inject({ method: "POST", url: `/api/admin/district-invites/${invite.id}/revoke`, headers: { authorization } });
+    const answers = await Promise.all([post(), post()]);
+    const codes = answers.map((a) => a.statusCode).sort();
+    assert.deepEqual(codes, [200, 409], answers.map((a) => a.body).join(" | "));
+    const loser = answers.find((a) => a.statusCode === 409)!;
+    assert.equal((loser.json() as any).error, "Invite already revoked");
+    const rows = await c.db
+      .select()
+      .from(c.s.adminAuditLog)
+      .where(and(eq(c.s.adminAuditLog.resourceId, invite.id), eq(c.s.adminAuditLog.action, "district_admin.invite_revoked")));
+    assert.equal(rows.length, 1, "one admin_audit_log row");
+    const [row] = await c.db.select().from(c.s.districtAdminInvites).where(eq(c.s.districtAdminInvites.id, invite.id));
+    const firstAt = (row.revokedAt as Date).getTime();
+    const again = await post();
+    assert.equal(again.statusCode, 409);
+    const [kept] = await c.db.select().from(c.s.districtAdminInvites).where(eq(c.s.districtAdminInvites.id, invite.id));
+    assert.equal((kept.revokedAt as Date).getTime(), firstAt, "the first revocation time is kept");
+  } finally {
+    await app.close();
   }
 });

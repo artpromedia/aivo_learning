@@ -1,6 +1,8 @@
 /**
  * One rule for every district_admin_invites revoke (parents.ts,
- * district-admins.ts, district-invitations.ts, school.ts, district.ts):
+ * district-admins.ts, district-invitations.ts, school.ts, district.ts; the
+ * platform revoke in admin.ts keeps its 409 answer to a repeat, and uses
+ * markInviteRevoked so the loser of a race answers that 409 too):
  * the first revoke sets revoked_at and writes the audit row; a repeat revoke
  * is a no-op that answers 200 { success: true, alreadyRevoked: true } and
  * writes nothing. The first revocation time is evidence, so it is never
