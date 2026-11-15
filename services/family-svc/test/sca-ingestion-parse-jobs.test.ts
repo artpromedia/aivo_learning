@@ -27,6 +27,11 @@ async function database() {
 // came due in the NEXT run and was parsed through that run's stub.
 const createdTenants: string[] = [];
 const storedKeys: string[] = [];
+// Tenants that stand in for another suite's (or a killed run's) rows: they
+// are cleaned up like the rest but never passed to the runner's scope.
+const foreignTenants = new Set<string>();
+/** The runner's claim scope: this suite's own tenants only. */
+const scope = () => ({ tenantIds: createdTenants.filter((t) => !foreignTenants.has(t)) });
 
 async function cleanup(db: any) {
   if (createdTenants.length === 0) return;
@@ -181,17 +186,17 @@ async function reload(db: any, docId: string) {
 }
 
 /**
- * Run the runner until THIS document's job is the one that ran (other suites' rows may be due).
- * The runner takes whichever job is due first, so a job another suite left pending in the shared
- * database goes through this suite's parser stub on the way. That traffic belongs to the other
- * document: it is dropped from the recorded calls, which then hold only what was sent for the
- * job under test.
+ * Run the runner until THIS document's job is the one that ran. The runner is scoped to this
+ * suite's tenants (T3), so a job another suite or a killed run left due in a shared or reused
+ * database is neither parsed through this suite's stub nor written to; among this suite's own
+ * jobs it takes whichever is due first, and that traffic is dropped from the recorded calls,
+ * which then hold only what was sent for the job under test.
  */
 async function runFor(db: any, jobId: string, now?: Date, opts?: any) {
   const { runOneParseJob } = await import("../src/lib/curriculum-parse.js");
   for (let i = 0; i < 50; i++) {
     const sentBefore = parserCalls.length;
-    const r = await runOneParseJob(db, now ?? new Date(), opts);
+    const r = await runOneParseJob(db, now ?? new Date(), { ...scope(), ...opts });
     if (!r.ran) return r;
     if (r.jobId === jobId) return r;
     parserCalls.length = sentBefore;
@@ -412,7 +417,7 @@ test("SG04: a worker that lost its lease mid-parse writes nothing; the new holde
     workerId: "pod-a",
     beforeCommit: async () => {
       await db.update(curriculumParseJobs).set({ leaseExpiresAt: new Date(Date.now() - 1000) }).where(eq(curriculumParseJobs.id, jobId!));
-      for (let i = 0; i < 50 && !(podB?.ran && podB.jobId === jobId); i++) podB = await runOneParseJob(db, new Date(), { workerId: "pod-b" });
+      for (let i = 0; i < 50 && !(podB?.ran && podB.jobId === jobId); i++) podB = await runOneParseJob(db, new Date(), { ...scope(), workerId: "pod-b" });
     },
   });
   assert.equal(podB.outcome, "succeeded");
@@ -478,6 +483,30 @@ test("SG04: a parser that never answers is cut off at the deadline and retried",
   } finally {
     delete process.env.CURRICULUM_PARSE_TIMEOUT_MS;
   }
+});
+
+test("T3: a job of a tenant outside the runner's scope stays untouched while the suite's own job runs", { skip: SKIP }, async () => {
+  const db = await database();
+  const { enqueueParseJob } = await import("../src/lib/curriculum-parse.js");
+  // Stands in for a job another suite or a killed run left due: enqueued
+  // first, so an unscoped runner would claim it before this suite's own.
+  const foreign = await makeDocument(db, { filename: "plan.txt", contentType: "text/plain", body: Buffer.from(SYLLABUS) });
+  foreignTenants.add(foreign.tenant.id);
+  const mine = await makeDocument(db, { filename: "plan.txt", contentType: "text/plain", body: Buffer.from(SYLLABUS) });
+  stubParser((text) => ok(parserAnswer(text)));
+  const theirs = await enqueueParseJob(db, { documentId: foreign.doc.id, tenantId: foreign.tenant.id, sha256: foreign.sha256, requestedBy: foreign.teacher.id });
+  const ours = await enqueueParseJob(db, { documentId: mine.doc.id, tenantId: mine.tenant.id, sha256: mine.sha256, requestedBy: mine.teacher.id });
+  const past = new Date(Date.now() - 60_000);
+  const { curriculumParseJobs } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  await db.update(curriculumParseJobs).set({ nextAttemptAt: past }).where(eq(curriculumParseJobs.id, theirs.jobId!));
+  const out = await runFor(db, ours.jobId!);
+  assert.equal(out.ran && out.outcome, "succeeded");
+  const other = await reload(db, foreign.doc.id);
+  assert.equal(other.jobs[0].status, "pending", "the foreign job was not claimed");
+  assert.equal(other.jobs[0].attempts, 0);
+  assert.equal(other.jobs[0].leaseOwner, null);
+  assert.deepEqual((await tree(db, foreign.doc.id)).versions, [], "and no draft was written for its document");
 });
 
 test("legacy rows: a filename-only extraction is unreadable; a filename-prefixed one is parsed without the filename", { skip: SKIP }, async () => {
