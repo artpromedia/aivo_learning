@@ -172,6 +172,48 @@ async function learnerQuizTeacherIds(
   });
 }
 
+/**
+ * Whether the acting learner's row exists in the caller's tenant. `learners`
+ * is row-level-secured, so the read runs in the caller's tenant context; a
+ * failed read is "no". resolveQuizActor refuses on it before it reads the
+ * quiz, and the learner quiz list returns nothing on it.
+ */
+async function learnerInCallerTenant(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: Pick<AuthUser, "tenantId" | "sub" | "role">,
+  learnerId: string,
+): Promise<boolean> {
+  const rows = await runScoped(db, claims, (tx) =>
+    tx
+      .select({ id: learners.id })
+      .from(learners)
+      .where(and(eq(learners.id, learnerId), eq(learners.tenantId, claims.tenantId)))
+      .limit(1),
+  ).catch(() => []);
+  return rows.length > 0;
+}
+
+/**
+ * The quizzes available to a learner of tenant `tenantId` whose teachers are
+ * `teacherIds` (learnerQuizTeacherIds): published, in that tenant, authored
+ * by one of those teachers. The ONE condition the learner quiz list selects
+ * by and resolveQuizActor (take, submit, own-submission read) admits by, so
+ * the list never shows a quiz the take refuses and the take never opens one
+ * the list would not show. The staging quiz fixture reports through it too.
+ *
+ * The tenant term matters: an ACCEPTED link can cross tenants (a family
+ * parent invites a teacher who registered in their own tenant) and the quiz
+ * builder stamps the AUTHOR's tenant, so such a teacher's quiz is another
+ * tenant's quiz for the learner. Callers must pass a non-empty set.
+ */
+export function learnerAvailableQuiz(tenantId: string, teacherIds: ReadonlySet<string>) {
+  return and(
+    eq(teacherQuizzes.tenantId, tenantId),
+    eq(teacherQuizzes.status, "published"),
+    inArray(teacherQuizzes.teacherUserId, [...teacherIds]),
+  );
+}
+
 const quizIdParams = { type: "object", required: ["id"], properties: { id: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
 const quizQuestionParams = { type: "object", required: ["quizId", "id"], properties: { quizId: { type: "string", format: "uuid" }, id: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
 const quizOnlyParams = { type: "object", required: ["quizId"], properties: { quizId: { type: "string", format: "uuid" } }, additionalProperties: false } as const;
@@ -744,18 +786,26 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
   // Discovery scope mirrors the relationships the submit endpoint authorizes
   // (verifyTeacherAccess + the classroom-roster path): a quiz is "mine" when
   // its author holds an ACCEPTED learner_teachers link to this learner OR runs
-  // a classroom the learner is actively enrolled in. LEARNER tokens only — a
-  // learner always acts as themself (claims.sub IS the learner id, exactly as
-  // the submit route resolves it), so no client-supplied learnerId is trusted.
-  // Fail closed: any other role gets 403; no links → empty list; drafts and
-  // archived quizzes are never listed.
+  // a classroom the learner is actively enrolled in, AND the quiz lives in my
+  // tenant (learnerAvailableQuiz, the condition the take admits by: a listed
+  // quiz always opens, and another tenant's quiz is never shown, not even its
+  // title). LEARNER tokens only — a learner always acts as themself
+  // (claims.sub IS the learner id, exactly as the submit route resolves it),
+  // so no client-supplied learnerId is trusted. Fail closed: any other role
+  // gets 403; no links → empty list; drafts and archived quizzes are never
+  // listed.
   app.get("/api/family/learner/quizzes", { schema: getLearnerQuizzesSchema }, async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
     if (claims.role !== "LEARNER") return reply.code(403).send({ error: "Learner access required" });
+    // Every refusal resolveQuizActor makes for a LEARNER is an empty list
+    // here: a token without a tenant, an unresolvable learner, a learner
+    // outside the token's tenant.
+    if (!isUuid(claims.tenantId)) return { quizzes: [] };
     // sub may be the learner's users.id (pin-login) — resolve the learners-row id.
     const learnerId = await resolveLearnerRowId(db, claims);
     if (!learnerId || !isUuid(learnerId)) return { quizzes: [] };
+    if (!(await learnerInCallerTenant(db, claims, learnerId))) return { quizzes: [] };
 
     const teacherIds = await learnerQuizTeacherIds(db, claims, learnerId);
     if (teacherIds.size === 0) return { quizzes: [] };
@@ -763,7 +813,7 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     const quizzes = await db
       .select()
       .from(teacherQuizzes)
-      .where(and(inArray(teacherQuizzes.teacherUserId, [...teacherIds]), eq(teacherQuizzes.status, "published")))
+      .where(learnerAvailableQuiz(claims.tenantId, teacherIds))
       .orderBy(desc(teacherQuizzes.createdAt));
     const ids = quizzes.map((q) => q.id);
     const qCount = new Map<string, number>();
@@ -882,30 +932,24 @@ export async function registerTeacherQuizRoutes(app: FastifyInstance) {
     // The learner must exist in the caller's tenant (RLS-scoped read). This
     // answers the same 404 as an unavailable quiz, but it is decided before
     // the quiz is read, so it says nothing about whether the quiz exists.
-    const actingLearnerId = learnerId;
-    const [learnerRow] = await runScoped(dbx, scopedClaims, (tx) =>
-      tx
-        .select({ id: learners.id })
-        .from(learners)
-        .where(and(eq(learners.id, actingLearnerId), eq(learners.tenantId, claims.tenantId)))
-        .limit(1),
-    ).catch(() => []);
-    if (!learnerRow) return notAvailable();
+    if (!(await learnerInCallerTenant(dbx, scopedClaims, learnerId))) return notAvailable();
+    // The ONE scope shared with the learner quiz list: the quiz author holds
+    // an ACCEPTED link to this learner or runs a classroom they are enrolled
+    // in. It is a fact about the learner, read before the quiz.
+    const assignedTeacherIds = await learnerQuizTeacherIds(dbx, scopedClaims, learnerId);
 
     // ── The QUIZ — every outcome from here on is the one 404. ──
-    if (!isUuid(quizId)) return notAvailable();
+    if (!isUuid(quizId) || assignedTeacherIds.size === 0) return notAvailable();
+    // Admitted by the very condition the list selects by (learnerAvailableQuiz):
+    // in the caller's tenant, published, authored by one of those teachers. A
+    // published quiz id alone is never authorization to take it, and an
+    // unassigned quiz is indistinguishable from one that does not exist.
     const [quiz] = await dbx
       .select()
       .from(teacherQuizzes)
-      .where(and(eq(teacherQuizzes.id, quizId), eq(teacherQuizzes.tenantId, claims.tenantId)))
+      .where(and(eq(teacherQuizzes.id, quizId), learnerAvailableQuiz(claims.tenantId, assignedTeacherIds)))
       .limit(1);
-    if (!quiz || quiz.status !== "published") return notAvailable();
-    // The ONE scope shared with the learner quiz list: the quiz author holds
-    // an ACCEPTED link to this learner or runs a classroom they are enrolled
-    // in. A published quiz id alone is never authorization to take it, and an
-    // unassigned quiz is indistinguishable from one that does not exist.
-    const assignedTeacherIds = await learnerQuizTeacherIds(dbx, scopedClaims, learnerId);
-    if (!assignedTeacherIds.has(quiz.teacherUserId)) return notAvailable();
+    if (!quiz) return notAvailable();
     return { ok: true, actor: { learnerId, quiz } };
   }
 
