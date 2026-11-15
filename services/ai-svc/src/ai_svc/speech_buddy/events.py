@@ -365,9 +365,13 @@ class EventEmitter:
                 headers={"x-internal-key": self._internal_key},
                 timeout=2.0,
             )
-            if r.status_code >= 500:
+            # X14: only a 2xx means comms-svc delivered or durably queued
+            # the flag. Every other answer (5xx, but also 401 from a key
+            # mismatch, 400, 404, 429, a redirect) used to drop a 4xx flag
+            # on the floor; it now lands in the local safety queue too.
+            if not 200 <= r.status_code < 300:
                 logger.error(
-                    "speech_buddy.safety.comms_5xx_queueing", extra={"status": r.status_code}
+                    "speech_buddy.safety.comms_non_2xx_queueing", extra={"status": r.status_code}
                 )
                 self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
         except Exception:
