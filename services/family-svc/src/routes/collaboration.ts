@@ -64,6 +64,7 @@ import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { acceptAccessInvitation } from "./access-grants.js";
+import { revokeTeamMemberRow } from "./learner-team.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
@@ -1191,26 +1192,19 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { memberType } = request.query as MemberTypeQuery;
 
-      if (memberType === "teacher") {
-        await db
-          .delete(learnerTeachers)
-          .where(and(eq(learnerTeachers.id, memberId), eq(learnerTeachers.learnerId, learnerId)));
-      } else if (memberType === "caregiver") {
-        await db
-          .delete(learnerCaregivers)
-          .where(
-            and(eq(learnerCaregivers.id, memberId), eq(learnerCaregivers.learnerId, learnerId)),
-          );
-      } else if (memberType === "therapist") {
-        await db
-          .delete(learnerTherapists)
-          .where(
-            and(eq(learnerTherapists.id, memberId), eq(learnerTherapists.learnerId, learnerId)),
-          );
-      } else {
+      if (memberType !== "teacher" && memberType !== "caregiver" && memberType !== "therapist") {
         return reply
           .code(400)
           .send({ error: "memberType query param required (teacher|caregiver|therapist)" });
+      }
+      // The same soft delete as the current removal route
+      // (DELETE /api/learners/:learnerId/team/members/:memberId). This route
+      // used to delete the row, which fails for a therapist whose row is
+      // referenced by recorded sessions, goals or note entries: the request
+      // answered 500 and the therapist kept access. A member id that matches
+      // no row of this type still answers "removed", as the delete did.
+      if (isUuid(memberId)) {
+        await scoped(claims, (tx) => revokeTeamMemberRow(tx, { learnerId, memberId, role: memberType }));
       }
 
       await emitFamilyAudit({
