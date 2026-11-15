@@ -122,7 +122,7 @@ async def _require_internal(
     if (
         x_internal_auth is None
         or _INTERNAL_TOKEN is None
-        or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN)
+        or not hmac.compare_digest(x_internal_auth.encode("utf-8"), _INTERNAL_TOKEN.encode("utf-8"))
     ):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 

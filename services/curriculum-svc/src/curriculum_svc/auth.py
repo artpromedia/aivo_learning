@@ -120,7 +120,9 @@ def require_service(
     """FastAPI ``Depends`` for service-to-service-only routes (``/internal/*``):
     a valid ``X-Service-Token`` or 401. A user JWT never authenticates here."""
     expected = _expected_service_token()
-    if x_service_token and expected and hmac.compare_digest(x_service_token, expected):
+    if x_service_token and expected and hmac.compare_digest(
+        x_service_token.encode("utf-8"), expected.encode("utf-8")
+    ):
         return Principal(mode="service", sub="internal-service", role="service", tenant_id=None)
     raise HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
@@ -137,7 +139,9 @@ def require_service_or_user(
     Returns a :class:`Principal` on success; raises HTTP 401 on failure.
     """
     expected = _expected_service_token()
-    if x_service_token and expected and hmac.compare_digest(x_service_token, expected):
+    if x_service_token and expected and hmac.compare_digest(
+        x_service_token.encode("utf-8"), expected.encode("utf-8")
+    ):
         return Principal(
             mode="service",
             sub="internal-service",

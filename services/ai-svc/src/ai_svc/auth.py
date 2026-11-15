@@ -487,7 +487,7 @@ def require_internal_service(
     if (
         expected is None
         or x_internal_auth is None
-        or not hmac.compare_digest(x_internal_auth, expected)
+        or not hmac.compare_digest(x_internal_auth.encode("utf-8"), expected.encode("utf-8"))
     ):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid internal auth token"
