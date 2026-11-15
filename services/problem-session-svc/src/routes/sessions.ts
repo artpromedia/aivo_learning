@@ -14,6 +14,7 @@ import {
   getSessionSchema,
   recentSessionsSchema,
 } from "./schemas.js";
+import { problemSessionRouteLog } from "../lib/route-log.js";
 
 interface CreateSessionBody {
   // tenantId is read from the authenticated caller, NOT trusted from the
@@ -224,7 +225,7 @@ export function registerSessionRoutes(
       if (existing!.status === "completed") {
         await maybeEmitRecommendationSignals(store, existing!.id, {
           db,
-          log: request.log,
+          log: problemSessionRouteLog.logger,
         });
         return existing;
       }
@@ -234,7 +235,7 @@ export function registerSessionRoutes(
       // enqueue failures are logged, and the drain worker owns delivery.
       await maybeEmitRecommendationSignals(store, session.id, {
         db,
-        log: request.log,
+        log: problemSessionRouteLog.logger,
       });
       return session;
     },

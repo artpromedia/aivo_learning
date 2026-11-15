@@ -16,6 +16,7 @@ import {
 import { deliverProblemSessionOutboxRow } from "./services/recommendation-signal-emitter.js";
 import { registerSessionRoutes } from "./routes/sessions.js";
 import { registerEventRoutes } from "./routes/events.js";
+import { problemSessionRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("problem-session-svc");
 
@@ -66,11 +67,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: problemSessionRouteLog.logger as never,
       run: async () => {
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: "problem-session-svc",
-          log: app.log,
+          log: problemSessionRouteLog.logger,
           deliver: deliverProblemSessionOutboxRow,
         });
         return {

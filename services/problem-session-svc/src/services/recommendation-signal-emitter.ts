@@ -183,7 +183,7 @@ export async function maybeEmitRecommendationSignals(
       {
         event: "problem_session.signal_emit_failed",
         problemSessionId,
-        err: err instanceof Error ? err.message : String(err),
+        err,
       },
       "[recommendation-signal-emitter] signal emission failed",
     );

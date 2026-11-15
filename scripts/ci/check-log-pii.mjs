@@ -383,8 +383,6 @@ export const DEAD_LOGGER_BASELINE = {
   "services/learning-svc/src/routes/sessions.ts": 27,
   "services/learning-svc/src/routes/surfaces.ts": 1,
   "services/learning-svc/src/routes/test-helpers.ts": 6,
-  "services/problem-session-svc/src/routes/sessions.ts": 2,
-  "services/problem-session-svc/src/server.ts": 2,
   "services/recommendation-svc/src/routes/candidates.ts": 2,
   "services/recommendation-svc/src/routes/internal-evidence-corrections.ts": 1,
   "services/recommendation-svc/src/routes/internal-rebaseline-requests.ts": 2,
