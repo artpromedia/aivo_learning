@@ -487,6 +487,17 @@ jobs:
             scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
             scripts/ci/__tests__/fixture-family.test.mjs
 
+      # SEC-3 / X18: the credential matrix, the services' boot contracts
+      # (services/*/src/boot-env.ts) and the committed helm env must agree
+      # about production: a boot-required setting missing from the matrix, a
+      # matrix claim no contract backs, a required row with no recorded
+      # enforcement, or a non-secret boot requirement absent from
+      # values-{staging,production}.yaml fails here. Pure Node, no network.
+      - name: Credential matrix, boot contracts and helm env parity
+        run: |
+          node scripts/ci/boot-contract-parity.mjs
+          node --test scripts/ci/__tests__/boot-contract-parity.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside
