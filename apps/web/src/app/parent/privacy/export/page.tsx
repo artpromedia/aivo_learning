@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, Download } from "lucide-react";
 import * as api from "@/lib/api";
+import { learnerGradeText } from "@/lib/family/learner-placement-text";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { useToast } from "@/components/primitives/Toast";
 import { downloadJson } from "@/lib/download";
@@ -13,6 +14,7 @@ import { downloadJson } from "@/lib/download";
 export default function PrivacyExportPage() {
   const t = useTranslations("parent.privacy");
   const tc = useTranslations("common");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const { toast } = useToast();
   const { learners, activeLearner } = useParentLearners();
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -47,7 +49,8 @@ export default function PrivacyExportPage() {
           <li key={l.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
             <div className="min-w-0 flex-1">
               <div className="text-sm font-bold text-ink">{l.firstName}{l.lastName ? ` ${l.lastName}` : ""}</div>
-              <div className="text-xs text-muted">{l.gradeBand}</div>
+              {/* The band is worded through the grade vocabulary, never printed as "3-5". */}
+              <div className="text-xs text-muted">{learnerGradeText(tMeta, l) ?? ""}</div>
             </div>
             <button type="button" disabled={busy === l.id} onClick={() => void onExport(l.id, l.firstName)} className="rounded-md bg-action px-3 py-1.5 text-sm font-extrabold text-white enabled:hover:bg-action-hover disabled:opacity-50">
               {busy === l.id ? t("exporting") : t("exportNow")}

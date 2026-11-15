@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ShieldCheck } from "lucide-react";
 import * as api from "@/lib/api";
+import { learnerGradeText } from "@/lib/family/learner-placement-text";
 import { useParentLearners } from "@/components/parent/ParentLearnerContext";
 import { useToast } from "@/components/primitives/Toast";
 import { AiProcessingConsentControl } from "@/components/parent/privacy/AiProcessingConsentControl";
@@ -14,6 +15,7 @@ import { WholeLearnerConsentSection } from "@/components/parent/privacy/WholeLea
 export default function PrivacyConsentPage() {
   const t = useTranslations("parent.privacy");
   const tc = useTranslations("common");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const { toast } = useToast();
   const { learners, activeLearner } = useParentLearners();
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -64,7 +66,8 @@ export default function PrivacyConsentPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex-1">
                   <div className="text-sm font-bold text-ink">{name}</div>
-                  <div className="text-xs text-muted">{l.gradeBand}</div>
+                  {/* The band is worded through the grade vocabulary, never printed as "3-5". */}
+                  <div className="text-xs text-muted">{learnerGradeText(tMeta, l) ?? ""}</div>
                 </div>
                 <button type="button" disabled={busy === l.id} onClick={() => void onRevoke(l.id)} className="rounded-md border border-default bg-surface px-3 py-1.5 text-sm font-bold text-ink enabled:hover:bg-card disabled:opacity-50">{t("revoke")}</button>
                 <button type="button" disabled={busy === l.id} onClick={() => void onGrant(l.id)} className="rounded-md bg-action px-3 py-1.5 text-sm font-extrabold text-white enabled:hover:bg-action-hover disabled:opacity-50">{t("grant")}</button>
