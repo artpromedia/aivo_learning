@@ -58,7 +58,11 @@ export function registerAuthHook(app: FastifyInstance): void {
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
-    if (req.method === "OPTIONS" || url === "/" || url.startsWith("/health")) {
+    // Probes hit "/" and "/health" exactly (query ignored). A prefix match
+    // also let any route merely starting with /health (e.g. /health-report)
+    // through without a credential: the same class as the /docs bypass (X11).
+    const path = url.split("?", 1)[0];
+    if (req.method === "OPTIONS" || path === "/" || path === "/health") {
       return;
     }
 

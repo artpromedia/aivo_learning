@@ -44,7 +44,7 @@ async function statusFor(env: Record<string, string | undefined>, urls: string[]
   const app = Fastify({ logger: false });
   try {
     registerAuthHook(app);
-    for (const url of urls) app.get(url.split("?")[0]!, async () => ({ ok: true }));
+    for (const route of new Set(urls.map((url) => url.split("?")[0]!))) app.get(route, async () => ({ ok: true }));
     await app.ready();
     const out: Record<string, number> = {};
     for (const url of urls) out[url] = (await app.inject({ method: "GET", url })).statusCode;
@@ -74,5 +74,15 @@ describe("learning-svc auth hook: /docs exemption is exact (X11)", () => {
       const res = await statusFor(env, DOCS);
       for (const url of DOCS) assert.equal(res[url], 401, `${JSON.stringify(env)} ${url}`);
     }
+  });
+});
+
+describe("learning-svc auth hook: the health exemption is exact too (X11 class)", () => {
+  it("/health and / are exempt; a route that merely starts with /health is not", async () => {
+    const res = await statusFor({ NODE_ENV: "test" }, ["/health", "/health?probe=1", "/", "/health-report", "/healthz", "/health/learners"]);
+    assert.equal(res["/health"], 200);
+    assert.equal(res["/health?probe=1"], 200);
+    assert.equal(res["/"], 200);
+    for (const url of ["/health-report", "/healthz", "/health/learners"]) assert.equal(res[url], 401, url);
   });
 });
