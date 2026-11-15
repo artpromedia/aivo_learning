@@ -34,6 +34,17 @@ test("rules: a 100644 script in scope fails, a referenced one outside scripts/ i
   assert.deepEqual(got.sort(), ["SH-NOT-EXECUTABLE infra/x.sh", "SH-NOT-EXECUTABLE scripts/deploy/configure-pagerduty.sh", "SH-NO-SHEBANG scripts/bare.sh"].sort());
 });
 
+test("rules: a #! script outside scripts/ and docs/ is in scope even when nothing names it; docs/ evidence and #!-less helpers are not", () => {
+  const entries = [
+    { path: "infra/backup/set-hetzner-s3-secret.sh", mode: "100644", firstLine: "#!/usr/bin/env bash" },
+    { path: "ml/distill/run_session1_serving.sh", mode: "100755", firstLine: "#!/usr/bin/env bash" },
+    { path: "docs/aivo-model-program/evidence/cc-24/migration-cycle.sh", mode: "100644", firstLine: "#!/bin/bash" },
+    { path: "infra/lib/common.sh", mode: "100644", firstLine: "# sourced by other scripts" },
+  ];
+  const got = evaluate(entries, []).map((f) => `${f.code} ${f.evidence}`);
+  assert.deepEqual(got, ["SH-NOT-EXECUTABLE infra/backup/set-hetzner-s3-secret.sh"]);
+});
+
 test("self-test: every planted violation fires and every control stays quiet", () => {
   assert.deepEqual(runSelfTest(), []);
 });

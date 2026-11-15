@@ -11,6 +11,11 @@
  *
  * SCOPE (TRACKED files only, `git ls-files -s`):
  *   - every `.sh` under scripts/ (the repository's executable-script tree);
+ *   - every tracked `.sh` outside docs/ whose first line is `#!` (an
+ *     interpreter line declares a script meant to be run: operator scripts
+ *     such as infra/backup/set-hetzner-s3-secret.sh and pod start commands
+ *     such as ml/distill/run_session1_serving.sh). docs/ holds archived
+ *     evidence copies, which are records, not tools, and stay as committed;
  *   - every tracked `.sh` that a workflow (.github/workflows/*.yml|yaml) or a
  *     package script (the "scripts" block of any tracked package.json) names.
  *     Workflow paths resolve against the repository root (a
@@ -74,7 +79,11 @@ export function shTokens(text) {
  */
 export function evaluate(entries, referenced = []) {
   const byPath = new Map(entries.map((e) => [e.path, e]));
-  const scope = new Set(entries.filter((e) => e.path.startsWith("scripts/")).map((e) => e.path));
+  const scope = new Set(
+    entries
+      .filter((e) => e.path.startsWith("scripts/") || (!e.path.startsWith("docs/") && String(e.firstLine ?? "").startsWith("#!")))
+      .map((e) => e.path),
+  );
   for (const r of referenced) if (byPath.has(r)) scope.add(r);
   const findings = [];
   for (const p of [...scope].sort()) {
@@ -170,7 +179,10 @@ export function runSelfTest() {
     track(dir, "infra/ref-by-workspace.sh", "#!/usr/bin/env bash\n", "100644"); // ${GITHUB_WORKSPACE}/ form
     track(dir, "pkgs/a/tests/run.sh", "#!/usr/bin/env bash\n", "100644"); // named by a package script
     track(dir, "docs/evidence/unreferenced.sh", "echo x\n", "100644"); // control: out of scope
-    track(dir, "infra/dynamic.sh", "#!/usr/bin/env bash\n", "100644"); // control: named only through a variable
+    track(dir, "docs/evidence/archived.sh", "#!/usr/bin/env bash\n", "100644"); // control: archived evidence under docs/
+    track(dir, "ml/run_pod.sh", "#!/usr/bin/env bash\n", "100644"); // unreferenced, but its #! says it is run
+    track(dir, "infra/lib.sh", "# sourced helper\n", "100644"); // control: no #!, unreferenced (a sourced library)
+    track(dir, "infra/dynamic.sh", "# no interpreter line\n", "100644"); // control: named only through a variable
     track(dir, ".github/workflows/w.yml", 'jobs:\n  a:\n    steps:\n      - run: bash infra/ref-by-workflow.sh\n      - run: bash "${GITHUB_WORKSPACE}/infra/ref-by-workspace.sh"\n      - run: bash "$DIR/dynamic.sh"\n', "100644");
     track(dir, "pkgs/a/package.json", JSON.stringify({ scripts: { test: "bash tests/run.sh" } }), "100644");
     const got = evaluateRepo(dir).map((f) => `${f.code} ${f.evidence}`).sort();
@@ -178,6 +190,7 @@ export function runSelfTest() {
       "SH-NO-SHEBANG scripts/noshebang.sh",
       "SH-NOT-EXECUTABLE infra/ref-by-workflow.sh",
       "SH-NOT-EXECUTABLE infra/ref-by-workspace.sh",
+      "SH-NOT-EXECUTABLE ml/run_pod.sh",
       "SH-NOT-EXECUTABLE pkgs/a/tests/run.sh",
       "SH-NOT-EXECUTABLE scripts/deploy/plain.sh",
     ].sort();
