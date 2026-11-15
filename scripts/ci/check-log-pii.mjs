@@ -359,20 +359,6 @@ export const DEAD_LOGGER_BASELINE = {
   "services/learning-svc/src/routes/sessions.ts": 27,
   "services/learning-svc/src/routes/surfaces.ts": 1,
   "services/learning-svc/src/routes/test-helpers.ts": 6,
-  "services/tutor-svc/src/index.ts": 3,
-  "services/tutor-svc/src/lib/audit.ts": 1,
-  "services/tutor-svc/src/lib/rai-gateway.ts": 1,
-  "services/tutor-svc/src/lib/scope.ts": 4,
-  "services/tutor-svc/src/lib/tenant.ts": 1,
-  "services/tutor-svc/src/routes/agentOps.ts": 6,
-  "services/tutor-svc/src/routes/agentSession.ts": 6,
-  "services/tutor-svc/src/routes/chat.ts": 1,
-  "services/tutor-svc/src/routes/internalCodeRuns.ts": 1,
-  "services/tutor-svc/src/routes/kLessons.ts": 1,
-  "services/tutor-svc/src/routes/speechBuddy.ts": 1,
-  "services/tutor-svc/src/routes/test-helpers.ts": 2,
-  "services/tutor-svc/src/routes/tutorSession.ts": 5,
-  "services/tutor-svc/src/routes/tutorSurface.ts": 3,
 };
 
 /** Source with comments and string / template literal bodies blanked (line numbers kept). */

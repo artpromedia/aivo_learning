@@ -86,6 +86,7 @@ import {
   getTutorsByTutorKeySchema,
   tutorsByTutorKeyPlanSchema,
 } from "./schemas.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 interface PlanBody {
   learnerId?: string;
@@ -259,7 +260,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         tenantId = authedLearner.tenantId ?? null;
       }
       if (bodyTenantId && tenantId && bodyTenantId !== tenantId) {
-        req.log?.warn?.(
+        tutorRouteLog.logger.warn(
           { learnerId: body.learnerId, tutorKey, service },
           "tutor.plan refused a body tenantId that differs from the caller's tenant scope",
         );
@@ -317,7 +318,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       let consentRecordId: string | undefined;
       if (def.policy.requiresConsent) {
         if (!tenantId) {
-          req.log?.warn?.(
+          tutorRouteLog.logger.warn(
             { learnerId: body.learnerId, tutorKey, service },
             "tutor.plan has no authenticated tenant scope to verify consent in; refusing",
           );
@@ -340,7 +341,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
             throw err;
           }
           if (body.consentRecordId !== undefined && body.consentRecordId !== consentRecordId) {
-            req.log?.warn?.(
+            tutorRouteLog.logger.warn(
               { learnerId: body.learnerId, tutorKey, service },
               "tutor.plan refused a consentRecordId that is not the verified consent record",
             );
@@ -416,7 +417,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         });
       }
       if (ignoredFields.length > 0) {
-        req.log?.warn?.(
+        tutorRouteLog.logger.warn(
           { learnerId: body.learnerId, tutorKey, ignored: ignoredFields },
           "tutor.plan ignored client-supplied learner-context fields (non-service caller)",
         );
@@ -596,7 +597,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
           return reply.code(400).send({ error: err.message, code: err.code });
         }
         const message = err instanceof Error ? err.message : String(err);
-        req.log?.error?.({ err }, "tutor.plan_failed");
+        tutorRouteLog.logger.error({ err }, "tutor.plan_failed");
         return reply.code(500).send({ error: "plan failed", detail: message });
       }
     },

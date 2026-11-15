@@ -28,6 +28,20 @@ process.env.FIXTURE_AUTH_TOKEN = FIXTURE_TOKEN;
 
 const AUTH_HEADER = { "x-fixture-auth": FIXTURE_TOKEN };
 
+/**
+ * The registration warn goes to tutorRouteLog (tutor-svc builds Fastify with
+ * logger: false, so app.log is a no-op in pods). Install the counter there
+ * as well as on Fastify, so a line on either logger is counted.
+ */
+async function captureRouteLog(logger: any): Promise<() => void> {
+  const { tutorRouteLog } = await import("../src/lib/route-log.js");
+  const original = tutorRouteLog.logger;
+  tutorRouteLog.logger = logger;
+  return () => {
+    tutorRouteLog.logger = original;
+  };
+}
+
 /** Minimal pino-shaped logger that counts warn() calls. */
 function makeWarnCounter(): { logger: any; warns: string[] } {
   const warns: string[] = [];
@@ -277,9 +291,11 @@ test("FIXTURE_AUTH_TOKEN unset: nothing registers, exactly one warn, token never
     );
     assert.equal(testHelpersEnabled(), false, "gate reports disabled without the token");
     const { logger, warns } = makeWarnCounter();
+    const restore = await captureRouteLog(logger);
     const app = Fastify({ loggerInstance: logger });
     registerTestHelperRoutes(app, {} as any);
     await app.ready();
+    restore();
     assert.equal(warns.length, 1, "exactly one warn about the missing token");
     assert.match(warns[0], /FIXTURE_AUTH_TOKEN/);
     assert.ok(!warns[0].includes(FIXTURE_TOKEN), "warn never contains a token value");
@@ -301,9 +317,11 @@ test("TUTOR_TEST_MODE off: nothing registers and no warn is logged", async () =>
   try {
     const { registerTestHelperRoutes } = await import("../src/routes/test-helpers.js");
     const { logger, warns } = makeWarnCounter();
+    const restore = await captureRouteLog(logger);
     const app = Fastify({ loggerInstance: logger });
     registerTestHelperRoutes(app, {} as any);
     await app.ready();
+    restore();
     assert.equal(warns.length, 0, "silent no-op when test mode is off");
     const res = await app.inject({
       method: "GET",

@@ -13,6 +13,7 @@ import {
 } from "@aivo/security";
 import { testHelpersEnabled } from "../routes/test-helpers.js";
 import { isServedTutorApiDocsUrl } from "./api-docs.js";
+import { tutorRouteLog } from "./route-log.js";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
 if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
@@ -75,7 +76,7 @@ export function registerAuthHook(app: FastifyInstance): void {
         availableRoles: (auth as { availableRoles?: string[] }).availableRoles,
       });
       if (!activeRole.ok) {
-        req.log?.warn?.(
+        tutorRouteLog.logger.warn(
           {
             event: ACTIVE_ROLE_SPOOFING_EVENT,
             userId: auth.sub,

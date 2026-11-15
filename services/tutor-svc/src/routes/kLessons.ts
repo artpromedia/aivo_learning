@@ -80,6 +80,7 @@ import {
 } from "../lib/k-lesson-steps.js";
 import { buildKSummativeReviewPayload, enqueueKSummativeReview, packSubjectKey } from "../lib/k-summative-intake.js";
 import { tutorOutboxDeliveryFreshness, type TutorOutboxDeliveryFreshness } from "../lib/outbox-drain.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 export const K_LESSON_CONTRACT = "k-lesson/1" as const;
 export const K_LESSON_SESSION_TYPE = "k_lesson" as const;
@@ -167,7 +168,7 @@ async function loadKLesson(db: any, request: FastifyRequest, session: any): Prom
   const level: KFunctioningLevel = isKFunctioningLevel(session.functioningLevel) ? session.functioningLevel : "STANDARD";
   const projection = projectKSteps(plan, pack, level);
   if (projection.droppedAssets.length > 0) {
-    request.log?.warn?.(
+    tutorRouteLog.logger.warn(
       { sessionId: session.id, planId: plan.planId, dropped: projection.droppedAssets },
       "k lesson: assets dropped from the projection (checksum unverified or unknown)",
     );

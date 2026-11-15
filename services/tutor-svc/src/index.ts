@@ -39,6 +39,7 @@ import { TUTOR_OUTBOX_JOB, startTutorOutboxDrain, tutorOutboxDrainEnabled } from
 import { verifyAgenticBootCertification } from "./certification/verify-scorecard.js";
 import { assertTutorBootEnv } from "./boot-env.js";
 import { registerTutorApiDocs } from "./lib/api-docs.js";
+import { tutorRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("tutor-svc");
 const PORT = parseInt(process.env.PORT || process.env.TUTOR_PORT || "3006", 10);
@@ -142,18 +143,18 @@ export async function buildApp() {
   // downgraded to the warn below (events would silently stop flowing).
   const bus = await getRealtimeBus();
   try {
-    const offRevocations = await subscribeRelationshipRevocations(bus, app.log);
+    const offRevocations = await subscribeRelationshipRevocations(bus, tutorRouteLog.logger);
     app.addHook("onClose", async () => {
       await offRevocations();
     });
   } catch (err) {
-    app.log.warn({ err }, "failed to subscribe to relationship revocations");
+    tutorRouteLog.logger.warn({ err }, "failed to subscribe to relationship revocations");
   }
 
   // Sweep expired rows from the shared distributed rate-limit table so it
   // cannot grow without bound (the EF write limiter lives in `rate_limits`).
   const stopRateLimitCleanup = startRateLimitCleanup(db, {
-    onError: (err) => app.log.warn({ err }, "rate-limit cleanup sweep failed"),
+    onError: (err) => tutorRouteLog.logger.warn({ err }, "rate-limit cleanup sweep failed"),
   });
   app.addHook("onClose", async () => {
     stopRateLimitCleanup();

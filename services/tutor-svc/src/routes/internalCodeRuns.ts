@@ -45,6 +45,7 @@ import {
 import { CODE_RUNNER_VERSION, codeRunnerAvailability, runCode } from "../agent/domain/code-runner.js";
 import type { DomainToolContext } from "../agent/tools.js";
 import { emitTutorAudit } from "../lib/audit.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -174,7 +175,7 @@ export function registerInternalCodeRunRoutes(app: FastifyInstance, db: unknown,
         binding,
         cases: results,
       });
-      request.log.info(
+      tutorRouteLog.logger.info(
         {
           event: "assessed_code.receipt_issued",
           receiptId: receipt.receiptId,
