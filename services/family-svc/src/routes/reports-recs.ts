@@ -480,10 +480,16 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
     const sessionEvents = rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
-      const ended = r.completedAt instanceof Date ? r.completedAt : new Date(started.getTime() + 30 * 60_000);
+      // Same rule as GET /sessions (D2): the RECORDED completion, or null for
+      // a session that never completed (its end is unknown), never a
+      // fabricated start + 30 minutes. Every client of this route renders a
+      // null end as the start time alone (web formatTimeRange; native
+      // ParentCalendar `time()`), and both already did on the previous
+      // release, so no opt-in is needed.
+      const ended = r.completedAt == null ? null : r.completedAt instanceof Date ? r.completedAt : new Date(r.completedAt as unknown as string);
       return {
         id: r.id, learnerId, title: `${r.subject} session`, kind: "ai_lesson",
-        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended.toISOString(),
+        tutorId: SKU_TO_TUTOR[r.tutorSku] ?? "nova", startsAt: started.toISOString(), endsAt: ended ? ended.toISOString() : null,
         focus: SUBJECT_NORM[r.subject] ?? r.subject.toLowerCase(), color: "#6366f1",
       };
     });
