@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 378 | 288 | 737 |
+| apps/web | 378 | 288 | 738 |
 | apps/platform-admin | 81 | 17 | 705 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 108 (108 registered) | — | 295 |
-| **Repo** | **474 + 108 screens** | **315** | **1807** |
+| apps/mobile | 108 (108 registered) | — | 296 |
+| **Repo** | **474 + 108 screens** | **315** | **1809** |
 
 ## apps/web
 
@@ -255,7 +255,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/corrections/[incidentId]` | parent | getCorrectionExplanation (service → services/learning-svc) |
 | `/parent/learners/[learnerId]/curriculum` | parent | cancelCurriculumRequest (service → services/family-svc)<br>confirmAffiliation (service → services/identity-svc)<br>createCurriculumRequest (service → services/family-svc)<br>getCurriculumHub (service → services/family-svc)<br>getEducationContext (service → services/family-svc)<br>getLearner (service → services/family-svc)<br>listCurriculumRequests (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>resendCurriculumRequest (service → services/family-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/digest` | parent | — |
-| `/parent/learners/[learnerId]/edit` | parent | getLearner (service → services/family-svc)<br>getParentOnboardingContext (next-local → web-bff)<br>updateLearner (service → services/identity-svc) |
+| `/parent/learners/[learnerId]/edit` | parent | getLearner (service → services/family-svc)<br>getParentOnboardingContext (next-local → web-bff)<br>readBackLearnerAfterSave (next-local → web-bff)<br>updateLearner (service → services/identity-svc) |
 | `/parent/learners/[learnerId]/gradebook` | parent | getParentGradebook (service → services/family-svc) |
 | `/parent/learners/[learnerId]/holiday` | parent | — |
 | `/parent/learners/[learnerId]/holiday/assistant` | parent | — |
@@ -563,7 +563,7 @@ this contract — drift means an unreviewed surface shipped.
 | ClerkAuth | yes | — |
 | Complete | yes | — |
 | CorrectionNotice | yes | — |
-| EditLearner | yes | getLearner (service → services/family-svc)<br>getParentOnboardingContext (next-local → web-bff)<br>updateLearner (service → services/identity-svc) |
+| EditLearner | yes | getLearner (service → services/family-svc)<br>getParentOnboardingContext (next-local → web-bff)<br>readBackLearnerAfterSave (next-local → web-bff)<br>updateLearner (service → services/identity-svc) |
 | EntryCheck | yes | — |
 | FocusDeviceSetup | yes | — |
 | Gradebook | yes | getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc) |

@@ -17,16 +17,16 @@
       "teacher": 31,
       "therapist": 13
     },
-    "controls": 737,
+    "controls": 738,
     "serviceWired": 527,
-    "nextLocal": 210,
+    "nextLocal": 211,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
         "routes": 378,
         "apis": 288,
-        "controls": 737
+        "controls": 738
       },
       "platform-admin": {
         "routes": 81,
@@ -41,14 +41,14 @@
       "mobile": {
         "screens": 108,
         "registered": 108,
-        "controls": 295
+        "controls": 296
       }
     },
     "repo": {
       "routes": 474,
       "apis": 315,
       "screens": 108,
-      "controls": 1807
+      "controls": 1809
     }
   },
   "routes": [
@@ -4179,7 +4179,7 @@
           "name": "listCalendarEvents",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/learners/${encodeURIComponent(id)}/calendar",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/calendar${query}",
           "auditWired": null
         },
         {
@@ -5038,6 +5038,13 @@
           "store": "web-bff",
           "path": "/api/parent/onboarding-context",
           "auditWired": false
+        },
+        {
+          "name": "readBackLearnerAfterSave",
+          "wire": "next-local",
+          "store": "web-bff",
+          "path": null,
+          "auditWired": null
         },
         {
           "name": "updateLearner",
@@ -15168,6 +15175,12 @@
             "path": "/api/parent/onboarding-context"
           },
           {
+            "name": "readBackLearnerAfterSave",
+            "wire": "next-local",
+            "store": "web-bff",
+            "path": null
+          },
+          {
             "name": "updateLearner",
             "wire": "service",
             "store": "services/identity-svc",
@@ -15738,7 +15751,7 @@
             "name": "listCalendarEvents",
             "wire": "service",
             "store": "services/family-svc",
-            "path": "/api/family/learners/${encodeURIComponent(id)}/calendar"
+            "path": "/api/family/learners/${encodeURIComponent(id)}/calendar${query}"
           },
           {
             "name": "listSessions",
