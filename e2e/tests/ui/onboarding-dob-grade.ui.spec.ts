@@ -109,8 +109,11 @@ test.describe("add learner: date of birth and grade suggestion", () => {
       if (r.url().includes("/grade-suggestion")) suggested++;
     });
     await fillLearner(page, { name: "Zed", day: "31", month: "2", year: String(Y - 6) });
-    // The date error is the field's own described-by message, by id.
+    // The date error is the field's own described-by message, by id, and it
+    // is the "not a real day in the past" line (data-reason), not another
+    // of the field's messages (required, too young, too old).
     await expect(page.locator("#ln-dob-error")).toBeVisible();
+    await expect(page.locator("#ln-dob-error")).toHaveAttribute("data-reason", "invalid");
     await expect(page.locator("#ln-dob-day")).toHaveAttribute("aria-invalid", "true");
     await expect(page.locator("#ln-dob-day")).toHaveAttribute("aria-describedby", /\bln-dob-error\b/);
     await expect(cta(page)).toBeDisabled();
