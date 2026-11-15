@@ -168,6 +168,57 @@ test("GET access-modes: authorization — the learner and their guardian may rea
   assert.equal((await app.inject({ method: "GET", url: `/api/assessment/baseline/access-modes?learnerId=${learnerId}` })).statusCode, 401);
 });
 
+test("PUT access-preferences is a write on the learner's behalf: a teacher or caregiver who may READ the learner is refused the write (run authority, not canAccessLearner)", { skip: SKIP }, async () => {
+  const { signJWT } = await import("@aivo/security");
+  const teacherId = randomUUID();
+  const caregiverId = randomUUID();
+  await db.execute(sql`INSERT INTO users (id, tenant_id, name, role, email) VALUES (${teacherId}, ${tenantId}, 'B14 Teacher', 'TEACHER', ${`b14-teacher-${teacherId}@example.test`})`);
+  await db.execute(sql`INSERT INTO users (id, tenant_id, name, role, email) VALUES (${caregiverId}, ${tenantId}, 'B14 Caregiver', 'CAREGIVER', ${`b14-caregiver-${caregiverId}@example.test`})`);
+  try {
+    // An accepted teacher link (no school-proctoring policy) and a caregiver
+    // progress-read grant: both pass canAccessLearner.
+    await db.execute(sql`
+      INSERT INTO learner_teachers (tenant_id, learner_id, teacher_email, teacher_user_id, invited_by, status, accepted_at)
+      VALUES (${tenantId}, ${learnerId}, ${`b14-teacher-${teacherId}@example.test`}, ${teacherId}, ${parentId}, 'ACCEPTED', now())`);
+    const [grant] = (await db.execute(sql`
+      INSERT INTO learner_access_grants (tenant_id, learner_id, granted_by, user_id, relationship, invitation_source, status)
+      VALUES (${tenantId}, ${learnerId}, ${parentId}, ${caregiverId}, 'caregiver', 'parent_invited', 'ACCEPTED')
+      RETURNING id`)) as Array<{ id: string }>;
+    await db.execute(sql`
+      INSERT INTO access_grant_permissions (grant_id, permission_key, granted_by)
+      VALUES (${grant.id}, 'caregiver.progress.view', ${parentId})`);
+    const teacherToken = await signJWT({ sub: teacherId, role: "TEACHER", tenantId } as any);
+    const caregiverToken = await signJWT({ sub: caregiverId, role: "CAREGIVER", tenantId } as any);
+    const strangerParentToken = await signJWT({ sub: strangerParentId, role: "PARENT", tenantId } as any);
+
+    for (const [who, token] of [["teacher", teacherToken], ["caregiver", caregiverToken]] as const) {
+      assert.equal((await get(token)).statusCode, 200, `${who} may still read the access states`);
+      const res = await put(token, { expectedVersion: 0, responseMode: "touch", readAloud: "always" });
+      assert.equal(res.statusCode, 403, `${who}: ${res.body}`);
+      assert.deepEqual(res.json(), {
+        error: "assessment_capability_denied",
+        code: "assessment_capability_denied",
+        reason: "input_only_contributor",
+        permitted: ["adult_instrument"],
+        retryable: false,
+      });
+    }
+    // No relationship at all: the plain 403 the contract names.
+    const stranger = await put(strangerParentToken, { expectedVersion: 0, readAloud: "always" });
+    assert.equal(stranger.statusCode, 403);
+    assert.equal(stranger.json().code, "access_denied");
+
+    const rows = (await db.execute(sql`SELECT 1 FROM learner_accessibility_prefs WHERE learner_id = ${learnerId}`)) as Array<unknown>;
+    assert.equal(rows.length, 0, "a refused writer stores nothing");
+    assert.equal((await auditRows()).length, 0, "and no preferences write is recorded");
+  } finally {
+    await db.execute(sql`DELETE FROM learner_teachers WHERE learner_id = ${learnerId}`);
+    await db.execute(sql`DELETE FROM access_grant_permissions WHERE grant_id IN (SELECT id FROM learner_access_grants WHERE learner_id = ${learnerId})`);
+    await db.execute(sql`DELETE FROM learner_access_grants WHERE learner_id = ${learnerId}`);
+    await db.execute(sql`DELETE FROM users WHERE id IN (${teacherId}, ${caregiverId})`);
+  }
+});
+
 test("PUT access-preferences: compare-and-set — create at 0, bump to 1, a stale writer gets 409 stale_version{currentVersion} and overwrites nothing", { skip: SKIP }, async () => {
   const missing = await put(parentToken, { responseMode: "touch", readAloud: "onRequest" });
   assert.equal(missing.statusCode, 400);
@@ -213,6 +264,9 @@ test("PUT access-preferences: compare-and-set — create at 0, bump to 1, a stal
   const writes = await auditRows();
   assert.ok(writes.some((r) => r.details.action === "created" && r.details.version === 1));
   assert.ok(writes.some((r) => r.details.action === "updated" && r.details.version === 2 && r.details.previousVersion === 1));
+  // Each write records the run capability it was made under.
+  assert.equal(writes.find((r) => r.details.action === "created")?.details.capability, "guardian_facilitator");
+  assert.equal(writes.find((r) => r.details.action === "updated")?.details.capability, "learner_self");
   assert.ok(writes.some((r) => r.details.action === "refused" && r.details.reason === "stale_version" && r.details.currentVersion === 2));
 });
 

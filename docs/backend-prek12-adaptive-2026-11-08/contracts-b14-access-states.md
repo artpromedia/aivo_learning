@@ -71,8 +71,13 @@ and shows the reason. The item, its key and theta are untouched.
 
 ## 4. assessment-svc routes
 
-Authorization (both routes): bearer JWT; `canAccessLearner` — the learner, a guardian with a seat,
-tenant staff with a live relationship, PLATFORM_ADMIN. A learner id that names nothing is `403
+Authorization: bearer JWT. The GET is a read: `canAccessLearner` — the learner, a guardian with a seat,
+tenant staff with a live relationship, PLATFORM_ADMIN. The PUT is a write on the learner's behalf and is
+decided by `resolveBaselineRunAuthority`, like the run writes: the learner's own session, the primary
+parent or a current guardian seat, a school proctor where the active policy permits proctoring,
+PLATFORM_ADMIN. A teacher, therapist or caregiver who can only read the learner gets `403
+assessment_capability_denied{reason:"input_only_contributor"|"school_proctoring_not_permitted"}`; a caller
+with no relationship gets `403 access_denied`. A learner id that names nothing is `403
 access_denied` for everyone except PLATFORM_ADMIN (`404 learner_not_found`) — no existence oracle.
 Both answer `503 feature_disabled{feature:"adaptiveBaselineV2"}` when the kill-switch is explicitly off,
 and `cache-control: private, no-store`.
