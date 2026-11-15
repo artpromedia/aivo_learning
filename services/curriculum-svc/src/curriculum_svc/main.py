@@ -12,6 +12,7 @@ from urllib.parse import urlparse
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from curriculum_svc.api_docs import fastapi_docs_kwargs
 from curriculum_svc.auth import verify_auth_config_or_raise
 from curriculum_svc.error_envelopes import install_error_envelope_handlers
 from curriculum_svc.grounding_references import verify_grounding_sources_or_raise
@@ -34,6 +35,8 @@ verify_auth_config_or_raise()
 verify_grounding_sources_or_raise()
 
 app = FastAPI(
+    # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
+    **fastapi_docs_kwargs(),
     title="AIVO Curriculum Service",
     version="0.1.0",
     description="Read-only curriculum lookup over the AIVO skill-graphs and content-pack catalogue.",

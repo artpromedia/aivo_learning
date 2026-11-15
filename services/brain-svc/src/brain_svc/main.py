@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from brain_svc._observability import add_observability
+from brain_svc.api_docs import fastapi_docs_kwargs
 from brain_svc.error_envelopes import install_error_envelope_handlers
 from brain_svc.models.database import Base, engine
 from brain_svc.routes import (
@@ -109,6 +110,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
+    # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
+    **fastapi_docs_kwargs(),
     title="AIVO Brain Service",
     version="1.0.0",
     description="Brain clone pipeline, state management, and versioned snapshots",

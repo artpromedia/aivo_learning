@@ -196,7 +196,9 @@ def test_requires_the_service_token(monkeypatch, sign_token, jwt_public_key_env)
 
 def test_route_is_internal_only():
     assert client.post(f"/api/curriculum{ROUTE}", json={**MATH_35, "query": "x"}, headers=TOKEN).status_code in (404, 405)
-    assert ROUTE not in client.get("/openapi.json").json()["paths"]
+    # The schema is read in process: /openapi.json is not served outside
+    # development/test (X11, curriculum_svc/api_docs.py).
+    assert ROUTE not in app.openapi()["paths"]
 
 
 def test_image_packages_the_sources():

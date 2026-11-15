@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from mastery_svc._observability import add_observability
+from mastery_svc.api_docs import fastapi_docs_kwargs
 from mastery_svc.error_envelopes import install_error_envelope_handlers
 
 # shadow_estimates: CC-32 provenance ledger (never mastery); tables: the owner's ORM models.
@@ -59,6 +60,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
+    # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
+    **fastapi_docs_kwargs(),
     title="AIVO Mastery Service",
     version="1.0.0",
     description="Local knowledge-tracing model (BKT) — drives the LLM's delivery level and "

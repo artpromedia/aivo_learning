@@ -151,3 +151,60 @@ describe("every service gates Swagger UI (sweep)", () => {
     assert.deepEqual(offenders, [], "use isServedApiDocsUrl / isApiDocsPath from @aivo/security");
   });
 });
+
+function pyFiles(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    if (["__pycache__", ".venv", "venv", "node_modules"].includes(name)) continue;
+    const full = path.join(dir, name);
+    if (statSync(full).isDirectory()) pyFiles(full, out);
+    else if (name.endsWith(".py")) out.push(full);
+  }
+  return out;
+}
+
+describe("every FastAPI service gates /docs, /redoc and /openapi.json (sweep)", () => {
+  const root = repoRoot();
+  const constructing = readdirSync(path.join(root, "services"))
+    .map((svc) => path.join(root, "services", svc, "src"))
+    .filter((dir) => existsSync(dir))
+    .flatMap((dir) => pyFiles(dir))
+    .filter((file) => /^app = FastAPI\(/m.test(readFileSync(file, "utf8")));
+
+  it("finds the FastAPI services", () => {
+    assert.ok(constructing.length >= 5, `saw ${constructing.length} FastAPI apps`);
+  });
+
+  it("builds every FastAPI app with **fastapi_docs_kwargs() from the service's own api_docs.py", () => {
+    const offenders: string[] = [];
+    for (const file of constructing) {
+      const rel = path.relative(root, file).split(path.sep).join("/");
+      const src = readFileSync(file, "utf8");
+      const builds = src.match(/^app = FastAPI\(/gm) ?? [];
+      const gated = src.match(/^app = FastAPI\((?:\s*#[^\n]*)?\s*\*\*fastapi_docs_kwargs\(\)/gm) ?? [];
+      const imported = /^from (?:\.|[a-z_]+\.)api_docs import fastapi_docs_kwargs$/m.test(src);
+      if (builds.length !== gated.length || !imported) offenders.push(rel);
+    }
+    assert.deepEqual(offenders, [], "pass **fastapi_docs_kwargs() first to FastAPI(...)");
+  });
+
+  it("vendors one api_docs.py, identical apart from SERVICE, naming its own service", () => {
+    const normalise = (src: string) =>
+      src.replace(/^SERVICE = "[^"]+"$/m, "SERVICE = <svc>").replace(/^"""Whether [a-z-]+ serves/, '"""Whether <svc> serves');
+    let reference: string | undefined;
+    const offenders: string[] = [];
+    for (const file of constructing) {
+      const pkgDir = path.dirname(file);
+      const service = path.relative(path.join(root, "services"), file).split(path.sep)[0];
+      const docs = path.join(pkgDir, "api_docs.py");
+      if (!existsSync(docs)) {
+        offenders.push(`${service}: no api_docs.py`);
+        continue;
+      }
+      const src = readFileSync(docs, "utf8");
+      if (!src.includes(`SERVICE = "${service}"`)) offenders.push(`${service}: SERVICE is not "${service}"`);
+      reference ??= normalise(src);
+      if (normalise(src) !== reference) offenders.push(`${service}: api_docs.py differs from the other copies`);
+    }
+    assert.deepEqual(offenders, []);
+  });
+});
