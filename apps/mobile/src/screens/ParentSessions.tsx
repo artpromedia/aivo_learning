@@ -24,8 +24,16 @@ export function ParentSessions() {
   const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, can } =
     useGuardianLearners({ permission: "caregiver.schedule.view" });
   const requestedLearnerId = intent?.params.learnerId;
-  const requestedSessionId = intent?.params.sessionId;
   const learnerId = requestedLearnerId ?? learner?.id ?? "";
+  // A deep-linked session belongs to the learner it was opened for. When the
+  // parent switches to another learner the seek is cancelled: the new
+  // learner's list shows in full and no page of it is fetched looking for
+  // the other learner's session (C8). The first resolved learner owns it.
+  const linkedSessionId = intent?.params.sessionId;
+  const seekOwner = React.useRef<{ sessionId: string; learnerId: string } | null>(null);
+  if (!linkedSessionId) seekOwner.current = null;
+  else if (learnerId && seekOwner.current?.sessionId !== linkedSessionId) seekOwner.current = { sessionId: linkedSessionId, learnerId };
+  const requestedSessionId = linkedSessionId && seekOwner.current?.learnerId === learnerId ? linkedSessionId : undefined;
   // Per-domain caregiver authority (parents own the roster ⇒ every `can` is
   // true). Each read is gated on its OWN key so a suspended/narrowed grant
   // stops the API call BEFORE it is made — not merely hidden after the fetch.
@@ -50,8 +58,18 @@ export function ParentSessions() {
   const reduceMotion = useReducedMotion(false);
   const endRef = React.useRef<Text>(null);
   const pressedOlder = React.useRef(false);
+  // Where screen-reader focus goes when the control it was on goes away
+  // during a seek: the searching state, then the found row, the missing
+  // state, the bounded message or the error (C8).
+  const seekSearchingRef = React.useRef<Text>(null);
+  const seekFoundRef = React.useRef<View>(null);
+  const seekMissingRef = React.useRef<Text>(null);
+  const seekBoundedRef = React.useRef<View>(null);
+  const seekErrorRef = React.useRef<View>(null);
   const olderAnnouncement =
-    older.status === "loading"
+    older.seek === "found" && older.paged
+      ? t("seekFound")
+      : older.status === "loading"
       ? older.seek === "searching" ? t("seekSearching") : t("olderLoading")
       : older.status === "error"
         ? t("olderError")
@@ -71,12 +89,29 @@ export function ParentSessions() {
   }, [olderAnnouncement, older.pages]);
   // When the last page arrives the control goes away; move screen-reader
   // focus to the end-of-list line instead of letting it fall to the top.
+  // During a seek there is no end line: the seek effect below places focus.
   React.useEffect(() => {
-    if (older.status === "end" && pressedOlder.current) {
+    if (older.status === "end" && pressedOlder.current && !requestedSessionId) {
       pressedOlder.current = false;
       focusOn(endRef);
     }
-  }, [older.status]);
+  }, [older.status, requestedSessionId]);
+  // A press during a seek swaps the control for the searching state, so the
+  // element focus was on unmounts: carry focus to what replaces it.
+  // Each state is focused once, on arrival: the searching state stays up
+  // across several pages and is not re-focused on each one.
+  React.useEffect(() => {
+    if (!pressedOlder.current || !requestedSessionId) return;
+    if (older.seek === "searching") {
+      focusOn(seekSearchingRef);
+      return;
+    }
+    pressedOlder.current = false;
+    if (older.seek === "found") focusOn(seekFoundRef);
+    else if (older.seek === "missing") focusOn(seekMissingRef);
+    else if (older.seek === "bounded") focusOn(seekBoundedRef);
+    else if (older.seek === "error") focusOn(seekErrorRef);
+  }, [older.seek, requestedSessionId]);
   const pressOlder = () => {
     if (older.status === "loading") return;
     pressedOlder.current = true;
@@ -86,7 +121,9 @@ export function ParentSessions() {
   const olderControl = older.showControl ? (
     <View style={{ gap: SPACE.sm, alignItems: "center" }}>
       {older.status === "error" ? (
-        <BodyText testID="sessions-older-error" accessibilityRole="alert" style={{ color: C.dangerInk }}>{t("olderError")}</BodyText>
+        <View ref={seekErrorRef} accessible>
+          <BodyText testID="sessions-older-error" accessibilityRole="alert" style={{ color: C.dangerInk }}>{t("olderError")}</BodyText>
+        </View>
       ) : null}
       {/* One element through every state (same position, same component), so
           a screen reader keeps focus on it while a page loads. Under reduced
@@ -150,15 +187,17 @@ export function ParentSessions() {
           {() => (
             <View style={{ gap: SPACE.md }}>
               {older.seek === "searching" ? (
-                <MobileState kind="loading" title={t("seekSearching")} testID="sessions-seek-searching" />
+                <MobileState key="seek-searching" kind="loading" title={t("seekSearching")} testID="sessions-seek-searching" titleRef={seekSearchingRef} />
               ) : older.seek === "missing" ? (
                 // The list ended without the requested session: say so,
                 // never an empty list that reads as "no such session".
-                <MobileState kind="empty" title={t("seekMissing")} reason={t("olderEnd")} testID="sessions-seek-missing" />
+                <MobileState key="seek-missing" kind="empty" title={t("seekMissing")} reason={t("olderEnd")} testID="sessions-seek-missing" titleRef={seekMissingRef} />
               ) : older.seek === "bounded" || older.seek === "error" ? (
                 <>
                   {older.seek === "bounded" ? (
-                    <BodyText testID="sessions-seek-bounded">{t("seekBounded", { count: older.rows.length })}</BodyText>
+                    <View ref={seekBoundedRef} accessible>
+                      <BodyText testID="sessions-seek-bounded">{t("seekBounded", { count: older.rows.length })}</BodyText>
+                    </View>
                   ) : null}
                   {olderControl}
                 </>
@@ -172,6 +211,7 @@ export function ParentSessions() {
                       read. */}
                   <SessionList
                     sessions={requestedSessionId ? older.rows.filter((item) => item.id === requestedSessionId) : older.rows}
+                    focusRow={requestedSessionId ? { id: requestedSessionId, ref: seekFoundRef } : undefined}
                     onOpen={(e) =>
                       navigate("session-review", {
                         detail: { kind: "learner", id: learnerId, title: learner?.firstName ?? "" },

@@ -22274,6 +22274,7 @@
         "olderRetry": "Ältere Sitzungen erneut laden",
         "olderEnd": "Das sind alle erfassten Sitzungen.",
         "seekSearching": "Diese Sitzung wird gesucht…",
+        "seekFound": "Diese Sitzung wurde gefunden.",
         "seekMissing": "Diese Sitzung ist nicht unter den erfassten Sitzungen.",
         "seekBounded": "{count, plural, one {Diese Sitzung ist nicht unter der # neuesten Sitzung. Tippe auf „Ältere Sitzungen anzeigen“, um weiterzusuchen.} other {Diese Sitzung ist nicht unter den # neuesten Sitzungen. Tippe auf „Ältere Sitzungen anzeigen“, um weiterzusuchen.}}"
       },

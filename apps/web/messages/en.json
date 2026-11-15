@@ -23397,6 +23397,7 @@
         "olderRetry": "Try loading older sessions again",
         "olderEnd": "That’s every session on record.",
         "seekSearching": "Looking for this session…",
+        "seekFound": "Found this session.",
         "seekMissing": "We couldn’t find this session among the sessions on record.",
         "seekBounded": "{count, plural, one {This session isn’t among the # most recent session. Tap “Show older sessions” to keep looking.} other {This session isn’t among the # most recent sessions. Tap “Show older sessions” to keep looking.}}"
       },

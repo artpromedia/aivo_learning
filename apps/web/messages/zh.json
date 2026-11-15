@@ -22274,6 +22274,7 @@
         "olderRetry": "重新加载更早的课程",
         "olderEnd": "这就是全部已记录的课程。",
         "seekSearching": "正在查找这节课程…",
+        "seekFound": "已找到这节课程。",
         "seekMissing": "在已记录的课程中找不到这节课程。",
         "seekBounded": "{count, plural, other {这节课程不在最近的 # 节课程中。点按“显示更早的课程”继续查找。}}"
       },

@@ -117,7 +117,12 @@ export function ReportList({ reports }: { reports: Report[] }) {
 const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", therapy: "ok", meeting: "warn", assessment: "warn" };
 
 /** Session/agenda cards (therapist sessions). */
-export function SessionList({ sessions, onOpen }: { sessions: Session[]; onOpen?: (session: Session) => void }) {
+export function SessionList({ sessions, onOpen, focusRow }: {
+  sessions: Session[];
+  onOpen?: (session: Session) => void;
+  /** The row a screen may move screen-reader focus to (a deep-linked session). */
+  focusRow?: { id: string; ref: React.Ref<View> };
+}) {
   return (
     <View style={{ gap: 10 }}>
       {sessions.map((e) => {
@@ -139,9 +144,11 @@ export function SessionList({ sessions, onOpen }: { sessions: Session[]; onOpen?
         return (
           <View key={e.id} testID="sessions-row">
             {onOpen && e.kind === "ai_lesson" ? (
-              <Pressable onPress={() => onOpen(e)} accessibilityRole="button">
+              <Pressable ref={focusRow?.id === e.id ? focusRow.ref : undefined} onPress={() => onOpen(e)} accessibilityRole="button">
                 {card}
               </Pressable>
+            ) : focusRow?.id === e.id ? (
+              <View ref={focusRow.ref} accessible>{card}</View>
             ) : card}
           </View>
         );
