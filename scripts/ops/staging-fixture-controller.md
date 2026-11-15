@@ -307,15 +307,41 @@ evidence) and the teacher's non-fixture work are never touched. An archive the
 route refuses is reported on the alias detail; it never fails the re-armed
 drafts. A converge that re-arms nothing prunes nothing.
 
+**Deleting older documents (D13).** After the prune, the same re-arm deletes
+the controller's own older uploads through the teacher's delete route
+(`DELETE …/teacher/curriculum/documents/:id`, as the fixture teacher, family-svc
+commit `7c0d1b9b8`). A document is the controller's when its file name is
+`e2e-fixture-curriculum.txt` (`CURRICULUM_FIXTURE_FILENAME`) AND its parse
+produced a version titled `E2E <any namespace> curriculum <slot> <platform>`;
+that title names the flow and platform. Per flow and platform the newest
+upload is kept, and an older one is deleted only when its draft is not one
+this run resolved, is still an unpublished status, and was uploaded at least
+24 hours ago (the same `CURRICULUM_PRUNE_MIN_AGE_MS`). A document whose upload
+time or draft cannot be read, the teacher's own files and any published
+version's document are never sent. At most `CURRICULUM_DOCUMENT_DELETE_LIMIT`
+(20) are deleted per re-arm, oldest first; the rest wait for the next re-arm.
+The documents list comes from the re-arm's last parse poll, so the cleanup
+costs one versions read plus one request per delete. Answers:
+
+| answer | what the controller does |
+| --- | --- |
+| 200 `deleted` | counted; `storedObjectRemoved: false` (the stored file was left behind) is logged and counted |
+| 404 | already gone |
+| 409 `document_has_published_version` / `document_in_use` | kept (evidence, or still referenced) |
+| 409 `document_parse_in_progress`, 503 | left for the next re-arm |
+| 500, anything else | reported, and the cleanup continues |
+
+The tally is appended to the `curriculum.version_publishable` detail. A
+cleanup with a failure, a deferral or a file left behind adds the WARNING
+postcondition `curriculum-documents.cleaned` (status `warn`), which never fails
+the arm: the drafts are armed either way.
+
 What still accumulates: archived rows remain rows (the versions list is capped
 at 100 newest-first and has no default status filter, so the fresh drafts stay
-on top), every re-arm still leaves one **document**, and every published fixture
-version stays. family-svc has no teacher route that deletes or archives a
-curriculum document, and archiving a published version would end its
-assignments, so neither is pruned. Removing them would need a family-svc
-teacher route that archives an uploaded document (hiding it from
-`GET …/teacher/curriculum/documents`) and a versions list that excludes
-`ARCHIVED` by default; both are product changes outside the controller.
+on top), and every published fixture version stays with its document. Whether
+the versions list should leave out `ARCHIVED` versions and the controller
+archive the published versions it superseded is owner decision D13
+(decision-sheet.md section 9); the controller does neither.
 
 ## Verbs
 
@@ -416,10 +442,8 @@ invitation only while the store shows THIS lane (`--lane`, the same one its
 preflight used) holding a live `invite.collaboration` record; otherwise it
 fails the alias with `blocked: renew rotates the collaboration invitation only
 while lane … holds the invite.collaboration lease` and revokes nothing. A
-run with NO `--lane` never holds that lease: the web Playwright invitation
-lease (`e2e/utils/invitation-lease.ts`, `renew`/`cleanup --platform web`), a
-manual `renew` from the provision workflow, and the seed converge's failure
-cleanup. Such a run rotates or revokes only while no OTHER owner holds a live
+run with NO `--lane` never holds that lease: a manual `renew` from the
+provision workflow and the seed converge's failure cleanup. Such a run rotates or revokes only while no OTHER owner holds a live
 `invite.collaboration` record (an unheld pending invitation is no lane's, and
 every consuming shard mints its own under its lease), and otherwise fails the
 renew with `blocked: renew without a lane …` or leaves the invitations in
@@ -428,6 +452,24 @@ invitations only when it finds its own live `invite.collaboration` record
 before releasing, so another lane's pending invitation stays in place. The identity invitation `renew` mints is
 addressed to a fresh derived address each time, so no lane can consume
 another's; it needs no lease.
+
+**A renew that holds the collaboration lease (round four).** A lane-bound
+`renew --lease-resources invite.collaboration [--lease-wait-seconds N]`
+acquires `invite.collaboration` exclusively, waiting up to N seconds for a
+live holder (a mobile invitations shard, another web worker), rotates the
+invitation under it and, like a preflight, keeps the lease after it returns
+(manifest `cleanup.status` `pending`); the same lane's `cleanup
+--lease-resources invite.collaboration` revokes what is left and releases it.
+When the wait runs out it rotates nothing and fails with `lease-held: … held by
+<owner>` and `blocked: renew could not take the invite.collaboration lease for
+lane …`. renew may hold only that resource, only exclusively and only with a
+`--lane`; anything else is refused before any API call. The web Playwright
+invitation lease (`e2e/utils/invitation-lease.ts`) uses this for the
+collaboration invitation, under a lane hashed from its namespace
+(`web-inv-<16 hex>`), with a bounded wait (`E2E_INVITATION_LEASE_WAIT_SECONDS`,
+default 180, at most 900) that it adds to the running test's timeout. It runs
+the cleanup on every outcome, including a setup that failed after the lease
+was taken.
 
 Two distinct leases:
 
