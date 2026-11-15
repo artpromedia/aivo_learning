@@ -1,0 +1,254 @@
+/**
+ * The two older routes the parent Team page (web) and Care team screen
+ * (native) call for Remind and Remove:
+ *
+ *   POST   /api/family/collaboration/invites/:kind/:id/resend
+ *   DELETE /api/family/collaboration/:learnerId/member/:memberId?memberType=
+ *
+ * Installed native apps keep calling them, so they must behave like the
+ * current routes in learner-team.ts for every row the Team page can show.
+ * Each case drives the same requests the page sends, in the same order:
+ * invite through the current route, list through the members route, then the
+ * older Remind or Remove with the row's `teamRole` as the kind.
+ *
+ * DB-gated: skipped without DATABASE_URL; auto-migrates via
+ * provisionTestDatabase. Fixture pattern mirrors learner-team-seats.test.ts
+ * (bootstrap once, a new tenant per test).
+ */
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { dbSuiteSkip } from "./helpers/db-gate.js";
+
+const SKIP = dbSuiteSkip();
+
+let _shared: { app: any; db: any } | null = null;
+let _teardown: (() => Promise<void>) | null = null;
+
+async function bootstrap() {
+  if (_shared) return _shared;
+  const Fastify = (await import("fastify")).default;
+  const { provisionTestDatabase } = await import("@aivo/db");
+  const { initKeys } = await import("@aivo/security");
+  const { registerLearnerTeamRoutes } = await import("../src/routes/learner-team.js");
+  const { registerCollaborationRoutes } = await import("../src/routes/collaboration.js");
+  const { registerAccessGrantRoutes } = await import("../src/routes/access-grants.js");
+  const { registerFamilyGoalsRoutes } = await import("../src/routes/family-goals.js");
+  await initKeys();
+  const { db, teardown } = await provisionTestDatabase();
+  const app = Fastify({ logger: false });
+  (app as any).db = db;
+  await registerLearnerTeamRoutes(app);
+  await registerCollaborationRoutes(app);
+  await registerAccessGrantRoutes(app);
+  await registerFamilyGoalsRoutes(app);
+  await app.ready();
+  _teardown = async () => {
+    await app.close();
+    await teardown();
+  };
+  _shared = { app, db };
+  return _shared;
+}
+
+after(async () => {
+  if (_teardown) await _teardown();
+  _shared = null;
+  _teardown = null;
+});
+
+let counter = 0;
+function uniq(p: string) {
+  counter += 1;
+  return `${p}-${Date.now()}-${counter}`;
+}
+
+async function bearer(claims: Record<string, unknown>) {
+  const { signJWT } = await import("@aivo/security");
+  return { authorization: `Bearer ${await signJWT(claims, "10m")}` };
+}
+
+/** A family on Premium (every team role has a seat) with its primary parent signed in. */
+async function setupFamily(db: any) {
+  const { tenants, users, learners, learnerPlanAssignments } = await import("@aivo/db");
+  const { PLAN_CATALOG_VERSION } = await import("@aivo/billing-entitlements");
+  const [t] = await db.insert(tenants).values({ name: uniq("team-page"), type: "B2C_FAMILY" } as any).returning();
+  const [parent] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Primary Parent", role: "PARENT", email: `${uniq("parent")}@test.local`, emailVerified: true } as any)
+    .returning();
+  const [learnerUser] = await db
+    .insert(users)
+    .values({ tenantId: t.id, name: "Kid", role: "LEARNER", email: `${uniq("kid")}@test.local` } as any)
+    .returning();
+  const [learner] = await db
+    .insert(learners)
+    .values({ tenantId: t.id, userId: learnerUser.id, parentId: parent.id, name: "Kid" } as any)
+    .returning();
+  await db.insert(learnerPlanAssignments).values({
+    learnerId: learner.id,
+    tenantId: t.id,
+    accountOwnerId: parent.id,
+    planId: "premium",
+    planVersion: PLAN_CATALOG_VERSION,
+    status: "active",
+    sponsorshipType: "consumer",
+  } as any);
+  const auth = await bearer({ sub: parent.id, tenantId: t.id, role: "PARENT", email: parent.email });
+  return { tenantId: t.id as string, parentId: parent.id as string, learnerId: learner.id as string, auth };
+}
+
+/** A verified account in the family's tenant, signed in with the given role. */
+async function account(db: any, tenantId: string, role: string, email: string) {
+  const { users } = await import("@aivo/db");
+  const [u] = await db
+    .insert(users)
+    .values({ tenantId, name: `Invitee ${role}`, role, email, emailVerified: true } as any)
+    .returning();
+  return { id: u.id as string, auth: await bearer({ sub: u.id, tenantId, role, email }) };
+}
+
+type Plural = "parents" | "teachers" | "caregivers" | "therapists";
+const EMAIL_FIELD: Record<Plural, string> = {
+  parents: "parentEmail",
+  teachers: "teacherEmail",
+  caregivers: "caregiverEmail",
+  therapists: "therapistEmail",
+};
+
+function invite(app: any, fam: { learnerId: string; auth: Record<string, string> }, plural: Plural, email: string) {
+  return app.inject({
+    method: "POST",
+    url: `/api/learners/${fam.learnerId}/team/${plural}/invite`,
+    headers: fam.auth,
+    payload: { email },
+  });
+}
+
+/** The row the Team page lists for this address, exactly as the members route returns it. */
+async function listedRow(app: any, fam: { learnerId: string; auth: Record<string, string> }, plural: Plural, email: string) {
+  const res = await app.inject({
+    method: "GET",
+    url: `/api/family/collaboration/${fam.learnerId}/members`,
+    headers: fam.auth,
+  });
+  assert.equal(res.statusCode, 200, res.body);
+  return ((res.json()[plural] ?? []) as any[]).find((row) => row[EMAIL_FIELD[plural]] === email) ?? null;
+}
+
+/** What the Team page sends for Remove: the row's `memberType` as the kind. */
+function olderRemove(app: any, fam: { learnerId: string; auth: Record<string, string> }, row: { id: string; memberType: string }) {
+  return app.inject({
+    method: "DELETE",
+    url: `/api/family/collaboration/${fam.learnerId}/member/${row.id}?memberType=${row.memberType}`,
+    headers: fam.auth,
+  });
+}
+
+async function connectedLearnerIds(app: any, auth: Record<string, string>): Promise<string[]> {
+  const res = await app.inject({ method: "GET", url: "/api/family/collaboration/connected-learners", headers: auth });
+  assert.equal(res.statusCode, 200, res.body);
+  return (res.json() as { id: string }[]).map((l) => l.id);
+}
+
+test(
+  "Remove on a therapist who has recorded a session answers 200 and revokes the row, keeping the session",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { learnerTherapists, therapySessions } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const fam = await setupFamily(db);
+    const email = `${uniq("therapist")}@test.local`;
+
+    assert.equal((await invite(app, fam, "therapists", email)).statusCode, 201);
+    const therapist = await account(db, fam.tenantId, "THERAPIST", email);
+    const accept = await app.inject({
+      method: "POST",
+      url: "/api/family/collaboration/accept-invite",
+      headers: therapist.auth,
+      payload: { role: "therapist", learnerId: fam.learnerId },
+    });
+    assert.equal(accept.json().count, 1, accept.body);
+
+    // The parent grants the clinical preset; only then may the therapist
+    // record a session, and that session row references the team row.
+    const grant = await app.inject({
+      method: "POST",
+      url: `/api/access/learner/${fam.learnerId}/invite/therapist`,
+      headers: fam.auth,
+      payload: { email, preset: "therapist.clinical_full" },
+    });
+    assert.ok([200, 201].includes(grant.statusCode), grant.body);
+    const mine = await app.inject({ method: "GET", url: "/api/access/invitations/me", headers: therapist.auth });
+    const grantInvitationId = (mine.json().invitations ?? [])[0]?.id;
+    assert.ok(grantInvitationId, "the clinical grant invitation is listed for the therapist");
+    const grantAccept = await app.inject({
+      method: "POST",
+      url: `/api/access/invitations/${grantInvitationId}/accept`,
+      headers: therapist.auth,
+      payload: {},
+    });
+    assert.ok([200, 201].includes(grantAccept.statusCode), grantAccept.body);
+    const session = await app.inject({
+      method: "POST",
+      url: "/api/family/therapy-sessions",
+      headers: therapist.auth,
+      payload: { learnerId: fam.learnerId, outcome: "Worked on turn taking." },
+    });
+    assert.equal(session.statusCode, 201, session.body);
+
+    const row = await listedRow(app, fam, "therapists", email);
+    assert.ok(row, "the therapist is listed on the Team page");
+    const [sessionRow] = await db.select().from(therapySessions).where(eq(therapySessions.learnerId, fam.learnerId));
+    assert.equal(sessionRow?.therapistId, row.id, "precondition: the session references the therapist's team row");
+
+    const removed = await olderRemove(app, fam, row);
+    assert.equal(removed.statusCode, 200, removed.body);
+    assert.deepEqual(removed.json(), { status: "removed" });
+
+    const [after] = await db.select().from(learnerTherapists).where(eq(learnerTherapists.id, row.id));
+    assert.equal(after?.status, "REVOKED", "the row is kept and revoked, as the current route leaves it");
+    assert.ok(after?.revokedAt, "the revocation time is recorded");
+    const [sessionAfter] = await db.select().from(therapySessions).where(eq(therapySessions.id, sessionRow.id));
+    assert.ok(sessionAfter, "the recorded session is kept");
+    assert.equal((await listedRow(app, fam, "therapists", email))?.status, "REVOKED", "the Team page lists the row as revoked");
+    // The clinical grant is a separate access grant, revoked on the access
+    // screen; neither removal route touches it, so it is not asserted here.
+  },
+);
+
+test("Remove on an accepted caregiver keeps the row as REVOKED and ends the access it gave", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { learnerCaregivers } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const fam = await setupFamily(db);
+  const email = `${uniq("caregiver")}@test.local`;
+
+  assert.equal((await invite(app, fam, "caregivers", email)).statusCode, 201);
+  const caregiver = await account(db, fam.tenantId, "CAREGIVER", email);
+  const accept = await app.inject({
+    method: "POST",
+    url: "/api/family/collaboration/accept-invite",
+    headers: caregiver.auth,
+    payload: { role: "caregiver", learnerId: fam.learnerId },
+  });
+  assert.equal(accept.json().count, 1, accept.body);
+  assert.ok((await connectedLearnerIds(app, caregiver.auth)).includes(fam.learnerId), "precondition: the caregiver has access");
+
+  const row = await listedRow(app, fam, "caregivers", email);
+  const removed = await olderRemove(app, fam, row);
+  assert.equal(removed.statusCode, 200, removed.body);
+  assert.deepEqual(removed.json(), { status: "removed" });
+
+  const [after] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, row.id));
+  assert.equal(after?.status, "REVOKED");
+  assert.ok(
+    !(await connectedLearnerIds(app, caregiver.auth)).includes(fam.learnerId),
+    "the removed caregiver no longer reaches the learner",
+  );
+
+  // A repeat (a second device, a retry) is the same answer and the same row.
+  const again = await olderRemove(app, fam, row);
+  assert.equal(again.statusCode, 200, again.body);
+  assert.deepEqual(again.json(), { status: "removed" });
+});

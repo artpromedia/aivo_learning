@@ -182,13 +182,18 @@ async function loadAllMembers(
   return out;
 }
 
-/** Find one member by id across the role tables (returns its role too). */
+/**
+ * Find one member by id across the role tables (returns its role too). With
+ * `onlyRole`, only that role's table is read: a caller that names the role
+ * never reaches a row of another role that happens to share the id.
+ */
 async function findMember(
   tx: TenantTransaction,
   learnerId: string,
   memberId: string,
+  onlyRole?: CollaborationRole,
 ): Promise<NormalizedMember | null> {
-  for (const role of COLLABORATION_ROLES) {
+  for (const role of onlyRole ? [onlyRole] : COLLABORATION_ROLES) {
     const table = tableForRole(role);
     const [row] = await tx
       .select()
@@ -198,6 +203,37 @@ async function findMember(
     if (row) return normalizeRow(role, row);
   }
   return null;
+}
+
+/** What a removal found; the calling route maps it to its own reply. */
+export type TeamMemberRemoval =
+  | { code: 404 }
+  | { code: 403 }
+  | { code: 200; member: NormalizedMember };
+
+/**
+ * Remove one team member's row. Soft delete: REVOKED keeps the row (history,
+ * provenance, and the therapy sessions, goals and note entries that reference
+ * a therapist's row) and releases the seat. We never hard-delete user
+ * contributions.
+ *
+ * One implementation for both removal routes: the current one below and the
+ * older Team page route in collaboration.ts, which used to delete the row and
+ * so answered 500 for any member another table referenced.
+ */
+export async function revokeTeamMemberRow(
+  tx: TenantTransaction,
+  args: { learnerId: string; memberId: string; role?: CollaborationRole },
+): Promise<TeamMemberRemoval> {
+  const member = await findMember(tx, args.learnerId, args.memberId, args.role);
+  if (!member) return { code: 404 };
+  if (member.isPrimary) return { code: 403 };
+  const table = tableForRole(member.role);
+  await tx
+    .update(table as any)
+    .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
+    .where(eq((table as any).id, args.memberId));
+  return { code: 200, member };
 }
 
 /** Cross-tenant best-effort lookup of an existing user by email (auto-accept). */
@@ -1195,16 +1231,9 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
       const outcome = await runScoped(db, claims, async (tx) => {
-        const member = await findMember(tx, learnerId, memberId);
-        if (!member) return { code: 404 as const };
-        if (member.isPrimary) return { code: 403 as const };
-        const table = tableForRole(member.role);
-        // Soft delete: REVOKED preserves the row (history, provenance) but
-        // releases the seat. We never hard-delete user contributions.
-        await tx
-          .update(table as any)
-          .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
-          .where(eq((table as any).id, memberId));
+        const revoked = await revokeTeamMemberRow(tx, { learnerId, memberId });
+        if (revoked.code !== 200) return revoked;
+        const { member } = revoked;
         // Durable readiness mirror — same tx as the status write.
         await mirrorRelationshipLifecycle(tx, {
           tenantId: lctx.tenantId,
