@@ -15,6 +15,7 @@
  *   - GET  /api/tutors/:tutor/availability?learnerId=   (the tutor page)
  *   - GET  /api/tutor/k-lessons/eligibility             (kindergarten)
  *   - POST /api/tutor/k-lessons/open                    (kindergarten Start, a write)
+ *   - GET  /api/tutor/k-lessons/:sessionId/steps         (the opened lesson)
  *   - POST /api/ef/breakdown                            (a write)
  *   - GET  /api/ef/best-window/:learnerId               (a read)
  * Refusals: another learner in the same tenant, a learner in another
@@ -205,6 +206,14 @@ describe("tutor-svc learner self-access through loadAuthorizedLearner (real Post
       const { eq } = await import("drizzle-orm");
       const [session] = await h.db.select().from(h.s.tutorSessions).where(eq(h.s.tutorSessions.id, o.body.sessionId));
       assert.equal(session?.learnerId, h.row.me, "the session belongs to the learner who opened it");
+      // The lesson that Start opened is then readable by its learner, and by
+      // no other learner.
+      const stepsUrl = `/api/tutor/k-lessons/${o.body.sessionId}/steps`;
+      const steps = await call(identityOf("me"), "GET", stepsUrl);
+      assert.equal(steps.status, 200, JSON.stringify(steps.body));
+      const other = await call(identityOf("sibling"), "GET", stepsUrl);
+      assert.equal(other.status, 403);
+      assert.equal(other.body.code, "no_active_relationship");
     });
 
     it(`${label}: an EF write and read land on the learner's own row`, async () => {
