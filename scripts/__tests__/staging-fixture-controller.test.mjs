@@ -2489,6 +2489,12 @@ test("describeUpstreamError keeps the plain error string when the body carries o
   assert.equal(describeUpstreamError({ error: "Teacher role required" }), "Teacher role required");
   assert.equal(describeUpstreamError({ error: "File rejected: magic_mismatch", code: "magic_mismatch" }), "File rejected: magic_mismatch (code magic_mismatch)");
   assert.equal(describeUpstreamError({ message: "only a message" }), "only a message");
+  // A JWT or a base64url key echoed without a Bearer prefix never survives,
+  // even though "-" and "_" split it into short runs; a uuid path does.
+  const jwt = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ0ZWFjaGVyLTEi_LCJ0aWQiOiJ0LTEifQ.c2ln-bmF0dXJl_c2VjcmV0";
+  const urlKey = `sk_live_${"Ab9-_x".repeat(8)}`;
+  const leaked = describeUpstreamError({ error: "Unauthorized", message: `token ${jwt} key ${urlKey} at /data/syllabi/0f6c3c52-3b7e-4f5e-9d0c-1f2e3d4c5b6a` });
+  assert.equal(leaked, "Unauthorized: token [redacted] key [redacted] at /data/syllabi/0f6c3c52-3b7e-4f5e-9d0c-1f2e3d4c5b6a");
   assert.equal(describeUpstreamError(null), "");
   assert.equal(describeUpstreamError("text"), "");
 });

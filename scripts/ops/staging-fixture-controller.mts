@@ -813,10 +813,14 @@ function boundErrorField(raw: unknown): string | null {
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]+/g, " ")
     .replace(/\b(Bearer|Basic)\s+\S+/gi, "$1 [redacted]")
-    // Token-, key- or base64-shaped runs (a credential, a request body echo).
-    // Slashes and dashes stay out of the class so a file path or a uuid in
-    // the message (the part that names the cause) survives.
-    .replace(/[A-Za-z0-9+=]{40,}/g, "[redacted]")
+    // A JWT (Clerk session tokens are JWTs) in any position: its base64url
+    // segments carry "-" and "_", which split it into runs the length rule
+    // below would miss.
+    .replace(/\beyJ[A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]*){1,2}/g, "[redacted]")
+    // Token-, key- or base64(url)-shaped runs (a credential, a request body
+    // echo). Slashes stay out of the class so a file path keeps its short
+    // segments, and a uuid (36 characters) stays under the length bar.
+    .replace(/[A-Za-z0-9+=_-]{40,}/g, "[redacted]")
     .replace(/\s+/g, " ")
     .trim();
   if (!cleaned) return null;
