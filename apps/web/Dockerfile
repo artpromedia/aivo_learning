@@ -33,7 +33,17 @@ ENV NODE_ENV=production
 # NEXT_SKIP_BUILD_CHECKS: even with the raised heap the in-build lint + type-check pass OOMs
 # the build worker; CI's turbo typecheck/lint gates already cover this commit
 # (see next.config.mjs), so the image build only compiles.
-ENV NODE_OPTIONS=--max-old-space-size=8192
+#
+# The heap ceiling and NEXT_BUILD_CACHE are the settings ci.yml measured for
+# this build on the 2-core, 7.9 GB hosted runner (verify-build-target
+# @aivo/web): with an 8192 MB ceiling and webpack's on-disk cache the build
+# peaks near 9.1 GB and the kernel kills it; with 5120 MB and the cache off it
+# peaks near 6.2 GB. The image build hit that limit on 91d1e9d7c (Web image
+# run 43743687016: "Next.js build worker exited with ... SIGKILL", "cannot
+# allocate memory"). The builder stage is thrown away, so the cache it would
+# write is never read again.
+ENV NODE_OPTIONS=--max-old-space-size=5120
+ENV NEXT_BUILD_CACHE=off
 ENV NEXT_SKIP_BUILD_CHECKS=1
 RUN pnpm --filter @aivo/web build
 
