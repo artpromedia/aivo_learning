@@ -28,8 +28,14 @@
 -- (normalizeTutorSubscriptionStatus: case- and whitespace-insensitive), so a
 -- hand-edited ` Grace_Period ` row is read as in grace too and, with a NULL
 -- end, would grant for ever. No writer is known to store another spelling,
--- but the match is the readers' reading (lower case, ASCII whitespace
--- trimmed) so such a row cannot keep granting for ever. It keeps its
+-- but the match is the readers' reading so such a row cannot keep granting
+-- for ever: lower case, trimmed of exactly the characters JavaScript's
+-- String.prototype.trim() strips (ASCII TAB LF VT FF CR SPACE, and on a UTF8
+-- database also U+00A0, U+1680, U+2000-U+200A, U+2028, U+2029, U+202F,
+-- U+205F, U+3000, U+FEFF), spelled with chr() because E'\v' is a plain `v`
+-- in PostgreSQL (a status `vgrace_periodv` reads `inactive` and must not
+-- match). lower() has no non-ASCII character that folds into the letters of
+-- `grace_period` (only U+212A KELVIN SIGN folds to ASCII, to `k`). It keeps its
 -- spelling, so the job (exact match) does not expire it, but the readers stop
 -- granting it at the new end. The NOTICE counts such rows separately so
 -- support can correct their spelling.
@@ -53,11 +59,19 @@ DECLARE
   changed_rows bigint := 0;
   changed_tenants bigint := 0;
   noncanonical_rows bigint := 0;
+  -- The readers' trim set (String.prototype.trim()); see "Status spelling".
+  trim_set text := chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(32);
 BEGIN
+  IF current_setting('server_encoding') = 'UTF8' THEN
+    trim_set := trim_set || chr(160) || chr(5760)
+      || chr(8192) || chr(8193) || chr(8194) || chr(8195) || chr(8196) || chr(8197)
+      || chr(8198) || chr(8199) || chr(8200) || chr(8201) || chr(8202)
+      || chr(8232) || chr(8233) || chr(8239) || chr(8287) || chr(12288) || chr(65279);
+  END IF;
   WITH provisioned AS (
     UPDATE "tutor_subscriptions"
        SET "grace_ends_at" = provision_until
-     WHERE lower(btrim("status", E' \t\n\r\f\v')) = 'grace_period'
+     WHERE lower(btrim("status", trim_set)) = 'grace_period'
        AND ("grace_ends_at" IS NULL OR "grace_ends_at" <= provision_at)
     RETURNING "tenant_id", "status"
   )

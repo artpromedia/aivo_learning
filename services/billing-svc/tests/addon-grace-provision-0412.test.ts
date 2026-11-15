@@ -144,6 +144,20 @@ async function seedTenant(label: string) {
   return { tenantId: tenant.id as string, userId: parent.id as string };
 }
 
+async function seedUser(tenantId: string, label: string) {
+  const suffix = randomUUID().slice(0, 8);
+  const [user] = await db
+    .insert(schema.users)
+    .values({
+      tenantId,
+      name: "Provision Parent",
+      email: `p0412-${label}-${suffix}@grace.test.local`,
+      role: "PARENT",
+    } as any)
+    .returning();
+  return { tenantId, userId: user.id as string };
+}
+
 async function addAddon(
   tx: any,
   owner: { tenantId: string; userId: string },
@@ -185,6 +199,11 @@ test(
     // every add-on row is created inside the rolled-back transaction.
     const a = await seedTenant("a");
     const b = await seedTenant("b");
+    // Own users for the whitespace-spelling rows, so they cannot collide
+    // with tenant a's rows of the same SKU.
+    const aNbsp = await seedUser(a.tenantId, "nbsp");
+    const aVt = await seedUser(a.tenantId, "vt");
+    const aV = await seedUser(a.tenantId, "v");
 
     await rolledBack(async (tx) => {
       // A session TimeZone far from UTC: a statement that used the session
@@ -198,6 +217,14 @@ test(
         oneSecondPast: await addAddon(tx, a, "ADDON_TUTOR_SCIENCE", "grace_period", new Date(t0 - SECOND)),
         noEnd: await addAddon(tx, a, "ADDON_TUTOR_SPEECH", "grace_period", null),
         variantNoEnd: await addAddon(tx, a, "ADDON_TUTOR_HISTORY", " Grace_Period ", null),
+        // Whitespace the readers' String.prototype.trim() strips but an
+        // ASCII-only SQL trim does not: they read as grace and, with no end,
+        // would grant for ever unless 0412 provisions them.
+        nbspNoEnd: await addAddon(tx, aNbsp, "ADDON_TUTOR_HISTORY", " grace_period　", null),
+        vtNoEnd: await addAddon(tx, aVt, "ADDON_TUTOR_HISTORY", "\u000bgrace_period﻿", null),
+        // The letter v is not whitespace: the readers read this row as
+        // `inactive`, so 0412 must not touch it.
+        letterV: await addAddon(tx, aV, "ADDON_TUTOR_HISTORY", "vgrace_periodv", null),
         oneHourLeft: await addAddon(tx, a, "ADDON_TUTOR_ARTS", "grace_period", new Date(t0 + HOUR)),
         sixDaysLeft: await addAddon(tx, a, "ADDON_TUTOR_SEL", "grace_period", new Date(t0 + 6 * DAY)),
         active: await addAddon(tx, a, "ADDON_TUTOR_MATH", "active", null),
@@ -206,9 +233,19 @@ test(
         otherTenantPast: await addAddon(tx, b, "ADDON_TUTOR_CODING", "grace_period", new Date(t0 - 2 * DAY)),
         otherTenantActive: await addAddon(tx, b, "ADDON_TUTOR_MATH", "active", null),
       };
-      const provisioned = [ids.sevenDaysPast, ids.oneSecondPast, ids.noEnd, ids.variantNoEnd, ids.otherTenantPast];
-      const canonicalProvisioned = provisioned.filter((id) => id !== ids.variantNoEnd);
+      const provisioned = [
+        ids.sevenDaysPast,
+        ids.oneSecondPast,
+        ids.noEnd,
+        ids.variantNoEnd,
+        ids.nbspNoEnd,
+        ids.vtNoEnd,
+        ids.otherTenantPast,
+      ];
+      const noncanonicalIds = [ids.variantNoEnd, ids.nbspNoEnd, ids.vtNoEnd];
+      const canonicalProvisioned = provisioned.filter((id) => !noncanonicalIds.includes(id));
       const untouched = [
+        ids.letterV,
         ids.oneHourLeft,
         ids.sixDaysLeft,
         ids.active,
@@ -246,7 +283,7 @@ test(
         counts.noncanonical,
         changed.filter((id) => afterRun.get(id)!.status !== "grace_period").length,
       );
-      assert.ok(counts.rows >= 5 && counts.tenants >= 2 && counts.noncanonical >= 1);
+      assert.ok(counts.rows >= 7 && counts.tenants >= 2 && counts.noncanonical >= 3);
       // No other table was written.
       for (const [rel, n] of writesAfter) {
         const delta = n - (writesBefore.get(rel) ?? 0);
@@ -326,6 +363,8 @@ test(
       // The variant spelling is not the job's (exact) match; the readers
       // already stopped granting it at the end (asserted above).
       assert.equal(await statusOf(ids.variantNoEnd), " Grace_Period ");
+      assert.equal(await statusOf(ids.nbspNoEnd), "\u00a0grace_period\u3000");
+      assert.equal(await statusOf(ids.letterV), "vgrace_periodv");
       assert.equal(await statusOf(ids.active), "active");
       assert.equal(await statusOf(ids.otherTenantActive), "active");
       assert.equal(await statusOf(ids.canceled), "canceled");
@@ -378,4 +417,21 @@ test("0412 is safe on an empty tutor_subscriptions table", { skip: SKIP }, async
     );
     assert.deepEqual(await provision(tx), { rows: 0, tenants: 0, noncanonical: 0 });
   });
+});
+
+test("0412's trim set is exactly the characters the readers' String.prototype.trim() strips", () => {
+  // normalizeTutorSubscriptionStatus trims with String.prototype.trim(); a
+  // character it strips that 0412 does not would leave a grace row the
+  // readers grant (for ever, with a NULL end) unprovisioned, and a character
+  // 0412 strips that the readers keep would touch a row they read as
+  // `inactive`.
+  const jsTrim: number[] = [];
+  for (let c = 0; c <= 0xffff; c++) {
+    if (c >= 0xd800 && c <= 0xdfff) continue;
+    if (` ${String.fromCharCode(c)} `.trim() === "") jsTrim.push(c);
+  }
+  const body = MIGRATION_SQL.replace(/^\s*--.*$/gm, "");
+  const sqlTrim = [...body.matchAll(/chr\((\d+)\)/g)].map((m) => Number(m[1])).sort((x, y) => x - y);
+  assert.deepEqual(sqlTrim, jsTrim);
+  assert.ok(!/E'[^']*\\v/.test(body), "E'\\v' is the letter v in PostgreSQL, not a vertical tab");
 });
