@@ -9,9 +9,8 @@
  * self-registered TEACHER their own tenant) and the learner belongs to the
  * parent's family tenant. The link carries the learner's tenant, the quiz
  * carries the teacher's (the quiz builder stamps the author's tenant), and
- * the take reads the quiz in the caller's tenant only. The list had no
- * tenant condition, so it showed a quiz the take treats as non-existent, and
- * with it the title, subject and question count of another tenant's quiz.
+ * the take read the quiz in the caller's tenant only. The list had no
+ * tenant condition, so it showed a quiz the take treated as non-existent.
  *
  * Pinned here, on the owner role and on the non-bypassing app_runtime role
  * family-svc deploys on, for both learner token shapes (identity-svc
@@ -21,11 +20,14 @@
  *
  *   - a quiz the list shows is one the learner opens (200, with questions);
  *   - a quiz the take refuses is not listed;
- *   - the standing rule (owner decision 2026-11-14): a published quiz of
- *     another tenant answers the one 404 of an unknown quiz, byte for byte,
- *     even when its author holds an ACCEPTED link to the learner, so the
- *     list does not show it either. A draft and an unlinked teacher's quiz
- *     are the same 404 and are not listed;
+ *   - the rule (owner decision 2026-11-15, "through the accepted link"): a
+ *     published quiz whose author holds an ACCEPTED link to the learner is
+ *     listed and opens whatever tenant the author's account is in. Until
+ *     that decision this suite pinned the opposite for the other-tenant
+ *     quiz (the one 404, not listed);
+ *   - what stays the one 404 of an unknown quiz, byte for byte (owner
+ *     decision 2026-11-14), and is not listed: a draft, and a published quiz
+ *     of a teacher with no link to the learner;
  *   - a learner token whose tenant is not the learner row's tenant is
  *     refused by the take before the quiz is read, so its list is empty.
  *
@@ -240,21 +242,24 @@ async function alphaCases(target: any, role: string) {
     const o = await observe(target, token, quizIds);
     assertListAndTakeAgree(o, quizIds, who);
 
-    // The linked teacher of the learner's own tenant: listed, and it opens.
-    const taken = o.takes.get("same");
-    assert.equal(taken.statusCode, 200, `${who}: the same-tenant linked teacher's quiz opens: ${taken.body}`);
-    assert.equal(taken.json().questions.length, F.fixture.same.questionCount, `${who}: every fixture question is served`);
-    assert.deepEqual([...o.listed], [F.quiz.same], `${who}: exactly the quiz the learner can open is listed`);
+    // A linked teacher's quiz is listed and opens, in the learner's own
+    // tenant and in another one alike (owner decision 2026-11-15).
+    for (const label of ["same", "other"] as const) {
+      const taken = o.takes.get(label);
+      assert.equal(taken.statusCode, 200, `${who}: the linked teacher's quiz (${label} tenant) opens: ${taken.body}`);
+      assert.equal(taken.json().questions.length, F.fixture[label].questionCount, `${who}: every fixture question of the ${label}-tenant quiz is served`);
+      assert.ok(taken.json().questions.every((q: any) => !("correctAnswer" in q)), `${who}: no answer key`);
+    }
+    assert.deepEqual([...o.listed].sort(), [F.quiz.same, F.quiz.other].sort(), `${who}: exactly the quizzes the learner can open are listed`);
 
-    // Standing rule: another tenant's quiz is the one 404, linked author or not.
-    assert.equal(o.takes.get("other").statusCode, 404, `${who}: a linked teacher's quiz in ANOTHER tenant is not available`);
+    // What stays the one 404: no accepted link, not published, unknown.
     for (const label of ["draft", "unlinked", "unknown"]) {
       assert.equal(o.takes.get(label).statusCode, 404, `${who}: ${label} quiz`);
     }
   }
 }
 
-test("a learner is listed exactly the quizzes they can open: a linked teacher's quiz in another tenant is the one 404 and is not listed", { skip: SKIP }, async () => {
+test("a learner is listed exactly the quizzes they can open: a linked teacher's quiz is listed and opens in the learner's tenant and in another one", { skip: SKIP }, async () => {
   await alphaCases(app, "owner role");
 });
 
