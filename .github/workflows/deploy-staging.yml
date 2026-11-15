@@ -1342,10 +1342,17 @@ jobs:
   # via kubectl port-forward. The unauthenticated route probe inside
   # smoke-backend proves the route EXISTS; this proves it SERVES.
   #
-  # No silent waiver: the step fails when the fixture token is missing UNLESS
-  # the repo variable DISTRICT_STAGING_PROBE_WAIVER is set to the literal
-  # 'pending-fixture-provisioning' — and that waiver is shouted into the job
-  # summary on every run so it cannot rot quietly. Provisioning:
+  # The bearer is MINTED AT RUN TIME (O34): identity-svc access tokens live
+  # 15 minutes, so a stored bearer would be dead before the next deploy. The
+  # probe signs the DISTRICT_ADMIN fixture in through identity-svc's district
+  # door (password + TOTP; the role is MFA-forced) over a port-forward, keeps
+  # the token in memory, masks it (::add-mask::), never prints it, and signs
+  # the session out afterwards. No bearer is stored anywhere.
+  #
+  # No silent waiver: the step fails when a fixture credential is missing
+  # UNLESS the repo variable DISTRICT_STAGING_PROBE_WAIVER is set to the
+  # literal 'pending-fixture-provisioning' — and that waiver is shouted into
+  # the job summary on every run so it cannot rot quietly. Provisioning:
   # docs/runbooks/district-fault-injection.md §"Staging fixture".
   # ---------------------------------------------------------------------------
   district-fixture-probe:
@@ -1354,7 +1361,12 @@ jobs:
     timeout-minutes: 10
     env:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
-      STAGING_DISTRICT_ADMIN_TOKEN: ${{ secrets.STAGING_DISTRICT_ADMIN_TOKEN }}
+      PROBE_NAMESPACE: aivo-staging
+      # The same DISTRICT_ADMIN fixture platform-login-gate uses as its
+      # wrong-surface control, plus its authenticator secret for the mint.
+      PLATFORM_GATE_DISTRICT_EMAIL: ${{ vars.STAGING_PLATFORM_GATE_DISTRICT_EMAIL }}
+      PLATFORM_GATE_DISTRICT_PASSWORD: ${{ secrets.STAGING_PLATFORM_GATE_DISTRICT_PASSWORD }}
+      PLATFORM_GATE_DISTRICT_TOTP_SECRET: ${{ secrets.STAGING_PLATFORM_GATE_DISTRICT_TOTP_SECRET }}
       STAGING_DISTRICT_TENANT_ID: ${{ vars.STAGING_DISTRICT_TENANT_ID }}
       PROBE_WAIVER: ${{ vars.DISTRICT_STAGING_PROBE_WAIVER }}
     steps:
@@ -1370,19 +1382,19 @@ jobs:
       - run: pnpm --filter @aivo/admin-contracts build
       - name: Write kubeconfig
         run: bash scripts/ci/write-kubeconfig.sh
-      - name: Authenticated district overview probe (contract-valid 200)
+      - name: Authenticated district overview probe (run-time bearer, contract-valid 200)
         run: |
-          if [ -z "${STAGING_DISTRICT_ADMIN_TOKEN}" ]; then
+          if [ -z "${PLATFORM_GATE_DISTRICT_EMAIL}" ] || [ -z "${PLATFORM_GATE_DISTRICT_PASSWORD}" ] || [ -z "${PLATFORM_GATE_DISTRICT_TOTP_SECRET}" ]; then
             if [ "${PROBE_WAIVER}" = "pending-fixture-provisioning" ]; then
-              echo "::warning title=District staging probe WAIVED::STAGING_DISTRICT_ADMIN_TOKEN is not provisioned; the authenticated overview probe did NOT run. Provision the fixture and remove the DISTRICT_STAGING_PROBE_WAIVER repo variable."
+              echo "::warning title=District staging probe WAIVED::the district-admin fixture credentials are not provisioned; the authenticated overview probe did NOT run. Provision the fixture and remove the DISTRICT_STAGING_PROBE_WAIVER repo variable."
               {
                 echo "## District staging probe: WAIVED (loud)"
-                echo "The authenticated district overview probe did not run — no fixture token."
+                echo "The authenticated district overview probe did not run — no fixture credentials to mint a bearer from."
                 echo "Provision per docs/runbooks/district-fault-injection.md and delete the DISTRICT_STAGING_PROBE_WAIVER variable."
               } >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            echo "::error title=District staging probe unprovisioned::STAGING_DISTRICT_ADMIN_TOKEN is missing and no explicit waiver variable is set."
+            echo "::error title=District staging probe unprovisioned::the district-admin fixture credentials (STAGING_PLATFORM_GATE_DISTRICT_EMAIL, _PASSWORD, _TOTP_SECRET) are missing and no explicit waiver variable is set."
             exit 1
           fi
           node scripts/smoke/district-staging-probe.mjs

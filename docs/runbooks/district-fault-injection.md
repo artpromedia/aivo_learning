@@ -104,27 +104,57 @@ disabled capability while web is enabled.
 `scripts/smoke/district-staging-probe.mjs` after the backend smoke: an
 AUTHENTICATED `GET /admin/districts/{tenant}/overview?period=7d` against the
 staging admin-svc through a kubectl port-forward, contract-validated with
-the shared zod schema. It needs two environment secrets:
+the shared zod schema.
 
-- `STAGING_DISTRICT_ADMIN_TOKEN` — a district-admin bearer for the fixture
-  tenant, minted from staging identity-svc (NOT a production credential).
-- `STAGING_DISTRICT_TENANT_ID` — the fixture district's tenant id.
+The probe mints its bearer at run time. identity-svc access tokens live 15
+minutes, so a stored bearer would already be dead at the next deploy; no
+bearer is stored anywhere, and `STAGING_DISTRICT_ADMIN_TOKEN` is no longer
+read. On each run the probe port-forwards identity-svc too, signs the fixture
+in through `POST /api/auth/district-login` (DISTRICT_ADMIN is MFA-forced, so
+the password opens a TOTP challenge), completes it at
+`POST /api/auth/verify-mfa` with a code computed from the fixture's
+authenticator secret, checks that the account is a `DISTRICT_ADMIN` of
+`STAGING_DISTRICT_TENANT_ID`, calls the overview with that bearer, and signs
+the session out (`POST /api/auth/logout`). The token stays in the probe's
+memory, is masked in the Actions log (`::add-mask::`) and is never printed;
+nor are the password, the TOTP secret or code, or the fixture's email.
+
+It needs these `staging` settings. The fixture is the same DISTRICT_ADMIN
+account `platform-login-gate` uses as its wrong-surface control:
+
+| Setting | Kind | What |
+|---|---|---|
+| `STAGING_PLATFORM_GATE_DISTRICT_EMAIL` | variable | the fixture admin's sign-in email |
+| `STAGING_PLATFORM_GATE_DISTRICT_PASSWORD` | secret | its password |
+| `STAGING_PLATFORM_GATE_DISTRICT_TOTP_SECRET` | secret | its authenticator (TOTP) secret, base32 |
+| `STAGING_DISTRICT_TENANT_ID` | variable | the fixture district's tenant id |
+
+All four are staging values, never production credentials.
 
 ### Provisioning the fixture (operator action, once per staging rebuild)
 
-1. Create (or reuse) the staging fixture district and admin:
-   `pnpm --filter @aivo/db run db:seed -- --tenant-type B2B_DISTRICT
-   --name "Staging Certification District"` — or the staging provisioning
-   flow of `provision-staging-e2e-fixtures.yml` where enabled.
-2. Mint the token against STAGING identity-svc with the fixture admin's
-   credentials and store both values as `staging` Environment secrets.
-3. Re-run **Deploy — Staging**; the probe must go green.
+1. Create a synthetic `B2B_DISTRICT` tenant and its `DISTRICT_ADMIN` through
+   the product's own district onboarding on STAGING (no real people, a
+   dedicated mailbox you control). Keep the tenant's password door open:
+   org SSO not `enforced` and no Clerk-only cut-over, or the district sign-in
+   refuses the password.
+2. Sign in once as that admin and enrol an authenticator app (TOTP) under
+   the account's MFA settings. Record the base32 secret shown at enrolment.
+   An email-code MFA method does not work: nobody reads that mailbox during a
+   deploy, and the probe fails with "MFA method is email, not totp".
+3. Store the email and the tenant id as `staging` variables and the password
+   and TOTP secret as `staging` secrets, under the names in the table.
+4. Re-run **Deploy — Staging**. The job log must show
+   `PASS district-staging-probe: 200 contract-valid overview ... bearer minted at run time`.
 
-Until the secrets exist, the job fails LOUDLY. The only sanctioned waiver is
-the repo variable `DISTRICT_STAGING_PROBE_WAIVER=pending-fixture-provisioning`,
-which records a `::warning` + step-summary line on every run it skips — a
-silent waiver does not exist. Remove the variable the moment the fixture is
-provisioned.
+Until the three fixture credentials exist, the job fails LOUDLY. The only
+sanctioned waiver is the repo variable
+`DISTRICT_STAGING_PROBE_WAIVER=pending-fixture-provisioning`, which records a
+`::warning` + step-summary line on every run it skips; any other value, or
+none, fails the job. A silent waiver does not exist. Once all three
+credentials are set the probe runs even if the variable is still present, but
+remove the variable the moment the fixture is provisioned. A missing
+`STAGING_DISTRICT_TENANT_ID` with the credentials present is never waived.
 
 ## 6. Injecting faults against a LIVE environment (game days)
 
