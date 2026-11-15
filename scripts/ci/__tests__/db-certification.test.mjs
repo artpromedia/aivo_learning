@@ -1619,4 +1619,27 @@ describe("the committed certification (real repository)", () => {
     for (const need of ["db-certification", ...Object.keys(legs)]) assert.ok(jobs.verify.needs.includes(need), `verify must need ${need}`);
     assert.match(String(jobs.verify.if), /always\(\)/);
   });
+
+  // T6: the web leg's comment said "18 cases" while the manifest floor had
+  // grown past 30. The manifest is the only place a suite list or case floor
+  // lives: a leg's comment block (the comments above the job and inside it)
+  // may point at it but may not restate a count, which would drift again.
+  test("ci.yml: no db-certification leg comment states a suite or case count the manifest owns", () => {
+    const lines = fs.readFileSync(path.join(REPO_ROOT, ".github", "workflows", "ci.yml"), "utf8").split("\n");
+    const jobRe = /^  ([A-Za-z0-9_-]+):\s*$/;
+    const legIds = real.manifest.services.map((s) => `db-certification-${s.id.replace(/-svc$/, "")}`);
+    const found = [];
+    for (const id of legIds) {
+      const at = lines.findIndex((l) => l === `  ${id}:`);
+      assert.ok(at > 0, `ci.yml job ${id} missing`);
+      let start = at;
+      while (start > 0 && lines[start - 1].trimStart().startsWith("#")) start -= 1;
+      let end = at + 1;
+      while (end < lines.length && !jobRe.test(lines[end])) end += 1;
+      const comments = lines.slice(start, end).filter((l) => l.trimStart().startsWith("#")).join("\n");
+      assert.match(comments, /scripts\/ci\/db-certification-manifest\.json/, `${id} points at the manifest for its suites and floor`);
+      for (const m of comments.matchAll(/\b\d+\s+(?:suites?|cases?|test cases?)\b/gi)) found.push(`${id}: "${m[0]}"`);
+    }
+    assert.deepEqual(found, [], "a leg comment restates a count; the manifest's suites and minCases are the only source");
+  });
 });

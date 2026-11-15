@@ -894,6 +894,8 @@ jobs:
   # ---------------------------------------------------------------------------
   db-certification-family:
     runs-on: ubuntu-latest
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
     # ~6 min of suites at the manifest's concurrency 3 measured locally on a
     # contended 4-CPU host (371 s; 358 s at concurrency 2); install + OCR
     # tools + migrate add ~5 min cold. The runner kills the whole suite
@@ -976,6 +978,8 @@ jobs:
 
   db-certification-iep:
     runs-on: ubuntu-latest
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
     # ~2.5 min of suites (files serialized: the C07 probes hold table locks)
     # measured locally, plus install + migrate. The runner kills at 25 min.
     timeout-minutes: 35
@@ -1060,8 +1064,10 @@ jobs:
   # as its database's owner, as it does in production.
   db-certification-web:
     runs-on: ubuntu-latest
-    # 18 cases in ~12 s of suites (serial) measured locally on a contended
-    # 4-CPU host; install dominates. The runner kills the suites at 15 min.
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # ~12 s of suites (serial) measured locally on a contended 4-CPU host
+    # when the leg was smaller; install dominates. The runner kills the suites at 15 min.
     timeout-minutes: 25
     services:
       postgres:
@@ -1129,12 +1135,13 @@ jobs:
   # owner, and none of its suites uses app_runtime).
   db-certification-learning:
     runs-on: ubuntu-latest
-    # 35 suites / 177 cases measured locally on a shared 4-CPU host: 304 s at
-    # the manifest's concurrency 3 (440 s at concurrency 2 under heavier
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # An earlier, smaller suite set took 304 s locally on a shared 4-CPU host
+    # at the manifest's concurrency 3 (440 s at concurrency 2 under heavier
     # contention). On a hosted runner each tsx file process is slower: the
-    # service's whole test script (76 files, 527 cases) took 982 s in
-    # billing-integration (CI 35904497320, job 107328878019), ~13 s per file,
-    # so these 35 files are expected to take ~8 min; setup + install +
+    # service's whole 76-file test script took 982 s in billing-integration
+    # (CI 35904497320, job 107328878019), ~13 s per file; setup + install +
     # migrate took ~4 min in the family leg of that run. The runner kills the
     # whole suite process tree at 25 min. CI 40388071842 (job 121801522185)
     # then hit 40 min with ZERO suite failures: the ffmpeg/fonts toolchain
@@ -1278,7 +1285,9 @@ jobs:
   # sandbox suites are named non-DB gates in the manifest, not certified here.
   db-certification-integration:
     runs-on: ubuntu-latest
-    # 12 suites / 79 cases in 30 s measured locally with files serialized;
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # An earlier, smaller suite set took 30 s locally with files serialized;
     # the whole 59-file vitest run took 53 s in billing-integration
     # (CI 35904497320, job 107328878019). Install dominates. The runner
     # kills the suites at 10 min.
@@ -1359,8 +1368,10 @@ jobs:
   # provisions its own database, so both run in this one leg.
   db-certification-assessment:
     runs-on: ubuntu-latest
-    # 29 suites / 179 cases in 72 s at the manifest's concurrency 3 measured
-    # locally on a shared 4-CPU host, plus ~33 s for the v2 bank import;
+    # Suites and case floor: scripts/ci/db-certification-manifest.json. No count
+    # here (db-certification.test.mjs refuses one), so this cannot drift from it.
+    # An earlier, smaller suite set took 72 s at the manifest's concurrency 3
+    # measured locally on a shared 4-CPU host, plus ~33 s for the v2 bank import;
     # install + migrate dominate. The runner kills the whole suite process
     # tree at 15 min.
     timeout-minutes: 30
