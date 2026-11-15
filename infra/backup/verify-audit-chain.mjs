@@ -60,7 +60,9 @@
 // database the drill restores (RECOVERY_DB=aivo). The web BFF keeps a
 // differently shaped `audit_events` in its OWN database (apps/web: per-tenant
 // chain, integer per-tenant seq, 'GENESIS' seed, a different hash); that
-// shape — and any other — is REFUSED by `check-shape`, never mis-verified.
+// shape — and any other — is REFUSED by the default `check-shape`, never
+// mis-verified. The web chain has its own profile (`--profile aivo_web`,
+// P8; see "profile aivo_web" below).
 //
 // Not detectable by any unanchored chain (unchanged limitation, stated so it
 // is not mistaken for coverage): removal of rows from the TAIL of the chain,
@@ -491,6 +493,242 @@ export function verifyRows(rows, options = {}) {
   return walker.summary();
 }
 
+// ── profile aivo_web: the web BFF's per-tenant chain (P8) ────────────────────
+//
+// Owner-accepted default (2026-11-15, P8): the restore drill also verifies the
+// web BFF database (`aivo_web`) audit chain, from a start point after the X20
+// fix (053f522e6: appendAudit serialises appends per tenant, so the chain can
+// no longer fork). Rows written before the fix may legitimately be forked and
+// are NOT verified; the start point is an operator fact (when that fix reached
+// production), so it is REQUIRED (`--verify-from <RFC3339 UTC>`), never
+// defaulted.
+//
+// The hash mirrors apps/web/src/server/core/audit.ts line for line:
+//   hash = sha256( prevHash || "\x00" || canonical(payload) ), genesis "GENESIS"
+//   payload = { tenantId, seq, actorId, actorRole, action, resource,
+//               subjectId, outcome, details }   (ip is stored, not hashed)
+// One chain per tenant, ordered by its integer `seq`, which appendAudit
+// assigns as max+1 under the tenant's advisory lock: after the start point a
+// tenant's seqs are consecutive (a gap is a removed row) and unique (a
+// repeated seq is a fork). The first verified row of a tenant is the anchor:
+// its stored prev_hash is taken as given (its predecessor is before the start
+// point), and its content is still recomputed.
+
+export const PROFILES = Object.freeze(["aivo", "aivo_web"]);
+export const WEB_GENESIS = "GENESIS";
+
+/** Mirror of apps/web/src/server/core/audit.ts `canonical`. */
+export function webCanonical(payload) {
+  const seen = (obj) => {
+    if (Array.isArray(obj)) return obj.map(seen);
+    if (obj && typeof obj === "object") {
+      return Object.keys(obj)
+        .sort()
+        .reduce((acc, k) => {
+          acc[k] = seen(obj[k]);
+          return acc;
+        }, {});
+    }
+    return obj;
+  };
+  return JSON.stringify(seen(payload));
+}
+
+/** Mirror of apps/web/src/server/core/audit.ts `computeAuditHash`. */
+export function computeWebAuditHash(prevHash, payload) {
+  return createHash("sha256").update(prevHash).update("\x00").update(webCanonical(payload)).digest("hex");
+}
+
+/** apps/web `audit_events` (migrations 0000_init + 0010_audit_worm), as information_schema reports it. */
+export const WEB_AUDIT_EVENTS_SHAPE = Object.freeze({
+  id: ["text"],
+  tenant_id: ["text"],
+  seq: ["integer"],
+  occurred_at: ["timestamp with time zone"],
+  actor_id: ["text"],
+  actor_role: ["text"],
+  action: ["text"],
+  resource: ["text"],
+  subject_id: ["text"],
+  outcome: ["text"],
+  details: ["jsonb"],
+  ip: ["text"],
+  prev_hash: ["text"],
+  hash: ["text"],
+  created_at: ["timestamp with time zone"],
+});
+
+const WEB_ROW_KEYS = Object.freeze(["tenant_id", "seq", "id", "actor_id", "actor_role", "action", "resource", "subject_id", "outcome", "details", "prev_hash", "hash"]);
+const VERIFY_FROM_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?Z$/;
+
+/** The start point, validated: an RFC3339 UTC instant ("…Z"). Throws CannotVerify otherwise. */
+export function parseVerifyFrom(value) {
+  if (typeof value !== "string" || !VERIFY_FROM_RE.test(value) || !Number.isFinite(Date.parse(value))) {
+    throw new CannotVerify("--verify-from needs an RFC3339 UTC instant (YYYY-MM-DDTHH:MM:SSZ) after the X20 fix reached production");
+  }
+  return value;
+}
+
+/** Compare a live column list with the web BFF shape (schema names only). */
+export function checkWebShape(columns) {
+  const live = columns instanceof Map ? columns : new Map(Object.entries(columns));
+  const missing = [];
+  const mistyped = [];
+  const unexpected = [];
+  for (const [name, accepted] of Object.entries(WEB_AUDIT_EVENTS_SHAPE)) {
+    if (!live.has(name)) missing.push(name);
+    else if (!accepted.includes(live.get(name))) mistyped.push(`${name} is ${safeType(live.get(name))} (expected ${accepted.join(" or ")})`);
+  }
+  for (const name of live.keys()) if (!Object.hasOwn(WEB_AUDIT_EVENTS_SHAPE, name)) unexpected.push(safeIdent(name));
+  const problems = [];
+  if (missing.length) problems.push(`missing column(s): ${capList(missing)}`);
+  if (unexpected.length) problems.push(`unexpected column(s): ${capList(unexpected.sort())}`);
+  if (mistyped.length) problems.push(`type mismatch: ${capList(mistyped)}`);
+  return problems.length ? { ok: false, problems } : { ok: true };
+}
+
+/**
+ * The web row-export query for rows at or after the start point, ordered by
+ * chain order (tenant, seq, id). `verifyFrom` is validated before it is
+ * embedded, so it can only be an RFC3339 literal.
+ */
+export function webExportSql(verifyFrom) {
+  const from = parseVerifyFrom(verifyFrom);
+  return (
+    "SELECT json_build_object(" +
+    "'tenant_id', e.tenant_id, 'seq', e.seq::text, 'id', e.id, " +
+    "'actor_id', e.actor_id, 'actor_role', e.actor_role, 'action', e.action, 'resource', e.resource, " +
+    "'subject_id', e.subject_id, 'outcome', e.outcome, 'details', e.details, " +
+    "'prev_hash', e.prev_hash, 'hash', e.hash)::text " +
+    `FROM audit_events e WHERE e.created_at >= '${from}'::timestamptz ORDER BY e.tenant_id COLLATE "C", e.seq, e.id COLLATE "C";`
+  );
+}
+
+/** Row count the web export must carry (same predicate as the export). */
+export function webCountSql(verifyFrom) {
+  const from = parseVerifyFrom(verifyFrom);
+  return `SELECT count(*) AS audit_chain_rows FROM audit_events WHERE created_at >= '${from}'::timestamptz;`;
+}
+
+export const WEB_CHECKS = Object.freeze([
+  "content-hash", // stored hash is not the web hash of the row's content
+  "prev-hash-link", // prev_hash is not the previous row's hash in the tenant's chain
+  "malformed-hash", // hash / prev_hash is not a sha256 hex digest (or GENESIS)
+  "duplicate-seq", // two rows share a tenant chain position (a fork)
+  "seq-gap", // a tenant's seq skips a value after the start point (a removed row)
+]);
+
+function validateWebRow(row, lineNo) {
+  const where = `row ${lineNo}`;
+  if (row === null || typeof row !== "object" || Array.isArray(row)) throw new CannotVerify(`${where} is not a JSON object`);
+  const keys = Object.keys(row);
+  if (keys.length !== WEB_ROW_KEYS.length || !WEB_ROW_KEYS.every((k) => Object.hasOwn(row, k))) {
+    throw new CannotVerify(`${where} does not carry exactly the exported columns — not the output of the web export query`);
+  }
+  if (typeof row.seq !== "string" || !/^[0-9]{1,10}$/.test(row.seq)) throw new CannotVerify(`${where} has no decimal seq`);
+  for (const k of ["tenant_id", "id", "actor_id", "actor_role", "action", "resource", "subject_id", "outcome", "prev_hash", "hash"]) {
+    if (typeof row[k] !== "string") throw new CannotVerify(`${where}: column ${k} is not text (NOT NULL in the web shape)`);
+  }
+}
+
+/** Streaming walker for the web BFF chains: push rows in (tenant, seq, id) order. */
+export class WebChainWalker {
+  constructor({ maxFailures = DEFAULT_MAX_FAILURES, verifyFrom } = {}) {
+    this.verifyFrom = parseVerifyFrom(verifyFrom);
+    this.maxFailures = maxFailures;
+    this.rows = 0;
+    this.hashedRows = 0;
+    this.tenants = 0;
+    this.failures = Object.fromEntries(WEB_CHECKS.map((c) => [c, 0]));
+    this.failureTotal = 0;
+    this.failedRows = 0;
+    this.sample = [];
+    this.truncated = false;
+    this._tenant = null;
+    this._seenTenants = new Set();
+    this._prev = null;
+    this._seq = null;
+    this._rowFailed = false;
+  }
+
+  _fail(check, row) {
+    this.failures[check] += 1;
+    this.failureTotal += 1;
+    if (!this._rowFailed) {
+      this._rowFailed = true;
+      this.failedRows += 1;
+    }
+    // Tenant ids are never reported: seq and the row's own id only.
+    if (this.sample.length < SAMPLE_LIMIT) this.sample.push({ seq: row.seq, id: UUID_RE.test(row.id) ? row.id : null, check });
+    if (this.failureTotal >= this.maxFailures) this.truncated = true;
+  }
+
+  push(row) {
+    this.rows += 1;
+    validateWebRow(row, this.rows);
+    this._rowFailed = false;
+    const seq = Number(row.seq);
+    if (row.tenant_id !== this._tenant) {
+      if (this._seenTenants.has(row.tenant_id)) throw new CannotVerify(`row ${this.rows} is out of (tenant, seq, id) order — not the output of the web export query`);
+      this._seenTenants.add(row.tenant_id);
+      this._tenant = row.tenant_id;
+      this.tenants += 1;
+      this._prev = null;
+      this._seq = null;
+    } else if (seq < this._seq) {
+      throw new CannotVerify(`row ${this.rows} is out of (tenant, seq, id) order — not the output of the web export query`);
+    }
+    this.hashedRows += 1;
+    if (this.truncated) return;
+    const prev = row.prev_hash;
+    if (!HEX64.test(row.hash) || !(prev === WEB_GENESIS || HEX64.test(prev))) {
+      this._fail("malformed-hash", row);
+    } else {
+      if (this._seq !== null) {
+        if (seq === this._seq) this._fail("duplicate-seq", row);
+        else if (seq !== this._seq + 1) this._fail("seq-gap", row);
+        if (prev !== this._prev) this._fail("prev-hash-link", row);
+      } else if (seq === 1 && prev !== WEB_GENESIS) {
+        this._fail("prev-hash-link", row);
+      }
+      const payload = {
+        tenantId: row.tenant_id, seq, actorId: row.actor_id, actorRole: row.actor_role,
+        action: row.action, resource: row.resource, subjectId: row.subject_id, outcome: row.outcome,
+        details: row.details,
+      };
+      if (computeWebAuditHash(prev, payload) !== row.hash) this._fail("content-hash", row);
+    }
+    this._prev = row.hash;
+    this._seq = seq;
+  }
+
+  summary(extra = {}) {
+    return {
+      kind: "aivo-audit-chain-verification",
+      schemaVersion: 1,
+      profile: "aivo_web",
+      mode: "hash-chain",
+      verifyFrom: this.verifyFrom,
+      ok: this.failureTotal === 0,
+      rows: this.rows,
+      hashedRows: this.hashedRows,
+      tenants: this.tenants,
+      failures: { total: this.failureTotal, rows: this.failedRows, ...this.failures },
+      firstFailure: this.sample[0] ?? null,
+      failureSample: this.sample,
+      truncated: this.truncated,
+      ...extra,
+    };
+  }
+}
+
+/** Verify an in-memory, ordered list of exported web rows. */
+export function verifyWebRows(rows, options) {
+  const walker = new WebChainWalker(options);
+  for (const row of rows) walker.push(row);
+  return walker.summary();
+}
+
 // ── CLI ──────────────────────────────────────────────────────────────────────
 
 const say = (line) => process.stderr.write(`audit-chain: ${line}\n`);
@@ -502,15 +740,33 @@ async function readAll(stream) {
   return text;
 }
 
-async function cliCheckShape() {
+/** `--profile aivo|aivo_web` and `--verify-from` out of an argument list; the rest is returned. */
+function takeProfileArgs(args) {
+  let profile = "aivo";
+  let verifyFrom = null;
+  const rest = [];
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === "--profile") {
+      profile = args[(i += 1)];
+      if (!PROFILES.includes(profile)) throw new CannotVerify(`--profile must be one of ${PROFILES.join(", ")}`);
+    } else if (args[i] === "--verify-from") verifyFrom = parseVerifyFrom(args[(i += 1)]);
+    else rest.push(args[i]);
+  }
+  if (profile === "aivo" && verifyFrom !== null) throw new CannotVerify("--verify-from applies to --profile aivo_web only");
+  return { profile, verifyFrom, rest };
+}
+
+async function cliCheckShape(args = []) {
   let columns;
+  let profile;
   try {
+    ({ profile } = takeProfileArgs(args));
     columns = parseShapeLines(await readAll(process.stdin));
   } catch (err) {
     say(`unsupported audit_events shape: ${err instanceof CannotVerify ? err.message : "unreadable shape input"}`);
     return 3;
   }
-  const result = checkShape(columns);
+  const result = profile === "aivo_web" ? checkWebShape(columns) : checkShape(columns);
   if (!result.ok) {
     say(`unsupported audit_events shape: ${result.problems.join("; ")}`);
     return 3;
@@ -524,12 +780,17 @@ function parseCount(flag, value) {
   return Number(value);
 }
 
-async function cliVerify(args) {
+async function cliVerify(argv) {
   let expectRows = null;
   let maxFailures = DEFAULT_MAX_FAILURES;
   let walker = null;
+  let profile = "aivo";
   const emit = (summary) => process.stdout.write(`${JSON.stringify(summary)}\n`);
   try {
+    const parsed = takeProfileArgs(argv);
+    profile = parsed.profile;
+    const args = parsed.rest;
+    if (profile === "aivo_web" && parsed.verifyFrom === null) throw new CannotVerify("--profile aivo_web needs --verify-from (a start point after the X20 fix)");
     for (let i = 0; i < args.length; i += 1) {
       if (args[i] === "--expect-rows") expectRows = parseCount("--expect-rows", args[(i += 1)]);
       else if (args[i] === "--max-failures") maxFailures = Math.max(1, parseCount("--max-failures", args[(i += 1)]));
@@ -538,7 +799,7 @@ async function cliVerify(args) {
     // A truncated stream (psql died, pipe closed) must never verify: the
     // caller states how many rows the table holds.
     if (expectRows === null) throw new CannotVerify("--expect-rows is required");
-    walker = new ChainWalker({ maxFailures });
+    walker = profile === "aivo_web" ? new WebChainWalker({ maxFailures, verifyFrom: parsed.verifyFrom }) : new ChainWalker({ maxFailures });
     const lines = createInterface({ input: process.stdin, crlfDelay: Infinity });
     let lineNo = 0;
     for await (const line of lines) {
@@ -565,7 +826,7 @@ async function cliVerify(args) {
     // positions and column names only; anything else is reported by class.
     const reason = err instanceof CannotVerify ? err.message : `internal error (${err?.name ?? "Error"})`;
     say(`CANNOT VERIFY: ${reason}`);
-    emit({ ...(walker ? walker.summary() : { kind: "aivo-audit-chain-verification", schemaVersion: 1, mode: "hash-chain" }), ok: false, cannotVerify: reason });
+    emit({ ...(walker ? walker.summary() : { kind: "aivo-audit-chain-verification", schemaVersion: 1, ...(profile === "aivo_web" ? { profile } : {}), mode: "hash-chain" }), ok: false, cannotVerify: reason });
     // Stop reading: the exporter sees a closed pipe instead of this process
     // holding the drill open on input it has already refused.
     process.stdin.destroy();
@@ -573,6 +834,10 @@ async function cliVerify(args) {
   }
   const summary = walker.summary();
   emit(summary);
+  if (summary.ok && profile === "aivo_web") {
+    say(`OK ${summary.rows} web row(s) since ${summary.verifyFrom} in ${summary.tenants} tenant chain(s): every row recomputed and linked`);
+    return 0;
+  }
   if (summary.ok) {
     say(
       `OK ${summary.rows} row(s): ${summary.hashedRows} hashed row(s) recomputed and linked, ${summary.preChainUnhashedRows} pre-chain row(s) without a hash, ${summary.seqGaps} lawful seq gap(s)` +
@@ -581,7 +846,7 @@ async function cliVerify(args) {
     return 0;
   }
   for (const f of summary.failureSample) say(`FAIL check=${f.check} seq=${f.seq} id=${f.id ?? "<not-a-uuid>"}`);
-  const parts = CHECKS.filter((c) => summary.failures[c] > 0).map((c) => `${c}=${summary.failures[c]}`);
+  const parts = (profile === "aivo_web" ? WEB_CHECKS : CHECKS).filter((c) => summary.failures[c] > 0).map((c) => `${c}=${summary.failures[c]}`);
   say(`FAILED ${summary.failures.total} check(s) on ${summary.failures.rows} row(s) (${parts.join(", ")})${summary.truncated ? ` — stopped recomputing after ${maxFailures} failures` : ""}`);
   return 1;
 }
@@ -602,6 +867,21 @@ const SELF_TEST_VECTORS = Object.freeze([
     payload: { userId: null, eventType: "x.y", resourceType: "r", resourceId: "42", details: { 10: "ten", 9: "nine", n: 1e21, f: 0.1, neg: -0, s: 'line\nbreak "q"' } },
     canonical: '{"details":{"9":"nine","10":"ten","f":0.1,"n":1e+21,"neg":0,"s":"line\\nbreak \\"q\\""},"eventType":"x.y","resourceId":"42","resourceType":"r","userId":null}',
     hash: "bc64b9ed00af2448c7524f992377cb3db497bbd0543c2d14a18b153c0e0c003e",
+  },
+]);
+
+// Known answers computed with the REAL apps/web/src/server/core/audit.ts
+// computeAuditHash (tsx, 2026-11-15): a two-row tenant chain from GENESIS.
+const WEB_SELF_TEST_VECTORS = Object.freeze([
+  {
+    prev: "GENESIS",
+    payload: { tenantId: "t-1", seq: 1, actorId: "u-1", actorRole: "PARENT", action: "learner.create", resource: "learner", subjectId: "l-1", outcome: "OK", details: { b: 2, a: [1, { z: null, y: "é" }] } },
+    hash: "6ee10766b7bd96d2e3d5ccc0542c11872f0459c7ca65e594648169f8e039c76f",
+  },
+  {
+    prev: "6ee10766b7bd96d2e3d5ccc0542c11872f0459c7ca65e594648169f8e039c76f",
+    payload: { tenantId: "t-1", seq: 2, actorId: "", actorRole: "", action: "x.y", resource: "r", subjectId: "", outcome: "Blocked", details: { 10: "ten", 9: "nine", n: 1e21, f: 0.1, s: 'line\nbreak "q"' } },
+    hash: "ea0faf81dc02f6acda4932760e5dd2250ec3562b7d3bac471e9a396d75f1c857",
   },
 ]);
 
@@ -645,6 +925,26 @@ function cliSelfTest() {
   if (verifyRows(spelled).failures["content-hash"] !== 1) problems.push("a changed uuid on an upper-case-spelled row was not reported");
   if (checkShape(Object.fromEntries(Object.entries(AUDIT_EVENTS_SHAPE).map(([k, v]) => [k, v[0]]))).ok !== true) problems.push("the understood shape was refused");
   if (checkShape({ id: "uuid", seq: "integer", prev_hash: "text", hash: "text" }).ok !== false) problems.push("a foreign shape was accepted");
+  // aivo_web profile (P8): known answers from the REAL apps/web computeAuditHash.
+  for (const [i, v] of WEB_SELF_TEST_VECTORS.entries()) {
+    if (computeWebAuditHash(v.prev, v.payload) !== v.hash) problems.push(`web vector ${i}: hash differs`);
+  }
+  const webRow = (v) => ({
+    tenant_id: v.payload.tenantId, seq: String(v.payload.seq), id: `00000000-0000-4000-8000-00000000000${v.payload.seq}`,
+    actor_id: v.payload.actorId, actor_role: v.payload.actorRole, action: v.payload.action, resource: v.payload.resource,
+    subject_id: v.payload.subjectId, outcome: v.payload.outcome, details: v.payload.details, prev_hash: v.prev, hash: v.hash,
+  });
+  const webChain = () => WEB_SELF_TEST_VECTORS.map(webRow);
+  const from = "2026-11-16T00:00:00Z";
+  if (!verifyWebRows(webChain(), { verifyFrom: from }).ok) problems.push("an intact web chain did not verify");
+  const webAltered = webChain();
+  webAltered[1].action = "x.z";
+  if (verifyWebRows(webAltered, { verifyFrom: from }).failures["content-hash"] !== 1) problems.push("altered web content was not reported");
+  const webForked = webChain();
+  webForked.splice(1, 0, { ...webForked[0], id: "00000000-0000-4000-8000-000000000009" });
+  if (verifyWebRows(webForked, { verifyFrom: from }).failures["duplicate-seq"] !== 1) problems.push("a forked web seq was not reported");
+  if (checkWebShape(Object.fromEntries(Object.entries(WEB_AUDIT_EVENTS_SHAPE).map(([k, v]) => [k, v[0]]))).ok !== true) problems.push("the web shape was refused");
+  if (checkWebShape(Object.fromEntries(Object.entries(AUDIT_EVENTS_SHAPE).map(([k, v]) => [k, v[0]]))).ok !== false) problems.push("the platform shape was accepted as the web shape");
   if (problems.length) {
     for (const p of problems) say(`self-test FAILED: ${p}`);
     return 1;
@@ -657,16 +957,31 @@ async function main(argv) {
   const [command, ...rest] = argv;
   switch (command) {
     case "export-sql":
-      process.stdout.write(`${EXPORT_SQL}\n`);
+    case "count-sql": {
+      let parsed;
+      try {
+        parsed = takeProfileArgs(rest);
+        if (parsed.rest.length) throw new CannotVerify("unknown argument");
+        if (parsed.profile === "aivo_web" && parsed.verifyFrom === null) throw new CannotVerify("--profile aivo_web needs --verify-from (a start point after the X20 fix)");
+        if (command === "count-sql" && parsed.profile !== "aivo_web") throw new CannotVerify("count-sql applies to --profile aivo_web only");
+      } catch (err) {
+        say(`CANNOT VERIFY: ${err instanceof CannotVerify ? err.message : "bad arguments"}`);
+        return 2;
+      }
+      const text = parsed.profile === "aivo_web"
+        ? (command === "count-sql" ? webCountSql(parsed.verifyFrom) : webExportSql(parsed.verifyFrom))
+        : EXPORT_SQL;
+      process.stdout.write(`${text}\n`);
       return 0;
+    }
     case "check-shape":
-      return cliCheckShape();
+      return cliCheckShape(rest);
     case "verify":
       return cliVerify(rest);
     case "self-test":
       return cliSelfTest();
     default:
-      say("usage: verify-audit-chain.mjs export-sql | check-shape | verify --expect-rows N [--max-failures M] | self-test");
+      say("usage: verify-audit-chain.mjs export-sql | check-shape | verify --expect-rows N [--max-failures M] | self-test   (each but self-test also takes --profile aivo_web --verify-from <RFC3339Z>; count-sql is aivo_web only)");
       return 2;
   }
 }

@@ -73,7 +73,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { CANONICAL_SHAPE_LINES, WEB_BFF_SHAPE_LINES, cloneRows, ndjson, representativeChain } from "./audit-chain-fixture.mjs";
+import { CANONICAL_SHAPE_LINES, WEB_BFF_SHAPE_LINES, cloneRows, ndjson, representativeChain, webTenantRows } from "./audit-chain-fixture.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -179,16 +179,28 @@ exit 0
 const FAKE_PSQL = `#!/usr/bin/env bash
 set -u
 printf 'psql %s\\n' "$*" >> "$FAKE_LOG"
-sql=""; v=""
+sql=""; v=""; db=""
 while [ $# -gt 0 ]; do
   case "$1" in
     -c) sql="$2"; shift 2;;
+    -d) db="$2"; shift 2;;
     -v) case "$2" in v=*) v="\${2#v=}";; esac; shift 2;;
     *) shift;;
   esac
 done
 [ -z "$sql" ] && sql="$(cat)"
 printf 'psql-sql %s\\n' "$sql" >> "$FAKE_LOG"
+# ── the web BFF database (P8): its own audit_events, answered only for -d $FAKE_WEB_DB
+if [ -n "\${FAKE_WEB_DB:-}" ] && [ "$db" = "$FAKE_WEB_DB" ]; then
+  [ "\${FAKE_WEB_DB_MISSING:-0}" = "1" ] && { echo "psql: error: FATAL:  database \\"$db\\" does not exist" >&2; exit 2; }
+  case "$sql" in
+    *"data_type"*) cat "$FAKE_WEB_SHAPE_FILE";;
+    *"audit_chain_rows"*) echo "\${FAKE_WEB_ROW_COUNT:-0}";;
+    *"json_build_object"*) cat "$FAKE_WEB_ROWS_FILE";;
+    *) echo 1;;
+  esac
+  exit 0
+fi
 if [ -n "\${FAKE_PSQL_FAIL_ON:-}" ] && [[ "$sql" == *"$FAKE_PSQL_FAIL_ON"* ]]; then
   echo "ERROR:  fake SQL error near \\"$FAKE_PSQL_FAIL_ON\\"" >&2; exit 1
 fi
@@ -1562,3 +1574,125 @@ test("legacy audit_events (no hash columns) keeps the sequence-contiguity check 
   }
 });
 
+
+// ── P8: the web BFF database's audit chain (owner accepted the recommended default on 2026-11-15) ──
+const WEB_FROM = "2026-11-20T00:00:00Z";
+function webFixture(base, rows, { shape = WEB_BFF_SHAPE_LINES, count = rows.length, db = "aivo_web", from = WEB_FROM } = {}) {
+  const rowsFile = join(base, "web-audit-rows.ndjson");
+  const shapeFile = join(base, "web-audit-shape.txt");
+  writeFileSync(rowsFile, ndjson(rows));
+  writeFileSync(shapeFile, `${shape.join("\n")}\n`);
+  return {
+    RECOVERY_WEB_DB: db,
+    ...(from === null ? {} : { RECOVERY_WEB_AUDIT_VERIFY_FROM: from }),
+    FAKE_WEB_DB: db, FAKE_WEB_SHAPE_FILE: shapeFile, FAKE_WEB_ROWS_FILE: rowsFile, FAKE_WEB_ROW_COUNT: String(count),
+  };
+}
+const webChains = () => [...webTenantRows("tenant-a", 3), ...webTenantRows("tenant-b", 2, { startSeq: 5, anchorPrev: "c".repeat(64) })];
+
+test("P8: without RECOVERY_WEB_DB the drill is unchanged and the receipt records no web chain", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const r = run(base, auditFixture(base, builder.rows));
+    assert.equal(r.status, 0, r.stderr);
+    const rec = latestReceipt(base).json;
+    assert.equal(rec.checks.webAuditChain, null);
+    assert.ok(!/-d aivo_web/.test(r.log), "no second database is queried");
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("P8: RECOVERY_WEB_DB without a start point does NOT verify the web chain and the receipt says so", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const r = run(base, { ...auditFixture(base, builder.rows), ...webFixture(base, webChains(), { from: null }) });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /aivo_web audit_events: NOT verified — RECOVERY_WEB_AUDIT_VERIFY_FROM/);
+    assert.deepEqual(latestReceipt(base).json.checks.webAuditChain, { db: "aivo_web", profile: "aivo_web", mode: "not-enabled", contentVerified: false });
+    assert.ok(!/-d aivo_web/.test(r.log), "nothing is read from the web database while it is not enabled");
+    const v = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(base, "receipts", "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
+    assert.equal(v.status, 0, v.stderr);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("P8: with a start point the web chain is recomputed by content from it; the receipt records it and still verifies at the gate", () => {
+  const base = fresh();
+  try {
+    const { builder } = representativeChain();
+    const r = run(base, { ...auditFixture(base, builder.rows), ...webFixture(base, webChains()) });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /aivo_web audit_events: verified — 5 row\(s\) since 2026-11-20T00:00:00Z in 2 tenant chain\(s\)/);
+    const web = latestReceipt(base).json.checks.webAuditChain;
+    assert.equal(web.db, "aivo_web");
+    assert.equal(web.mode, "hash-chain");
+    assert.equal(web.contentVerified, true);
+    assert.equal(web.verifyFrom, WEB_FROM);
+    assert.equal(web.rows, 5);
+    assert.equal(web.tenants, 2);
+    assert.equal(web.failures.total, 0);
+    assert.match(r.log, /^psql .*-d aivo_web .*-v FETCH_COUNT=2000/m, "the web rows are streamed from the web database");
+    assert.match(r.log, new RegExp(`^psql-sql SELECT json_build_object\\('tenant_id'.* WHERE e\\.created_at >= '${WEB_FROM}'::timestamptz ORDER BY`, "m"));
+    for (const secret of ["tenant-a", "tenant-b", "actor-", "subject-"]) assert.ok(!r.stderr.includes(secret) && !latestReceipt(base).bytes.toString().includes(secret), secret);
+    const v = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(base, "receipts", "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
+    assert.equal(v.status, 0, v.stderr);
+  } finally {
+    killLeftoverPids(base);
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test("P8: an altered, forked or truncated web chain, a foreign shape and a missing web database each FAIL the drill", () => {
+  const cases = [
+    ["content altered", () => { const rows = webChains(); rows[1].action = "learner.delete"; return { rows }; }, /web BFF audit chain FAILED verification after restore: 1 failed check\(s\) on 1 row\(s\) — 1 content-hash/],
+    ["fork", () => { const rows = webChains(); rows.splice(2, 0, { ...rows[1], id: "00000000-0000-4000-8000-000000000099" }); return { rows }; }, /forked seq/],
+    ["truncated export", () => ({ rows: webChains(), count: 6 }), /web BFF audit chain could not be verified after restore: row stream carried 5 row\(s\) but the table holds 6/],
+    ["platform shape in the web database", () => ({ rows: webChains(), shape: CANONICAL_SHAPE_LINES }), /web BFF audit_events in 'aivo_web' is not the shape this drill can verify/],
+    ["web database absent from the backup", () => ({ rows: webChains(), missing: true }), /the web BFF database 'aivo_web' could not be queried in the restored cluster/],
+  ];
+  for (const [label, make, message] of cases) {
+    const base = fresh();
+    try {
+      const { builder } = representativeChain();
+      const c = make();
+      const extra = { ...auditFixture(base, builder.rows), ...webFixture(base, c.rows, { ...(c.count ? { count: c.count } : {}), ...(c.shape ? { shape: c.shape } : {}) }), ...(c.missing ? { FAKE_WEB_DB_MISSING: "1" } : {}) };
+      const r = run(base, extra);
+      assert.notEqual(r.status, 0, label);
+      assert.match(r.stderr, message, `${label}: ${r.stderr.split("\n").filter((l) => /FAIL|could not|not the shape/.test(l)).join(" | ")}`);
+      const rec = latestReceipt(base).json;
+      assert.equal(rec.outcome, "failed", label);
+      for (const secret of ["tenant-a", "tenant-b", "actor-", "subject-"]) assert.ok(!r.stderr.includes(secret), `${label}: ${secret}`);
+    } finally {
+      killLeftoverPids(base);
+      rmSync(base, { recursive: true, force: true });
+    }
+  }
+});
+
+test("P8: a malformed start point, a start point without a web database, or the web database named as RECOVERY_DB is refused in preflight", () => {
+  for (const [label, extra, message] of [
+    ["date only", { RECOVERY_WEB_DB: "aivo_web", RECOVERY_WEB_AUDIT_VERIFY_FROM: "2026-11-20" }, /RECOVERY_WEB_AUDIT_VERIFY_FROM must be an RFC3339 UTC instant/],
+    ["offset", { RECOVERY_WEB_DB: "aivo_web", RECOVERY_WEB_AUDIT_VERIFY_FROM: "2026-11-20T00:00:00+01:00" }, /RFC3339 UTC instant/],
+    ["injection", { RECOVERY_WEB_DB: "aivo_web", RECOVERY_WEB_AUDIT_VERIFY_FROM: "2026-11-20T00:00:00Z' OR '1'='1" }, /RFC3339 UTC instant/],
+    ["no database", { RECOVERY_WEB_AUDIT_VERIFY_FROM: WEB_FROM }, /RECOVERY_WEB_AUDIT_VERIFY_FROM is set but RECOVERY_WEB_DB is not/],
+    ["same database", { RECOVERY_WEB_DB: "aivo", RECOVERY_WEB_AUDIT_VERIFY_FROM: WEB_FROM }, /names the same database as RECOVERY_DB/],
+    ["bad identifier", { RECOVERY_WEB_DB: "aivo-web;drop", RECOVERY_WEB_AUDIT_VERIFY_FROM: WEB_FROM }, /lower-case database identifier/],
+  ]) {
+    const base = fresh();
+    try {
+      const r = run(base, extra);
+      assert.notEqual(r.status, 0, label);
+      assert.match(r.stderr, message, label);
+      assert.ok(!/^pg_ctl /m.test(r.log) && !/^pgbackrest .*restore/m.test(r.log), `${label}: refused before any restore`);
+    } finally {
+      killLeftoverPids(base);
+      rmSync(base, { recursive: true, force: true });
+    }
+  }
+});

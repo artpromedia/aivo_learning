@@ -38,7 +38,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { randomUUID } from "node:crypto";
+import { createHash as createHashForTest, randomUUID } from "node:crypto";
 
 import { ChainBuilder, WRITER_SHAPES, CANONICAL_SHAPE_LINES, WEB_BFF_SHAPE_LINES, cloneRows, eventHash, ndjson, representativeChain } from "./audit-chain-fixture.mjs";
 
@@ -510,4 +510,120 @@ test("image + drill wiring: node and the verifier are baked into the backup imag
 
   const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"));
   assert.ok(pkg.scripts["backup:restore:test"].includes("scripts/ci/__tests__/verify-audit-chain.test.mjs"), "this suite runs in the release gate's restore-drill step");
+});
+
+// ── profile aivo_web (P8, owner accepted the recommended default on 2026-11-15) ──
+// The web BFF's per-tenant chain, verified from a start point after the X20
+// fix. `webHash` is a SEPARATE statement of apps/web/src/server/core/audit.ts
+// computeAuditHash (sha256(prev || "\x00" || sorted-key JSON), genesis
+// "GENESIS"); the verifier's own self-test pins its mirror to known answers
+// computed with the real module.
+const webSort = (v) => (Array.isArray(v) ? v.map(webSort) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, webSort(v[k])])) : v);
+const webHash = (prev, payload) => createHashForTest("sha256").update(prev).update("\x00").update(JSON.stringify(webSort(payload))).digest("hex");
+const FROM = "2026-11-20T00:00:00Z";
+
+/** One tenant's chain: rows 1..n from GENESIS (or from `startSeq` with a given anchor prev). */
+function webTenantChain(tenant, n, { startSeq = 1, anchorPrev = "GENESIS" } = {}) {
+  const rows = [];
+  let prev = startSeq === 1 ? "GENESIS" : anchorPrev;
+  for (let seq = startSeq; seq < startSeq + n; seq += 1) {
+    const payload = { tenantId: tenant, seq, actorId: `actor-${seq}`, actorRole: "PARENT", action: "learner.update", resource: "learner", subjectId: `subject-${seq}`, outcome: seq % 3 ? "OK" : "Blocked", details: { n: seq, nested: { b: [1, "é"], a: null } } };
+    const hash = webHash(prev, payload);
+    rows.push({ tenant_id: tenant, seq: String(seq), id: randomUUID(), actor_id: payload.actorId, actor_role: payload.actorRole, action: payload.action, resource: payload.resource, subject_id: payload.subjectId, outcome: payload.outcome, details: payload.details, prev_hash: prev, hash });
+    prev = hash;
+  }
+  return rows;
+}
+const webRows = () => [
+  ...webTenantChain("tenant-a", 4),
+  // tenant-b's chain started before the start point: its first exported row is an anchor
+  ...webTenantChain("tenant-b", 3, { startSeq: 7, anchorPrev: "c".repeat(64) }),
+];
+const webVerify = (rows, extra = []) => cli(["verify", "--profile", "aivo_web", "--verify-from", FROM, "--expect-rows", String(rows.length), ...extra], ndjson(rows));
+
+test("aivo_web: intact per-tenant chains from the start point verify; a chain that began before it is anchored on its first row", () => {
+  const r = webVerify(webRows());
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.summary.profile, "aivo_web");
+  assert.equal(r.summary.verifyFrom, FROM);
+  assert.equal(r.summary.ok, true);
+  assert.equal(r.summary.rows, 7);
+  assert.equal(r.summary.tenants, 2);
+  assert.equal(r.summary.failures.total, 0);
+  assert.equal(verifier.verifyWebRows(webRows(), { verifyFrom: FROM }).ok, true);
+});
+
+test("aivo_web: every corruption class fails with its check, and nothing identifying is printed", () => {
+  const cases = [
+    ["content altered", (rows) => { rows[1].action = "learner.delete"; }, "content-hash"],
+    ["details altered", (rows) => { rows[2].details = { ...rows[2].details, n: 99 }; }, "content-hash"],
+    ["outcome altered", (rows) => { rows[0].outcome = "Blocked"; }, "content-hash"],
+    ["hash altered", (rows) => { rows[1].hash = "d".repeat(64); }, "content-hash"],
+    ["row removed", (rows) => { rows.splice(1, 1); }, "seq-gap"],
+    ["row removed and relinked", (rows) => { rows.splice(1, 1); rows[1].prev_hash = rows[0].hash; }, "seq-gap"],
+    ["fork (X20: two rows at one seq)", (rows) => { rows.splice(2, 0, { ...rows[1], id: randomUUID() }); }, "duplicate-seq"],
+    ["genesis row with a foreign prev", (rows) => { rows[0].prev_hash = "e".repeat(64); }, "prev-hash-link"],
+    ["malformed hash", (rows) => { rows[3].hash = "not-a-hash"; }, "malformed-hash"],
+  ];
+  for (const [label, mutate, check] of cases) {
+    const rows = webRows();
+    mutate(rows);
+    const r = webVerify(rows);
+    assert.equal(r.status, 1, `${label}: ${r.stderr}`);
+    assert.ok(r.summary.failures[check] >= 1, `${label} → ${check}: ${JSON.stringify(r.summary.failures)}`);
+    for (const secret of ["tenant-a", "tenant-b", "actor-", "subject-", "learner.update"]) {
+      assert.ok(!r.stdout.includes(secret) && !r.stderr.includes(secret), `${label}: ${secret} leaked`);
+    }
+  }
+});
+
+test("aivo_web: fails closed without a start point, on a truncated or reordered stream, and on a row that is not the export's", () => {
+  let r = cli(["verify", "--profile", "aivo_web", "--expect-rows", "7"], ndjson(webRows()));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /needs --verify-from/);
+  for (const bad of ["2026-11-20", "2026-11-20T00:00:00+01:00", "yesterday", "2026-11-20T00:00:00Z' OR '1'='1"]) {
+    r = cli(["verify", "--profile", "aivo_web", "--verify-from", bad, "--expect-rows", "7"], ndjson(webRows()));
+    assert.equal(r.status, 2, bad);
+    assert.match(r.stderr, /RFC3339 UTC instant/);
+    r = cli(["export-sql", "--profile", "aivo_web", "--verify-from", bad]);
+    assert.equal(r.status, 2, `export-sql ${bad}`);
+  }
+  const rows = webRows();
+  r = cli(["verify", "--profile", "aivo_web", "--verify-from", FROM, "--expect-rows", String(rows.length + 1)], ndjson(rows));
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /truncated or changed/);
+  const reordered = webRows();
+  reordered.push(webTenantChain("tenant-a", 1, { startSeq: 5, anchorPrev: reordered[3].hash })[0]);
+  r = webVerify(reordered);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /out of \(tenant, seq, id\) order/);
+  const platformRow = representativeChain()[0];
+  r = webVerify([platformRow]);
+  assert.equal(r.status, 2);
+  r = cli(["verify", "--verify-from", FROM, "--expect-rows", "0"], "");
+  assert.equal(r.status, 2, "the platform profile takes no start point");
+});
+
+test("aivo_web: shape and export query", () => {
+  let r = cli(["check-shape", "--profile", "aivo_web"], `${WEB_BFF_SHAPE_LINES.join("\n")}\n`);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), "hash-chain");
+  r = cli(["check-shape", "--profile", "aivo_web"], `${CANONICAL_SHAPE_LINES.join("\n")}\n`);
+  assert.equal(r.status, 3, "the platform shape is not the web shape");
+  r = cli(["check-shape", "--profile", "aivo_web"], `${WEB_BFF_SHAPE_LINES.map((l) => (l === "seq:integer" ? "seq:bigint" : l)).join("\n")}\n`);
+  assert.equal(r.status, 3);
+  assert.match(r.stderr, /seq is bigint \(expected integer\)/);
+  r = cli(["export-sql", "--profile", "aivo_web", "--verify-from", FROM]);
+  assert.equal(r.status, 0, r.stderr);
+  const sql = r.stdout.trim();
+  assert.match(sql, /^SELECT json_build_object\(/);
+  assert.ok(sql.includes(`WHERE e.created_at >= '${FROM}'::timestamptz`), "only rows at or after the start point");
+  assert.match(sql, /ORDER BY e\.tenant_id COLLATE "C", e\.seq, e\.id COLLATE "C";$/);
+  assert.ok(!/'ip'/.test(sql), "ip is stored, not hashed, and not read");
+  r = cli(["count-sql", "--profile", "aivo_web", "--verify-from", FROM]);
+  assert.equal(r.stdout.trim(), `SELECT count(*) AS audit_chain_rows FROM audit_events WHERE created_at >= '${FROM}'::timestamptz;`);
+  assert.equal(cli(["count-sql"]).status, 2);
+  // The platform profile is unchanged.
+  assert.equal(cli(["export-sql"]).stdout.trim(), verifier.EXPORT_SQL);
+  assert.equal(cli(["self-test"]).status, 0);
 });

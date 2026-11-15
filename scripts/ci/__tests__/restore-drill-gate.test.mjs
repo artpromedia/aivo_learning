@@ -479,6 +479,39 @@ test("audit history: a recorded auditChain must be one a passing drill writes; -
   }
 });
 
+test("P8: a recorded web BFF audit chain (checks.webAuditChain) must be one a passing drill writes; receipts without it are unchanged", () => {
+  const check = (over) => verifyRestoreReceipt({ ...pack(referenceReceipt(over)), ...okArgs });
+  const verified = { checks: { webAuditChain: { db: "aivo_web", profile: "aivo_web", mode: "hash-chain", contentVerified: true, verifyFrom: "2026-11-20T00:00:00Z", rows: 512, hashedRows: 512, tenants: 7, failures: { total: 0, rows: 0 }, firstFailure: null, truncated: false, cannotVerify: null } } };
+  const notEnabled = { checks: { webAuditChain: { db: "aivo_web", profile: "aivo_web", mode: "not-enabled", contentVerified: false } } };
+  for (const over of [{}, { checks: { webAuditChain: null } }, verified, notEnabled]) assert.deepEqual(check(over).errors, [], JSON.stringify(over));
+  const web = (patch) => ({ checks: { webAuditChain: { ...verified.checks.webAuditChain, ...patch } } });
+  const bad = [
+    [web({ contentVerified: false }), /web chain that was NOT verified by content/],
+    [web({ failures: { total: 1, rows: 1 } }), /webAuditChain\.failures\.total is 1 \(expected 0\)/],
+    [web({ cannotVerify: "row stream carried 3 row(s)" }), /web audit history could not be verified/],
+    [web({ verifyFrom: null }), /does not record its start point/],
+    [web({ verifyFrom: "2026-11-20" }), /does not record its start point/],
+    [web({ db: "Aivo Web" }), /does not name the web BFF database/],
+    [web({ profile: "aivo" }), /does not name the web BFF database/],
+    [web({ mode: "refused-unsupported-shape", contentVerified: false }), /not a mode a passing drill records/],
+    [{ checks: { webAuditChain: { ...notEnabled.checks.webAuditChain, contentVerified: true } } }, /claims content verification for a web chain that was not enabled/],
+    [{ checks: { webAuditChain: "hash-chain" } }, /webAuditChain is not an object/],
+  ];
+  for (const [over, re] of bad) {
+    const res = check(over);
+    assert.equal(res.ok, false, JSON.stringify(over));
+    assert.match(res.errors.join(";"), re);
+  }
+});
+
+test("P8: the CronJob names aivo_web as its second database, and only an operator-provisioned start point enables its audit check", () => {
+  const cron = readFileSync(join(ROOT, "infra", "backup", "restore-verify-cronjob.yaml"), "utf8");
+  assert.match(cron, /- \{ name: RECOVERY_DB, value: "aivo" \}/, "the pinned promotion contract is unchanged");
+  assert.match(cron, /- \{ name: RECOVERY_WEB_DB, value: "aivo_web" \}/);
+  assert.match(cron, /- name: RECOVERY_WEB_AUDIT_VERIFY_FROM\n\s+valueFrom: \{ configMapKeyRef: \{ name: backup-dr-drill-config, key: RECOVERY_WEB_AUDIT_VERIFY_FROM, optional: true \} \}/, "the start point is the operator's, never a committed value");
+  assert.doesNotMatch(cron, /RECOVERY_WEB_AUDIT_VERIFY_FROM, value:/);
+});
+
 test("production gate: --require-restore-drill passes only with a fresh signed receipt bound to the manifest (or live) digest", () => {
   const f = buildFixture();
   try {
