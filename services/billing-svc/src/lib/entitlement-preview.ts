@@ -23,6 +23,17 @@ export type PreviewOutcome = (typeof PREVIEW_OUTCOMES)[number];
 export const RETENTION_RULE =
   "learning records retained per existing retention policy; access ends, data is not deleted by this transition";
 
+/**
+ * C3: what the platform-admin plan change actually does. A tenant with a
+ * Stripe subscription changes plan only after Stripe confirms the price swap
+ * (409 provider_price_required when the target plan has no provider price,
+ * enterprise included; 503 when Stripe is unconfigured or does not confirm);
+ * a contract-billed tenant with no Stripe subscription changes its stored
+ * plan and seat pool; no subscription row at all is a 404.
+ */
+export const PLAN_CHANGE_WARNING =
+  "plan change is written only when it is confirmed: a Stripe-billed tenant moves only to a plan with a provider price (409 provider_price_required otherwise, enterprise included; 503 if Stripe does not confirm), a contract-billed tenant changes its stored plan and seat pool, and a tenant with no subscription row is refused (404)";
+
 const DAY_MS = 86_400_000;
 
 export interface ProposedEntitlement {
@@ -205,7 +216,9 @@ export function computeEntitlementPreview(input: ComputePreviewInput): Entitleme
     if (proposed.planId === undefined) return;
     after.planId = proposed.planId;
     if (proposed.planId !== before.planId) {
-      warnings.push("plan change affects the stored plan only; enterprise pricing is a contract sale (no self-serve price)");
+      // Mirrors POST /api/billing/:tenantId/plan/change (routes/seats.ts),
+      // which fails closed and writes nothing unless the change is confirmed.
+      warnings.push(PLAN_CHANGE_WARNING);
     }
   };
 
