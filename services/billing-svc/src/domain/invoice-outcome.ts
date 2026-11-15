@@ -64,3 +64,34 @@ export function actualPaidAt(invoice: InvoiceSettlementView): Date | null {
     ? new Date(timestamp * 1000)
     : null;
 }
+
+/**
+ * D7: the `paid_at` to store for an invoice event. In order of preference:
+ *
+ *   1. Stripe's `status_transitions.paid_at` on a settled invoice;
+ *   2. the time already recorded on a row that was PAID (a later snapshot
+ *      that omits the timestamp does not move or erase it — and a stamp on
+ *      a row that was not paid is never carried over: the old handler wrote
+ *      the receiver's clock onto open invoices at `invoice.finalized`);
+ *   3. for a payment outcome only, the event's own `event.created`. That is
+ *      Stripe's clock at the moment it recorded the payment, identical on
+ *      every redelivery and replay, so it cannot drift to the day of a
+ *      replay the way the receiver's clock did. Without it a paid invoice
+ *      whose payload lacks the timestamp (an API version or payload shape
+ *      that omits it) was stored with NULL `paid_at` and fell out of every
+ *      revenue window.
+ *
+ * Never the receiver's clock.
+ */
+export function recordedPaidAt(input: {
+  invoice: InvoiceSettlementView;
+  outcome: InvoiceOutcome;
+  eventCreated: Date;
+  previous?: { status: string | null; paidAt: Date | null } | null;
+}): Date | null {
+  if (!invoiceIsSettled(input.invoice)) return null;
+  const stripe = actualPaidAt(input.invoice);
+  if (stripe) return stripe;
+  if (input.previous?.status === "paid" && input.previous.paidAt) return input.previous.paidAt;
+  return input.outcome === "paid" ? input.eventCreated : null;
+}

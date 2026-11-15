@@ -18,10 +18,47 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { actualPaidAt, invoiceIsSettled, invoiceOutcome } from "../src/domain/invoice-outcome.js";
+import { actualPaidAt, invoiceIsSettled, invoiceOutcome, recordedPaidAt } from "../src/domain/invoice-outcome.js";
 
 const SKIP = !process.env.DATABASE_URL;
 const silentLog = { info: () => {}, warn: () => {}, error: () => {} };
+
+test("D7 recordedPaidAt: Stripe's paid_at, else the paid row's, else the payment event's event.created", () => {
+  const event = new Date("2026-11-01T10:00:30Z");
+  const stripeSec = Date.parse("2026-11-01T10:00:00Z") / 1000;
+  const earlier = new Date("2026-10-31T09:00:00Z");
+  const paid = { status: "paid", paid: true };
+  // 1. Stripe's own timestamp wins over everything.
+  assert.equal(
+    recordedPaidAt({
+      invoice: { ...paid, status_transitions: { paid_at: stripeSec } },
+      outcome: "paid",
+      eventCreated: event,
+      previous: { status: "paid", paidAt: earlier },
+    })?.toISOString(),
+    "2026-11-01T10:00:00.000Z",
+  );
+  // 2. A paid row keeps the time it already has.
+  assert.equal(
+    recordedPaidAt({ invoice: paid, outcome: "paid", eventCreated: event, previous: { status: "paid", paidAt: earlier } }),
+    earlier,
+  );
+  // 3. A payment without a timestamp records the event's own time — the old
+  //    behaviour stored NULL, and a receiver-clock stamp on an OPEN row is
+  //    never carried over.
+  assert.equal(recordedPaidAt({ invoice: paid, outcome: "paid", eventCreated: event }), event);
+  assert.equal(
+    recordedPaidAt({ invoice: paid, outcome: "paid", eventCreated: event, previous: { status: "open", paidAt: earlier } }),
+    event,
+  );
+  // Not a payment, or not settled: no time is invented.
+  assert.equal(recordedPaidAt({ invoice: paid, outcome: "finalized", eventCreated: event }), null);
+  assert.equal(recordedPaidAt({ invoice: { status: "open", paid: false }, outcome: "payment_failed", eventCreated: event }), null);
+  assert.equal(
+    recordedPaidAt({ invoice: { status: "paid", paid: false }, outcome: "finalized", eventCreated: event, previous: { status: "paid", paidAt: earlier } }),
+    null,
+  );
+});
 
 // ── Pure decision ────────────────────────────────────────────────────────────
 
@@ -414,14 +451,17 @@ test("a receiver-clock paid_at left on an OPEN invoice by the old handler is nev
     } as any);
 
     // The payment arrives without status_transitions.paid_at: the payment
-    // counts, and paid_at is nothing rather than the receiver's old stamp.
-    await dispatchStripeEvent(
-      db,
-      paidInvoice({ invoiceId, subId, createdOffsetSec: 30, paidAtSec: undefined }),
-      silentLog,
-    );
+    // counts, and paid_at is the payment event's own event.created (D7) —
+    // never the receiver's old stamp.
+    const paidEvent = paidInvoice({ invoiceId, subId, createdOffsetSec: 30, paidAtSec: undefined });
+    await dispatchStripeEvent(db, paidEvent, silentLog);
     const noTimestamp = await facts(db, subId, invoiceId);
-    assert.deepEqual(noTimestamp.mirror, { status: "paid", paidAt: null, amountPaid: 3999 });
+    assert.deepEqual(noTimestamp.mirror, {
+      status: "paid",
+      paidAt: new Date(paidEvent.created * 1000).toISOString(),
+      amountPaid: 3999,
+    });
+    assert.notEqual(noTimestamp.mirror?.paidAt, receiverClock.toISOString());
     assert.equal(noTimestamp.paymentStatus, "paid");
 
     // Stripe's own timestamp is recorded when an event carries it, and from
@@ -448,17 +488,17 @@ test("paid_at is Stripe's payment time, never the receiver's clock, and is not e
     const { subId } = await seedTrialingSubscription(db, dispatchStripeEvent);
     const invoiceId = `in_${subId}`;
 
-    // Paid, but the payload carries no status_transitions.paid_at.
-    await dispatchStripeEvent(
-      db,
-      paidInvoice({ invoiceId, subId, createdOffsetSec: 30, paidAtSec: undefined }),
-      silentLog,
-    );
+    // Paid, but the payload carries no status_transitions.paid_at: the
+    // payment event's own event.created (Stripe's clock, the same on every
+    // redelivery) is recorded, so the payment is not lost from revenue
+    // windows (D7).
+    const paidEvent = paidInvoice({ invoiceId, subId, createdOffsetSec: 30, paidAtSec: undefined });
+    await dispatchStripeEvent(db, paidEvent, silentLog);
     const noTimestamp = await facts(db, subId, invoiceId);
     assert.deepEqual(
       noTimestamp.mirror,
-      { status: "paid", paidAt: null, amountPaid: 3999 },
-      "no invented payment time",
+      { status: "paid", paidAt: new Date(paidEvent.created * 1000).toISOString(), amountPaid: 3999 },
+      "the event time, not the receiver's clock",
     );
     assert.equal(noTimestamp.paymentStatus, "paid", "the payment itself still counts");
 
