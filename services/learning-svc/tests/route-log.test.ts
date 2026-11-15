@@ -94,3 +94,14 @@ test("loggableLocaleTag keeps locale tags and drops free text", () => {
   assert.equal(loggableLocaleTag(null), null);
   assert.equal(loggableLocaleTag(undefined), null);
 });
+
+// Lane T review: the grounding-failure line kept `resolvedTopic`, which falls
+// back to the client's topic (text the learner typed); it now logs where the
+// topic came from only.
+test("resolvedTopicSourceOf names the topic's source, never the topic", async () => {
+  const { resolvedTopicSourceOf } = await import("../src/routes/sessions.js");
+  assert.equal(resolvedTopicSourceOf("Add fractions", "Unit 3", "my dog Rex"), "objective");
+  assert.equal(resolvedTopicSourceOf(null, "Unit 3", "my dog Rex"), "active_unit");
+  assert.equal(resolvedTopicSourceOf(null, null, "my dog Rex"), "client");
+  assert.equal(resolvedTopicSourceOf(null, undefined, null), "default");
+});

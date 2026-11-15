@@ -582,6 +582,21 @@ function learnerListShell(shell: Record<string, unknown>, lesson: unknown): Reco
   };
 }
 
+/**
+ * Where a lesson run's resolved topic came from, as a log line may carry it:
+ * the topic itself can be the client's topic (text the learner typed).
+ */
+export function resolvedTopicSourceOf(
+  objectiveTopic: string | null,
+  activeUnit: string | null | undefined,
+  clientTopic: string | null,
+): "objective" | "active_unit" | "client" | "default" {
+  if (objectiveTopic != null) return "objective";
+  if (activeUnit != null) return "active_unit";
+  if (clientTopic != null) return "client";
+  return "default";
+}
+
 export function registerSessionRoutes(app: FastifyInstance, db: any) {
   /**
    * Fan-out a lesson-session row to every parent SSE subscriber on the
@@ -908,6 +923,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     const teacherAlignmentOff = alignmentPolicy?.teacherAlignment === "off";
     const resolvedTopic =
       objectiveTopic ?? activeUnit ?? clientTopic ?? `Introduction to ${subject}`;
+    // For log lines: resolvedTopic falls back to the client's topic (text the
+    // learner typed), so only where it came from is logged.
+    const resolvedTopicSource = resolvedTopicSourceOf(objectiveTopic, activeUnit, clientTopic);
     const supplementalRun =
       authoritative &&
       body.supplemental === true &&
@@ -1258,7 +1276,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             learnerId,
             subject,
             lessonTopicSource,
-            resolvedTopic,
+            resolvedTopicSource,
           },
           "generated lesson could not be verified against the resolved objective; dropping objective claim",
         );
