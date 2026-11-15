@@ -23,6 +23,16 @@
  * only session still starts at `full`; reusing a ladder word for "no plan"
  * would be a second false statement.
  *
+ * Contract (O1, owner accepted the recommended default on 2026-11-15): the
+ * open `rung` is exactly `"full" | "conversation"` and says only whether a
+ * plan is bound. It never carries readiness: whether the session can teach
+ * a target, can complete as taught, or what recovers it is said only by the
+ * open response's `planReadiness` (canonical-context.ts planReadinessOf).
+ * An `objective_unmapped` composition opens as `"conversation"`, the value
+ * main returned when the decision was taken; agent-session-route.test.ts
+ * pins it for every unmapped reason. No web or native client reads `rung`
+ * today; one that wants readiness reads `planReadiness`.
+ *
  * Whether the LESSON itself teaches a class objective, a bridge or
  * practice is the lesson's instruction contract (learning-svc) — tutor-svc
  * makes no class-objective claim of its own here.
