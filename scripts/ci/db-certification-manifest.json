@@ -420,7 +420,7 @@
         },
         {
           "file": "test/quiz-fixture-helper.test.ts",
-          "minCases": 3
+          "minCases": 6
         },
         {
           "file": "test/quiz-submit-learner-binding.test.ts",

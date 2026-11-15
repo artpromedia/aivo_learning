@@ -5,7 +5,9 @@
  * unsubmitted": full converge from nothing (teacher exists, no linkage/quiz) makes the quiz
  * appear unsubmitted in GET /api/family/learner/quizzes; a second call converges to the SAME
  * quiz with no duplicate link/quiz/questions; a learner submission is cleared by the next
- * call (the "unsubmit inverse" that lives only behind the test gate); requests without the
+ * call (the "unsubmit inverse" that lives only behind the test gate); a teacher of another
+ * tenant converges the same rows but the route reports the quiz as not available to the
+ * learner (the learner list does not show it and the take answers 404); requests without the
  * correct x-fixture-auth header get an anonymous 404; and with FIXTURE_AUTH_TOKEN unset the
  * route is never registered (one warn, token never logged) while seed-team-fixture stays.
  * Runs vs Postgres.
@@ -140,6 +142,8 @@ test("quiz fixture: full converge from nothing, idempotent re-run, unsubmit inve
     assert.equal(f.questionCount, 2);
     assert.equal(f.submissionsCleared, 0);
     assert.ok(f.quizId, "quizId returned");
+    assert.equal(f.availableToLearner, true, "teacher and learner share a tenant: the learner can be shown and open the quiz");
+    assert.equal("unavailableReason" in f, false);
 
     // The learner's own list read (teacher-quizzes.ts) now surfaces the quiz — unsubmitted.
     const list1 = await app.inject({ method: "GET", url: "/api/family/learner/quizzes", headers: await learnerAuth() });
@@ -217,6 +221,67 @@ test("quiz fixture: full converge from nothing, idempotent re-run, unsubmit inve
     assert.equal(clearedRow.score, null);
   } finally {
     await cleanup(db, t.id);
+    await app.close();
+  }
+});
+
+test("quiz fixture: a teacher of another tenant converges the rows and reports the quiz as NOT available to the learner", { skip: SKIP }, async () => {
+  // Staging run 43769604940: the fixture teacher registered themself (their
+  // own tenant) and the learner is in the parent's family tenant. The route
+  // answered linked + published and the controller reported the alias READY,
+  // while the learner's take answered 404 for that quiz.
+  const { app, db } = await bootstrap({ fixtureToken: FIXTURE_TOKEN });
+  const { eq, and } = await import("drizzle-orm");
+  const { learnerTeachers, teacherQuizzes } = await import("@aivo/db");
+  const stamp = Date.now();
+  const teacherSide = await seedActors(db, stamp);
+  const learnerSide = await seedActors(db, stamp + 1);
+  const { learner } = learnerSide;
+  const { teacher } = teacherSide;
+
+  try {
+    const call = () =>
+      app.inject({
+        method: "POST",
+        url: "/api/__test__/quiz-fixture",
+        headers: { "x-fixture-auth": FIXTURE_TOKEN },
+        payload: { teacherEmail: teacher.email, learnerId: learner.id },
+      });
+    const first = await call();
+    assert.equal(first.statusCode, 200, first.body);
+    const f = first.json() as any;
+    // The rows are written as the product writes them...
+    assert.equal(f.linked, true);
+    assert.equal(f.published, true);
+    assert.equal(f.questionCount, 2);
+    const [link] = await db
+      .select()
+      .from(learnerTeachers)
+      .where(and(eq(learnerTeachers.learnerId, learner.id), eq(learnerTeachers.teacherUserId, teacher.id)));
+    assert.equal(link.tenantId, learnerSide.t.id, "the link carries the LEARNER's tenant");
+    const [quiz] = await db.select().from(teacherQuizzes).where(eq(teacherQuizzes.id, f.quizId));
+    assert.equal(quiz.tenantId, teacherSide.t.id, "the quiz carries the TEACHER's tenant, as the quiz builder stamps it");
+    // ...and the route says the learner cannot be shown or open that quiz.
+    assert.equal(f.availableToLearner, false);
+    assert.equal(f.unavailableReason, "quiz_in_another_tenant");
+
+    // The report is the learner's own experience: not listed, and the one 404.
+    const auth = { authorization: `Bearer ${await tokenFor({ sub: learner.id, role: "LEARNER", tenantId: learnerSide.t.id })}` };
+    const list = await app.inject({ method: "GET", url: "/api/family/learner/quizzes", headers: auth });
+    assert.equal(list.statusCode, 200, list.body);
+    assert.deepEqual((list.json() as any).quizzes, [], "another tenant's quiz is not listed for the learner");
+    const take = await app.inject({ method: "GET", url: `/api/family/quizzes/${f.quizId}`, headers: auth });
+    assert.equal(take.statusCode, 404, take.body);
+    assert.equal(take.body, JSON.stringify({ error: "Quiz not available" }));
+
+    // Idempotent: the same quiz and the same honest answer on a re-run.
+    const second = (await call()).json() as any;
+    assert.equal(second.quizId, f.quizId);
+    assert.equal(second.availableToLearner, false);
+    assert.equal(second.unavailableReason, "quiz_in_another_tenant");
+  } finally {
+    await cleanup(db, learnerSide.t.id);
+    await cleanup(db, teacherSide.t.id);
     await app.close();
   }
 });
