@@ -427,6 +427,10 @@
           "minCases": 6
         },
         {
+          "file": "test/learner-quiz-list-take-agreement.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "test/x35-resolve-learner-row-id-rls.test.ts",
           "minCases": 2
         },

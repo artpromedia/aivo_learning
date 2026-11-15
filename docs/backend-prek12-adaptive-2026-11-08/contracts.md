@@ -43,6 +43,16 @@ relationship, learner in tenant) answers before the quiz is read, so a refused
 actor gets the same refusal whether or not the quiz exists (owner decision
 2026-11-14: an unassigned quiz answers 404, not 403).
 
+### GET `/api/family/learner/quizzes`
+LEARNER tokens only (403 otherwise). 200 `{ quizzes: [{ id, title, subject, description,
+questionCount, submitted, score, maxScore, pctCorrect, submittedAt }] }`: exactly the quizzes
+the GET above opens for this learner, selected by the one condition both routes share
+(`learnerAvailableQuiz`: in the caller's tenant, `published`, author ASSIGNED to the
+learner). A quiz the take answers 404 for is never listed, so the list is not an existence
+oracle either: a linked teacher's quiz that lives in another tenant (a family-invited teacher
+who registered in their own tenant authors quizzes there) is not shown. A token without a
+tenant, an unresolvable learner and a learner outside the token's tenant get an empty list.
+
 ### POST `/api/family/quizzes/:id/submit`
 Headers: optional `Idempotency-Key`. Body:
 ```json
