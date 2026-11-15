@@ -19,7 +19,7 @@ import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
-import { resolveUserScope } from "../lib/user-scope.js";
+import { auditTenantOfUser, resolveUserScope } from "../lib/user-scope.js";
 import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
@@ -599,16 +599,18 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // Cross-tenant scope check: DISTRICT_ADMIN may only push to users
       // within their own tenant; PLATFORM_ADMIN may target any tenant. A
       // tenantless district admin matches nobody (null === null is not scope).
-      // Same rule as the :userId routes (lib/user-scope.ts), with this
-      // route's own answers: an unknown user is a 404, and there is no self
-      // exemption (a push is an admin action, never "my own data").
+      // Same rule as the :userId routes (lib/user-scope.ts), and no self
+      // exemption (a push is an admin action, never "my own data"). X28: an
+      // unknown user gets the same 403 as a user in another tenant; it used
+      // to be a 404 decided before the tenant check, which let a district
+      // admin of any tenant (or of none) tell existing user ids apart.
       const pushScope = await resolveUserScope(db, caller, userId, { allowSelf: false });
-      if (pushScope === "unknown_user") {
-        return reply.code(404).send({ error: "User not found" });
-      }
       if (pushScope !== "allowed") {
         return reply.code(403).send({ error: "Cross-tenant push not allowed" });
       }
+      // X28: the audit row belongs to the affected user's tenant (read from
+      // users, before anything is sent), not the tenant in the caller's token.
+      const auditTenantId = await auditTenantOfUser(db, userId);
 
       // Resolve the user's registered devices, fan out via the push-router,
       // and prune any tokens the provider reports as invalid. Previously this
@@ -620,9 +622,13 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         db,
         request,
         eventType: delivery.status === "provider_accepted" ? "NOTIFICATION_SENT" : ["queued", "deferred"].includes(delivery.status) ? "NOTIFICATION_QUEUED" : delivery.status === "suppressed" ? "NOTIFICATION_SKIPPED" : "NOTIFICATION_FAILED",
-        tenantId: caller?.tenantId ?? null,
+        tenantId: auditTenantId,
+        // `userId` is the user who was pushed to; the admin who sent it is
+        // named in details (X28: the row used to name no actor).
         userId: userId,
         details: {
+          actorId: typeof caller?.sub === "string" ? caller.sub : null,
+          actorRole: caller?.role ?? null,
           channel: "push",
           template: "direct",
           devices: targets.length,
@@ -723,6 +729,10 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Access denied"))) return reply;
       const prefs = (request.body as any) ?? {};
       if (!validNotificationPreferences(prefs)) return reply.code(400).send({ error: "Invalid notification preferences", code: "notification_preferences_invalid" });
+      // X28: an admin's change is filed under the affected user's tenant
+      // (read before the write), not the tenant in the admin's token. The
+      // user's own change stays under their token's tenant.
+      const auditTenantId = user?.sub === userId ? (user?.tenantId ?? null) : await auditTenantOfUser(db, userId);
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const existing = await db
@@ -754,7 +764,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         db,
         request,
         eventType: "NOTIFICATION_PREFERENCE_UPDATED",
-        tenantId: user?.tenantId ?? null,
+        tenantId: auditTenantId,
         userId,
         // `userId` is the user whose preferences changed. When an admin made
         // the change for them, name the admin too, so the row cannot be read

@@ -67,3 +67,21 @@ export async function resolveUserScope(
   if (target.tenantId !== caller.tenantId) return "denied";
   return "allowed";
 }
+
+/**
+ * The tenant an audit row about `userId` belongs to (X28): the affected
+ * user's own `users.tenant_id`, the rule the other services' admin audits
+ * follow (tutor-svc, assessment-svc, engagement-svc and learning-svc file
+ * their support-access rows under the learner's tenant read from the
+ * database, never the caller's token). `null` when the user has no tenant,
+ * does not exist, or the id is not a user id. A lookup failure propagates.
+ */
+export async function auditTenantOfUser(db: any, userId: unknown): Promise<string | null> {
+  if (typeof userId !== "string" || !USER_ID_RE.test(userId)) return null;
+  const [target] = await db
+    .select({ tenantId: users.tenantId })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+  return typeof target?.tenantId === "string" ? target.tenantId : null;
+}
