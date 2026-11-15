@@ -48,6 +48,7 @@ before(async () => {
   const { registerAuthHook } = await import("../src/lib/tenant.js");
   const { registerTutorAvailabilityRoutes } = await import("../src/routes/tutorAvailability.js");
   const { registerKLessonRoutes } = await import("../src/routes/kLessons.js");
+  const { readKLessonShellGate } = await import("../src/lib/k-lesson-shell-gates.js");
   const { registerEfRoutes } = await import("../src/routes/ef.js");
   await sec.initKeys();
   const { db, teardown } = await s.provisionTestDatabase();
@@ -108,6 +109,19 @@ before(async () => {
     async fetchBrainContext() {
       return { state: "usable", context: { grade_band: "K", functioning_level_profile: { level: "STANDARD" } } } as never;
     },
+    // O3: kindergarten lessons inherit the lesson shell's gates. This suite is
+    // about WHO may act for a learner, so the real gate runs with learning-svc
+    // stubbed at the fetch boundary and answering "ready" (learning-svc is not
+    // running here; unanswered, the gate reads "unavailable" and refuses).
+    lessonShellGate: (input) =>
+      readKLessonShellGate(db, input, {
+        env: { LEARNING_SVC_URL: "http://learning-svc.self-access.test", NODE_ENV: "test" },
+        fetchImpl: (async () =>
+          new Response(
+            JSON.stringify({ learnerId: input.learnerId, readiness: { [input.tutorKey]: { readinessV2: { state: "ready", reasons: [] } } } }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          )) as unknown as typeof fetch,
+      }),
   });
   registerEfRoutes(app, db);
   await app.ready();
