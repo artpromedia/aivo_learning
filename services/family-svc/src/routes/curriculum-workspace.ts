@@ -2330,25 +2330,10 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (!["PUBLISHED", "NEEDS_REVIEW", "APPROVED", "DRAFT"].includes(version.status)) {
       return reply.code(409).send({ error: `Cannot archive a ${version.status} version` });
     }
-    // D13: archiving ends the version's live assignments, and an assignment
-    // (live or ended) is evidence. A caller that must not touch evidence (the
-    // staging fixture controller pruning its superseded versions) sends
-    // `onlyIfUnassigned: true` and is refused, with nothing changed, when the
-    // version has ever been assigned. Without the flag the route is unchanged.
-    if ((request.body as { onlyIfUnassigned?: unknown } | null)?.onlyIfUnassigned === true) {
-      const assigned = await db
-        .select({ id: curriculumAssignments.id })
-        .from(curriculumAssignments)
-        .where(eq(curriculumAssignments.curriculumVersionId, versionId))
-        .limit(1);
-      if (assigned.length > 0) {
-        return reply.code(409).send({ error: "version_has_assignments", code: "version_has_assignments" });
-      }
-    }
     // Atomic end + archive (shared WS5 primitive): assignment ends, the
     // ARCHIVED transition, per-assignment outbox events, and the audit
     // chain commit together.
-    await endCurriculumAssignments(db, {
+    const endInput = {
       actorId: claims.sub,
       actorRole: claims.role ?? "TEACHER",
       tenantId: version.tenantId ?? claims.tenantId ?? null,
@@ -2363,7 +2348,46 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           null,
         userAgent: (request.headers["user-agent"] as string | undefined) ?? null,
       },
-    });
+    };
+    // D13: archiving ends the version's live assignments, and an assignment
+    // (live or ended) is evidence. A caller that must not touch evidence (the
+    // staging fixture controller pruning its superseded versions) sends
+    // `onlyIfUnassigned: true` and is refused, with nothing changed, when the
+    // version has ever been assigned. Without the flag the route is unchanged.
+    //
+    // The check and the archive are one decision: both run in one transaction
+    // that holds the version row lock (FOR UPDATE), the same lock publishing
+    // takes before it inserts an assignment (@aivo/db publishCurriculumVersion),
+    // so an assignment created while the archive is in flight is either seen
+    // here (409) or created after the version is ARCHIVED — never ended by it.
+    if ((request.body as { onlyIfUnassigned?: unknown } | null)?.onlyIfUnassigned === true) {
+      const outcome = await db.transaction(async (tx: any) => {
+        const [locked] = await tx
+          .select({ status: curriculumVersions.status })
+          .from(curriculumVersions)
+          .where(eq(curriculumVersions.id, versionId))
+          .for("update");
+        if (!locked || !["PUBLISHED", "NEEDS_REVIEW", "APPROVED", "DRAFT"].includes(locked.status)) {
+          return { kind: "status" as const, status: String(locked?.status ?? "missing") };
+        }
+        const assigned = await tx
+          .select({ id: curriculumAssignments.id })
+          .from(curriculumAssignments)
+          .where(eq(curriculumAssignments.curriculumVersionId, versionId))
+          .limit(1);
+        if (assigned.length > 0) return { kind: "assigned" as const };
+        await endCurriculumAssignments(tx, endInput);
+        return { kind: "archived" as const };
+      });
+      if (outcome.kind === "assigned") {
+        return reply.code(409).send({ error: "version_has_assignments", code: "version_has_assignments" });
+      }
+      if (outcome.kind === "status") {
+        return reply.code(409).send({ error: `Cannot archive a ${outcome.status} version` });
+      }
+    } else {
+      await endCurriculumAssignments(db, endInput);
+    }
     await emitFamilyAudit({
       db,
       request,

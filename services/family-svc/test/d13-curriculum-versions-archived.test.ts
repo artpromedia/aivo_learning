@@ -192,3 +192,50 @@ test("D13: without the flag the archive route is unchanged — it archives and e
   const noBody = await archive(app, w.token, bare.id);
   assert.equal(noBody.statusCode, 200, noBody.body);
 });
+
+test("D13: onlyIfUnassigned decides under the version row lock — an assignment committed while the archive waits is kept, not ended", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const w = await world(db);
+  const v = await w.version("PUBLISHED");
+
+  // Stand in for a publish in flight: it holds the version row lock (as
+  // publishCurriculumVersion does) and inserts an assignment before it commits.
+  let lockTaken!: () => void;
+  const taken = new Promise<void>((r) => (lockTaken = r));
+  let release!: () => void;
+  const released = new Promise<void>((r) => (release = r));
+  let assignmentId = "";
+  const holder = db.transaction(async (tx: any) => {
+    await tx.select().from(w.s.curriculumVersions).where(eq(w.s.curriculumVersions.id, v.id)).for("update");
+    lockTaken();
+    await released;
+    const [row] = await tx
+      .insert(w.s.curriculumAssignments)
+      .values({
+        curriculumVersionId: v.id,
+        tenantId: w.tenant.id,
+        scopeType: "LEARNER",
+        scopeId: "00000000-0000-4000-8000-000000000002",
+        subject: "math",
+        effectiveFrom: "2026-09-01",
+        assignedBy: w.teacher.id,
+        status: "active",
+      } as any)
+      .returning();
+    assignmentId = row.id;
+  });
+  await taken;
+  const pending = archive(app, w.token, v.id, { onlyIfUnassigned: true });
+  await new Promise((r) => setTimeout(r, 300));
+  release();
+  await holder;
+  const res = await pending;
+
+  assert.equal(res.statusCode, 409, res.body);
+  assert.equal(res.json().code, "version_has_assignments");
+  const [row] = await db.select().from(w.s.curriculumVersions).where(eq(w.s.curriculumVersions.id, v.id));
+  assert.equal(row.status, "PUBLISHED", "the version was not archived");
+  const [a] = await db.select().from(w.s.curriculumAssignments).where(eq(w.s.curriculumAssignments.id, assignmentId));
+  assert.equal(a.status, "active", "the assignment created during the archive was not ended");
+});
