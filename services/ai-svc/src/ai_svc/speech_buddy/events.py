@@ -18,6 +18,7 @@ dependencies.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import hashlib
 import json
@@ -31,6 +32,7 @@ from typing import Any
 
 import httpx
 
+from ..auth import LOOKUP_CONNECT_TIMEOUT_S, _lookup_engine_url
 from ..internal_secret import is_deployed_environment
 from ..log_redaction import content_digest, hash_stable_id, redact_correlation_id
 from .types import AgeBand, SafetyFlag
@@ -141,21 +143,31 @@ def assert_safety_fallback_queue_writable(env: dict[str, str] | None = None) -> 
 _engine_state: dict[str, Any] = {"engine": None, "url": None}
 
 
+#: Upper bound on one hand-off, connect + insert, as awaited from a learner
+#: turn (the blocking insert runs in a worker thread, never on the loop).
+SAFETY_HANDOFF_TIMEOUT_S = 6.0
+
+
 def _platform_db_engine(url: str):
-    """SQLAlchemy engine on the shared platform database (same pattern as
-    services/routing_receipts.py). None when SQLAlchemy is unavailable."""
+    """SQLAlchemy engine on the shared platform database. None when SQLAlchemy
+    is unavailable.
+
+    Bounded like the other ai-svc lookups on that database (auth.py
+    ``SqlRelationshipLookup``): a connect timeout and a statement timeout, so
+    an unreachable or stalled database fails the hand-off within seconds and
+    the flag goes to the local fallback instead of hanging."""
     if _engine_state["engine"] is not None and _engine_state["url"] == url:
         return _engine_state["engine"]
     try:
         from sqlalchemy import create_engine
     except Exception:
         return None
-    sa_url = url
-    if sa_url.startswith("postgresql://"):
-        sa_url = sa_url.replace("postgresql://", "postgresql+psycopg2://", 1)
-    if sa_url.startswith("postgres://"):
-        sa_url = sa_url.replace("postgres://", "postgresql+psycopg2://", 1)
-    _engine_state["engine"] = create_engine(sa_url, pool_pre_ping=True)
+    sa_url, options = _lookup_engine_url(url)
+    _engine_state["engine"] = create_engine(
+        sa_url,
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": LOOKUP_CONNECT_TIMEOUT_S, "options": options},
+    )
     _engine_state["url"] = url
     return _engine_state["engine"]
 
@@ -461,7 +473,7 @@ class EventEmitter:
         if self._http is None:
             # Even without an HTTP client (e.g. tests) we persist a local
             # marker so a hard flag is never silently lost.
-            self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+            await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
             return
         url = f"{self._comms_url.rstrip('/')}/api/comms/internal/speech-buddy-safety"
         body = {
@@ -488,12 +500,24 @@ class EventEmitter:
                 logger.error(
                     "speech_buddy.safety.comms_non_2xx_queueing", extra={"status": r.status_code}
                 )
-                self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+                await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
         except Exception:
             logger.exception("speech_buddy.safety.comms_dispatch_failed")
-            self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+            await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
 
-    def _queue_unsent_hard_flag(
+    async def _hand_off_off_loop(self, entry: dict[str, Any]) -> bool:
+        """Run the (blocking) hand-off in a worker thread, bounded by
+        ``SAFETY_HANDOFF_TIMEOUT_S``, so a slow or unreachable database never
+        stalls the event loop that serves every other learner. ``False`` on a
+        timeout or any error: the caller then keeps the local copy."""
+        try:
+            async with asyncio.timeout(SAFETY_HANDOFF_TIMEOUT_S):
+                return bool(await asyncio.to_thread(self._hand_off, entry))
+        except Exception:
+            logger.exception("speech_buddy.safety.comms_queue_handoff_unavailable")
+            return False
+
+    async def _queue_unsent_hard_flag(
         self, flag: SafetyFlag, age_band: AgeBand, learner_id_hash: str
     ) -> None:
         """Durable fallback for a hard flag that did NOT reach comms-svc.
@@ -511,7 +535,7 @@ class EventEmitter:
             "raisedAt": flag.raised_at,
             "learnerIdHash": learner_id_hash,
         }
-        if self._hand_off(entry):
+        if await self._hand_off_off_loop(entry):
             logger.error(
                 "speech_buddy.safety.hard_flag_handed_to_comms_queue",
                 extra={"correlation": redact_correlation_id(flag.correlation_id)},
@@ -561,7 +585,7 @@ class EventEmitter:
                 except Exception:
                     landed = False
             if not landed:
-                landed = self._hand_off(entry)
+                landed = await self._hand_off_off_loop(entry)
             if landed:
                 with contextlib.suppress(OSError):
                     f.unlink()

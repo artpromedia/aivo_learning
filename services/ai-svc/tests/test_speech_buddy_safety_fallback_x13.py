@@ -21,6 +21,7 @@ against Postgres at the end (skipped without a migrated DATABASE_URL).
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 import os
 import pathlib
@@ -205,6 +206,94 @@ def test_every_event_flush_drains_the_local_queue(_queue_dir):
     )
     asyncio.run(emitter.flush_events())  # NATS unset: telemetry is a no-op, the safety drain is not
     assert not f.exists()
+
+
+# ── the hand-off never stalls the event loop ─────────────────────────
+
+
+class _SlowHandOff(_HandOff):
+    """A blocking hand-off, as a database connect to an unreachable host is."""
+
+    def __init__(self, ok: bool, seconds: float) -> None:
+        super().__init__(ok)
+        self.seconds = seconds
+
+    def __call__(self, entry: dict) -> bool:
+        import time
+
+        time.sleep(self.seconds)
+        return super().__call__(entry)
+
+
+def test_a_blocking_hand_off_runs_off_the_event_loop(_queue_dir):
+    """The hand-off is a synchronous database insert. Awaited from a learner
+    turn, it must not freeze the loop every other learner shares."""
+    emitter = EventEmitter(
+        http_client=_Http([503]),
+        comms_url="http://comms",
+        internal_key="k",
+        safety_queue_handoff=_SlowHandOff(ok=True, seconds=0.4),
+    )
+    ticks: list[int] = []
+    during: list[int] = []
+
+    async def ticker() -> None:
+        for i in range(200):
+            ticks.append(i)
+            await asyncio.sleep(0.01)
+
+    async def scenario() -> None:
+        t = asyncio.create_task(ticker())
+        await emitter.safety_flag(
+            flag=_flag("x13-slow"), session_id="s1", age_band="6-9", learner_id_hash="h" * 32
+        )
+        during.append(len(ticks))
+        t.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await t
+
+    asyncio.run(scenario())
+    # While the 0.4 s hand-off ran, the ticker kept running (~40 ticks); a
+    # blocked loop lets it tick at most once before the hand-off returns.
+    assert during[0] >= 10, f"the event loop was blocked during the hand-off ({during[0]} ticks)"
+    assert emitter._hand_off.entries and emitter._hand_off.entries[0]["correlationId"] == "x13-slow"
+
+
+def test_a_hand_off_past_its_bound_keeps_the_local_copy(_queue_dir, monkeypatch):
+    import ai_svc.speech_buddy.events as events
+
+    monkeypatch.setattr(events, "SAFETY_HANDOFF_TIMEOUT_S", 0.05)
+    emitter = EventEmitter(
+        http_client=_Http([503]),
+        comms_url="http://comms",
+        internal_key="k",
+        safety_queue_handoff=_SlowHandOff(ok=True, seconds=0.5),
+    )
+    _raise(emitter, "x13-timeout")
+    assert sorted(p.name for p in _queue_dir.iterdir()) == ["x13-timeout.json"]
+
+
+def test_the_hand_off_engine_is_bounded(monkeypatch):
+    """Connect and statement timeouts, keeping any libpq options the URL has."""
+    import sqlalchemy
+
+    import ai_svc.speech_buddy.events as events
+
+    seen: dict = {}
+
+    def fake_create_engine(url, **kwargs):
+        seen["url"] = url
+        seen.update(kwargs)
+        return object()
+
+    monkeypatch.setattr(sqlalchemy, "create_engine", fake_create_engine)
+    monkeypatch.setitem(events._engine_state, "engine", None)
+    monkeypatch.setitem(events._engine_state, "url", None)
+    events._platform_db_engine("postgres://u@db.internal/aivo?options=-csearch_path%3Dpublic")
+    assert seen["connect_args"]["connect_timeout"] > 0
+    assert "statement_timeout=" in seen["connect_args"]["options"]
+    assert "search_path=public" in seen["connect_args"]["options"]
+    assert str(seen["url"]).startswith("postgresql+psycopg2://")
 
 
 # ── boot refusal ──────────────────────────────────────────────────────
