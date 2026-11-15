@@ -57,6 +57,7 @@ import { runUtilizationForScheduler } from "./jobs/utilization.js";
 import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
 import { runProviderInboxReplayForScheduler } from "./jobs/provider-inbox-replay.js";
 import { runAddonGraceExpiryForScheduler } from "./jobs/addon-grace-expiry.js";
+import { setBillingOpsPager } from "./lib/ops-pager.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -332,6 +333,10 @@ async function start() {
       if (sharedSql) await sharedSql.end({ timeout: 1 });
     },
   });
+
+  // Pages raised from route handlers and the inbox replay (for example O40's
+  // unmapped Stripe price) go through the same pager as the jobs below.
+  setBillingOpsPager((input) => opsAlerts.client.page(input));
 
   if (opsAlerts.pgRequestedButUnwired) {
     logger.warn(

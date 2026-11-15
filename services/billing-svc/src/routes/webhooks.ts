@@ -87,6 +87,7 @@ import { stripeWebhookSchema } from "./schemas.js";
 import { claimEvent, markApplied, markFailed, markQuarantined } from "../lib/provider-inbox.js";
 import { STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
 import { billingRouteLog } from "../lib/route-log.js";
+import { pageBillingOps } from "../lib/ops-pager.js";
 
 /**
  * Stripe webhook receiver.
@@ -424,8 +425,8 @@ export function unixToDate(secs: number | null | undefined): Date | null {
  * (STRIPE_PRICE_FOCUS) is authoritative; the `aivo_purchase_kind=addon` +
  * `aivo_addon_id` metadata is the fallback for price rotations. Add-on
  * subscriptions are projected onto `focus_addon_subscriptions` and MUST
- * NEVER enter the plan pipeline — the plan fallback ("family") would
- * otherwise mint a paid plan row from a $9.99 add-on.
+ * NEVER enter the plan pipeline — the plan pipeline would otherwise mint a
+ * plan row from a $9.99 add-on.
  */
 export function readAddOnFromSubscription(sub: Stripe.Subscription): AddOnId | null {
   const priceAddOn = getAddOnForPriceId(sub.items?.data?.[0]?.price?.id ?? null);
@@ -436,6 +437,51 @@ export function readAddOnFromSubscription(sub: Stripe.Subscription): AddOnId | n
     return addOn;
   }
   return null;
+}
+
+/**
+ * O40 (gap G-050; owner accepted the recommended default on 2026-11-15):
+ * a Stripe price that maps to no plan, on a subscription whose metadata names
+ * none, grants NO paid plan. Before this the plan pipeline fell back to
+ * "family", which normalizeStoredPlan reads as premium, so a price rotation
+ * without an env update over-granted.
+ *
+ *   - a NEW row is recorded with this plan (no paid access) until ops maps
+ *     the price; the next subscription event after the mapping writes the
+ *     mapped plan;
+ *   - an UPDATE keeps the plan already stored on the row;
+ *   - either way ops is paged with the price id.
+ */
+export const UNMAPPED_PRICE_PLAN: StoredPlanId = "free";
+
+async function pageUnmappedPrice(input: {
+  eventType: string;
+  priceId: string | null;
+  stripeSubscriptionId: string | null;
+  tenantId: string | null;
+  outcome: "recorded_without_paid_plan" | "kept_stored_plan";
+  storedPlan?: string | null;
+}): Promise<void> {
+  await pageBillingOps({
+    severity: "critical",
+    title: "billing-svc: Stripe price maps to no plan",
+    message:
+      `Stripe price ${input.priceId ?? "(not on the event)"} maps to no AIVO plan and the ` +
+      "subscription metadata names none. No paid plan was granted " +
+      (input.outcome === "kept_stored_plan"
+        ? "(the stored plan was kept). "
+        : "(the row was recorded on the free plan). ") +
+      "Map the price in the STRIPE_PRICE_* env of billing-svc; the next subscription event then writes the plan.",
+    context: {
+      event: "billing.stripe.unmapped_price",
+      eventType: input.eventType,
+      priceId: input.priceId,
+      stripeSubscriptionId: input.stripeSubscriptionId,
+      tenantId: input.tenantId,
+      outcome: input.outcome,
+      ...(input.storedPlan !== undefined ? { storedPlan: input.storedPlan } : {}),
+    },
+  });
 }
 
 /** Same detection for a Checkout Session (metadata only — no items). */
@@ -589,8 +635,8 @@ async function handleCheckoutCompleted(
     log.warn("Checkout session missing tenant id", { sessionId: session.id });
     return;
   }
-  // ADD-ON checkout (AIVO Focus): never create a plan `subscriptions` row —
-  // the plan fallback below would mint "family" from a $9.99 add-on. The
+  // ADD-ON checkout (AIVO Focus): never create a plan `subscriptions` row
+  // from a $9.99 add-on. The
   // authoritative add-on state lands on customer.subscription.created
   // moments later and is projected onto focus_addon_subscriptions there.
   if (readAddOnFromSessionMetadata(session.metadata)) {
@@ -618,13 +664,24 @@ async function handleCheckoutCompleted(
     .limit(1);
   if (existing.length > 0) return;
 
-  const plan = readPlanFromMetadata(session.metadata) ?? "family";
+  const metadataPlan = readPlanFromMetadata(session.metadata);
+  const plan: StoredPlanId = metadataPlan ?? UNMAPPED_PRICE_PLAN;
   const userId = (session.metadata?.userId as string | undefined) ?? null;
   if (!userId) {
     log.warn("Checkout session missing userId metadata; cannot create subscription row", {
       sessionId: session.id,
     });
     return;
+  }
+  if (!metadataPlan) {
+    // O40: no plan named; record the linkage without a paid plan.
+    await pageUnmappedPrice({
+      eventType: "checkout.session.completed",
+      priceId: (session as any).line_items?.data?.[0]?.price?.id ?? null,
+      stripeSubscriptionId,
+      tenantId,
+      outcome: "recorded_without_paid_plan",
+    });
   }
   // Every self-serve consumer checkout starts a trial; the authoritative
   // state (trial_end, price, consent metadata) lands moments later on
@@ -694,7 +751,9 @@ async function handleSubscriptionUpsert(
   // Plan resolution: the billed Stripe Price is authoritative (a portal or
   // API price swap must never leave the local plan stale); metadata is the
   // fallback for grandfathered/legacy prices that have no env mapping.
-  const plan = getPlanForPriceId(primaryPriceId) ?? readPlanFromMetadata(sub.metadata) ?? "family";
+  // Neither naming a plan grants no paid plan (O40): see UNMAPPED_PRICE_PLAN.
+  const resolvedPlan: StoredPlanId | null =
+    getPlanForPriceId(primaryPriceId) ?? readPlanFromMetadata(sub.metadata);
   const stripeCustomerId = typeof sub.customer === "string" ? sub.customer : sub.customer.id;
   const stripeStatus = sub.status as string;
   const cancelAtPeriodEnd = Boolean(sub.cancel_at_period_end);
@@ -714,6 +773,19 @@ async function handleSubscriptionUpsert(
     .from(subscriptions)
     .where(eq(subscriptions.stripeSubscriptionId, sub.id))
     .limit(1);
+
+  const storedPlan: string | null = existing.length > 0 ? ((existing[0].plan as string | null) ?? null) : null;
+  const plan: string = resolvedPlan ?? (existing.length > 0 && storedPlan ? storedPlan : UNMAPPED_PRICE_PLAN);
+  if (!resolvedPlan) {
+    await pageUnmappedPrice({
+      eventType,
+      priceId: primaryPriceId,
+      stripeSubscriptionId: sub.id,
+      tenantId: tenantId ?? (existing[0]?.tenantId as string | undefined) ?? null,
+      outcome: existing.length > 0 && storedPlan ? "kept_stored_plan" : "recorded_without_paid_plan",
+      ...(existing.length > 0 ? { storedPlan } : {}),
+    });
+  }
 
   if (existing.length === 0) {
     if (["active", "trialing"].includes(stripeStatus)) await authorizeEnrollment(db, { operation: "provider-assignment", paymentProvider: "stripe", tenantId, learnerId: sub.metadata?.[STRIPE_METADATA_LEARNER_KEY] ?? null, planId: plan });
