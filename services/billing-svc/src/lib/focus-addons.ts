@@ -156,6 +156,94 @@ export async function loadFocusAddonRowByIdentity(
   return rows[0] ?? null;
 }
 
+/**
+ * The last Stripe invoice outcome applied to an add-on row, kept in the
+ * row's `metadata` under this key. Add-on invoices have no invoice mirror
+ * (they never become `invoices` rows), so the plan path's "a paid invoice
+ * stays paid" guard cannot reach them; this record is what orders them.
+ */
+export const ADDON_LAST_INVOICE_EVENT_KEY = "lastStripeInvoiceEvent";
+
+export interface AddonInvoiceEventRecord {
+  /** Stripe `event.created` of the applied invoice event (ISO). */
+  at: string;
+  outcome: "paid" | "payment_failed";
+  invoiceId: string;
+}
+
+export function readAddonLastInvoiceEvent(row: any): AddonInvoiceEventRecord | null {
+  const raw = row?.metadata?.[ADDON_LAST_INVOICE_EVENT_KEY];
+  if (!raw || typeof raw !== "object") return null;
+  if (typeof raw.at !== "string" || Number.isNaN(Date.parse(raw.at))) return null;
+  if (raw.outcome !== "paid" && raw.outcome !== "payment_failed") return null;
+  return { at: raw.at, outcome: raw.outcome, invoiceId: String(raw.invoiceId ?? "") };
+}
+
+function timeOf(value: unknown): number | null {
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === "string" || typeof value === "number") {
+    const t = new Date(value).getTime();
+    return Number.isFinite(t) ? t : null;
+  }
+  return null;
+}
+
+/**
+ * O38: is this add-on invoice transition older than what the row already
+ * reflects? Times are Stripe's `event.created`, never the receiver's clock.
+ *
+ *   - older than the row's last applied Stripe event (subscription or
+ *     invoice) → stale;
+ *   - a failure for an invoice the row last saw PAID → stale (Stripe never
+ *     moves an invoice out of `paid`, so the failure is the earlier attempt);
+ *   - a failure in the SAME second as the last applied payment → stale
+ *     (`event.created` has one-second resolution; the payment settles the
+ *     tie, as the plan invoice mirror's paid-row guard does);
+ *   - a payment in the same second as a failure is applied.
+ *
+ * Pure, so the webhook and the unit test read the same rule.
+ */
+export function addonInvoiceTransitionIsStale(
+  row: any,
+  incoming: { outcome: "paid" | "payment_failed"; invoiceId: string; eventTime: Date },
+): boolean {
+  const t = incoming.eventTime.getTime();
+  const lastStripe = timeOf(row?.lastStripeEventAt);
+  if (lastStripe !== null && t < lastStripe) return true;
+  const last = readAddonLastInvoiceEvent(row);
+  if (!last) return false;
+  const lastAt = Date.parse(last.at);
+  if (t < lastAt) return true;
+  if (incoming.outcome === "payment_failed" && last.outcome === "paid") {
+    if (last.invoiceId && last.invoiceId === incoming.invoiceId) return true;
+    if (t === lastAt) return true;
+  }
+  return false;
+}
+
+/** Record the invoice outcome just applied (or confirmed) on the add-on row. */
+export async function recordAddonInvoiceEvent(
+  db: any,
+  rowId: string,
+  record: AddonInvoiceEventRecord,
+): Promise<void> {
+  // Re-read so a metadata write made by the apply step is not lost.
+  const rows = await db
+    .select()
+    .from(focusAddonSubscriptions)
+    .where(eq(focusAddonSubscriptions.id, rowId))
+    .limit(1);
+  const current = rows[0]?.metadata;
+  const metadata = {
+    ...(current && typeof current === "object" ? current : {}),
+    [ADDON_LAST_INVOICE_EVENT_KEY]: record,
+  };
+  await db
+    .update(focusAddonSubscriptions)
+    .set({ metadata })
+    .where(eq(focusAddonSubscriptions.id, rowId));
+}
+
 const RAIL_GUARD_COLUMN: Record<PurchaseOrigin, string> = {
   stripe: "lastStripeEventAt",
   apple: "lastAppleSignedDate",
