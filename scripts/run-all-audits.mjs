@@ -183,6 +183,9 @@ export const GATES = [
   // CC-10 — no large binaries / model weights tracked in Git outside a
   // digest-pinned allowlist of the committed toy artifact (P2-NO-LARGE-WEIGHTS-GATE).
   { key: "audit:no-large-weights", findings: ".sweep/findings-check-no-large-weights.json" },
+  // T9 — every .sh under scripts/ and every .sh a workflow or package script
+  // runs is committed 100755 with a #! line (scripts/ci/check-shell-script-modes.mjs).
+  { key: "audit:shell-script-modes", findings: ".sweep/findings-check-shell-script-modes.json" },
   // FIRST-RELEASE SCOPE: AIVO Focus is excluded from the initial store
   // submission (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). P0 on
   // a committed Focus module config (which would autolink the FamilyControls /
