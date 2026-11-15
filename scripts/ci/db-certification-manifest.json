@@ -420,7 +420,7 @@
         },
         {
           "file": "test/quiz-fixture-helper.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "test/quiz-submit-learner-binding.test.ts",
@@ -429,6 +429,10 @@
         {
           "file": "test/learner-quiz-list-take-agreement.test.ts",
           "minCases": 3
+        },
+        {
+          "file": "test/learner-quiz-accepted-link.test.ts",
+          "minCases": 7
         },
         {
           "file": "test/x35-resolve-learner-row-id-rls.test.ts",

@@ -42,7 +42,7 @@ import {
 import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { familyRouteLog } from "../lib/route-log.js";
-import { learnerAvailableQuiz } from "./teacher-quizzes.js";
+import { quizAvailableToLearner } from "./teacher-quizzes.js";
 
 // Stable fixture ids (must match e2e/utils/session.ts TEAM_FIXTURE).
 const DEFAULTS = {
@@ -319,12 +319,16 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
    *
    * The rows are written the way the product writes them: the link in the
    * LEARNER's tenant, the quiz in the TEACHER's (the quiz builder stamps the
-   * author's tenant). When the two tenants differ the quiz is another
-   * tenant's quiz for the learner, which the learner list does not show and
-   * the take answers 404 for. The route still converges the rows, and says
-   * so: `availableToLearner` is the product's own condition
-   * (learnerAvailableQuiz) evaluated for this learner and this teacher, with
-   * `unavailableReason` naming the cause when it is false.
+   * author's tenant). The two tenants differ on staging, where the fixture
+   * teacher registered themself; the accepted link is what assigns the quiz
+   * to the learner, whatever the teacher's tenant (owner decision
+   * 2026-11-15).
+   *
+   * The route does not assume its converge worked: `availableToLearner` is
+   * the product's own answer (quizAvailableToLearner: the learner list's and
+   * the take's reads) for this learner and this quiz, read back after the
+   * writes, with `unavailableReason` "not_available_to_learner" when it is
+   * false. The staging fixture controller fails the alias on false.
    */
   app.post("/api/__test__/quiz-fixture", async (request, reply) => {
     if (!fixtureAuthOk(request.headers["x-fixture-auth"], fixtureToken)) {
@@ -457,13 +461,8 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       }
 
       // 5. Report whether this learner can actually be shown and open the
-      //    quiz, by the condition the learner list and the take share.
-      const [available] = await db
-        .select({ id: teacherQuizzes.id })
-        .from(teacherQuizzes)
-        .where(and(eq(teacherQuizzes.id, quiz.id), learnerAvailableQuiz(learner.tenantId, new Set([teacher.id]))))
-        .limit(1);
-      const availableToLearner = Boolean(available);
+      //    quiz, by the reads the learner list and the take share.
+      const availableToLearner = await quizAvailableToLearner(db, { id: learner.id, tenantId: learner.tenantId }, quiz.id);
 
       return reply.code(200).send({
         quizId: quiz.id,
@@ -473,12 +472,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         questionCount,
         submissionsCleared: subs.length,
         availableToLearner,
-        ...(availableToLearner
-          ? {}
-          : {
-              unavailableReason:
-                String(quiz.tenantId) !== String(learner.tenantId) ? "quiz_in_another_tenant" : "not_available_to_learner",
-            }),
+        ...(availableToLearner ? {} : { unavailableReason: "not_available_to_learner" }),
       });
     } catch (err: any) {
       familyRouteLog.logger.error({ err: err?.message }, "quiz-fixture failed");
