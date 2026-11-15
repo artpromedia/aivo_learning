@@ -200,6 +200,67 @@ test("import scanning sees runtime imports only (not `import type`, not comments
   assert.deepEqual(runtimeSpecifiers(text).sort(), ["../../dyn/src/m.js", "../../mocked/src/m.js", "../../side/src/effect.js", "../../x/src/a.js", "../../z/src/z.js", "@aivo/multi"].sort());
 });
 
+test("import scanning sees modules loaded through a computed file URL (learning-svc → apps/web, assessment-svc → item-bank)", () => {
+  const text = [
+    'const url = new URL("../../../apps/web/src/lib/tutor-stage/completionObservation.ts", import.meta.url);',
+    "const web = await import(url.href);",
+    'const v = await import(pathToFileURL(path.resolve(here, "../../../packages/item-bank/scripts/validate-bank-lib.mjs")).href);',
+    'const w = await import(pathToFileURL(path.join(__dirname, "../../q/src/w.js")).href);',
+    // Data and directories load no build and are not module edges.
+    'const bank = JSON.parse(readFileSync(new URL("../../../packages/item-bank/data/bank.json", import.meta.url), "utf8"));',
+    'const dir = path.resolve(here, "../../../packages/db/drizzle/");',
+  ].join("\n");
+  assert.deepEqual(
+    runtimeSpecifiers(text).sort(),
+    ["../../../apps/web/src/lib/tutor-stage/completionObservation.ts", "../../../packages/item-bank/scripts/validate-bank-lib.mjs", "../../q/src/w.js"].sort(),
+  );
+  // And in the real repository those edges are in the graph.
+  const derived = deriveTestBuilds(REPO_ROOT, WORKSPACE, MAP);
+  for (const [name, file, workspace] of [
+    ["@aivo/learning-svc", "services/learning-svc/tests/completion-wire-body.test.ts", "@aivo/web"],
+    ["@aivo/assessment-svc", "services/assessment-svc/test/validate-bank-twin.test.ts", "@aivo/item-bank"],
+  ]) {
+    assert.ok(derived.get(name).crossImports.some((e) => e.file === file && e.workspace === workspace), `${file} → ${workspace}`);
+  }
+});
+
+test("a computed-URL import of another workspace's source that loads a missing dist is refused like a static one", () => {
+  const root = fixtureRepo(
+    ["services/*"],
+    {
+      "services/p": { name: "@x/p", scripts: { test: "node --test", build: "tsc" } },
+      "services/q": { name: "@x/q", scripts: { build: "tsc" }, dependencies: { "@x/r": "workspace:*" } },
+      "services/r": { name: "@x/r", scripts: { build: "tsc" }, exports: { ".": { import: "./dist/index.js" } } },
+    },
+    { shards: [{ id: "p", packages: ["@x/p"] }] },
+    {
+      "services/p/tests/dyn.test.ts": 'const m = await import(new URL("../../q/src/lib.ts", import.meta.url).href);\n',
+      "services/q/src/lib.ts": 'export { audit } from "@x/r";\n',
+    },
+  );
+  try {
+    const ws = loadWorkspace(root);
+    assert.deepEqual(deriveTestBuilds(root, ws, loadShardMap(root)).get("@x/p").builds, ["@x/r"]);
+    assert.throws(() => main(["test-build-args", "p"], root), /add "@x\/r" to testBuilds\["@x\/p"\]/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test("the prepare-is-build exemption holds only while the shard's install runs lifecycle scripts", () => {
+  // deriveTestBuilds exempts packages whose `prepare` is their `build`
+  // because `pnpm install` compiles them on every runner. If the shard's
+  // install stopped running scripts, those dist trees would vanish and the
+  // exemption would hide exactly the failure this map exists to prevent.
+  const install = JOBS["verify-test-shard"].steps.find((s) => /pnpm install/.test(String(s.run ?? "")));
+  assert.ok(install, "verify-test-shard installs with pnpm");
+  assert.doesNotMatch(install.run, /--ignore-scripts/);
+  for (const rel of [".npmrc", "pnpm-workspace.yaml"]) {
+    const p = path.join(REPO_ROOT, rel);
+    if (fs.existsSync(p)) assert.doesNotMatch(fs.readFileSync(p, "utf8"), /^\s*ignore-scripts\s*[=:]\s*true/m, `${rel} turns lifecycle scripts off`);
+  }
+});
+
 /** A workspace where @x/p's test imports @x/q's SOURCE, and q's source imports @x/r (compiled dist). */
 function crossImportFixture({ rPrepare = false, declare } = {}) {
   const packages = {

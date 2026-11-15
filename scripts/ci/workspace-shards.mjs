@@ -250,6 +250,17 @@ export function runtimeSpecifiers(text) {
   for (const m of src.matchAll(/\bimport\s*(["'])([^"'\n]+)\1/g)) out.add(m[2]);
   for (const m of src.matchAll(/\b(?:import|require|vi\.(?:mock|doMock|importActual|importMock)|jest\.mock)\s*\(\s*(["'`])([^"'`$\n]+)\1/g)) out.add(m[2]);
   for (const m of src.matchAll(/\bpath\.resolve\(\s*__dirname\s*,\s*(["'])([^"'\n]+)\1\s*\)/g)) out.add(m[2].startsWith(".") ? m[2] : `./${m[2]}`);
+  // A module loaded through a computed URL, e.g.
+  //   await import(new URL("../../../apps/web/src/lib/x.ts", import.meta.url).href)
+  //   await import(pathToFileURL(path.resolve(here, "../../../packages/p/scripts/lib.mjs")).href)
+  // Only literals naming a code module count (a .json / .sql / directory read
+  // loads no build), and only file-relative bases (import.meta.url, or the
+  // file's own directory as __dirname / here / HERE). A source file read as
+  // text this way is followed too: an over-approximation that can only ask
+  // for a build, never hide one.
+  const CODE_SPEC = "\\.\\.?\\/[^\"'`$\\n]+\\.(?:[cm]?[jt]sx?)";
+  for (const m of src.matchAll(new RegExp(`\\bnew\\s+URL\\(\\s*(["'\`])(${CODE_SPEC})\\1\\s*,\\s*import\\.meta\\.url\\s*\\)`, "g"))) out.add(m[2]);
+  for (const m of src.matchAll(new RegExp(`\\bpath\\.(?:resolve|join)\\(\\s*(?:__dirname|here|HERE)\\s*,\\s*(["'])(${CODE_SPEC})\\1\\s*\\)`, "g"))) out.add(m[2]);
   return [...out];
 }
 
