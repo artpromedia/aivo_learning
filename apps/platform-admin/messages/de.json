@@ -4293,13 +4293,18 @@
         "title": "Keine Supportfälle gefunden"
       },
       "errors": {
+        "assigneeNotEligible": "Diese Person kann diesem Fall nicht zugewiesen werden. Wählen Sie eine aktive Support-Fachkraft, die den Fall öffnen kann.",
         "commentUncertain": "Der Kommentar wurde möglicherweise gespeichert. Laden Sie die Aktivität neu, bevor Sie es erneut versuchen.",
         "denied": "Sie sind nicht berechtigt, diesen Fall zu ändern.",
+        "invalidAssignee": "Geben Sie die zuständige Person als Operator-ID ein.",
+        "invalidResolution": "Die Lösungsnotiz konnte nicht gelesen werden. Geben Sie sie erneut als Text ein.",
         "mutationFailed": "Der Fall konnte nicht aktualisiert werden.",
         "notFound": "Dieser Fall existiert nicht mehr.",
+        "resolutionRequired": "Fügen Sie eine Lösungsnotiz hinzu, bevor Sie diesen Fall lösen oder schließen.",
         "sessionEnded": "Ihre Sitzung ist beendet.",
         "signInAgain": "Melden Sie sich erneut an, um fortzufahren.",
         "signedOut": "Sie sind abgemeldet.",
+        "ticketChanged": "Jemand anderes hat diesen Fall geändert. Er wurde neu geladen; prüfen Sie ihn und versuchen Sie es erneut.",
         "unavailable": "Supportdaten sind nicht verfügbar.",
         "unknownOutcome": "Das Ergebnis ist unbekannt. Laden Sie den Fall neu, bevor Sie es erneut versuchen."
       },

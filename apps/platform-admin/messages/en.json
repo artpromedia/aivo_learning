@@ -4293,13 +4293,18 @@
         "title": "No support cases found"
       },
       "errors": {
+        "assigneeNotEligible": "That person cannot be assigned this case. Choose an active support operator who can open it.",
         "commentUncertain": "The comment may have been saved. Reload activity before trying again.",
         "denied": "You do not have permission to change this case.",
+        "invalidAssignee": "Enter the assignee as an operator ID.",
+        "invalidResolution": "The resolution note could not be read. Enter it again as text.",
         "mutationFailed": "The case could not be updated.",
         "notFound": "This case no longer exists.",
+        "resolutionRequired": "Add a resolution note before resolving or closing this case.",
         "sessionEnded": "Your session ended.",
         "signInAgain": "Sign in again to continue.",
         "signedOut": "You are signed out.",
+        "ticketChanged": "Someone else changed this case. It has been reloaded; review it and try again.",
         "unavailable": "Support data is unavailable.",
         "unknownOutcome": "The result is unknown. Reload the case before retrying."
       },

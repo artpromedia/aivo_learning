@@ -4293,13 +4293,18 @@
         "title": "No se encontraron casos de soporte"
       },
       "errors": {
+        "assigneeNotEligible": "No se puede asignar este caso a esa persona. Elija un operador de soporte activo que pueda abrirlo.",
         "commentUncertain": "Es posible que el comentario se haya guardado. Vuelva a cargar la actividad antes de volver a intentarlo.",
         "denied": "No tienes permiso para cambiar este caso.",
+        "invalidAssignee": "Introduzca la persona asignada como ID de operador.",
+        "invalidResolution": "No se pudo leer la nota de resolución. Vuelva a introducirla como texto.",
         "mutationFailed": "El caso no se pudo actualizar.",
         "notFound": "Este caso ya no existe.",
+        "resolutionRequired": "Añada una nota de resolución antes de resolver o cerrar este caso.",
         "sessionEnded": "Tu sesión terminó.",
         "signInAgain": "Inicia sesión nuevamente para continuar.",
         "signedOut": "Has cerrado sesión.",
+        "ticketChanged": "Otra persona cambió este caso. Se ha vuelto a cargar; revíselo e inténtelo de nuevo.",
         "unavailable": "Los datos de soporte no están disponibles.",
         "unknownOutcome": "El resultado es desconocido. Vuelva a cargar el caso antes de volver a intentarlo."
       },

@@ -4293,13 +4293,18 @@
         "title": "未找到支持案例"
       },
       "errors": {
+        "assigneeNotEligible": "无法将此案例分配给该人员。请选择一位可以打开此案例的在职支持人员。",
         "commentUncertain": "该评论可能已保存。重试之前重新加载活动。",
         "denied": "您无权更改此案例。",
+        "invalidAssignee": "请输入负责人的操作员 ID。",
+        "invalidResolution": "无法读取解决说明。请以文本形式重新输入。",
         "mutationFailed": "该案例无法更新。",
         "notFound": "此案已不复存在。",
+        "resolutionRequired": "在解决或关闭此案例之前，请添加解决说明。",
         "sessionEnded": "您的会话结束了。",
         "signInAgain": "重新登录以继续。",
         "signedOut": "您已退出。",
+        "ticketChanged": "其他人已更改此案例。案例已重新加载，请查看后重试。",
         "unavailable": "支持数据不可用。",
         "unknownOutcome": "结果未知。重试之前重新装入箱子。"
       },
