@@ -31,6 +31,8 @@ describe("billing-svc and tutor-svc generated contracts", () => {
     const spec = json("openapi", "billing-svc.json");
     const op = spec.paths["/api/billing/{tenantId}/plan/change"].post;
     expect(op.operationId).toBe("changeBillingPlan");
+    // Every status the route sends, the step-up verifier's 502 included.
+    expect(Object.keys(op.responses).sort()).toEqual(["200", "400", "401", "403", "404", "409", "502", "503"]);
     const codes = (status: string) =>
       op.responses[status].content["application/json"].schema.properties.code.enum;
     expect(codes("404")).toEqual(["subscription_not_found"]);

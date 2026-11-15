@@ -1301,5 +1301,7 @@ export const changePlanSchema = {
       ["provider_unconfigured", "provider_update_unconfirmed"],
       "The Stripe update could not be confirmed; nothing is written. reconciliationRequired is true when Stripe may have applied it.",
     ),
+    // The step-up MFA check could not reach identity-svc (requirePlanChangeStepUp).
+    502: errorResponse,
   },
 } as const;

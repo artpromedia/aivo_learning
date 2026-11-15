@@ -5524,6 +5524,19 @@ export interface operations {
                     };
                 };
             };
+            /** @description Default Response */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
             /** @description The Stripe update could not be confirmed; nothing is written. reconciliationRequired is true when Stripe may have applied it. */
             503: {
                 headers: {
