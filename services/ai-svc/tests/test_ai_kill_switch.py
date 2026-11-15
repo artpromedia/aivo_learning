@@ -15,9 +15,13 @@ import pytest
 from ai_svc.routing.errors import AiKillSwitchEngaged, SelfHostedUnavailable
 from ai_svc.routing.orchestrator import RoutingContext
 from ai_svc.routing.taxonomy import RoutingSignals
-from ai_svc.services import ai_kill_switch, llm_gateway as gateway, moderation_client
-from ai_svc.services import owned_media as media
-from ai_svc.services import self_hosted_route
+from ai_svc.services import (
+    ai_kill_switch,
+    llm_gateway as gateway,
+    moderation_client,
+    owned_media as media,
+    self_hosted_route,
+)
 from ai_svc.services.gateway_error import gateway_error_reason
 from ai_svc.services.media_gateway import MediaEgressFailed
 from ai_svc.vision import aivo_ocr
