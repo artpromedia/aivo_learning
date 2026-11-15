@@ -216,6 +216,32 @@ describe("tutor-svc learner self-access through loadAuthorizedLearner (real Post
       assert.equal(other.body.code, "no_active_relationship");
     });
 
+    it(`${label}: the kindergarten lesson Start opened can be worked through and finished by its learner only`, async () => {
+      const o = await kOpen(identityOf("me"), h.row.me);
+      assert.equal(o.status, 200, JSON.stringify(o.body));
+      const stepId = o.body.firstStepId;
+      assert.ok(typeof stepId === "string" && stepId.length > 0, JSON.stringify(o.body));
+      const skipUrl = `/api/tutor/k-lessons/${o.body.sessionId}/steps/${stepId}/skip`;
+      const completeUrl = `/api/tutor/k-lessons/${o.body.sessionId}/complete`;
+      // Another learner in the tenant can neither step through nor finish it.
+      const otherSkip = await call(identityOf("sibling"), "POST", skipUrl, {});
+      assert.equal(otherSkip.status, 403, JSON.stringify(otherSkip.body));
+      assert.equal(otherSkip.body.code, "no_active_relationship");
+      const otherComplete = await call(identityOf("sibling"), "POST", completeUrl, {});
+      assert.equal(otherComplete.status, 403, JSON.stringify(otherComplete.body));
+      const { eq } = await import("drizzle-orm");
+      const untouched = await h.db.select().from(h.s.tutorKStepAnswers).where(eq(h.s.tutorKStepAnswers.sessionId, o.body.sessionId));
+      assert.equal(untouched.length, 0, "a refused learner wrote nothing");
+      // The learner who opened it moves on and finishes it.
+      const skip = await call(identityOf("me"), "POST", skipUrl, {});
+      assert.equal(skip.status, 200, JSON.stringify(skip.body));
+      const done = await call(identityOf("me"), "POST", completeUrl, {});
+      assert.equal(done.status, 200, JSON.stringify(done.body));
+      assert.equal(done.body.status, "completed");
+      const [session] = await h.db.select().from(h.s.tutorSessions).where(eq(h.s.tutorSessions.id, o.body.sessionId));
+      assert.ok(session?.completedAt, "the session is closed");
+    });
+
     it(`${label}: an EF write and read land on the learner's own row`, async () => {
       const w = await efBreakdown(identityOf("me"), h.row.me);
       assert.equal(w.status, 201, JSON.stringify(w.body));
