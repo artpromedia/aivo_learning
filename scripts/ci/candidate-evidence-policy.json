@@ -349,6 +349,7 @@
               },
               "web": {
                 "src/server/__tests__/web-handoffs-atomicity.pg.test.ts": 4,
+                "src/server/__tests__/audit-chain-concurrency.pg.test.ts": 3,
                 "src/server/__tests__/assessment-submission-version.pg.test.ts": 4,
                 "src/server/__tests__/consent-decision-authority.pg.test.ts": 5,
                 "src/server/__tests__/c10-probe3-legacy-ledger.pg.test.ts": 2,
