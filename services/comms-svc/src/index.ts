@@ -9,6 +9,7 @@ import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
 import { setCommsOpsPager } from "./lib/ops-pager.js";
+import { runSafetyQueueRetentionOnce } from "./lib/safety-queue-retention.js";
 import {
   assertBootEnv,
   assertServiceProductionEnv,
@@ -272,6 +273,17 @@ async function start() {
     ledger,
     log: logger,
     run: () => runSafetyQueueResendOnce(db, { page: (input) => opsAlerts.client.page(input) }),
+  });
+
+  // X13 (owner accepted the recommended default on 2026-11-15): sent rows of
+  // safety_hard_flag_queue are kept 1 year after their page was made, then
+  // deleted (lib/safety-queue-retention.ts). Unsent rows are never touched.
+  startSafeCron({
+    jobName: "comms.safety-queue-retention",
+    lock,
+    ledger,
+    log: logger,
+    run: () => runSafetyQueueRetentionOnce(db),
   });
 
   startSafeCron({ jobName: "comms.push-dispatch", periodMs: 30_000, lock, ledger, log: logger, run: () => drainPushDeliveries(db) });

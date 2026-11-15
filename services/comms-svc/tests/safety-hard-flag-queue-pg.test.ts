@@ -14,6 +14,9 @@
  *     out, and the outbox's dedupe key keeps that to one moderator email;
  *   - a retried flag (same correlation id) is one row, not two;
  *   - the ops alert reads the table and records when it paged;
+ *   - X13 retention (owner accepted the recommended default on 2026-11-15):
+ *     a row sent more than 1 year before the job's clock is deleted; a row
+ *     sent exactly 1 year before, a newer one and an unsent one are kept;
  *   - the down migration refuses while an unsent row exists.
  *
  * Skipped without DATABASE_URL (a packages/db-migrated database, as the
@@ -271,6 +274,49 @@ test("a dead-lettered admin safety alert email is read from the outbox and paged
     assert.ok(dead && dead.severity === "critical" && dead.context.outboxIds.includes(String(alertRow.id)), JSON.stringify(pages));
     assert.ok(!pages.some((p) => JSON.stringify(p.context ?? {}).includes(String(plainRow.id))), "ordinary dead mail is not a safety alert");
     await db.execute(sql`DELETE FROM email_outbox WHERE id IN (${alertRow.id}::uuid, ${plainRow.id}::uuid)`);
+  } finally {
+    await close();
+  }
+});
+
+test("X13 retention: a row sent more than 1 year ago is deleted; a newer sent row and an old unsent row are kept", { skip: SKIP }, async () => {
+  // Owner accepted the recommended default on 2026-11-15 (keep sent rows 1
+  // year). The clock is controlled: the job is given `now`, and each row's
+  // sent_at is set relative to it, one second either side of the cutoff.
+  const { db, close } = await pod();
+  const { sql } = await import("drizzle-orm");
+  try {
+    const { createPgSafetyQueueStore } = await import("../src/lib/safety-queue.js");
+    const store = createPgSafetyQueueStore(db);
+    const { runSafetyQueueRetention, sentRowCutoff } = await import("../src/lib/safety-queue-retention.js");
+    const now = new Date("2026-11-15T12:00:00.000Z");
+    const cutoff = sentRowCutoff(now);
+    assert.equal(cutoff.toISOString(), "2025-11-15T12:00:00.000Z");
+    const ids = { expired: cid(), boundary: cid(), recent: cid(), unsent: cid() };
+    for (const correlationId of Object.values(ids)) {
+      await store.enqueue({ correlationId, category: "self_harm", severity: "hard", ageBand: "8-10", learnerIdHash: "d".repeat(64), raisedAt: null, reason: "send_failed" });
+    }
+    const at = (ms: number) => new Date(cutoff.getTime() + ms).toISOString();
+    const setSent = async (correlationId: string, sentAt: string) =>
+      db.execute(sql`UPDATE safety_hard_flag_queue SET queued_at = ${sentAt}::timestamptz, sent_at = ${sentAt}::timestamptz WHERE correlation_id = ${correlationId}`);
+    await setSent(ids.expired, at(-1000));
+    await setSent(ids.boundary, at(0));
+    await setSent(ids.recent, at(30 * 86_400_000));
+    // Unsent and queued two years before `now`: never deleted by retention.
+    await db.execute(sql`UPDATE safety_hard_flag_queue SET queued_at = ${at(-365 * 86_400_000)}::timestamptz WHERE correlation_id = ${ids.unsent}`);
+
+    const r = await runSafetyQueueRetention(db, now);
+    assert.ok(r.deleted >= 1);
+    assert.equal(await queueRow(db, ids.expired), undefined, "sent more than 1 year ago: deleted");
+    assert.ok(await queueRow(db, ids.boundary), "sent exactly 1 year ago: kept");
+    assert.ok(await queueRow(db, ids.recent), "sent within the year: kept");
+    const unsent = await queueRow(db, ids.unsent);
+    assert.ok(unsent && unsent.sent_at === null, "an unsent flag is never deleted, however old");
+
+    // A second run deletes nothing more of these rows.
+    await runSafetyQueueRetention(db, now);
+    assert.ok(await queueRow(db, ids.boundary));
+    assert.ok(await queueRow(db, ids.unsent));
   } finally {
     await close();
   }

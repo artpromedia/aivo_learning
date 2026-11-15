@@ -449,6 +449,15 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     staleAfterMs: 10 * 60_000,
   },
   {
+    // X13 (owner accepted the recommended default on 2026-11-15): sent rows
+    // of safety_hard_flag_queue are kept 1 year, then deleted. Unsent rows
+    // are never deleted by it.
+    jobName: "comms.safety-queue-retention",
+    service: "comms-svc",
+    description: "Delete Speech Buddy hard-flag queue rows sent to the moderator more than 1 year ago (unsent rows are kept).",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
     jobName: "admin.audit-retention",
     service: "admin-svc",
     description: "Apply the retention window to the admin audit log.",

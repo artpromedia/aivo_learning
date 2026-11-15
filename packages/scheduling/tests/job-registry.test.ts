@@ -243,3 +243,13 @@ test("comms.safety-queue-resend reads stale at 10 minutes, not at 1.5 periods", 
   assert.equal(at(3 * 60_000), "warning");
   assert.equal(at(10 * 60_000), "stale");
 });
+
+test("X13: comms.safety-queue-retention is registered daily for comms-svc and started by comms-svc", () => {
+  // Owner accepted the recommended default on 2026-11-15: sent rows of
+  // safety_hard_flag_queue are kept 1 year, then deleted by this job.
+  const entry = JOB_REGISTRY.find((e) => e.jobName === "comms.safety-queue-retention");
+  assert.ok(entry, "comms.safety-queue-retention is registered");
+  assert.equal(entry!.service, "comms-svc");
+  assert.equal(entry!.periodMs, DEFAULT_PERIOD_MS);
+  assert.ok(startedJobs("comms-svc").has("comms.safety-queue-retention"), "comms-svc starts it");
+});
