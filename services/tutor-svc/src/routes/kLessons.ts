@@ -60,6 +60,7 @@ import { resolveTenantIdForLearner } from "../lib/tenant.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
+import { readKLessonShellGate, type KLessonShellGate } from "../lib/k-lesson-shell-gates.js";
 import { isTutorKey } from "@aivo/billing-entitlements";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
 import type { SegmentObservationInput } from "../agent/outcome-updater.js";
@@ -105,6 +106,12 @@ const RESPONSE_MODE_METHOD: Record<string, string> = {
 export interface KLessonRouteDeps {
   /** Brain profile fetch (injected by tests; the production default calls brain-svc). */
   fetchBrainContext?: (learnerId: string) => Promise<BrainContextFetch>;
+  /**
+   * O3: the lesson shell's gates for this K lesson (injected by tests; the
+   * production default reads the baseline row and learning-svc's lesson-shell
+   * readiness check, lib/k-lesson-shell-gates.ts).
+   */
+  lessonShellGate?: (input: { tenantId: string; learnerId: string; tutorKey: string }) => Promise<KLessonShellGate>;
 }
 
 interface KOutcome {
@@ -392,6 +399,7 @@ function observationsOf(loaded: LoadedKLesson, rows: AnswerRow[]): SegmentObserv
 
 export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLessonRouteDeps = {}): void {
   const fetchBrain = deps.fetchBrainContext ?? ((learnerId: string) => fetchBrainContextDetailedShared(learnerId));
+  const lessonShellGate = deps.lessonShellGate ?? ((input: { tenantId: string; learnerId: string; tutorKey: string }) => readKLessonShellGate(db, input));
 
   /**
    * The band resolution the agent open performs (canonical context →
@@ -488,8 +496,17 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
     // stage is only offered once that setup gate is clear, so the shell keeps
     // rendering the setup state otherwise.
     const setupReady = resolved.brainFetch.state === "usable";
+    // O3: the lesson shell's own gates (baseline_required) must be clear
+    // too. Asked only for a learner the K stage would otherwise be offered
+    // to; when they are not clear, or cannot be read, the stage keeps the
+    // lesson shell, which states its own gate.
+    const kCandidate = entitled && setupReady && resolved.planningBand.band === K_BAND;
+    const shellGate = kCandidate
+      ? await lessonShellGate({ tenantId: resolved.tenantId, learnerId, tutorKey })
+      : null;
     return {
-      eligible: entitled && setupReady && resolved.planningBand.band === K_BAND,
+      eligible: kCandidate && shellGate?.kind === "clear",
+      ...(shellGate && shellGate.kind !== "clear" ? { lessonShellGate: shellGate.kind } : {}),
       entitled,
       profileState: resolved.brainFetch.state,
       planningBand: resolved.planningBand.band,
@@ -523,6 +540,24 @@ export function registerKLessonRoutes(app: FastifyInstance, db: any, deps: KLess
         error: "not_k_band",
         planningBand: planningBand.band,
         planningBandSource: planningBand.source,
+      });
+    }
+    // O3: K lessons inherit the lesson shell's gates. The lesson shell's own
+    // readiness check decides baseline_required (with its placement-deferral
+    // exception); a check that cannot be read refuses, retryably, rather
+    // than open a lesson the shell might not serve.
+    const shellGate = await lessonShellGate({ tenantId, learnerId, tutorKey });
+    if (shellGate.kind === "baseline_required") {
+      return reply.code(409).send({
+        error: "the learner's Discovery baseline is not complete, so no K lesson can be prepared",
+        code: "baseline_required",
+      });
+    }
+    if (shellGate.kind === "unavailable") {
+      return reply.code(503).send({
+        error: "the lesson shell's readiness check could not be read, so no K lesson can be prepared right now",
+        code: "lesson_readiness_unavailable",
+        retryable: true,
       });
     }
 
