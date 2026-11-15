@@ -6,10 +6,38 @@
  * the cap behind tenant:write + a fresh step-up, audited. Skipped without
  * DATABASE_URL.
  */
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert";
+import { randomUUID } from "node:crypto";
 
 const SKIP = !process.env.DATABASE_URL;
+
+// T3: this run's tenants, by id → name. Reads find a fixture by its unique
+// name (the route's server-side q filter) rather than hoping it lands on the
+// first 1000-row page, and after() deletes every learner, user and tenant the
+// run created. The seat-limit PATCH tenant is the one exception: its
+// tenant.seat_limit_changed rows in the append-only admin_audit_log reference
+// it, so that tenant row stays (its learners and users are still deleted).
+const RUN = randomUUID();
+let seq = 0;
+const created = new Map<string, string>();
+
+after(async () => {
+  if (SKIP || created.size === 0) return;
+  const { createDb, closeDb } = await import("@aivo/db");
+  const { sql } = await import("drizzle-orm");
+  const db = createDb(process.env.DATABASE_URL!);
+  try {
+    const ids = [...created.keys()];
+    await db.execute(sql`DELETE FROM learners WHERE tenant_id IN ${ids}`);
+    await db.execute(sql`DELETE FROM users WHERE tenant_id IN ${ids}`);
+    await db.execute(sql`
+      DELETE FROM tenants t WHERE t.id IN ${ids}
+        AND NOT EXISTS (SELECT 1 FROM admin_audit_log a WHERE a.tenant_id = t.id)`);
+  } finally {
+    await closeDb(db);
+  }
+});
 
 async function bootstrap(db: unknown) {
   const Fastify = (await import("fastify")).default;
@@ -28,13 +56,12 @@ async function bootstrap(db: unknown) {
 
 async function seedTenant(db: any, seatLimit: number | null): Promise<string> {
   const { tenants } = await import("@aivo/db");
+  const name = `0000-seat-${RUN}-${++seq}`;
   const [t] = await db
     .insert(tenants)
-    // "0000-" prefix: the seats route lists ORDER BY name ASC LIMIT 1000,
-    // and the shared test database accumulates tenants across suite runs —
-    // sorting first keeps this fixture on the page regardless of volume.
-    .values({ name: `0000-seat-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`, type: "B2B_DISTRICT", seatLimit } as any)
+    .values({ name, type: "B2B_DISTRICT", seatLimit } as any)
     .returning();
+  created.set(t.id as string, name);
   return t.id as string;
 }
 
@@ -47,7 +74,8 @@ async function addLearner(db: any, tenantId: string): Promise<void> {
 }
 
 async function seatsFor(app: any, auth: string, tenantId: string) {
-  const res = await app.inject({ method: "GET", url: "/api/admin-svc/seats", headers: { authorization: auth } });
+  const name = created.get(tenantId)!;
+  const res = await app.inject({ method: "GET", url: `/api/admin-svc/seats?q=${encodeURIComponent(name)}`, headers: { authorization: auth } });
   assert.equal(res.statusCode, 200, res.body);
   return res.json().seats.find((s: any) => s.tenantId === tenantId);
 }
