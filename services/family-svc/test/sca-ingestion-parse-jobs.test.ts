@@ -22,13 +22,38 @@ async function database() {
   return db;
 }
 
+// T3: every tenant this suite creates, so `after` can delete what it wrote
+// (rows and stored files). Left behind, a job this suite parked in backoff
+// came due in the NEXT run and was parsed through that run's stub.
+const createdTenants: string[] = [];
+const storedKeys: string[] = [];
+
+async function cleanup(db: any) {
+  if (createdTenants.length === 0) return;
+  const { sql } = await import("drizzle-orm");
+  const t = createdTenants;
+  await db.execute(sql`DELETE FROM curriculum_unit_objectives WHERE unit_id IN (
+    SELECT u.id FROM curriculum_version_units u JOIN curriculum_versions v ON v.id = u.version_id WHERE v.tenant_id IN ${t})`);
+  await db.execute(sql`DELETE FROM curriculum_version_units WHERE version_id IN (SELECT id FROM curriculum_versions WHERE tenant_id IN ${t})`);
+  await db.execute(sql`DELETE FROM curriculum_parse_jobs WHERE tenant_id IN ${t}`);
+  await db.execute(sql`DELETE FROM curriculum_versions WHERE tenant_id IN ${t}`);
+  await db.execute(sql`DELETE FROM curriculum_documents WHERE tenant_id IN ${t}`);
+  await db.execute(sql`DELETE FROM curriculum_sources WHERE tenant_id IN ${t}`);
+  await db.execute(sql`DELETE FROM users WHERE tenant_id IN ${t}`);
+  await db.execute(sql`DELETE FROM tenants WHERE id IN ${t}`);
+  const { deleteCurriculumDocument } = await import("../src/lib/curriculum-storage.js");
+  for (const key of storedKeys) await deleteCurriculumDocument(key);
+}
+
 after(async () => {
   globalThis.fetch = realFetch;
+  if (_db) await cleanup(_db);
   if (_teardown) await _teardown();
 });
 
 let n = 0;
-const uniq = (p: string) => `${p}-${Date.now()}-${++n}`;
+const RUN = crypto.randomUUID();
+const uniq = (p: string) => `${p}-${RUN}-${++n}`;
 
 const SYLLABUS = [
   "Term 1",
@@ -111,6 +136,7 @@ async function makeDocument(db: any, opts: { filename: string; contentType: stri
   const { storeCurriculumDocument } = await import("../src/lib/curriculum-storage.js");
   const { createHash } = await import("node:crypto");
   const [tenant] = await db.insert(tenants).values({ name: uniq("sca"), type: "B2C_FAMILY" } as any).returning();
+  createdTenants.push(tenant.id);
   const [teacher] = await db
     .insert(users)
     .values({ tenantId: tenant.id, name: "Ms Rivera", role: "TEACHER", email: `${uniq("t")}@test.local`, emailVerified: true } as any)
@@ -120,6 +146,7 @@ async function makeDocument(db: any, opts: { filename: string; contentType: stri
     .values({ tenantId: tenant.id, authorityType: "classroom_teacher", authorityName: "Ms Rivera", authorityRef: teacher.id, sourceType: "teacher_upload", createdBy: teacher.id } as any)
     .returning();
   const stored = await storeCurriculumDocument(tenant.id, teacher.id, opts.filename, opts.body, opts.contentType);
+  storedKeys.push(stored.key);
   const sha256 = createHash("sha256").update(opts.body).digest("hex");
   const [doc] = await db
     .insert(curriculumDocuments)
