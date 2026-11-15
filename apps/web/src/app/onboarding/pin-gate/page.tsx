@@ -9,8 +9,19 @@ import * as api from "@/lib/api";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 import { AivoLogo } from "@/components/brand/AivoLogo";
 
+/**
+ * The three ways signInLearner refuses, kept apart so each shows its own
+ * line. A locked gate or an unreachable PIN service must not read as "wrong
+ * PIN": the child may have typed the right one.
+ */
+type GateFailure = "badPin" | "locked" | "unavailable";
+
 export default function PinGatePage() {
   const t = useTranslations("onboarding.pinGate");
+  // The locked and unavailable lines are the learner profile form's
+  // (components/auth/LearnerProfileForm.tsx): the same two states of the same
+  // sign-in, so they read the same in both places.
+  const tProfile = useTranslations("auth.profile");
   const router = useRouter();
   const params = useSearchParams();
   const urlLearnerId = params.get("learnerId") ?? "";
@@ -51,7 +62,7 @@ export default function PinGatePage() {
   const needsPicker = !urlLearnerId && !picked && (roster?.length ?? 0) > 1;
 
   const [pin, setPin] = React.useState("");
-  const [err, setErr] = React.useState(false);
+  const [err, setErr] = React.useState<GateFailure | null>(null);
   const [pending, startTransition] = React.useTransition();
   const [askingHelp, setAskingHelp] = React.useState(false);
 
@@ -70,13 +81,14 @@ export default function PinGatePage() {
     const v = pin + d;
     if (v.length < 4) {
       setPin(v);
-      setErr(false);
+      setErr(null);
       return;
     }
     // Full PIN entered → verify against the learner's stored hash. signInLearner
-    // redirects to the stage on success, or returns { ok:false } on a wrong PIN.
+    // redirects to the stage on success, or returns { ok:false, error } with
+    // `bad_pin`, `locked` or `unavailable`.
     setPin(v);
-    setErr(false);
+    setErr(null);
     const fd = new FormData();
     fd.set("learnerId", learnerId);
     fd.set("pin", v);
@@ -85,7 +97,7 @@ export default function PinGatePage() {
       const res = await signInLearner(fd);
       if (res && res.ok === false) {
         setPin("");
-        setErr(true);
+        setErr(res.error === "locked" ? "locked" : res.error === "unavailable" ? "unavailable" : "badPin");
       }
     });
   };
@@ -136,8 +148,13 @@ export default function PinGatePage() {
               </div>
               <h1 className="mb-1.5 mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
               <p className="mx-auto mb-6 max-w-xs text-base leading-snug text-muted">{t("subtitle")}</p>
-              <PinDots filled={pin.length} shake={err} />
-              {err && <div className="mb-4 text-sm font-bold text-red-600">{t("error")}</div>}
+              {/* The shake says "that was wrong", so only a wrong PIN shakes. */}
+              <PinDots filled={pin.length} shake={err === "badPin"} />
+              {err && (
+                <div data-testid="pin-gate-error" className="mb-4 text-sm font-bold text-red-600">
+                  {err === "locked" ? tProfile("lockedTryLater") : err === "unavailable" ? tProfile("unavailable") : t("error")}
+                </div>
+              )}
               <PinKeypad onPress={press} onDelete={del} disabled={pending} />
               <p className="mt-[22px] text-sm text-muted-faint">
                 {t("forgot")}{" "}
