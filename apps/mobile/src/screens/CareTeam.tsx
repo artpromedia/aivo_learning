@@ -199,7 +199,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
     } else flash(t("remindSent", { name: m.name }));
   };
   const remove = async (m: TeamMember) => {
-    const res = await api.revokeTeamMember(id, m.teamRole, m.id);
+    const res = await api.revokeTeamMember(id, m.id);
     if (res.status === "error") { flash(t("removeFailed", { name: m.name })); return; }
     setRemoved((s) => new Set(s).add(m.id));
     flash(t("removed", { name: m.name }));
@@ -424,7 +424,9 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
                               </Pressable>
                             )
                           ) : null}
-                          {ACTIVE_STATUS.includes(m.status) ? (
+                          {/* The roster includes the primary parent's own seat, which
+                              the service never removes: no Remove there. */}
+                          {ACTIVE_STATUS.includes(m.status) && !m.isPrimary ? (
                             <Pressable testID={`care-team-seat-${m.id}-remove`} onPress={() => remove(m)} accessibilityRole="button" accessibilityLabel={t("removeA11y", { name: m.name })}>
                               <Text style={s.remove}>{t("remove")}</Text>
                             </Pressable>

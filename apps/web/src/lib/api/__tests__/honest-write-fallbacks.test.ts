@@ -47,7 +47,7 @@ const ADULT_CASES: Case[] = [
   // care-team invites
   { name: "sendInvite", call: () => api.sendInvite({ learnerId: "l1", inviteeEmail: "aunt@example.com", role: "caregiver" }), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "remindTeamMember", call: () => api.remindTeamMember("l1", "caregiver", "m1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
-  { name: "revokeTeamMember", call: () => api.revokeTeamMember("l1", "caregiver", "m1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
+  { name: "revokeTeamMember", call: () => api.revokeTeamMember("l1", "m1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "respondToInvite", call: () => api.respondToInvite("tok-1", true), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "acceptInvite", call: () => api.acceptInvite("tok-1"), code: "FAMILY_SERVICE_UNAVAILABLE" },
   { name: "declineInvite", call: () => api.declineInvite("tok-1"), code: "FAMILY_SERVICE_UNAVAILABLE" },

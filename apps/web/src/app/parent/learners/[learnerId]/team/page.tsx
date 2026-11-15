@@ -180,7 +180,7 @@ export default function TeamHubPage() {
   const confirmRemove = async () => {
     if (!removing) return;
     const target = removing;
-    const res = await api.revokeTeamMember(learnerId, target.teamRole, target.id);
+    const res = await api.revokeTeamMember(learnerId, target.id);
     if (res.status === "success") {
       // Mark revoked (don't drop the row) so the parent sees a definitive state
       // and it stays consistent with what the server returns on reload.
@@ -433,7 +433,9 @@ export default function TeamHubPage() {
                       <Bell className="size-3.5" aria-hidden /> {reminded[m.id] ? t("reminded") : t("remind")}
                     </button>
                   )}
-                  {isActiveStatus(m.status) && (
+                  {/* The list includes the primary parent's own seat, which the
+                      service never removes: no Remove there. */}
+                  {isActiveStatus(m.status) && !m.isPrimary && (
                     <button
                       type="button"
                       onClick={() => setRemoving(m)}

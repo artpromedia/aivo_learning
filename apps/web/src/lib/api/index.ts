@@ -2011,12 +2011,19 @@ export const sendInvite = (i: Partial<Invite>) => {
     () => unavailable<SendInviteResult>("FAMILY_SERVICE_UNAVAILABLE", "Care-team invites are unavailable right now.", "AIVO-FAMILY-503"),
   );
 };
-// Flipped → family-svc collaboration (widened signatures carry learnerId + kind).
+// Flipped → family-svc collaboration (widened signature carries learnerId +
+// kind). Remind stays on the collaboration resend route: the page offers it on
+// an expired row, which that route reopens and the per-learner resend refuses.
 export const remindTeamMember = (_learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
   viaServiceWrite<unknown, { reminded: true }>("family", `/api/family/collaboration/invites/${kind}/${encodeURIComponent(memberId)}/resend`, { method: "POST", body: {} }, () => ({ reminded: true }),
     () => unavailable<{ reminded: true }>("FAMILY_SERVICE_UNAVAILABLE", "Care-team reminders are unavailable right now.", "AIVO-FAMILY-503"));
-export const revokeTeamMember = (learnerId: ID, kind: TeamMember["teamRole"], memberId: ID) =>
-  viaServiceWrite<unknown, { revoked: true }>("family", `/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}`, { method: "DELETE" }, () => ({ revoked: true }),
+// Flipped → the current per-learner removal route. It finds the member by id
+// in any of the four role tables, so a co-parent row is removed like the
+// others. The older collaboration route this used to call took the row's role
+// as `memberType` and refused "parent" (400), so Remove on a co-parent row
+// always failed; installed apps still call that route, which now accepts it.
+export const revokeTeamMember = (learnerId: ID, memberId: ID) =>
+  viaServiceWrite<unknown, { revoked: true }>("family", `/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}`, { method: "DELETE" }, () => ({ revoked: true }),
     () => unavailable<{ revoked: true }>("FAMILY_SERVICE_UNAVAILABLE", "Care-team changes are unavailable right now.", "AIVO-FAMILY-503"));
 // Flipped → family-svc invite-by-token.
 export const getInvite = (token: ID) =>

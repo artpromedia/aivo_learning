@@ -1,0 +1,36 @@
+/**
+ * Care team screen: what Remind and Remove call. The screen shares the web
+ * API client (apps/web/src/lib/api), so the request each call makes is pinned
+ * by the web suite (team-page-actions.test.tsx); these cases pin that the
+ * native screen makes the same calls for every row it lists.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+
+// Paths are anchored to this test file so the suite runs identically from the
+// repo root and from apps/mobile.
+const read = (rel: string) => readFileSync(new URL(`../../${rel}`, import.meta.url), "utf8");
+const careTeam = read("src/screens/CareTeam.tsx");
+const client = read("../web/src/lib/api/index.ts");
+const between = (src: string, from: string, to: string) => src.slice(src.indexOf(from), src.indexOf(to));
+
+test("Remove goes to the per-learner removal route for every role, a co-parent row included", () => {
+  // No role argument: the route finds the member by id in any role table. The
+  // older call passed the row's role as memberType, which the service refused
+  // for "parent".
+  const remove = between(careTeam, "const remove = async", "// Honest guard");
+  assert.match(remove, /api\.revokeTeamMember\(id, m\.id\)/);
+  const fn = between(client, "export const revokeTeamMember", "// Flipped → family-svc invite-by-token");
+  assert.match(fn, /`\/api\/learners\/\$\{encodeURIComponent\(learnerId\)\}\/team\/members\/\$\{encodeURIComponent\(memberId\)\}`/);
+  assert.doesNotMatch(fn, /memberType/);
+});
+
+test("Remind sends the row's own role as the kind", () => {
+  const remind = between(careTeam, "const remind = async", "const remove = async");
+  assert.match(remind, /api\.remindTeamMember\(id, m\.teamRole, m\.id\)/);
+});
+
+test("no Remove on the primary parent's own seat, which the service never removes", () => {
+  assert.match(careTeam, /ACTIVE_STATUS\.includes\(m\.status\) && !m\.isPrimary \?/);
+});
