@@ -11,6 +11,7 @@ import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand, UNKNOWN_LEVEL_FALLBACK } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 import { fetchOnboardingStages } from "@/server/services/family/onboarding-stages";
+import { isGuardianRosterEntry } from "@/lib/api/wire/family";
 import {
   familyOnlyPlacement,
   mayWriteLocalMirror,
@@ -93,14 +94,19 @@ async function fetchLearnersFromFamilySvc(actor: {
     return { kind: "unavailable" };
   }
   if (!res.ok) return { kind: "unavailable" };
-  let wire: { learners?: Array<{ id: string; name: string }> };
+  let wire: { learners?: Array<{ id: string; name: string; relationship?: string }> };
   try {
-    wire = (await res.json()) as { learners?: Array<{ id: string; name: string }> };
+    wire = (await res.json()) as { learners?: Array<{ id: string; name: string; relationship?: string }> };
   } catch {
     return { kind: "unavailable" };
   }
   if (!wire || (wire.learners !== undefined && !Array.isArray(wire.learners))) return { kind: "unavailable" };
-  const items = wire.learners ?? [];
+  // D10: family-svc's roster also carries this parent's co-parent seats
+  // (`relationship: "co_parent"`), whose authority is the seat's own
+  // permission profile. This roster presents each learner with the caller in
+  // `guardianIds`, i.e. as a full guardian, so it keeps the owner entries
+  // only; no web surface reads a co-parent profile yet.
+  const items = (wire.learners ?? []).filter((l) => isGuardianRosterEntry(l));
   return { kind: "ok", learners: items.map((l) => {
     const parts = (l.name ?? "").trim().split(/\s+/).filter(Boolean);
     const firstName = parts[0] || "Learner";

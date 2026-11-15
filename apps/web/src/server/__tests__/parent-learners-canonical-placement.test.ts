@@ -338,6 +338,22 @@ describe("family-only learners", () => {
     expect(got.data[1]).toMatchObject({ firstName: "Bo", gradeLevel: "K", gradeBand: "K", age: 5, ageYears: 5, ageBand: "prek2" });
   });
 
+  it("D10: a co-parent seat on family-svc's roster is not listed as this parent's learner (it is never a full guardian)", async () => {
+    delete process.env.IDENTITY_SVC_URL;
+    const got = await getRoster({
+      family: () =>
+        jsonResponse({
+          learners: [
+            { id: "fam-own", name: "Own Kid", relationship: "owner" },
+            { id: "fam-seat", name: "Seat Kid", relationship: "co_parent", permissions: ["view_progress"] },
+            { id: "fam-none", name: "None Kid", relationship: "co_parent", permissions: [] },
+          ],
+        }),
+    });
+    expect(got.status).toBe(200);
+    expect(got.data.map((l) => l.id)).toEqual(["fam-own"]);
+  });
+
   describe("D12: a family-only learner's unknown facts stay unknown", () => {
     const FAM = "6f0b4c1e-8a7d-4e55-9a51-0c6d2b7e9f10";
 

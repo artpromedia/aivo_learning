@@ -9,12 +9,27 @@
 import type { Learner, IEP, IEPGoal, TeamMember } from "@/lib/contracts/types";
 
 export interface ParentDashboardWire {
-  learners: { id: string; name: string }[];
+  learners: { id: string; name: string; relationship?: string; permissions?: string[] }[];
   activities: unknown[];
 }
 
+/**
+ * D10 (owner accepted the recommended default on 2026-11-15): family-svc's
+ * parent roster marks each entry. `relationship: "owner"` — or no
+ * relationship at all, from a family-svc older than D10, whose roster held
+ * owned learners only — is the learner's guardian. `"co_parent"` is a
+ * co-parent seat whose authority is the seat's own permission profile
+ * (`permissions`); it is never a full guardian, and nor is any relationship
+ * this build does not know.
+ */
+export function isGuardianRosterEntry(entry: { relationship?: unknown } | null | undefined): boolean {
+  return entry != null && (entry.relationship === undefined || entry.relationship === "owner");
+}
+
 export function adaptLearners(w: ParentDashboardWire, parentId: string): Learner[] {
-  return (w.learners ?? []).map((l) => {
+  // D10: a Learner here lists the parent in guardianIds, so co-parent seats
+  // (whose profile no client surface reads yet) are left out.
+  return (w.learners ?? []).filter((l) => isGuardianRosterEntry(l)).map((l) => {
     const m = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(l.name ?? "");
     const display = (m ? m[1] : (l.name ?? "")).trim();
     const gradeBand = m ? m[2].trim() : "";

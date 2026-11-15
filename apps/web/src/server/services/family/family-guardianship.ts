@@ -15,6 +15,7 @@
 import { getSession } from "@/lib/auth/session";
 import { mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
+import { isGuardianRosterEntry } from "@/lib/api/wire/family";
 
 export async function verifyFamilyGuardianship(
   actor: { id: string; role: string },
@@ -37,8 +38,10 @@ export async function verifyFamilyGuardianship(
       },
     });
     if (!res.ok) return false;
-    const wire = (await res.json()) as { learners?: Array<{ id: string }> };
-    return (wire.learners ?? []).some((l) => l.id === learnerId);
+    const wire = (await res.json()) as { learners?: Array<{ id: string; relationship?: string }> };
+    // D10: a co-parent seat on the roster is not guardianship — its authority
+    // is its own permission profile — so only owner (or pre-D10) entries count.
+    return (wire.learners ?? []).some((l) => l.id === learnerId && isGuardianRosterEntry(l));
   } catch {
     return false;
   }

@@ -31,10 +31,45 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import { learners } from "../../db/schema";
+import { isGuardianRosterEntry } from "@/lib/api/wire/family";
 
 interface FamilyLearner {
   id: string;
   name: string | null;
+  /**
+   * D10: family-svc marks each roster entry. `"owner"` (or absent, from a
+   * family-svc older than D10, whose roster held owned learners only) is the
+   * learner's guardian; `"co_parent"` is a co-parent seat whose authority is
+   * its own permission profile (`permissions`), never a full guardian's.
+   */
+  relationship?: string;
+  permissions?: unknown;
+}
+
+/**
+ * D10 (owner accepted the recommended default on 2026-11-15): the co-parent
+ * seats the last answered roster read reported for each parent, limited to
+ * each seat's own permission profile: parent id -> learner id -> the
+ * profile's capability keys. A co-parent entry is NEVER written into the
+ * local `guardianIds` (that list is full guardianship on every web surface);
+ * this map is the whole web mirror of it, and an empty list (a profile that
+ * grants nothing) mirrors nothing. Per instance, like the windows below.
+ */
+const coParentProfiles = new Map<string, Map<string, readonly string[]>>();
+
+/**
+ * D10: the mirrored permission profile of this parent's co-parent seat on
+ * this learner, or null when the last answered roster read carried no such
+ * seat. No web surface grants anything from it yet; a caller that does must
+ * grant only the keys listed here.
+ */
+export function mirroredCoParentPermissions(actorId: string, learnerId: string): readonly string[] | null {
+  return coParentProfiles.get(actorId)?.get(learnerId) ?? null;
+}
+
+function profileKeys(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((k): k is string => typeof k === "string" && k.length > 0))].sort();
 }
 
 /**
@@ -128,6 +163,7 @@ const generationOf = (actorId: string) => throttleGeneration.get(actorId) ?? 0;
 
 /** Test hook: clear the TTL and floor memory between cases. */
 export function resetGuardianScopeSyncTtl(): void {
+  coParentProfiles.clear();
   lastAnsweredAt.clear();
   lastActorFetchAt.clear();
   inFlight.clear();
@@ -229,8 +265,21 @@ export async function applyGuardianRoster(
   actor: { id: string; tenantId: string },
   roster: FamilyLearner[],
 ): Promise<void> {
+  // D10: co-parent seats are mirrored limited to their own profile, never as
+  // guardians. The answered roster replaces this parent's previous profiles.
+  const profiles = new Map<string, readonly string[]>();
+  for (const item of roster) {
+    if (!item?.id || isGuardianRosterEntry(item)) continue;
+    if (item.relationship === "co_parent") profiles.set(item.id, profileKeys(item.permissions));
+  }
+  if (profiles.size > 0) coParentProfiles.set(actor.id, profiles);
+  else coParentProfiles.delete(actor.id);
+
   for (const item of roster) {
     if (!item?.id) continue;
+    // Anything but a guardian entry (a co-parent seat, or a relationship this
+    // build does not know) never reaches guardianIds.
+    if (!isGuardianRosterEntry(item)) continue;
     const fullName = (item.name ?? "Learner").trim();
     const [firstName, ...rest] = fullName.split(/\s+/);
     await db

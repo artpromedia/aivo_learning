@@ -831,7 +831,45 @@ export const getActivityFeedByParentIdSchema = {
     properties: { parentId: { type: "string" } },
   },
   querystring: { type: "object", additionalProperties: true, properties: {} },
-  response: { 200: passthroughObject, 403: errorResponse },
+  response: {
+    200: {
+      type: "object",
+      additionalProperties: true,
+      properties: {
+        activities: passthroughArray,
+        // D10: owned learners (`relationship: "owner"`) and live co-parent
+        // seats (`relationship: "co_parent"`, with the seat's own
+        // `permissions`). A co-parent entry is never a full guardian.
+        learners: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "name", "relationship"],
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              name: { type: "string" },
+              relationship: { type: "string", enum: ["owner", "co_parent"] },
+              permissions: { type: "array", items: { type: "string" } },
+            },
+          },
+        },
+      },
+    },
+    403: errorResponse,
+    // D10: the roster read failed — never a 200 with an empty roster.
+    503: {
+      type: "object",
+      required: ["error", "code", "source", "retryable"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string" },
+        source: { type: "string" },
+        retryable: { type: "boolean" },
+      },
+    },
+  },
 } as const;
 
 export const getMilestonesByLearnerIdSchema = {

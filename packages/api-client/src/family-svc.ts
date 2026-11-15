@@ -21249,6 +21249,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        activities?: {
+                            [key: string]: unknown;
+                        }[];
+                        learners?: ({
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            relationship: "owner" | "co_parent";
+                            permissions?: string[];
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -21261,6 +21274,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code: string;
+                        source: string;
+                        retryable: boolean;
                     } & {
                         [key: string]: unknown;
                     };
