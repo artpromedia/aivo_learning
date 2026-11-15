@@ -38,6 +38,23 @@ vi.mock("next-intl", async () => {
         return s;
       };
       t.raw = (key: string) => key;
+      // The component formats two sentences with `t.rich` (an emphasised
+      // address inside a translated sentence): hand each `<tag>…</tag>` run
+      // to its renderer, as next-intl does.
+      t.rich = (key: string, vals?: Record<string, unknown>) => {
+        const plain = Object.fromEntries(Object.entries(vals ?? {}).filter(([, v]) => typeof v !== "function"));
+        const nodes: React.ReactNode[] = [];
+        let rest = t(key, plain);
+        const tag = /<(\w+)>(.*?)<\/\1>/;
+        for (let m = tag.exec(rest); m; m = tag.exec(rest)) {
+          const render = vals?.[m[1]];
+          nodes.push(rest.slice(0, m.index));
+          nodes.push(typeof render === "function" ? (render as (chunks: string) => React.ReactNode)(m[2]) : m[2]);
+          rest = rest.slice(m.index + m[0].length);
+        }
+        nodes.push(rest);
+        return nodes.map((node, i) => <React.Fragment key={i}>{node}</React.Fragment>);
+      };
       return t;
     },
     useLocale: () => "en",

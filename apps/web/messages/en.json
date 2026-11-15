@@ -11908,7 +11908,21 @@
       "actionError": "We couldn't complete that. Please try again.",
       "revokedTitle": "Invitation no longer available",
       "revokedBody": "This invitation was revoked or is no longer active. Ask the person who invited you for a new link.",
-      "usedNote": "The invitation is now used."
+      "usedNote": "The invitation is now used.",
+      "confirmTitle": "Accept your invitation",
+      "confirmBody": "You’re signed in as <b>{email}</b>. Joining a learner’s care team lets you contribute insights and follow their progress.",
+      "confirmWrongAccount": "This invitation was sent to <b>{invited}</b>, but you’re signed in as <b>{current}</b>. Accepting will only work for invitations addressed to your verified email.",
+      "accept": "Accept invitation",
+      "working": "Working…",
+      "declineShort": "Decline",
+      "singleUseNote": "Invitations are single-use and expire automatically.",
+      "joinedTitle": "You’re on the team!",
+      "joinedBody": "Your invitation has been accepted. You can now access the learner’s information from your dashboard.",
+      "goToDashboard": "Go to dashboard",
+      "declinedNotice": "We’ve let the person who invited you know. You can close this page.",
+      "noneTitle": "No pending invitation",
+      "noneBody": "We couldn’t find an open invitation for your verified email. It may have already been accepted, declined, or expired.",
+      "errorBody": "We couldn’t process your invitation. If you haven’t verified your email address yet, please do that first and try again."
     },
     "pill": {
       "access": {

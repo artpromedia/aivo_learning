@@ -16987,7 +16987,21 @@
       "wrongAccountTitle": "此邀请面向另一个账户",
       "revokedTitle": "邀请已不可用",
       "revokedBody": "此邀请已被撤销或不再有效。请向邀请你的人索取新链接。",
-      "usedNote": "该邀请已使用。"
+      "usedNote": "该邀请已使用。",
+      "confirmTitle": "接受您的邀请",
+      "confirmBody": "您当前以 <b>{email}</b> 登录。加入学习者的关护团队后，您可以分享自己的观察并了解其学习进展。",
+      "confirmWrongAccount": "此邀请已发送给 <b>{invited}</b>，而您当前以 <b>{current}</b> 登录。您只能接受发送到您已验证邮箱的邀请。",
+      "accept": "接受邀请",
+      "working": "正在处理…",
+      "declineShort": "拒绝",
+      "singleUseNote": "邀请仅限使用一次，并会自动过期。",
+      "joinedTitle": "您已加入团队！",
+      "joinedBody": "您的邀请已被接受。您现在可以在仪表板中查看学习者的信息。",
+      "goToDashboard": "前往仪表板",
+      "declinedNotice": "我们已告知邀请您的人。您可以关闭此页面。",
+      "noneTitle": "没有待处理的邀请",
+      "noneBody": "我们没有找到发送到您已验证邮箱的有效邀请。它可能已被接受、已被拒绝或已过期。",
+      "errorBody": "我们无法处理您的邀请。如果您尚未验证电子邮箱地址，请先完成验证，然后重试。"
     },
     "hub": {
       "invalidEmail": "请输入有效的电子邮箱地址。",

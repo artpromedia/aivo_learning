@@ -16987,7 +16987,21 @@
       "wrongAccountTitle": "Diese Einladung ist für ein anderes Konto",
       "revokedTitle": "Einladung nicht mehr verfügbar",
       "revokedBody": "Diese Einladung wurde widerrufen oder ist nicht mehr aktiv. Bitte die einladende Person um einen neuen Link.",
-      "usedNote": "Die Einladung wurde verwendet."
+      "usedNote": "Die Einladung wurde verwendet.",
+      "confirmTitle": "Ihre Einladung annehmen",
+      "confirmBody": "Sie sind als <b>{email}</b> angemeldet. Als Mitglied im Betreuungsteam eines Lernenden können Sie Ihre Beobachtungen einbringen und den Fortschritt verfolgen.",
+      "confirmWrongAccount": "Diese Einladung wurde an <b>{invited}</b> gesendet, Sie sind jedoch als <b>{current}</b> angemeldet. Annehmen können Sie nur Einladungen, die an Ihre bestätigte E-Mail-Adresse gerichtet sind.",
+      "accept": "Einladung annehmen",
+      "working": "Wird bearbeitet…",
+      "declineShort": "Ablehnen",
+      "singleUseNote": "Einladungen sind nur einmal gültig und laufen automatisch ab.",
+      "joinedTitle": "Sie sind im Team!",
+      "joinedBody": "Ihre Einladung wurde angenommen. Sie können die Informationen zum Lernenden jetzt über Ihr Dashboard aufrufen.",
+      "goToDashboard": "Zum Dashboard",
+      "declinedNotice": "Wir haben die Person informiert, die Sie eingeladen hat. Sie können diese Seite schließen.",
+      "noneTitle": "Keine ausstehende Einladung",
+      "noneBody": "Wir konnten keine offene Einladung für Ihre bestätigte E-Mail-Adresse finden. Möglicherweise wurde sie bereits angenommen oder abgelehnt, oder sie ist abgelaufen.",
+      "errorBody": "Wir konnten Ihre Einladung nicht verarbeiten. Falls Sie Ihre E-Mail-Adresse noch nicht bestätigt haben, holen Sie das bitte zuerst nach und versuchen Sie es dann erneut."
     },
     "hub": {
       "invalidEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
