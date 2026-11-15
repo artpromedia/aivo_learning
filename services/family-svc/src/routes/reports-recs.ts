@@ -19,7 +19,7 @@ import {
   type LearnerReadPolicy,
 } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
-import { gradeBandLabel } from "../lib/grade-display.js";
+import { gradeBandLabel, isGradeSource } from "../lib/grade-display.js";
 import { parseSessionPage } from "../lib/session-page.js";
 import {
   getLearnersByLearnerIdReportsSchema,
@@ -428,6 +428,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
           name: learners.name,
           dateOfBirth: learners.dateOfBirth,
           gradeLevel: learners.gradeLevel,
+          gradeSource: learners.gradeSource,
           functioningLevel: learners.functioningLevel,
           parentId: learners.parentId,
         })
@@ -452,6 +453,13 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return {
       id: lr.id, firstName: firstName || name, lastName: rest.join(" "), age,
       gradeBand: gradeBandLabel(lr.gradeLevel),
+      // D11 (additive): the stored grade and how it was chosen, the two
+      // placement fields the web adapter (apps/web lib/api/wire/family.ts
+      // placementFields) already reads. gradeLevel is ABSENT when none is
+      // stored (the wire type is a string); gradeSource is null when unknown
+      // (written before 0382, or a value outside the known set).
+      ...(lr.gradeLevel && lr.gradeLevel.trim() ? { gradeLevel: lr.gradeLevel.trim() } : {}),
+      gradeSource: isGradeSource(lr.gradeSource) ? lr.gradeSource : null,
       ...(can.functioningLevel
         ? { functioningLevel: FUNCTIONING_LEVEL_NUM[lr.functioningLevel ?? "STANDARD"] ?? 1 }
         : {}),

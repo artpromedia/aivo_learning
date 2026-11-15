@@ -327,6 +327,10 @@
           "minCases": 6
         },
         {
+          "file": "test/learner-detail-grade-placement.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/learner-interests.test.ts",
           "minCases": 7
         },
@@ -472,7 +476,7 @@
         },
         {
           "file": "test/sessions-cursor-paging.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "test/sg11-curriculum-application-status.test.ts",
