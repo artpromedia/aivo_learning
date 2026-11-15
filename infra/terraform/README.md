@@ -154,14 +154,21 @@ legacy syllabus uploads and curriculum-sync artifacts in the bucket named by
 `/data/syllabi` in the service image (`WORKDIR /app`), which the chart's
 `readOnlyRootFilesystem: true` refuses, so every upload answered HTTP 500
 (Mobile E2E run 43668927185, alias `curriculum.version_publishable`). The
-bucket follows the reports-svc precedent exactly: a `modules/object-storage`
-bucket (`aivo-<env>-curriculum-documents`, versioned, default SSE-KMS,
-noncurrent versions expire after 90 days), access through the existing
-**app-shared** service account (the SYLLABUS clients fall back to the AWS
-SDK default chain, i.e. `AWS_ACCESS_KEY_ID` from `storage/app-shared`, when
-`SYLLABUS_S3_ACCESS_KEY_ID` is unset), and plain `SYLLABUS_S3_*` env values in
+bucket is `aivo-<env>-curriculum-documents`: versioned, default SSE-KMS,
+noncurrent versions expire after 90 days. The SYLLABUS clients fall back to
+the AWS SDK default chain (the pods' `AWS_ACCESS_KEY_ID`) when
+`SYLLABUS_S3_ACCESS_KEY_ID` is unset, and the bucket name reaches the pods
+as plain `SYLLABUS_S3_*` env values in
 `infra/helm/aivo-service/values-{staging,production}.yaml`. No Vault field
 and no ExternalSecret remoteRef is added, so nothing can stall a secret sync.
+
+Access differs between the two MinIO deployments. In `modules/object-storage`
+(the terraform-managed MinIO) the bucket joins the **app-shared** service
+account's policy. On the live MinIO in namespace `aivo` there is no shared
+`app-shared` policy to edit: each bucket has its own policy, attached to the
+application user with `mc admin policy attach`. The steps below are for the
+live MinIO and were corrected after an operator created
+`aivo-staging-curriculum-documents` with them on 2026-11-15.
 
 **Rollout order is free.** family-svc's boot contract checks only the
 bucket-name shape (`boot-env.ts`, kind `s3-bucket`, `required: false`) and
@@ -176,57 +183,78 @@ one static KMS key `aivo-sse-1`), which these terraform roots do not manage
 yet (`envs/*` target `minio.minio.svc.cluster.local`). Steps, per
 environment — staging first, production only after staging is green:
 
-1. **Open an `mc` shell against the live MinIO** (the image the hardening
-   Job pins), and log in with the namespace-`aivo` MinIO root credentials —
-   the same ones its existing `aivo-<env>-*` buckets were made with; type
-   them at the prompt, never on the command line:
+1. **Open an `mc` shell against the live MinIO**, using the MinIO server
+   image the cluster already runs (the operator ran `mc` from it on
+   2026-11-15; the `minio/mc:RELEASE.2024-11-17T19-35-25Z` image that
+   `modules/object-storage` pins for its hardening Job could not be pulled
+   and must be re-pinned before that Job is used). Log in with the
+   namespace-`aivo` MinIO root credentials — the same ones its existing
+   `aivo-<env>-*` buckets were made with; type them at the prompt, never on
+   the command line:
    ```bash
    kubectl -n aivo run mc-curriculum --rm -it --restart=Never \
-     --image=minio/mc:RELEASE.2024-11-17T19-35-25Z --command -- /bin/sh
+     --image=quay.io/minio/minio:RELEASE.2025-01-20T14-49-07Z --command -- /bin/sh
    # inside the pod:
    read -r MINIO_USER; read -rs MINIO_PASS
    mc alias set aivo http://minio.aivo.svc.cluster.local:9000 "$MINIO_USER" "$MINIO_PASS"
    ENV=staging            # production: ENV=prod
    B=aivo-$ENV-curriculum-documents
    ```
-2. **Confirm the neighbours exist and this bucket does not:**
-   `mc ls aivo/ | grep "aivo-$ENV-"` (expect `aivo-$ENV-reports` etc., no
-   `aivo-$ENV-curriculum-documents`).
+2. **Confirm you are on the right MinIO and this bucket does not exist:**
+   `mc ls aivo/ | grep "aivo-$ENV-"` lists the environment's existing
+   buckets and no `aivo-$ENV-curriculum-documents`. Do not expect every
+   bucket the values files name: on 2026-11-15 staging had no
+   `aivo-staging-reports` bucket although `values-staging.yaml` sets
+   `REPORTS_ARTIFACT_S3_BUCKET` to it.
 3. **Create it versioned, encrypted by default, with the lifecycle rule:**
    ```bash
    mc mb --with-versioning "aivo/$B"
    mc encrypt set sse-kms aivo-sse-1 "aivo/$B"
    mc ilm rule add --noncurrent-expire-days 90 "aivo/$B"
    ```
-4. **Grant the account the pods actually use read/write on it.** Take the
+4. **Give the application user a policy for this bucket.** On the live
+   MinIO each bucket has its own policy, attached to the application user;
+   nothing is shared, so do not edit another bucket's policy. Take the
    access key id from the running pods, not from Vault: the chart lists the
-   `<release>-external` Secret (which carries `storage/app-shared`) FIRST in
-   `envFrom` and `aivo-common-env` after it, so a live `aivo-common-env`
-   that also carries `AWS_ACCESS_KEY_ID` wins. From a second terminal (the
-   key id is not the secret; never print `AWS_SECRET_ACCESS_KEY`):
+   `<release>-external` Secret FIRST in `envFrom` and `aivo-common-env`
+   after it, so a live `aivo-common-env` that also carries
+   `AWS_ACCESS_KEY_ID` wins. From a second terminal (the key id is not the
+   secret; never print `AWS_SECRET_ACCESS_KEY`):
    ```bash
    NS=aivo-staging        # production: NS=aivo-prod
    kubectl -n "$NS" exec deploy/family-svc   -- printenv AWS_ACCESS_KEY_ID
    kubectl -n "$NS" exec deploy/identity-svc -- printenv AWS_ACCESS_KEY_ID
    ```
    The two must be the same key id (stop and investigate if they differ or
-   either is empty). Paste it at the prompt in the `mc` pod:
+   either is empty). In the `mc` pod, find the user that key belongs to and
+   the names the existing per-bucket policies use, then follow that naming
+   for the new one:
    ```bash
    read -r APP_AK
-   mc admin user svcacct info aivo "$APP_AK"      # note ParentUser and policy
-   mc admin user info aivo <ParentUser>           # note PolicyName
-   mc admin policy info aivo <PolicyName> --policy-file /tmp/app-shared.json
+   mc admin user info aivo "$APP_AK"             # the key is the user itself, or:
+   mc admin user svcacct info aivo "$APP_AK"     # a service account: note ParentUser
+   mc admin policy entities aivo --user <AppUser>   # the per-bucket policies attached today
+   cat > /tmp/curriculum-documents.json <<JSON
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       { "Effect": "Allow",
+         "Action": ["s3:ListBucket", "s3:GetBucketLocation"],
+         "Resource": ["arn:aws:s3:::$B"] },
+       { "Effect": "Allow",
+         "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"],
+         "Resource": ["arn:aws:s3:::$B/*"] }
+     ]
+   }
+   JSON
+   mc admin policy create aivo <PolicyName> /tmp/curriculum-documents.json
+   mc admin policy attach aivo <PolicyName> --user <AppUser>
    ```
-   Add `arn:aws:s3:::aivo-<env>-curriculum-documents` to the `s3:ListBucket`
-   / `s3:GetBucketLocation` statement and
-   `arn:aws:s3:::aivo-<env>-curriculum-documents/*` to the object statement
-   (`s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`), then
-   `mc admin policy create aivo <PolicyName> /tmp/app-shared.json` (replaces
-   the policy in place). If `svcacct info` shows an embedded policy, apply the
-   same file with `mc admin user svcacct edit aivo "$APP_AK" --policy /tmp/app-shared.json`.
 5. **Verify as root:** `mc stat "aivo/$B"` and `mc encrypt info "aivo/$B"`
    (expect `sse-kms aivo-sse-1`), `mc version info "aivo/$B"` (expect
-   versioning enabled), `mc admin policy info aivo <PolicyName> | grep curriculum-documents`.
+   versioning enabled), `mc admin policy info aivo <PolicyName>` (both
+   statements name this bucket) and `mc admin policy entities aivo --user <AppUser>`
+   (the new policy is attached).
    Leave the shell (the pod is removed).
 6. **Deploy the release that carries the `SYLLABUS_S3_*` values** (the normal
    Deploy — Staging / Deploy — Production; nothing else changes).
