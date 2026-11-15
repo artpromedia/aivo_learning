@@ -276,10 +276,13 @@ export async function GET() {
     // rows here and fills in the family-only learners below. Fail-soft: with
     // no canonical answer (null) the local rows are served as they are.
     // A read-only "View As" session is shown the canonical values and
-    // writes nothing: the local rows stay as stored.
+    // writes nothing: the local rows stay as stored. A write that changes a
+    // row appends one `learner_mirror_synced` audit event for it, none when
+    // nothing changes (O31).
     const canonical = await readCanonicalPlacements(auth.actor);
     const rows = await refreshLocalPlacement(db, auth.actor, localRows, canonical, {
       persist: canonical ? await mayWriteLocalMirror() : false,
+      audit: { actorRole: auth.actor.role, via: "parent_roster" },
     });
 
     const learnerIds = rows.map((row) => row.id);

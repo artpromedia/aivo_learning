@@ -52,6 +52,7 @@ import type { Learner } from "@/lib/contracts/types";
 import { getServiceSession } from "@/lib/services/auth";
 import type { Db } from "@/server/db/client";
 import { learners } from "@/server/db/schema";
+import { appendAudit } from "@/server/core/audit";
 import { callIdentity } from "@/server/services/family/identity-upstream";
 import { gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { isGradeSource } from "@/server/services/family/learner-onboarding";
@@ -231,6 +232,15 @@ export async function mayWriteLocalMirror(): Promise<boolean> {
   }
 }
 
+/** The audit action of a local mirror write that changed a row (O31). */
+export const MIRROR_SYNC_AUDIT_ACTION = "learner_mirror_synced";
+
+/**
+ * Which read wrote the mirror, for the audit event (O31). Only the parent
+ * roster and the onboarding context audit their mirror writes.
+ */
+export type MirrorSyncVia = "parent_roster" | "onboarding_context";
+
 /**
  * Apply the canonical placement to the guardian's local rows and return the
  * rows as they now stand. Never throws.
@@ -239,6 +249,15 @@ export async function mayWriteLocalMirror(): Promise<boolean> {
  * the actor's tenant and the actor as a guardian of the row, so a row this
  * actor does not guard is never written whatever the caller passed in. A
  * write that fails or matches no row leaves that row exactly as it was read.
+ *
+ * `audit` (O31): each write that changes a row appends ONE audit event,
+ * `learner_mirror_synced` on `learner/<id>`, in the same transaction as the
+ * write, so a row is never changed without its event (a failed append
+ * undoes the write and the row is returned as read). The event names the
+ * changed columns and the read that wrote them, never their values: the
+ * name and the date of birth stay out of the audit log. A read that changes
+ * nothing, a row the write did not match, and `persist: false` append
+ * nothing.
  *
  * `persist: false` (a read-only session) writes nothing: the canonical
  * values are laid over the returned rows only, under the same scope rule,
@@ -249,7 +268,7 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
   actor: { id: string; tenantId: string },
   rows: T[],
   canonical: CanonicalPlacements | null,
-  opts: { persist: boolean },
+  opts: { persist: boolean; audit?: { actorRole: string; via: MirrorSyncVia } },
 ): Promise<T[]> {
   if (!canonical || canonical.size === 0 || rows.length === 0) return rows;
   const out: T[] = [];
@@ -265,8 +284,9 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
       out.push(guarded ? { ...row, ...patch } : row);
       continue;
     }
-    try {
-      const written = await db
+    const audit = opts.audit;
+    const write = async (tx: Db) => {
+      const written = await tx
         .update(learners)
         .set(patch)
         .where(and(
@@ -275,7 +295,22 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
           arrayContains(learners.guardianIds, [actor.id]),
         ))
         .returning({ id: learners.id });
-      out.push(written.length > 0 ? { ...row, ...patch } : row);
+      if (written.length > 0 && audit) {
+        await appendAudit(tx, {
+          tenantId: actor.tenantId,
+          actorId: actor.id,
+          actorRole: audit.actorRole,
+          action: MIRROR_SYNC_AUDIT_ACTION,
+          resource: `learner/${row.id}`,
+          subjectId: row.id,
+          details: { via: audit.via, source: "identity-svc", fields: Object.keys(patch).sort() },
+        });
+      }
+      return written.length > 0;
+    };
+    try {
+      const changed = audit ? await db.transaction((tx) => write(tx as unknown as Db)) : await write(db);
+      out.push(changed ? { ...row, ...patch } : row);
     } catch {
       out.push(row);
     }
@@ -291,11 +326,13 @@ export async function refreshLocalPlacement<T extends LocalPlacementRow>(
  * Returns the canonical answer it read (null when there was none), so the
  * caller does not ask identity-svc twice. A read-only session (see
  * mayWriteLocalMirror) gets that answer and the rows are left as stored.
- * Never throws.
+ * Each row the write changes appends one audit event (O31, see
+ * refreshLocalPlacement). Never throws.
  */
 export async function refreshGuardianPlacement(
   db: Db,
   actor: { id: string; role: string; tenantId: string },
+  opts: { auditVia: MirrorSyncVia },
 ): Promise<CanonicalPlacements | null> {
   const canonical = await readCanonicalPlacements(actor);
   if (!canonical) return null;
@@ -305,7 +342,10 @@ export async function refreshGuardianPlacement(
       .select()
       .from(learners)
       .where(and(eq(learners.tenantId, actor.tenantId), arrayContains(learners.guardianIds, [actor.id])));
-    await refreshLocalPlacement(db, actor, rows, canonical, { persist: true });
+    await refreshLocalPlacement(db, actor, rows, canonical, {
+      persist: true,
+      audit: { actorRole: actor.role, via: opts.auditVia },
+    });
   } catch {
     // Fail-soft: the caller reads the rows as they are.
   }

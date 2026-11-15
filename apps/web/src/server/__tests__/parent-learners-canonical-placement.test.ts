@@ -550,3 +550,104 @@ describe("a View As session reads the canonical placement and writes nothing", (
     expect(await storedRow(local.id)).toMatchObject(untouched);
   });
 });
+
+/*
+ * O31 (owner accepted the recommended default on 2026-11-15): the local
+ * mirror write on these two reads appends ONE audit event for each row it
+ * changes and none when it changes nothing. The event names the changed
+ * columns, never their values (no name, no date of birth).
+ */
+describe("O31: the mirror write is audited when it changes a row", () => {
+  const mirrorEvents = async () =>
+    db
+      .select()
+      .from(schema.auditEvents)
+      .where(eq(schema.auditEvents.tenantId, actor.tenantId))
+      .then((rows) => rows.filter((r) => r.action === "learner_mirror_synced"));
+
+  async function getContextWith(list: unknown[]) {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === `${IDENTITY}/api/users/learners`) return jsonResponse(list);
+        if (url.startsWith(IDENTITY)) return jsonResponse({ error: "Not found" }, 404);
+        throw new Error(`unexpected upstream ${url}`);
+      }),
+    );
+    const { GET } = await import("@/app/api/parent/onboarding-context/route");
+    const res = await GET();
+    expect(res.status).toBe(200);
+  }
+
+  it("the roster appends one event per changed row, naming the columns and not their values", async () => {
+    const changed = await seedLocal();
+    const same = await seedLocal({ firstName: "Noor", lastName: "Hill" });
+    const got = await getRoster({
+      family: family([]),
+      identity: identity([
+        canonicalLearner(changed.id),
+        canonicalLearner(same.id, {
+          name: "Noor Hill", gradeLevel: "Grade 4", gradeSource: "parent_selected", dateOfBirth: "2016-03-01", ageYears: 10,
+        }),
+      ]),
+    });
+    expect(got.status).toBe(200);
+    const events = await mirrorEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      actorId: actor.id,
+      actorRole: "parent",
+      resource: `learner/${changed.id}`,
+      subjectId: changed.id,
+      outcome: "OK",
+      details: { via: "parent_roster", source: "identity-svc", fields: ["dateOfBirth", "grade", "gradeSource"] },
+    });
+    expect(JSON.stringify(events)).not.toContain("2018-06-04");
+    expect(JSON.stringify(events)).not.toContain("Maya");
+  });
+
+  it("the roster appends nothing when the read changes nothing, and nothing on the next read either", async () => {
+    const local = await seedLocal();
+    await getRoster({ family: family([]), identity: identity([canonicalLearner(local.id)]) });
+    expect(await mirrorEvents()).toHaveLength(1);
+    // The row now matches: a second read writes and audits nothing.
+    await getRoster({ family: family([]), identity: identity([canonicalLearner(local.id)]) });
+    expect(await mirrorEvents()).toHaveLength(1);
+  });
+
+  it("the roster appends nothing with no canonical answer, and nothing for a View As session", async () => {
+    await seedLocal();
+    await getRoster({ family: family([]), identity: identity([]) });
+    expect(await mirrorEvents()).toHaveLength(0);
+    viewAs = true;
+    const local = await seedLocal();
+    await getRoster({ family: family([]), identity: identity([canonicalLearner(local.id)]) });
+    expect(await mirrorEvents()).toHaveLength(0);
+  });
+
+  it("the onboarding context appends one event for a changed row and none on a read that changes nothing", async () => {
+    const local = await seedLocal();
+    const record = canonicalLearner(local.id, { gradeLevel: "Grade 6", gradeSource: "parent_override" });
+    await getContextWith([record]);
+    const events = await mirrorEvents();
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({
+      resource: `learner/${local.id}`,
+      details: { via: "onboarding_context", source: "identity-svc", fields: ["dateOfBirth", "grade", "gradeSource"] },
+    });
+    await getContextWith([record]);
+    expect(await mirrorEvents()).toHaveLength(1);
+  });
+
+  it("a failed audit append undoes the write: the row is never changed without its event", async () => {
+    const local = await seedLocal();
+    const audit = await import("@/server/core/audit");
+    const spy = vi.spyOn(audit, "appendAudit").mockRejectedValueOnce(new Error("audit store down"));
+    const got = await getRoster({ family: family([]), identity: identity([canonicalLearner(local.id)]) });
+    spy.mockRestore();
+    expect(got.status).toBe(200);
+    expect(await storedRow(local.id)).toMatchObject({ grade: "Grade 4", gradeSource: "parent_selected", dateOfBirth: "2016-03-01" });
+    expect(await mirrorEvents()).toHaveLength(0);
+  });
+});
