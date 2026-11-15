@@ -7852,7 +7852,13 @@
         },
         {
           "route": "/api/bff/[svc]/[...path]",
-          "methods": []
+          "methods": [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "POST",
+            "PUT"
+          ]
         },
         {
           "route": "/api/billing/checkout",
@@ -8277,15 +8283,21 @@
         },
         {
           "route": "/api/handoffs",
-          "methods": []
+          "methods": [
+            "POST"
+          ]
         },
         {
           "route": "/api/handoffs/[id]",
-          "methods": []
+          "methods": [
+            "GET"
+          ]
         },
         {
           "route": "/api/handoffs/[id]/complete",
-          "methods": []
+          "methods": [
+            "POST"
+          ]
         },
         {
           "route": "/api/health",
@@ -8307,7 +8319,13 @@
         },
         {
           "route": "/api/iep-canonical/[...path]",
-          "methods": []
+          "methods": [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "POST",
+            "PUT"
+          ]
         },
         {
           "route": "/api/iep/[learnerId]",
@@ -15579,7 +15597,10 @@
         {
           "route": "/api/auth/logout",
           "file": "apps/platform-admin/src/app/api/auth/logout/route.ts",
-          "methods": []
+          "methods": [
+            "GET",
+            "POST"
+          ]
         },
         {
           "route": "/api/auth/mfa",
@@ -15633,7 +15654,13 @@
         {
           "route": "/api/bff/[svc]/[...path]",
           "file": "apps/platform-admin/src/app/api/bff/[svc]/[...path]/route.ts",
-          "methods": []
+          "methods": [
+            "DELETE",
+            "GET",
+            "PATCH",
+            "POST",
+            "PUT"
+          ]
         },
         {
           "route": "/api/health",

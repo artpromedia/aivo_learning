@@ -17,9 +17,20 @@
  *     unavailable / requires_permission without a "granted" attestation) is
  *     409 mode_not_available { mode, state, reason }. Every write is audited.
  *
- * Authorization mirrors the baseline run routes (canAccessLearner): the
- * learner themself, a guardian with a seat, tenant staff with a relationship,
- * platform admin. A learner id that names nothing is a 403 for everyone but
+ * Authorization. The GET is a read and is decided by `canAccessLearner`
+ * (lib/learner-access.ts): the learner themself, a guardian with a seat,
+ * tenant staff with a live relationship, platform admin. The PUT is a write
+ * on the learner's behalf (the response mode and read-aloud choice change
+ * how the learner answers the baseline, and the start route takes the same
+ * choices under the run authority), so it is decided by
+ * `resolveBaselineRunAuthority` (lib/baseline-run-authority.ts), like the
+ * baseline run writes: the learner's own session, the primary parent or a
+ * current guardian seat, a school proctor where the learner's active policy
+ * permits proctoring, platform support. A teacher, therapist or caregiver
+ * who can only read the learner gets the typed 403
+ * `assessment_capability_denied` (their evidence goes through their own
+ * instrument); a caller with no relationship gets the plain 403
+ * `access_denied`. A learner id that names nothing is a 403 for everyone but
  * platform support (no existence oracle).
  *
  * ADR 0009 Rule A: nothing here is a measurement input. These are
@@ -33,6 +44,7 @@ import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
+import { resolveBaselineRunAuthority, sendRunAuthorityDenied } from "../lib/baseline-run-authority.js";
 import {
   ACCESS_MODE_KEYS,
   RESPONSE_MODE_KEYS,
@@ -216,7 +228,13 @@ export async function registerBaselineAccessModeRoutes(app: FastifyInstance) {
 
       const learner = await loadLearner(db, body.learnerId);
       if (!learner) return learnerNotReachable(reply, user);
-      if (!(await canAccessLearner(db, user, learner))) return reply.status(403).send({ error: "Access denied", code: "access_denied" });
+      // A write on the learner's behalf: the run authority decides, not the
+      // read rule (see the header).
+      const authority = await resolveBaselineRunAuthority(db, user, learner);
+      if (!authority.allow) {
+        if (authority.reason === "no_authority") return reply.status(403).send({ error: "Access denied", code: "access_denied" });
+        return sendRunAuthorityDenied(reply, authority);
+      }
 
       const responseMode = body.responseMode as ResponseModeKey | undefined;
       const attestation = body.microphonePermission as MicrophonePermissionAttestation | undefined;
@@ -339,6 +357,9 @@ export async function registerBaselineAccessModeRoutes(app: FastifyInstance) {
         resourceType: "baseline_access_preferences",
         details: {
           action: outcome.previousVersion === 0 ? "created" : "updated",
+          // Who wrote it, in the run authority's terms (learner_self,
+          // guardian_facilitator, school_proctor, platform_support).
+          capability: authority.capability,
           previousVersion: outcome.previousVersion,
           version: Number(outcome.row.version),
           ...(responseMode !== undefined ? { responseMode, modeState: modeStatus?.state ?? null, modeSource: modeStatus?.source ?? null } : {}),

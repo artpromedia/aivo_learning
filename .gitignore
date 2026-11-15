@@ -106,6 +106,10 @@ migrations-audit/
 /data/
 .next-degraded/
 .next-case-study/
+# The public enquiry journey's production web build (e2e/README.md) and the
+# per-run dev dist dirs its stack removes on stop (left behind if it is killed).
+.next-public-enquiry/
+.next-public-enquiry-*/
 
 # Downloaded CI evidence (JUnit, hierarchies, screenshots, logcat) pulled for
 # failure classification. Screenshots may show seeded learner names/emails —

@@ -20,7 +20,7 @@
  *     componentIds = all components).
  */
 import { createLogger } from "@aivo/observability";
-import { internalServiceToken } from "@aivo/security";
+import { emailLogHash, internalServiceToken } from "@aivo/security";
 import { getStatusRepo } from "./repository.js";
 import type { Maintenance, StatusIncident } from "./types.js";
 
@@ -90,7 +90,7 @@ async function dispatchOne(base: string, to: string, event: StatusNotificationEv
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) {
-    logger.error({ to, kind: event.kind, status: res.status }, "status_notification_rejected");
+    logger.error({ toHash: emailLogHash(to), kind: event.kind, status: res.status }, "status_notification_rejected");
   }
 }
 
@@ -113,7 +113,7 @@ export async function notifyStatusSubscribers(event: StatusNotificationEvent): P
       subscribers.map((s) =>
         dispatchOne(base, s.target, event).catch((err: any) => {
           logger.error(
-            { to: s.target, kind: event.kind, err: err?.message ?? String(err) },
+            { toHash: emailLogHash(s.target), kind: event.kind, err: err?.message ?? String(err) },
             "status_notification_failed",
           );
         }),

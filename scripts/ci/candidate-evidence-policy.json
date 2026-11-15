@@ -508,7 +508,7 @@
                 "src/__tests__/ix03-calendar-sync-step.test.ts": 10
               },
               "assessment-svc": {
-                "test/baseline-access-modes-db.test.ts": 8,
+                "test/baseline-access-modes-db.test.ts": 9,
                 "test/k-facilitator-observations.test.ts": 5,
                 "test/k1-placement-provenance.test.ts": 3,
                 "test/prek-observation-evidence.test.ts": 10,

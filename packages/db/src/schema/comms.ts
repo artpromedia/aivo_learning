@@ -194,3 +194,35 @@ export const emailSuppressions = pgTable(
   }),
 );
 
+
+/**
+ * X13 (0411): the durable Speech Buddy hard-flag queue. One row per hard
+ * flag whose on-call moderator page could not be made; comms-svc's
+ * `comms.safety-queue-resend` job re-sends unsent rows and raises an ops
+ * alert while any stays unsent past its bound. Minimised payload only: no
+ * transcript, no address, the learner as ai-svc's one-way hash.
+ */
+export const safetyHardFlagQueue = pgTable(
+  "safety_hard_flag_queue",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    correlationId: text("correlation_id").notNull().unique("safety_hard_flag_queue_correlation_id_unique"),
+    category: text("category").notNull(),
+    severity: text("severity"),
+    ageBand: text("age_band"),
+    learnerIdHash: text("learner_id_hash"),
+    raisedAt: text("raised_at"),
+    /** moderator_unconfigured | no_recipients | send_failed (comms-svc) | comms_unreachable (ai-svc) */
+    reason: text("reason").notNull(),
+    source: text("source").notNull().default("comms-svc"),
+    queuedAt: timestamp("queued_at", { withTimezone: true }).notNull().defaultNow(),
+    attempts: integer("attempts").notNull().default(0),
+    lastAttemptAt: timestamp("last_attempt_at", { withTimezone: true }),
+    nextAttemptAt: timestamp("next_attempt_at", { withTimezone: true }).notNull().defaultNow(),
+    lastError: text("last_error"),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+    sentMessageId: text("sent_message_id"),
+    opsAlertedAt: timestamp("ops_alerted_at", { withTimezone: true }),
+  },
+  (t) => [index("safety_hard_flag_queue_unsent_idx").on(t.nextAttemptAt).where(sql`${t.sentAt} IS NULL`)],
+);

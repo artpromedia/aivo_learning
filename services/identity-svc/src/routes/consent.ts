@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { consentRecords, learners, auditEvents, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq, and, isNull } from "drizzle-orm";
+import { errorCode, identityRouteLog } from "../lib/route-log.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -13,6 +14,8 @@ async function authenticate(req: any, reply: any) {
     return reply.status(401).send({ error: "Invalid token" });
   }
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function clientIp(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -132,33 +135,57 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       if (user.role !== "PARENT") {
         return reply.status(403).send({ error: "Only parents can revoke consent" });
       }
-
-      const [record] = await db
-        .update(consentRecords)
-        .set({ revokedAt: new Date() })
-        .where(and(eq(consentRecords.id, id), eq(consentRecords.parentId, user.sub)))
-        .returning();
-
-      if (!record) {
+      // A non-UUID id names no record; answer as for an unknown one instead
+      // of letting Postgres refuse the cast.
+      if (typeof id !== "string" || !UUID_RE.test(id)) {
         return reply.status(404).send({ error: "Consent record not found" });
       }
 
       const ip = clientIp(req);
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: user.tenantId || null,
-        userId: user.sub,
-        eventType: "CONSENT_REVOKED",
-        resourceType: "consent_record",
-        resourceId: record.id,
-        details: {
-          consentType: record.consentType,
-          childId: record.childId,
-          version: record.version,
-          ipHash: ipHash(ip),
-        },
-        ipAddress: ip,
-        userAgent: (req.headers["user-agent"] as string) || null,
-      });
+      // The revocation and its CONSENT_REVOKED audit row commit together, as
+      // the grant above does (and as 87f2e0a40 made the SCIM group and roster
+      // writes do). The audit row used to be appended after the update had
+      // committed, so a failed append left a revoked consent with no audit
+      // row. Now a failed append rolls the revocation back and the request
+      // fails; the caller sees no query text.
+      const NOT_FOUND = Symbol("consent-not-found");
+      let record: any;
+      try {
+        record = await db.transaction(async (tx: any) => {
+          const [updated] = await tx
+            .update(consentRecords)
+            .set({ revokedAt: new Date() })
+            .where(and(eq(consentRecords.id, id), eq(consentRecords.parentId, user.sub)))
+            .returning();
+          if (!updated) return NOT_FOUND;
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId: user.tenantId || null,
+            userId: user.sub,
+            eventType: "CONSENT_REVOKED",
+            resourceType: "consent_record",
+            resourceId: updated.id,
+            details: {
+              consentType: updated.consentType,
+              childId: updated.childId,
+              version: updated.version,
+              ipHash: ipHash(ip),
+            },
+            ipAddress: ip,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+          return updated;
+        });
+      } catch (err) {
+        identityRouteLog.logger.error(
+          { err: errorCode(err), consentId: id, userId: user.sub },
+          "consent revocation rolled back: the revocation or its audit row could not be written",
+        );
+        return reply.status(500).send({ error: "Consent was not revoked. Try again." });
+      }
+
+      if (record === NOT_FOUND) {
+        return reply.status(404).send({ error: "Consent record not found" });
+      }
 
       return record;
     },

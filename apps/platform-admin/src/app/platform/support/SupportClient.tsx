@@ -50,8 +50,47 @@ const adaptCase = (wire: unknown): SupportTicketRow => {
     status: (WIRE_STATUSES.has(status) ? status : "open") as SupportStatus,
     assigneeId: r?.assigneeId ? String(r.assigneeId) : null,
     updatedAt: String(r?.updatedAt ?? r?.createdAt ?? ""),
+    version: typeof r?.version === "string" && r.version ? r.version : null,
   };
 };
+
+/**
+ * The typed refusals of PATCH /api/admin-svc/support/tickets/:id
+ * (admin-svc routes/support.ts), read from the response `code`, never from
+ * the error text. `changed` means the case is no longer the version the
+ * operator acted on: the drawer re-reads it so the operator sees what is
+ * there now.
+ */
+type PatchRefusal =
+  | "resolution_required"
+  | "invalid_resolution"
+  | "invalid_assignee"
+  | "assignee_not_eligible"
+  | "changed"
+  | "not_found";
+
+function patchRefusal(result: Result<unknown>): PatchRefusal | null {
+  if (result.status !== "error") return null;
+  const status = result.httpStatus;
+  if (status !== 400 && status !== 404 && status !== 409) return null;
+  switch (result.code) {
+    case "resolution_required":
+    case "invalid_resolution":
+    case "invalid_assignee":
+    case "assignee_not_eligible":
+      return status === 400 ? result.code : null;
+    // invalid_version: the version the drawer sent could not be used, so it
+    // re-reads the case exactly as for a stale one.
+    case "ticket_changed":
+    case "invalid_version":
+      return "changed";
+    case "ticket_not_found":
+    case "support_case_not_found":
+      return status === 404 ? "not_found" : null;
+    default:
+      return null;
+  }
+}
 
 function resultError(
   result: Result<unknown>,
@@ -345,15 +384,18 @@ function CaseDrawer({
     urgent: t("priorities.urgent"),
   };
 
-  const load = useCallback((clearUncertain = false) => {
+  const load = useCallback((options: { clearUncertain?: boolean; keepDraft?: boolean } = {}) => {
     setDetail("loading");
     setDetailFailure(null);
     startTransition(async () => {
       const res = await fetchSupportCase(id);
       if (res.status === "success" && res.data) {
+        const stored = res.data.resolution ?? "";
         setDetail(res.data);
-        setResolution(res.data.resolution ?? "");
-        if (clearUncertain) setCommentUncertain(false);
+        // After a refused write the operator's unsaved note is kept, so a
+        // re-read never throws away what they typed.
+        setResolution((draft) => (options.keepDraft && draft.trim() ? draft : stored));
+        if (options.clearUncertain) setCommentUncertain(false);
       } else if (res.status === "empty") {
         setDetail(null);
         setDetailFailure("not_found");
@@ -378,16 +420,48 @@ function CaseDrawer({
     load();
   }, [load]);
 
+  const refusalMessage = (refusal: PatchRefusal): string => {
+    switch (refusal) {
+      case "resolution_required":
+        return t("errors.resolutionRequired");
+      case "invalid_resolution":
+        return t("errors.invalidResolution");
+      case "invalid_assignee":
+        return t("errors.invalidAssignee");
+      case "assignee_not_eligible":
+        return t("errors.assigneeNotEligible");
+      case "changed":
+        return t("errors.ticketChanged");
+      case "not_found":
+        return t("errors.notFound");
+    }
+  };
+
   const patch = (input: Parameters<typeof updateSupportCase>[1], successMessage?: string) => {
     setError(null);
     setAnnouncement("");
+    // The version the operator is looking at: admin-svc refuses the write
+    // with 409 ticket_changed if the case has moved on since.
+    const seen = detail && typeof detail === "object" ? detail.version : null;
     startTransition(async () => {
-      const res = await updateSupportCase(id, input);
+      const res = await updateSupportCase(id, seen ? { ...input, expectedVersion: seen } : input);
       if (res.status === "success") {
         if (successMessage) setAnnouncement(successMessage);
         onChanged();
         load();
-      } else setError(resultError(res, setAuthority, messages));
+        return;
+      }
+      const refusal = patchRefusal(res);
+      if (refusal === null) {
+        setError(resultError(res, setAuthority, messages));
+        return;
+      }
+      setError(refusalMessage(refusal));
+      if (refusal === "changed") {
+        // Show the case as it is now (the queue row too), keeping the draft.
+        onChanged();
+        load({ keepDraft: true });
+      }
     });
   };
 
@@ -465,6 +539,9 @@ function CaseDrawer({
                 <label className="col-span-2 block text-sm font-semibold text-slate-700">
                   {t("drawer.assignee")}
                   <input
+                    // Remounted when the case is re-read, so the field never
+                    // keeps showing an assignee the case no longer has.
+                    key={`${ticket.version ?? ticket.updatedAt}:${ticket.assigneeId ?? ""}`}
                     className={FIELD}
                     defaultValue={ticket.assigneeId ?? ""}
                     disabled={pending}
@@ -503,7 +580,7 @@ function CaseDrawer({
             {error ? (
               <div className="mt-3">
                 <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>
-                {commentUncertain ? <Button className="mt-2" variant="ghost" onClick={() => load(true)}>{t("drawer.reloadActivity")}</Button> : null}
+                {commentUncertain ? <Button className="mt-2" variant="ghost" onClick={() => load({ clearUncertain: true })}>{t("drawer.reloadActivity")}</Button> : null}
               </div>
             ) : null}
             <p aria-live="polite" className="sr-only">{announcement}</p>

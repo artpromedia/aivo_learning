@@ -71,6 +71,8 @@ export interface UpdateSupportCaseInput {
   priority?: SupportTicketRow["priority"];
   assigneeId?: string | null;
   resolution?: string;
+  /** The `version` of the case the operator acted on; a stale one is a 409 ticket_changed. */
+  expectedVersion?: string;
 }
 export const updateSupportCase = (id: string, patch: UpdateSupportCaseInput) =>
   bffMutate<{ ticket: SupportTicketRow }>("PATCH", `admin/api/admin-svc/support/tickets/${encodeURIComponent(id)}`, patch);
@@ -99,6 +101,7 @@ export function fetchSupportCase(id: string): Promise<Result<SupportTicketDetail
         status: norm(["open", "in_progress", "escalated", "resolved", "closed"], r.status, "open") as SupportTicketRow["status"],
         assigneeId: r.assigneeId ? String(r.assigneeId) : null,
         updatedAt: String(r.updatedAt ?? r.createdAt ?? ""),
+        version: typeof r.version === "string" && r.version ? r.version : null,
         body: String(r.body ?? ""),
         resolution: r.resolution ? String(r.resolution) : null,
         userId: r.userId ? String(r.userId) : null,

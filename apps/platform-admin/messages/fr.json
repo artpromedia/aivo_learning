@@ -4293,13 +4293,18 @@
         "title": "Aucun cas d'assistance trouvé"
       },
       "errors": {
+        "assigneeNotEligible": "Ce dossier ne peut pas être attribué à cette personne. Choisissez un opérateur d’assistance actif qui peut l’ouvrir.",
         "commentUncertain": "Le commentaire a peut-être été enregistré. Rechargez l'activité avant de réessayer.",
         "denied": "Vous n'êtes pas autorisé à modifier ce cas.",
+        "invalidAssignee": "Saisissez la personne assignée sous forme d’ID d’opérateur.",
+        "invalidResolution": "La note de résolution n’a pas pu être lue. Saisissez-la à nouveau sous forme de texte.",
         "mutationFailed": "Le dossier n'a pas pu être mis à jour.",
         "notFound": "Cette affaire n'existe plus.",
+        "resolutionRequired": "Ajoutez une note de résolution avant de résoudre ou de fermer ce dossier.",
         "sessionEnded": "Votre session est terminée.",
         "signInAgain": "Connectez-vous à nouveau pour continuer.",
         "signedOut": "Vous êtes déconnecté.",
+        "ticketChanged": "Quelqu’un d’autre a modifié ce dossier. Il a été rechargé ; vérifiez-le et réessayez.",
         "unavailable": "Les données d'assistance ne sont pas disponibles.",
         "unknownOutcome": "Le résultat est inconnu. Rechargez le dossier avant de réessayer."
       },

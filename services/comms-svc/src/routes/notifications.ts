@@ -25,7 +25,8 @@ import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.j
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
 import { safetyModeratorEmail } from "../lib/safety-moderator.js";
-import { writeSafetyQueueEntry } from "../lib/safety-queue.js";
+import { safetyQueueStore } from "../lib/safety-queue.js";
+import { moderatorPageDedupeKey, speechBuddySafetyMessage } from "../lib/safety-hard-flag.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -524,13 +525,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
 
       if (caller.kind === "district_admin") {
         const wanted = [...new Set(emails.map((e: any) => String(e.to).trim().toLowerCase()))];
-        const { users } = await import("@aivo/db");
+        const { users, isTenantContextId, withTenantContext } = await import("@aivo/db");
         const { and, eq, inArray, sql } = await import("drizzle-orm");
-        const found = caller.tenantId
-          ? await db
-              .select({ email: users.email })
-              .from(users)
-              .where(and(eq(users.tenantId, caller.tenantId), inArray(sql`lower(${users.email})`, wanted)))
+        // X29: the recipient lookup runs in the admin's tenant context, so it
+        // resolves under app_runtime (users has RLS); a tenantless admin (or a
+        // tenant claim that is not a tenant id) matches nobody.
+        const tenantId = caller.tenantId;
+        const found: Array<{ email: string }> = isTenantContextId(tenantId)
+          ? await withTenantContext(db, tenantId, (tx: any) =>
+              tx
+                .select({ email: users.email })
+                .from(users)
+                .where(and(eq(users.tenantId, tenantId), inArray(sql`lower(${users.email})`, wanted))),
+            )
           : [];
         const inTenant = new Set(found.map((u: { email: string }) => u.email.toLowerCase()));
         if (wanted.some((addr) => !inTenant.has(addr))) {
@@ -610,7 +617,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       }
       // X28: the audit row belongs to the affected user's tenant (read from
       // users, before anything is sent), not the tenant in the caller's token.
-      const auditTenantId = await auditTenantOfUser(db, userId);
+      const auditTenantId = await auditTenantOfUser(db, userId, caller);
 
       // Resolve the user's registered devices, fan out via the push-router,
       // and prune any tokens the provider reports as invalid. Previously this
@@ -732,7 +739,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // X28: an admin's change is filed under the affected user's tenant
       // (read before the write), not the tenant in the admin's token. The
       // user's own change stays under their token's tenant.
-      const auditTenantId = user?.sub === userId ? (user?.tenantId ?? null) : await auditTenantOfUser(db, userId);
+      const auditTenantId = user?.sub === userId ? (user?.tenantId ?? null) : await auditTenantOfUser(db, userId, user);
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const existing = await db
@@ -2787,20 +2794,14 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // tracked in the durable safety queue below instead.
       const moderatorAddr = safetyModeratorEmail();
       const guardianAddr = typeof to === "string" && to.length > 0 ? to : null;
-      const subject = `[AIVO Speech Buddy] ${String(severity || "hard").toUpperCase()} flag: ${category}`;
-      const lines = [
-        `Severity: ${severity || "hard"}`,
-        `Category: ${category}`,
-        `Age band: ${ageBand || "unknown"}`,
-        `Learner (anonymised): ${(learnerIdHash || "").toString().slice(0, 16)}…`,
-        `Correlation id: ${correlationId}`,
-        `Raised at: ${raisedAt || new Date().toISOString()}`,
-        ``,
-        `This notification deliberately contains NO transcript text.`,
-        `A reviewer-role JWT can fetch the redacted transcript on demand using the correlation id.`,
-      ];
-      const text = lines.join("\n");
-      const html = `<pre style="font-family:ui-monospace,monospace;font-size:13px;line-height:1.5">${text.replace(/[<>&]/g, (c) => (({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }) as any)[c])}</pre>`;
+      const { subject, text, html } = speechBuddySafetyMessage({
+        severity,
+        category,
+        ageBand,
+        learnerIdHash,
+        correlationId,
+        raisedAt,
+      });
       const recipients: string[] = [];
       if (guardianAddr) recipients.push(guardianAddr);
       // Hard flags always page the on-call safety moderator (self_harm /
@@ -2817,32 +2818,32 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         );
       }
       const undeliverable = !isConfigured() || recipients.length === 0;
-      // Write the flag to the durable safety queue; true only when the write
-      // landed. The write can fail (read-only root filesystem, full disk); a
-      // flag that reached neither a moderator nor the queue is never
-      // reported as "queued".
+      // Write the flag to the durable safety queue (X13: Postgres,
+      // lib/safety-queue.ts; the comms.safety-queue-resend job re-sends it to
+      // the moderator and raises an ops alert while it stays unsent); true
+      // only when the write landed. The write can fail (database
+      // unreachable); a flag that reached neither a moderator nor the queue
+      // is never reported as "queued".
       const queueHardFlag = async (reason: "moderator_unconfigured" | "no_recipients" | "send_failed"): Promise<boolean> => {
         try {
-          // X15: the file name is derived from correlationId, never taken
-          // from it verbatim (see lib/safety-queue.ts).
-          const file = await writeSafetyQueueEntry(correlationId, {
-            category,
-            severity,
-            correlationId,
-            ageBand,
-            raisedAt,
-            learnerIdHash,
-            moderator_unpaged: true,
+          // X15: the correlation id reaches the database only as a bound
+          // parameter; it is never refused for its shape.
+          const { id: queueId, duplicate } = await safetyQueueStore(db).enqueue({
+            correlationId: String(correlationId),
+            category: String(category),
+            severity: severity == null ? null : String(severity),
+            ageBand: ageBand == null ? null : String(ageBand),
+            learnerIdHash: learnerIdHash == null ? null : String(learnerIdHash),
+            raisedAt: raisedAt == null ? null : String(raisedAt),
             reason,
-            queued_at: new Date().toISOString(),
           });
           logger.error(
-            { file, category, correlationId, reason },
+            { queueId, duplicate, category, correlationId, reason },
             "Speech Buddy hard flag queued — moderator not paged",
           );
           return true;
         } catch (qErr) {
-          logger.error({ err: qErr, category, correlationId, reason }, "Failed to queue hard flag locally");
+          logger.error({ err: qErr, category, correlationId, reason }, "Failed to queue hard flag");
           return false;
         }
       };
@@ -2850,8 +2851,8 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // safety queue while the guardian send continues.
       let moderatorQueued = false;
       if (undeliverable || moderatorUnpaged) {
-        // Never silently drop a hard flag. Persist to the safety-queue
-        // file so an out-of-band cron / on-call sweep can pick it up; if
+        // Never silently drop a hard flag. Persist to the safety queue so
+        // the comms.safety-queue-resend job pages the moderator later; if
         // SAFETY_HARD_FLAG_FAIL_FATAL=1 we 500 to force the caller to
         // retry instead of believing delivery succeeded. A moderator page
         // that could not be made is queued the same way even when the
@@ -2893,6 +2894,11 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
             htmlBody: html,
             textBody: text,
             tag: "speech_buddy_safety",
+            // X13: one moderator page per flag. The queue's resend job sends
+            // under the same key, so a retried flag never pages twice.
+            ...(pagesModerator && addr === moderatorAddr
+              ? { dedupeKey: moderatorPageDedupeKey(String(correlationId)) }
+              : {}),
           });
           results.push({ to: addr, status: r.status, messageId: r.messageId });
         } catch (err: any) {

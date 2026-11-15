@@ -606,6 +606,10 @@ export {
   type AssertBootEnvOptions,
 } from "./boot-env.js";
 
+// X19 (SEC-3): log-safe email reference; scripts/ci/check-log-pii.mjs
+// refuses raw email values in log calls.
+export { emailLogHash } from "./log-redaction.js";
+
 export { supportReadRequestAllowed, SupportReadUnavailable } from "./support-read.js";
 export type { SupportReadRequest } from "./support-read.js";
 

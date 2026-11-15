@@ -87,6 +87,19 @@ const ASSIGNEE_CAPABILITY = "support.manage" as const;
  * open the case themselves under `canAccessTicket`. A learner, a deactivated
  * operator, or an agent bound to another tenant can therefore never be the
  * person a case is waiting on.
+ *
+ * The role is `users.role` alone, deliberately, because that is the only
+ * role in which the account can work the case (D8). The per-request
+ * access-token authority check (@aivo/db platform-authority) refuses a
+ * platform-role token whose role or tenant is not `users.role` /
+ * `users.tenant_id`, and reads `user_roles` only to NARROW the token's
+ * `availableRoles` (same plane, never a gain); `requireCapability` decides on
+ * the token's `role`, and the active-role header is a hint, never a grant.
+ * So a `user_roles` row naming SUPPORT, on a customer account (a legacy
+ * row; identity-svc no longer grants platform roles there) or on platform
+ * staff whose own role lacks support.manage, gives no way to open or work a
+ * case, and does not make the account assignable. tests/support-patch-rules
+ * pins this against real `user_roles` rows.
  */
 export function isEligibleAssignee(
   user:
@@ -163,6 +176,18 @@ export function typedDenials(forbiddenCode: string) {
   };
 }
 
+/**
+ * Every ticket read and write selects these: the table's columns plus
+ * `rowVersion`, updated_at exactly as Postgres stores it (microseconds). The
+ * Date in `updatedAt` is cut to milliseconds, so it cannot tell apart two
+ * writes that land in the same millisecond; `version` (below) is what a
+ * client sends back as `expectedVersion` on PATCH.
+ */
+const TICKET_COLUMNS = {
+  ...getTableColumns(supportTickets),
+  rowVersion: sql<string>`${supportTickets.updatedAt}::text`,
+};
+
 function mapTicket(row: any) {
   return {
     id: row.id,
@@ -176,6 +201,7 @@ function mapTicket(row: any) {
     assigneeId: row.assigneeId ?? null,
     createdAt: row.createdAt?.toISOString?.() ?? null,
     updatedAt: row.updatedAt?.toISOString?.() ?? null,
+    version: typeof row.rowVersion === "string" ? row.rowVersion : null,
   };
 }
 
@@ -289,7 +315,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         );
       }
       let rows = await db
-        .select()
+        .select(TICKET_COLUMNS)
         .from(supportTickets)
         .where(whereOf(keyConds))
         .orderBy(
@@ -399,7 +425,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           assigneeId,
           status: "open",
         })
-        .returning();
+        .returning(TICKET_COLUMNS);
       await audit(db, "support_ticket_created", actor, created, { subject, priority });
       await timelineEvent(db, created.id, actor, `Case opened (${priority} priority).`);
       return reply.code(201).send({ ticket: mapTicket(created) });
@@ -433,7 +459,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       let comments: any[] = [];
       try {
         [row] = await db
-          .select()
+          .select(TICKET_COLUMNS)
           .from(supportTickets)
           .where(eq(supportTickets.id, req.params.id))
           .limit(1);
@@ -474,11 +500,28 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   //   400 { code: "invalid_assignee" }      — `assigneeId` is not a UUID
   //   400 { code: "assignee_not_eligible" } — unknown, deactivated, without
   //       support.manage, or bound to another tenant
-  //   409 { code: "ticket_changed", retryable: true } — the case changed
-  //       between this request's read and its write; re-read and retry
+  //   400 { code: "invalid_version" }      — `expectedVersion` is not a
+  //       non-empty string
+  //   404 { code: "ticket_not_found" }     — no such case, or one the caller
+  //       may not open (same answer, so a case's existence is not disclosed)
+  //   409 { code: "ticket_changed", retryable: true } — the case is no longer
+  //       the version the caller sent as `expectedVersion` (the one its
+  //       operator was looking at), or it changed between this request's
+  //       read and its write; re-read and retry
+  //
+  // `expectedVersion` (optional) is the `version` of the ticket as the caller
+  // last read it. Without it the request is checked only against its own
+  // read, so an edit made while the operator had the case open would still be
+  // overwritten; the console always sends it.
   app.patch<{
     Params: { id: string };
-    Body: { status?: string; priority?: string; assigneeId?: string | null; resolution?: string };
+    Body: {
+      status?: string;
+      priority?: string;
+      assigneeId?: string | null;
+      resolution?: string;
+      expectedVersion?: string;
+    };
   }>(
     "/api/admin-svc/support/tickets/:id",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
@@ -490,22 +533,32 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       // A malformed id names no case. Answered here as the same 404 an
       // unknown id gets: handed to the uuid column it is a driver error, i.e.
       // a 500 whose default body repeats the failed statement.
-      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found" });
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
 
-      // `rowVersion` is updated_at exactly as Postgres stores it
-      // (microseconds). The Date in `updatedAt` is cut to milliseconds, so it
-      // cannot tell apart two writes that land in the same millisecond.
+      const expectedVersion = body.expectedVersion;
+      if (
+        expectedVersion !== undefined &&
+        (typeof expectedVersion !== "string" || !expectedVersion || expectedVersion.length > 64)
+      ) {
+        return reply.code(400).send({ error: "invalid_version", code: "invalid_version" });
+      }
+      const changed409 = () =>
+        reply.code(409).send({ error: "ticket_changed", code: "ticket_changed", retryable: true });
+
       const [current] = await db
-        .select({
-          ...getTableColumns(supportTickets),
-          rowVersion: sql<string>`${supportTickets.updatedAt}::text`,
-        })
+        .select(TICKET_COLUMNS)
         .from(supportTickets)
         .where(eq(supportTickets.id, id))
         .limit(1);
       if (!current || !canAccessTicket(actor, current.tenantId ?? null)) {
-        return reply.code(404).send({ error: "ticket_not_found" });
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
       }
+      // The version the operator acted on. When it is not the stored one the
+      // PATCH was decided against a case that is no longer there. The write
+      // below compares the same value again in its WHERE clause, so a change
+      // landing after this line still loses with the same 409.
+      const baseVersion: string = expectedVersion ?? current.rowVersion;
+      if (baseVersion !== current.rowVersion) return changed409();
 
       // updated_at is the version the conditional write below compares, so
       // every PATCH moves it to a value the row did not have when it was read.
@@ -580,10 +633,10 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           .where(
             and(
               eq(supportTickets.id, id),
-              sql`${supportTickets.updatedAt} = ${current.rowVersion}::timestamp`,
+              sql`${supportTickets.updatedAt} = ${baseVersion}::timestamp`,
             ),
           )
-          .returning();
+          .returning(TICKET_COLUMNS);
         if (!changed) return null;
 
         await audit(tx, "support_ticket_updated", actor, changed, {
@@ -595,11 +648,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         for (const e of events) await timelineEvent(tx, id, actor, e);
         return changed;
       });
-      if (!updated) {
-        return reply
-          .code(409)
-          .send({ error: "ticket_changed", code: "ticket_changed", retryable: true });
-      }
+      if (!updated) return changed409();
       return { ticket: mapTicket(updated) };
     },
   );
@@ -615,7 +664,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
       const text = String(req.body?.body ?? "").trim();
       if (!text) return reply.code(400).send({ error: "comment body is required" });
       // Same as PATCH: a malformed id is an unknown case, not a driver error.
-      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found" });
+      if (!UUID_RE.test(id)) return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
 
       const [ticket] = await db
         .select()
@@ -623,7 +672,7 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
         .where(eq(supportTickets.id, id))
         .limit(1);
       if (!ticket || !canAccessTicket(actor, ticket.tenantId ?? null)) {
-        return reply.code(404).send({ error: "ticket_not_found" });
+        return reply.code(404).send({ error: "ticket_not_found", code: "ticket_not_found" });
       }
 
       const [created] = await db
@@ -637,8 +686,15 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
           kind: "comment",
         })
         .returning();
-      // Bump updatedAt so the queue reflects fresh activity.
-      await db.update(supportTickets).set({ updatedAt: new Date() }).where(eq(supportTickets.id, id));
+      // Bump updatedAt so the queue reflects fresh activity. It is also the
+      // version PATCH compares, so it only ever moves forward: never back to
+      // a value a client may still hold as its `expectedVersion`.
+      await db
+        .update(supportTickets)
+        .set({
+          updatedAt: sql`greatest(${new Date().toISOString()}::timestamp, ${supportTickets.updatedAt} + interval '1 millisecond')`,
+        })
+        .where(eq(supportTickets.id, id));
       await audit(db, "support_ticket_commented", actor, ticket, { commentId: created.id });
       return reply.code(201).send({ comment: mapComment(created) });
     },

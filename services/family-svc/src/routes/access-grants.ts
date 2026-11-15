@@ -46,6 +46,7 @@ import {
   defaultPermissionsForRelationship,
   type RelationshipKind,
   type PresetKey,
+  emailLogHash,
 } from "@aivo/security";
 import {
   toCollaborationLimitError,
@@ -267,7 +268,7 @@ async function dispatchAccessInviteEmail(
           ? err.message
           : "email delivery failed";
     app.log.error(
-      { err: reason, to: args.to, learnerId: args.learnerId },
+      { err: reason, toHash: emailLogHash(args.to), learnerId: args.learnerId },
       "access-invite email dispatch failed after invitation creation",
     );
     return { status: "failed", reason };

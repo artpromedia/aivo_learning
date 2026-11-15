@@ -8,6 +8,9 @@
  *   - every send failed, hard flag: the flag is written to the safety queue
  *     and the route answers 202 "queued" (500 when the queue write fails),
  *     never 200 "ok";
+ *   - X13: the queue is the Postgres store (here its in-memory twin), never
+ *     the pod's file system: SAFETY_QUEUE_DIR points at an empty directory
+ *     that must stay empty;
  *   - the moderator send failed but the guardian's was accepted: the missing
  *     moderator page is queued like an unconfigured moderator's
  *     (moderator "send_failed_queued", status "partial");
@@ -19,12 +22,14 @@
  *
  * Runs without DATABASE_URL: the email outbox and the audit chain are
  * replaced by an in-memory stub that can be told to fail for one address or
- * for every audit append. Synthetic data only.
+ * for every audit append, and the safety queue by MemorySafetyQueueStore
+ * (lib/safety-queue.ts), which can be told to fail every write. Synthetic
+ * data only.
  */
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -88,11 +93,15 @@ const fakeDb = {
 
 let app: any;
 let queueDir = "";
+let queue: any;
 
 before(async () => {
   queueDir = await mkdtemp(path.join(tmpdir(), "x14-safety-queue-"));
   const { setEmailOutboxDb } = await import("../src/lib/postmark.js");
   setEmailOutboxDb(fakeDb);
+  const { MemorySafetyQueueStore, setSafetyQueueStore } = await import("../src/lib/safety-queue.js");
+  queue = new MemorySafetyQueueStore();
+  setSafetyQueueStore(queue);
   const Fastify = (await import("fastify")).default;
   const { registerNotificationRoutes } = await import("../src/routes/notifications.js");
   app = Fastify({ logger: false });
@@ -109,6 +118,7 @@ beforeEach(() => {
   stub.failAudit = false;
   stub.outbox = [];
   stub.audits = [];
+  queue.failWrites = false;
 });
 
 after(async () => {
@@ -119,6 +129,8 @@ after(async () => {
   await app?.close();
   const { setEmailOutboxDb } = await import("../src/lib/postmark.js");
   setEmailOutboxDb(null);
+  const { setSafetyQueueStore } = await import("../src/lib/safety-queue.js");
+  setSafetyQueueStore(null);
   await rm(queueDir, { recursive: true, force: true });
 });
 
@@ -139,11 +151,9 @@ async function post(payload: Record<string, unknown>) {
 }
 
 async function queued(correlationId: string): Promise<Record<string, any> | null> {
-  try {
-    return JSON.parse(await readFile(path.join(queueDir, `${correlationId}.json`), "utf8"));
-  } catch {
-    return null;
-  }
+  // X13: the pod file system is never the queue.
+  assert.deepEqual(await readdir(queueDir), [], "nothing is written under SAFETY_QUEUE_DIR");
+  return queue.byCorrelationId(correlationId) ?? null;
 }
 
 function lastAudit(correlationId: string): Record<string, any> | undefined {
@@ -174,6 +184,7 @@ test("hard flag, every send failed: queued and 202, never 200 ok", async () => {
   const entry = await queued(payload.correlationId);
   assert.ok(entry, "the flag is in the safety queue");
   assert.equal(entry.reason, "send_failed");
+  assert.equal(entry.sentAt, null, "unsent until the resend job pages the moderator");
   assert.doesNotMatch(JSON.stringify(entry), /@/);
   const audit = lastAudit(payload.correlationId);
   assert.equal(audit?.moderatorPaged, false);
@@ -192,19 +203,14 @@ test("hard flag, moderator only, its send failed: queued and 202", async () => {
 
 test("hard flag, every send failed and the queue is unwritable: 500 so the caller keeps its copy", async () => {
   stub.failSendTo.add(GUARDIAN).add(MODERATOR);
-  const blocker = path.join(queueDir, `blocker-${crypto.randomBytes(4).toString("hex")}`);
-  await writeFile(blocker, "synthetic");
-  process.env.SAFETY_QUEUE_DIR = path.join(blocker, "queue");
-  try {
-    const payload = flag({ to: GUARDIAN });
-    const res = await post(payload);
-    assert.equal(res.statusCode, 500, res.body);
-    assert.equal(res.json().moderator, "send_failed_unqueued");
-    assert.notEqual(res.json().status, "ok");
-    assert.notEqual(res.json().status, "queued");
-  } finally {
-    await rm(blocker, { force: true });
-  }
+  queue.failWrites = true;
+  const payload = flag({ to: GUARDIAN });
+  const res = await post(payload);
+  assert.equal(res.statusCode, 500, res.body);
+  assert.equal(res.json().moderator, "send_failed_unqueued");
+  assert.notEqual(res.json().status, "ok");
+  assert.notEqual(res.json().status, "queued");
+  assert.equal(await queued(payload.correlationId), null);
 });
 
 test("moderator send failed, guardian accepted: the missing page is queued; status partial", async () => {
@@ -217,7 +223,8 @@ test("moderator send failed, guardian accepted: the missing page is queued; stat
   assert.deepEqual(stub.outbox, [GUARDIAN]);
   const entry = await queued(payload.correlationId);
   assert.ok(entry);
-  assert.equal(entry.moderator_unpaged, true);
+  assert.equal(entry.reason, "send_failed");
+  assert.equal(entry.sentAt, null);
   assert.equal(lastAudit(payload.correlationId)?.moderatorQueued, true);
 });
 
@@ -248,7 +255,7 @@ test("soft flag, its only send failed: 500, never 200 ok", async () => {
   const res = await post(payload);
   assert.equal(res.statusCode, 500, res.body);
   assert.equal(res.json().results[0].status, "failed");
-  assert.deepEqual(await readdir(queueDir).then((f) => f.filter((n) => n.includes(payload.correlationId))), []);
+  assert.equal(await queued(payload.correlationId), null);
 });
 
 test("audit append failed: the delivery answer stands and the body says audit failed", async () => {

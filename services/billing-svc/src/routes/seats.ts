@@ -701,7 +701,7 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       const sub = await loadSubscription(db, tenantId);
       // No subscription row: there is nothing to change, and the seat pool
       // must not be moved onto a plan no subscription records.
-      if (!sub) return reply.code(404).send({ error: "subscription_not_found" });
+      if (!sub) return reply.code(404).send({ error: "subscription_not_found", code: "subscription_not_found" });
       const previousPlan = sub.plan ?? "none";
 
       // The local plan must never diverge from the provider. A tenant with

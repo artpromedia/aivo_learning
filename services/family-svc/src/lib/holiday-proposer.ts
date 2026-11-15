@@ -664,7 +664,7 @@ async function activatePage(
       if (!outcome.ok) {
         ok = false;
         bump(result.skipped, `transition_refused:${outcome.code}`);
-        log.warn({ planId: plan.id, to, code: outcome.code }, "holiday lifecycle: activation refused");
+        log.warn({ planId: plan.id, toState: to, code: outcome.code }, "holiday lifecycle: activation refused");
         break;
       }
     }

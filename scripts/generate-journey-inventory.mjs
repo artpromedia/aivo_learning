@@ -292,6 +292,27 @@ function handlerAudits(routeFile) {
 
 // ── generic helpers shared by the non-web app tracers ────────────────────────
 
+const HTTP_METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
+/**
+ * The HTTP methods a Next.js route handler exports, in every form the App
+ * Router accepts: `export (async) function GET`, `export const GET = ...`
+ * (also let/var, with or without a type annotation) and
+ * `export { handler as GET, POST }`. Sorted, de-duplicated (T5: the function
+ * form alone left `"methods": []` for seven const-exported handlers).
+ */
+function routeHandlerMethods(text) {
+  const found = new Set();
+  for (const m of text.matchAll(new RegExp(`\\bexport\\s+(?:async\\s+)?function\\s+(${HTTP_METHODS})\\b`, "g"))) found.add(m[1]);
+  for (const m of text.matchAll(new RegExp(`\\bexport\\s+(?:const|let|var)\\s+(${HTTP_METHODS})\\s*[:=]`, "g"))) found.add(m[1]);
+  for (const m of text.matchAll(/\bexport\s*\{([^}]*)\}/g)) {
+    for (const spec of m[1].split(",")) {
+      const name = spec.trim().split(/\s+as\s+/).pop()?.trim();
+      if (name && new RegExp(`^(?:${HTTP_METHODS})$`).test(name)) found.add(name);
+    }
+  }
+  return [...found].sort();
+}
+
 /** Walk an App Router tree for page + API-handler files. */
 function findNextFiles(appDir) {
   const pages = [];
@@ -313,8 +334,7 @@ function findNextFiles(appDir) {
       } else if (entry.name === "route.ts" || entry.name === "route.tsx") {
         const routeSegs = segs.filter((s) => !(s.startsWith("(") && s.endsWith(")")));
         const text = readText(full);
-        const methods = [...text.matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g)].map((m) => m[1]);
-        apis.push({ file: full, route: "/" + routeSegs.join("/"), methods: methods.sort() });
+        apis.push({ file: full, route: "/" + routeSegs.join("/"), methods: routeHandlerMethods(text) });
       }
     }
   };
@@ -750,6 +770,14 @@ const doc = {
   mobile,
 };
 const rendered = JSON.stringify(doc, null, 2) + "\n";
+
+// T5: an API handler whose exported methods the generator cannot read would
+// enter the contract as `"methods": []` and claim nothing about the route.
+for (const a of [...findNextFiles(APP_DIR).apis.map((x) => ({ ...x, file: fromRoot(x.file) })), ...platformAdmin.apis, ...helpCenter.apis]) {
+  if (a.methods.length === 0) {
+    add("P1", path.join(root, a.file), 1, `API handler ${a.route} exports no HTTP method this generator can read — export GET/POST/... as a function, a const or an export list`);
+  }
+}
 
 // ── Phase-1 route/control contract (docs/completion) ─────────────────────────
 const contract = {

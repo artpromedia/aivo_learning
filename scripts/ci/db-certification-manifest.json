@@ -2034,7 +2034,7 @@
         },
         {
           "file": "test/baseline-access-modes-db.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "test/k-facilitator-observations.test.ts",

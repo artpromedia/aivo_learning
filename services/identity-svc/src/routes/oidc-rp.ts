@@ -16,8 +16,9 @@ import { FastifyInstance } from "fastify";
 import { eq, and } from "drizzle-orm";
 import crypto from "crypto";
 import { tenants, districtSettings, users, sessions } from "@aivo/db";
-import { isPlatformRole, signJWT, verifyJWT } from "@aivo/security";
+import { emailLogHash, isPlatformRole, signJWT, verifyJWT } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
+import { identityRouteLog } from "../lib/route-log.js";
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import { signAccessToken } from "../lib/jwt.js";
@@ -234,7 +235,7 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
       const name = extractOidcName(claims, config) || email.split("@")[0];
       const role = mapOidcRole(claims, config);
       if (!OIDC_PROVISIONABLE_ROLES.has(role)) {
-        req.log.warn({ slug, email, role }, "OIDC JIT rejected: role not provisionable via SSO");
+        identityRouteLog.logger.warn({ slug, emailHash: emailLogHash(email), role }, "OIDC JIT rejected: role not provisionable via SSO");
         return reply.status(403).send({
           error: "This account role cannot sign in via SSO. Contact your administrator.",
         });
@@ -269,8 +270,8 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
           .where(eq(users.email, email))
           .limit(1);
         if (collision && collision.tenantId !== tenant.id) {
-          req.log.warn(
-            { slug, email, otherTenant: collision.tenantId },
+          identityRouteLog.logger.warn(
+            { slug, emailHash: emailLogHash(email), otherTenant: collision.tenantId },
             "OIDC JIT rejected: email belongs to a different tenant",
           );
           return reply.status(409).send({

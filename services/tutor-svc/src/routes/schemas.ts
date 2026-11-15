@@ -245,7 +245,9 @@ export const getTutorsHomeworkCapabilitiesSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string" } },
   },
-  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const tutorsHomeworkCorrectionSchema = {
@@ -297,6 +299,8 @@ export const tutorsHomeworkCorrectionSchema = {
       supportChoice: { type: "string", maxLength: 200 },
     },
   },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
   response: {
     200: passthroughObject,
     400: errorResponse,
@@ -306,6 +310,7 @@ export const tutorsHomeworkCorrectionSchema = {
     409: errorResponse,
     422: errorResponse,
     500: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -324,7 +329,9 @@ export const getTutorsHomeworkRecognitionSchema = {
     additionalProperties: true,
     properties: { version: { type: "integer", minimum: 1 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const getTutorsHomeworkArtifactSchema = {
@@ -337,7 +344,9 @@ export const getTutorsHomeworkArtifactSchema = {
     additionalProperties: true,
     properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const tutorsHomeworkCancelSchema = {
@@ -350,7 +359,9 @@ export const tutorsHomeworkCancelSchema = {
     additionalProperties: true,
     properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const getTutorsHomeworkLearnerByLearnerIdSchema = {
@@ -363,7 +374,9 @@ export const getTutorsHomeworkLearnerByLearnerIdSchema = {
     additionalProperties: true,
     properties: { learnerId: { type: "string", maxLength: 128 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const getTutorsHomeworkByAssignmentIdSchema = {
@@ -376,7 +389,9 @@ export const getTutorsHomeworkByAssignmentIdSchema = {
     additionalProperties: true,
     properties: { assignmentId: { type: "string", maxLength: 128 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const tutorsHomeworkSessionStartSchema = {
@@ -417,7 +432,9 @@ export const getTutorsHomeworkSessionBySessionIdStateSchema = {
     additionalProperties: true,
     properties: { sessionId: { type: "string", maxLength: 128 } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const patchTutorsHomeworkSessionBySessionIdStateSchema = {
@@ -442,6 +459,8 @@ export const patchTutorsHomeworkSessionBySessionIdStateSchema = {
       studioPhases: passthroughObject,
     },
   },
+  // 503 (X30): an admin drilldown whose audit row could not be written is not
+  // served (routes/homework.ts "Audit trail unavailable").
   response: {
     200: passthroughObject,
     400: errorResponse,
@@ -450,6 +469,7 @@ export const patchTutorsHomeworkSessionBySessionIdStateSchema = {
     404: errorResponse,
     409: errorResponse,
     422: errorResponse,
+    503: errorResponse,
   },
 } as const;
 

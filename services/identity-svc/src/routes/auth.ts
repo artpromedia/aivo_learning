@@ -36,8 +36,10 @@ import {
   internalServiceToken,
   internalServiceTokenCandidates,
   matchesInternalServiceToken,
+  emailLogHash,
 } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
+import { errorCode, identityRouteLog } from "../lib/route-log.js";
 import {
   decideTenantSessionAccess,
   tenantSessionRefusalBody,
@@ -559,7 +561,7 @@ async function issueAndSendEmailVerification(
       const detail = commsRes
         ? `comms-svc rejected verify-email dispatch: HTTP ${commsRes.status}`
         : "comms-svc unreachable for verify-email dispatch";
-      request.log.error({ userId: user.id, detail }, "Failed to send verification email");
+      identityRouteLog.logger.error({ userId: user.id, detail }, "Failed to send verification email");
       // The row stays pending, so the drain worker still delivers it; only
       // the diagnostic is recorded.
       await db
@@ -568,7 +570,7 @@ async function issueAndSendEmailVerification(
         .where(and(eq(emailOutbox.dedupeKey, dedupeKey), eq(emailOutbox.status, "pending")));
     }
   } catch (err) {
-    request.log.error({ err, userId: user.id }, "issueAndSendEmailVerification error");
+    identityRouteLog.logger.error({ err: errorCode(err), userId: user.id }, "issueAndSendEmailVerification error");
   }
 }
 
@@ -844,6 +846,20 @@ export const mfaMintBoundaryTestHook: {
     | null
     | ((info: { door: "customer" | "platform"; userId: string }) => void | Promise<void>);
 } = { beforeFinalMint: null };
+
+/**
+ * Why a single-use token (password reset, email verification) was refused,
+ * for the log line (X19). Never returned to the caller, which always gets
+ * the same "Invalid or expired" answer.
+ */
+export function tokenRejectionReason(
+  record: { usedAt?: Date | string | null; expiresAt?: Date | string | null } | null | undefined,
+  now: Date = new Date(),
+): "token_unknown" | "token_used" | "token_expired" {
+  if (!record) return "token_unknown";
+  if (record.usedAt) return "token_used";
+  return record.expiresAt && new Date(record.expiresAt) < now ? "token_expired" : "token_unknown";
+}
 
 export async function registerAuthRoutes(app: FastifyInstance) {
   app.get("/api/auth/public-key", { schema: getAuthPublicKeySchema }, async (_req, reply) => {
@@ -2507,10 +2523,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         }).catch(() => null);
 
         if (!commsRes || !commsRes.ok) {
-          request.log.error({ email: normalizedEmail }, "Failed to send password reset email");
+          // X19: never the address. The user id is known here.
+          identityRouteLog.logger.error({ userId: user.id }, "Failed to send password reset email");
         }
       } catch (err) {
-        request.log.error({ err, email: normalizedEmail }, "forgot-password handler error");
+        // errorCode, not the error: a Drizzle query error carries the query
+        // parameters (this address) in its message and its params field.
+        identityRouteLog.logger.error(
+          { err: errorCode(err), emailHash: emailLogHash(normalizedEmail) },
+          "forgot-password handler error",
+        );
       }
 
       return genericResponse;
@@ -2544,11 +2566,27 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .limit(1);
 
       if (!record || record.usedAt || record.expiresAt < new Date()) {
+        // X19: a refused reset is logged (it used to be silent) with the
+        // reason and the ids only: never the token, its hash or an address.
+        identityRouteLog.logger.warn(
+          {
+            reason: tokenRejectionReason(record),
+            resetRecordId: record?.id ?? null,
+            userId: record?.userId ?? null,
+          },
+          "password reset rejected",
+        );
         return reply.status(400).send({ error: "Invalid or expired reset link" });
       }
 
       const [user] = await db.select().from(users).where(eq(users.id, record.userId)).limit(1);
-      if (!user) return reply.status(400).send({ error: "Invalid or expired reset link" });
+      if (!user) {
+        identityRouteLog.logger.warn(
+          { reason: "user_missing", resetRecordId: record.id, userId: record.userId },
+          "password reset rejected",
+        );
+        return reply.status(400).send({ error: "Invalid or expired reset link" });
+      }
 
       const recent = await db
         .select()
@@ -2572,6 +2610,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         },
       });
       if (!policy.ok) {
+        identityRouteLog.logger.warn(
+          { reason: "password_policy", userId: user.id, policyReasons: policy.reasons },
+          "password reset rejected",
+        );
         return reply.status(400).send({
           error: "Password does not meet our policy",
           reasons: policy.reasons,
@@ -2655,11 +2697,24 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .limit(1);
 
       if (!record || record.usedAt || record.expiresAt < new Date()) {
+        // X19: logged with the reason and ids, never the token or address.
+        identityRouteLog.logger.warn(
+          {
+            reason: tokenRejectionReason(record),
+            verificationRecordId: record?.id ?? null,
+            userId: record?.userId ?? null,
+          },
+          "email verification rejected",
+        );
         return reply.status(400).send({ error: "Invalid or expired verification link" });
       }
 
       const [user] = await db.select().from(users).where(eq(users.id, record.userId)).limit(1);
       if (!user) {
+        identityRouteLog.logger.warn(
+          { reason: "user_missing", verificationRecordId: record.id, userId: record.userId },
+          "email verification rejected",
+        );
         return reply.status(400).send({ error: "Invalid or expired verification link" });
       }
 
@@ -2737,7 +2792,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           await issueAndSendEmailVerification(db, user, request);
         }
       } catch (err) {
-        request.log.error({ err, email: normalizedEmail }, "send-verification-email handler error");
+        identityRouteLog.logger.error(
+          { err: errorCode(err), emailHash: emailLogHash(normalizedEmail) },
+          "send-verification-email handler error",
+        );
       }
 
       return genericResponse;

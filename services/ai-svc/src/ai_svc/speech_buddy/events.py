@@ -18,6 +18,7 @@ dependencies.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import hashlib
 import json
@@ -31,6 +32,7 @@ from typing import Any
 
 import httpx
 
+from ..auth import LOOKUP_CONNECT_TIMEOUT_S, _lookup_engine_url
 from ..internal_secret import is_deployed_environment
 from ..log_redaction import content_digest, hash_stable_id, redact_correlation_id
 from .types import AgeBand, SafetyFlag
@@ -99,6 +101,121 @@ def safety_queue_file_name(correlation_id: object) -> str:
     return f"cid-sha256-{digest}.json"
 
 
+#: Where the last-resort local copy of an undelivered hard flag lives.
+DEFAULT_SAFETY_QUEUE_DIR = ".data/speech-buddy/safety-queue"
+
+
+def safety_queue_dir(env: dict[str, str] | None = None) -> pathlib.Path:
+    source = os.environ if env is None else env
+    return pathlib.Path(source.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR") or DEFAULT_SAFETY_QUEUE_DIR)
+
+
+def assert_safety_fallback_queue_writable(env: dict[str, str] | None = None) -> None:
+    """X13: refuse to boot a deployed pod whose safety fallback queue is not writable.
+
+    The fallback directory holds a hard flag (self-harm, abuse disclosure)
+    that reached neither comms-svc nor its durable queue. Deployed pods run
+    with a read-only root file system, so the default (relative to the
+    working directory) used to fail on the first write — silently, at the
+    worst moment. In production and staging the directory must be creatable
+    and writable at boot (helm sets SPEECH_BUDDY_SAFETY_QUEUE_DIR under the
+    pod's /tmp volume); anywhere else this is a no-op. There is deliberately
+    no opt-out.
+    """
+    if not is_deployed_environment(env):
+        return
+    qdir = safety_queue_dir(env)
+    probe = qdir / f".write-probe-{uuid.uuid4().hex}"
+    try:
+        qdir.mkdir(parents=True, exist_ok=True)
+        probe.write_text("ok")
+        probe.unlink()
+    except OSError as err:
+        raise RuntimeError(
+            "ai-svc refused to boot: the Speech Buddy safety fallback queue "
+            f"{str(qdir)!r} is not writable ({err.strerror or type(err).__name__}). A hard "
+            "flag that cannot reach comms-svc would be lost. Set "
+            "SPEECH_BUDDY_SAFETY_QUEUE_DIR to a writable volume "
+            "(infra/helm/aivo-service/values-<env>-ai-svc.yaml)."
+        ) from err
+
+
+_engine_state: dict[str, Any] = {"engine": None, "url": None}
+
+
+#: Upper bound on one hand-off, connect + insert, as awaited from a learner
+#: turn (the blocking insert runs in a worker thread, never on the loop).
+SAFETY_HANDOFF_TIMEOUT_S = 6.0
+
+
+def _platform_db_engine(url: str):
+    """SQLAlchemy engine on the shared platform database. None when SQLAlchemy
+    is unavailable.
+
+    Bounded like the other ai-svc lookups on that database (auth.py
+    ``SqlRelationshipLookup``): a connect timeout and a statement timeout, so
+    an unreachable or stalled database fails the hand-off within seconds and
+    the flag goes to the local fallback instead of hanging."""
+    if _engine_state["engine"] is not None and _engine_state["url"] == url:
+        return _engine_state["engine"]
+    try:
+        from sqlalchemy import create_engine
+    except Exception:
+        return None
+    sa_url, options = _lookup_engine_url(url)
+    _engine_state["engine"] = create_engine(
+        sa_url,
+        pool_pre_ping=True,
+        connect_args={"connect_timeout": LOOKUP_CONNECT_TIMEOUT_S, "options": options},
+    )
+    _engine_state["url"] = url
+    return _engine_state["engine"]
+
+
+def hand_off_to_comms_queue(entry: dict[str, Any], *, database_url: str | None = None) -> bool:
+    """Write one hard flag into comms-svc's durable queue (X13).
+
+    The queue is the ``safety_hard_flag_queue`` table (packages/db migration
+    0411) on the shared platform database; comms-svc's
+    ``comms.safety-queue-resend`` job pages the on-call moderator for every
+    unsent row and raises an ops alert while one stays unsent. ``True`` when
+    the row is there (inserted now, or already queued under the same
+    correlation id); ``False`` when there is no database or the write
+    failed. Never raises. The row carries the same minimised payload as the
+    local file: no transcript, no address.
+    """
+    url = database_url if database_url is not None else os.environ.get("DATABASE_URL", "")
+    if not url:
+        return False
+    try:
+        engine = _platform_db_engine(url)
+        if engine is None:
+            return False
+        from sqlalchemy import text as sql_text
+
+        with engine.begin() as conn:
+            conn.execute(
+                sql_text(
+                    "INSERT INTO safety_hard_flag_queue "
+                    "(correlation_id, category, severity, age_band, learner_id_hash, raised_at, reason, source) "
+                    "VALUES (:cid, :category, :severity, :age_band, :lhash, :raised_at, 'comms_unreachable', 'ai-svc') "
+                    "ON CONFLICT (correlation_id) DO NOTHING"
+                ),
+                {
+                    "cid": str(entry.get("correlationId")),
+                    "category": str(entry.get("category")),
+                    "severity": entry.get("severity"),
+                    "age_band": entry.get("ageBand"),
+                    "lhash": entry.get("learnerIdHash"),
+                    "raised_at": entry.get("raisedAt"),
+                },
+            )
+        return True
+    except Exception:
+        logger.exception("speech_buddy.safety.comms_queue_handoff_failed")
+        return False
+
+
 class EventEmitter:
     """Tiny event emitter that logs and (for safety hard flags) pages comms-svc."""
 
@@ -109,6 +226,7 @@ class EventEmitter:
         http_client: httpx.AsyncClient | None = None,
         internal_key: str | None = None,
         guardian_email_resolver=None,
+        safety_queue_handoff=None,
     ) -> None:
         self._comms_url = comms_url or os.environ.get("COMMS_SVC_URL", "http://localhost:3009")
         self._http = http_client
@@ -126,6 +244,9 @@ class EventEmitter:
         # Optional async fn(learner_id) -> guardian email. If absent we send
         # an admin alert instead of a parent email; comms-svc will route.
         self._resolve_guardian = guardian_email_resolver
+        # X13: fn(entry) -> bool that writes an undelivered hard flag into
+        # comms-svc's durable queue; defaults to the shared-database insert.
+        self._hand_off = safety_queue_handoff or hand_off_to_comms_queue
         self.emitted: list[tuple[str, dict[str, Any]]] = []
         # Telemetry event bus (NATS). Events are written to a durable outbox
         # first, then `flush_events()` drains them to NATS — a transactional
@@ -192,7 +313,12 @@ class EventEmitter:
         Best-effort and idempotent: a delivered event's file is removed; on a
         publish failure (or when NATS is not configured/available) the file is
         left in place for the next flush or an ops sweep. Never raises.
+
+        X13: every flush first hands any locally queued hard flag on to
+        comms-svc (``drain_local_safety_queue``), so the flush points the
+        orchestrator already has are the local queue's reader too.
         """
+        await self.drain_local_safety_queue()
         if not self._nats_url:
             return 0
         qdir = pathlib.Path(self._outbox_dir)
@@ -347,7 +473,7 @@ class EventEmitter:
         if self._http is None:
             # Even without an HTTP client (e.g. tests) we persist a local
             # marker so a hard flag is never silently lost.
-            self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+            await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
             return
         url = f"{self._comms_url.rstrip('/')}/api/comms/internal/speech-buddy-safety"
         body = {
@@ -374,33 +500,51 @@ class EventEmitter:
                 logger.error(
                     "speech_buddy.safety.comms_non_2xx_queueing", extra={"status": r.status_code}
                 )
-                self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+                await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
         except Exception:
             logger.exception("speech_buddy.safety.comms_dispatch_failed")
-            self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
+            await self._queue_unsent_hard_flag(flag, age_band, learner_id_hash)
 
-    def _queue_unsent_hard_flag(
+    async def _hand_off_off_loop(self, entry: dict[str, Any]) -> bool:
+        """Run the (blocking) hand-off in a worker thread, bounded by
+        ``SAFETY_HANDOFF_TIMEOUT_S``, so a slow or unreachable database never
+        stalls the event loop that serves every other learner. ``False`` on a
+        timeout or any error: the caller then keeps the local copy."""
+        try:
+            async with asyncio.timeout(SAFETY_HANDOFF_TIMEOUT_S):
+                return bool(await asyncio.to_thread(self._hand_off, entry))
+        except Exception:
+            logger.exception("speech_buddy.safety.comms_queue_handoff_unavailable")
+            return False
+
+    async def _queue_unsent_hard_flag(
         self, flag: SafetyFlag, age_band: AgeBand, learner_id_hash: str
     ) -> None:
-        """Last-resort durable queue for hard flags that did NOT reach comms-svc.
-        An ops cron sweeps the directory and retries. We never silently drop."""
+        """Durable fallback for a hard flag that did NOT reach comms-svc.
+
+        X13: first hand it to comms-svc's own durable queue (the shared
+        ``safety_hard_flag_queue`` table, which comms-svc's resend job reads
+        and pages the moderator from). Only when that is impossible too does
+        the flag land in the local fallback directory, which every
+        ``flush_events`` drains back to comms-svc. We never silently drop."""
+        entry = {
+            "category": flag.category,
+            "severity": flag.severity,
+            "correlationId": flag.correlation_id,
+            "ageBand": age_band,
+            "raisedAt": flag.raised_at,
+            "learnerIdHash": learner_id_hash,
+        }
+        if await self._hand_off_off_loop(entry):
+            logger.error(
+                "speech_buddy.safety.hard_flag_handed_to_comms_queue",
+                extra={"correlation": redact_correlation_id(flag.correlation_id)},
+            )
+            return
         try:
-            qdir = pathlib.Path(
-                os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue")
-            )
+            qdir = safety_queue_dir()
             qdir.mkdir(parents=True, exist_ok=True)
-            (qdir / safety_queue_file_name(flag.correlation_id)).write_text(
-                json.dumps(
-                    {
-                        "category": flag.category,
-                        "severity": flag.severity,
-                        "correlationId": flag.correlation_id,
-                        "ageBand": age_band,
-                        "raisedAt": flag.raised_at,
-                        "learnerIdHash": learner_id_hash,
-                    }
-                )
-            )
+            (qdir / safety_queue_file_name(flag.correlation_id)).write_text(json.dumps(entry))
             logger.error(
                 "speech_buddy.safety.hard_flag_queued_locally",
                 extra={"correlation": redact_correlation_id(flag.correlation_id)},
@@ -408,8 +552,53 @@ class EventEmitter:
         except Exception:
             logger.exception("speech_buddy.safety.local_queue_write_failed")
 
+    async def drain_local_safety_queue(self) -> int:
+        """Hand every locally queued hard flag on to comms-svc (X13).
+
+        Per file: re-post it to comms-svc's speech-buddy-safety route (a 2xx
+        means delivered or durably queued there), else write it into
+        comms-svc's durable queue directly. The file is removed only once one
+        of the two landed; otherwise it stays for the next drain. Returns the
+        number handed off. Never raises."""
+        qdir = safety_queue_dir()
+        try:
+            files = sorted(p for p in qdir.glob("*.json") if p.is_file())
+        except OSError:
+            return 0
+        handed = 0
+        for f in files:
+            try:
+                entry = json.loads(f.read_text())
+            except Exception:
+                logger.exception("speech_buddy.safety.local_queue_unreadable_entry")
+                continue
+            landed = False
+            if self._http is not None:
+                try:
+                    r = await self._http.post(
+                        f"{self._comms_url.rstrip('/')}/api/comms/internal/speech-buddy-safety",
+                        json={**entry, "to": None},
+                        headers={"x-internal-key": self._internal_key},
+                        timeout=2.0,
+                    )
+                    landed = 200 <= r.status_code < 300
+                except Exception:
+                    landed = False
+            if not landed:
+                landed = await self._hand_off_off_loop(entry)
+            if landed:
+                with contextlib.suppress(OSError):
+                    f.unlink()
+                handed += 1
+                logger.warning(
+                    "speech_buddy.safety.local_hard_flag_handed_off",
+                    extra={"correlation": redact_correlation_id(entry.get("correlationId"))},
+                )
+        return handed
+
 
 __all__ = [
+    "DEFAULT_SAFETY_QUEUE_DIR",
     "EVT_QUEST_ASSIGNED",
     "EVT_SAFETY_FLAG",
     "EVT_SESSION_ENDED",
@@ -417,5 +606,8 @@ __all__ = [
     "EVT_SKILL_EVIDENCE",
     "EVT_TURN_RECORDED",
     "EventEmitter",
+    "assert_safety_fallback_queue_writable",
+    "hand_off_to_comms_queue",
     "hash_learner_id",
+    "safety_queue_dir",
 ]

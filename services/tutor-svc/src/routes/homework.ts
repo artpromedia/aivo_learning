@@ -16,6 +16,8 @@ import {
   districtLearnerFilter,
   authorizeLearnerRead,
   CAREGIVER_ASSIGNMENTS_READ,
+  isTenantContextId,
+  withTenantContext,
 } from "@aivo/db";
 import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
@@ -607,58 +609,102 @@ async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> 
   }
 }
 
+/**
+ * The single-learner ownership decision. `audit_unavailable` (X30): an
+ * admitted admin drilldown whose durable audit row could not be written —
+ * the read is served only as an AUDITED read, so the caller answers 503
+ * "Audit trail unavailable" and serves nothing (the parent list route's
+ * rule).
+ */
+type OwnershipDecision = "allowed" | "denied" | "audit_unavailable";
+
+/** The 503 every homework route sends when an admin read cannot be audited. */
+function sendAuditUnavailable(reply: FastifyReply) {
+  return reply.code(503).send({ error: "Audit trail unavailable" });
+}
+
 async function verifyLearnerOwnership(
   db: any,
   learnerId: string,
   authUser: JWTPayload,
   request: FastifyRequest,
-): Promise<boolean> {
-  if (authUser.sub === learnerId) return true;
+): Promise<OwnershipDecision> {
+  if (authUser.sub === learnerId) return "allowed";
   // Signed by identity-svc: a LEARNER token's sub is the learner's users.id;
   // the learners-row id rides in the learnerId claim (mobile-e2e run #176:
   // a PIN session 403'd on its own homework list).
-  if (typeof authUser.learnerId === "string" && authUser.learnerId === learnerId) return true;
+  if (typeof authUser.learnerId === "string" && authUser.learnerId === learnerId) return "allowed";
 
-  const [learner] = await db
-    .select({ parentId: learners.parentId, tenantId: learners.tenantId, userId: learners.userId })
-    .from(learners)
-    .where(eq(learners.id, learnerId));
+  const learnerLookup = (q: any) =>
+    q
+      .select({
+        parentId: learners.parentId,
+        tenantId: learners.tenantId,
+        userId: learners.userId,
+        districtReleasedAt: learners.districtReleasedAt,
+      })
+      .from(learners)
+      .where(eq(learners.id, learnerId));
+  // X29: a DISTRICT_ADMIN's lookup runs inside the admin's own tenant context
+  // (learners has row-level security, 0106; under app_runtime a lookup with
+  // no context reads nothing). Another tenant's learner is invisible there,
+  // which the fence below already refuses. A tenant claim that is not a
+  // tenant id matches nobody and never reaches the database.
+  let learner:
+    | { parentId: string | null; tenantId: string | null; userId: string | null; districtReleasedAt: Date | string | null }
+    | undefined;
+  if (authUser.role === "DISTRICT_ADMIN") {
+    if (!isTenantContextId(authUser.tenantId)) return "denied";
+    [learner] = await withTenantContext(db, authUser.tenantId, (tx: any) => learnerLookup(tx));
+  } else {
+    [learner] = await learnerLookup(db);
+  }
 
-  if (!learner) return false;
+  if (!learner) return "denied";
 
   // Admin child-level access follows the platform drilldown convention
   // (learner-access resolver / iep-svc parity): an explicit audited
   // x-support-reason is required, and a DISTRICT_ADMIN stays inside their
   // own tenant. A bare role claim is never authority over a child.
   if (authUser.role === "PLATFORM_ADMIN" || authUser.role === "DISTRICT_ADMIN") {
+    // X30: the same fence the parent list route applies — a district admin
+    // reads only the district's own UNRELEASED learners (a learner released
+    // from the district, left or graduated, keeps its tenant but is no
+    // longer the district's).
     if (
       authUser.role === "DISTRICT_ADMIN" &&
-      (!authUser.tenantId || learner.tenantId !== authUser.tenantId)
+      (!authUser.tenantId || learner.tenantId !== authUser.tenantId || learner.districtReleasedAt != null)
     ) {
-      return false;
+      return "denied";
     }
     const reason = supportReasonFrom(request);
-    if (!reason) return false;
+    if (!reason) return "denied";
     // Durable, hash-chained drilldown row — the SAME control lib/scope.ts
     // loadAuthorizedLearner emits. A process log line is ephemeral and
     // outside the tamper-evident audit chain regulators and parent
     // dashboards trace; the grant is only auditable if it lands in
     // audit_events. Attribution only (route, reason, role) — never
-    // learner content.
-    await emitTutorAudit({
-      db,
-      request,
-      eventType: "TUTOR_SUPPORT_ACCESS_READ",
-      tenantId: learner.tenantId ?? null,
-      learnerId,
-      sessionId: null,
-      resourceType: "learner_scope",
-      details: { route: request.url, supportReason: reason, role: authUser.role },
-    });
-    return true;
+    // learner content. X30: fail closed, as the parent list route does —
+    // a drilldown whose row cannot be written is not served.
+    try {
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SUPPORT_ACCESS_READ",
+        tenantId: learner.tenantId ?? null,
+        learnerId,
+        sessionId: null,
+        resourceType: "learner_scope",
+        details: { route: request.url, supportReason: reason, role: authUser.role },
+        strict: true,
+      });
+    } catch {
+      return "audit_unavailable";
+    }
+    return "allowed";
   }
 
-  return learner.parentId === authUser.sub || learner.userId === authUser.sub;
+  return learner.parentId === authUser.sub || learner.userId === authUser.sub ? "allowed" : "denied";
 }
 
 /**
@@ -684,7 +730,9 @@ async function verifyLearnerOwnership(
  * a denial (`authorization_unavailable`), never a 500. Writes keep
  * `verifyLearnerOwnership`.
  */
-type HomeworkReadDecision = { allow: true } | { allow: false; reason: string | null };
+type HomeworkReadDecision =
+  | { allow: true }
+  | { allow: false; reason: string | null; auditUnavailable?: true };
 
 async function authorizeHomeworkLearnerRead(
   db: any,
@@ -695,11 +743,13 @@ async function authorizeHomeworkLearnerRead(
   const role = String(authUser.role ?? "");
   if (role === "PLATFORM_ADMIN" || role === "DISTRICT_ADMIN") {
     // The audited support drilldown, exactly as before — no policy fallback.
-    return (await verifyLearnerOwnership(db, learnerId, authUser, request))
-      ? { allow: true }
+    const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
+    if (ownership === "allowed") return { allow: true };
+    return ownership === "audit_unavailable"
+      ? { allow: false, reason: null, auditUnavailable: true }
       : { allow: false, reason: null };
   }
-  if (await verifyLearnerOwnership(db, learnerId, authUser, request)) return { allow: true };
+  if ((await verifyLearnerOwnership(db, learnerId, authUser, request)) === "allowed") return { allow: true };
   try {
     const decision = await authorizeLearnerRead(
       db,
@@ -724,6 +774,9 @@ async function authorizeHomeworkLearnerRead(
  * reason when the canonical policy decided.
  */
 function sendHomeworkReadDenied(reply: FastifyReply, access: HomeworkReadDecision, error: string) {
+  // X30: an admitted admin read that could not be audited is not a denial
+  // of authority; it is the audited read being unavailable.
+  if (!access.allow && access.auditUnavailable) return sendAuditUnavailable(reply);
   return reply.code(403).send({
     error,
     code: "learner_access_denied",
@@ -1173,8 +1226,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "learnerId is required" });
       }
 
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
 
@@ -1454,8 +1508,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
       const { learnerId } = request.query as { learnerId?: string };
       if (!learnerId) return reply.code(400).send({ error: "learnerId is required" });
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       return {
@@ -1502,8 +1557,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (assignment.learnerId !== body.learnerId) {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
-      const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       const [tenantRow] = await db
@@ -1937,8 +1993,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       if (assignment.status !== "CANCELLED") {
@@ -2045,8 +2102,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(400).send({ error: "assignmentId and learnerId required" });
       }
 
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
 
@@ -2395,8 +2453,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .where(eq(homeworkSessions.id, sessionId));
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this session", code: "learner_access_denied" });
       }
       if (session.endedAt) {
@@ -2576,8 +2635,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
 
@@ -3075,8 +3135,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
-      if (!hasAccess) {
+      const ownership = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
+      if (ownership === "audit_unavailable") return sendAuditUnavailable(reply as FastifyReply);
+      if (ownership !== "allowed") {
         return reply.code(403).send({ error: "You do not have access to this session" });
       }
 
@@ -3256,39 +3317,48 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           return reply.code(403).send({ error: "Access denied" });
         }
         if (authUser.role === "DISTRICT_ADMIN") {
-          if (typeof authUser.tenantId !== "string" || authUser.tenantId.length === 0) {
+          // X29: a tenant claim that is not a tenant id matches nobody; the
+          // parent lookup runs inside the admin's tenant context (users has
+          // row-level security, 0106).
+          if (!isTenantContextId(authUser.tenantId)) {
             return reply.code(403).send({ error: "Access denied" });
           }
-          const [parent] = await db
-            .select({ tenantId: users.tenantId })
-            .from(users)
-            .where(eq(users.id, parentId))
-            .limit(1);
-          if (!parent || parent.tenantId !== authUser.tenantId) {
+          const adminTenantId = authUser.tenantId;
+          const [parent]: Array<{ tenantId: string | null }> = await withTenantContext(db, adminTenantId, (tx: any) =>
+            tx.select({ tenantId: users.tenantId }).from(users).where(eq(users.id, parentId)).limit(1),
+          );
+          if (!parent || parent.tenantId !== adminTenantId) {
             return reply.code(403).send({ error: "Access denied" });
           }
-          districtTenantId = authUser.tenantId;
+          districtTenantId = adminTenantId;
         }
       }
 
+      const childQuery = (q: any) =>
+        q
+          .select({
+            id: learners.id,
+            displayName: learners.name,
+            tenantId: learners.tenantId,
+            districtReleasedAt: learners.districtReleasedAt,
+          })
+          .from(learners)
+          .where(
+            districtTenantId
+              ? and(eq(learners.parentId, parentId), districtLearnerFilter(districtTenantId))
+              : eq(learners.parentId, parentId),
+          );
+      // X29: a district admin's child read runs in the district's tenant
+      // context, like the parent lookup above.
+      const scopedTenantId = districtTenantId;
       const childLearners: Array<{
         id: string;
         displayName: string | null;
         tenantId: string | null;
         districtReleasedAt: Date | string | null;
-      }> = await db
-        .select({
-          id: learners.id,
-          displayName: learners.name,
-          tenantId: learners.tenantId,
-          districtReleasedAt: learners.districtReleasedAt,
-        })
-        .from(learners)
-        .where(
-          districtTenantId
-            ? and(eq(learners.parentId, parentId), districtLearnerFilter(districtTenantId))
-            : eq(learners.parentId, parentId),
-        );
+      }> = scopedTenantId
+        ? await withTenantContext(db, scopedTenantId, (tx: any) => childQuery(tx))
+        : await childQuery(db);
 
       if (!isSelf) {
         // Defence in depth behind the scoped query above: a district admin
@@ -3315,6 +3385,23 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
               details: { route: request.url, supportReason, role: authUser.role, parentId },
               // The drilldown is only allowed as an AUDITED read: if the row
               // cannot be written, nothing is served.
+              strict: true,
+            });
+          }
+          if (childLearners.length === 0) {
+            // X30: an admitted admin read that serves no child is still an
+            // admin looking into a family — one row for the parent scope,
+            // under the district's tenant (a platform admin's has none), and
+            // the same fail-closed rule.
+            await emitTutorAudit({
+              db,
+              request,
+              eventType: "TUTOR_SUPPORT_ACCESS_READ",
+              tenantId: districtTenantId,
+              learnerId: null,
+              sessionId: null,
+              resourceType: "parent_scope",
+              details: { route: request.url, supportReason, role: authUser.role, parentId, childrenServed: 0 },
               strict: true,
             });
           }

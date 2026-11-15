@@ -5,7 +5,7 @@ import {
   type ExistingInvitee,
 } from "../lib/invite-eligibility.js";
 import { FastifyInstance } from "fastify";
-import { matchesLegacyInternalSecret } from "@aivo/security";
+import { emailLogHash, matchesLegacyInternalSecret } from "@aivo/security";
 import { desc, eq, and, inArray, isNull, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
@@ -150,12 +150,12 @@ async function sendTeamInviteEmail(
     });
     if (!res.ok) {
       app.log.warn(
-        { to: payload.to, role: payload.role, status: res.status },
+        { toHash: emailLogHash(payload.to), role: payload.role, status: res.status },
         "team-invite email dispatch returned non-2xx",
       );
     }
   } catch (err: any) {
-    app.log.warn({ to: payload.to, err: err?.message }, "team-invite email dispatch failed");
+    app.log.warn({ toHash: emailLogHash(payload.to), err: err?.message }, "team-invite email dispatch failed");
   }
 }
 
@@ -189,7 +189,7 @@ async function sendTeacherParentInviteEmail(
     });
     if (!res.ok) {
       app.log.warn(
-        { to: payload.to, status: res.status },
+        { toHash: emailLogHash(payload.to), status: res.status },
         "teacher-invite-parent email dispatch returned non-2xx",
       );
       return "failed";
@@ -197,7 +197,7 @@ async function sendTeacherParentInviteEmail(
     return "sent";
   } catch (err: any) {
     app.log.warn(
-      { to: payload.to, err: err?.message },
+      { toHash: emailLogHash(payload.to), err: err?.message },
       "teacher-invite-parent email dispatch failed",
     );
     return "failed";

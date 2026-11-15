@@ -449,6 +449,12 @@ export interface SupportTicketRow {
   status: SupportStatus;
   assigneeId: string | null;
   updatedAt: string;
+  /**
+   * The case version admin-svc compares on PATCH (`expectedVersion`):
+   * updated_at at the store's precision. Absent where a read does not carry
+   * it; a PATCH without it is checked only against the service's own read.
+   */
+  version?: string | null;
 }
 
 /** Full case detail incl. body/resolution and the timeline. */

@@ -13,6 +13,14 @@
  *   - a non-string `resolution` was coerced with String(), so `{}` became the
  *     note "[object Object]".
  *
+ * Cases already stored as resolved or closed with NO note (written before
+ * this rule existed; there is no backfill) are not made unpatchable by it
+ * (D8): the note is checked when the PATCH moves the case INTO resolved or
+ * closed, or when the PATCH itself writes the note of a resolved or closed
+ * case. A PATCH that only re-prioritises, reassigns, reopens or adds a note
+ * to such a case passes; one that moves it on to the other terminal state
+ * (resolved → closed) still has to say what happened.
+ *
  * Pure: no I/O, so the route and the unit test read the same rule.
  */
 const TERMINAL_STATES: ReadonlySet<string> = new Set(["resolved", "closed"]);
@@ -55,11 +63,16 @@ export function resolveSupportResolution(
   // case has not been resolved yet.
   if (isTerminalSupportStatus(current.status) && !isTerminalSupportStatus(status)) return null;
 
-  const note =
-    patch.resolution !== undefined
-      ? (patch.resolution as string).trim()
-      : (current.resolution ?? "").trim();
-  if (isTerminalSupportStatus(status) && !note) {
+  const writesNote = patch.resolution !== undefined;
+  const note = writesNote
+    ? (patch.resolution as string).trim()
+    : (current.resolution ?? "").trim();
+  // Moving into resolved or closed (from an open state, or from the other
+  // terminal state) is the claim that needs a note; so is writing the note
+  // of a terminal case. Leaving an existing terminal case's note untouched is
+  // neither, even when that stored note is empty.
+  const entersTerminal = isTerminalSupportStatus(status) && status !== current.status;
+  if (isTerminalSupportStatus(status) && !note && (entersTerminal || writesNote)) {
     throw new SupportResolutionError(
       "resolution_required",
       "a resolution note is required to resolve or close a case",

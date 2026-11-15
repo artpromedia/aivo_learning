@@ -24,6 +24,7 @@
  * @aivo/billing-entitlements and open a durable upgrade request.
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
+import { emailLogHash } from "@aivo/security";
 import { mayAutoAcceptInvite, type ExistingInvitee } from "../lib/invite-eligibility.js";
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
@@ -388,7 +389,7 @@ export async function sendTeamInviteEmail(
     await recordOutbox("pending", { lastError: "COMMS_SVC_URL not configured" });
     if (isProd()) {
       app.log.error(
-        { to: payload.to, role: payload.role, learnerId: payload.learnerId },
+        { toHash: emailLogHash(payload.to), role: payload.role, learnerId: payload.learnerId },
         "team-invite email NOT sent: COMMS_SVC_URL is not configured (required in production); enqueued to email_outbox",
       );
       throw new TeamInviteEmailError(
@@ -397,7 +398,7 @@ export async function sendTeamInviteEmail(
       );
     }
     app.log.warn(
-      { to: payload.to, role: payload.role, learnerId: payload.learnerId },
+      { toHash: emailLogHash(payload.to), role: payload.role, learnerId: payload.learnerId },
       "team-invite email enqueued to email_outbox (COMMS_SVC_URL unset in dev — will drain when comms-svc is configured)",
     );
     return { status: "pending" };
@@ -415,7 +416,7 @@ export async function sendTeamInviteEmail(
       const body = await res.text().catch(() => "");
       await recordOutbox("failed", { lastError: `comms-svc HTTP ${res.status}: ${body.slice(0, 300)}` });
       app.log.error(
-        { to: payload.to, role: payload.role, status: res.status },
+        { toHash: emailLogHash(payload.to), role: payload.role, status: res.status },
         "team-invite email rejected by comms-svc",
       );
       throw new TeamInviteEmailError(
@@ -430,7 +431,7 @@ export async function sendTeamInviteEmail(
       | null;
     if (outcome?.status === "failed") {
       await recordOutbox("failed", { lastError: "comms-svc reported provider send failure" });
-      app.log.error({ to: payload.to, role: payload.role }, "team-invite email failed at provider");
+      app.log.error({ toHash: emailLogHash(payload.to), role: payload.role }, "team-invite email failed at provider");
       throw new TeamInviteEmailError(
         "Invite created, but the messaging service could not deliver the invitation email.",
         "comms_rejected",
@@ -447,7 +448,7 @@ export async function sendTeamInviteEmail(
     }
     if (outcome?.status === "dev_mode") {
       await recordOutbox("not_sent", { lastError: "comms-svc has no email provider configured (dev mode)" });
-      app.log.warn({ to: payload.to, role: payload.role }, "team-invite email not sent: comms-svc is in dev mode");
+      app.log.warn({ toHash: emailLogHash(payload.to), role: payload.role }, "team-invite email not sent: comms-svc is in dev mode");
       return { status: "not_sent", reason: "provider_not_configured" };
     }
     await recordOutbox("queued", { providerMessageId });
@@ -455,7 +456,7 @@ export async function sendTeamInviteEmail(
   } catch (err: any) {
     if (err instanceof TeamInviteEmailError) throw err;
     await recordOutbox("failed", { lastError: err?.message ?? "comms-svc unreachable" });
-    app.log.error({ err: err?.message, to: payload.to }, "team-invite email failed: comms-svc unreachable");
+    app.log.error({ err: err?.message, toHash: emailLogHash(payload.to) }, "team-invite email failed: comms-svc unreachable");
     throw new TeamInviteEmailError(
       "Invite created, but the invitation email could not be sent because the messaging service is unreachable.",
       "comms_unreachable",

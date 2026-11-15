@@ -335,6 +335,7 @@ Rules:
 - Provisioning guides: [GitHub secrets](docs/devops/github-secrets-provisioning.md) · [Kubernetes secrets](docs/devops/kubernetes-secrets-provisioning.md) · [validation runbook](docs/devops/env-validation-runbook.md).
 - `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*` variables are compiled into client bundles and are not secrets.
 - Development AI fallbacks (no API key set) must never be described or configured as production AI behavior; production-like environments reject dev placeholders at boot.
+- Interactive API docs (`/docs`, and `/redoc` and `/openapi.json` on the Python services) are served in `development` and `test` only. On staging, or where `NODE_ENV` is unset or unknown, a service serves them only while `<SERVICE>_DOCS_ENABLED=1` is set on it (for example `ADMIN_SVC_DOCS_ENABLED`, `AI_SVC_DOCS_ENABLED`); in production that setting stops the service from booting. Details, the service list and the open question about staging: [docs/security/api-docs-exposure.md](docs/security/api-docs-exposure.md).
 
 ## Database and migrations
 

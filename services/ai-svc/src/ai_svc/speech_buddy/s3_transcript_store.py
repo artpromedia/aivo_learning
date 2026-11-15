@@ -191,7 +191,14 @@ class S3TranscriptStore:
     @staticmethod
     def _verify_sha256(key: str, body: bytes, recorded_hex: str | None) -> str:
         actual = hashlib.sha256(body).hexdigest()
-        if not recorded_hex or not hmac.compare_digest(recorded_hex, actual):
+        # Constant-time compare on encoded bytes: hmac.compare_digest on two
+        # str values raises TypeError for a non-ASCII value, so a tampered or
+        # corrupted metadata entry surfaced as a crash instead of an
+        # integrity failure.
+        recorded = (
+            recorded_hex.encode("utf-8", "surrogatepass") if isinstance(recorded_hex, str) else b""
+        )
+        if not recorded or not hmac.compare_digest(recorded, actual.encode("ascii")):
             raise TranscriptIntegrityError(
                 f"transcript object {key!r} failed SHA-256 verification "
                 f"(recorded={recorded_hex!r}, actual={actual!r})"
