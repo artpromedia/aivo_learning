@@ -19,7 +19,8 @@ import { and, asc, desc, eq, lte } from "drizzle-orm";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
-import { assertCanReadLearner } from "../../core/scope";
+import { assertCanReadLearner, readableLearnerIds } from "../../core/scope";
+import { isReadScopedRole } from "../../core/rbac";
 import { appendAudit } from "../../core/audit";
 import { publish } from "../../events/bus";
 import { subscribeDurable } from "../../events/durable";
@@ -542,6 +543,26 @@ export async function listRecommendations(db: Db, actor: Actor, filter: { learne
     .where(and(...conds))
     .orderBy(desc(s.iepRecommendations.createdAt));
   // Relationship-scope the list (parents/teachers see only their learners).
+  //
+  // O37: a parent or caregiver walking the tenant-wide inbox is scoped by
+  // ONE read of the learners they may read (readableLearnerIds), never by a
+  // per-row scope check. Per row, every recommendation about another
+  // family's learner was a guardian-scope MISS, and each miss asked
+  // family-svc for the parent's roster (bounded only by the 5 s per-parent
+  // floor), so a parent who kept opening the inbox drove one roster fetch per
+  // 5 s for learners that were never theirs. The set is the same rule the
+  // per-row check applies to local state (guardianIds, plus a caregiver's
+  // accepted grants); a learner the BFF has not mirrored yet appears once any
+  // per-learner read (or the filtered read below) mirrors it.
+  //
+  // A read filtered to ONE learner keeps the per-learner check, so it still
+  // mirrors a just-accepted learner on a miss. Other roles keep the per-row
+  // check: it asks no guardian roster for them.
+  if (isReadScopedRole(actor.role) && !filter.learnerId) {
+    const readable = await readableLearnerIds(db, actor);
+    if (readable === null) return rows;
+    return rows.filter((row) => readable.has(row.learnerId));
+  }
   const visible: s.IepRecommendationRow[] = [];
   for (const row of rows) {
     if (await assertCanReadLearner(db, actor, row.learnerId)) visible.push(row);
