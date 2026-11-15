@@ -341,15 +341,6 @@ const DEAD_LOG_USE =
  */
 export const DEAD_LOGGER_BASELINE = {
   "services/admin-svc/src/routes/support.ts": 1,  // lane M (support console)
-  "services/billing-svc/src/routes/admin-subscriptions.ts": 2,
-  "services/billing-svc/src/routes/apple-iap.ts": 1,
-  "services/billing-svc/src/routes/entitlement-preview.ts": 1,
-  "services/billing-svc/src/routes/ops-recovery.ts": 1,
-  "services/billing-svc/src/routes/plans.ts": 3,
-  "services/billing-svc/src/routes/price-campaigns.ts": 9,
-  "services/billing-svc/src/routes/seats.ts": 1,
-  "services/billing-svc/src/routes/test-helpers.ts": 3,
-  "services/billing-svc/src/routes/webhooks.ts": 9,
   "services/comms-svc/src/lib/audit.ts": 1,
   "services/comms-svc/src/routes/inbox-stream.ts": 1,
   "services/comms-svc/src/routes/messages.ts": 1,

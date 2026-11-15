@@ -86,6 +86,7 @@ import {
 import { stripeWebhookSchema } from "./schemas.js";
 import { claimEvent, markApplied, markFailed, markQuarantined } from "../lib/provider-inbox.js";
 import { STRIPE_INBOX } from "../lib/provider-inbox-rails.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 /**
  * Stripe webhook receiver.
@@ -140,7 +141,7 @@ export function registerWebhookRoutes(
         webhookSecret = getWebhookSecret();
       } catch (err) {
         if (err instanceof StripeNotConfiguredError) {
-          app.log.warn(err.message);
+          billingRouteLog.logger.warn(err.message);
           return reply.code(500).send({ error: "Webhook endpoint not configured" });
         }
         throw err;
@@ -158,7 +159,7 @@ export function registerWebhookRoutes(
       try {
         event = stripe.webhooks.constructEvent(rawBody, sig, webhookSecret);
       } catch (err: any) {
-        app.log.warn({ err: err?.message }, "Invalid Stripe webhook signature");
+        billingRouteLog.logger.warn({ err }, "Invalid Stripe webhook signature");
         return reply.code(400).send({ error: "Invalid webhook signature" });
       }
 
@@ -171,8 +172,8 @@ export function registerWebhookRoutes(
           type: event.type,
         });
       } catch (err) {
-        app.log.error(
-          { err: String(err), eventId: event.id },
+        billingRouteLog.logger.error(
+          { err, eventId: event.id },
           "Failed to claim webhook inbox row",
         );
         // The pre-fix code fell through and processed anyway here, trusting
@@ -201,7 +202,7 @@ export function registerWebhookRoutes(
         }
         // Redelivery cannot fix this and hammering the endpoint helps
         // nobody; the row is visible to operators via the inbox report.
-        app.log.error(
+        billingRouteLog.logger.error(
           { eventId: event.id, eventType: event.type, attempts: claim.attempt },
           "Stripe event is dead-lettered — operator action required",
         );
@@ -210,7 +211,7 @@ export function registerWebhookRoutes(
 
       try {
         await withEnrollmentPolicyTransaction(db, (tx: any) =>
-          dispatch(tx, event, app.log),
+          dispatch(tx, event, billingRouteLog.logger),
         );
         webhookEventsProcessed.increment(1, { type: event.type, outcome: "ok" });
         const recorded = await markApplied(db, STRIPE_INBOX, event.id, claim.leaseOwner);
@@ -218,7 +219,7 @@ export function registerWebhookRoutes(
           // The lease was stolen mid-flight: another worker has taken over.
           // The effect landed and is idempotent, but say so rather than
           // reporting a clean apply we cannot vouch for.
-          app.log.warn(
+          billingRouteLog.logger.warn(
             { eventId: event.id, eventType: event.type },
             "Stripe event applied but the inbox lease had been reassigned",
           );
@@ -232,23 +233,23 @@ export function registerWebhookRoutes(
             claim.leaseOwner,
           );
           if (!quarantined) {
-            app.log.warn(
+            billingRouteLog.logger.warn(
               { eventId: event.id, eventType: event.type },
               "Unsupported Stripe event lost its inbox lease before quarantine",
             );
             return reply.code(500).send({ error: "Webhook inbox unavailable — retry" });
           }
           webhookEventsProcessed.increment(1, { type: event.type, outcome: "quarantined" });
-          app.log.warn(
+          billingRouteLog.logger.warn(
             { eventId: event.id, eventType: event.type, reason: "unsupported_enrollment" },
             "Stripe event quarantined by enrollment guard",
           );
           return reply.code(200).send({ received: true, status: "quarantined" });
         }
         webhookEventsProcessed.increment(1, { type: event.type, outcome: "error" });
-        app.log.error(
+        billingRouteLog.logger.error(
           {
-            err: err?.message ?? String(err),
+            err,
             eventType: event.type,
             eventId: event.id,
             attempt: claim.attempt,
@@ -941,7 +942,7 @@ async function handleSubscriptionUpsert(
       log.warn("learner assignment reconcile failed", {
         learnerId,
         subId: sub.id,
-        err: err?.message ?? String(err),
+        err,
       });
     }
   }
@@ -1031,7 +1032,7 @@ async function reconcileHouseholdFromStripeEvent(
       householdId,
       learnerId: householdLearnerId,
       subId: sub.id,
-      err: err?.message ?? String(err),
+      err,
     });
     throw err;
   }

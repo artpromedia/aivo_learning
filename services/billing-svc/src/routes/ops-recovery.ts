@@ -27,6 +27,7 @@ import type { InboxTable } from "../lib/provider-inbox.js";
 import { runProviderInboxReplay } from "../jobs/provider-inbox-replay.js";
 import { getAppleReplayHook, getGoogleReplayHook } from "../lib/replay-hooks.js";
 import { getStripe, StripeNotConfiguredError } from "../lib/stripe.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 const RECONCILIATION_JOB = "billing.daily-stripe-reconciliation";
@@ -113,7 +114,7 @@ export function registerOpsRecoveryRoutes(app: FastifyInstance, db: any): void {
       } catch (err) {
         // A source that cannot be read is an outage view — never an empty
         // healthy queue.
-        req.log?.error?.({ err: String(err) }, "ops recovery read failed");
+        billingRouteLog.logger.error({ err }, "ops recovery read failed");
         return reply.code(503).send({ error: "recovery_read_unavailable" });
       }
 

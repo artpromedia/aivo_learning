@@ -61,6 +61,7 @@ import {
   usageSeriesSchema,
   changePlanSchema,
 } from "./schemas.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 const log = createLogger("billing-svc.seats");
 
@@ -90,7 +91,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
     availableRoles: user.availableRoles,
   });
   if (!activeRole.ok) {
-    req.log?.warn?.(
+    billingRouteLog.logger.warn(
       {
         event: ACTIVE_ROLE_SPOOFING_EVENT,
         userId: user.sub,

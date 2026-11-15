@@ -40,6 +40,7 @@ import {
   adminSubscriptionRecoverySchema,
   adminSubscriptionRevokeSchema,
 } from "./schemas.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 const log = createLogger("billing-svc.admin-subscriptions");
 
@@ -66,7 +67,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JW
     availableRoles: user.availableRoles,
   });
   if (!activeRole.ok) {
-    req.log?.warn?.(
+    billingRouteLog.logger.warn(
       {
         event: ACTIVE_ROLE_SPOOFING_EVENT,
         userId: user.sub,
@@ -166,7 +167,7 @@ export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
       });
     } catch (error) {
       if (error instanceof RecoveryError) return reply.code(error.statusCode).send({ error: error.code, code: error.code });
-      request.log.error({ event: "subscription_recovery_unconfirmed" }, "Retry the same recovery operation to reconcile provider and access state");
+      billingRouteLog.logger.error({ event: "subscription_recovery_unconfirmed" }, "Retry the same recovery operation to reconcile provider and access state");
       return reply.code(503).send({ error: "recovery_unconfirmed", code: "recovery_unconfirmed", retryable: true });
     }
   });
