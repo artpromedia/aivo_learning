@@ -888,6 +888,15 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   /\bverifyTeacherAccess\s*\(/,           // family-svc/src/auth.ts
   /\bauthorizeLearnerAccess\s*\(/,        // assessment-svc {sensory,accessibility}-profile
   /\bisParentOrAcceptedCaregiver\s*\(/,   // assessment-svc/src/routes/parent-assessment.ts
+  // comms-svc lib/user-scope.ts: resolveUserScope(db, caller, userId, opts)
+  // reads the target user's tenant and answers "allowed" only for a platform
+  // admin, a district admin of that same tenant, or (when the route opts in)
+  // the user themself; every caller refuses anything else. POST
+  // /api/comms/push used to pass this audit only because its audit row
+  // carried the CALLER's tenantId; once the row was filed under the affected
+  // user's tenant (X28) the real scope check was the only one left, and the
+  // audit could not see it.
+  /\bresolveUserScope\s*\(\s*db\s*,\s*(?:caller|user|auth|claims)\b/,
   // WS2 co-parent seats: resolveParentAssessmentSubmitter(db, userId,
   // learnerId) — assessment-svc parent-assessment.ts. Resolves the caller's
   // submitter identity via parent-of-record OR an ACCEPTED learner_parents
