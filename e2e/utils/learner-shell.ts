@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 type LearnerShellNavigation = "app" | "lesson";
 
@@ -78,6 +78,38 @@ const LESSON_STUCK_STATES = new Set([
   "completed",
 ]);
 
+/** Used when the helper runs outside a Playwright test (no test budget to sit under). */
+export const LESSON_READY_FALLBACK_TIMEOUT_MS = 120_000;
+/** Left of the test budget for the navigation, the context and the spec's own assertions. */
+export const LESSON_WAIT_MARGIN_MS = 15_000;
+
+/**
+ * The longest a lesson wait may take inside a test whose budget is
+ * `testTimeoutMs`, so that a slow lesson fails with the helper's own message
+ * (which names the last lesson state) and not with Playwright's generic test
+ * timeout. A requested wait longer than that bound is cut to it; with no test
+ * budget (outside a test, or a test with timeout 0) the request or the
+ * fallback stands. E2E run 43708297835: a 120 s wait inside a 60 s test.
+ */
+export function lessonWaitTimeout(
+  testTimeoutMs: number | undefined,
+  requested: number | undefined,
+  fallback: number = LESSON_READY_FALLBACK_TIMEOUT_MS,
+): number {
+  if (!testTimeoutMs) return requested ?? fallback;
+  const bound = Math.max(testTimeoutMs - LESSON_WAIT_MARGIN_MS, Math.floor(testTimeoutMs / 2));
+  return Math.min(requested ?? bound, bound);
+}
+
+/** The running test's budget, or undefined outside a Playwright test. */
+function runningTestTimeout(): number | undefined {
+  try {
+    return test.info().timeout;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Opens `/learner/stage/<tutor>` and returns only once the lesson is READY:
  * `lesson-shell-root[data-state]` is one of LESSON_READY_STATES and the
@@ -89,21 +121,35 @@ const LESSON_STUCK_STATES = new Set([
  * appears, not only within a fixed first window: a slow prepare can raise
  * it after any fixed wait has passed. Semantic state contract (design/
  * e2e-state-contracts doc 02/09): ids and data-state only, never copy.
+ *
+ * The wait, navigation included, sits below the running test's budget
+ * (lessonWaitTimeout), so a lesson that never becomes ready fails here with
+ * the last lesson state. A spec whose first test meets a cold dev server
+ * raises its own test timeout (test.describe.configure) rather than relying
+ * on a longer wait here.
  */
 export async function openLessonReady(
   page: Page,
   tutorSlug: string,
-  { timeout = 120_000, resume = "keep-going" }: { timeout?: number; resume?: "keep-going" | "start-fresh" } = {},
+  { timeout: requested, resume = "keep-going" }: { timeout?: number; resume?: "keep-going" | "start-fresh" } = {},
 ): Promise<string> {
-  await page.goto(`/learner/stage/${tutorSlug}`);
+  const timeout = lessonWaitTimeout(runningTestTimeout(), requested);
+  const deadline = Date.now() + timeout;
+  let last = "absent";
+  const notReady = () =>
+    new Error(`/learner/stage/${tutorSlug} was not ready within ${timeout} ms; last lesson state: ${last}`);
+  try {
+    await page.goto(`/learner/stage/${tutorSlug}`, { timeout });
+  } catch (err) {
+    last = `navigation failed (${err instanceof Error ? err.message.split("\n")[0] : String(err)})`;
+    throw notReady();
+  }
   const root = page.getByTestId("lesson-shell-root");
   const resumeOffer = page.getByTestId("lesson-resume-offer");
   const resumeChoice = page.getByTestId(
     resume === "keep-going" ? "lesson-resume-keep-going" : "lesson-resume-start-fresh",
   );
   const ready: readonly string[] = LESSON_READY_STATES;
-  const deadline = Date.now() + timeout;
-  let last = "absent";
   for (;;) {
     const state = await root.getAttribute("data-state", { timeout: 1_000 }).catch(() => null);
     last = state ?? "absent";
@@ -116,11 +162,7 @@ export async function openLessonReady(
     } else if (state && ready.includes(state)) {
       return state;
     }
-    if (Date.now() >= deadline) {
-      throw new Error(
-        `/learner/stage/${tutorSlug} was not ready within ${timeout} ms; last lesson state: ${last}`,
-      );
-    }
+    if (Date.now() >= deadline) throw notReady();
     await page.waitForTimeout(250);
   }
 }
@@ -132,14 +174,24 @@ export async function openLessonReady(
  * reads the preparing screen and takes whatever branch "nothing yet" falls
  * into. Returns the settled state, whatever it is (a gate, the resume offer's
  * welcome variant, or an in-step state); use openLessonReady to require a
- * ready lesson. Semantic state contract: data-state only, never copy.
+ * ready lesson. Semantic state contract: data-state only, never copy. The
+ * wait sits below the running test's budget, like openLessonReady's.
  */
-export async function waitForLessonSettled(page: Page, { timeout = 60_000 }: { timeout?: number } = {}): Promise<string> {
+export async function waitForLessonSettled(
+  page: Page,
+  { timeout: requested }: { timeout?: number } = {},
+): Promise<string> {
+  const timeout = lessonWaitTimeout(runningTestTimeout(), requested, 60_000);
+  const deadline = Date.now() + timeout;
   const root = page.getByTestId("lesson-shell-root");
-  await expect(root, "the lesson shell leaves its preparing state").toHaveAttribute(
-    "data-state",
-    /^(?!preparing$)[a-z-]+$/,
-    { timeout },
-  );
-  return (await root.getAttribute("data-state")) ?? "";
+  let last = "absent";
+  for (;;) {
+    const state = await root.getAttribute("data-state", { timeout: 1_000 }).catch(() => null);
+    last = state ?? "absent";
+    if (state && state !== "preparing" && /^[a-z-]+$/.test(state)) return state;
+    if (Date.now() >= deadline) {
+      throw new Error(`the lesson shell did not leave its preparing state within ${timeout} ms; last lesson state: ${last}`);
+    }
+    await page.waitForTimeout(250);
+  }
 }

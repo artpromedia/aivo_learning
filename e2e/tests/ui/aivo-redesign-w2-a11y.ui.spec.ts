@@ -32,9 +32,22 @@ const TUTORS = [
   { tutorSlug: "echo", learnerId: "zoe" },
 ] as const;
 
+/**
+ * Per-test budget. The first test of a cold lane meets a dev server that is
+ * still compiling the lesson routes: E2E run 43708297835 spent the whole
+ * global 60 s there and passed on retry in 21 s. openLessonReady bounds its
+ * own wait below this budget, so a lesson that never becomes ready fails
+ * with the helper's message (the last lesson state), not a generic timeout.
+ */
+const LESSON_TEST_TIMEOUT_MS = 120_000;
+test.describe.configure({ timeout: LESSON_TEST_TIMEOUT_MS });
+
 let appUp = false;
 
 test.beforeAll(async ({ request, baseURL }) => {
+  // Preparing three sessions and compiling the lesson page are this hook's
+  // work, not the first test's.
+  test.setTimeout(300_000);
   try {
     appUp = (await request.get("/api/health")).ok();
   } catch {
@@ -49,6 +62,16 @@ test.beforeAll(async ({ request, baseURL }) => {
       data: { learnerId, tutorSlug, mode: "lesson" },
     });
   }
+  // Warm the lesson page route once, so its dev compile is not charged to
+  // the first test. A failure here is not hidden: the tests open the same
+  // page and report what they see.
+  const [name, value] = mintCookie("learner", TUTORS[0].learnerId).split("=");
+  await request
+    .get(`${baseURL}/learner/stage/${TUTORS[0].tutorSlug}`, {
+      headers: { cookie: `${name}=${value}` },
+      timeout: 240_000,
+    })
+    .catch((err: unknown) => console.log(`[w2-a11y] lesson route warm-up did not answer: ${String(err)}`));
 });
 
 test.beforeEach(() => {
