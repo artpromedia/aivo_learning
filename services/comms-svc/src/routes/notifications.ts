@@ -3222,7 +3222,33 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         const registered = await db.select({ userId: deviceTokens.userId, token: deviceTokens.token, tenantId: users.tenantId }).from(deviceTokens).innerJoin(users, eq(users.id, deviceTokens.userId)).where(inArray(deviceTokens.token, targets.map((t: any) => t.token)));
         if (registered.length !== new Set(targets.map((t: any) => t.token)).size || (user.role !== "PLATFORM_ADMIN" && registered.some((r: any) => r.tenantId !== user.tenantId))) return reply.code(403).send({ error: "push_recipient_scope_denied" });
         const deliveries = [];
-        for (const id of new Set<string>(registered.map((r: any) => r.userId))) deliveries.push(await pushToUser(db, id, message));
+        const tenantOfUser = new Map<string, string | null>(registered.map((r: any) => [r.userId, r.tenantId ?? null]));
+        for (const id of tenantOfUser.keys()) {
+          const delivery = await pushToUser(db, id, message);
+          deliveries.push(delivery);
+          // X28 (same class as POST /api/comms/push): an admin push fan-out
+          // wrote no audit row when it succeeded. One row per user pushed
+          // to, filed under that user's tenant (users.tenant_id, read
+          // above), naming the admin who sent it.
+          await emitCommsAudit({
+            db,
+            request,
+            eventType: delivery.status === "provider_accepted" ? "NOTIFICATION_SENT" : ["queued", "deferred"].includes(delivery.status) ? "NOTIFICATION_QUEUED" : delivery.status === "suppressed" ? "NOTIFICATION_SKIPPED" : "NOTIFICATION_FAILED",
+            tenantId: tenantOfUser.get(id) ?? null,
+            userId: id,
+            details: {
+              actorId: typeof user?.sub === "string" ? user.sub : null,
+              actorRole: user?.role ?? null,
+              channel: "push",
+              template: "fanout",
+              devices: delivery.devices,
+              sent: delivery.sent,
+              pruned: delivery.pruned,
+              status: delivery.status,
+              reason: delivery.reason,
+            },
+          });
+        }
         return { deliveries, sent: deliveries.reduce((n, d) => n + d.sent, 0) };
       } catch (err: any) {
         logger.error({ err }, "push fan-out failed");

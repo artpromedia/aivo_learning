@@ -32,6 +32,8 @@ const state = {
   users: new Map<string, { tenantId: string | null }>(),
   audits: [] as Array<Record<string, any>>,
   prefs: [] as unknown[],
+  /** Registered device tokens, answered only to the push/send join lookup. */
+  devices: [] as Array<{ userId: string; token: string; tenantId: string | null }>,
 };
 
 /** Chainable drizzle-shaped fake: users lookups by the bound id, nothing else stored. */
@@ -48,10 +50,19 @@ const fakeDb: any = {
   select() {
     return {
       from(table: unknown) {
-        return {
+        let joined = false;
+        const chain: any = {
+          innerJoin() {
+            joined = true;
+            return chain;
+          },
           where(cond: unknown) {
             let rows: unknown[] = [];
-            if (table === users) {
+            if (joined) {
+              // POST /api/comms/push/send: device tokens joined to users.
+              const bound = boundStrings(cond);
+              rows = state.devices.filter((d) => bound.includes(d.token));
+            } else if (table === users) {
               const id = boundStrings(cond).find((v) => state.users.has(v));
               rows = id ? [state.users.get(id)] : [];
             }
@@ -60,6 +71,7 @@ const fakeDb: any = {
             return result;
           },
         };
+        return chain;
       },
     };
   },
@@ -128,6 +140,7 @@ beforeEach(() => {
   state.users = new Map([[PARENT, { tenantId: TENANT_A }]]);
   state.audits = [];
   state.prefs = [];
+  state.devices = [];
 });
 
 after(async () => {
@@ -195,4 +208,41 @@ test("preferences: the user's own change stays under their token's tenant", asyn
   const row = state.audits.find((r) => r.eventType === "NOTIFICATION_PREFERENCE_UPDATED");
   assert.equal(row?.tenantId, TENANT_A);
   assert.equal(row?.details.actorId, undefined);
+});
+
+async function pushSend(token: string, tokens: string[]) {
+  return app.inject({
+    method: "POST",
+    url: "/api/comms/push/send",
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+    payload: { targets: tokens.map((t) => ({ token: t, kind: "fcm" })), message: { title: "synthetic" } },
+  });
+}
+
+test("push/send fan-out: one audit row per user pushed to, under that user's tenant, naming the admin", async () => {
+  const OTHER = "22222222-2222-4222-8222-222222222222";
+  state.devices = [
+    { userId: PARENT, token: "synthetic-device-a", tenantId: TENANT_A },
+    { userId: OTHER, token: "synthetic-device-b", tenantId: TENANT_B },
+  ];
+  const adminId = crypto.randomUUID();
+  const res = await pushSend(await tokenFor("PLATFORM_ADMIN", null, adminId), ["synthetic-device-a", "synthetic-device-b"]);
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(state.audits.length, 2, "a successful admin fan-out used to write no audit row");
+  const byUser = new Map(state.audits.map((r) => [r.userId, r]));
+  assert.equal(byUser.get(PARENT)?.tenantId, TENANT_A);
+  assert.equal(byUser.get(OTHER)?.tenantId, TENANT_B);
+  for (const row of state.audits) {
+    assert.equal(row.details.actorId, adminId);
+    assert.equal(row.details.actorRole, "PLATFORM_ADMIN");
+    assert.equal(row.details.channel, "push");
+    assert.equal(row.details.template, "fanout");
+  }
+});
+
+test("push/send fan-out refused for a foreign-tenant device writes no row", async () => {
+  state.devices = [{ userId: PARENT, token: "synthetic-device-a", tenantId: TENANT_A }];
+  const res = await pushSend(await tokenFor("DISTRICT_ADMIN", TENANT_B), ["synthetic-device-a"]);
+  assert.equal(res.statusCode, 403);
+  assert.equal(state.audits.length, 0);
 });
