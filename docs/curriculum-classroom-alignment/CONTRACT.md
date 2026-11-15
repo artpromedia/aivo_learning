@@ -166,12 +166,30 @@ Existing routes under `/api/teacher/weekly-plans` stay. Additions:
 
 | Area | Owns |
 | --- | --- |
-| be-authoring (migration 0391) | `services/family-svc/src/routes/curriculum-workspace.ts`, `packages/db/src/curriculum-publication.ts` — §1, §3 |
-| be-ingestion (migration 0392) | `services/family-svc/src/lib/curriculum-parse.ts`, `syllabus-alignment.ts`, `services/ai-svc/**/term_syllabus_parser.py` — §2 storage + parse jobs |
-| be-parent-sources (migration 0393) | `services/family-svc/src/routes/curriculum-hub.ts`, `syllabus-link.ts`, new effective-sources route — §4, SG06 |
-| be-weekly (migration 0394) | `services/family-svc/src/routes/weekly-plans.ts`, `lib/weekly-plan-parse-bridge.ts`, `services/learning-svc/src/services/weekly-plan-target.ts` — §5 |
-| be-serving (migration 0395) | `services/ai-svc/**/prompt_builder.py`, `services/learning-svc` lesson generation + evals, `services/brain-svc` pacing, `services/tutor-svc`, new family-svc `application-status` route file — §6 |
+| be-authoring (migration 0402) | `services/family-svc/src/routes/curriculum-workspace.ts`, `packages/db/src/curriculum-publication.ts` — §1, §3 |
+| be-ingestion (migration 0403) | `services/family-svc/src/lib/curriculum-parse.ts`, `syllabus-alignment.ts`, `services/ai-svc/**/term_syllabus_parser.py` — §2 storage + parse jobs |
+| be-parent-sources (migration 0404) | `services/family-svc/src/routes/curriculum-hub.ts`, `syllabus-link.ts`, new effective-sources route — §4, SG06 |
+| be-weekly (migration 0405) | `services/family-svc/src/routes/weekly-plans.ts`, `lib/weekly-plan-parse-bridge.ts`, `services/learning-svc/src/services/weekly-plan-target.ts` — §5 |
+| be-serving (migration 0406) | `services/ai-svc/**/prompt_builder.py`, `services/learning-svc` lesson generation + evals, `services/brain-svc` pacing, `services/tutor-svc`, new family-svc `application-status` route file — §6 |
 | web-teacher | `apps/web/src/components/teacher/curriculum/**`, teacher curriculum API client; `teacher.curriculum.*` in `apps/web/messages` |
 | web-parent | `apps/web/src/components/parent/curriculum/**`, `apps/web/src/lib/api/weekly-plans.ts`; `parent.curriculum.*` in `apps/web/messages` |
 | native-teacher | `apps/mobile/src/screens/TeacherSyllabus.tsx` and its new components; new copy in `apps/mobile/src/messages` under `mobile.pages.teacherSyllabus.*` |
 | native-parent | `apps/mobile/src/components/CurriculumTab.tsx` and its new components; new copy in `apps/mobile/src/messages` under `mobile.pages.parentCurriculum.*` |
+
+Migration numbers are the ones on main: `0402_curriculum_version_revision`,
+`0403_curriculum_ingestion_fidelity`, `0404_curriculum_link_intents`,
+`0405_weekly_plan_objective_ids` and `0406_pacing_application_receipts` in
+`packages/db/drizzle/` (each with its `down/` file). This contract was written
+when they were planned as 0391 to 0395; they landed as 0402 to 0406.
+
+Two older migrations still carry a stale down-file pointer in a comment:
+`0398_math_surface_attempts.sql` says `see down/0392_*.down.sql` (its down file
+is `down/0398_math_surface_attempts.down.sql`) and `0401_k_lesson_sessions.sql`
+says `see down/0395_*.down.sql` (its down file is
+`down/0401_k_lesson_sessions.down.sql`). The pointers were right in
+`c5287fc3`, where the same files were `0392_math_surface_attempts.sql` and
+`0395_k_lesson_sessions.sql`; they were renumbered without changing a byte.
+The comments stay as they are on purpose: forward migration SQL must stay
+byte-identical to `c5287fc3` (blobs `6f6b6d87` and `90367013`), so staging's
+recorded migration hashes keep matching, and editing a comment would change
+the hash. Trust this note, not the comment.
