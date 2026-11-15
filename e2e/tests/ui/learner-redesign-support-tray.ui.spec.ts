@@ -2,6 +2,7 @@ import { test, expect, type Browser, type Page } from "@playwright/test";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { mintCookie, type Role } from "../../utils/session";
+import { openLessonReady } from "../../utils/learner-shell";
 
 /**
  * Learner redesign (handoff D9) — the universal support tray on the lesson
@@ -103,18 +104,13 @@ async function learnerContext(browser: Browser, baseURL: string, learnerId?: str
   return context;
 }
 
-/** Opens Nova's lesson, taking the resume offer when the runtime shows one. */
+/**
+ * Opens Nova's lesson and waits until it is READY (shared helper: an in-step
+ * `lesson-shell-root[data-state]`, resume offer taken by id whenever it
+ * appears). The root alone also mounts on the preparing screen.
+ */
 async function openLesson(page: Page): Promise<void> {
-  await page.goto("/learner/stage/nova");
-  // Semantic state contract: lifecycle waits ride stable ids, never copy.
-  const keepGoing = page.getByTestId("lesson-resume-keep-going");
-  try {
-    await keepGoing.waitFor({ timeout: 8_000 });
-    await keepGoing.click();
-  } catch {
-    // No resume gate: the session opened straight into the shell.
-  }
-  await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+  await openLessonReady(page, "nova", { timeout: COLD_COMPILE_MS * 2 });
 }
 
 test("the support tray keeps its FAB contract, shows every floor item, and Escape returns focus", async ({

@@ -1,6 +1,7 @@
 import { test, expect, type Browser, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mintCookie, type Role } from "../../utils/session";
+import { openLessonReady } from "../../utils/learner-shell";
 
 /**
  * Aivo redesign W2 — accessibility checks for the adaptive lesson shell and
@@ -62,19 +63,15 @@ async function learnerContext(browser: Browser, baseURL: string, learnerId?: str
   return context;
 }
 
-/** Opens the tutor's lesson, taking the resume offer when the runtime shows one. */
+/**
+ * Opens the tutor's lesson and waits until it is READY (shared helper:
+ * `lesson-shell-root[data-state]` is an in-step state and the resume offer,
+ * when the runtime shows one, has been taken by id). Waiting for the root
+ * alone acted on the preparing screen, which has no Support control (E2E
+ * run 43692037348, the keyboard test below).
+ */
 async function openLesson(page: Page, tutorSlug: string): Promise<void> {
-  await page.goto(`/learner/stage/${tutorSlug}`);
-  // Semantic state contract (doc 02/09): drive the lifecycle by stable ids,
-  // never translated copy. The resume offer is a welcome variant.
-  const keepGoing = page.getByTestId("lesson-resume-keep-going");
-  try {
-    await keepGoing.waitFor({ timeout: 8_000 });
-    await keepGoing.click();
-  } catch {
-    // No resume gate — the session opened straight into the shell.
-  }
-  await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+  await openLessonReady(page, tutorSlug);
 }
 
 test.describe("axe-core scan — lesson shell workbenches", () => {

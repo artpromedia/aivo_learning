@@ -1,7 +1,7 @@
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { mintCookie, type Role } from "../../utils/session";
 import { UI_LEARNER } from "../../utils/ui-login";
-import { waitForSettledLearnerShell } from "../../utils/learner-shell";
+import { openLessonReady, waitForSettledLearnerShell } from "../../utils/learner-shell";
 
 /**
  * Aivo redesign W2 visual matrix — the adaptive lesson shell.
@@ -100,18 +100,10 @@ test.describe("aivo redesign W2 lesson shell", () => {
       await signInAsLearner(context, baseURL!, UI_LEARNER.id, UI_LEARNER.name);
       const page = await context.newPage();
       await fulfillEngagementEvents(page);
-      await page.goto("/learner/stage/nova");
-      // Resume gate may offer keep-going — take it (real resume flow), by
-      // stable id (semantic state contract), never translated copy.
-      const keepGoing = page.getByTestId("lesson-resume-keep-going");
-      try {
-        await keepGoing.waitFor({ timeout: 8_000 });
-        await keepGoing.click();
-      } catch {
-        // No resume gate — the session opened directly.
-      }
-      // Settled: the shell's constant semantic root is the readiness signal.
-      await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+      // Ready, not merely mounted: the root also carries data-state="preparing"
+      // before the step exists. The shared helper takes the resume gate's
+      // keep-going (real resume flow) by stable id whenever it appears.
+      await openLessonReady(page, "nova");
       await waitForSettledLearnerShell(page, UI_LEARNER.name, "lesson");
       await expect(page.getByTestId("lesson-engagement-status")).toHaveText("Synced", {
         timeout: 60_000,
@@ -166,15 +158,7 @@ test.describe("aivo redesign W2 lesson shell", () => {
       await signInAsLearner(context, baseURL!, learnerId, learnerName);
       const page = await context.newPage();
       await fulfillEngagementEvents(page);
-      await page.goto(`/learner/stage/${tutorSlug}`);
-      const keepGoing = page.getByTestId("lesson-resume-keep-going");
-      try {
-        await keepGoing.waitFor({ timeout: 8_000 });
-        await keepGoing.click();
-      } catch {
-        // No resume gate — the session opened directly.
-      }
-      await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+      await openLessonReady(page, tutorSlug);
       await waitForSettledLearnerShell(page, learnerName, "lesson");
       await expect(page.getByTestId("lesson-engagement-status")).toHaveText("Synced", {
         timeout: 60_000,
