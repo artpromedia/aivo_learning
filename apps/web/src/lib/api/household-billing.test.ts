@@ -44,7 +44,14 @@ describe("getHouseholdBillingCatalog", () => {
         return json(200, {
           plans: [
             { id: "free", name: "Aivo Free", amountCents: 0, annualAmountCents: null, selfServeCheckout: false },
-            { id: "pro", name: "Aivo Pro", amountCents: 3999, annualAmountCents: 39990, selfServeCheckout: true },
+            {
+              id: "pro",
+              name: "Aivo Pro",
+              amountCents: 3999,
+              annualAmountCents: 39990,
+              selfServeCheckout: true,
+              annualCheckoutAvailable: true,
+            },
           ],
           addons: [],
           householdDiscountPolicy: {
@@ -59,6 +66,9 @@ describe("getHouseholdBillingCatalog", () => {
     expect(res.status).toBe("success");
     expect(res.data?.policy?.version).toBe("household-graduated.v3");
     expect(res.data?.plans.find((p) => p.id === "pro")?.annualAmountCents).toBe(39990);
+    // P12: the served flag is carried; an absent flag (older billing-svc) reads false.
+    expect(res.data?.plans.find((p) => p.id === "pro")?.annualCheckoutAvailable).toBe(true);
+    expect(res.data?.plans.find((p) => p.id === "free")?.annualCheckoutAvailable).toBe(false);
     expect(calls).toHaveLength(1);
   });
 });

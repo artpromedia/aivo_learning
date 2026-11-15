@@ -358,7 +358,7 @@ export function evaluateBillingEnv(env) {
       name,
       interval === "monthly"
         ? `the "${plan}" plan resolves no monthly Stripe Price — POST /api/billing/checkout/session returns 503 STRIPE_PRICE_UNCONFIGURED for it and billing-svc getPriceIdForPlan throws StripeNotConfiguredError, so the plan cannot be sold`
-        : `the "${plan}" plan resolves no annual Stripe Price — billing-svc getPriceIdForPlanInterval throws StripeNotConfiguredError (it never bills the monthly price for an annual consent), so annual checkout for the plan fails closed`,
+        : `the "${plan}" plan resolves no annual Stripe Price — billing-svc getPriceIdForPlanInterval throws StripeNotConfiguredError (it never bills the monthly price for an annual consent), so annual checkout for the plan fails closed; the web add-learner journey hides the annual option until both annual prices are set (P12)`,
       "there is no STRIPE_PRICE_FAMILY fallback — set this plan's own price_… id; price ids carry no test/live prefix, so run the live smoke test after cutover",
     );
   }

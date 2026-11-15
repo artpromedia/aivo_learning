@@ -2649,6 +2649,12 @@ export interface HouseholdBillingCatalog {
     amountCents: number | null;
     annualAmountCents: number | null;
     selfServeCheckout: boolean;
+    /**
+     * P12: billing-svc has this plan's annual Stripe Price configured. False
+     * when the field is absent (an older billing-svc), so the annual option
+     * is never offered on a guess.
+     */
+    annualCheckoutAvailable: boolean;
   }[];
   policy: { version: string; tiers: HouseholdDiscountTierWire[] } | null;
 }
@@ -2661,7 +2667,14 @@ export interface HouseholdBillingCatalog {
 export const getHouseholdBillingCatalog = (): Promise<Result<HouseholdBillingCatalog>> =>
   viaService<
     {
-      plans?: { id: string; name: string; amountCents?: number | null; annualAmountCents?: number | null; selfServeCheckout?: boolean }[];
+      plans?: {
+        id: string;
+        name: string;
+        amountCents?: number | null;
+        annualAmountCents?: number | null;
+        selfServeCheckout?: boolean;
+        annualCheckoutAvailable?: boolean;
+      }[];
       householdDiscountPolicy?: { version: string; tiers: HouseholdDiscountTierWire[] };
     },
     HouseholdBillingCatalog
@@ -2674,6 +2687,7 @@ export const getHouseholdBillingCatalog = (): Promise<Result<HouseholdBillingCat
         amountCents: p.amountCents ?? null,
         annualAmountCents: p.annualAmountCents ?? null,
         selfServeCheckout: Boolean(p.selfServeCheckout),
+        annualCheckoutAvailable: p.annualCheckoutAvailable === true,
       })),
       policy: w.householdDiscountPolicy
         ? { version: w.householdDiscountPolicy.version, tiers: w.householdDiscountPolicy.tiers ?? [] }

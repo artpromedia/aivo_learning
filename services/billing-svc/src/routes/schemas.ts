@@ -100,6 +100,9 @@ export const listPlansSchema = {
               includedTutors: { type: "array", items: { type: "string" } },
               includedTutorCount: { type: ["integer", "string"] },
               selfServeCheckout: { type: "boolean" },
+              // P12: true only when this plan's annual Stripe Price is
+              // configured; clients offer the annual interval only then.
+              annualCheckoutAvailable: { type: "boolean" },
               features: { type: "array", items: { type: "string" } },
             },
           },

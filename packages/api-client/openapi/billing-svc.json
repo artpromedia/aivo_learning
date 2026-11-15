@@ -167,6 +167,9 @@
                           "selfServeCheckout": {
                             "type": "boolean"
                           },
+                          "annualCheckoutAvailable": {
+                            "type": "boolean"
+                          },
                           "features": {
                             "type": "array",
                             "items": {

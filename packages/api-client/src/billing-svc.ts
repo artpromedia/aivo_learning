@@ -3080,6 +3080,7 @@ export interface operations {
                             includedTutors?: string[];
                             includedTutorCount?: number | string;
                             selfServeCheckout?: boolean;
+                            annualCheckoutAvailable?: boolean;
                             features?: string[];
                         } & {
                             [key: string]: unknown;

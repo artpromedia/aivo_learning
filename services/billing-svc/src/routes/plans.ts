@@ -54,6 +54,7 @@ import {
   getPriceIdForPlan,
   retrieveStripeSubscription,
   stripeConfigured,
+  annualPriceConfigured,
   stripeUnixToDate,
   StripeNotConfiguredError,
   type CheckoutDiscountArgs,
@@ -356,7 +357,14 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     // pricing page must never advertise a ladder checkout won't grant.
     const householdPolicy = resolveHouseholdPolicy();
     return {
-      plans: PLAN_CATALOG,
+      // P12: annualCheckoutAvailable is read per request from the env, so
+      // setting STRIPE_PRICE_<PLAN>_ANNUAL turns the annual option on with
+      // no code change (getPriceIdForPlanInterval fails closed without it).
+      plans: PLAN_CATALOG.map((p) => ({
+        ...p,
+        annualCheckoutAvailable:
+          p.id === "pro" || p.id === "premium" ? annualPriceConfigured(p.id) : false,
+      })),
       addons: ADDON_CATALOG,
       householdDiscountPolicy: {
         version: householdPolicy.version,
