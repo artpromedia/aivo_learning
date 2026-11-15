@@ -59,6 +59,7 @@ jest.mock("@mobile/components/LearnerPicker", () => ({
 }));
 
 import { LearningProfile } from "@mobile/screens/LearningProfile";
+import { LocaleProvider } from "@mobile/i18n";
 import * as api from "@/lib/api";
 import { getFamilyLearningProfile, acknowledgeProfileRevision } from "@/lib/api/family-learning-profile";
 
@@ -174,4 +175,74 @@ test("a 409 on acknowledge shows the superseded banner", async () => {
   fireEvent.press(screen.getByText("Acknowledge this version"));
   // The superseded notice appears (the banner and the ack line both carry it).
   await waitFor(() => expect(screen.getAllByText(/no longer be acknowledged/).length).toBeGreaterThan(0));
+});
+
+// ── C4: grades are worded through the shared learner-meta grade vocabulary ──
+describe("grade labels (C4)", () => {
+  const placementWith = (targetGrade: string) => [{ ...(view().academicPlacements as Array<Record<string, unknown>>)[0], targetGrade }];
+
+  test("a band header grade reads as a grade range and 'unspecified' reads 'Not set', never raw", async () => {
+    (getFamilyLearningProfile as jest.Mock).mockReturnValue(
+      ok(view({ exactEnrolledGrade: "unspecified", targetCurriculumGrade: "3-5", academicPlacements: placementWith("g68") })),
+    );
+    render(<LearningProfile />);
+    await waitFor(() => expect(screen.getByText("Grades 3–5")).toBeTruthy());
+    expect(screen.getByText("Not set")).toBeTruthy();
+    // The math card's curriculum target ("g68") is worded too.
+    expect(screen.getByText("Grades 6–8")).toBeTruthy();
+    expect(screen.queryByText("unspecified")).toBeNull();
+    expect(screen.queryByText("3-5")).toBeNull();
+    expect(screen.queryByText("g68")).toBeNull();
+  });
+
+  test("bare codes and the stored spelling read as grades, never double-labelled", async () => {
+    (getFamilyLearningProfile as jest.Mock).mockReturnValue(
+      ok(view({ exactEnrolledGrade: "Grade 4", targetCurriculumGrade: "K", academicPlacements: placementWith("4") })),
+    );
+    render(<LearningProfile />);
+    await waitFor(() => expect(screen.getByText("Kindergarten")).toBeTruthy());
+    expect(screen.getAllByText("Grade 4")).toHaveLength(2); // header enrolled + math target
+    expect(screen.queryByText("Grade Grade 4")).toBeNull();
+  });
+
+  test("the offline cached header is worded the same way", async () => {
+    // An unreachable service loads the last-synced projection.
+    (getFamilyLearningProfile as jest.Mock).mockReturnValue(err("FAMILY_PROFILE_UNAVAILABLE"));
+    mockCacheGet.mockResolvedValue({
+      learnerId,
+      cachedAt: Date.parse("2026-08-21T10:00:00.000Z"),
+      projection: {
+        revisionId: "rev-1",
+        profileVersion: 3,
+        exactEnrolledGrade: "unspecified",
+        targetCurriculumGrade: "g35",
+        coverageCount: 1,
+        effectiveAt: "2026-08-20T10:00:00.000Z",
+        guardianReviewStatus: "pending",
+      },
+    } as never);
+    render(<LearningProfile />);
+    await waitFor(() => expect(screen.getByText("Grades 3–5")).toBeTruthy());
+    expect(screen.getByText("Not set")).toBeTruthy();
+    expect(screen.queryByText("unspecified")).toBeNull();
+  });
+
+  test.each(["en", "de", "es", "fr", "hi", "ja", "ko", "pt", "zh", "ar"] as const)(
+    "%s: the band and the sentinel resolve through the catalog",
+    async (locale) => {
+      const web = require(`../../../../web/messages/${locale}.json`);
+      const range = (web.mobile.components.learnerMeta.grade.range as string).replace("{from}", "3").replace("{to}", "5");
+      (getFamilyLearningProfile as jest.Mock).mockReturnValue(
+        ok(view({ exactEnrolledGrade: "unspecified", targetCurriculumGrade: "3-5" })),
+      );
+      render(
+        <LocaleProvider initialLocale={locale}>
+          <LearningProfile />
+        </LocaleProvider>,
+      );
+      await waitFor(() => expect(screen.getByText(range)).toBeTruthy());
+      expect(screen.getAllByText(web.parent.learningProfile.notSet as string).length).toBeGreaterThan(0);
+      expect(screen.queryByText("unspecified")).toBeNull();
+    },
+  );
 });

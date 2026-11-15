@@ -271,17 +271,20 @@ describe("FamilyLearningProfileView — honest labels", () => {
     expect(await gradeFacts({})).toEqual(["Grade 4", "Grade 4"]);
   });
 
+  // C4: the header words grades through the shared learner-meta grade
+  // vocabulary (mobile.components.learnerMeta.grade.*), like every roster.
   it.each([
-    { code: "k", label: "Grade K" },
-    { code: "K", label: "Grade K" },
-    { code: "pk", label: "Grade PK" },
+    { code: "k", label: "Kindergarten" },
+    { code: "K", label: "Kindergarten" },
+    { code: "pk", label: "Pre-K" },
+    { code: "PreK", label: "Pre-K" },
     { code: "tk", label: "Grade TK" },
     { code: " 12 ", label: "Grade 12" },
   ])("labels the bare code '$code' as '$label'", async ({ code, label }) => {
     expect(await gradeFacts({ exactEnrolledGrade: code, targetCurriculumGrade: code })).toEqual([label, label]);
   });
 
-  it.each([{ missing: null }, { missing: "" }, { missing: "   " }])(
+  it.each([{ missing: null }, { missing: "" }, { missing: "   " }, { missing: "unspecified" }, { missing: "Unspecified" }])(
     "shows 'Not set' for a missing grade ($missing), never an empty fact or 'Grade '",
     async ({ missing }) => {
       expect(await gradeFacts({ exactEnrolledGrade: missing, targetCurriculumGrade: missing })).toEqual([
@@ -291,8 +294,19 @@ describe("FamilyLearningProfileView — honest labels", () => {
     },
   );
 
-  it.each(["Grade 7", "3-5", "unspecified", "5th", "123"])(
-    "passes a value that is not a bare grade code ('%s') through unchanged, never double-labelled",
+  it.each([
+    { value: "Grade 7", label: "Grade 7" },
+    { value: "Grade Grade 4", label: "Grade 4" },
+    { value: "3-5", label: "Grades 3\u20135" },
+    { value: "g68", label: "Grades 6\u20138" },
+    { value: "K-2", label: "Grades K\u20132" },
+    { value: "5th", label: "Grade 5" },
+  ])("labels the grade value '$value' as '$label', never raw and never double-labelled", async ({ value, label }) => {
+    expect(await gradeFacts({ exactEnrolledGrade: value, targetCurriculumGrade: value })).toEqual([label, label]);
+  });
+
+  it.each(["123", "Transition"])(
+    "passes a value outside the grade vocabulary ('%s') through as sent, never guessed into a grade",
     async (value) => {
       expect(await gradeFacts({ exactEnrolledGrade: value, targetCurriculumGrade: value })).toEqual([value, value]);
     },
