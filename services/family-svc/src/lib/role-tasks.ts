@@ -123,6 +123,12 @@ function nameOf(ctx: ProducerContext, learnerId: string | null): string | null {
  * database already records it — not a threshold this code invents. The
  * teacher's authorship of the quiz is the scope, so one teacher's queue can
  * never include another's.
+ *
+ * The tenant term is on the QUIZ (the viewer's own), not on the submission:
+ * a submission is stored under the LEARNER's tenant, and a learner the
+ * teacher is linked to may live in another one (owner decision 2026-11-15).
+ * Which learners count is `ids`, the care-team read decision made now, so a
+ * learner whose link was revoked drops out whatever tenant they are in.
  */
 const gradingDue: Producer = async (ctx) => {
   const ids = await accessibleLearners(ctx, GRADEBOOK_READ);
@@ -140,7 +146,7 @@ const gradingDue: Producer = async (ctx) => {
     .where(
       and(
         eq(teacherQuizzes.teacherUserId, ctx.viewerUserId),
-        eq(quizSubmissions.tenantId, ctx.tenantId),
+        eq(teacherQuizzes.tenantId, ctx.tenantId),
         inArray(quizSubmissions.learnerId, ids),
         taskAfter(ctx, quizSubmissions.id, quizSubmissions.submittedAt),
         isNotNull(quizSubmissions.submittedAt),

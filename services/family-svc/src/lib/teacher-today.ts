@@ -201,7 +201,9 @@ function reviewTier(ctx: Ctx, waitingSince: Date): { tier: 1 | 3; reasonKey: Tod
 /**
  * Teacher reviews: ungraded submissions on the teacher's OWN quizzes
  * (the role-task feed's grading_due rule) plus pending adult reviews of
- * domain-item responses for learners in scope.
+ * domain-item responses for learners in scope. As in that rule, the tenant
+ * term is on the quiz: a submission is stored under the learner's tenant,
+ * which is not the teacher's for a learner linked across tenants.
  */
 const teacherReviews: Producer = async (ctx) => {
   const gradebookIds = await scopedLearners(ctx, GRADEBOOK_READ);
@@ -221,7 +223,7 @@ const teacherReviews: Producer = async (ctx) => {
       .where(
         and(
           eq(teacherQuizzes.teacherUserId, ctx.viewerUserId),
-          eq(quizSubmissions.tenantId, ctx.tenantId),
+          eq(teacherQuizzes.tenantId, ctx.tenantId),
           inArray(quizSubmissions.learnerId, gradebookIds),
           isNotNull(quizSubmissions.submittedAt),
           isNull(quizSubmissions.gradedAt),

@@ -472,7 +472,7 @@
         },
         {
           "file": "test/role-tasks.test.ts",
-          "minCases": 21
+          "minCases": 22
         },
         {
           "file": "test/sca-ingestion-parse-jobs.test.ts",
@@ -556,7 +556,7 @@
         },
         {
           "file": "test/teacher-today.test.ts",
-          "minCases": 6
+          "minCases": 7
         },
         {
           "file": "test/team-invite-comms-fail-loud.test.ts",
