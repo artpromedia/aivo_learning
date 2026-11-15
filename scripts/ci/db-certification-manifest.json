@@ -223,6 +223,10 @@
           "minCases": 5
         },
         {
+          "file": "test/curriculum-document-delete.test.ts",
+          "minCases": 5
+        },
+        {
           "file": "test/curriculum-legacy-reconcile.test.ts",
           "minCases": 1
         },

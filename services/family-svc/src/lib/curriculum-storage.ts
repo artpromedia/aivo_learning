@@ -9,10 +9,10 @@
  * configured (same bucket family, `curriculum/` prefix); local dir fallback
  * for dev.
  */
-import { S3Client, PutObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import crypto from "node:crypto";
 import net from "node:net";
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
 import path from "node:path";
 
 const S3_BUCKET = process.env.SYLLABUS_S3_BUCKET || "";
@@ -178,5 +178,31 @@ export async function readCurriculumDocument(key: string): Promise<Buffer | null
     return readFileSync(src);
   } catch {
     return null;
+  }
+}
+
+/**
+ * D13: remove a stored document body by storage key (S3 or local). Only keys
+ * in the `curriculum/` namespace are touched. Resolves true once the object
+ * is gone (an already-missing object counts), false when the store refused.
+ */
+export async function deleteCurriculumDocument(key: string): Promise<boolean> {
+  if (!key.startsWith("curriculum/") || key.includes("..")) return false;
+  if (S3_BUCKET) {
+    try {
+      // S3 DeleteObject is idempotent: a missing key also succeeds.
+      await s3().send(new DeleteObjectCommand({ Bucket: S3_BUCKET, Key: key }));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  const src = path.join(LOCAL_DIR, key);
+  if (!path.resolve(src).startsWith(path.resolve(LOCAL_DIR))) return false;
+  try {
+    rmSync(src, { force: true });
+    return true;
+  } catch {
+    return false;
   }
 }
