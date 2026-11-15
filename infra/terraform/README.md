@@ -17,7 +17,7 @@ tree never touches the zone.
 | Redis | One instance **per environment** (`modules/redis`, Bitnami chart, auth required) | CACHE-001: staging must never share prod Redis (no DB-index sharing). |
 | NATS | One JetStream cluster **per environment** (`modules/nats`, official chart, authorization required) | CACHE-002: per-env broker; durable JetStream file store; the credentialed `NATS_URL` replaces the plaintext URL previously hard-coded in helm values. |
 | Object storage | **Self-hosted MinIO** on the k3s cluster (`modules/minio-server` + per-env `modules/object-storage`), NOT Hetzner Object Storage | The matrix needs Object-Lock/WORM COMPLIANCE (STORE-005), per-data-class SSE-KMS keys held in *our* Vault (STORE-010, DGOV-001), and IaC-manageable per-consumer IAM keys — the managed offering cannot provide all three. |
-| KMS | **MinIO KES backed by Vault** (KV mount `kes/`, AppRole auth). Four key names per env: `aivo-<env>-speech-transcript`, `aivo-<env>-dsar-export`, `aivo-<env>-report`, `aivo-<env>-agent-evidence`. These names ARE the `*_KMS_KEY_ID` env values. Vault **transit** is also mounted with one `aivo-<env>-envelope` key for future app-level envelope encryption — object SSE is KES, consistently. | Single key-custody root (Vault), SSE-KMS enforced as each bucket's default encryption. |
+| KMS | **MinIO KES backed by Vault** (KV mount `kes/`, AppRole auth). Five key names per env: `aivo-<env>-speech-transcript`, `aivo-<env>-dsar-export`, `aivo-<env>-report`, `aivo-<env>-agent-evidence`, `aivo-<env>-curriculum-document`. These names ARE the `*_KMS_KEY_ID` env values. Vault **transit** is also mounted with one `aivo-<env>-envelope` key for future app-level envelope encryption — object SSE is KES, consistently. | Single key-custody root (Vault), SSE-KMS enforced as each bucket's default encryption. |
 | Vault | Deployment = existing `infra/helm/vault/values.yaml` (HA raft, TLS); configuration = `modules/vault-core` (kv-v2 `secret/`, `kes/`, `transit/`, kubernetes auth for ESO, AppRole for KES, per-service policies from `infra/vault/*.hcl`) | One source of truth for the chart values; policies stay reviewable .hcl files. |
 | ESO | `modules/external-secrets`: operator + Stakater reloader + the `k8s-secret-store` ClusterSecretStore applied from `infra/k8s/base/external-secrets/cluster-secret-store.yaml` | Same files `scripts/deploy/install-secrets-infra.sh` uses — either path converges to the same state. |
 | State | Terraform Cloud (`app.terraform.io`, org `artpromedia`), workspaces `aivo-secrets-shared` / `aivo-secrets-staging` / `aivo-secrets-production`. CI authenticates via `TF_TOKEN_app_terraform_io` (= `TF_API_TOKEN` secret), same as infra/cloudflare. PR plans run `init -backend=false` and cannot touch state. | Matches the repo's existing remote-state pattern (CI-005). |
@@ -65,7 +65,7 @@ they are seeded by the operator via `scripts/ops/vault-seed-paths.sh`.
 | `aivo-<env>/platform` | `DATABASE_URL`, `REDIS_URL`, `NATS_URL` | envs/&lt;env&gt; |
 | `aivo-<env>/storage/avatar` | `AVATAR_S3_ACCESS_KEY_ID`, `AVATAR_S3_SECRET_ACCESS_KEY` | object-storage |
 | `aivo-<env>/storage/dgov` | `DGOV_EXPORT_S3_ACCESS_KEY_ID`, `DGOV_EXPORT_S3_SECRET_ACCESS_KEY` | object-storage |
-| `aivo-<env>/storage/app-shared` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (ai-svc transcripts + admin-svc evidence + reports, AWS SDK default chain) | object-storage |
+| `aivo-<env>/storage/app-shared` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (ai-svc transcripts + admin-svc evidence + reports + family-svc/identity-svc curriculum documents, AWS SDK default chain) | object-storage |
 | `aivo-<env>/storage/backup` | `ACCESS_KEY_ID`, `ACCESS_SECRET_KEY` (CNPG barman) | object-storage |
 
 All other `aivo-<env>/*` documents (identity, internal-auth, ai, billing,
@@ -143,6 +143,118 @@ They never go in a tfvars file.
 * Apply: `.github/workflows/infra-deploy.yml` (workflow_dispatch, Environment
   approval gate) with the environment's `KUBECONFIG_B64`, `VAULT_ADDR`,
   `VAULT_TOKEN` and `TF_API_TOKEN` secrets.
+
+## Curriculum document bucket (STORE-012)
+
+family-svc (`lib/curriculum-storage.ts`, `lib/syllabus-storage.ts`) and
+identity-svc (`lib/curriculum-sync-storage.ts`,
+`routes/district-curriculum-library.ts`) store teacher curriculum uploads,
+legacy syllabus uploads and curriculum-sync artifacts in the bucket named by
+`SYLLABUS_S3_BUCKET`. Unset, they write to `<cwd>/../../data/syllabi` —
+`/data/syllabi` in the service image (`WORKDIR /app`), which the chart's
+`readOnlyRootFilesystem: true` refuses, so every upload answered HTTP 500
+(Mobile E2E run 43668927185, alias `curriculum.version_publishable`). The
+bucket follows the reports-svc precedent exactly: a `modules/object-storage`
+bucket (`aivo-<env>-curriculum-documents`, versioned, default SSE-KMS,
+noncurrent versions expire after 90 days), access through the existing
+**app-shared** service account (the SYLLABUS clients fall back to the AWS
+SDK default chain, i.e. `AWS_ACCESS_KEY_ID` from `storage/app-shared`, when
+`SYLLABUS_S3_ACCESS_KEY_ID` is unset), and plain `SYLLABUS_S3_*` env values in
+`infra/helm/aivo-service/values-{staging,production}.yaml`. No Vault field
+and no ExternalSecret remoteRef is added, so nothing can stall a secret sync.
+
+**Rollout order is free.** family-svc's boot contract checks only the
+bucket-name shape (`boot-env.ts`, kind `s3-bucket`, `required: false`) and
+identity-svc's does not read the variable at all; nothing touches S3 at
+boot. A release that carries the values before the bucket exists boots
+normally and answers the upload with the same HTTP 500 as today (now
+`NoSuchBucket` instead of `EROFS`), and reads of a missing object return 404
+as before. Creating the bucket first simply makes the first deploy work.
+
+The pods use the MinIO in namespace `aivo` (`minio.aivo.svc.cluster.local`,
+one static KMS key `aivo-sse-1`), which these terraform roots do not manage
+yet (`envs/*` target `minio.minio.svc.cluster.local`). Steps, per
+environment — staging first, production only after staging is green:
+
+1. **Open an `mc` shell against the live MinIO** (the image the hardening
+   Job pins), and log in with the namespace-`aivo` MinIO root credentials —
+   the same ones its existing `aivo-<env>-*` buckets were made with; type
+   them at the prompt, never on the command line:
+   ```bash
+   kubectl -n aivo run mc-curriculum --rm -it --restart=Never \
+     --image=minio/mc:RELEASE.2024-11-17T19-35-25Z --command -- /bin/sh
+   # inside the pod:
+   read -r MINIO_USER; read -rs MINIO_PASS
+   mc alias set aivo http://minio.aivo.svc.cluster.local:9000 "$MINIO_USER" "$MINIO_PASS"
+   ENV=staging            # production: ENV=prod
+   B=aivo-$ENV-curriculum-documents
+   ```
+2. **Confirm the neighbours exist and this bucket does not:**
+   `mc ls aivo/ | grep "aivo-$ENV-"` (expect `aivo-$ENV-reports` etc., no
+   `aivo-$ENV-curriculum-documents`).
+3. **Create it versioned, encrypted by default, with the lifecycle rule:**
+   ```bash
+   mc mb --with-versioning "aivo/$B"
+   mc encrypt set sse-kms aivo-sse-1 "aivo/$B"
+   mc ilm rule add --noncurrent-expire-days 90 "aivo/$B"
+   ```
+4. **Grant the app-shared account read/write on it.** Find the policy behind
+   the access key the pods receive (`secret/aivo-<env>/storage/app-shared`
+   `AWS_ACCESS_KEY_ID`; read it with `vault kv get -field=AWS_ACCESS_KEY_ID`
+   on the bastion and paste it at the prompt — it is the key id, not the
+   secret):
+   ```bash
+   read -r APP_AK
+   mc admin user svcacct info aivo "$APP_AK"      # note ParentUser and policy
+   mc admin user info aivo <ParentUser>           # note PolicyName
+   mc admin policy info aivo <PolicyName> --policy-file /tmp/app-shared.json
+   ```
+   Add `arn:aws:s3:::aivo-<env>-curriculum-documents` to the `s3:ListBucket`
+   / `s3:GetBucketLocation` statement and
+   `arn:aws:s3:::aivo-<env>-curriculum-documents/*` to the object statement
+   (`s3:GetObject`, `s3:PutObject`, `s3:DeleteObject`), then
+   `mc admin policy create aivo <PolicyName> /tmp/app-shared.json` (replaces
+   the policy in place). If `svcacct info` shows an embedded policy, apply the
+   same file with `mc admin user svcacct edit aivo "$APP_AK" --policy /tmp/app-shared.json`.
+5. **Verify as root:** `mc stat "aivo/$B"` and `mc encrypt info "aivo/$B"`
+   (expect `sse-kms aivo-sse-1`), `mc version info "aivo/$B"` (expect
+   versioning enabled), `mc admin policy info aivo <PolicyName> | grep curriculum-documents`.
+   Leave the shell (the pod is removed).
+6. **Deploy the release that carries the `SYLLABUS_S3_*` values** (the normal
+   Deploy — Staging / Deploy — Production; nothing else changes).
+7. **Verify from a running pod, with the pod's own credentials** (HEAD, put,
+   delete of a probe under `curriculum/_operator-probe/`; prints only
+   status words):
+   ```bash
+   NS=aivo-staging        # production: NS=aivo-prod
+   kubectl -n "$NS" exec deploy/family-svc -- printenv SYLLABUS_S3_BUCKET
+   kubectl -n "$NS" exec deploy/family-svc -- node --input-type=module -e '
+     import { S3Client, HeadBucketCommand, PutObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
+     const c = new S3Client({ region: process.env.SYLLABUS_S3_REGION, endpoint: process.env.SYLLABUS_S3_ENDPOINT, forcePathStyle: true });
+     const Bucket = process.env.SYLLABUS_S3_BUCKET, Key = `curriculum/_operator-probe/${Date.now()}.txt`;
+     await c.send(new HeadBucketCommand({ Bucket })); console.log("head ok");
+     const r = await c.send(new PutObjectCommand({ Bucket, Key, Body: "probe", ContentType: "text/plain" }));
+     console.log("put ok, sse:", r.ServerSideEncryption);
+     await c.send(new DeleteObjectCommand({ Bucket, Key })); console.log("delete ok");'
+   ```
+   Repeat the `printenv` for `deploy/identity-svc`. Expect `head ok`,
+   `put ok, sse: aws:kms`, `delete ok`; `AccessDenied` means step 4 did not
+   take, `NoSuchBucket` means step 3 ran against a different MinIO.
+8. **Staging only:** the next Mobile E2E exact-release lane converges
+   `curriculum.version_publishable`; a failure now prints the server's
+   `message`/`code` (for example `NoSuchBucket` or `AccessDenied`) after the
+   HTTP status.
+
+When `envs/<env>` is applied against the terraform-managed MinIO instead,
+the same bucket comes from `module.object_storage` (`terraform plan` shows
+the bucket, its versioning, `sse_kms["curriculum-documents"]`, the
+`curriculum_documents` lifecycle, the new KES key and a replaced
+`bucket_hardening` Job, whose re-run re-applies the app-shared policy with
+the new bucket). Verify with steps 5 and 7, against that MinIO and with the
+KES key `aivo-<env>-curriculum-document` in place of `aivo-sse-1`.
+`node scripts/ci/check-storage-fallback-config.mjs` fails if either values
+file loses the `SYLLABUS_S3_BUCKET` entry while a helper still falls back
+to a directory under the application.
 
 ## Bootstrap-only manual secrets (justified exceptions)
 

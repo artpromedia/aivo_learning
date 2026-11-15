@@ -10,11 +10,15 @@
 #   speech-buddy-transcripts   ai-svc transcript store, SSE-KMS (STORE-009/010)
 #   dsar-exports               data-governance-svc DSAR artifacts (DGOV-001/002)
 #   reports                    reports-svc rendered report artifacts
+#   curriculum-documents       family-svc teacher curriculum + syllabus uploads
+#                              and identity-svc curriculum-sync artifacts
+#                              (SYLLABUS_S3_*, STORE-012), SSE-KMS
 #   pg-backups                 CloudNativePG barman object store  (STORE-006)
 #
-# KMS (consistent with modules/minio-server): four KES key names per env —
+# KMS (consistent with modules/minio-server): five KES key names per env —
 #   aivo-<env>-speech-transcript, aivo-<env>-dsar-export, aivo-<env>-report,
-#   aivo-<env>-agent-evidence — minted by the hardening Job and set as each
+#   aivo-<env>-agent-evidence, aivo-<env>-curriculum-document — minted by the
+#   hardening Job and set as each
 # bucket's default SSE-KMS key. These names ARE the values services see in
 # SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID / EVIDENCE_S3_KMS_KEY_ID.
 #
@@ -23,7 +27,12 @@
 # bucket. ai-svc and admin-svc use the AWS SDK default chain
 # (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY + AWS_ENDPOINT_URL_S3), so they
 # share ONE "app-shared" service account scoped to the transcript + evidence
-# + reports buckets. Key material is terraform-minted (random_password),
+# + reports + curriculum-documents buckets. family-svc and identity-svc join
+# it for curriculum-documents: their SYLLABUS_S3_* clients pass explicit
+# credentials only when SYLLABUS_S3_ACCESS_KEY_ID is set, and otherwise use
+# the same default chain — so the bucket needs no new Vault field and no new
+# fleet-wide ExternalSecret remoteRef (one that is not yet seeded would stall
+# every service's sync). Key material is terraform-minted (random_password),
 # applied by the hardening Job (mc admin), and written to Vault KV
 # (secret/aivo-<env>/storage/<consumer>) — never to files or outputs.
 # =============================================================================
@@ -41,16 +50,22 @@ locals {
     speech-buddy-transcripts = { object_locking = false }
     dsar-exports             = { object_locking = false }
     reports                  = { object_locking = false }
+    curriculum-documents     = { object_locking = false }
     pg-backups               = { object_locking = false }
   }
 
   bucket_name = { for k, v in local.buckets : k => "${var.env_prefix}-${k}" }
 
+  # Adding a key also changes the hardening script, so the content-named Job
+  # is replaced and re-applies every consumer policy (the policy JSON travels
+  # in the env Secret, not the script — a bucket added to a consumer without
+  # a script change would never reach MinIO IAM).
   kms_keys = {
-    speech-transcript = "${var.env_prefix}-speech-transcript"
-    dsar-export       = "${var.env_prefix}-dsar-export"
-    report            = "${var.env_prefix}-report"
-    agent-evidence    = "${var.env_prefix}-agent-evidence"
+    speech-transcript   = "${var.env_prefix}-speech-transcript"
+    dsar-export         = "${var.env_prefix}-dsar-export"
+    report              = "${var.env_prefix}-report"
+    agent-evidence      = "${var.env_prefix}-agent-evidence"
+    curriculum-document = "${var.env_prefix}-curriculum-document"
   }
 
   # bucket key -> default SSE-KMS key (buckets absent here use SSE-S3 default).
@@ -59,6 +74,7 @@ locals {
     dsar-exports             = local.kms_keys.dsar-export
     reports                  = local.kms_keys.report
     compliance-evidence      = local.kms_keys.agent-evidence
+    curriculum-documents     = local.kms_keys.curriculum-document
   }
 }
 
@@ -177,6 +193,30 @@ resource "aws_s3_bucket_lifecycle_configuration" "reports" {
   depends_on = [aws_s3_bucket_versioning.bucket]
 }
 
+# Teacher uploads are the source of record for parsed curriculum versions
+# (and for the authenticated download route), so current objects never
+# expire; superseded versions go after 90 days, like reports.
+resource "aws_s3_bucket_lifecycle_configuration" "curriculum_documents" {
+  bucket = aws_s3_bucket.bucket["curriculum-documents"].id
+
+  rule {
+    id     = "expire-noncurrent-90d"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 90
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  depends_on = [aws_s3_bucket_versioning.bucket]
+}
+
 resource "aws_s3_bucket_lifecycle_configuration" "pg_backups" {
   bucket = aws_s3_bucket.bucket["pg-backups"].id
 
@@ -205,10 +245,11 @@ locals {
       buckets = ["dsar-exports"]
       fields  = ["DGOV_EXPORT_S3_ACCESS_KEY_ID", "DGOV_EXPORT_S3_SECRET_ACCESS_KEY"]
     }
-    # ai-svc (transcripts) + admin-svc (SOC2 evidence) + reports-svc use the
-    # AWS SDK default credential chain, so they share one account.
+    # ai-svc (transcripts) + admin-svc (SOC2 evidence) + reports-svc +
+    # family-svc / identity-svc (curriculum documents) use the AWS SDK
+    # default credential chain, so they share one account.
     app-shared = {
-      buckets = ["speech-buddy-transcripts", "compliance-evidence", "reports"]
+      buckets = ["speech-buddy-transcripts", "compliance-evidence", "reports", "curriculum-documents"]
       fields  = ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"]
     }
     backup = {
