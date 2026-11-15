@@ -2,6 +2,14 @@
 
 Repository `artpromedia/AIVO-LEARNING-ENTERPRISE-READY`. Written 2026-11-15 by the release integration lead. Updated 2026-11-15 20:20 UTC, at the handoff to another account (see `../CONTINUE.md`).
 
+## 0. Update, 2026-11-15 22:00 UTC
+
+- Main is `21dc22a5e` (the owner's push at 20:34 UTC). Staging runs `f4b777749` and is **not certified**: deploy run 43752834961 failed its baseline write journey twice. Deploy run 43763796026 for `21dc22a5e` started at 21:27 UTC.
+- The cause is on the staging database: baseline finalize fails for every learner because `learner_skill_mastery.created_at` has no default there. Migration `0413_mastery_tables_restore_defaults` repairs it (working branch `claude/dazzling-ride-p3bilg`, commits `115379bb7` and `0a21eb13b`). You chose to migrate staging and then push to main.
+- Production was read: its table has the defaults, so its baseline finalize is not affected by this. Production still needs migrations 0395 to 0413.
+- Your request to check parent onboarding, invitations, assessments and the baseline is done: `work/onboarding-invites-baseline-check.md`. Thirteen defects, one fixed, twelve open.
+- The six studio questions are answered and recorded in `work/studio-led-design.md` section 4.
+
 ## 1. Result
 
 | Item | Value |
