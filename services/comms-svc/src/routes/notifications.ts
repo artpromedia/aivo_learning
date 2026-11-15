@@ -25,6 +25,7 @@ import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.j
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
 import { isSmsConfigured } from "../providers/sms-router.js";
 import { safetyModeratorEmail } from "../lib/safety-moderator.js";
+import { writeSafetyQueueEntry } from "../lib/safety-queue.js";
 import {
   CHANNELS,
   isChannelAllowedForTenant,
@@ -2824,24 +2825,18 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
           // "queued" below.
           let queuedOk = false;
           try {
-            const fs = await import("node:fs/promises");
-            const path = await import("node:path");
-            const dir = process.env.SAFETY_QUEUE_DIR || ".data/safety-queue";
-            await fs.mkdir(dir, { recursive: true });
-            const file = path.join(dir, `${correlationId}.json`);
-            await fs.writeFile(
-              file,
-              JSON.stringify({
-                category,
-                severity,
-                correlationId,
-                ageBand,
-                raisedAt,
-                learnerIdHash,
-                moderator_unpaged: moderatorUnpaged,
-                queued_at: new Date().toISOString(),
-              }),
-            );
+            // X15: the file name is derived from correlationId, never taken
+            // from it verbatim (see lib/safety-queue.ts).
+            const file = await writeSafetyQueueEntry(correlationId, {
+              category,
+              severity,
+              correlationId,
+              ageBand,
+              raisedAt,
+              learnerIdHash,
+              moderator_unpaged: moderatorUnpaged,
+              queued_at: new Date().toISOString(),
+            });
             queuedOk = true;
             logger.error(
               { file, category, correlationId, moderatorUnpaged },

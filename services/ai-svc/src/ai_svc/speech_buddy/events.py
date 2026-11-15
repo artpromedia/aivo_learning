@@ -24,6 +24,7 @@ import json
 import logging
 import os
 import pathlib
+import re
 import uuid
 from datetime import UTC, datetime
 from typing import Any
@@ -76,6 +77,25 @@ def hash_learner_id(learner_id: str) -> str:
 
 def _iso_now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+_PLAIN_CORRELATION_ID = re.compile(r"[A-Za-z0-9_-]{1,128}")
+
+
+def safety_queue_file_name(correlation_id: object) -> str:
+    """Queue file name for a correlation id; never contains a path separator.
+
+    The id is used verbatim only when it is a plain token; anything else
+    (``../x``, an absolute path, an over-long value) gets a SHA-256-derived
+    name, so the write always lands directly in the queue directory. The
+    flag is still queued: a child-safety alert is never dropped for its id.
+    Mirrors comms-svc ``src/lib/safety-queue.ts`` (X15).
+    """
+    cid = str(correlation_id)
+    if _PLAIN_CORRELATION_ID.fullmatch(cid):
+        return f"{cid}.json"
+    digest = hashlib.sha256(cid.encode("utf-8", "surrogatepass")).hexdigest()
+    return f"cid-sha256-{digest}.json"
 
 
 class EventEmitter:
@@ -364,7 +384,7 @@ class EventEmitter:
                 os.environ.get("SPEECH_BUDDY_SAFETY_QUEUE_DIR", ".data/speech-buddy/safety-queue")
             )
             qdir.mkdir(parents=True, exist_ok=True)
-            (qdir / f"{flag.correlation_id}.json").write_text(
+            (qdir / safety_queue_file_name(flag.correlation_id)).write_text(
                 json.dumps(
                     {
                         "category": flag.category,
