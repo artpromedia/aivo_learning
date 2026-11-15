@@ -672,14 +672,25 @@ jobs:
         run: |
           set -euo pipefail
           echo "Shard results: ${RESULTS}"
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave the loop empty and this
+          # fan-in green without having judged a single shard.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
           fail=0
+          seen=0
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" = "success" ]; then
               continue
             fi
             echo "::error title=verify-test failed::${job} => ${result} (see the ${job} jobs)"
             fail=1
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=verify-test failed::no shard results to judge"
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
 
   # verify-build = one runner for every package and service (tsc) plus one
@@ -804,14 +815,25 @@ jobs:
         run: |
           set -euo pipefail
           echo "Build target results: ${RESULTS}"
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave the loop empty and this
+          # fan-in green without having judged a single shard.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
           fail=0
+          seen=0
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" = "success" ]; then
               continue
             fi
             echo "::error title=verify-build failed::${job} => ${result} (see the ${job} jobs)"
             fail=1
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=verify-build failed::no shard results to judge"
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
 
   # ---------------------------------------------------------------------------

@@ -231,6 +231,19 @@ test("verify-test and verify-build are fail-closed fan-ins over every shard, and
     assert.equal(enforce.env.RESULTS, "${{ toJson(needs) }}");
     assert.match(enforce.run, /if \[ "\$\{result\}" = "success" \]/);
     assert.match(enforce.run, /exit 1/);
+    // jq inside `< <(...)` can fail without tripping set -e, leaving the loop
+    // empty and the fan-in green: parse first, and refuse an empty verdict.
+    assert.doesNotMatch(enforce.run, /<\s*<\(/, `${id} must not judge shards through a process substitution`);
+    if (spawnSync("bash", ["-c", "command -v jq"]).status === 0) {
+      const judge = (results) => spawnSync("bash", ["-c", enforce.run], { env: { ...process.env, RESULTS: results }, encoding: "utf8" }).status;
+      const ok = Object.fromEntries(legs.map((leg) => [leg, { result: "success" }]));
+      assert.equal(judge(JSON.stringify(ok)), 0, `${id}: every shard success passes`);
+      for (const bad of ["failure", "cancelled", "skipped"]) {
+        assert.equal(judge(JSON.stringify({ ...ok, [legs.at(-1)]: { result: bad } })), 1, `${id}: a ${bad} shard fails the fan-in`);
+      }
+      assert.equal(judge("{}"), 1, `${id}: no results at all fails the fan-in`);
+      assert.notEqual(judge("not json"), 0, `${id}: unparseable results fail the fan-in`);
+    }
     if (id === "verify-test") assert.equal(enforce.if, "${{ always() }}");
   }
   const unit = runText(JOBS["verify-test"]);
