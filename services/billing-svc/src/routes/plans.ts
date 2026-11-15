@@ -100,13 +100,13 @@ const auditLog = createLogger("billing-svc.plans");
 async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
+    return reply.status(401).send({ error: "Missing authorization header", code: "missing_bearer_token" });
   }
   let user: JWTPayload;
   try {
     user = await verifyJWT(auth.slice(7));
   } catch {
-    return reply.status(401).send({ error: "Invalid token" });
+    return reply.status(401).send({ error: "Invalid token", code: "invalid_token" });
   }
   // ADR 0020 — x-aivo-active-role is a hint, never a grant.
   const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER], {

@@ -52,14 +52,14 @@ const INTERNAL_KEY = internalSenderSecret("INTERNAL_SERVICE_KEY");
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
+    reply.status(401).send({ error: "Missing authorization header", code: "missing_bearer_token" });
     return null;
   }
   let user: JWTPayload;
   try {
     user = await verifyJWT(auth.slice(7));
   } catch {
-    reply.status(401).send({ error: "Invalid token" });
+    reply.status(401).send({ error: "Invalid token", code: "invalid_token" });
     return null;
   }
   // ADR 0020 — x-aivo-active-role is a hint, never a grant.

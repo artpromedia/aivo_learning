@@ -401,12 +401,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -519,12 +527,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -685,12 +701,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -832,12 +856,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -955,12 +987,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -1040,12 +1080,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -1223,12 +1271,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -1405,12 +1461,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -1630,12 +1694,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -1716,12 +1788,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -1837,12 +1917,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -3920,12 +4008,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -3991,12 +4087,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -4114,12 +4218,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -4258,12 +4370,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -4326,12 +4446,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -4447,12 +4575,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -4556,12 +4692,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -4938,12 +5082,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token"
+                      ]
                     }
                   }
                 }
@@ -5077,12 +5229,21 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token",
+                        "step_up_required"
+                      ]
                     }
                   }
                 }
@@ -5349,12 +5510,21 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_bearer_token",
+                        "invalid_token",
+                        "step_up_required"
+                      ]
                     }
                   }
                 }
