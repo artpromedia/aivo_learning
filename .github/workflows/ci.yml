@@ -229,6 +229,16 @@ jobs:
           node scripts/ci/check-learning-svc-lesson-mode.mjs
           node --test scripts/ci/__tests__/check-learning-svc-lesson-mode.test.mjs
 
+      # Deployed pods run with a read-only root filesystem. A storage helper
+      # that falls back to a directory under the application path therefore
+      # needs its bucket (or a writable directory) set in the staging and
+      # production values, or every write answers HTTP 500. Mobile E2E run
+      # 43668927185 stopped on exactly that for the SYLLABUS_S3_* helpers.
+      - name: storage-fallback configuration gate
+        run: |
+          node scripts/ci/check-storage-fallback-config.mjs
+          node --test scripts/ci/__tests__/check-storage-fallback-config.test.mjs
+
       # Onboarding and discovery release ledger (briefs 02 to 04,
       # docs/release/onboarding-discovery-certification.json): the committed
       # ledger must be internally consistent. A path is certified only by
