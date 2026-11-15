@@ -103,9 +103,12 @@ cd services/homework-svc
 
 ## Where it runs in CI
 
-`.github/workflows/ci.yml` → job `verify` → step **"Unit coverage gate (measured
-floor — events, homework-svc)"**, which runs `pnpm coverage:gate` right after the
-existing `Test` step. It does not replace or remove any existing step.
+`.github/workflows/ci.yml` → job `verify-test` (a dependency of the required
+`verify` check) → step **"Unit coverage gate (measured floor — events,
+homework-svc)"**. Since 2026-11-15 the unit suites themselves run in the
+parallel `verify-test-shard` jobs; `verify-test` is their fan-in, builds the
+gated packages' dependencies and runs `pnpm coverage:gate`. It does not replace
+or remove any suite.
 
 ## Files that own this gate
 

@@ -1836,9 +1836,10 @@ describe("candidate-evidence policy names real jobs of the trusted workflows", (
   });
 });
 
-test("the required unit gate demands all four full-web shards before the remaining workspace suites", () => {
+test("the required unit gate demands all four full-web shards and every workspace suite shard", () => {
   const jobs = loadWorkflow(".github/workflows/ci.yml").jobs;
   const web = jobs["verify-web-test"];
+  const shards = jobs["verify-test-shard"];
   const unit = jobs["verify-test"];
   assert.deepEqual(web.strategy.matrix.shard, [1, 2, 3, 4]);
   assert.equal(web.strategy["fail-fast"], false);
@@ -1846,11 +1847,24 @@ test("the required unit gate demands all four full-web shards before the remaini
   assert.equal(web["continue-on-error"], undefined);
   assert.ok(web.steps.every((step) => !step["continue-on-error"]));
   assert.ok(runText(web).includes("pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4"));
-  assert.equal(unit.needs, "verify-web-test");
-  assert.equal(unit.if, undefined);
+  // The non-web suites run in parallel shards (scripts/ci/test-shards.json;
+  // coverage of the map is scripts/ci/__tests__/workspace-shards.test.mjs).
+  assert.equal(shards.strategy["fail-fast"], false);
+  assert.equal(shards.if, undefined);
+  assert.equal(shards["continue-on-error"], undefined);
+  assert.ok(shards.steps.every((step) => !step["continue-on-error"]));
+  assert.ok(runText(shards).includes("pnpm turbo test --continue=dependencies-successful"));
+  // verify-test is the fail-closed fan-in: it runs even when a shard fails
+  // and succeeds only when every web and workspace shard succeeded.
+  assert.deepEqual([...unit.needs].sort(), ["verify-test-shard", "verify-web-test"]);
+  assert.equal(unit.if, "${{ always() }}");
   assert.equal(unit["continue-on-error"], undefined);
-  assert.ok(runText(unit).includes("pnpm turbo test --filter='!@aivo/web'"));
+  assert.ok(unit.steps.every((step) => !step["continue-on-error"]));
   assert.ok(runText(unit).includes("pnpm coverage:gate"));
   assert.ok(runText(unit).includes("pnpm --filter @aivo/web i18n:check"));
+  const enforce = unit.steps.find((step) => step.name === "Enforce every test shard (fail closed)");
+  assert.equal(enforce.if, "${{ always() }}");
+  assert.equal(enforce.env.RESULTS, "${{ toJson(needs) }}");
+  assert.ok(enforce.run.includes('if [ "${result}" = "success" ]'));
   assert.ok(jobs.verify.needs.includes("verify-test"));
 });

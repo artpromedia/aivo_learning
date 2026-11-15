@@ -59,8 +59,10 @@ jobs:
       actions: read
     uses: ./.github/workflows/migrations.yml
 
-  # The green gate is three parallel jobs (static / test / build) fanned into
-  # the required `verify` context below. They were one job until 2026-09-16:
+  # The green gate is three parallel legs (static / test / build) fanned into
+  # the required `verify` context below; test and build are themselves
+  # matrices (verify-web-test + verify-test-shard, verify-build-target) behind
+  # the verify-test / verify-build fan-ins. They were one job until 2026-09-16:
   # the single-job COLD path had grown to 54–55 min (install 2.5 + typecheck
   # 5 + vitest 35 + build 11) and hit the 55-minute ceiling on main (95559dec)
   # and on PRs alike, cancelling `turbo build` mid-way. Raising one ceiling
@@ -444,6 +446,17 @@ jobs:
           node scripts/ci/check-service-workspace-entrypoints.mjs
           node --test scripts/ci/__tests__/check-service-workspace-entrypoints.test.mjs
 
+      # verify-test-shard runs only the packages scripts/ci/test-shards.json
+      # lists: a package with a `test` script left out of it (or put in two
+      # shards, or a name that no longer exists) would silently stop being
+      # tested, or run twice. This fails first, and also pins the shard and
+      # build-target matrices plus their fail-closed fan-ins to the map and
+      # to the workspace's Next.js apps. Pure Node + python3/PyYAML.
+      - name: Test-shard map covers every workspace suite exactly once
+        run: |
+          node scripts/ci/workspace-shards.mjs check
+          node --test scripts/ci/__tests__/workspace-shards.test.mjs
+
       # Release-path scripts whose offline suites no workflow ran: the
       # Android system-image and Maestro CLI installers the device lanes call
       # (mobile-e2e.yml), the secret preflight's required-row /
@@ -507,13 +520,100 @@ jobs:
       - name: Full web unit suite — shard ${{ matrix.shard }}/4
         run: pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
 
-  verify-test:
-    # This required check cannot succeed unless every web shard succeeds.
-    needs: verify-web-test
+  # verify-test = the full web suite (verify-web-test, 4 vitest shards) plus
+  # every other workspace suite (verify-test-shard, one runner per entry of
+  # scripts/ci/test-shards.json), fanned into the verify-test job below. Until
+  # 2026-11-15 the non-web suites were one `turbo test --filter='!@aivo/web'`
+  # on one runner that waited for the web shards: 151 tasks, 327 task-minutes
+  # squeezed onto 4 vCPUs, 1h04m of turbo (job 69 min) starting ~25 min after
+  # the push, and turbo stopped at the first red package so one failure hid
+  # every later one. The contention itself broke suites (a 1.0 s content-pack
+  # test took 5.6 s and tripped vitest's 5 s default). Each shard now runs at
+  # most ~20 measured minutes of suites, in parallel with the web shards.
+  verify-test-shard:
+    name: verify-test-shard (${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # Run the remaining workspace suites without competing with the web suite's
-    # PGlite workers. Coverage and i18n remain mandatory in this same gate.
-    timeout-minutes: 75
+    # ~3 min install + dependency builds, then at most ~20 min of suites as
+    # measured under the old 4-vCPU contention (tutor-svc, the largest
+    # unsplittable suite, measured 26 min there): twice that is 40.
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Must equal the ids in scripts/ci/test-shards.json, in order
+        # (scripts/ci/__tests__/workspace-shards.test.mjs). The packages of
+        # each shard live only in that file.
+        shard:
+          - lesson-shell-1
+          - lesson-shell-2
+          - lesson-shell-3
+          - tutor-svc
+          - learning-svc
+          - admin-svc
+          - apps
+          - integration-svc
+          - assessment-svc
+          - iep-svc
+          - family-svc
+          - identity-svc
+          - billing-comms
+          - misc-1
+          - misc-2
+          - misc-3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      # One lineage per shard: two jobs saving the same key would race and
+      # drop one's outputs.
+      - name: Restore turbo cache
+        uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-test-${{ matrix.shard }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-test-${{ matrix.shard }}-
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      # No DATABASE_URL here, exactly as before the split: the DB-gated
+      # suites skip, and their real-Postgres runs are the db-certification
+      # legs. Every suite runs its own package.json `test` command; a split
+      # shard only appends vitest's `--shard=N/M`. --continue=
+      # dependencies-successful runs every suite even after one fails (a
+      # suite is skipped only when a build it needs failed), so one run
+      # reports every red package; turbo still exits non-zero.
+      - name: Test (workspace suites — shard ${{ matrix.shard }})
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          args_text="$(node scripts/ci/workspace-shards.mjs test-args "${SHARD}")"
+          mapfile -t args <<<"${args_text}"
+          echo "pnpm turbo test --continue=dependencies-successful ${args[*]}"
+          pnpm turbo test --continue=dependencies-successful "${args[@]}"
+
+  # Fail-closed fan-in under the job name the candidate-evidence policy and
+  # the staging deploy's verify-candidate-ci gate require: it cannot succeed
+  # unless all four web shards and every workspace shard concluded success
+  # (always(): a skipped required job would count as passing). It also runs
+  # the two gates that are not package suites.
+  verify-test:
+    needs: [verify-web-test, verify-test-shard]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -532,18 +632,22 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .turbo
-          key: ${{ runner.os }}-turbo-test-${{ github.sha }}
+          key: ${{ runner.os }}-turbo-test-gates-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-turbo-test-
+            ${{ runner.os }}-turbo-test-gates-
 
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
-      - name: Test (vitest — unit, contract, e2e, route)
-        run: pnpm turbo test --filter='!@aivo/web'
+      # The coverage run imports the gated packages' workspace dependencies,
+      # and the i18n check imports @aivo/i18n-contract, through their compiled
+      # dist entries. The single `turbo test` used to leave them built as a
+      # side effect; the fan-in builds exactly those.
+      - name: Build what the coverage and i18n gates import
+        run: pnpm turbo build --filter='@aivo/events^...' --filter='@aivo/homework-svc^...' --filter='@aivo/i18n-contract...'
 
-      # MEASURED unit-coverage gate (ratchet). The unit suites above run with
-      # NO coverage threshold (they pass at 0% coverage). This
+      # MEASURED unit-coverage gate (ratchet). The unit suites (the shards
+      # above) run with NO coverage threshold (they pass at 0% coverage). This
       # step additionally runs the coverage-enabled vitest for the GATED packages
       # and fails the build if coverage regresses below a measured floor pinned in
       # each package's vitest.config.ts. Floors are real numbers measured on
@@ -558,13 +662,63 @@ jobs:
       # drifted from English ships a broken interpolation to that locale. The
       # backlog is cleared, so drift here is a regression, not noise.
       - name: i18n ICU + glossary parity
+        if: ${{ !cancelled() }}
         run: pnpm --filter @aivo/web i18n:check -- --strict
 
-  verify-build:
+      - name: Enforce every test shard (fail closed)
+        if: ${{ always() }}
+        env:
+          RESULTS: ${{ toJson(needs) }}
+        run: |
+          set -euo pipefail
+          echo "Shard results: ${RESULTS}"
+          fail=0
+          while IFS=$'\t' read -r job result; do
+            if [ "${result}" = "success" ]; then
+              continue
+            fi
+            echo "::error title=verify-test failed::${job} => ${result} (see the ${job} jobs)"
+            fail=1
+          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          [ "${fail}" -eq 0 ] || exit 1
+
+  # verify-build = one runner for every package and service (tsc) plus one
+  # per Next.js app, fanned into verify-build below. Until 2026-11-15 it was
+  # one `turbo build --concurrency=2` (91 tasks): everything but @aivo/web
+  # was built by minute 8.6 and the web compile (7.7 min, 283 pages) ran
+  # alone for the remaining 8.5, 17 min when healthy; on 0005a08a7 it did
+  # not finish inside the 45-minute cap and failed `verify`. --concurrency=2
+  # existed because three Next.js builds sharing one 16 GB runner exhausted
+  # it; each app now has a runner to itself.
+  verify-build-target:
+    name: verify-build-target (${{ matrix.target }})
     runs-on: ubuntu-latest
-    # Hosted-runner variance has pushed the cold full-repo build beyond 30 min;
-    # keep a finite cap but leave enough room for the slowest observed runs.
-    timeout-minutes: 45
+    timeout-minutes: ${{ matrix.timeout }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # `target` is "packages" (every workspace package that is not a
+        # Next.js app) or a Next.js app built with its dependencies
+        # (turbo --filter=<app>...); scripts/ci/workspace-shards.mjs build-args
+        # turns it into the turbo filter. The app list must equal the
+        # workspace's Next.js apps (scripts/ci/__tests__/workspace-shards.test.mjs).
+        # Caps: about twice the expected cold duration of that one target.
+        include:
+          - target: packages
+            app-dir: ""
+            timeout: 25
+          - target: "@aivo/web"
+            app-dir: apps/web
+            timeout: 30
+          - target: "@aivo/platform-admin"
+            app-dir: apps/platform-admin
+            timeout: 20
+          - target: "@aivo/help-center"
+            app-dir: apps/help-center
+            timeout: 20
+          - target: "@aivo/shop"
+            app-dir: apps/shop
+            timeout: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -579,47 +733,86 @@ jobs:
           node-version-file: ".nvmrc"
           cache: pnpm
 
+      # One lineage per target (the key carries the target; "@" and "/" are
+      # fine in a cache key).
       - name: Restore turbo cache
         uses: actions/cache@v4
         with:
           path: .turbo
-          key: ${{ runner.os }}-turbo-build-${{ github.sha }}
+          key: ${{ runner.os }}-turbo-build-${{ matrix.target }}-${{ github.sha }}
           restore-keys: |
-            ${{ runner.os }}-turbo-build-
+            ${{ runner.os }}-turbo-build-${{ matrix.target }}-
+
+      # Next's own incremental compile cache (webpack/SWC artifacts). turbo
+      # replays .next only on an exact task-hash hit; on a miss Next reuses
+      # this cache and recompiles only what changed. Keyed to the lockfile
+      # (a dependency bump invalidates it) and the commit.
+      - name: Restore Next.js build cache
+        if: ${{ matrix.app-dir != '' }}
+        uses: actions/cache@v4
+        with:
+          path: ${{ matrix.app-dir }}/.next/cache
+          key: ${{ runner.os }}-nextjs-${{ matrix.target }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-nextjs-${{ matrix.target }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
-      # --concurrency=2: the graph holds three Next.js builds (web,
-      # platform-admin, help-center) that each peak at several GB; when a
-      # shared package (e.g. design-tokens) invalidates the whole cache they
-      # all miss at once, and at turbo's default concurrency they build
-      # simultaneously and exhaust the 16 GB runner (observed: platform-admin
-      # exits 1 in CI while the identical tree builds clean locally). Two
-      # slots keeps at most two heavy builds in flight; cache hits are
-      # near-instant regardless, so warm runs are unaffected and the cold
-      # build stays well inside the job's cap.
       # NODE_OPTIONS: the web Next.js build sits right at Node's default
       # ~2 GB old-space ceiling and OOMs nondeterministically (observed: the
       # identical tree built green one push and died with "Reached heap
       # limit" the next, with only a workflow-timeout change between them).
       # The web compile has since outgrown 4 GB as well (exit 134 on main once
       # the teaching surfaces merged), so the ceiling is 8 GB, the same as the
-      # typecheck step. It is a ceiling, not a reservation: only the web build
-      # approaches it, and it runs after the packages it depends on.
+      # typecheck step. It is a ceiling, not a reservation. At most one
+      # Next.js build runs per runner now, after the packages it depends on,
+      # so the old --concurrency=2 (two heavy builds in flight on one 16 GB
+      # runner) is no longer needed; 4 matches the runner's vCPUs.
       - name: Build (compiles all /api route handlers)
-        run: pnpm turbo build --concurrency=2
         env:
+          TARGET: ${{ matrix.target }}
           NODE_OPTIONS: --max-old-space-size=8192
           # verify-static separately blocks on lint and typecheck. Repeating
           # both in Next's build worker exhausts its heap and stalls this leg.
           NEXT_SKIP_BUILD_CHECKS: "1"
+        run: |
+          set -euo pipefail
+          args_text="$(node scripts/ci/workspace-shards.mjs build-args "${TARGET}")"
+          mapfile -t args <<<"${args_text}"
+          echo "pnpm turbo build --concurrency=4 ${args[*]}"
+          pnpm turbo build --concurrency=4 "${args[@]}"
 
       # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
       # reads the generated spec, and fails if any parent-flow route regresses below the committed
       # response-schema baseline. Blocking — new routes must ship a typed envelope.
       - name: OpenAPI coverage gate (family-svc)
+        if: ${{ matrix.target == 'packages' }}
         run: pnpm --filter @aivo/family-svc run check:openapi-coverage
+
+  # Fail-closed fan-in under the job name the candidate-evidence policy and
+  # the staging deploy's verify-candidate-ci gate require.
+  verify-build:
+    needs: [verify-build-target]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enforce every build target (fail closed)
+        env:
+          RESULTS: ${{ toJson(needs) }}
+        run: |
+          set -euo pipefail
+          echo "Build target results: ${RESULTS}"
+          fail=0
+          while IFS=$'\t' read -r job result; do
+            if [ "${result}" = "success" ]; then
+              continue
+            fi
+            echo "::error title=verify-build failed::${job} => ${result} (see the ${job} jobs)"
+            fail=1
+          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          [ "${fail}" -eq 0 ] || exit 1
 
   # ---------------------------------------------------------------------------
   # P07 — real-Postgres family + IEP + web + learning + integration +

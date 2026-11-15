@@ -11,7 +11,7 @@ changes, this page is wrong until it is re-read.
 
 | workflow | push trigger | what it runs |
 | --- | --- | --- |
-| `ci.yml` | `main`, PRs, `workflow_dispatch` | verify-static, verify-web-test (4 shards), verify-test, verify-build, six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval (non-main pushes only) |
+| `ci.yml` | `main`, PRs, `workflow_dispatch` | verify-static, verify-web-test (4 shards), verify-test-shard (16 shards, `scripts/ci/test-shards.json`), verify-test (fan-in + coverage + i18n), verify-build-target (packages + one per Next.js app), verify-build (fan-in), six `db-certification-*` legs, coverage-matrix, migration-cycle, model-program-integration, model-plane-network-policy, billing-integration, infra-integration, admin-svc-district-certification, real-service-journeys, release-gate, python-validate (5 services + ml), explainer-render-worker-image, agent-eval (non-main pushes only) |
 | `e2e.yml` | `main`, PRs, nightly, `workflow_dispatch` | api-lanes, ui-journeys (21 lanes), learning-loop, lms-passback, ix03-journeys |
 | `e2e-realinfra.yml` | `main`, PRs, nightly, `workflow_dispatch` | Playwright `tests/realinfra`, reports-svc artifact-store test, k6 smoke |
 | `gitleaks.yml` | `main`, PRs | gitleaks (required check `scan`) |
@@ -43,9 +43,30 @@ pnpm turbo test --filter=@aivo/web
 pnpm turbo test --filter='!@aivo/web' && pnpm coverage:gate && pnpm --filter @aivo/web i18n:check
 ```
 
+CI runs that first command as the parallel `verify-test-shard` matrix, one
+runner per entry of `scripts/ci/test-shards.json`; `verify-test` is the
+fail-closed fan-in that then runs the coverage and i18n gates. To run one
+shard exactly as CI does:
+
+```bash
+node scripts/ci/workspace-shards.mjs check   # the shard table; fails if a suite is unmapped
+mapfile -t args < <(node scripts/ci/workspace-shards.mjs test-args tutor-svc)
+pnpm turbo test --continue=dependencies-successful "${args[@]}"
+```
+
+A new package with a `test` script must be added to a shard in
+`scripts/ci/test-shards.json`; `scripts/ci/__tests__/workspace-shards.test.mjs`
+(verify-static) fails until it is.
+
 ```bash
 pnpm turbo build --concurrency=2 && pnpm --filter @aivo/family-svc run check:openapi-coverage
 ```
+
+CI splits that build into `verify-build-target`: `packages` (every workspace
+package that is not a Next.js app, then the OpenAPI gate) and one runner per
+Next.js app (`node scripts/ci/workspace-shards.mjs build-args @aivo/web` prints
+`--filter=@aivo/web...`), each restoring its own `.next/cache`; `verify-build`
+is the fail-closed fan-in.
 
 The verify-static job also runs about thirty `node scripts/ci/check-*.mjs`
 and `node --test scripts/**/__tests__/*.test.mjs` steps plus the named audits
