@@ -411,6 +411,98 @@ test("a parent whose tenant claim is not a UUID is decided on ownership alone: o
   assert.equal(audits[0].tenantId, fam.tenantId);
 });
 
+/** O23: capture family-svc route-log warnings for one test, then restore. */
+async function captureRouteWarnings<T>(fn: (warns: Array<{ obj: any; msg: string }>) => Promise<T>): Promise<T> {
+  const { familyRouteLog } = await import("../src/lib/route-log.js");
+  const original = familyRouteLog.logger;
+  const warns: Array<{ obj: any; msg: string }> = [];
+  const logger: any = {
+    level: "info",
+    fatal: () => {},
+    error: () => {},
+    warn: (obj: any, msg: string) => warns.push({ obj, msg }),
+    info: () => {},
+    debug: () => {},
+    trace: () => {},
+    silent: () => {},
+    child: () => logger,
+  };
+  familyRouteLog.logger = logger;
+  try {
+    return await fn(warns);
+  } finally {
+    familyRouteLog.logger = original;
+  }
+}
+
+async function withRefusalSwitch<T>(value: string | undefined, fn: () => Promise<T>): Promise<T> {
+  const before = process.env.FAMILY_CONSENT_REFUSE_NON_UUID_TENANT;
+  if (value === undefined) delete process.env.FAMILY_CONSENT_REFUSE_NON_UUID_TENANT;
+  else process.env.FAMILY_CONSENT_REFUSE_NON_UUID_TENANT = value;
+  try {
+    return await fn();
+  } finally {
+    if (before === undefined) delete process.env.FAMILY_CONSENT_REFUSE_NON_UUID_TENANT;
+    else process.env.FAMILY_CONSENT_REFUSE_NON_UUID_TENANT = before;
+  }
+}
+
+test("O23 switch off (default): a non-UUID tenant claim is still served, and logged without the claim's value", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await seedFamily(db);
+  for (const value of [undefined, "0", "true"]) {
+    await withRefusalSwitch(value, () =>
+      captureRouteWarnings(async (warns) => {
+        const res = await post(app, await tokenFor({ sub: fam.parentId, role: "PARENT", tenantId: "tenant-demo" }), { learnerId: fam.learnerId, ...GRANT });
+        assert.equal(res.statusCode, 200, `${value}: ${res.body}`);
+        const lines = warns.filter((w) => w.obj?.event === "family_consent_write_non_uuid_tenant_claim");
+        assert.equal(lines.length, 1, `${value}: one structured warning`);
+        assert.equal(lines[0].msg, "consent write arrived with a non-UUID tenant claim");
+        assert.deepEqual(lines[0].obj, {
+          event: "family_consent_write_non_uuid_tenant_claim",
+          route: "POST /api/family/consent",
+          tenantClaimPresent: true,
+          learnerScoped: true,
+          refused: false,
+        });
+        assert.ok(!JSON.stringify(lines[0]).includes("tenant-demo"), "the claim's value is never logged");
+      }),
+    );
+  }
+  // A UUID tenant claim is not logged at all.
+  await captureRouteWarnings(async (warns) => {
+    const res = await post(app, await tokenFor({ sub: fam.parentId, role: "PARENT", tenantId: fam.tenantId }), { learnerId: fam.learnerId, ...GRANT });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal(warns.filter((w) => w.obj?.event === "family_consent_write_non_uuid_tenant_claim").length, 0);
+  });
+});
+
+test("O23 switch on (FAMILY_CONSENT_REFUSE_NON_UUID_TENANT=1): a non-UUID or absent tenant claim is refused with 403 and writes nothing", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await seedFamily(db);
+  await withRefusalSwitch("1", () =>
+    captureRouteWarnings(async (warns) => {
+      const learnerWrite = await post(app, await tokenFor({ sub: fam.parentId, role: "PARENT", tenantId: "tenant-demo" }), { learnerId: fam.learnerId, ...GRANT });
+      assert.equal(learnerWrite.statusCode, 403, learnerWrite.body);
+      assert.equal(learnerWrite.json().code, "tenant_claim_not_uuid");
+      const accountWrite = await post(app, await tokenFor({ sub: fam.parentId, role: "PARENT" }), { ...GRANT });
+      assert.equal(accountWrite.statusCode, 403, accountWrite.body);
+      assert.equal(accountWrite.json().code, "tenant_claim_not_uuid");
+      assert.equal((await rowsByParent(db, fam.parentId)).length, 0, "nothing written or revoked");
+      assert.equal((await consentAudits(db, fam.kidUserId)).length, 0, "nothing audited");
+      const lines = warns.filter((w) => w.obj?.event === "family_consent_write_non_uuid_tenant_claim");
+      assert.equal(lines.length, 2);
+      assert.ok(lines.every((l) => l.obj.refused === true));
+      assert.equal(lines[1].obj.tenantClaimPresent, false);
+      assert.equal(lines[1].obj.learnerScoped, false);
+
+      // A resolved tenant is unaffected by the switch.
+      const owner = await post(app, await tokenFor({ sub: fam.parentId, role: "PARENT", tenantId: fam.tenantId }), { learnerId: fam.learnerId, ...GRANT });
+      assert.equal(owner.statusCode, 200, owner.body);
+    }),
+  );
+});
+
 function runtimeUrl(): string {
   if (process.env.AIVO_RLS_RUNTIME_DATABASE_URL) return process.env.AIVO_RLS_RUNTIME_DATABASE_URL;
   if (DB_CERTIFICATION_REQUIRED) {

@@ -3,6 +3,7 @@ import { and, desc, eq, isNull, or } from "drizzle-orm";
 import { consentRecords, learners } from "@aivo/db";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership, type AuthUser } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /**
  * Parent consent records (mobile + web consent center).
@@ -28,6 +29,36 @@ import { emitFamilyAudit } from "../lib/audit.js";
  * grant, a teacher link and school / district staff are READ relationships —
  * none of them records a guardian's consent here.
  */
+
+/**
+ * O23 (owner accepted the recommended default on 2026-11-15): a consent write
+ * from a caller whose tenant claim is not a UUID (absent, or a placeholder
+ * such as the web BFF's "tenant-demo" for a session whose tenant did not
+ * resolve) is to be refused with 403 — but only after a staging log read
+ * shows no live session sends one. So, in two steps:
+ *
+ *  1. Always: such a write logs one structured warning,
+ *     `event: "family_consent_write_non_uuid_tenant_claim"`, naming the
+ *     route, whether the claim was present at all, whether the write named a
+ *     learner and whether it was refused. The claim's value is never logged.
+ *  2. Switch `FAMILY_CONSENT_REFUSE_NON_UUID_TENANT`: unset or any value
+ *     other than "1" (the default) keeps today's behaviour — the write is
+ *     decided on parent ownership alone, as verifyParentOwnership treats
+ *     that claim everywhere else. "1" refuses it with
+ *     403 `{ code: "tenant_claim_not_uuid" }` before anything is read,
+ *     revoked, written or audited.
+ *
+ * The operator turns the switch on only after reading family-svc's staging
+ * logs for that event over at least 30 consecutive days — the lifetime of a
+ * parent's refresh token (identity-svc `refreshTtlMs`), so every session
+ * that was live when the read began has renewed inside the window — and
+ * finding none.
+ */
+export const NON_UUID_TENANT_CONSENT_EVENT = "family_consent_write_non_uuid_tenant_claim";
+
+export function refuseNonUuidTenantConsent(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.FAMILY_CONSENT_REFUSE_NON_UUID_TENANT === "1";
+}
 
 const CONSENT_VERSION = "1.0";
 
@@ -106,6 +137,22 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       return reply.code(403).send({ error: "Only parents can record consent" });
     }
     const body = (request.body as ConsentBody) || {};
+    if (!isUuid(claims.tenantId)) {
+      const refuse = refuseNonUuidTenantConsent();
+      familyRouteLog.logger.warn(
+        {
+          event: NON_UUID_TENANT_CONSENT_EVENT,
+          route: "POST /api/family/consent",
+          tenantClaimPresent: typeof claims.tenantId === "string" && claims.tenantId.length > 0,
+          learnerScoped: body.learnerId !== undefined && body.learnerId !== null,
+          refused: refuse,
+        },
+        "consent write arrived with a non-UUID tenant claim",
+      );
+      if (refuse) {
+        return reply.code(403).send({ error: "A consent write needs a resolved tenant", code: "tenant_claim_not_uuid" });
+      }
+    }
     const consentType = typeof body.consentType === "string" ? body.consentType.trim() : "";
     if (!consentType) {
       return reply.code(400).send({ error: "consentType required" });
