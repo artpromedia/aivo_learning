@@ -40,6 +40,9 @@
  * Scope:
  *   services/<svc>/src/routes/**.ts         (Fastify / Hono / Express handlers)
  *   apps/web/src/app/api/** /route.ts       (Next.js BFF route handlers)
+ *   apps/{platform-admin,help-center,shop}/src/app/** /route.ts
+ *                                           (their Next.js route handlers; their
+ *                                           exemptions are listed per app)
  *
  * Conventions: see scripts/check-rbac-audit.mjs for the in-repo style this
  * script extends (plain ESM, node-only, deterministic output).
@@ -55,7 +58,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findNextRouteHandlers } from "./release/next-route-handlers.mjs";
+import {
+  findNextRouteHandlers,
+  NEXT_ROUTE_FILE_RE,
+  NEXT_ROUTE_SCAN_ROOTS,
+  nextRouteLocation,
+} from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -320,9 +328,13 @@ const SENSITIVE_PATTERNS = [
 // ---------------------------------------------------------------------------
 // Scope.
 // ---------------------------------------------------------------------------
+// Next route roots: apps/web's BFF and every route.ts of platform-admin,
+// help-center and shop (scripts/release/next-route-handlers.mjs). The other
+// apps' exemptions are listed per app in OTHER_APP_UNAUDITED_ROUTES, never
+// through web's lists.
 const SCAN_ROUTE_ROOTS = [
   { kind: "service-route", root: "services" },
-  { kind: "next-route", root: "apps/web/src/app/api" },
+  ...NEXT_ROUTE_SCAN_ROOTS.map(({ root }) => ({ kind: "next-route", root })),
 ];
 
 const SCAN_EXTS = new Set([".ts"]);
@@ -366,7 +378,7 @@ const EXCLUDE_FILE_SUFFIXES = [
 const SKIP_BY_BASENAME = new Set(["schemas.ts", "types.ts", "index.ts"]);
 
 const SERVICE_ROUTE_RE = /\/services\/[^/]+\/src\/(?:[^/]+\/)*routes\/[^/]+\.ts$/;
-const NEXT_ROUTE_RE = /\/apps\/web\/src\/app\/api\/.+\/route\.ts$/;
+const NEXT_ROUTE_RE = NEXT_ROUTE_FILE_RE;
 const SCRIPTS_DIR_RE = /(^|\/)(?:apps|packages|services)\/[^/]+\/scripts\//;
 const TOP_SCRIPTS_RE = /(^|\/)scripts\/check-[^/]+\.(mjs|ts|js)$/;
 
@@ -518,17 +530,9 @@ function sliceNamedFunctionBody(text, name) {
 
 function extractNextRoutes(text, filePath) {
   const out = [];
-  const slashed = relativize(filePath);
-  const m = /\/apps\/web\/src\/app\/api\/(.+)\/route\.ts$/.exec("/" + slashed);
-  let routePath = "";
-  if (m) {
-    routePath =
-      "/api/" +
-      m[1]
-        .split("/")
-        .map((seg) => seg.replace(/^\[(\.\.\.)?([^\]]+)\]$/, ":$2"))
-        .join("/");
-  }
+  const location = nextRouteLocation(relativize(filePath));
+  const app = location?.app ?? "web";
+  const routePath = location?.routePath ?? "";
   // Every export form the App Router accepts (async and non-async function,
   // const / alias, local and module re-export): scripts/release/
   // next-route-handlers.mjs. The handler slice is the handler's own body,
@@ -536,6 +540,7 @@ function extractNextRoutes(text, filePath) {
   for (const h of findNextRouteHandlers(text, { filePath })) {
     out.push({
       method: h.method.toLowerCase(),
+      app,
       routePath,
       registerStart: h.registerStart,
       registerEnd: h.registerEnd,
@@ -958,9 +963,16 @@ function handlerProxiesToService(handlerSlice) {
 // them visible here for the first time. Recognized only when the file
 // imports buildUpstreamUrl from the BFF registry and the handler calls a
 // same-file function whose body uses it.
-const BFF_REGISTRY_IMPORT_RE = /import\s*\{[^}]*\bbuildUpstreamUrl\b[^}]*\}\s*from\s*["']@\/lib\/services\/registry["']/;
+// apps/platform-admin's console proxy (api/bff/[svc]/[...path]) has the same
+// shape with its own registry module (@/lib/platform-api/service-registry):
+// it forwards only allowlisted (svc, method, path) tuples to the service
+// routes, which own the audit row.
+const BFF_REGISTRY_IMPORT_RE =
+  /import\s*\{[^}]*\bbuildUpstreamUrl\b[^}]*\}\s*from\s*["']@\/lib\/(?:services\/registry|platform-api\/service-registry)["']/;
 function handlerRelaysThroughRegistry(fileText, handlerSlice) {
   if (!BFF_REGISTRY_IMPORT_RE.test(fileText)) return false;
+  // `export const POST = proxy`: the handler slice is the proxy's own body.
+  if (/\bbuildUpstreamUrl\s*\(/.test(handlerSlice)) return true;
   const fnRe = /\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
   let m;
   while ((m = fnRe.exec(fileText)) !== null) {
@@ -975,6 +987,30 @@ function handlerRelaysThroughRegistry(fileText, handlerSlice) {
     if (/\bbuildUpstreamUrl\s*\(/.test(fileText.slice(bodyOpen, bodyClose))) return true;
   }
   return false;
+}
+
+// apps/platform-admin's identity transport: the sign-in and MFA routes
+// forward to identity-svc's internal-key-gated admin doors, through the
+// platform* functions of @/lib/auth/identity or (the resend route) an inline
+// fetch of identity-svc's /api/auth/admin/* path. Those identity-svc routes
+// own the auth audit (completeMfaLogin appends the ADMIN_LOGIN_* and MFA rows)
+// and are scanned by this auditor too: the same transport role viaService
+// plays in apps/web. Recognized only for platform-admin route files.
+const PLATFORM_IDENTITY_IMPORT_RE = /import\s*\{([^}]*)\}\s*from\s*["']@\/lib\/auth\/identity["']/;
+function handlerForwardsToPlatformIdentity(fileText, handlerSlice) {
+  const imports = PLATFORM_IDENTITY_IMPORT_RE.exec(fileText);
+  if (imports) {
+    for (const raw of imports[1].split(",")) {
+      const spec = raw.trim();
+      if (!spec || /^type\s/.test(spec)) continue;
+      const local = spec.split(/\s+as\s+/).pop().trim();
+      if (/^[A-Za-z_$][\w$]*$/.test(local) && new RegExp(`\\b${local.replace(/\$/g, "\\$")}\\s*\\(`).test(handlerSlice)) return true;
+    }
+  }
+  return (
+    /\bprocess\.env\.IDENTITY_SVC_URL\b/.test(handlerSlice) &&
+    /\bfetch\s*\(\s*`[^`]*\/api\/auth\/admin\//.test(handlerSlice)
+  );
 }
 
 function classifySensitive(routePath, method) {
@@ -999,7 +1035,30 @@ function classifySensitive(routePath, method) {
   return null;
 }
 
-function isPublicRoute(routePath) {
+// Routes of the other Next apps that write no audit row of their own, by app
+// and exact URL path, each with its reason. web's ALLOW_ROUTE_SUBSTRINGS
+// never applies to them.
+const OTHER_APP_UNAUDITED_ROUTES = {
+  "platform-admin": {
+    "/api/auth/logout": "clears the host-only platform session cookie and redirects; no record changes (web's /api/auth/logout has the same entry)",
+  },
+  "help-center": {
+    // Anonymous telemetry on a public site, like web's product-analytics:
+    // no actor to attribute, nothing an operator acts on, and an
+    // unauthenticated surface must not be able to append to the audit ledger.
+    "/api/feedback": "anonymous article helpfulness vote (slug and vote only), 30/min/IP",
+    "/api/search/failure": "anonymous no-result search log (query text and locale only), 60/min/IP",
+    // createSupportRequest (apps/help-center/src/lib/support.ts) emits the
+    // request's audit event inside the submit; this scanner follows only
+    // same-file helpers.
+    "/api/support/requests": "audited by createSupportRequest in lib/support.ts",
+    "/api/support/attachments/:id": "removes an anonymous upload no request has claimed; claimed attachments cannot be deleted here. The submit that claims uploads is audited (attachmentCount) and so is every infected rejection",
+  },
+  shop: {},
+};
+
+function isPublicRoute(routePath, app = "web") {
+  if (app !== "web") return Object.prototype.hasOwnProperty.call(OTHER_APP_UNAUDITED_ROUTES[app] ?? {}, routePath);
   for (const p of ALLOW_ROUTE_SUBSTRINGS) {
     if (routePath.includes(p)) return true;
   }
@@ -1045,8 +1104,8 @@ function analyzeFile(file) {
   const fileHelpers = discoverFileHelpers(text);
 
   for (const route of routes) {
-    const { method, routePath, registerSlice, handlerSlice, lineNumber } = route;
-    if (isPublicRoute(routePath)) continue;
+    const { method, app, routePath, registerSlice, handlerSlice, lineNumber } = route;
+    if (isPublicRoute(routePath, app)) continue;
     const isMutating = ["post", "put", "patch", "delete"].includes(method);
     if (!isMutating) continue;
 
@@ -1087,7 +1146,8 @@ function analyzeFile(file) {
       isNext &&
       (handlerCallsService(text, handlerSlice) ||
         handlerProxiesToService(handlerSlice) ||
-        handlerRelaysThroughRegistry(text, handlerSlice));
+        handlerRelaysThroughRegistry(text, handlerSlice) ||
+        (app === "platform-admin" && handlerForwardsToPlatformIdentity(text, handlerSlice)));
     if (directEmit || helperEmit || nextEmit || isBffPassthrough) continue;
 
     const sensitive = classifySensitive(routePath, method);

@@ -12,6 +12,7 @@
  * Scope:
  *   services/<svc>/src/**       — fastify / node service routes
  *   apps/web/src/app/api/**     — Next.js API route handlers (BFF)
+ *   apps/{platform-admin,help-center,shop}/src/app/** /route.ts — their route handlers
  *
  * What we look for:
  *   (A) Module-level `const STORE = new Map()` / `new Set()` / `[]` / `{}` used
@@ -59,7 +60,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { findNextRouteHandlers, nextRouteHandlerMethods } from "./release/next-route-handlers.mjs";
+import {
+  findNextRouteHandlers,
+  NEXT_ROUTE_FILE_RE,
+  NEXT_ROUTE_SCAN_ROOTS,
+  nextRouteHandlerMethods,
+} from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -99,6 +105,10 @@ const SCAN_ROOTS = [
   "services",                     // services/<name>/src/**
   "apps/web/src/app/api",         // Next.js BFF routes
 ];
+
+// The route files (route.ts only) of the other Next apps: platform-admin,
+// help-center and shop (scripts/release/next-route-handlers.mjs).
+const ROUTE_FILE_ROOTS = NEXT_ROUTE_SCAN_ROOTS.filter(({ app }) => app !== "web").map(({ root }) => root);
 
 const SCAN_EXTS = new Set([".ts", ".tsx", ".js", ".mjs"]);
 
@@ -221,6 +231,13 @@ function gatherSourceFiles() {
     const full = path.join(ROOT, sub);
     if (!fs.existsSync(full)) continue;
     out.push(...walk(full));
+  }
+  for (const sub of ROUTE_FILE_ROOTS) {
+    const full = path.join(ROOT, sub);
+    if (!fs.existsSync(full)) continue;
+    for (const f of walk(full)) {
+      if (NEXT_ROUTE_FILE_RE.test("/" + path.relative(ROOT, f).split(path.sep).join("/"))) out.push(f);
+    }
   }
   return out;
 }
