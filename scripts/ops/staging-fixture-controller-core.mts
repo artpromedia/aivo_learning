@@ -1780,14 +1780,25 @@ export function curriculumResolvedIdKey(slot: string, platform: BridgePlatform):
  * and objective 1-1 is a sentence the source excerpt can anchor.
  */
 export function curriculumFixtureSource(title: string): string {
+  // Each unit states its objectives under an "Objectives:" heading. The term
+  // parser's deterministic path (ai-svc term_syllabus_parser, the one that
+  // answers when no model serves, as on staging) reads a bare bullet under a
+  // unit heading as a TOPIC and only reads lines under an objectives heading
+  // as objectives. Without the heading every fixture draft parsed with no
+  // objective 1-1 and the converge failed "curriculum-version.publishable"
+  // (Mobile E2E runs 43722369874 and 43732098961, 2026-11-15).
+  // services/ai-svc/tests/test_e2e_fixture_syllabus_contract.py runs this
+  // exact text through that parser.
   return [
     title,
     "Subject: math  Grade: 3",
     "",
     "Unit 1: Comparing fractions (term 1, 3w)",
+    "Objectives:",
     "  - Compare two fractions with the same denominator on a number line.",
     "  - Explain why a larger denominator names a smaller part of the whole.",
     "Unit 2: Equivalent fractions (term 1, 3w)",
+    "Objectives:",
     "  - Generate simple equivalent fractions using visual models.",
     "",
   ].join("\n");
