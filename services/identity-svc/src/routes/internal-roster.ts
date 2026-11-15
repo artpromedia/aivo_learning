@@ -32,6 +32,15 @@ import {
   internalRosterUsersUpsertSchema,
   internalRosterUsersDeactivateSchema,
 } from "./schemas.js";
+import { createCounter, createLogger } from "@aivo/observability";
+import { describeScimUserWriteFailure } from "../lib/scim-user-write.js";
+
+// Fastify runs with `logger: false` in this service and these routes answer
+// a failed write themselves (500 roster_write_failed), so the service's error
+// handler never sees it. This logger and counter are the only place such a
+// failure is visible to operators.
+const rosterLogger = createLogger("identity-svc.internal-roster");
+const rosterWriteFailed = createCounter("identity_roster_write_failed_total", ["operation", "sqlstate"]);
 
 interface CanonicalUserRecord {
   sourcedId: string;
@@ -134,6 +143,13 @@ async function resolveRosterSchoolId(
  */
 class RosterAuditedWriteFailed extends Error {}
 
+type RosterWriteOperation =
+  | "student_deactivate"
+  | "student_upsert"
+  | "staff_deactivate"
+  | "staff_upsert"
+  | "deactivate";
+
 async function auditedRosterWrite<T>(db: any, write: (tx: any) => Promise<T>): Promise<T> {
   try {
     return await db.transaction(write);
@@ -142,8 +158,17 @@ async function auditedRosterWrite<T>(db: any, write: (tx: any) => Promise<T>): P
   }
 }
 
-function rosterWriteFailure(reply: any, err: unknown) {
+function rosterWriteFailure(reply: any, err: unknown, operation: RosterWriteOperation) {
   if (err instanceof RosterAuditedWriteFailed) {
+    // Reported with shape-checked fields only: a driver error's message quotes
+    // the statement and the roster row (emails, names), so it is never read.
+    const fields = describeScimUserWriteFailure(err.cause);
+    rosterWriteFailed.increment(1, { operation, sqlstate: fields.sqlstate });
+    rosterLogger.error("roster write failed; transaction rolled back", {
+      operation,
+      ...fields,
+      request_id: typeof reply.request?.id === "string" ? reply.request.id : null,
+    });
     return reply.status(500).send({ error: "roster write failed; no change was applied", code: "roster_write_failed" });
   }
   throw err;
@@ -190,7 +215,7 @@ async function upsertStudentRecord(
         return applied;
       });
     } catch (err) {
-      return rosterWriteFailure(reply, err);
+      return rosterWriteFailure(reply, err, "student_deactivate");
     }
     if (!result.ok) {
       return reply.status(result.error.status).send({ error: result.error.message });
@@ -245,7 +270,7 @@ async function upsertStudentRecord(
       return applied;
     });
   } catch (err) {
-    return rosterWriteFailure(reply, err);
+    return rosterWriteFailure(reply, err, "student_upsert");
   }
   if (!result.ok) {
     return reply.status(result.error.status).send({ error: result.error.code });
@@ -314,7 +339,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
             return applied;
           });
         } catch (err) {
-          return rosterWriteFailure(reply, err);
+          return rosterWriteFailure(reply, err, "staff_deactivate");
         }
         if (!result.ok) {
           return reply.status(result.error.status).send({ error: result.error.message });
@@ -351,7 +376,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
           return applied;
         });
       } catch (err) {
-        return rosterWriteFailure(reply, err);
+        return rosterWriteFailure(reply, err, "staff_upsert");
       }
       if (!result.ok) {
         return reply.status(result.error.status).send({ error: result.error.message });
@@ -391,7 +416,7 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
           return applied;
         });
       } catch (err) {
-        return rosterWriteFailure(reply, err);
+        return rosterWriteFailure(reply, err, "deactivate");
       }
       if (!result.ok) {
         return reply.status(result.error.status).send({ error: result.error.message });

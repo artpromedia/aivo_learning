@@ -60,6 +60,20 @@ async function setup() {
   return { app, db, dbm, tenant, post, byExternal, audits, sessionsOf, mkSession, close };
 }
 
+/**
+ * identity_roster_write_failed_total{operation,sqlstate} from the registry
+ * export. Fastify runs with `logger: false` in this service and the route
+ * answers the 500 itself, so this counter (and its log line) is the only
+ * place operators see a rolled-back roster write.
+ */
+async function rosterWriteFailures(operation: string): Promise<number> {
+  const { exportMetrics } = await import("@aivo/observability");
+  return exportMetrics()
+    .split("\n")
+    .filter((l) => l.startsWith("identity_roster_write_failed_total{") && l.includes(`operation="${operation}"`))
+    .reduce((sum, l) => sum + Number(l.slice(l.lastIndexOf(" ") + 1)), 0);
+}
+
 const assertGeneric500 = (res: any) => {
   assert.equal(res.statusCode, 500, res.body);
   assert.equal(/insert into|Failed query|audit_events/i.test(res.body), false, "no query text reaches the caller");
@@ -72,13 +86,16 @@ test("staff upsert: a failed audit append leaves no account; a retry creates it 
     const record = { sourcedId, givenName: "Ada", familyName: "Teach", email: `${sourcedId}@sis.test`, primaryRole: "teacher" };
     const payload = { tenantId: t.tenant.id, provider: "oneroster", record };
 
+    const failuresBefore = await rosterWriteFailures("staff_upsert");
     assertGeneric500(await t.post("/internal/roster/users/upsert", payload, UNAUDITABLE));
     assert.deepEqual(await t.byExternal(sourcedId), [], "no unaudited account");
+    assert.equal(await rosterWriteFailures("staff_upsert"), failuresBefore + 1, "the rolled-back write is reported");
 
     const ok = await t.post("/internal/roster/users/upsert", payload);
     assert.equal(ok.statusCode, 200, ok.body);
     const [row] = await t.byExternal(sourcedId);
     assert.equal(await t.audits(row.id, "ROSTER_USER_CREATED"), 1);
+    assert.equal(await rosterWriteFailures("staff_upsert"), failuresBefore + 1, "a clean write is not counted");
 
     // An update whose audit append fails leaves the account as it was.
     const renamed = { ...payload, record: { ...record, givenName: "Renamed" } };
