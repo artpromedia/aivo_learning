@@ -572,6 +572,7 @@
                 "test/adult-instrument-staff-scope.test.ts": 3,
                 "test/discovery-state-and-roster-stage.test.ts": 5,
                 "test/baseline-finalization-state.test.ts": 10,
+                "test/baseline-response-time.test.ts": 6,
                 "test/baseline-run-authority.test.ts": 8,
                 "test/onboarding-run-projection.test.ts": 5
               }

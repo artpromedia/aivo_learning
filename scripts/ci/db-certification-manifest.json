@@ -1790,7 +1790,8 @@
         ],
         "discovery-run-finalization-state-machine": [
           "test/baseline-finalization-state.test.ts",
-          "test/baseline-one-in-progress.test.ts"
+          "test/baseline-one-in-progress.test.ts",
+          "test/baseline-response-time.test.ts"
         ],
         "discovery-run-authority-attribution-and-consent-gate": [
           "test/baseline-run-authority.test.ts",
@@ -1919,6 +1920,10 @@
         {
           "file": "test/baseline-requirements-api.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/baseline-response-time.test.ts",
+          "minCases": 6
         },
         {
           "file": "test/baseline-run-authority.test.ts",
