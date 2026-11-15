@@ -14,7 +14,7 @@ import { maskEmail } from "@mobile/screens/InviteGate";
 import { statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
 import { acceptInvitation, declineInvitation, resolveInvitationByToken } from "@/lib/api/wire/access";
-import { acceptFailureState, classifyResolvedInvitation, pendingInviteFromResolved } from "@mobile/inviteResolution";
+import { acceptFailureState, classifyResolvedInvitation, compositeFailureState, pendingInviteFromResolved } from "@mobile/inviteResolution";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -168,12 +168,19 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     setBusy(null);
     if (res.status !== "success" || (res.data?.accepted.length ?? 0) === 0) {
       // A 409 means the single-use invitation was already used — the honest
-      // empty state, never the generic error (§02.4).
-      if (statusFromResultEnvelope(res) === 409) {
+      // empty state, never the generic error (§02.4). A typed denial (an
+      // unverified email, another account, no free seat) names its recovery,
+      // as it does on the canonical path above.
+      const failure = res.status === "success" ? "failed" : compositeFailureState(res.error, statusFromResultEnvelope(res));
+      if (failure === "consumed") {
         setConsumed(true);
-        return;
+      } else if (failure === "expired") {
+        setExpired(true);
+      } else if (failure in ACCEPT_DENIAL_BODY) {
+        setAcceptErr(inviteT(ACCEPT_DENIAL_BODY[failure as keyof typeof ACCEPT_DENIAL_BODY]));
+      } else {
+        setAcceptErr(t("acceptFailed"));
       }
-      setAcceptErr(t("acceptFailed"));
       return;
     }
     setAccepted({ role: v.role, learner: { id: v.learnerId, name: displayName({ firstName: nameFor(v.learnerId) }, t("learnerFallback")) } });
@@ -199,7 +206,12 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
     const res = await api.declineInvite(token, { role: v.role, learnerId: v.learnerId });
     setBusy(null);
     if (res.status !== "success") {
-      setAcceptErr(t("declineFailed"));
+      const failure = compositeFailureState(res.error, statusFromResultEnvelope(res));
+      setAcceptErr(
+        failure in ACCEPT_DENIAL_BODY
+          ? inviteT(ACCEPT_DENIAL_BODY[failure as keyof typeof ACCEPT_DENIAL_BODY])
+          : t("declineFailed"),
+      );
       return;
     }
     onCancel();

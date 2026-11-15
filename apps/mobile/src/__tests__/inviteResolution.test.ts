@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { ResolvedInvitation } from "@/lib/api/wire/access";
+import { readFileSync } from "node:fs";
 import {
   acceptFailureState,
   classifyResolvedInvitation,
+  compositeFailureState,
   pendingInviteFromResolved,
 } from "../inviteResolution.ts";
 
@@ -76,4 +78,33 @@ test("classifies canonical accept failure codes", () => {
   assert.equal(acceptFailureState({ code: "policy.denied_email_unverified" }), "verification_required");
   assert.equal(acceptFailureState({ code: "policy.denied_recipient_mismatch" }), "wrong_account");
   assert.equal(acceptFailureState({ code: "policy.denied_seat_limit" }), "seat_limit");
+});
+
+test("a composite accept refused for an unverified email names the verification state", () => {
+  // What the shared transport hands the screen for family-svc's
+  // 403 { error, code: "policy.denied_email_unverified" }.
+  const unverified = {
+    code: "SVC_403",
+    ref: "AIVO-SVC-403",
+    details: { error: "Verify your email address before accepting invitations.", code: "policy.denied_email_unverified", policy: "policy.denied_email_unverified" },
+  };
+  assert.equal(compositeFailureState(unverified, 403), "verification_required");
+  assert.equal(compositeFailureState({ details: { code: "policy.denied_recipient_mismatch" } }, 403), "wrong_account");
+  assert.equal(compositeFailureState({ details: { code: "policy.denied_seat_limit" } }, 409), "seat_limit");
+});
+
+test("a composite failure with no typed code keeps its status meaning", () => {
+  assert.equal(compositeFailureState({ details: { error: "Invite already accepted" } }, 409), "consumed");
+  assert.equal(compositeFailureState({ details: { error: "Access denied" } }, 403), "failed");
+  assert.equal(compositeFailureState(undefined, null), "failed");
+});
+
+test("the accept screen maps composite accept and decline failures through that taxonomy", () => {
+  const screen = readFileSync(new URL("../screens/AcceptInvite.tsx", import.meta.url), "utf8");
+  const acceptPath = screen.slice(screen.indexOf("const res = await api.acceptInvite("), screen.indexOf("const onDeclinePress"));
+  assert.match(acceptPath, /compositeFailureState\(res\.error, statusFromResultEnvelope\(res\)\)/);
+  assert.match(acceptPath, /failure in ACCEPT_DENIAL_BODY[\s\S]*inviteT\(ACCEPT_DENIAL_BODY\[/);
+  const declinePath = screen.slice(screen.indexOf("const res = await api.declineInvite("), screen.indexOf("return (\n    <ScrollView"));
+  assert.match(declinePath, /compositeFailureState\(res\.error, statusFromResultEnvelope\(res\)\)/);
+  assert.match(screen, /verification_required: "verificationBody"/);
 });

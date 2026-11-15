@@ -54,13 +54,27 @@ function statusFromResultError(err?: { code: string; ref?: string }): number | n
   return fromRef ? Number(fromRef[1]) : null;
 }
 
+/**
+ * The service's own denial code for a failed accept/decline. The canonical
+ * accept hands it over as `contractCode`. The composite accept goes through
+ * `viaServiceWrite`, which keeps the Result code as `SVC_<status>` and carries
+ * the response body, its `code` included, in `details`. Reading only the
+ * Result code missed it there: a 403 for an unverified email rendered as a
+ * revoked invitation.
+ */
+function denialCodeFromResultError(err?: { code: string; contractCode?: string; details?: unknown }): string | undefined {
+  if (err?.contractCode) return err.contractCode;
+  const bodyCode = (err?.details as { code?: unknown } | null | undefined)?.code;
+  return typeof bodyCode === "string" ? bodyCode : err?.code;
+}
+
 /** Reason for a failed accept/decline result — offline-aware. */
-function reasonFromResultError(err?: { code: string; ref?: string; contractCode?: string }): InviteReason {
+function reasonFromResultError(err?: { code: string; ref?: string; contractCode?: string; details?: unknown }): InviteReason {
   if (err?.code === "SERVICE_UNREACHABLE" && typeof navigator !== "undefined" && !navigator.onLine) {
     return "offline";
   }
   const status = statusFromResultError(err);
-  const contract = inviteReasonFromPreview(status ?? 0, err?.contractCode ?? err?.code);
+  const contract = inviteReasonFromPreview(status ?? 0, denialCodeFromResultError(err));
   if (["verification_required", "wrong_account", "seat_limit"].includes(contract)) return contract;
   // No decodable status = the service never answered coherently → server_error.
   return status == null ? "server_error" : inviteReasonFromPreview(status);
