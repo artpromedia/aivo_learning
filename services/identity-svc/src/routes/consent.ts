@@ -148,6 +148,12 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       // committed, so a failed append left a revoked consent with no audit
       // row. Now a failed append rolls the revocation back and the request
       // fails; the caller sees no query text.
+      //
+      // A repeat revoke is a no-op that answers as the first did (P1 review):
+      // the first revocation time is evidence, so it is never overwritten,
+      // and the record keeps exactly one CONSENT_REVOKED row. The update only
+      // matches an unrevoked record, so two concurrent revokes cannot both
+      // write.
       const NOT_FOUND = Symbol("consent-not-found");
       let record: any;
       try {
@@ -155,9 +161,18 @@ export async function registerConsentRoutes(app: FastifyInstance) {
           const [updated] = await tx
             .update(consentRecords)
             .set({ revokedAt: new Date() })
-            .where(and(eq(consentRecords.id, id), eq(consentRecords.parentId, user.sub)))
+            .where(
+              and(eq(consentRecords.id, id), eq(consentRecords.parentId, user.sub), isNull(consentRecords.revokedAt)),
+            )
             .returning();
-          if (!updated) return NOT_FOUND;
+          if (!updated) {
+            const [existing] = await tx
+              .select()
+              .from(consentRecords)
+              .where(and(eq(consentRecords.id, id), eq(consentRecords.parentId, user.sub)))
+              .limit(1);
+            return existing ?? NOT_FOUND;
+          }
           await appendAudit(tx, "audit_events", auditEvents, {
             tenantId: user.tenantId || null,
             userId: user.sub,

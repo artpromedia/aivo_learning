@@ -115,3 +115,23 @@ test("another parent's, an unknown and a non-UUID id are 404 and write nothing",
   assert.equal(await w.audits(), 0);
   await w.app.close();
 });
+
+test("a repeat revoke keeps the first revocation time and its one audit row, and answers as the first did (P1 review)", { skip: !db }, async () => {
+  // The route used to overwrite revoked_at on every DELETE and append a
+  // second CONSENT_REVOKED row; the first revocation time is evidence.
+  const w = await world();
+  const first = await w.app.inject({ method: "DELETE", url: `/api/consent/${w.record.id}`, headers: await w.as(w.parent.id) });
+  assert.equal(first.statusCode, 200, first.body);
+  const firstAt = await w.revoked();
+  assert.ok(firstAt);
+  await new Promise((r) => setTimeout(r, 20));
+  const again = await w.app.inject({ method: "DELETE", url: `/api/consent/${w.record.id}`, headers: await w.as(w.parent.id) });
+  assert.equal(again.statusCode, 200, again.body);
+  assert.deepEqual(again.json(), first.json(), "the repeat answers with the first revocation's record");
+  assert.equal((await w.revoked())!.getTime(), firstAt!.getTime(), "revoked_at is not overwritten");
+  assert.equal(await w.audits(), 1, "no second CONSENT_REVOKED row");
+  // Another parent still cannot learn the record exists.
+  const other = await w.app.inject({ method: "DELETE", url: `/api/consent/${w.record.id}`, headers: await w.as(w.other.id) });
+  assert.equal(other.statusCode, 404, other.body);
+  await w.app.close();
+});
