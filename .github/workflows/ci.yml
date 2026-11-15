@@ -535,6 +535,16 @@ jobs:
           node scripts/ci/boot-contract-parity.mjs
           node --test scripts/ci/__tests__/boot-contract-parity.test.mjs
 
+      # SEC-3 / X19: no log call in any services/<svc>/src or apps/<app>/src
+      # tree passes an email value (log the user id, or emailHash:
+      # emailLogHash(email) from @aivo/security), and no staging or
+      # production deploy file sets LOG_LEVEL debug/trace. Audit rows are not
+      # log calls and are not scanned. Pure Node, no network.
+      - name: Log hygiene (no email values in log calls, no debug LOG_LEVEL in deploy files)
+        run: |
+          node scripts/ci/check-log-pii.mjs
+          node --test scripts/ci/__tests__/check-log-pii.test.mjs
+
       # The staging fixture controller's rate-limit recovery, lease transport
       # and readiness verdict, and the Mobile E2E verdict's fail-closed shell
       # (Mobile E2E #588/#595). Until now these suites ran only inside
