@@ -58,6 +58,7 @@ import {
   isExpired,
   leaseOwner as buildLeaseOwner,
   sanitizeLane,
+  type LeaseRecord,
   type LeaseStore,
 } from "./fixture-lease.mts";
 import { canonicalEmail, deriveCollabEmail, deriveCollabPassword } from "../ci/collab-credentials.mjs";
@@ -1458,7 +1459,8 @@ export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Obje
  * own register (it runs only when sign-in fails, before any lease can be
  * tenant-scoped — an account that does not exist has no tenant any lane could
  * hold), and `renew`, which takes no lease; its collaboration rotation checks
- * the run's own live invite.collaboration record instead (S8).
+ * the store's invite.collaboration record instead (S8: its own live record
+ * for a lane-bound run, no other owner's live record for a run with no lane).
  */
 export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly string[]>>> = Object.freeze({
   // Namespace repair, transient reaping and the canonical learners
@@ -2194,6 +2196,22 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    * otherwise another lane may be about to accept one.
    */
   let cleanupHeldCollaboration = false;
+  /**
+   * S8: may this run rotate or revoke the collaboration invitation, given the
+   * store's invite.collaboration record? A run bound to a lane (`--lane`: a
+   * mobile shard, which took the lease in its preflight) needs its OWN live
+   * record. A run with no lane (the web Playwright invitation lease, an
+   * operator's manual renew or the seed converge's failure cleanup) never
+   * holds the lease; it acts only while NO other owner holds a live record —
+   * an unheld pending invitation is no lane's, and every consuming lane mints
+   * its own under its lease before its flow runs.
+   */
+  const laneBound = opts.lane !== undefined && opts.lane !== null && opts.lane !== "";
+  const mayActOnCollaboration = (record: LeaseRecord | null | undefined, clock: Date, tenantId: string | null): boolean => {
+    const live = !!record && !isExpired(record, clock);
+    const ours = live && record!.owner === leaseOwnerId && (tenantId === null || record!.tenantId === tenantId);
+    return laneBound ? ours : !live || ours;
+  };
   // The lease scope: a lane preflight holds only what its shard's flows touch
   // (--lease-resources); the seeding verbs cycle the full contract set.
   if (opts.leaseResources) {
@@ -2341,8 +2359,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // cleanup runs in a fresh process, and only OUR live record counts.
         try {
           const { record } = await deps.leaseStore.read(COLLABORATION_RESOURCE);
-          cleanupHeldCollaboration =
-            !!record && record.owner === leaseOwnerId && !isExpired(record, (opts.now ?? (() => new Date()))());
+          cleanupHeldCollaboration = mayActOnCollaboration(record, (opts.now ?? (() => new Date()))(), null);
         } catch {
           cleanupHeldCollaboration = false; // unreadable: not proven ours, so nothing is revoked
         }
@@ -4098,11 +4115,11 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         // collaboration flow — read from the store, never assumed.
         const { record } = await deps.leaseStore.read(COLLABORATION_RESOURCE);
         const clock = (opts.now ?? (() => new Date()))();
-        const ours =
-          !!record && record.owner === leaseOwnerId && record.tenantId === session.tenantId && !isExpired(record, clock);
-        if (!ours) {
+        if (!mayActOnCollaboration(record, clock, session.tenantId ?? null)) {
           throw new Error(
-            `blocked: renew rotates the collaboration invitation only while lane ${lane} holds the ${COLLABORATION_RESOURCE} lease ` +
+            (laneBound
+              ? `blocked: renew rotates the collaboration invitation only while lane ${lane} holds the ${COLLABORATION_RESOURCE} lease `
+              : `blocked: renew without a lane rotates the collaboration invitation only while no other lane holds the ${COLLABORATION_RESOURCE} lease `) +
               (record && !isExpired(record, clock)
                 ? `(held by ${record.owner})`
                 : "(not held — run this lane's preflight with the collaboration flow's lease scope first)"),

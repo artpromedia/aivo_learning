@@ -6368,6 +6368,39 @@ test("S8: cleanup revokes pending collaboration invitations ONLY when it finds i
   assert.equal((await leaseStore.read("invite.collaboration")).record, null, "and releases the lease");
 });
 
+test("S8: a renew or cleanup with NO lane (the web invitation lease, a manual renew) acts on the collaboration invitation unless ANOTHER lane holds invite.collaboration", async () => {
+  // e2e/utils/invitation-lease.ts runs `renew --platform web` and `cleanup --platform web
+  // --lease-resources invite.collaboration` with FIXTURE_AUTH_TOKEN set (a lease store is
+  // wired) and no --lane; it never acquires the lease. Its rotation and its revoke() must
+  // still work while no mobile shard holds the lease, and must stand down while one does.
+  const COLLAB = ["invite.collaboration_existing_account"];
+  const { api, calls, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const rotations = () => calls.createCollab.length;
+  const web = (verb, extra = {}) => opts(verb, api, { env, leaseStore, platform: "web", namespace: "web-run-1", only: COLLAB, ...extra });
+
+  const before = rotations();
+  const unheld = await runController(...web("renew"));
+  assert.equal(rotations(), before + 1, "an unheld collaboration invitation is rotated for the web lease");
+  assert.equal(entryOf(unheld.manifest, COLLAB[0]).verification.status, "verified", entryOf(unheld.manifest, COLLAB[0]).verification.detail);
+
+  calls.removeInvite.length = 0;
+  const released = await runController(...web("cleanup", { leaseResources: ["invite.collaboration"] }));
+  assert.ok(calls.removeInvite.length > 0, "the web revoke() (cleanup) revokes the pending invitation it leased while no lane holds the lease");
+  assert.match(entryOf(released.manifest, COLLAB[0]).verification.detail, /pending per-run invitations revoked/);
+
+  // A mobile shard takes the lease in its preflight: the lane-less renew and cleanup stand down.
+  await runController(...opts("preflight", api, { env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"], leaseResources: ["invite.collaboration"] }));
+  const afterHeld = rotations();
+  const refused = await runController(...web("renew"));
+  assert.equal(rotations(), afterHeld, "the web renew rotates nothing while a shard holds the lease");
+  assert.match(entryOf(refused.manifest, COLLAB[0]).verification.detail, /blocked: renew without a lane .*\(held by .*#android-shard1\)/);
+  calls.removeInvite.length = 0;
+  await runController(...web("cleanup", { leaseResources: ["invite.collaboration"] }));
+  assert.deepEqual(calls.removeInvite, [], "the web cleanup leaves the shard's pending invitation in place");
+  assert.equal((await leaseStore.read("invite.collaboration")).record?.owner.endsWith("#android-shard1"), true, "and never releases the shard's lease");
+});
+
 test("notification rows are created ONLY by a mutating verb that holds parent.notifications.read-state — every other verb creates nothing", async () => {
   const NOTIFICATION_ONLY = ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"];
   const LEASE = "parent.notifications.read-state";

@@ -416,12 +416,16 @@ invitation only while the store shows THIS lane (`--lane`, the same one its
 preflight used) holding a live `invite.collaboration` record; otherwise it
 fails the alias with `blocked: renew rotates the collaboration invitation only
 while lane … holds the invite.collaboration lease` and revokes nothing. A
-manual `renew` of that alias (the provision workflow's verb input) is refused
-the same way; run `converge`, which cycles the lease, instead. `cleanup`
-revokes pending collaboration invitations only when it finds its own live
-`invite.collaboration` record before releasing; the seed converge's failure
-cleanup (which cycles and releases its leases) therefore leaves another lane's
-pending invitation in place. The identity invitation `renew` mints is
+run with NO `--lane` never holds that lease: the web Playwright invitation
+lease (`e2e/utils/invitation-lease.ts`, `renew`/`cleanup --platform web`), a
+manual `renew` from the provision workflow, and the seed converge's failure
+cleanup. Such a run rotates or revokes only while no OTHER owner holds a live
+`invite.collaboration` record (an unheld pending invitation is no lane's, and
+every consuming shard mints its own under its lease), and otherwise fails the
+renew with `blocked: renew without a lane …` or leaves the invitations in
+place on cleanup. A lane-bound `cleanup` revokes pending collaboration
+invitations only when it finds its own live `invite.collaboration` record
+before releasing, so another lane's pending invitation stays in place. The identity invitation `renew` mints is
 addressed to a fresh derived address each time, so no lane can consume
 another's; it needs no lease.
 
