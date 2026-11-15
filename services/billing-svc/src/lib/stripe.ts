@@ -695,9 +695,19 @@ export async function changeSubscriptionPlan(args: {
  */
 export function getPlanForPriceId(priceId: string | null | undefined): SelfServePlan | null {
   if (!priceId) return null;
-  for (const [plan, envName] of Object.entries(SELF_SERVE_PRICE_ENV)) {
-    if (process.env[envName] && process.env[envName] === priceId) {
-      return plan as SelfServePlan;
+  // Monthly AND annual prices name a plan. The annual Prices
+  // (STRIPE_PRICE_PRO_ANNUAL / STRIPE_PRICE_PREMIUM_ANNUAL) were missing
+  // here: a subscription billed annually resolved its plan from checkout
+  // metadata only, so a portal swap between annual plans left the stored
+  // plan stale, and a subscription with no plan metadata fell through to
+  // the unmapped-price rule (no paid plan, O40). Callers that need the
+  // interval read it from the Stripe price itself (recurring.interval).
+  for (const envByPlan of [SELF_SERVE_PRICE_ENV, ANNUAL_PRICE_ENV]) {
+    for (const [plan, envName] of Object.entries(envByPlan)) {
+      const configured = process.env[envName]?.trim();
+      if (configured && configured === priceId) {
+        return plan as SelfServePlan;
+      }
     }
   }
   return null;
