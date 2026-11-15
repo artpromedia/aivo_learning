@@ -16987,7 +16987,21 @@
       "wrongAccountTitle": "Cette invitation concerne un autre compte",
       "revokedTitle": "Invitation indisponible",
       "revokedBody": "Cette invitation a été révoquée ou n’est plus active. Demandez un nouveau lien à la personne qui vous a invité.",
-      "usedNote": "L’invitation est maintenant utilisée."
+      "usedNote": "L’invitation est maintenant utilisée.",
+      "confirmTitle": "Acceptez votre invitation",
+      "confirmBody": "Vous êtes connecté en tant que <b>{email}</b>. En rejoignant l’équipe d’accompagnement d’un apprenant, vous pourrez partager vos observations et suivre ses progrès.",
+      "confirmWrongAccount": "Cette invitation a été envoyée à <b>{invited}</b>, mais vous êtes connecté en tant que <b>{current}</b>. Vous ne pouvez accepter que les invitations adressées à votre adresse e-mail vérifiée.",
+      "accept": "Accepter l’invitation",
+      "working": "Traitement…",
+      "declineShort": "Refuser",
+      "singleUseNote": "Les invitations sont à usage unique et expirent automatiquement.",
+      "joinedTitle": "Vous faites partie de l’équipe !",
+      "joinedBody": "Votre invitation a été acceptée. Vous pouvez désormais consulter les informations de l’apprenant depuis votre tableau de bord.",
+      "goToDashboard": "Aller au tableau de bord",
+      "declinedNotice": "Nous avons prévenu la personne qui vous a invité. Vous pouvez fermer cette page.",
+      "noneTitle": "Aucune invitation en attente",
+      "noneBody": "Nous n’avons trouvé aucune invitation ouverte pour votre adresse e-mail vérifiée. Elle a peut-être déjà été acceptée ou refusée, ou elle a expiré.",
+      "errorBody": "Nous n’avons pas pu traiter votre invitation. Si vous n’avez pas encore vérifié votre adresse e-mail, faites-le d’abord, puis réessayez."
     },
     "hub": {
       "invalidEmail": "Veuillez saisir une adresse e-mail valide.",
