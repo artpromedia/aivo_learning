@@ -95,7 +95,14 @@ export async function requireBillingSupportReason(
     });
   } catch (err) {
     billingRouteLog.logger.error(
-      { event: "billing.support_read_audit_failed", tenantId: target.tenantId ?? null, err },
+      // Never the error object: a Postgres error's detail can carry the
+      // failing row, and with it the operator-typed reason.
+      {
+        event: "billing.support_read_audit_failed",
+        tenantId: target.tenantId ?? null,
+        errName: err instanceof Error ? err.name : typeof err,
+        errCode: (err as { code?: unknown } | null)?.code ?? null,
+      },
       "support read refused: its audit row could not be written",
     );
     reply.code(503).send({ error: SUPPORT_READ_AUDIT_FAILED_CODE, code: SUPPORT_READ_AUDIT_FAILED_CODE });

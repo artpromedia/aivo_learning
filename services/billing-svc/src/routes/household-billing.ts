@@ -274,6 +274,17 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       if (rejectForgedFields(body, reply)) return;
       const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: the quote reads the household's current totals; a PLATFORM_ADMIN
+      // read of another tenant's household billing states an audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "household_price_preview",
+          learnerId: scope.learner.id,
+          householdId: scope.household.id,
+        }))
+      )
+        return;
 
       const planId = body.planId;
       if (typeof planId !== "string" || !isPlanId(planId) || !isSelfServePlan(planId)) {
@@ -600,6 +611,18 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       if (rejectForgedFields(body, reply)) return;
       const scope = await scopeHouseholdLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: the preview reads the learner's live subscription and amounts; a
+      // PLATFORM_ADMIN read of another tenant's household billing states an
+      // audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "household_cancellation_preview",
+          learnerId: scope.learner.id,
+          householdId: scope.household.id,
+        }))
+      )
+        return;
       const rows = await db
         .select()
         .from(learnerSubscriptions)

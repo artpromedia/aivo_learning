@@ -284,3 +284,46 @@ test("X27: who is a support reader, and how the header is read", () => {
   assert.equal(reasonOf("   "), undefined);
   assert.equal(reasonOf(undefined), undefined);
 });
+
+// Review follow-up: three POST previews that READ a tenant's billing state
+// (the entitlement preview's entitlement rows, and the household price and
+// cancellation previews' current totals) were left out of the X27 gate, so a
+// PLATFORM_ADMIN could read them for another tenant with no reason and no
+// audit row. Before the follow-up each reason-less call below was served.
+test("X27: the entitlement, price and cancellation previews need the reason from a PLATFORM_ADMIN too", { skip: SKIP }, async () => {
+  const t = await seedTenant("previews");
+  const { registerEntitlementPreviewRoutes } = await import("../src/routes/entitlement-preview.js");
+  const { registerHouseholdBillingRoutes } = await import("../src/routes/household-billing.js");
+  const app = Fastify({ logger: false });
+  registerEntitlementPreviewRoutes(app as any, db);
+  registerHouseholdBillingRoutes(app as any, db);
+  await app.ready();
+  try {
+    const authorization = await platformAdmin(randomUUID());
+    const calls = [
+      { url: `/api/billing/admin/tenants/${t.tenantId}/entitlement-preview`, payload: { outcome: "extend", proposed: { extendDays: 30 } }, resource: "entitlement_preview" },
+      { url: `/api/billing/learners/${t.learnerId}/price-preview`, payload: { planId: "pro", billingInterval: "monthly", estimateOnly: true }, resource: "household_price_preview" },
+      { url: `/api/billing/learners/${t.learnerId}/cancellation-preview`, payload: {}, resource: "household_cancellation_preview" },
+    ];
+    for (const c of calls) {
+      const refused = await app.inject({ method: "POST", url: c.url, payload: c.payload, headers: { authorization } });
+      assert.equal(refused.statusCode, 403, `${c.url}: ${refused.body}`);
+      assert.equal(refused.json().code, "admin_requires_reason", c.url);
+    }
+    assert.equal((await supportReadRows(t.tenantId)).length, 0);
+    for (const c of calls) {
+      const served = await app.inject({
+        method: "POST",
+        url: c.url,
+        payload: c.payload,
+        headers: { authorization, "x-support-reason": "Ticket 5150: preview" },
+      });
+      assert.notEqual(served.statusCode, 403, `${c.url}: ${served.body}`);
+      assert.notEqual(served.statusCode, 503, `${c.url}: ${served.body}`);
+    }
+    const rows = await supportReadRows(t.tenantId);
+    assert.deepEqual(rows.map((r: any) => r.details.resource).sort(), calls.map((c) => c.resource).sort());
+  } finally {
+    await app.close();
+  }
+});
