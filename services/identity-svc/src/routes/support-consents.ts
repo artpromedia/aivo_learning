@@ -1,8 +1,12 @@
-import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
-import { hasPlatformCapability, verifyJWT, supportReadRequestAllowed } from "@aivo/security";
+import {
+  hasPlatformCapability,
+  matchesLegacyInternalSecret,
+  verifyJWT,
+  supportReadRequestAllowed,
+} from "@aivo/security";
 import { isMinorLearner } from "../lib/learner-grade.js";
 import {
   assertSupportActorSession,
@@ -17,11 +21,9 @@ const uuid = (s: unknown): s is string =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
     s,
   );
+/** Constant time over SHA-256 digests, so the secret's length is not revealed either. */
 function sameSecret(actual: unknown, expected: string) {
-  if (typeof actual !== "string" || !expected) return false;
-  const a = Buffer.from(actual),
-    b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return matchesLegacyInternalSecret(actual, expected);
 }
 function encodeSeqCursor(after: number, snapshot: number): string {
   return Buffer.from(JSON.stringify({ a: after, s: snapshot }), "utf8").toString("base64url");

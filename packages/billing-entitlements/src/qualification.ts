@@ -179,9 +179,10 @@ export function enrollmentObserverAuthorized(
     !authorization?.startsWith("Bearer ")
   )
     return false;
-  const supplied = Buffer.from(authorization.slice(7));
-  const token = Buffer.from(expected);
-  return supplied.length === token.length && timingSafeEqual(supplied, token);
+  // SHA-256 digests are a fixed length, so the compare is constant time and
+  // does not reveal the configured token's length either.
+  const digest = (value: string) => createHash("sha256").update(value, "utf8").digest();
+  return timingSafeEqual(digest(authorization.slice(7)), digest(expected));
 }
 
 /** Reads only the policy installed on the serving database object; never initializes a diagnostic database. */

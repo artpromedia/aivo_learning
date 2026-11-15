@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "node:crypto";
 import { FastifyRequest, FastifyReply, FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { learners, resolveLearnerAccess, type LearnerRelationship } from "@aivo/db";
@@ -210,10 +209,8 @@ function headerValue(request: FastifyRequest, name: string): string | null {
 
 function serviceTokenMatches(presented: string | null): boolean {
   const expected = expectedInternalServiceToken();
-  if (!expected || !presented) return false;
-  const a = Buffer.from(presented);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  // Constant time over SHA-256 digests, so the secret's length is not revealed either.
+  return matchesLegacyInternalSecret(presented, expected);
 }
 
 /** The named internal caller, when the request carries a valid service token. */

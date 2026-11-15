@@ -16,7 +16,7 @@
  * basis. Without one the record is skipped with a 200 (a 4xx would make
  * HttpRosterWriter abort the whole run and block staff sync) and audited.
  */
-import { timingSafeEqual } from "node:crypto";
+import { matchesLegacyInternalSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import { auditEvents, appendAudit, rosterEntityLinks, users } from "@aivo/db";
@@ -45,10 +45,9 @@ interface CanonicalUserRecord {
   orgSourcedIds?: string[];
 }
 
+/** Constant time over SHA-256 digests, so the secret's length is not revealed either. */
 function bearerMatches(presented: string, expected: string): boolean {
-  const a = Buffer.from(presented);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
+  return matchesLegacyInternalSecret(presented, expected);
 }
 
 /**
