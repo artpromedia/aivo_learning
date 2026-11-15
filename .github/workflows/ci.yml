@@ -364,6 +364,7 @@ jobs:
             scripts/ci/__tests__/verify-candidate-evidence.test.mjs \
             scripts/ci/__tests__/production-mutation-graph.test.mjs \
             scripts/ci/__tests__/migrations-workflow-events.test.mjs \
+            scripts/ci/__tests__/journal-on-main.test.mjs \
             scripts/__tests__/check-branch-protection.test.mjs \
             scripts/ci/__tests__/release-dag-seams.test.mjs \
             scripts/ci/__tests__/select-superseded-mobile-e2e-runs.test.mjs \

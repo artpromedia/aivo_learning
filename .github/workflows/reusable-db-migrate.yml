@@ -50,6 +50,11 @@ on:
         type: boolean
         required: false
         default: false
+      allow_unmerged_journal:
+        description: "Staging only (H7): let migrate / backfill-journal[-heal] run from a ref whose packages/db journal has entries main lacks. Refused for any other environment."
+        type: boolean
+        required: false
+        default: false
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
@@ -90,6 +95,63 @@ jobs:
                 echo "::error title=Forceful schema push refused::'${ACTION}' is not allowed in production. Use versioned migrations."
                 exit 1
               fi
+              ;;
+          esac
+
+      # H7 (second half of D4): a staging migrate or journal backfill from a
+      # ref whose drizzle journal has entries main lacks records those
+      # entries in staging's __drizzle_migrations under the branch's tags;
+      # when main lands different files for the same numbers, staging holds
+      # rows that match no journal entry (H5 / D3). Refused unless the
+      # operator sets allow_unmerged_journal. Production is unchanged: its
+      # changing actions already need the exact-commit candidate-evidence
+      # verdict, and the override is refused there so it cannot loosen it.
+      # Runs before any cluster access.
+      - name: Refuse a staging journal that main lacks (fail closed)
+        if: ${{ !inputs.verify_only && !inputs.verify_pending && contains(fromJSON('["migrate","backfill-journal","backfill-journal-heal"]'), inputs.action) }}
+        env:
+          ACTION: ${{ inputs.action }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          ALLOW_UNMERGED_JOURNAL: ${{ inputs.allow_unmerged_journal }}
+          GH_TOKEN: ${{ github.token }}
+          JOURNAL: packages/db/drizzle/meta/_journal.json
+          MAIN_REF: main
+        run: |
+          set -euo pipefail
+          if [ "${ENVIRONMENT}" != "staging" ]; then
+            if [ "${ALLOW_UNMERGED_JOURNAL}" = "true" ]; then
+              echo "::error title=Override refused::allow_unmerged_journal is staging-only; ${ENVIRONMENT} ${ACTION} keeps its own gates."
+              exit 1
+            fi
+            echo "${ENVIRONMENT}: the main-journal guard is staging-only; nothing to judge."
+            exit 0
+          fi
+          main_journal="$(mktemp)"
+          verdict=0
+          if gh api -H "Accept: application/vnd.github.raw" "repos/${GITHUB_REPOSITORY}/contents/${JOURNAL}?ref=${MAIN_REF}" > "${main_journal}"; then
+            node scripts/ci/check-journal-on-main.mjs --journal "${JOURNAL}" --main-journal "${main_journal}" || verdict=$?
+          else
+            echo "could not read ${JOURNAL} at ${MAIN_REF}"
+            verdict=2
+          fi
+          case "${verdict}" in
+            0)
+              echo "### Main-journal guard: OK — every journal entry of this ref is on ${MAIN_REF}." >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            1|2)
+              what="this ref's journal has entries ${MAIN_REF} lacks"
+              [ "${verdict}" -eq 2 ] && what="the guard could not compare this ref's journal with ${MAIN_REF}"
+              if [ "${ALLOW_UNMERGED_JOURNAL}" = "true" ]; then
+                echo "::warning title=Unmerged journal allowed::${what}; staging ${ACTION} proceeds on the operator's allow_unmerged_journal override."
+                echo "### Main-journal guard: OVERRIDDEN — ${what}; staging ${ACTION} ran on allow_unmerged_journal." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              echo "::error title=Unmerged journal::${what}. Staging ${ACTION} would record entries main does not carry (H7). Merge them to ${MAIN_REF} first, or re-dispatch with allow_unmerged_journal=true."
+              exit 1
+              ;;
+            *)
+              echo "::error title=Main-journal guard::unexpected verdict ${verdict}"
+              exit 1
               ;;
           esac
 
