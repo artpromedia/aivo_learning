@@ -180,6 +180,11 @@ export const tutorSubscriptions = pgTable(
     uniqueIndex("tutor_subs_user_sku_unique")
       .on(table.userId, table.tutorSku)
       .where(sql`${table.status} in ('active', 'grace_period')`),
+    // Migration 0410: the daily add-on grace-expiry job (billing-svc
+    // jobs/addon-grace-expiry.ts) reads only rows still in grace.
+    index("tutor_subs_grace_expiry_idx")
+      .on(table.graceEndsAt)
+      .where(sql`${table.status} = 'grace_period'`),
   ],
 );
 

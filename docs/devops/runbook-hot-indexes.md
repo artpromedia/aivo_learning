@@ -141,6 +141,52 @@ have the same names and are dropped the same way. Each drop holds `ACCESS
 EXCLUSIVE` briefly and does not scan the table. To avoid even that, drop the
 indexes out of band with `DROP INDEX CONCURRENTLY` first.
 
+## Migration 0410: session paging and grace-expiry indexes
+
+`packages/db/drizzle/0410_session_paging_grace_expiry_indexes.sql` adds two
+more indexes (deferred items D1 and D14) under the same locking rules as 0409:
+
+| Index | Table | Key | Serves |
+|---|---|---|---|
+| `lesson_sessions_learner_started_ms_id_idx` | `lesson_sessions` | `learner_id, date_trunc('milliseconds', started_at) DESC, id DESC` | family-svc `GET /api/family/learners/:learnerId/sessions` (cursor paging, `lib/session-page.ts`) |
+| `tutor_subs_grace_expiry_idx` | `tutor_subscriptions` | `grace_ends_at` `WHERE status = 'grace_period'` | billing-svc daily add-on grace expiry (`jobs/addon-grace-expiry.ts`) |
+
+`lesson_sessions.started_at` is `timestamp` without time zone, so
+`date_trunc('milliseconds', started_at)` is `IMMUTABLE` and the index does not
+depend on the session `TimeZone`. The build on `lesson_sessions` takes a
+`SHARE` lock (session writes wait) for the build time; `tutor_subscriptions`
+is small. Pre-create concurrently under the same conditions as 0409 (journal
+recorded through 0409, `migrator tail=1 [0410_session_paging_grace_expiry_indexes]`):
+
+```sql
+CREATE INDEX CONCURRENTLY IF NOT EXISTS lesson_sessions_learner_started_ms_id_idx
+  ON lesson_sessions (learner_id, date_trunc('milliseconds', started_at) DESC, id DESC);
+
+CREATE INDEX CONCURRENTLY IF NOT EXISTS tutor_subs_grace_expiry_idx
+  ON tutor_subscriptions (grace_ends_at) WHERE status = 'grace_period';
+```
+
+then check `indisvalid` for both names as in step 2, and record 0410 with
+`action=backfill-journal`.
+
+Verification:
+
+```sql
+EXPLAIN SELECT * FROM lesson_sessions
+WHERE learner_id = '<learner uuid>'
+ORDER BY date_trunc('milliseconds', started_at) DESC, id DESC LIMIT 20;
+-- expect: Limit -> Index Scan using lesson_sessions_learner_started_ms_id_idx, no Sort node
+```
+
+The partial index is chosen when the planner sees the literal
+`'grace_period'` (a custom plan). Under `plan_cache_mode = force_generic_plan`
+a parameterised `status = $1` cannot prove the index predicate and the job
+scans the table; the default `auto` mode keeps the custom plan whenever the
+generic one costs more, which a scan does.
+
+Rollback: `drizzle/down/0410_session_paging_grace_expiry_indexes.down.sql`
+drops both by name with `DROP INDEX IF EXISTS`.
+
 ## Not part of this migration
 
 The WIP snapshot this was ported from (`origin/worktree-agent-ac964d1d83e4a4ceb`,
