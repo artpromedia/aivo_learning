@@ -210,8 +210,10 @@ mis-verifying it.
 The web BFF database is the drill's second database (P8, owner-accepted
 default of 2026-11-15): the CronJob sets `RECOVERY_WEB_DB=aivo_web`, and the
 drill verifies that database's per-tenant chain by content
-(`verify-audit-chain.mjs --profile aivo_web`) from a start point, for rows
-written at or after it. Rows written before the X20 fix (`053f522e6`, the
+(`verify-audit-chain.mjs --profile aivo_web`) from a start point: every row
+from each tenant's first seq written at or after it (a row's `created_at` is
+the start of the transaction that appended it, so it is not monotonic in
+`seq` and never picks rows on its own). Rows written before the X20 fix (`053f522e6`, the
 per-tenant append lock) may be forked and are never verified, so the start
 point is an operator fact and is not committed. To turn the check on, once
 that fix runs in production:

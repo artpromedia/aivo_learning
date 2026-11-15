@@ -616,12 +616,16 @@ test("aivo_web: shape and export query", () => {
   r = cli(["export-sql", "--profile", "aivo_web", "--verify-from", FROM]);
   assert.equal(r.status, 0, r.stderr);
   const sql = r.stdout.trim();
-  assert.match(sql, /^SELECT json_build_object\(/);
-  assert.ok(sql.includes(`WHERE e.created_at >= '${FROM}'::timestamptz`), "only rows at or after the start point");
+  // The start point picks each tenant's first seq at or after it; every row
+  // from that seq on is read, whatever its created_at (created_at is now() of
+  // the appending transaction and is not monotonic in seq).
+  assert.ok(sql.startsWith(`WITH start AS (SELECT tenant_id, min(seq) AS first_seq FROM audit_events WHERE created_at >= '${FROM}'::timestamptz GROUP BY tenant_id) SELECT json_build_object(`), "the start point selects a per-tenant first seq");
+  assert.ok(sql.includes("FROM audit_events e JOIN start s ON s.tenant_id = e.tenant_id WHERE e.seq >= s.first_seq ORDER BY"), "every row from that seq on");
+  assert.ok(!/WHERE e\.created_at/.test(sql), "rows are never filtered by their own created_at");
   assert.match(sql, /ORDER BY e\.tenant_id COLLATE "C", e\.seq, e\.id COLLATE "C";$/);
   assert.ok(!/'ip'/.test(sql), "ip is stored, not hashed, and not read");
   r = cli(["count-sql", "--profile", "aivo_web", "--verify-from", FROM]);
-  assert.equal(r.stdout.trim(), `SELECT count(*) AS audit_chain_rows FROM audit_events WHERE created_at >= '${FROM}'::timestamptz;`);
+  assert.equal(r.stdout.trim(), `WITH start AS (SELECT tenant_id, min(seq) AS first_seq FROM audit_events WHERE created_at >= '${FROM}'::timestamptz GROUP BY tenant_id) SELECT count(*) AS audit_chain_rows FROM audit_events e JOIN start s ON s.tenant_id = e.tenant_id WHERE e.seq >= s.first_seq;`, "the count uses the export's predicate");
   assert.equal(cli(["count-sql"]).status, 2);
   // The platform profile is unchanged.
   assert.equal(cli(["export-sql"]).stdout.trim(), verifier.EXPORT_SQL);

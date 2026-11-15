@@ -115,8 +115,10 @@
 #     RECOVERY_WEB_DB (e.g. aivo_web) AND RECOVERY_WEB_AUDIT_VERIFY_FROM (an
 #     RFC3339 UTC instant after the X20 fix, 053f522e6, reached production)
 #     the drill also verifies that database's per-tenant audit chain by
-#     content (verify-audit-chain.mjs --profile aivo_web), for rows written
-#     at or after the start point; rows before it are not verified. Without
+#     content (verify-audit-chain.mjs --profile aivo_web), for every row
+#     from each tenant's first seq written at or after the start point
+#     (created_at is not monotonic in seq, so a row is never picked by its
+#     own timestamp); earlier rows are not verified. Without
 #     the start point the web chain is NOT verified and the receipt says so
 #     (checks.webAuditChain.mode = "not-enabled"); without RECOVERY_WEB_DB
 #     nothing changes (checks.webAuditChain = null).

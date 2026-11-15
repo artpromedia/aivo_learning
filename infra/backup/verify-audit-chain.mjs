@@ -588,26 +588,48 @@ export function checkWebShape(columns) {
 }
 
 /**
- * The web row-export query for rows at or after the start point, ordered by
- * chain order (tenant, seq, id). `verifyFrom` is validated before it is
- * embedded, so it can only be an RFC3339 literal.
+ * Each tenant's first chain position at or after the start point. The start
+ * point picks a SEQ per tenant, not a set of rows by timestamp: created_at is
+ * now() of the transaction the append ran in (appendAudit is a savepoint
+ * inside the caller's transaction), so a later seq can carry an EARLIER
+ * created_at than the seq before it. Filtering rows by created_at would drop
+ * such a row at the boundary and report an intact chain as a seq gap and a
+ * broken link; every row from the tenant's first post-start seq on is read.
+ */
+function webStartCte(from) {
+  return (
+    "WITH start AS (SELECT tenant_id, min(seq) AS first_seq FROM audit_events " +
+    `WHERE created_at >= '${from}'::timestamptz GROUP BY tenant_id) `
+  );
+}
+
+/**
+ * The web row-export query for every row from each tenant's first seq at or
+ * after the start point, ordered by chain order (tenant, seq, id).
+ * `verifyFrom` is validated before it is embedded, so it can only be an
+ * RFC3339 literal.
  */
 export function webExportSql(verifyFrom) {
   const from = parseVerifyFrom(verifyFrom);
   return (
+    webStartCte(from) +
     "SELECT json_build_object(" +
     "'tenant_id', e.tenant_id, 'seq', e.seq::text, 'id', e.id, " +
     "'actor_id', e.actor_id, 'actor_role', e.actor_role, 'action', e.action, 'resource', e.resource, " +
     "'subject_id', e.subject_id, 'outcome', e.outcome, 'details', e.details, " +
     "'prev_hash', e.prev_hash, 'hash', e.hash)::text " +
-    `FROM audit_events e WHERE e.created_at >= '${from}'::timestamptz ORDER BY e.tenant_id COLLATE "C", e.seq, e.id COLLATE "C";`
+    "FROM audit_events e JOIN start s ON s.tenant_id = e.tenant_id WHERE e.seq >= s.first_seq " +
+    'ORDER BY e.tenant_id COLLATE "C", e.seq, e.id COLLATE "C";'
   );
 }
 
 /** Row count the web export must carry (same predicate as the export). */
 export function webCountSql(verifyFrom) {
   const from = parseVerifyFrom(verifyFrom);
-  return `SELECT count(*) AS audit_chain_rows FROM audit_events WHERE created_at >= '${from}'::timestamptz;`;
+  return (
+    webStartCte(from) +
+    "SELECT count(*) AS audit_chain_rows FROM audit_events e JOIN start s ON s.tenant_id = e.tenant_id WHERE e.seq >= s.first_seq;"
+  );
 }
 
 export const WEB_CHECKS = Object.freeze([

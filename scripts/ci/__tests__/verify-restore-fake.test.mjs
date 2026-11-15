@@ -1638,7 +1638,7 @@ test("P8: with a start point the web chain is recomputed by content from it; the
     assert.equal(web.tenants, 2);
     assert.equal(web.failures.total, 0);
     assert.match(r.log, /^psql .*-d aivo_web .*-v FETCH_COUNT=2000/m, "the web rows are streamed from the web database");
-    assert.match(r.log, new RegExp(`^psql-sql SELECT json_build_object\\('tenant_id'.* WHERE e\\.created_at >= '${WEB_FROM}'::timestamptz ORDER BY`, "m"));
+    assert.match(r.log, new RegExp(`^psql-sql WITH start AS \\(SELECT tenant_id, min\\(seq\\) AS first_seq FROM audit_events WHERE created_at >= '${WEB_FROM}'::timestamptz GROUP BY tenant_id\\) SELECT json_build_object\\('tenant_id'.* WHERE e\\.seq >= s\\.first_seq ORDER BY`, "m"));
     for (const secret of ["tenant-a", "tenant-b", "actor-", "subject-"]) assert.ok(!r.stderr.includes(secret) && !latestReceipt(base).bytes.toString().includes(secret), secret);
     const v = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", join(base, "receipts", "latest.json"), "--image-digest", GOOD_DIGEST, "--max-age-hours", "1"], { encoding: "utf8" });
     assert.equal(v.status, 0, v.stderr);
