@@ -4738,7 +4738,12 @@
       "seatUsage": "{used} de {capacity} plazas usadas",
       "seatsAllocated": "{count} plazas asignadas",
       "provisionFailure": "Error de creación ({error}).",
-      "provisionAction": "Crear piloto {name}"
+      "provisionAction": "Crear piloto {name}",
+      "supportReasonTitle": "Motivo del acceso",
+      "supportReasonIntro": "Los datos de facturación de esta organización solo se muestran con un motivo de necesidad de conocer. Se registra en el registro de auditoría con esta consulta.",
+      "supportReasonLabel": "Motivo",
+      "supportReasonPlaceholder": "p. ej., ticket de soporte 4821: el distrito pregunta por los límites de plazas",
+      "supportReasonSubmit": "Ver piloto"
     },
     "learners": {
       "loadingAuditedProfile": "Cargando perfil auditado…",

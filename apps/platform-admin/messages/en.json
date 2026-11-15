@@ -4379,7 +4379,12 @@
       "seatUsage": "{used} of {capacity} seats used",
       "seatsAllocated": "{count} seats allocated",
       "provisionFailure": "Provisioning failed ({error}).",
-      "provisionAction": "Provision pilot {name}"
+      "provisionAction": "Provision pilot {name}",
+      "supportReasonTitle": "Reason for access",
+      "supportReasonIntro": "Billing records for this organization are only shown with a need-to-know reason. It is recorded in the audit log with this read.",
+      "supportReasonLabel": "Reason",
+      "supportReasonPlaceholder": "e.g. Support ticket 4821: district asks about seat limits",
+      "supportReasonSubmit": "View pilot"
     },
     "learners": {
       "loadingAuditedProfile": "Loading audited profile…",

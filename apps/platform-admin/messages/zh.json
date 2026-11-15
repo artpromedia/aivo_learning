@@ -4738,7 +4738,12 @@
       "seatUsage": "已使用 {used}／{capacity} 个席位",
       "seatsAllocated": "已分配 {count} 个席位",
       "provisionFailure": "配置失败（{error}）。",
-      "provisionAction": "配置试点 {name}"
+      "provisionAction": "配置试点 {name}",
+      "supportReasonTitle": "访问原因",
+      "supportReasonIntro": "只有提供“须知”原因时才会显示该组织的账单记录。原因会随本次读取记录在审计日志中。",
+      "supportReasonLabel": "原因",
+      "supportReasonPlaceholder": "例如：支持工单 4821：学区询问席位上限",
+      "supportReasonSubmit": "查看试点"
     },
     "learners": {
       "loadingAuditedProfile": "正在加载经审计的档案…",

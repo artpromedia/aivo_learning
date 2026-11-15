@@ -4738,7 +4738,12 @@
       "seatUsage": "{used} places utilisées sur {capacity}",
       "seatsAllocated": "{count} places attribuées",
       "provisionFailure": "Échec de la création ({error}).",
-      "provisionAction": "Créer le pilote {name}"
+      "provisionAction": "Créer le pilote {name}",
+      "supportReasonTitle": "Motif de l’accès",
+      "supportReasonIntro": "Les données de facturation de cette organisation ne s’affichent qu’avec un motif de besoin d’en connaître. Il est enregistré dans le journal d’audit avec cette consultation.",
+      "supportReasonLabel": "Motif",
+      "supportReasonPlaceholder": "p. ex. ticket d’assistance 4821 : le district demande ses limites de places",
+      "supportReasonSubmit": "Voir le pilote"
     },
     "learners": {
       "loadingAuditedProfile": "Chargement du profil audité…",
