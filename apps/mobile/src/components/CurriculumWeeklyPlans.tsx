@@ -850,7 +850,7 @@ function GoalsComposer({
             testID="weekly-plan-composer-photo"
           />
         ) : null}
-        <PlanButton variant="text" label={tc("actions.cancel")} onPress={onCancel} disabled={busy} />
+        <PlanButton variant="text" label={tc("actions.cancel")} onPress={onCancel} disabled={busy} testID="weekly-plan-composer-cancel" />
       </View>
     </Card>
   );
