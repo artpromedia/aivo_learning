@@ -14,7 +14,10 @@
  *   - a date of birth alone selects the grade (`suggested_auto`);
  *   - the age comes from the date, not the grade;
  *   - an identity-svc 4xx passes through, non-retryable; only 5xx or an
- *     unreachable identity-svc is the retryable 503.
+ *     unreachable identity-svc is the retryable 503;
+ *   - a first name longer than the canonical name column is a typed,
+ *     non-retryable 400 before any store (it used to reach identity-svc,
+ *     fail its insert, and come back as the retryable 503 on every retry).
  *
  * "Today" is pinned (Date only) so every expectation is a fixed calendar fact.
  */
@@ -23,6 +26,7 @@ import { and, eq } from "drizzle-orm";
 import { createTestDb, type Db } from "../db/client";
 import * as schema from "../db/schema";
 import type { Actor } from "../core/rbac";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 
 let db: Db;
 let actor: Actor;
@@ -215,6 +219,57 @@ describe("local store (identity-svc not configured)", () => {
     // No date on file: the grade estimate stays the legacy age, the band is not guessed, consent defaults on.
     const noDate = await post({ firstName: "Ivy", grade: "6" });
     expect(noDate.json.data).toMatchObject({ age: 11, ageYears: null, ageBand: null, requiresParentConsent: true, needsDateOfBirth: true });
+  });
+});
+
+describe("first name length", () => {
+  const overLimit = "N".repeat(LEARNER_NAME_MAX_LENGTH + 1);
+  const atLimit = "N".repeat(LEARNER_NAME_MAX_LENGTH);
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+  it("the limit is the width of the canonical name column", () => {
+    expect(LEARNER_NAME_MAX_LENGTH).toBe(255);
+  });
+
+  it("local store: a first name over the limit is a typed, non-retryable 400 and nothing is stored", async () => {
+    delete process.env.IDENTITY_SVC_URL;
+    const res = await post({ firstName: overLimit, dateOfBirth: "2020-03-10" });
+    expect(res.status).toBe(400);
+    expect(res.json.error).toMatchObject({ code: "INVALID_NAME", detail: "too_long", retryable: false, ref: "AIVO-400-INVALID_NAME" });
+    expect(await rowsFor(actor.tenantId)).toHaveLength(0);
+  });
+
+  it("identity-svc store: it is refused before the canonical store, never the retryable 503", async () => {
+    process.env.IDENTITY_SVC_URL = "http://identity.test";
+    // What identity-svc answered for this body before it validated the name.
+    const fetchMock = vi.fn(async () => json(500, { error: "Failed to create learner" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await post({ firstName: overLimit, dateOfBirth: "2020-03-10" });
+    expect(res.status).toBe(400);
+    expect(res.json.error).toMatchObject({ code: "INVALID_NAME", detail: "too_long", retryable: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await rowsFor(actor.tenantId)).toHaveLength(0);
+  });
+
+  it("the length is measured after trimming, and a name exactly at the limit is forwarded", async () => {
+    process.env.IDENTITY_SVC_URL = "http://identity.test";
+    const sent: Array<Record<string, unknown>> = [];
+    vi.stubGlobal("fetch", vi.fn(async (_input: unknown, init?: RequestInit) => {
+      sent.push(JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>);
+      return json(201, { learner: { id: "44444444-4444-4444-8444-444444444444", name: atLimit }, requiresParentConsent: true });
+    }));
+    const res = await post({ firstName: `  ${atLimit}  `, dateOfBirth: "2020-03-10" });
+    expect(res.status).toBe(200);
+    expect(sent).toHaveLength(1);
+    expect(sent[0].name).toBe(atLimit);
+  });
+
+  it("identity-svc's own refusal of a name passes through with its code and detail", async () => {
+    process.env.IDENTITY_SVC_URL = "http://identity.test";
+    vi.stubGlobal("fetch", vi.fn(async () => json(400, { code: "INVALID_NAME", error: "The name can be at most 255 characters.", detail: "too_long", retryable: false })));
+    const res = await post({ firstName: "Ada", dateOfBirth: "2020-03-10" });
+    expect(res.status).toBe(400);
+    expect(res.json.error).toMatchObject({ code: "INVALID_NAME", detail: "too_long", retryable: false });
   });
 });
 

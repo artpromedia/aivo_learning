@@ -20,6 +20,7 @@ import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 import { DobGradeNative, EMPTY_DOB, type SuggestionPlace } from "@mobile/components/onboarding/DobGradeNative";
 import { readDob, type DobFields, type DobProblem } from "@/lib/onboarding/dob";
 import { dobProblemOf } from "@/lib/onboarding/dob-errors";
+import { LEARNER_NAME_MAX_LENGTH } from "@/lib/onboarding/learner-name";
 import { enrolledGradeLevel, exactGradeOf, type ExactGrade } from "@/lib/onboarding/exact-grade";
 
 /**
@@ -175,6 +176,7 @@ export function EditLearner({ tablet }: { tablet?: boolean }) {
               label={t("nameLabel")}
               value={name}
               onChangeText={setName}
+              maxLength={LEARNER_NAME_MAX_LENGTH}
               onBlur={() => setTouched(true)}
               editable={!busy}
               accessibilityLabel={t("nameLabel")}
