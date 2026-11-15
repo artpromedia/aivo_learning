@@ -111,11 +111,31 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
+      # Memory. The runner has 7.9 GB of memory, 3 GB of swap and 2 cores (an
+      # earlier note here said 16 GB; `free -m` on this runner class prints
+      # 7931 MB). The merged teaching model types exceed a 4 GB heap: web's
+      # tsc alone peaked at 5,794,784 kB RSS (measured 2026-11-15 locally,
+      # 159 s on 4 cores, under this 8 GB ceiling), and turbo may run it
+      # beside one other package's tsc, which leaves that one about 1.1 GB.
+      # No CI peak was recorded and no run of this step has lost its runner
+      # (CI run 43684510183: 100 tasks in 7 min 29 s), so the ceiling and the
+      # concurrency stay; the step prints memory before and after and the
+      # peak of its largest process, so the number exists before a lost
+      # runner does. If that peak passes 6,500,000 kB, or the runner is lost
+      # here, run web's typecheck on its own (--concurrency=1 for it).
+      # docs/ci/run-ci-locally.md keeps the per-job table.
       - name: Typecheck (incl. the frozen contract schemas)
-        run: pnpm turbo typecheck --concurrency=2
+        run: |
+          set -euo pipefail
+          free -m
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'typecheck: %e s; its largest process peaked at %M kB' \
+              pnpm turbo typecheck --concurrency=2
+          else
+            pnpm turbo typecheck --concurrency=2
+          fi
+          free -m
         env:
-          # The merged teaching model types exceed a 4 GB heap (~5.3 GB RSS
-          # measured for web alone). Limit parallelism on the 16 GB runner.
           NODE_OPTIONS: --max-old-space-size=8192
 
       - name: Lint
@@ -586,8 +606,20 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
+      # Memory telemetry (7.9 GB, 2-core runner; no peak was recorded for
+      # these shards before): memory before and after and the peak of the
+      # largest process, the same numbers the build legs print.
       - name: Full web unit suite — shard ${{ matrix.shard }}/4
-        run: pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
+        run: |
+          set -euo pipefail
+          free -m
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f "web unit shard ${{ matrix.shard }}/4: %e s; its largest process peaked at %M kB" \
+              pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
+          else
+            pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
+          fi
+          free -m
 
   # verify-test = the full web suite (verify-web-test, 4 vitest shards) plus
   # every other workspace suite (verify-test-shard, one runner per entry of
@@ -889,6 +921,18 @@ jobs:
       # reservation). The step prints memory before and after and the peak of
       # its largest process, so a target that outgrows the runner shows up as
       # a number before it shows up as a lost runner.
+      #
+      # Measured in CI run 43684510183 (largest process; `free -m` showed
+      # about 6,960 MB available before each build): @aivo/web 6,102,896 kB in
+      # 580 s, about 1.0 GiB under what was available (0.86 GB if the GB and
+      # GiB are mixed); @aivo/platform-admin 2,177,444 kB in 60 s; packages
+      # 1,925,696 kB in 428 s; @aivo/help-center 756,556 kB; @aivo/shop
+      # 692,464 kB. The web ceiling must change once the web peak printed
+      # here reaches 6,500,000 kB (less than 0.6 GiB left): measure 4608 and
+      # 4096 (4.8 GB measured cold under 4096; 3072 runs out of heap). If the
+      # build then ends with "JavaScript heap out of memory" the app has
+      # outgrown a 2-core 7.9 GB runner at any ceiling, and the build needs
+      # a larger runner. docs/ci/run-ci-locally.md keeps the per-job table.
       - name: Build (compiles all /api route handlers)
         env:
           TARGET: ${{ matrix.target }}
@@ -2928,6 +2972,17 @@ jobs:
         image: nats:2.10-alpine
         ports:
           - 4222:4222
+      # The production web build's rate limiter requires its shared store and
+      # fails closed without one (apps/web/src/server/core/ratelimit.ts).
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
     env:
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/aivo_journeys
       NATS_URL: nats://127.0.0.1:4222
@@ -2990,17 +3045,75 @@ jobs:
         working-directory: e2e
         run: pnpm exec playwright install --with-deps chromium
 
+      # Memory. These runners have 7.9 GB of memory, 3 GB of swap and 2 cores.
+      # The browser journey below used to boot BOTH Next apps as `next dev`
+      # (4 GB heap each) beside comms-svc, admin-svc, Chromium, Postgres and
+      # NATS. Branch run 43681613449 lost its runner 3 minutes into that step
+      # ("The runner has received a shutdown signal") and the job failed the
+      # same way on main at 24ad140ca. Measured on 2026-11-15 (4 cores, RSS
+      # sampled every 2 s): the web dev server's next-server process alone
+      # reached 8,062,432 kB while compiling the enquiry pages and the BFF,
+      # under its 4 GB heap ceiling, and the kernel killed it mid-journey;
+      # the journey's process tree peaked at 9.3 GB. V8's heap flag does not
+      # bound webpack's dev compile memory (e2e.yml measured the same).
+      # So the web app is built here, with nothing else of the journey
+      # running, under the settings the verify-build-target web leg and the
+      # E2E and k6 builds measured (cache off, 5 GB ceiling: 6,102,896 kB in
+      # CI run 43684510183; 6.25 GB tree peak locally, 347 s on 4 cores), and
+      # the journey runs `next start` on it. Same journey, same pages, same
+      # services, two cases, no skips; measured locally it passed in 46 s
+      # with a 4.24 GB tree peak: production web 1.16 GB, platform-admin's
+      # dev server 1.32 GB, Chromium 0.8 GB, the two services 0.44 GB.
+      # NEXT_DIST_DIR keeps this build apart from any other in the checkout.
+      - name: Build the production web app for the public enquiry browser journey
+        env:
+          NEXT_DIST_DIR: .next-public-enquiry
+          NEXT_BUILD_TARGET: server
+          NEXT_SKIP_BUILD_CHECKS: "1"
+          NEXT_BUILD_CACHE: "off"
+          NODE_OPTIONS: --max-old-space-size=5120
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          set -euo pipefail
+          pnpm --filter @aivo/lesson-shell build
+          echo "runner: $(nproc) cores"
+          free -m
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'web build (public enquiry): %e s; its largest process peaked at %M kB' \
+              pnpm --filter @aivo/web build
+          else
+            pnpm --filter @aivo/web build
+          fi
+          free -m
+
       - name: Public enquiry form → platform lead queue (real browsers and services; no skips)
         working-directory: e2e
         env:
           E2E_PUBLIC_ENQUIRY_DATABASE_URL: ${{ env.DATABASE_URL }}
+          E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR: .next-public-enquiry
+          E2E_PUBLIC_ENQUIRY_REDIS_URL: redis://127.0.0.1:6379
           JOURNEY_RESULTS_FILE: ${{ runner.temp }}/journeys/public-enquiry-browser.report.json
           PLAYWRIGHT_OUTPUT_DIR: ${{ runner.temp }}/journeys/public-enquiry-browser-traces
+        # Telemetry: memory before and after, the peak of the largest process
+        # the run reaped, and a sample every 15 s while it runs, so a runner
+        # lost mid-step still leaves its last numbers in the log.
         run: |
+          free -m
+          ( while sleep 15; do
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+            done ) &
+          sampler=$!
           set +e
-          pnpm run test:public-enquiry
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' \
+              pnpm run test:public-enquiry
+          else
+            pnpm run test:public-enquiry
+          fi
           runner_exit=$?
+          kill "${sampler}" 2>/dev/null
           set -e
+          free -m
           node ../scripts/ci/assert-journeys-ran.mjs "${JOURNEY_RESULTS_FILE}" \
             --min 2 --runner-exit "${runner_exit}" \
             --summary-out "${RUNNER_TEMP}/journeys/public-enquiry-browser.summary.json"

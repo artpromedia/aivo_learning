@@ -520,6 +520,52 @@ test("ci.yml verify-build-target builds every package once and each Next.js app 
   assert.match(next.with.key, /hashFiles\('pnpm-lock\.yaml'\).*github\.sha/);
 });
 
+// The public enquiry browser journey used to boot apps/web as `next dev`,
+// whose server reached 8,062,432 kB on its own (measured 2026-11-15) on a
+// 7.9 GB runner; CI run 43681613449 lost its runner in that step. The web
+// app is now built first, under the web build's measured settings, and the
+// journey runs `next start` on that build.
+test("ci.yml real-service-journeys builds the web app for the browser journey under the web build's memory contract", () => {
+  const job = JOBS["real-service-journeys"];
+  assert.ok(job, "real-service-journeys job missing");
+  const names = job.steps.map((s) => s.name);
+  const build = job.steps.find((s) => s.name === "Build the production web app for the public enquiry browser journey");
+  const journey = job.steps.find((s) => s.name === "Public enquiry form → platform lead queue (real browsers and services; no skips)");
+  assert.ok(build, "the job builds the web app before the browser journey");
+  assert.ok(journey, "the browser journey step is still there");
+  assert.ok(names.indexOf(build.name) < names.indexOf(journey.name), "the build runs before the journey, never beside it");
+  // The same contract as verify-build-target's web leg.
+  const heap = /^--max-old-space-size=(\d+)$/.exec(build.env.NODE_OPTIONS ?? "");
+  assert.ok(heap, "the build sets a heap ceiling");
+  assert.ok(Number(heap[1]) <= 5120, "the web build's heap ceiling must leave room on a 7.9 GB runner");
+  assert.equal(build.env.NEXT_BUILD_CACHE, "off", "the web build must not keep webpack's on-disk cache in CI");
+  assert.equal(build.env.NEXT_SKIP_BUILD_CHECKS, "1");
+  assert.equal(build.env.NEXT_BUILD_TARGET, "server", "`next start` needs the server build, not the standalone copy");
+  assert.match(build.run, /pnpm --filter @aivo\/web build/);
+  assert.match(build.run, /free -m[\s\S]*largest process peaked at %M kB[\s\S]*free -m/, "the build prints memory before and after and its peak");
+  // The journey runs on that build, never on a dev server.
+  assert.ok(build.env.NEXT_DIST_DIR, "the build names its own dist directory");
+  assert.equal(journey.env.E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR, build.env.NEXT_DIST_DIR, "the journey starts the build this job made");
+  assert.match(journey.env.E2E_PUBLIC_ENQUIRY_REDIS_URL ?? "", /^redis:\/\/127\.0\.0\.1:6379$/);
+  assert.ok(job.services?.redis, "the production rate limiter's store runs as a service");
+  assert.match(journey.run, /free -m[\s\S]*largest process peaked at %M kB[\s\S]*free -m/, "the journey prints memory before and after and its peak");
+  assert.match(journey.run, /while sleep 15; do[\s\S]*free -m/, "the journey samples memory while it runs");
+  // Same proof as before: no retries, two cases at least, no skips.
+  assert.match(journey.run, /pnpm run test:public-enquiry/);
+  assert.match(journey.run, /assert-journeys-ran\.mjs "\$\{JOURNEY_RESULTS_FILE\}" \\\s*\n\s*--min 2 --runner-exit "\$\{runner_exit\}"/);
+  assert.doesNotMatch(journey.run, /--retries|\|\| true/);
+  assert.equal(journey["continue-on-error"], undefined);
+  assert.equal(build["continue-on-error"], undefined);
+});
+
+test("ci.yml verify-static's typecheck and every verify-web-test shard print their memory peak", () => {
+  const typecheck = JOBS["verify-static"].steps.find((s) => s.name === "Typecheck (incl. the frozen contract schemas)");
+  assert.equal(typecheck.env.NODE_OPTIONS, "--max-old-space-size=8192");
+  assert.match(typecheck.run, /free -m[\s\S]*largest process peaked at %M kB[\s\S]*pnpm turbo typecheck --concurrency=2[\s\S]*free -m/);
+  const web = JOBS["verify-web-test"].steps.find((s) => s.name === "Full web unit suite — shard ${{ matrix.shard }}/4");
+  assert.match(web.run, /free -m[\s\S]*largest process peaked at %M kB[\s\S]*free -m/);
+});
+
 test("verify-test and verify-build are fail-closed fan-ins over every shard, and verify still needs both", () => {
   const fanIns = { "verify-test": ["verify-web-test", "verify-test-shard"], "verify-build": ["verify-build-target"] };
   for (const [id, legs] of Object.entries(fanIns)) {

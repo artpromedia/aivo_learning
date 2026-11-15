@@ -110,6 +110,36 @@ function signAccessToken(privateKeyPem: string, claims: Record<string, unknown>)
   return `${input}.${sign("sha256", Buffer.from(input), createPrivateKey(privateKeyPem)).toString("base64url")}`;
 }
 
+/**
+ * The web app's `next dev` server does not fit a CI runner (7.9 GB of
+ * memory): compiling the enquiry pages and the BFF drove its next-server
+ * process to 8.06 GB RSS under a 4 GB heap ceiling, and the kernel killed it
+ * mid-journey (measured 2026-11-15; ci.yml real-service-journeys has the
+ * numbers). V8's heap flag does not bound webpack's dev compile memory. With
+ * E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR set, the web app runs `next start` on a
+ * production build made earlier (in apps/web, with NEXT_DIST_DIR set to that
+ * directory), which CI makes in its own step before this journey. CI must
+ * use it: a dev fallback there would only move the kill.
+ */
+export const PRODUCTION_WEB_NODE_OPTIONS = "--max-old-space-size=2048";
+
+export function prebuiltWebDistDir(env: NodeJS.ProcessEnv = process.env): string | undefined {
+  const dir = env.E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR?.trim();
+  if (!dir) {
+    if (env.CI === "true") {
+      throw new Error("CI must run the public enquiry journey against a production web build: set E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR (the web dev server alone exceeds the runner's memory).");
+    }
+    return undefined;
+  }
+  if (path.isAbsolute(dir) || dir.split(/[\\/]/).includes("..")) {
+    throw new Error("E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR names a directory inside apps/web, such as .next.");
+  }
+  if (!existsSync(path.join(repoRoot, "apps/web", dir, "BUILD_ID"))) {
+    throw new Error(`apps/web/${dir} holds no production build (no BUILD_ID); run next build with NEXT_DIST_DIR=${dir} first.`);
+  }
+  return dir;
+}
+
 export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
   const databaseUrl = process.env.E2E_PUBLIC_ENQUIRY_DATABASE_URL;
   if (!databaseUrl) {
@@ -124,6 +154,11 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
     if (!existsSync(path.join(repoRoot, "apps", app, "node_modules/next/dist/bin/next"))) {
       throw new Error(`apps/${app} dependencies are missing; install the lockfile-pinned workspace before running this journey.`);
     }
+  }
+  const webBuild = prebuiltWebDistDir();
+  const webRedisUrl = process.env.E2E_PUBLIC_ENQUIRY_REDIS_URL?.trim();
+  if (webBuild && !webRedisUrl) {
+    throw new Error("E2E_PUBLIC_ENQUIRY_REDIS_URL must name a Redis server: the production web build's rate limiter fails closed without one. This journey never skips.");
   }
   const ports = await allocatePorts(["web", "platform", "comms", "admin"]);
   const webUrl = `http://127.0.0.1:${ports.web}`;
@@ -248,6 +283,22 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
       ["platform-admin", ports.platform, platformUrl, "/api/health"],
     ] as const) {
       const appRoot = path.join(repoRoot, "apps", app);
+      if (app === "web" && webBuild) {
+        // `next start` on the production build the caller made. Its memory is
+        // the runtime's alone; the compile happened in an earlier process.
+        processes.push(await startProcess(app, appRoot,
+          ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)],
+          {
+            ...nextEnv,
+            NODE_ENV: "production",
+            NEXT_DIST_DIR: webBuild,
+            NODE_OPTIONS: PRODUCTION_WEB_NODE_OPTIONS,
+            // Production rate limiting requires the shared store and fails closed without it.
+            REDIS_URL: webRedisUrl,
+          },
+          `${url}${ready}`));
+        continue;
+      }
       writeFileSync(path.join(appRoot, tsconfigName), readFileSync(path.join(appRoot, "tsconfig.json")));
       processes.push(await startProcess(app, appRoot,
         ["node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1", "--port", String(port)],

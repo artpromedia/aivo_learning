@@ -109,12 +109,29 @@ Postgres database**. A local CRM receiver records the real handoff; the suite
 verifies its signature. No intake response, lead queue or backend is substituted
 with fixtures. The operator session uses the existing signed platform-session
 harness; login and Cloudflare Access are not claimed as evidence by this lane.
-Both isolated Next dev processes use a 4 GB heap: the former 3 GB limit
-triggered Next's 80% memory restart between the discovery and partner forms.
+Without `E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR` both apps run as isolated Next dev
+processes with a 4 GB heap (the former 3 GB limit triggered Next's 80% memory
+restart between the discovery and partner forms). The web dev server does not
+fit a 7.9 GB CI runner: compiling the enquiry pages drove it to 8.06 GB RSS
+and the kernel killed it. So CI builds `apps/web` for production first and the
+journey runs `next start` on that build (2 GB heap); it needs a Redis server,
+because the production rate limiter fails closed without one. Under `CI=true`
+the stack refuses to start without the build. The table in
+`docs/ci/run-ci-locally.md` ("Runner memory budget") has the measurements.
 
 ```bash
 # After installing the root workspace, installing e2e dependencies and Chromium:
 E2E_PUBLIC_ENQUIRY_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/aivo_journeys \
+npm run test:public-enquiry
+
+# As CI runs it: a production web build, then the journey against it. next
+# build adds the build's types directory to apps/web/tsconfig.json; restore it.
+(cd ../apps/web && NEXT_DIST_DIR=.next-public-enquiry NEXT_BUILD_TARGET=server \
+  NEXT_SKIP_BUILD_CHECKS=1 NEXT_BUILD_CACHE=off NODE_OPTIONS=--max-old-space-size=5120 \
+  pnpm build)
+E2E_PUBLIC_ENQUIRY_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/aivo_journeys \
+E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR=.next-public-enquiry \
+E2E_PUBLIC_ENQUIRY_REDIS_URL=redis://127.0.0.1:6379 \
 npm run test:public-enquiry
 ```
 

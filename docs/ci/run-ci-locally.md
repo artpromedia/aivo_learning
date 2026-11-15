@@ -252,6 +252,28 @@ required contexts and no required job needs them, so a red run there does not
 stop a merge. Making them required is an open choice for the CI owner (add
 each to `verify`'s `needs`, or to the required contexts).
 
+## Runner memory budget
+
+GitHub-hosted runners for this repository have 2 cores, 7,931 MB of memory
+and 3,071 MB of swap; `free -m` shows about 6,900 MB available when a step
+starts. A step that outgrows that loses its runner ("The runner has received a
+shutdown signal") and leaves no failing test behind, so each heavy step prints
+`free -m` before and after and `/usr/bin/time`'s "largest process peaked at
+… kB". Read that line in the step's log; past the threshold, make the change
+named before the runner is lost. "Local" peaks are the RSS of the step's
+process tree sampled every 2 s on a 4-core machine. Recorded 2026-11-15.
+
+| job · step | heap ceiling | beside it | measured peak | threshold and next move |
+| --- | --- | --- | --- | --- |
+| ci.yml verify-build-target (@aivo/web) · Build | 5120 MB, `NEXT_BUILD_CACHE=off` | turbo's dependency builds | 6,102,896 kB in 580 s (CI 43684510183), about 1.0 GiB under the memory available; 9.1 GB and a lost runner at 8192 MB with the cache (CI 43676636033) | 6,500,000 kB: measure 4608 and 4096 (4.8 GB cold under 4096; 3072 runs out of heap); a heap error there means a larger runner |
+| ci.yml verify-build-target (platform-admin, packages, help-center, shop) · Build | 8192 MB | turbo's dependency builds | 2,177,444 / 1,925,696 / 756,556 / 692,464 kB (CI 43684510183) | none near the limit |
+| ci.yml real-service-journeys · Build the production web app for the public enquiry browser journey | 5120 MB, `NEXT_BUILD_CACHE=off` | Postgres, NATS and Redis containers | 6.25 GB, 347 s (local); the first CI number is this step's first run | as the web build above |
+| ci.yml real-service-journeys · Public enquiry form → platform lead queue | web `next start` 2048 MB; platform-admin `next dev` 4096 MB | comms-svc, admin-svc, Chromium, Postgres, NATS, Redis | 4.24 GB in all: web 1.16 GB, platform-admin 1.32 GB, Chromium 0.8 GB (local). With web as `next dev`, its server alone reached 8,062,432 kB and was killed (local); CI 43681613449 lost its runner | 6,000,000 kB: platform-admin's dev server is the remaining compiler; build it as the web app is |
+| ci.yml verify-static · Typecheck | 8192 MB, `--concurrency=2` | one other package's tsc | web's tsc alone 5,794,784 kB in 159 s (local); no CI peak yet | 6,500,000 kB or a lost runner: run web's typecheck on its own |
+| ci.yml verify-web-test · Full web unit suite (4 shards) | none set | nothing | none yet; the next run prints it | a lost runner, or a peak near 6,500,000 kB |
+| e2e.yml · Build production web; e2e-realinfra.yml · Build the web app for k6 | 5120 MB, `NEXT_BUILD_CACHE=off` | Postgres, NATS, object storage (k6) | 5.6 GB in 223 s (k6, CI 43369814778) | as the web build above |
+| e2e.yml api-lanes · API E2E shards (`next dev`) | 4 GB | the suite's services | 1.8 / 3.3 / 4.9 / 6.0 GB dev-server peaks over four shards; one dev server for the whole suite reached 10.7 GB | split a shard further |
+
 ## A practical pre-push sequence
 
 For a typical change, in this order, stopping at the first failure:
