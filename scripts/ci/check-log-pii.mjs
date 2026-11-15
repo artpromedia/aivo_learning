@@ -341,20 +341,6 @@ const DEAD_LOG_USE =
  */
 export const DEAD_LOGGER_BASELINE = {
   "services/admin-svc/src/routes/support.ts": 1,  // lane M (support console)
-  "services/iep-svc/src/index.ts": 4,
-  "services/iep-svc/src/lib/audit.ts": 1,
-  "services/iep-svc/src/routes/agent.ts": 1,
-  "services/iep-svc/src/routes/consents.ts": 1,
-  "services/iep-svc/src/routes/health.ts": 1,
-  "services/iep-svc/src/routes/idea-events.ts": 2,
-  "services/iep-svc/src/routes/meetings.ts": 1,
-  "services/iep-svc/src/routes/notices.ts": 2,
-  "services/iep-svc/src/routes/plans.ts": 2,
-  "services/iep-svc/src/routes/read-models.ts": 3,
-  "services/iep-svc/src/routes/recommendations.ts": 1,
-  "services/iep-svc/src/routes/responsibilities.ts": 1,
-  "services/iep-svc/src/routes/signatures.ts": 1,
-  "services/iep-svc/src/routes/versions.ts": 3,
   "services/learning-svc/src/index.ts": 11,
   "services/learning-svc/src/lib/audit.ts": 1,
   "services/learning-svc/src/lib/tenant.ts": 3,

@@ -12,6 +12,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { iepRouteLog } from "./route-log.js";
 
 export type IepAuditEventType =
   // Plan lifecycle
@@ -221,11 +222,11 @@ export async function emitIepAudit(input: EmitIepAuditInput): Promise<void> {
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    input.request.log.warn(
+    iepRouteLog.logger.warn(
       {
         eventType: input.eventType,
         learnerId: input.learnerId,
-        err: (err as Error).message,
+        err,
       },
       "iep-svc audit append failed",
     );

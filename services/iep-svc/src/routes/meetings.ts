@@ -43,6 +43,7 @@ import {
   updateIepMeetingParticipantSchema,
   updateIepMeetingSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 async function loadMeetingWithPlan(db: Database, meetingId: string, tenantId: string) {
   const [meeting] = await db
@@ -239,7 +240,7 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       // notice paths.
       if (body.status === "held" || body.linkedRecommendationId !== undefined) {
         await retriggerPlanSagas(db, meeting.planId, req.id).catch((err) => {
-          req.log.error({ err: String(err), planId: meeting.planId }, "[iep-svc] saga re-trigger after meeting update failed");
+          iepRouteLog.logger.error({ err, planId: meeting.planId }, "[iep-svc] saga re-trigger after meeting update failed");
         });
       }
       return reply.send(updated);

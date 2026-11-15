@@ -44,6 +44,7 @@ import {
   getIepVersionSignatureStatusSchema,
   listIepVersionSignaturesSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 export function registerSignaturesRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -181,7 +182,7 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       // A captured signature may be exactly what a `waiting_signatures`
       // apply saga on this plan needed to complete its required set.
       await retriggerPlanSagas(db, version.planId, req.id).catch((err) => {
-        req.log.error({ err: String(err), planId: version.planId }, "[iep-svc] saga re-trigger after signature capture failed");
+        iepRouteLog.logger.error({ err, planId: version.planId }, "[iep-svc] saga re-trigger after signature capture failed");
       });
       return reply.status(201).send(signature);
     },

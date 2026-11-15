@@ -36,6 +36,7 @@ import {
   recordIepRightsTransferSchema,
   transitionIepPlanSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 interface CreatePlanBody {
   learnerId: string;
@@ -150,7 +151,7 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
       // creation. The activation gate seeds it too (belt-and-suspenders for
       // tenants whose first plan predates this wave).
       await ensureFederalBaselinePackSeeded(db, learner.tenantId, claims.sub).catch((err) => {
-        req.log.error({ err: String(err), tenantId: learner.tenantId }, "[iep-svc] federal-baseline pack seed failed");
+        iepRouteLog.logger.error({ err, tenantId: learner.tenantId }, "[iep-svc] federal-baseline pack seed failed");
       });
 
       // The FICTIONAL US-ZZ overlay pack (conformance-testing proof of the
@@ -161,7 +162,7 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
       // production deploy never even attempts the insert.
       if (exampleStateOverlaySeedAllowed()) {
         await ensureExampleStateOverlaySeeded(db, learner.tenantId, claims.sub).catch((err) => {
-          req.log.error({ err: String(err), tenantId: learner.tenantId }, "[iep-svc] example US-ZZ overlay pack seed failed");
+          iepRouteLog.logger.error({ err, tenantId: learner.tenantId }, "[iep-svc] example US-ZZ overlay pack seed failed");
         });
       }
       return reply.status(201).send(plan);

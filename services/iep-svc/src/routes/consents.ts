@@ -80,6 +80,7 @@ import {
   requestIepConsentSchema,
   revokeIepConsentSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 /**
  * The recommendation a consent was collected for, as the consent's OWN
@@ -593,7 +594,7 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       // than only at the next manual saga-resume call.
       if (body.decision === "granted" && consent.planId) {
         await retriggerPlanSagas(db, consent.planId, req.id).catch((err) => {
-          req.log.error({ err: String(err), planId: consent.planId }, "[iep-svc] saga re-trigger after consent decision failed");
+          iepRouteLog.logger.error({ err, planId: consent.planId }, "[iep-svc] saga re-trigger after consent decision failed");
         });
       }
       // The same row shape the reads carry, serialized AFTER the re-trigger so

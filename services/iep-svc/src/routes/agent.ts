@@ -36,6 +36,7 @@ import {
   getIepAgentSessionSchema,
   listIepAgentSessionsSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 const ARTIFACT_AUDIT_EVENTS: Record<"draft" | "task" | "recommendation", IepAuditEventType> = {
   draft: "IEP_AGENT_DRAFT_SAVED",
@@ -237,7 +238,7 @@ export function registerAgentRoutes(app: FastifyInstance, db: Database): void {
           // request log beside the correlation id. The turn itself still
           // answers deterministically.
           onModelUnavailable: (code, turn) => {
-            req.log.warn({ reason: code, mode: turn.mode, audience: turn.audience, sessionId: turn.sessionId }, "[iep-svc] IEP Agent model turn not served — deterministic response returned");
+            iepRouteLog.logger.warn({ reason: code, mode: turn.mode, audience: turn.audience, sessionId: turn.sessionId }, "[iep-svc] IEP Agent model turn not served — deterministic response returned");
           },
           validate: validateAgentTurnResponse,
           store: buildAgentTurnStore(db, id, scope),

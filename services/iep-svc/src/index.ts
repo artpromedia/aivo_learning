@@ -43,6 +43,7 @@ import { registerExportsRoutes } from "./routes/exports.js";
 import { registerInternalEventRoutes, subscribeExternalEvidenceEvents } from "./workers/consumers.js";
 import { drainSpedOutboxOnce } from "./lib/outbox.js";
 import { getRealtimeBus } from "./realtime/bus.js";
+import { iepRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("iep-svc");
 // Port contract: PORT (helm-injected, probed at :3000) MUST win over the
@@ -146,9 +147,9 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
       tickIntervalMs: 15 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: iepRouteLog.logger as never,
       run: async () => {
-        const stats = await drainSpedOutboxOnce(db, { log: app.log as never });
+        const stats = await drainSpedOutboxOnce(db, { log: iepRouteLog.logger as never });
         return {
           status: stats.deadLettered > 0 ? ("partial" as const) : ("ok" as const),
           sent: stats.delivered,
@@ -163,10 +164,10 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
     // always-available path; this is a bonus for producers on the same bus.
     try {
       const bus = await getRealtimeBus();
-      const unsubscribe = await subscribeExternalEvidenceEvents(bus, db, app.log as never);
+      const unsubscribe = await subscribeExternalEvidenceEvents(bus, db, iepRouteLog.logger as never);
       app.addHook("onClose", unsubscribe);
     } catch (err) {
-      app.log.warn({ err: String(err) }, "[iep-svc] realtime bus unavailable — internal HTTP ingestion remains the primary path");
+      iepRouteLog.logger.warn({ err }, "[iep-svc] realtime bus unavailable — internal HTTP ingestion remains the primary path");
     }
   }
 

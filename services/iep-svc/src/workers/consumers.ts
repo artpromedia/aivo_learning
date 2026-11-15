@@ -378,11 +378,11 @@ export async function subscribeExternalEvidenceEvents(
           idempotencyKey: eventKey,
           occurredAt: typeof envelope.occurredAt === "string" ? envelope.occurredAt : envelope.at,
           payload: envelope.payload ?? {},
-        }).catch((err) => log.error({ err: String(err), type }, "[iep-svc] evidence-event processing failed"));
+        }).catch((err) => log.error({ err, type }, "[iep-svc] evidence-event processing failed"));
       });
       unsubscribers.push(unsub);
     } catch (err) {
-      log.warn({ err: String(err), type }, "[iep-svc] failed to subscribe to evidence event");
+      log.warn({ err, type }, "[iep-svc] failed to subscribe to evidence event");
     }
   }
   return async () => {

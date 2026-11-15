@@ -45,6 +45,7 @@ import {
   getIepVersionSchema,
   listIepPlanVersionsSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 interface CreateVersionBody {
   reason: "initial" | "annual_review" | "reevaluation" | "amendment" | "correction" | "migration";
@@ -307,7 +308,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       // tenant's ACTIVE rule set (federal baseline tightened by any active
       // state / district overlay — lib/active-compliance.ts), not the fixed
       // federal evaluator alone.
-      const activeRules = await resolveActiveCompliance(db, plan.tenantId, { log: req.log });
+      const activeRules = await resolveActiveCompliance(db, plan.tenantId, { log: iepRouteLog.logger });
 
       // Applicability from governed learner facts (domain/compliance/
       // applicability.ts): the learner's date of birth and the version's
@@ -408,7 +409,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       // activation-gate mechanics, not pack rules, and are not persisted
       // here.
       const compliancePack = await ensureFederalBaselinePackSeeded(db, plan.tenantId, claims.sub).catch((err) => {
-        req.log.error({ err: String(err), tenantId: plan.tenantId }, "[iep-svc] federal-baseline pack seed failed");
+        iepRouteLog.logger.error({ err, tenantId: plan.tenantId }, "[iep-svc] federal-baseline pack seed failed");
         return null;
       });
       if (compliancePack && federalBaselineChecks.length > 0) {
@@ -436,7 +437,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
             })),
           )
           .catch((err) => {
-            req.log.error({ err: String(err), planId, versionId: latestVersion.id }, "[iep-svc] compliance-results persistence failed");
+            iepRouteLog.logger.error({ err, planId, versionId: latestVersion.id }, "[iep-svc] compliance-results persistence failed");
           });
         await emitIepAudit({
           db,

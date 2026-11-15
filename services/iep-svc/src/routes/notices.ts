@@ -35,6 +35,7 @@ import {
   listIepLearnerNoticesSchema,
   updateIepPwnSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 /** Shape a `sped_prior_written_notices` row into the contracts type the pure PWN gates validate. */
 function toContractPwn(row: SpedPriorWrittenNoticeRow): IepPriorWrittenNotice {
@@ -454,7 +455,7 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       // open recommendation on this plan was waiting on.
       if (notice.planId) {
         await retriggerPlanSagas(db, notice.planId, req.id).catch((err) => {
-          req.log.error({ err: String(err), planId: notice.planId }, "[iep-svc] saga re-trigger after notice issuance failed");
+          iepRouteLog.logger.error({ err, planId: notice.planId }, "[iep-svc] saga re-trigger after notice issuance failed");
         });
       }
       return reply.send(issued.row);
@@ -507,7 +508,7 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       // parent-notification step an approved amendment was waiting on.
       if (notice.planId && outcome.from === "delivery_failed") {
         await retriggerPlanSagas(db, notice.planId, req.id).catch((err) => {
-          req.log.error({ err: String(err), planId: notice.planId }, "[iep-svc] saga re-trigger after notice delivery failed");
+          iepRouteLog.logger.error({ err, planId: notice.planId }, "[iep-svc] saga re-trigger after notice delivery failed");
         });
       }
       return reply.send(row);
