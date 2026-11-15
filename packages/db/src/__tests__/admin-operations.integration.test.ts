@@ -23,7 +23,7 @@
  *     requeue), so states survive restarts.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   ADMIN_OPERATION_AGGREGATE,
   OperationConflictError,
@@ -55,10 +55,27 @@ const url = process.env.DATABASE_URL;
 const TENANT_A = "aaaa1111-0000-4000-8000-00000000000a";
 const TENANT_B = "aaaa1111-0000-4000-8000-00000000000b";
 const SCHOOL_A = "bbbb2222-0000-4000-8000-00000000000a";
-const ACTOR = "cccc3333-0000-4000-8000-00000000000c";
-const IMPERSONATOR = "dddd4444-0000-4000-8000-00000000000d";
+// T3: the actors, the outbox source and the scratch resources table are per
+// run, so two runs against one database (one after another, or at once)
+// never count, drain, requeue or drop each other's rows, and afterAll can
+// delete exactly this run's receipts, idempotency snapshots and outbox rows.
+// The two tenants stay fixed (inserted ON CONFLICT DO NOTHING): every
+// operation appends to admin_audit_log, which is append-only and references
+// tenants, so a per-run tenant could never be deleted again.
+const RUN = crypto.randomUUID().replace(/-/g, "");
+const ACTOR = crypto.randomUUID();
+const IMPERSONATOR = crypto.randomUUID();
 
-const SOURCE = "admin-ops-test";
+const SOURCE = `admin-ops-test-${RUN}`;
+const RESOURCES = sql.identifier(`admin_ops_test_resources_${RUN}`);
+
+/** Every idempotency key this run uses, for afterAll. */
+const idemKeys: string[] = [];
+const idemKey = (prefix: string): string => {
+  const key = `${prefix}-${RUN}-${crypto.randomUUID()}`;
+  idemKeys.push(key);
+  return key;
+};
 
 describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -77,7 +94,7 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
       const id = crypto.randomUUID();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (tx as any).execute(
-        sql`INSERT INTO admin_ops_test_resources (id, tenant_id, name) VALUES (${id}, ${TENANT_A}, ${"resource"})`,
+        sql`INSERT INTO ${RESOURCES} (id, tenant_id, name) VALUES (${id}, ${TENANT_A}, ${"resource"})`,
       );
       return { id };
     },
@@ -88,14 +105,14 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
   });
 
   const countResources = async (): Promise<number> => {
-    const rows = await db.execute(sql`SELECT count(*)::int AS n FROM admin_ops_test_resources`);
+    const rows = await db.execute(sql`SELECT count(*)::int AS n FROM ${RESOURCES}`);
     return Number((Array.isArray(rows) ? rows[0] : rows.rows?.[0])?.n ?? 0);
   };
 
   beforeAll(async () => {
     db = createDb(url!);
     await db.execute(sql`
-      CREATE TABLE IF NOT EXISTS admin_ops_test_resources (
+      CREATE TABLE IF NOT EXISTS ${RESOURCES} (
         id uuid PRIMARY KEY,
         tenant_id uuid NOT NULL,
         name text NOT NULL,
@@ -113,10 +130,14 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
 
   afterAll(async () => {
     if (!db) return;
-    await db.execute(sql`DROP TABLE IF EXISTS admin_ops_test_resources`);
+    await db.execute(sql`DROP TABLE IF EXISTS ${RESOURCES}`);
     await db
       .delete(adaptiveEventOutbox)
       .where(eq(adaptiveEventOutbox.sourceService, SOURCE));
+    await db
+      .delete(operationReceipts)
+      .where(sql`${operationReceipts.actorId} IN (${ACTOR}, ${IMPERSONATOR}) OR ${operationReceipts.impersonatorId} IN (${ACTOR}, ${IMPERSONATOR})`);
+    if (idemKeys.length > 0) await db.delete(idempotencyKeys).where(inArray(idempotencyKeys.idempotencyKey, idemKeys));
   });
 
   it("commits mutation, hash-chained audit, receipt, outbox and idempotency snapshot together", async () => {
@@ -132,7 +153,7 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
       ],
       idempotency: {
         route: "admin-ops-test.create",
-        key: `commit-${crypto.randomUUID()}`,
+        key: idemKey("commit"),
         response: (r, op) => ({ status: 201, body: { id: r.id, operation: op } }),
       },
     });
@@ -242,7 +263,7 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
         mutate: async (tx) => {
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           await (tx as any).execute(
-            sql`INSERT INTO admin_ops_test_resources (id, tenant_id, name) VALUES (${crypto.randomUUID()}, ${TENANT_A}, ${"doomed"})`,
+            sql`INSERT INTO ${RESOURCES} (id, tenant_id, name) VALUES (${crypto.randomUUID()}, ${TENANT_A}, ${"doomed"})`,
           );
           throw new OperationConflictError("resource changed underneath you", {
             expectedUpdatedAt: "2026-01-01T00:00:00.000Z",
@@ -260,7 +281,7 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
   });
 
   it("replays a duplicate idempotency key without re-executing", async () => {
-    const key = `dup-${crypto.randomUUID()}`;
+    const key = idemKey("dup");
     const idem = {
       route: "admin-ops-test.create",
       key,
@@ -277,7 +298,7 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
   });
 
   it("resolves a CONCURRENT duplicate key to one execution + one replay", async () => {
-    const key = `race-${crypto.randomUUID()}`;
+    const key = idemKey("race");
     const idem = {
       route: "admin-ops-test.create",
       key,
@@ -469,32 +490,41 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
   });
 
   it("expires idempotency snapshots: a stale key re-executes", async () => {
-    const key = `ttl-${crypto.randomUUID()}`;
+    // T3: a controlled clock instead of a 50 ms TTL and an 80 ms sleep. The
+    // operation's `requestedAt` is the clock every expiry decision uses, so
+    // the case pins it: inside the TTL the key replays, one millisecond past
+    // it the operation re-executes — independent of how fast the runner is.
+    const ttlMs = 60_000;
+    const key = idemKey("ttl");
     const idem = {
       route: "admin-ops-test.create",
       key,
-      ttlMs: 50,
+      ttlMs,
       response: (r: { id: string }) => ({ status: 201, body: { id: r.id } }),
     };
-    const first = await runAdminOperation(db, { ...baseInput(), idempotency: idem });
+    const t0 = new Date();
+    const at = (offsetMs: number) => new Date(t0.getTime() + offsetMs);
+    const first = await runAdminOperation(db, { ...baseInput(), idempotency: idem, requestedAt: t0 });
     expect(first.replayed).toBe(false);
-    await new Promise((r) => setTimeout(r, 80));
+    const inside = await runAdminOperation(db, { ...baseInput(), idempotency: idem, requestedAt: at(ttlMs - 1) });
+    expect(inside.replayed).toBe(true);
     // The expired row STILL EXISTS in idempotency_keys — the rerun must
     // replace it in-transaction rather than exploding on the unique index
     // (or worse, rolling the legitimate mutation back).
-    const second = await runAdminOperation(db, { ...baseInput(), idempotency: idem });
+    const later = at(ttlMs + 1);
+    const second = await runAdminOperation(db, { ...baseInput(), idempotency: idem, requestedAt: later });
     expect(second.replayed).toBe(false);
     const rows = await db
       .select()
       .from(idempotencyKeys)
       .where(and(eq(idempotencyKeys.tenantId, TENANT_A), eq(idempotencyKeys.idempotencyKey, key)));
     expect(rows).toHaveLength(1);
-    expect(rows[0].expiresAt.getTime()).toBeGreaterThan(Date.now());
+    expect(rows[0].expiresAt.getTime()).toBe(later.getTime() + ttlMs);
   });
 
   // ── WS1: platform-scoped operations (tenant_id NULL) ─────────────────
   it("platform-scoped operation: NULL tenant receipt, custom receiptPath, actor-scoped idempotency, receipt passed to the snapshot", async () => {
-    const key = `ws1-platform-${crypto.randomUUID()}`;
+    const key = idemKey("ws1-platform");
     let snapshotReceiptOp: string | null = null;
     const input = baseInput({
       tenantId: null,
