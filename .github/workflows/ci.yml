@@ -91,6 +91,11 @@ jobs:
       - name: Verify tracked Dockerfile build contexts
         run: node scripts/ci/check-docker-build-context.mjs
 
+      # S23: the gate's own parser (COPY sources, flags, multi-stage) had a
+      # self-test that no workflow ran.
+      - name: Dockerfile build-context gate self-test
+        run: node --test scripts/ci/__tests__/check-docker-build-context.test.mjs
+
       # Persist turbo's local task cache across runs (keyed to the commit,
       # restored from the nearest ancestor) so unchanged packages replay their
       # typecheck/test/build results instead of re-executing. One lineage per
@@ -392,6 +397,24 @@ jobs:
       # otherwise (CI run #2789 never started: migrations.yml's P01 job asked
       # for actions:read under ci.yml's contents:read). actionlint does not
       # model this; the checker walks every (nested) reusable-workflow edge.
+      # S23: actionlint over EVERY workflow (it ran only on two files, in
+      # launch-backend-completion.yml, so a changed workflow such as the
+      # staging fixture workflow was never linted). Same pinned release and
+      # checksum as that workflow; shellcheck / pyflakes stay off as there.
+      - name: actionlint (every workflow, pinned)
+        run: |
+          set -euo pipefail
+          actionlint_dir="$(mktemp -d "${RUNNER_TEMP}/actionlint.XXXXXX")"
+          trap 'rm -rf -- "$actionlint_dir"' EXIT
+          curl --fail --location --silent --show-error --retry 3 \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$actionlint_dir/actionlint.tar.gz"
+          printf '%s  %s\n' \
+            '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8' \
+            "$actionlint_dir/actionlint.tar.gz" | sha256sum --check --status
+          tar -xzf "$actionlint_dir/actionlint.tar.gz" -C "$actionlint_dir" actionlint
+          "$actionlint_dir/actionlint" -shellcheck= -pyflakes=
+
       - name: Reusable-workflow permission containment
         run: |
           node --test scripts/ci/__tests__/reusable-workflow-permissions.test.mjs
@@ -494,6 +517,12 @@ jobs:
       # the pinned binary; here the shape checks run. Pure Node + python3.
       - name: gitleaks config self-test
         run: node --test scripts/ci/__tests__/gitleaks-config.test.mjs
+
+      # S23: docs/ci/run-ci-locally.md maps each check a session cannot run
+      # locally to the CI step that runs it; every row must name a real
+      # workflow / job / step and the required context that depends on it.
+      - name: CI check map self-test
+        run: node --test scripts/ci/__tests__/ci-check-map.test.mjs
 
       # SEC-3 / X18: the credential matrix, the services' boot contracts
       # (services/*/src/boot-env.ts) and the committed helm env must agree
