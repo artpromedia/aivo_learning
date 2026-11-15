@@ -25,7 +25,7 @@ const LEVEL: Record<string, FunctioningLevel> = {
  * more supportive than needed costs a learner nothing they cannot undo;
  * being less supportive can cost them the session.
  */
-const UNKNOWN_LEVEL_FALLBACK: FunctioningLevel = LEVEL.SUPPORTED;
+export const UNKNOWN_LEVEL_FALLBACK: FunctioningLevel = LEVEL.SUPPORTED;
 
 /**
  * An age ESTIMATE from a grade (grade n is roughly n + 5). Used only when no

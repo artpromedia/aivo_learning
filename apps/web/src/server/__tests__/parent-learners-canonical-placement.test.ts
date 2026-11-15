@@ -87,7 +87,8 @@ async function seedLocal(over: Partial<typeof schema.learners.$inferInsert> = {}
 }
 const storedRow = async (id: string) => (await db.select().from(schema.learners).where(eq(schema.learners.id, id)))[0];
 
-async function getRoster(upstreams: { family?: Upstream; identity?: Upstream }) {
+const ASSESSMENT = "http://assessment-svc.test";
+async function getRoster(upstreams: { family?: Upstream; identity?: Upstream; assessment?: Upstream }) {
   const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
@@ -96,6 +97,7 @@ async function getRoster(upstreams: { family?: Upstream; identity?: Upstream }) 
       calls.push(url);
       if (url.startsWith(FAMILY) && upstreams.family) return upstreams.family();
       if (url.startsWith(IDENTITY) && upstreams.identity) return upstreams.identity();
+      if (url.startsWith(ASSESSMENT) && upstreams.assessment) return upstreams.assessment();
       throw new Error(`unexpected upstream ${url}`);
     }),
   );
@@ -334,6 +336,44 @@ describe("family-only learners", () => {
     expect(got.data.map((l) => l.id)).toEqual([local.id, "fam-2"]);
     expect(got.data[0]).toMatchObject({ gradeLevel: "Grade 2", age: 8 });
     expect(got.data[1]).toMatchObject({ firstName: "Bo", gradeLevel: "K", gradeBand: "K", age: 5, ageYears: 5, ageBand: "prek2" });
+  });
+
+  describe("D12: a family-only learner's unknown facts stay unknown", () => {
+    const FAM = "6f0b4c1e-8a7d-4e55-9a51-0c6d2b7e9f10";
+
+    it("gets the safe-unknown level, marks level and IEP withheld, and starts as setup_needed", async () => {
+      const got = await getRoster({ family: family([{ id: FAM, name: "Noor Hill" }]), identity: identity([]) });
+      expect(got.status).toBe(200);
+      expect(got.data[0]).toMatchObject({ id: FAM, functioningLevel: 2, hasIep: false, status: "setup_needed" });
+      expect(got.data[0].withheld).toEqual(["functioningLevel", "hasIep"]);
+      expect(got.data[0].functioningLevel).not.toBe(1);
+    });
+
+    it.each([
+      [true, "active"],
+      [false, "setup_needed"],
+    ] as const)("takes its status from the canonical stage when assessment-svc answers (setupComplete %s)", async (setupComplete, status) => {
+      process.env.ASSESSMENT_SVC_URL = ASSESSMENT;
+      const got = await getRoster({
+        family: family([{ id: FAM, name: "Noor Hill" }]),
+        identity: identity([]),
+        assessment: () => jsonResponse({ stages: [{ learnerId: FAM, onboardingStage: "brain_approval", setupComplete }] }),
+      });
+      expect(got.status).toBe(200);
+      expect(got.data[0]).toMatchObject({ id: FAM, setupComplete, status });
+    });
+
+    it("leaves a LOCAL learner's status to its local evidence", async () => {
+      process.env.ASSESSMENT_SVC_URL = ASSESSMENT;
+      const local = await seedLocal({ id: "1d7e3a52-5b0c-4f1e-8c0a-9e2f4b6d8a31" });
+      const got = await getRoster({
+        family: family([{ id: local.id, name: "Maya Okoro" }]),
+        identity: identity([]),
+        assessment: () => jsonResponse({ stages: [{ learnerId: local.id, onboardingStage: "brain_approval", setupComplete: true }] }),
+      });
+      expect(got.data[0]).toMatchObject({ id: local.id, setupComplete: true, status: "setup_needed" });
+      expect(got.data[0]).not.toHaveProperty("withheld");
+    });
   });
 
   it("a canonical learner that is in neither the local rows nor the family roster is not added", async () => {
