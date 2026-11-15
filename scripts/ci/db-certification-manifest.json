@@ -2002,7 +2002,7 @@
         },
         {
           "file": "test/learner-baseline-access.test.ts",
-          "minCases": 8
+          "minCases": 9
         },
         {
           "file": "test/placement-area-bank.test.ts",

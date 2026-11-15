@@ -435,12 +435,28 @@ async function attemptCount(id = learnerId): Promise<number> {
   return Number((rows as any)[0]?.n ?? (rows as any).rows?.[0]?.n ?? 0);
 }
 
+/**
+ * X34: the status route answers a learner the caller may not reach exactly as
+ * it answers an id no learner has — the frozen 404 — so the answer does not
+ * reveal whether the learner exists. (The other learner-baseline routes keep
+ * their 403 `Access denied`.)
+ */
+function assertStatusNotAvailable(res: any, label: string) {
+  assert.equal(res.statusCode, 404, `${label}: ${res.body}`);
+  assert.deepEqual(res.json(), { error: "Learner not available" }, label);
+}
+
 test("status: another family, another learner, unlinked or revoked staff and every other-tenant role are refused", { skip: SKIP }, async () => {
   for (const name of DENIED) {
     const byRow = await status(bearer(name));
-    assertDenied(byRow, name);
+    assertStatusNotAvailable(byRow, name);
     // The learner's users.id resolves to the same learner — and the same refusal.
-    assertDenied(await status(bearer(name), learnerUserId), `${name} (by users.id)`);
+    assertStatusNotAvailable(await status(bearer(name), learnerUserId), `${name} (by users.id)`);
+    // Byte for byte the answer for an id no learner has.
+    const unknown = await status(bearer(name), randomUUID());
+    assert.equal(byRow.statusCode, unknown.statusCode, `${name}: unknown vs unreachable status`);
+    assert.equal(byRow.body, unknown.body, `${name}: unknown vs unreachable body`);
+    assert.equal(byRow.headers["content-type"], unknown.headers["content-type"], `${name}: unknown vs unreachable type`);
   }
   // No token, a garbage token and a wrong service token are not principals at all.
   assert.equal((await status({})).statusCode, 401);
@@ -460,16 +476,24 @@ test("status: the owner, the learner, delegated guardians, linked staff with aut
   assert.equal(svc.json().learnerId, learnerId);
 });
 
+test("status: an unknown or malformed id is the frozen 404 for every caller, the SERVICE principal included (X34)", { skip: SKIP }, async () => {
+  for (const headers of [bearer(ALLOWED[0]), bearer(DENIED[0]), service()]) {
+    for (const id of [randomUUID(), "not-a-uuid", "00000000-0000-0000-0000-000000000000"]) {
+      assertStatusNotAvailable(await status(headers, id), `${id}`);
+    }
+  }
+});
+
 test("school scope is the learner's campus: the assigned admin reads it, an admin of another campus of the same tenant does not", { skip: SKIP }, async () => {
   const assigned = await status(bearer("campusAdmin"), multiCampusLearnerId);
   assert.equal(assigned.statusCode, 200, assigned.body);
   assert.equal(assigned.json().learnerId, multiCampusLearnerId);
 
   const before = aiBodies.length;
-  assertDenied(await status(bearer("wrongCampusAdmin"), multiCampusLearnerId), "status");
+  assertStatusNotAvailable(await status(bearer("wrongCampusAdmin"), multiCampusLearnerId), "status");
   assertDenied(await chapter(bearer("wrongCampusAdmin"), multiCampusLearnerId), "chapter");
   // An admin of the learner's own campus in ANOTHER tenant's roster is no one here.
-  assertDenied(await status(bearer("schoolAdmin"), multiCampusLearnerId), "cross-tenant campus admin");
+  assertStatusNotAvailable(await status(bearer("schoolAdmin"), multiCampusLearnerId), "cross-tenant campus admin");
   assert.equal(aiBodies.length, before);
 });
 
