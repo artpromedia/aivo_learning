@@ -1638,7 +1638,10 @@ describe("the committed certification (real repository)", () => {
       while (end < lines.length && !jobRe.test(lines[end])) end += 1;
       const comments = lines.slice(start, end).filter((l) => l.trimStart().startsWith("#")).join("\n");
       assert.match(comments, /scripts\/ci\/db-certification-manifest\.json/, `${id} points at the manifest for its suites and floor`);
-      for (const m of comments.matchAll(/\b\d+\s+(?:suites?|cases?|test cases?)\b/gi)) found.push(`${id}: "${m[0]}"`);
+      // "18 cases", "31-case floor", "6 suites", "34 tests", and spelled-out
+      // counts ("eighteen cases") all restate what the manifest owns.
+      const counted = /\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[a-z]+teen|(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?)[\s-]+(?:real-postgres\s+|db\s+|required\s+)?(?:suites?|cases?|test\s+cases?|tests?)\b/gi;
+      for (const m of comments.matchAll(counted)) found.push(`${id}: "${m[0]}"`);
     }
     assert.deepEqual(found, [], "a leg comment restates a count; the manifest's suites and minCases are the only source");
   });
