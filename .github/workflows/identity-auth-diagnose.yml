@@ -26,7 +26,7 @@ on:
       service:
         description: "Deployment whose logs to inspect"
         type: choice
-        options: [identity-svc, web-platform-admin, comms-svc, web-learner]
+        options: [identity-svc, web-platform-admin, comms-svc, web-learner, assessment-svc]
         default: identity-svc
 
 permissions:

@@ -6,12 +6,22 @@
  *   - pino JSON lines with level >= 50 (error/fatal), an `err` object, or a
  *     response status >= 500;
  *   - non-JSON lines that look like stack traces.
+ * An error entry's failure facts (stage, sqlstate, constraint, table, ref,
+ * build_sha, session_id, err_message) are printed under it when present.
  * Email addresses are masked everywhere; authorization header values are
  * redacted. Prints at most the LAST 80 matches plus a total count.
  */
 import { createInterface } from "node:readline";
 
 const MAX_PRINTED = 80;
+
+/**
+ * Diagnostic facts a service logs beside the message of a failure: which stage
+ * failed, the Postgres error class, the constraint and table, and the support
+ * reference the client was shown. None of them is personal data; the values
+ * still pass through the same masking as every other printed line.
+ */
+const FACT_KEYS = ["stage", "sqlstate", "constraint", "table", "ref", "build_sha", "session_id", "err_message"];
 
 const maskEmails = (s) =>
   s.replace(
@@ -52,6 +62,10 @@ function renderEntry(json) {
   const status = json.res?.statusCode ? ` status=${json.res.statusCode}` : "";
   const head = `- ${when} [${json.level ?? "?"}] ${json.msg ?? ""}${req}${status}`;
   const lines = [clean(head)];
+  const facts = FACT_KEYS.filter((k) => json[k] !== undefined && json[k] !== null).map(
+    (k) => `${k}=${String(json[k]).replace(/\s+/g, " ").slice(0, 400)}`,
+  );
+  if (facts.length > 0) lines.push(clean(`    ${facts.join(" ")}`));
   const err = json.err;
   if (err) {
     if (err.type || err.message) {
