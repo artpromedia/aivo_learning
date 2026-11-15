@@ -297,7 +297,7 @@ export async function notifyCareTeamOfPending(
           event: "recommendation.notify_failed",
           learnerId: input.learnerId,
           recommendationId: rec.id,
-          err: err instanceof Error ? err.message : String(err),
+          err,
         },
         "[recommendation-notifier] task creation failed",
       );
@@ -365,7 +365,7 @@ export async function notifyDecisionOutcome(
       {
         event: "recommendation.notify_failed",
         recommendationId: rec.id,
-        err: err instanceof Error ? err.message : String(err),
+        err,
       },
       "[recommendation-notifier] decision notification failed",
     );

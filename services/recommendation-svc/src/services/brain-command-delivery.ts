@@ -168,7 +168,7 @@ export async function deliverBrainCommandRow(
         // The owner applied the effect; a receipt bookkeeping failure must not
         // re-deliver the command (idempotent anyway) — log it loudly instead.
         deps.log.warn(
-          { event: "brain_effect.receipt_update_failed", recommendationId, err: String(err) },
+          { event: "brain_effect.receipt_update_failed", recommendationId, err },
           "owner applied the effect but the receipt could not be updated",
         );
       }
@@ -207,7 +207,7 @@ export async function deliverBrainCommandRow(
       });
     } catch (err) {
       deps.log.warn(
-        { event: "brain_effect.receipt_update_failed", recommendationId, err: String(err) },
+        { event: "brain_effect.receipt_update_failed", recommendationId, err },
         "owner refused the effect and the receipt could not be updated",
       );
     }

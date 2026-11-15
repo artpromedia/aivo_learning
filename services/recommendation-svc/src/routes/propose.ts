@@ -39,6 +39,7 @@ import {
   validationFailedEnvelope,
 } from "../services/runtime-validation.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 /** Types a tutor agent may propose. Widening this list is a policy change
  *  reviewed with the safety team, not a tutor-authoring change. */
@@ -228,7 +229,7 @@ export function registerProposeRoute(app: FastifyInstance, deps: ProposeRouteDep
     });
 
     if (deps.db) {
-      await notifyCareTeamOfPending(deps.db, request.log, {
+      await notifyCareTeamOfPending(deps.db, recommendationRouteLog.logger, {
         learnerId: body.learnerId,
         recommendations: [recommendation],
       });
