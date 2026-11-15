@@ -19,6 +19,43 @@ import { computeAuditHash } from "@aivo/security";
 
 /** Canonical + legacy writer key profiles per audit table. */
 export const AUDIT_CHAIN_PROFILES: Record<string, readonly (readonly string[])[]> = {
+  /**
+   * `audit_events` has no single writer: about 135 `appendAudit(…,
+   * "audit_events", auditEvents, row)` call sites across the services hash
+   * `Object.keys(row)` (no `payloadKeys` override), so the hashed key set is
+   * whatever each call site's object literal names. The profiles below are
+   * every key set those literals use (static count on this branch, most
+   * common first). A key a writer set to `undefined` was dropped by
+   * `canonicalize` and is stored as NULL, which `chainRowMatchesProfiles`
+   * accounts for; `details` defaults to `{}` (not NULL) when a writer omits
+   * it, so the profiles without `details` are listed explicitly.
+   */
+  audit_events: [
+    // 73 writers: request-scoped events with client context (64 literals, 9 via a spread helper).
+    ["tenantId", "userId", "eventType", "resourceType", "resourceId", "details", "ipAddress", "userAgent"],
+    // 30 writers: the same plus the impersonation link (`onBehalfOfId`, often explicit null).
+    [
+      "tenantId",
+      "userId",
+      "onBehalfOfId",
+      "eventType",
+      "resourceType",
+      "resourceId",
+      "details",
+      "ipAddress",
+      "userAgent",
+    ],
+    // 14 writers: service-side events with no client context.
+    ["tenantId", "userId", "eventType", "resourceType", "resourceId", "details"],
+    // 7 writers (billing adjustment policies, data-governance privacy execution, identity impersonation and support consents): no tenantId.
+    ["userId", "eventType", "resourceType", "resourceId", "details"],
+    // 3 writers (identity-svc auth): no details (stored as the column default `{}`).
+    ["tenantId", "userId", "eventType", "resourceType", "resourceId"],
+    // 1 writer (family-svc care-support evidence): impersonation link, no client context.
+    ["tenantId", "userId", "onBehalfOfId", "eventType", "resourceType", "resourceId", "details"],
+    // 1 writer (identity-svc auth): client context, no details.
+    ["tenantId", "userId", "eventType", "resourceType", "resourceId", "ipAddress", "userAgent"],
+  ],
   district_activity_log: [
     [
       "tenantId",
@@ -98,15 +135,43 @@ export interface ChainRangeResult {
   anchored: boolean;
 }
 
-function rowMatchesAnyProfile(
+/** Most NULL-valued keys a row may have dropped per profile (2^n candidate payloads). */
+const MAX_NULL_KEYS = 10;
+
+/**
+ * True when `row.hash` is `computeAuditHash(prev, payload)` for some writer
+ * profile in `profiles`.
+ *
+ * A stored NULL cannot tell whether the writer passed `null` (kept by
+ * `canonicalize`) or `undefined` (dropped by it), so for each profile the
+ * NULL-valued keys are tried both present-as-null and absent. This does not
+ * widen what tampering can pass: any changed non-NULL value, or a value
+ * replaced by NULL or a NULL replaced by a value, changes every candidate
+ * payload.
+ */
+export function chainRowMatchesProfiles(
   row: ChainRow,
   prev: string,
   profiles: readonly (readonly string[])[],
 ): boolean {
+  if (row.hash == null) return false;
   for (const keys of profiles) {
     const payload: Record<string, unknown> = {};
     for (const k of keys) payload[k] = row[k];
     if (computeAuditHash(prev, payload) === row.hash) return true;
+  }
+  for (const keys of profiles) {
+    const nullKeys = keys.filter((k) => row[k] === null || row[k] === undefined);
+    if (nullKeys.length === 0 || nullKeys.length > MAX_NULL_KEYS) continue;
+    // Every non-empty subset of the NULL keys dropped (the empty one was tried above).
+    for (let mask = 1; mask < 1 << nullKeys.length; mask += 1) {
+      const payload: Record<string, unknown> = {};
+      for (const k of keys) payload[k] = row[k];
+      nullKeys.forEach((k, i) => {
+        if (mask & (1 << i)) delete payload[k];
+      });
+      if (computeAuditHash(prev, payload) === row.hash) return true;
+    }
   }
   return false;
 }
@@ -156,7 +221,7 @@ export function verifyChainRows(
       };
     }
 
-    if (!rowMatchesAnyProfile(row, prev, profiles)) {
+    if (!chainRowMatchesProfiles(row, prev, profiles)) {
       return {
         intact: false,
         checkedRows,
