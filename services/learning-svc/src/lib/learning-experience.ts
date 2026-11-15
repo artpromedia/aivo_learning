@@ -220,19 +220,31 @@ export async function resolveSelfLearner(
     refuse(reply, 403, "learner_token_required", "this route is for the signed-in learner");
     return null;
   }
+  // Two identities name the same learner: identity-svc's learner token
+  // (sub = the learner's users.id, learnerId claim = learners.id) and the web
+  // PIN session (apps/web signInLearner: sub = learners.id, no learnerId
+  // claim). Matching only `learners.userId = sub` without a claim refused
+  // every web learner (404 learner_not_found). Still LEARNER-only (above) and
+  // bounded to the token's tenant; a token whose ids name two different
+  // learner rows is refused rather than resolved to either.
   const claimLearnerId = (req as any).auth?.learnerId;
-  const [row] = await (db as any)
+  const rowId =
+    typeof claimLearnerId === "string" && UUID_RE.test(claimLearnerId)
+      ? claimLearnerId
+      : UUID_RE.test(caller.sub)
+        ? caller.sub
+        : null;
+  const rows = await (db as any)
     .select({ id: learners.id, tenantId: learners.tenantId, schoolId: learners.schoolId, parentId: learners.parentId, userId: learners.userId })
     .from(learners)
     .where(
       and(
         eq(learners.tenantId, caller.tenantId),
-        typeof claimLearnerId === "string" && UUID_RE.test(claimLearnerId)
-          ? or(eq(learners.userId, caller.sub), eq(learners.id, claimLearnerId))
-          : eq(learners.userId, caller.sub),
+        rowId ? or(eq(learners.userId, caller.sub), eq(learners.id, rowId)) : eq(learners.userId, caller.sub),
       ),
     )
     .limit(2);
+  const row = rows.length === 1 ? rows[0] : undefined;
   if (!row) {
     refuse(reply, 404, "learner_not_found", "learner not found");
     return null;

@@ -435,6 +435,7 @@
                 "tests/lx-e1-co-learning.integration.test.ts": 9,
                 "tests/lx-e2-projects-portfolio.integration.test.ts": 11,
                 "tests/lx-e3-classroom-live.integration.test.ts": 6,
+                "tests/web-learner-self-classroom-live.integration.test.ts": 2,
                 "tests/lx-e4-offline-artifact-provenance.integration.test.ts": 1,
                 "tests/lx-e4-offline-packages.integration.test.ts": 6,
                 "tests/p6-objective-pin.test.ts": 1,

@@ -1301,6 +1301,10 @@
           "minCases": 6
         },
         {
+          "file": "tests/web-learner-self-classroom-live.integration.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/lx-e4-offline-artifact-provenance.integration.test.ts",
           "minCases": 1
         },
