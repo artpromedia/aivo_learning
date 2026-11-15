@@ -41,6 +41,7 @@ import {
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
 import { emailLogHash, isPlatformRole } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
+import { identityRouteLog } from "../lib/route-log.js";
 import { ssoLoginUrlFor } from "../services/oidc-rp.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
@@ -235,7 +236,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
     // downgraded, never honoured, so a misconfigured role-attribute mapping
     // can't escalate — and can't lock district staff out either.
     if (role === "PLATFORM_ADMIN") {
-      req.log.warn(
+      identityRouteLog.logger.warn(
         { slug, emailHash: emailLogHash(email) },
         "SAML JIT: PLATFORM_ADMIN role assertion rejected; downgrading to DISTRICT_ADMIN",
       );
@@ -243,7 +244,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
     }
 
     if (!SAML_PROVISIONABLE_ROLES.has(role)) {
-      req.log.warn({ slug, emailHash: emailLogHash(email), role }, "SAML JIT rejected: role not provisionable via SSO");
+      identityRouteLog.logger.warn({ slug, emailHash: emailLogHash(email), role }, "SAML JIT rejected: role not provisionable via SSO");
       return reply.status(403).send({
         error: "This account role cannot sign in via SSO. Contact your administrator.",
       });
@@ -270,7 +271,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         .where(eq(users.email, email))
         .limit(1);
       if (collision && collision.tenantId !== tenant.id) {
-        req.log.warn(
+        identityRouteLog.logger.warn(
           { slug, emailHash: emailLogHash(email), otherTenant: collision.tenantId },
           "SAML JIT rejected: email belongs to a different tenant",
         );

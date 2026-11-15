@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { consentRecords, learners, auditEvents, appendAudit } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { eq, and, isNull } from "drizzle-orm";
+import { errorCode, identityRouteLog } from "../lib/route-log.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -175,8 +176,8 @@ export async function registerConsentRoutes(app: FastifyInstance) {
           return updated;
         });
       } catch (err) {
-        req.log.error(
-          { err: (err as any)?.code ?? "consent_revoke_failed", consentId: id, userId: user.sub },
+        identityRouteLog.logger.error(
+          { err: errorCode(err), consentId: id, userId: user.sub },
           "consent revocation rolled back: the revocation or its audit row could not be written",
         );
         return reply.status(500).send({ error: "Consent was not revoked. Try again." });

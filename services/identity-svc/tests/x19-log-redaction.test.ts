@@ -8,15 +8,21 @@
  * Now the failures log the user id or `emailHash: emailLogHash(...)`
  * (@aivo/security), and each refusal logs a reason code and the ids.
  *
- * No database: the routes run against a scripted fake `db`, and the Fastify
- * logger writes into an array the assertions read.
+ * No database: the routes run against a scripted fake `db`. Fastify is built
+ * with `logger: false`, as src/index.ts builds it in every deployed pod (so
+ * `request.log` is a no-op there); the lines are read from the
+ * identity-svc route log (src/lib/route-log.ts), captured through its swap
+ * point and passed through @aivo/observability's `sanitize`, which the real
+ * logger applies to every line.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
 import cookie from "@fastify/cookie";
 import { emailLogHash } from "@aivo/security";
+import { sanitize } from "@aivo/observability";
 import { registerAuthRoutes, tokenRejectionReason } from "../src/routes/auth.js";
+import { errorCode, identityRouteLog } from "../src/lib/route-log.js";
 
 type Row = Record<string, unknown>;
 
@@ -52,16 +58,23 @@ function fakeDb(selects: Array<Row[] | Error>) {
 async function build(selects: Array<Row[] | Error>) {
   const lines: Array<Record<string, any>> = [];
   const raw: string[] = [];
-  const app = Fastify({
-    logger: {
-      level: "warn",
-      stream: {
-        write(line: string) {
-          raw.push(line);
-          lines.push(JSON.parse(line));
-        },
-      },
-    },
+  const capture = (level: string) => (a: unknown, b?: unknown) => {
+    const [msg, data] = typeof a === "string" ? [a, b] : [b, a];
+    const line = { level, msg, ...(sanitize((data ?? {}) as Record<string, unknown>) as Record<string, unknown>) };
+    raw.push(JSON.stringify(line));
+    lines.push(line);
+  };
+  const realLogger = identityRouteLog.logger;
+  identityRouteLog.logger = {
+    info: capture("info"),
+    warn: capture("warn"),
+    error: capture("error"),
+    debug: capture("debug"),
+  } as typeof realLogger;
+  // As src/index.ts builds it: request.log is Fastify's no-op logger.
+  const app = Fastify({ logger: false });
+  app.addHook("onClose", async () => {
+    identityRouteLog.logger = realLogger;
   });
   await app.register(cookie);
   (app as any).db = fakeDb(selects);
@@ -138,8 +151,8 @@ const tokenRow = (over: Row) => ({
 });
 
 for (const [route, msg, idKey, answer] of [
-  ["/api/auth/reset-password", "password reset rejected", "resetTokenId", "Invalid or expired reset link"],
-  ["/api/auth/verify-email", "email verification rejected", "verificationTokenId", "Invalid or expired verification link"],
+  ["/api/auth/reset-password", "password reset rejected", "resetRecordId", "Invalid or expired reset link"],
+  ["/api/auth/verify-email", "email verification rejected", "verificationRecordId", "Invalid or expired verification link"],
 ] as const) {
   const payload = route === "/api/auth/reset-password" ? { token: TOKEN, newPassword: "irrelevant-pass-1" } : { token: TOKEN };
 
@@ -185,6 +198,25 @@ for (const [route, msg, idKey, answer] of [
     await app.close();
   });
 }
+
+test("a Drizzle query error is logged by its code, never by its message or params", async () => {
+  // drizzle-orm 0.45 DrizzleQueryError: message "Failed query: ...\nparams: ...",
+  // own enumerable `query` and `params`, and the driver error as `cause`.
+  const queryError = Object.assign(new Error(`Failed query: select ... where email = $1\nparams: ${NORMALIZED}`), {
+    query: "select ... where email = $1",
+    params: [NORMALIZED],
+    cause: Object.assign(new Error("connection terminated"), { code: "57P01" }),
+  });
+  assert.equal(errorCode(queryError), "57P01");
+  const { app, lines, raw } = await build([queryError]);
+  const res = await app.inject({ method: "POST", url: "/api/auth/forgot-password", payload: { email: ADDRESS } });
+  assert.equal(res.statusCode, 200);
+  const line = lines.find((l) => l.msg === "forgot-password handler error");
+  assert.ok(line);
+  assert.equal(line.err, "57P01");
+  assertNoAddress(raw);
+  await app.close();
+});
 
 test("tokenRejectionReason names unknown, used and expired tokens", () => {
   const now = new Date("2026-11-15T12:00:00Z");
