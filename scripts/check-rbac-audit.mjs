@@ -913,6 +913,12 @@ const TENANT_SCOPE_FILTER_PATTERNS = [
   // throws (503), never allows. Every call site refuses on `!authority.allow`
   // (sendRunAuthorityDenied) — DB-backed in test/baseline-run-authority.test.ts.
   /\bresolveBaselineRunAuthority\s*\(\s*db\s*,\s*(?:user|auth|claims)\b/,
+  // assessment-svc routes/learner-baseline.ts: authorizeDiscoveryWrite(db,
+  // user, learnerId, reply) is the Discovery chapter and complete routes'
+  // gate (O25). It loads the learner, answers the frozen not-available 404
+  // for an unknown or unrelated one, and decides every other caller with
+  // resolveBaselineRunAuthority above; it returns null after replying.
+  /\bauthorizeDiscoveryWrite\s*\(\s*db\s*,\s*(?:user|auth|claims)\b/,
   // ─────────────────────────────────────────────────────────────────────
   // Platform-capability gates (capability convergence, @aivo/security
   // PLATFORM_CAPABILITIES): requireCapability / capabilityPreHandler
