@@ -643,7 +643,7 @@ The create response is the acceptance snapshot (`status: "queued"`), so a replay
 
 ```json
 {
-  "url": "/api/reports/role-exports/download?job=run_9c8e6d88-ab0c-493f-a7b7-54ae41c58fb6&token=690396a340d02c9f6ba90810b1c5498dcd0ccb6379ca5f4e0d4cbc2da83a067a",
+  "url": "/api/reports/role-exports/download?job=run_9c8e6d88-ab0c-493f-a7b7-54ae41c58fb6&token=<signed-download-token>",
   "expiresAt": "2026-11-02T13:48:48.920Z"
 }
 ```

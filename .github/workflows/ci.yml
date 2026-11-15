@@ -488,6 +488,13 @@ jobs:
             scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
             scripts/ci/__tests__/fixture-family.test.mjs
 
+      # X1: .gitleaks.toml loads the default ruleset, scopes every allowlist
+      # to the rules it was triaged for, and both gitleaks workflows run the
+      # same digest-pinned image. The canary scans run in gitleaks.yml with
+      # the pinned binary; here the shape checks run. Pure Node + python3.
+      - name: gitleaks config self-test
+        run: node --test scripts/ci/__tests__/gitleaks-config.test.mjs
+
       # SEC-3 / X18: the credential matrix, the services' boot contracts
       # (services/*/src/boot-env.ts) and the committed helm env must agree
       # about production: a boot-required setting missing from the matrix, a
