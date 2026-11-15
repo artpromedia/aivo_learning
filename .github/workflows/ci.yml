@@ -587,6 +587,29 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
+      # `turbo test` builds only a suite's own workspace dependencies. A few
+      # suites also import another workspace's source by relative path
+      # (learning-svc / tutor-svc / assessment-svc load
+      # ../../problem-session-svc/src/server.js, which loads @aivo/audit-svc's
+      # dist). The single-runner leg built everything on one machine; here
+      # the shard builds exactly the extra packages testBuilds in
+      # scripts/ci/test-shards.json declares for its packages. The script
+      # re-derives that list from the import graph and fails on drift (so
+      # does verify-static, minutes earlier). Empty list = nothing to build.
+      - name: Build what this shard's tests load from other workspaces
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: |
+          set -euo pipefail
+          args_text="$(node scripts/ci/workspace-shards.mjs test-build-args "${SHARD}")"
+          if [ -z "${args_text}" ]; then
+            echo "shard ${SHARD}: its suites load no build beyond their own workspace dependencies"
+            exit 0
+          fi
+          mapfile -t args <<<"${args_text}"
+          echo "pnpm turbo build ${args[*]}"
+          pnpm turbo build "${args[@]}"
+
       # No DATABASE_URL here, exactly as before the split: the DB-gated
       # suites skip, and their real-Postgres runs are the db-certification
       # legs. Every suite runs its own package.json `test` command; a split

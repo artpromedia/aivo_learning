@@ -13,6 +13,19 @@
   "excluded": {
     "@aivo/web": "verify-web-test (vitest --shard=N/4)"
   },
+  "testBuilds": {
+    "$comment": [
+      "Per package: workspace builds its tests load that are NOT among its own workspace dependencies, so its",
+      "own `turbo test` task (dependsOn ^build) never runs them. They come from a test importing another",
+      "workspace's SOURCE by relative path, whose own @aivo/* imports then load compiled dist. The shard's",
+      "\"Build what this shard's tests load\" step runs `turbo build --filter=<each>` before its tests.",
+      "workspace-shards.mjs re-derives this list from the import graph on every run and refuses drift (a",
+      "package whose `prepare` script IS its build is compiled by `pnpm install` and never needs listing)."
+    ],
+    "@aivo/assessment-svc": ["@aivo/audit-svc"],
+    "@aivo/learning-svc": ["@aivo/audit-svc"],
+    "@aivo/tutor-svc": ["@aivo/audit-svc"]
+  },
   "budgetMinutes": 22,
   "measuredMinutes": {
     "@aivo/lesson-shell": 58.7,

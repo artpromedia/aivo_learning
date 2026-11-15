@@ -20,6 +20,7 @@
  * Usage:
  *   node scripts/ci/workspace-shards.mjs check                 # validate + print the shard table
  *   node scripts/ci/workspace-shards.mjs test-args <shard id>  # one turbo argument per line
+ *   node scripts/ci/workspace-shards.mjs test-build-args <shard id>  # extra `turbo build` filters its tests load (may be empty)
  *   node scripts/ci/workspace-shards.mjs build-args <target>   # "packages" or a Next.js app name
  *   node scripts/ci/workspace-shards.mjs test-ids | build-targets
  */
@@ -205,6 +206,309 @@ export function shardMinutes(map, shard) {
   return shard.packages.reduce((sum, name) => sum + Number(map.measuredMinutes?.[name] ?? 0), 0) / divisor;
 }
 
+// ---------------------------------------------------------------------------
+// Cross-workspace test imports.
+//
+// `turbo test` gives a package's test task the builds of its own workspace
+// dependencies (`test.dependsOn: ["^build"]`) and nothing else. Some suites
+// also import ANOTHER workspace's source by relative path
+// (`../../problem-session-svc/src/server.js`); that source then resolves its
+// own `@aivo/*` imports from its own node_modules, and any of them whose
+// entry is compiled output (`dist/index.js`) must have been built. The
+// single-runner leg built everything on one machine and hid this; a shard
+// builds only what its own packages depend on. So the shard map declares,
+// per package, the extra builds its tests load (`testBuilds`), the shard's
+// "Build what this shard's tests load" step runs them, and validation
+// re-derives the set from the import graph below and refuses any drift —
+// a new cross-workspace import fails `check` in verify-static.
+// ---------------------------------------------------------------------------
+
+const SOURCE_EXT_RE = /\.(?:[cm]?[jt]sx?)$/;
+const SCAN_SKIP_DIRS = new Set(["node_modules", "dist", "dist-test", "build", ".next", ".turbo", "coverage"]);
+const TEST_DIR_NAMES = new Set(["tests", "test", "__tests__", "e2e", "evals", "__mocks__"]);
+const TEST_FILE_RE = /\.(?:test|spec)\.[cm]?[jt]sx?$|^vitest\.config\.[cm]?[jt]s$|^vitest\.setup\.[cm]?[jt]sx?$/;
+/** Node / tsx / vitest conditions a test process resolves `exports` with (never `types`, `require`, `browser`). */
+const RUNTIME_CONDITIONS = new Set(["import", "module", "node", "development", "module-sync", "default"]);
+
+function stripComments(text) {
+  // Good enough for import scanning: drop block comments and `//` line
+  // comments that start a line or follow whitespace (keeps `https://`).
+  return text.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|[\s;{}])\/\/[^\n]*/g, "$1");
+}
+
+/**
+ * Every module specifier a file loads at run time: static imports and
+ * re-exports (not `import type` / `export type`), side-effect imports,
+ * `import()`, `require()`, `vi.mock()/importActual()` paths, and the
+ * `path.resolve(__dirname, "…")` aliases of a vitest config.
+ */
+export function runtimeSpecifiers(text) {
+  const src = stripComments(text);
+  const out = new Set();
+  const fromRe = /\b(import|export)\s+(type\s+)?([^;"'`]*?)\bfrom\s*(["'])([^"'\n]+)\4/g;
+  for (const m of src.matchAll(fromRe)) if (!m[2]) out.add(m[5]);
+  for (const m of src.matchAll(/\bimport\s*(["'])([^"'\n]+)\1/g)) out.add(m[2]);
+  for (const m of src.matchAll(/\b(?:import|require|vi\.(?:mock|doMock|importActual|importMock)|jest\.mock)\s*\(\s*(["'`])([^"'`$\n]+)\1/g)) out.add(m[2]);
+  for (const m of src.matchAll(/\bpath\.resolve\(\s*__dirname\s*,\s*(["'])([^"'\n]+)\1\s*\)/g)) out.add(m[2].startsWith(".") ? m[2] : `./${m[2]}`);
+  return [...out];
+}
+
+function isFile(p) {
+  try {
+    return fs.statSync(p).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve a relative specifier the way tsx / vitest do for TypeScript sources (`.js` → `.ts`, extensionless, `/index`). */
+export function resolveRelativeModule(fromFile, spec) {
+  const base = path.resolve(path.dirname(fromFile), spec);
+  const candidates = [base];
+  const jsExt = /\.(m|c)?jsx?$/.exec(base);
+  if (jsExt) {
+    const stem = base.slice(0, -jsExt[0].length);
+    const flavor = jsExt[1] ?? "";
+    candidates.push(`${stem}.${flavor}ts`, `${stem}.${flavor}tsx`, `${stem}.tsx`);
+  }
+  for (const ext of [".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs", ".cts", ".cjs"]) candidates.push(`${base}${ext}`);
+  for (const ext of [".ts", ".tsx", ".js", ".jsx", ".mts", ".mjs"]) candidates.push(path.join(base, `index${ext}`));
+  return candidates.find(isFile) ?? null;
+}
+
+function pickExport(target) {
+  if (typeof target === "string") return target;
+  if (Array.isArray(target)) {
+    for (const t of target) {
+      const hit = pickExport(t);
+      if (hit) return hit;
+    }
+    return null;
+  }
+  if (target && typeof target === "object") {
+    for (const [cond, value] of Object.entries(target)) {
+      if (!RUNTIME_CONDITIONS.has(cond)) continue;
+      const hit = pickExport(value);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
+
+/** The file a bare `@scope/name[/sub]` import of a workspace package loads (package.json `exports`, else `main`, else index). */
+export function resolvePackageEntry(repoRoot, entry, subpath) {
+  const pkgDir = path.join(repoRoot, entry.dir);
+  const key = subpath ? `./${subpath}` : ".";
+  const { exports: exp } = entry.pkg;
+  let rel = null;
+  if (exp !== undefined) {
+    const map = typeof exp === "string" || Array.isArray(exp) || !Object.keys(exp).some((k) => k.startsWith(".")) ? { ".": exp } : exp;
+    if (key in map) rel = pickExport(map[key]);
+    else {
+      for (const [pattern, value] of Object.entries(map)) {
+        const star = pattern.indexOf("*");
+        if (star < 0) continue;
+        const [pre, post] = [pattern.slice(0, star), pattern.slice(star + 1)];
+        if (key.startsWith(pre) && key.endsWith(post) && key.length >= pre.length + post.length) {
+          const hit = pickExport(value);
+          if (hit) rel = hit.replace("*", key.slice(pre.length, key.length - post.length));
+          break;
+        }
+      }
+    }
+    if (rel === null) return null;
+  } else if (subpath) {
+    rel = `./${subpath}`;
+  } else {
+    rel = entry.pkg.module ?? entry.pkg.main ?? "./index.js";
+  }
+  const abs = path.resolve(pkgDir, rel);
+  return isFile(abs) ? abs : resolveRelativeModule(path.join(pkgDir, "package.json"), `./${path.relative(pkgDir, abs)}`) ?? abs;
+}
+
+/** Workspace package → its directory, longest first (for "which workspace owns this file"). */
+function workspaceDirs(workspace) {
+  return [...workspace].map(([name, { dir }]) => ({ name, dir: dir.split(path.sep).join("/") })).sort((a, b) => b.dir.length - a.dir.length);
+}
+
+function ownerOf(dirs, relFile) {
+  const rel = relFile.split(path.sep).join("/");
+  return dirs.find(({ dir }) => rel === dir || rel.startsWith(`${dir}/`))?.name ?? null;
+}
+
+/** Does this path (relative to its package dir) sit in compiled output? */
+function isBuildOutput(relInPackage) {
+  const first = relInPackage.split(/[\\/]/)[0];
+  return first === "dist" || first === "build" || first === ".next";
+}
+
+/** Test entry files of one package: *.test.* / *.spec.*, everything under a tests/test/__tests__/e2e/evals dir, the vitest config. */
+export function testRoots(repoRoot, dir) {
+  const out = [];
+  const walk = (abs, inTestDir) => {
+    let entries;
+    try {
+      entries = fs.readdirSync(abs, { withFileTypes: true });
+    } catch {
+      return;
+    }
+    for (const e of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+      if (SCAN_SKIP_DIRS.has(e.name)) continue;
+      const p = path.join(abs, e.name);
+      if (e.isDirectory()) {
+        if (isFile(path.join(p, "package.json"))) continue; // a nested workspace package is its own owner
+        walk(p, inTestDir || TEST_DIR_NAMES.has(e.name));
+      } else if (SOURCE_EXT_RE.test(e.name) && !e.name.endsWith(".d.ts") && (inTestDir || TEST_FILE_RE.test(e.name))) {
+        out.push(p);
+      }
+    }
+  };
+  walk(path.join(repoRoot, dir), false);
+  return out;
+}
+
+/**
+ * Follow the runtime import graph of one package's tests. Returns
+ *   crossImports: every edge from a file of this package into ANOTHER
+ *                 workspace's files by relative path { file, spec, target, workspace }
+ *   builds:       workspace packages whose compiled output the graph loads
+ *                 (a bare import whose entry is dist/, or a relative import into dist/)
+ */
+export function testImportGraph(repoRoot, workspace, name, cache = new Map()) {
+  const dirs = workspaceDirs(workspace);
+  const entry = workspace.get(name);
+  const crossImports = [];
+  const builds = new Map(); // package → first edge that needs its build
+  const seen = new Set();
+  const queue = testRoots(repoRoot, entry.dir);
+  const relOf = (abs) => path.relative(repoRoot, abs).split(path.sep).join("/");
+  while (queue.length > 0) {
+    const file = queue.pop();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const fileRel = relOf(file);
+    const fileOwner = ownerOf(dirs, fileRel);
+    let specs = cache.get(file);
+    if (!specs) {
+      specs = SOURCE_EXT_RE.test(file) ? runtimeSpecifiers(fs.readFileSync(file, "utf8")) : [];
+      cache.set(file, specs);
+    }
+    for (const spec of specs) {
+      let target = null;
+      let targetOwner = null;
+      if (spec.startsWith("./") || spec.startsWith("../")) {
+        // A compiled file need not exist yet (that is the point): judge an
+        // unresolved specifier by where it points.
+        target = resolveRelativeModule(file, spec) ?? path.resolve(path.dirname(file), spec);
+        targetOwner = ownerOf(dirs, relOf(target));
+        if (fileOwner === name && targetOwner && targetOwner !== name) {
+          crossImports.push({ file: fileRel, spec, target: relOf(target), workspace: targetOwner });
+        }
+      } else {
+        const m = /^(@[^/]+\/[^/]+|[^@/][^/]*)(?:\/(.+))?$/.exec(spec);
+        if (!m || !workspace.has(m[1])) continue; // a registry dependency
+        targetOwner = m[1];
+        target = resolvePackageEntry(repoRoot, workspace.get(targetOwner), m[2]);
+        if (!target) continue;
+      }
+      if (!targetOwner) continue; // repo-root scripts / fixtures: no workspace build
+      const inPkg = path.relative(path.join(repoRoot, workspace.get(targetOwner).dir), target);
+      if (isBuildOutput(inPkg)) {
+        if (!builds.has(targetOwner)) builds.set(targetOwner, { file: fileRel, spec });
+        continue; // compiled output: its own imports are that build's dependencies (turbo ^build)
+      }
+      if (SOURCE_EXT_RE.test(target) && isFile(target)) queue.push(target);
+    }
+  }
+  return { crossImports, builds };
+}
+
+/** Transitive workspace dependencies (dependencies, devDependencies, optionalDependencies) of one package, itself excluded. */
+export function workspaceDependencyClosure(workspace, name) {
+  const out = new Set();
+  const stack = [name];
+  while (stack.length > 0) {
+    const pkg = workspace.get(stack.pop())?.pkg;
+    if (!pkg) continue;
+    for (const field of ["dependencies", "devDependencies", "optionalDependencies"]) {
+      for (const dep of Object.keys(pkg[field] ?? {})) {
+        if (workspace.has(dep) && dep !== name && !out.has(dep)) {
+          out.add(dep);
+          stack.push(dep);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * `pnpm install` runs every workspace package's `prepare` script; where that
+ * is the very `build` command (`tsc` in most packages/*), the compiled output
+ * exists before any turbo task runs, on every runner, exactly as in the
+ * single-runner leg. Services have no `prepare`, so their dist exists only
+ * after their turbo build.
+ */
+export function builtByInstall(pkg) {
+  return hasScript(pkg, "prepare") && hasScript(pkg, "build") && pkg.scripts.prepare.trim() === pkg.scripts.build.trim();
+}
+
+/**
+ * Per sharded package: the builds its tests load that its own `turbo test`
+ * task does NOT already get through `^build` (what `testBuilds` must say).
+ * → Map(package → { builds: [name], why: { [build]: edge }, crossImports })
+ */
+export function deriveTestBuilds(repoRoot, workspace, map) {
+  const excluded = Object.keys(map.excluded ?? {});
+  const cache = new Map();
+  const out = new Map();
+  const packages = [...new Set((map.shards ?? []).flatMap((s) => (Array.isArray(s?.packages) ? s.packages : [])))].filter((n) => workspace.has(n) && !excluded.includes(n)).sort();
+  for (const name of packages) {
+    const { crossImports, builds } = testImportGraph(repoRoot, workspace, name, cache);
+    const closure = workspaceDependencyClosure(workspace, name);
+    const loaded = [...builds.keys()].filter((b) => !closure.has(b) && hasScript(workspace.get(b).pkg, "build")).sort();
+    const atInstall = loaded.filter((b) => builtByInstall(workspace.get(b).pkg));
+    const missing = loaded.filter((b) => !atInstall.includes(b));
+    out.set(name, { builds: missing, builtByInstall: atInstall, why: Object.fromEntries(loaded.map((b) => [b, builds.get(b)])), crossImports });
+  }
+  return out;
+}
+
+/** Every disagreement between `testBuilds` in the map and what the import graph needs. Empty array = valid. */
+export function validateTestBuilds(map, workspace, repoRoot, derived = deriveTestBuilds(repoRoot, workspace, map)) {
+  const errors = [];
+  const declared = map.testBuilds ?? {};
+  if (typeof declared !== "object" || Array.isArray(declared)) return ["testBuilds must be an object { package: [build, ...] }"];
+  for (const [name, list] of Object.entries(declared)) {
+    if (name.startsWith("$")) continue;
+    if (!derived.has(name)) errors.push(`testBuilds names ${name}, which is not a sharded workspace package`);
+    else if (!Array.isArray(list) || list.length === 0 || list.some((b) => typeof b !== "string")) errors.push(`testBuilds[${name}] must be a non-empty list of package names`);
+  }
+  for (const [name, { builds, why }] of derived) {
+    const have = Array.isArray(declared[name]) ? [...declared[name]].sort() : [];
+    for (const b of builds) {
+      if (!have.includes(b)) {
+        const edge = why[b];
+        errors.push(
+          `${name}: its tests load ${b}'s compiled output (${edge.file} imports ${JSON.stringify(edge.spec)}) but ${b} is not one of its workspace dependencies, so its shard would not build it; add "${b}" to testBuilds["${name}"] in ${SHARD_MAP_PATH}`,
+        );
+      }
+    }
+    for (const b of have) {
+      if (!builds.includes(b)) errors.push(`${name}: testBuilds lists ${b}, which its tests do not load (or which ${name} already depends on); remove it from ${SHARD_MAP_PATH}`);
+    }
+  }
+  return errors;
+}
+
+/** The extra turbo build arguments of one test shard (empty when its packages' own dependencies cover their tests). */
+export function testBuildArgs(map, id) {
+  const shard = map.shards.find((s) => s.id === id);
+  if (!shard) throw new Error(`unknown test shard ${JSON.stringify(id)} (known: ${map.shards.map((s) => s.id).join(", ")})`);
+  const builds = new Set(shard.packages.flatMap((name) => map.testBuilds?.[name] ?? []));
+  return [...builds].sort().map((name) => `--filter=${name}`);
+}
+
 /** turbo arguments for one test shard, one per element (filters, then `--` passthrough). */
 export function testArgs(map, id) {
   const shard = map.shards.find((s) => s.id === id);
@@ -227,10 +531,14 @@ export function buildArgs(workspace, target) {
   throw new Error(`unknown build target ${JSON.stringify(target)} (known: ${buildTargets(workspace).join(", ")})`);
 }
 
-function assertValid(map, workspace) {
+function assertValid(map, workspace, repoRoot) {
   const errors = validateShardMap(map, workspace);
   if (errors.length > 0) {
     throw new Error(`${SHARD_MAP_PATH} does not cover the workspace test suites exactly once:\n  ${errors.join("\n  ")}`);
+  }
+  const buildErrors = validateTestBuilds(map, workspace, repoRoot);
+  if (buildErrors.length > 0) {
+    throw new Error(`${SHARD_MAP_PATH} testBuilds does not match what the suites import:\n  ${buildErrors.join("\n  ")}`);
   }
 }
 
@@ -240,12 +548,14 @@ export function main(argv, repoRoot = REPO_ROOT) {
   const map = loadShardMap(repoRoot);
   switch (cmd) {
     case "check": {
-      assertValid(map, workspace);
+      assertValid(map, workspace, repoRoot);
       for (const shard of map.shards) {
         const split = shard.vitestShard ? ` (vitest ${shard.vitestShard})` : "";
         const unmeasured = shard.packages.filter((name) => map.measuredMinutes?.[name] === undefined).length;
         const rest = unmeasured > 0 ? ` + ${unmeasured} under 3 min` : "";
-        console.log(`${shard.id.padEnd(16)} ${shardMinutes(map, shard).toFixed(1).padStart(5)} min${rest}  ${shard.packages.join(" ")}${split}`);
+        const extra = testBuildArgs(map, shard.id).map((a) => a.replace(/^--filter=/, ""));
+        const builds = extra.length > 0 ? `  [+ build ${extra.join(" ")}]` : "";
+        console.log(`${shard.id.padEnd(16)} ${shardMinutes(map, shard).toFixed(1).padStart(5)} min${rest}  ${shard.packages.join(" ")}${split}${builds}`);
       }
       const excluded = Object.keys(map.excluded ?? {});
       const sharded = testablePackages(workspace).filter((name) => !excluded.includes(name));
@@ -253,9 +563,17 @@ export function main(argv, repoRoot = REPO_ROOT) {
       return 0;
     }
     case "test-args":
-      assertValid(map, workspace);
+      assertValid(map, workspace, repoRoot);
       process.stdout.write(`${testArgs(map, arg).join("\n")}\n`);
       return 0;
+    case "test-build-args": {
+      // Empty output = this shard's packages need no build beyond their own
+      // workspace dependencies (which `turbo test` already runs).
+      assertValid(map, workspace, repoRoot);
+      const args = testBuildArgs(map, arg);
+      if (args.length > 0) process.stdout.write(`${args.join("\n")}\n`);
+      return 0;
+    }
     case "build-args":
       process.stdout.write(`${buildArgs(workspace, arg).join("\n")}\n`);
       return 0;
@@ -266,7 +584,7 @@ export function main(argv, repoRoot = REPO_ROOT) {
       process.stdout.write(`${buildTargets(workspace).join("\n")}\n`);
       return 0;
     default:
-      console.error("usage: workspace-shards.mjs check | test-args <shard id> | build-args <target> | test-ids | build-targets");
+      console.error("usage: workspace-shards.mjs check | test-args <shard id> | test-build-args <shard id> | build-args <target> | test-ids | build-targets");
       return 2;
   }
 }

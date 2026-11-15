@@ -19,13 +19,17 @@ import {
   PACKAGES_TARGET,
   buildArgs,
   buildTargets,
+  deriveTestBuilds,
   loadShardMap,
   loadWorkspace,
   main,
   nextApps,
+  runtimeSpecifiers,
   testArgs,
+  testBuildArgs,
   testablePackages,
   validateShardMap,
+  validateTestBuilds,
 } from "../workspace-shards.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -46,12 +50,16 @@ const runText = (job) => (job.steps ?? []).map((s) => String(s.run ?? "")).join(
 const needsOf = (job) => (job?.needs === undefined ? [] : Array.isArray(job.needs) ? job.needs : [job.needs]);
 
 /** A throwaway workspace: { "<dir>": package.json object } under the given globs. */
-function fixtureRepo(globs, packages, shardMap) {
+function fixtureRepo(globs, packages, shardMap, files = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "workspace-shards-"));
   fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), `packages:\n${globs.map((g) => `  - "${g}"`).join("\n")}\n\noverrides:\n  x: "1"\n`);
   for (const [dir, pkg] of Object.entries(packages)) {
     fs.mkdirSync(path.join(root, dir), { recursive: true });
     fs.writeFileSync(path.join(root, dir, "package.json"), JSON.stringify(pkg));
+  }
+  for (const [file, text] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), text);
   }
   if (shardMap) {
     fs.mkdirSync(path.join(root, "scripts", "ci"), { recursive: true });
@@ -172,6 +180,204 @@ test("the CLI prints the turbo arguments each matrix entry runs, and refuses unk
   assert.deepEqual(buildArgs(WORKSPACE, "@aivo/web"), ["--filter=@aivo/web..."]);
 });
 
+// ---------------------------------------------------------------------------
+// Cross-workspace test imports: a shard must build everything its tests load.
+// ---------------------------------------------------------------------------
+
+test("import scanning sees runtime imports only (not `import type`, not comments)", () => {
+  const text = [
+    'import { a } from "../../x/src/a.js";',
+    'import type { T } from "../../y/src/t.js";',
+    'export type { U } from "../../y/src/u.js";',
+    'export * from "../../z/src/z.js";',
+    'import "../../side/src/effect.js";',
+    'const m = await import("../../dyn/src/m.js");',
+    'vi.mock("../../mocked/src/m.js");',
+    '// import { gone } from "../../commented/src/x.js";',
+    '/* import { gone2 } from "../../commented/src/y.js"; */',
+    'import {\n  b,\n  type C,\n} from "@aivo/multi";',
+  ].join("\n");
+  assert.deepEqual(runtimeSpecifiers(text).sort(), ["../../dyn/src/m.js", "../../mocked/src/m.js", "../../side/src/effect.js", "../../x/src/a.js", "../../z/src/z.js", "@aivo/multi"].sort());
+});
+
+/** A workspace where @x/p's test imports @x/q's SOURCE, and q's source imports @x/r (compiled dist). */
+function crossImportFixture({ rPrepare = false, declare } = {}) {
+  const packages = {
+    "services/p": { name: "@x/p", scripts: { test: "vitest run", build: "tsc" } },
+    "services/q": { name: "@x/q", scripts: { test: "vitest run", build: "tsc" }, dependencies: { "@x/r": "workspace:*" }, exports: { ".": { import: "./src/index.ts" } } },
+    "services/r": { name: "@x/r", scripts: { build: "tsc", ...(rPrepare ? { prepare: "tsc" } : {}) }, exports: { ".": { types: "./dist/index.d.ts", import: "./dist/index.js" } } },
+  };
+  const files = {
+    "services/p/tests/uses-q.test.ts": 'import { serve } from "../../q/src/server.js";\nimport type { Only } from "../../r/src/types.js";\n',
+    "services/q/src/server.ts": 'import { audit } from "@x/r";\nimport { helper } from "./helper.js";\nexport const serve = () => [audit, helper];\n',
+    "services/q/src/helper.ts": "export const helper = 1;\n",
+    "services/q/src/index.ts": 'export * from "./server.js";\n',
+    "services/r/src/index.ts": "export const audit = 1;\n",
+    "services/r/src/types.ts": "export type Only = 1;\n",
+  };
+  const map = { shards: [{ id: "p", packages: ["@x/p"] }, { id: "q", packages: ["@x/q"] }], ...(declare ? { testBuilds: declare } : {}) };
+  return { root: fixtureRepo(["services/*"], packages, map, files), map };
+}
+
+test("a test importing another workspace's source needs that source's compiled dependencies, and the map must say so", () => {
+  {
+    const { root, map } = crossImportFixture();
+    try {
+      const ws = loadWorkspace(root);
+      const derived = deriveTestBuilds(root, ws, map);
+      assert.deepEqual(derived.get("@x/p").builds, ["@x/r"], "p's test loads q/src/server.ts → @x/r → services/r/dist");
+      assert.deepEqual(derived.get("@x/p").crossImports.map((e) => [e.file, e.workspace]), [["services/p/tests/uses-q.test.ts", "@x/q"]], "the type-only import of r is not an edge");
+      assert.deepEqual(derived.get("@x/q").builds, [], "q depends on r itself: its own turbo test task builds r");
+      const errors = validateTestBuilds(map, ws, root);
+      assert.equal(errors.length, 1, JSON.stringify(errors));
+      assert.match(errors[0], /@x\/p: its tests load @x\/r's compiled output \(services\/q\/src\/server\.ts imports "@x\/r"\).*add "@x\/r" to testBuilds\["@x\/p"\]/);
+      // The workflow entry points refuse to run ANY shard on a map that misses it.
+      assert.throws(() => main(["test-args", "q"], root), /testBuilds does not match/);
+      assert.throws(() => main(["test-build-args", "p"], root), /testBuilds does not match/);
+      assert.throws(() => main(["check"], root), /add "@x\/r" to testBuilds/);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+  {
+    const { root, map } = crossImportFixture({ declare: { "@x/p": ["@x/r"] } });
+    try {
+      const ws = loadWorkspace(root);
+      assert.deepEqual(validateTestBuilds(map, ws, root), []);
+      assert.deepEqual(testBuildArgs(map, "p"), ["--filter=@x/r"]);
+      assert.deepEqual(testBuildArgs(map, "q"), []);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+  {
+    // A relative import of compiled output that does not exist YET (a clean
+    // checkout) still counts: that build is exactly what is missing.
+    const root = fixtureRepo(
+      ["services/*"],
+      { "services/s": { name: "@x/s", scripts: { test: "vitest run", build: "tsc" } } },
+      { shards: [{ id: "s", packages: ["@x/s"] }] },
+      { "services/s/tests/dist.test.ts": 'import { a } from "../dist/index.js";\n' },
+    );
+    try {
+      const ws = loadWorkspace(root);
+      assert.ok(!fs.existsSync(path.join(root, "services/s/dist")));
+      assert.deepEqual(deriveTestBuilds(root, ws, loadShardMap(root)).get("@x/s").builds, ["@x/s"]);
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+  {
+    // A stale or needless declaration is refused too (the list stays exact).
+    const { root, map } = crossImportFixture({ rPrepare: true, declare: { "@x/p": ["@x/r"], "@x/q": ["@x/r"] } });
+    try {
+      const errors = validateTestBuilds(map, loadWorkspace(root), root);
+      assert.ok(errors.some((e) => /@x\/p: testBuilds lists @x\/r, which its tests do not load/.test(e)), "r's prepare === build: pnpm install compiles it on every runner");
+      assert.ok(errors.some((e) => /@x\/q: testBuilds lists @x\/r/.test(e)), JSON.stringify(errors));
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true });
+    }
+  }
+});
+
+test("the committed testBuilds is exactly what the import graph needs (problem-session-svc → @aivo/audit-svc)", () => {
+  const derived = deriveTestBuilds(REPO_ROOT, WORKSPACE, MAP);
+  assert.deepEqual(validateTestBuilds(MAP, WORKSPACE, REPO_ROOT, derived), []);
+  const needing = Object.fromEntries([...derived].filter(([, v]) => v.builds.length > 0).map(([name, v]) => [name, v.builds]));
+  assert.deepEqual(needing, { "@aivo/assessment-svc": ["@aivo/audit-svc"], "@aivo/learning-svc": ["@aivo/audit-svc"], "@aivo/tutor-svc": ["@aivo/audit-svc"] });
+  for (const [name, file] of [
+    ["@aivo/learning-svc", "services/learning-svc/tests/problem-session-ledger-service-auth.test.ts"],
+    ["@aivo/tutor-svc", "services/tutor-svc/tests/e3-homework-problem-session-complete.test.ts"],
+  ]) {
+    assert.ok(derived.get(name).crossImports.some((e) => e.file === file && e.workspace === "@aivo/problem-session-svc"), `${file} → problem-session-svc`);
+  }
+  assert.deepEqual(testBuildArgs(MAP, "learning-svc"), ["--filter=@aivo/audit-svc"]);
+  assert.deepEqual(testBuildArgs(MAP, "tutor-svc"), ["--filter=@aivo/audit-svc"]);
+  assert.deepEqual(testBuildArgs(MAP, "misc-1"), []);
+  // Sabotage: dropping any one declaration is refused with the import that needs it.
+  for (const name of Object.keys(needing)) {
+    const m = clone(MAP);
+    delete m.testBuilds[name];
+    const errors = validateTestBuilds(m, WORKSPACE, REPO_ROOT, derived);
+    assert.ok(errors.some((e) => e.startsWith(`${name}: its tests load @aivo/audit-svc's compiled output`)), `${name}: ${JSON.stringify(errors)}`);
+  }
+});
+
+const TURBO = path.join(REPO_ROOT, "node_modules", ".bin", process.platform === "win32" ? "turbo.cmd" : "turbo");
+
+/**
+ * `turbo run <task> --dry=json <args>` → Map(taskId → direct dependencies)
+ * of the tasks that execute. Fails loudly when turbo cannot plan. A task
+ * turbo lists with the command `<NONEXISTENT>` (a package without that
+ * script) executes nothing: it is left out, and an edge through it is
+ * replaced by its own dependencies (turbo still runs those).
+ */
+function turboPlan(task, args) {
+  const res = spawnSync(TURBO, ["run", task, "--dry=json", ...args], { cwd: REPO_ROOT, encoding: "utf8", maxBuffer: 256 * 1024 * 1024, env: { ...process.env, TURBO_TELEMETRY_DISABLED: "1", DO_NOT_TRACK: "1" } });
+  assert.equal(res.status, 0, `turbo run ${task} --dry=json ${args.join(" ")} failed: ${res.stderr}`);
+  const plan = JSON.parse(res.stdout.slice(res.stdout.indexOf("{")));
+  const all = new Map(plan.tasks.map((t) => [t.taskId, t]));
+  const realDeps = (ids, seen = new Set()) =>
+    ids.flatMap((id) => {
+      if (seen.has(id)) return [];
+      seen.add(id);
+      const t = all.get(id);
+      return t && t.command === "<NONEXISTENT>" ? realDeps(t.dependencies ?? [], seen) : [id];
+    });
+  return new Map(plan.tasks.filter((t) => t.command !== "<NONEXISTENT>").map((t) => [t.taskId, [...new Set(realDeps(t.dependencies ?? []))]]));
+}
+
+test("turbo dry-runs: the shards plan exactly the single-runner task set, and every shard plans every build its tests need", () => {
+  assert.ok(fs.existsSync(TURBO), "turbo is not installed (run pnpm install first; verify-static installs it)");
+  // The single-runner leg before the split: `pnpm turbo test --filter='!@aivo/web'`.
+  const single = turboPlan("test", ["--filter=!@aivo/web"]);
+  const closure = (graph, ids) => {
+    const out = new Set();
+    const stack = [...ids];
+    while (stack.length > 0) {
+      const id = stack.pop();
+      for (const dep of graph.get(id) ?? []) if (!out.has(dep)) (out.add(dep), stack.push(dep));
+    }
+    return out;
+  };
+  const derived = deriveTestBuilds(REPO_ROOT, WORKSPACE, MAP);
+  const union = new Set();
+  const report = [];
+  for (const shard of MAP.shards) {
+    const filters = testArgs(MAP, shard.id).filter((a) => a.startsWith("--filter="));
+    const plan = new Map(turboPlan("test", filters));
+    const extra = testBuildArgs(MAP, shard.id);
+    if (extra.length > 0) for (const [id, deps] of turboPlan("build", extra)) plan.set(id, deps);
+    for (const id of plan.keys()) union.add(id);
+    for (const id of plan.keys()) assert.ok(id.endsWith("#test") || id.endsWith("#build"), `${shard.id}: unexpected task ${id}`);
+    // Per test task: its own turbo dependencies AND the builds the import
+    // graph says its files load (derived independently of testBuilds).
+    for (const name of shard.packages) {
+      const testTask = `${name}#test`;
+      if (!single.has(testTask)) continue; // a package whose test task turbo does not schedule (none today)
+      assert.ok(plan.has(testTask), `${shard.id}: ${testTask} is not in the shard's plan`);
+      const needs = closure(single, [testTask]);
+      for (const b of derived.get(name).builds) {
+        const id = `${b}#build`;
+        assert.ok(single.has(id), `${name}'s tests need ${id}, which the single-runner leg never ran either`);
+        needs.add(id);
+        for (const dep of closure(single, [id])) needs.add(dep);
+      }
+      const missing = [...needs].filter((id) => !plan.has(id));
+      assert.deepEqual(missing, [], `${shard.id}: ${testTask} needs builds its shard never runs`);
+      if (derived.get(name).builds.length > 0) report.push(`${shard.id}: ${testTask} + ${derived.get(name).builds.map((b) => `${b}#build`).join(", ")}`);
+    }
+  }
+  assert.deepEqual([...union].sort(), [...single.keys()].sort(), "the shards' test + build tasks must be exactly the single-runner leg's");
+  // The fix is visible in the plans: the two shards that failed on
+  // services/problem-session-svc/node_modules/@aivo/audit-svc/dist now build it.
+  for (const id of ["learning-svc", "tutor-svc"]) {
+    assert.ok(turboPlan("build", testBuildArgs(MAP, id)).has("@aivo/audit-svc#build"), `${id} plans @aivo/audit-svc#build`);
+    assert.ok(!turboPlan("test", testArgs(MAP, id)).has("@aivo/audit-svc#build"), `${id}: its own test plan alone does not (why testBuilds exists)`);
+  }
+  assert.ok(report.length >= 3, report.join("\n"));
+});
+
 test("ci.yml verify-test-shard runs exactly the shard map, in parallel with the web shards, without a database", () => {
   const job = JOBS["verify-test-shard"];
   assert.ok(job, "verify-test-shard job missing");
@@ -184,6 +390,14 @@ test("ci.yml verify-test-shard runs exactly the shard map, in parallel with the 
   assert.equal(job.services, undefined, "no database service: DB-gated suites skip here as before");
   assert.doesNotMatch(JSON.stringify(job), /DATABASE_URL/);
   const run = runText(job);
+  const prebuild = job.steps.find((s) => s.name === "Build what this shard's tests load from other workspaces");
+  const testStep = job.steps.find((s) => /^Test \(workspace suites/.test(s.name ?? ""));
+  assert.ok(prebuild && testStep && job.steps.indexOf(prebuild) < job.steps.indexOf(testStep), "the shard builds what its tests load BEFORE it tests");
+  assert.equal(prebuild.env.SHARD, "${{ matrix.shard }}");
+  assert.equal(prebuild.if, undefined);
+  assert.match(prebuild.run, /set -euo pipefail/);
+  assert.match(prebuild.run, /args_text="\$\(node scripts\/ci\/workspace-shards\.mjs test-build-args "\$\{SHARD\}"\)"/);
+  assert.match(prebuild.run, /pnpm turbo build "\$\{args\[@\]\}"/);
   assert.match(run, /node scripts\/ci\/workspace-shards\.mjs test-args "\$\{SHARD\}"/);
   assert.match(run, /pnpm turbo test --continue=dependencies-successful "\$\{args\[@\]\}"/);
   assert.doesNotMatch(run, /\$\{\{/, "expressions reach run blocks through env only");
