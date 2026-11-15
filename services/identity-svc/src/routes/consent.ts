@@ -66,39 +66,52 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       if (user.role !== "PARENT")
         throw { statusCode: 403, message: "Only parents can grant consent" };
 
+      // `childId` names the child by its learners.id (ownership is proven on
+      // learners.parent_id). consent_records.child_id references users.id —
+      // the learner's own account — which is what every reader joins on
+      // (family-svc consent, admin-svc school overview / actions,
+      // data-governance reconciliation). X33: this route used to store the
+      // learners.id itself, which the users.id foreign key refused, so every
+      // grant for a real learner failed with a 500 and no row was written.
       const [child] = await db
-        .select()
+        .select({ id: learners.id, userId: learners.userId })
         .from(learners)
         .where(and(eq(learners.id, body.childId), eq(learners.parentId, user.sub)))
         .limit(1);
 
-      if (!child) throw { statusCode: 403, message: "Child does not belong to this parent" };
-
-      const [record] = await db
-        .insert(consentRecords)
-        .values({
-          parentId: user.sub,
-          childId: body.childId,
-          consentType: body.consentType,
-          version: body.version,
-        })
-        .returning();
+      // learners.user_id is NOT NULL; the guard keeps a row that somehow has
+      // none from being recorded as an account-level (child_id NULL) consent.
+      if (!child || !child.userId) throw { statusCode: 403, message: "Child does not belong to this parent" };
 
       const ip = clientIp(req);
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId: user.tenantId || null,
-        userId: user.sub,
-        eventType: "CONSENT_GRANTED",
-        resourceType: "consent_record",
-        resourceId: record.id,
-        details: {
-          consentType: body.consentType,
-          childId: body.childId,
-          version: body.version,
-          ipHash: ipHash(ip),
-        },
-        ipAddress: ip,
-        userAgent: (req.headers["user-agent"] as string) || null,
+      // The record and its audit row commit together.
+      const record = await db.transaction(async (tx: any) => {
+        const [inserted] = await tx
+          .insert(consentRecords)
+          .values({
+            parentId: user.sub,
+            childId: child.userId,
+            consentType: body.consentType,
+            version: body.version,
+          })
+          .returning();
+        await appendAudit(tx, "audit_events", auditEvents, {
+          tenantId: user.tenantId || null,
+          userId: user.sub,
+          eventType: "CONSENT_GRANTED",
+          resourceType: "consent_record",
+          resourceId: inserted.id,
+          details: {
+            consentType: body.consentType,
+            childId: child.userId,
+            learnerId: child.id,
+            version: body.version,
+            ipHash: ipHash(ip),
+          },
+          ipAddress: ip,
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+        return inserted;
       });
 
       return record;
