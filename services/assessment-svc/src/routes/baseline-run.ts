@@ -43,6 +43,7 @@ import {
   teacherAssessments,
 } from "@aivo/db";
 import { ACCESS_BARRIER_KINDS, TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
+import { normalizeResponseTimeMs } from "@aivo/adaptive-baseline";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { ACADEMIC_PLACEMENT_SUBJECT_KEYS } from "../services/curriculum-alignment.js";
 import { EVENTS, type BaselineLifecyclePayload } from "@aivo/events";
@@ -1625,6 +1626,9 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             // Raw learner response (choice token / object). NEVER a correctness
             // flag. Required unless `skipped` is true.
             response: {},
+            // Any number is accepted and normalised in the handler
+            // (normalizeResponseTimeMs): whole milliseconds within a day, or
+            // no timing. See effectiveResponseTimeMs below.
             responseTimeMs: { type: "number" },
             // Marker that this answers a supported-retest serving; must match
             // the session's phase (the server rejects a mismatch).
@@ -1796,12 +1800,15 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       // the presentation pipeline, the state write and the transaction below are
       // unchanged. `sectionCompleted` / `offerBreak` ride only on Discovery.
       const isDisc = isDiscoveryBundle(persisted);
+      // The time is client telemetry and never part of scoring, so an
+      // unusable value is not a reason to refuse the answer (a client with a
+      // faulty clock would be refused on every retry and the learner could
+      // not move on). It is recorded as a whole number of milliseconds, or
+      // as no timing at all. The foreground time wins when usable, as before.
       const effectiveResponseTimeMs =
-        typeof body.telemetry?.foregroundExposureMs === "number" &&
-        Number.isFinite(body.telemetry.foregroundExposureMs) &&
-        body.telemetry.foregroundExposureMs >= 0
-          ? body.telemetry.foregroundExposureMs
-          : body.responseTimeMs;
+        normalizeResponseTimeMs(body.telemetry?.foregroundExposureMs) ??
+        normalizeResponseTimeMs(body.responseTimeMs) ??
+        undefined;
       const supportRendered =
         typeof body.supportRendered === "boolean"
           ? body.supportRendered
