@@ -21,6 +21,11 @@ changes, this page is wrong until it is re-read.
 | `mobile.yml` | `main` when mobile/web paths change; PRs | mobile validate |
 
 Deploy, rollback, release and drill workflows are dispatch- or schedule-only.
+So is `gitleaks-history.yml` (weekly, `workflow_dispatch`): gitleaks over the
+whole git history with the same pinned image and `.gitleaks.toml`, minus the
+reviewed `.gitleaks-history-baseline.json`. It is report-only
+(`GITLEAKS_HISTORY_ENFORCE: "false"`) until a person triages its first run;
+it is never a required check.
 `ci.yml` cancels an in-progress run for the same ref when a new push lands.
 
 ## What can run locally, by what it needs

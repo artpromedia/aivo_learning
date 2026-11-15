@@ -173,6 +173,52 @@ test("both workflows run the same digest-pinned image with the committed config"
   }
 });
 
+// History secret scan (owner-accepted default, 2026-11-15): a scheduled
+// gitleaks-history.yml scans every commit with the same pinned image and
+// config, minus a person-reviewed baseline. Report-only until that person has
+// triaged the first run; never a push/PR check, so it blocks no merge.
+test("gitleaks-history.yml scans git history with the pinned image, the committed config and the baseline", () => {
+  const wf = loadYaml(".github/workflows/gitleaks-history.yml");
+  const triggers = wf.on ?? wf[true];
+  assert.deepEqual(Object.keys(triggers).sort(), ["schedule", "workflow_dispatch"], "scheduled and dispatchable; never a push or pull_request check");
+  assert.ok(triggers.schedule.length === 1 && /^\d+ \d+ \* \* \d$/.test(triggers.schedule[0].cron), "a weekly schedule");
+  assert.deepEqual(wf.permissions, { contents: "read" });
+  const job = wf.jobs.history;
+  assert.equal(job.env.GITLEAKS_IMAGE, GITLEAKS_IMAGE, "the same digest as the tree scans");
+  assert.equal(job["continue-on-error"], undefined);
+  const checkout = job.steps.find((s) => String(s.uses ?? "").startsWith("actions/checkout@"));
+  assert.equal(checkout.with["fetch-depth"], 0, "the whole history is checked out");
+  const scan = job.steps.find((s) => /docker run[\s\S]* git \/repo/.test(String(s.run ?? "")));
+  assert.ok(scan, "a gitleaks git (history) scan");
+  assert.equal(scan["continue-on-error"], undefined);
+  assert.match(scan.run, /docker run --rm -v "\$PWD:\/repo"[^\n]*"\$\{GITLEAKS_IMAGE\}"/);
+  assert.match(scan.run, /git \/repo --no-banner --redact -c \/repo\/\.gitleaks\.toml/, "same config, values redacted");
+  assert.match(scan.run, /--baseline-path \/repo\/\.gitleaks-history-baseline\.json/);
+  assert.match(scan.run, /--exit-code 2/, "findings (2) are told apart from a failed scan");
+  assert.match(scan.run, /if \[ "\$\{rc\}" -ne 0 \] && \[ "\$\{rc\}" -ne 2 \]; then[\s\S]*?exit 1/, "a failed scan is never a pass");
+  assert.doesNotMatch(scan.run, /\.Secret|\.Match/, "the summary never prints a matched value");
+  assert.ok(!readFileSync(join(ROOT, ".github/workflows/gitleaks-history.yml"), "utf8").includes("gitleaks:latest"));
+});
+
+test("gitleaks-history.yml is report-only until the baseline is triaged, and enforces once switched on", () => {
+  const job = loadYaml(".github/workflows/gitleaks-history.yml").jobs.history;
+  assert.equal(job.env.GITLEAKS_HISTORY_ENFORCE, "false", "report-only until a person has triaged the first run");
+  const scan = job.steps.find((s) => /--baseline-path/.test(String(s.run ?? "")));
+  assert.match(scan.run, /if \[ "\$\{GITLEAKS_HISTORY_ENFORCE\}" = "true" \]; then\n\s*echo "::error[^\n]*\n\s*exit 1/, "enforcing: a new historical finding fails the workflow");
+  assert.match(scan.run, /::warning title=gitleaks history \(report-only\)::/, "report-only: findings are reported, the run passes");
+  const upload = job.steps.find((s) => String(s.uses ?? "").startsWith("actions/upload-artifact@"));
+  assert.equal(upload.if, "${{ always() }}");
+  assert.equal(upload.with.path, "gitleaks-history/");
+  // The baseline is a gitleaks JSON report. It starts EMPTY: only a person
+  // who triaged the findings adds entries (a tool never fills it).
+  const baseline = JSON.parse(readFileSync(join(ROOT, ".gitleaks-history-baseline.json"), "utf8"));
+  assert.ok(Array.isArray(baseline), "the baseline is a gitleaks JSON report (an array of findings)");
+  for (const f of baseline) {
+    for (const key of ["RuleID", "File", "Commit", "StartLine", "Fingerprint"]) assert.ok(Object.hasOwn(f, key), `baseline entry has ${key}`);
+    assert.ok(f.Secret === "REDACTED" || f.Secret === undefined, "a baseline entry never stores the secret value");
+  }
+});
+
 const BIN = process.env.GITLEAKS_BIN;
 test("canary: the committed config finds what it must and stays quiet on the reviewed fixtures", { skip: !BIN && "GITLEAKS_BIN not set" }, () => {
   const version = spawnSync(BIN, ["version"], { encoding: "utf8" });
