@@ -1486,12 +1486,23 @@ jobs:
           status=0
           node scripts/ci/db-certification.mjs combine --expect-sha "${EXPECT_SHA}" \
             --out db-certification-attestation/db-certification-attestation.json "${files[@]}" || status=1
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave this judgement to combine
+          # alone. An empty verdict is refused too.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
+          seen=0
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" != "success" ]; then
               echo "::error title=db-certification leg::${job} => ${result}"
               status=1
             fi
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=db-certification leg::no leg results to judge"
+            status=1
+          fi
           exit "${status}"
 
       - name: Upload the combined attestation (stable name for the release verifier)
@@ -1539,14 +1550,25 @@ jobs:
         run: |
           set -euo pipefail
           echo "Leg results: ${RESULTS}"
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave the loop empty and this
+          # required context green without having judged a single leg.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
           fail=0
+          seen=0
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" = "success" ]; then
               continue
             fi
             echo "::error title=verify failed::${job} => ${result}"
             fail=1
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=verify failed::no leg results to judge"
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
           echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration and real-service-journeys all passed." >> "$GITHUB_STEP_SUMMARY"
 

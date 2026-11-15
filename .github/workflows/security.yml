@@ -377,10 +377,17 @@ jobs:
         run: |
           set -euo pipefail
           echo "Gate results: ${RESULTS}"
+          # Parse before the loop: a jq failure inside a process substitution
+          # is invisible to set -e and would leave the loop empty and this
+          # required context green without having judged a single gate.
+          rows="$(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')"
           fail=0
+          seen=0
           # Iterate every needed job's result. Anything that is not 'success' is a
           # failure, EXCEPT dependency-review which is legitimately 'skipped' off-PR.
           while IFS=$'\t' read -r job result; do
+            [ -n "${job}" ] || continue
+            seen=$((seen + 1))
             if [ "${result}" = "success" ]; then
               continue
             fi
@@ -390,6 +397,10 @@ jobs:
             fi
             echo "::error title=Security gate failed::${job} => ${result}"
             fail=1
-          done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
+          done <<<"${rows}"
+          if [ "${seen}" -eq 0 ]; then
+            echo "::error title=Security gate failed::no gate results to judge"
+            fail=1
+          fi
           [ "${fail}" -eq 0 ] || exit 1
           echo "All security gates passed." >> "$GITHUB_STEP_SUMMARY"
