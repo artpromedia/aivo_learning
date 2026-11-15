@@ -29,10 +29,13 @@ export default async function LearnerProfileLayout({
   // Server component: resolve access in-process (local roster or family-svc
   // direct) — routing this through the client API layer's HTTP BFF fails for
   // every parent server-side (no absolute origin, no cookie forwarding).
-  // The header states the age and grade, which child settings saves to
-  // identity-svc only: read them back from there (C6) so a save shows here
-  // at once instead of after the next roster read.
-  const access = await resolveParentLearnerAccess(user, learnerId, { refreshPlacement: true });
+  // The header states the age and grade from the guardian's local row and
+  // never calls identity-svc on a render (O30). Child settings saves to
+  // identity-svc only, so right after a save it asks the detail route to
+  // read the learner back once (?readBack=canonical), which updates that
+  // row before this layout is refreshed. A change made elsewhere shows on
+  // the next roster read.
+  const access = await resolveParentLearnerAccess(user, learnerId);
   if (!access.allowed) {
     return (
       <div className="mx-auto max-w-md py-10">

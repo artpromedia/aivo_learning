@@ -156,6 +156,7 @@ import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contra
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
 import { isAuthoritativePolicyDenial } from "./policy-denial";
+import { learnerReadBackPath } from "@/lib/family/learner-read-back";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -639,6 +640,15 @@ export const updateLearner = (id: ID, input: LearnerProfileUpdate) =>
     (w) => ({ success: w?.success ?? true }),
     () => unavailable<{ success: boolean }>("IDENTITY_SERVICE_UNCONFIGURED", "Profile updates are unavailable right now.", "AIVO-IDENTITY-503"),
   );
+/**
+ * O30: right after a child-settings save that landed, ask the guardian-scoped
+ * local detail route to read the learner back from identity-svc ONCE and
+ * bring the local row up to date, so the profile header rendered next shows
+ * the saved grade, age and name. Only child settings calls this, and only
+ * after a save; every other read of the learner makes no identity-svc call.
+ * Fail-soft for the caller: the save has already landed either way.
+ */
+export const readBackLearnerAfterSave = (id: ID) => call<Learner | undefined>(learnerReadBackPath(id));
 /**
  * Org provisioning (§24/§12): a district/school/NGO admin provisions a learner
  * on a guardian's behalf. Proxies to identity-svc create-learner with the

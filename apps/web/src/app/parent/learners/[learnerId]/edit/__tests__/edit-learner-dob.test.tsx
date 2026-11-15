@@ -15,6 +15,7 @@ vi.mock("@/lib/api", () => ({
   getParentOnboardingContext: (...a: unknown[]) => getParentOnboardingContext(...a),
   updateLearner: (...a: unknown[]) => updateLearner(...a),
   suggestLearnerGrade: (...a: unknown[]) => suggestLearnerGrade(...a),
+  readBackLearnerAfterSave: async () => ({ status: "success", data: undefined }),
 }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, refresh: () => {} }),

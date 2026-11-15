@@ -88,15 +88,25 @@ export default function EditLearnerPage() {
       gradeLevel: enrolledGradeLevel(grade),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
     });
-    setBusy(false);
     if (res.status === "success") {
+      // O30: the one canonical read-back, right after the save: it brings
+      // the guardian's local row up to date from identity-svc. The profile
+      // header renders from that row and never calls identity-svc itself.
+      // Fail-soft: the save has landed whatever this answers.
+      try {
+        await api.readBackLearnerAfterSave(learnerId);
+      } catch {
+        // The header then shows the row as stored until the next roster read.
+      }
+      setBusy(false);
       router.push(backHref);
       // The profile header lives in the shared learner layout, which a
       // client navigation keeps as rendered: refresh it so it reads the
-      // saved grade, age and name back (C6) instead of the ones from before.
+      // updated row (C6) instead of the one from before the save.
       router.refresh();
       return;
     }
+    setBusy(false);
     const problem = dobProblemOf(res.error);
     if (problem) setServerDobProblem(problem);
     else setError(true);

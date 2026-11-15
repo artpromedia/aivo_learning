@@ -172,9 +172,10 @@ describe("learner profile header: age and grade", () => {
     expect(html).not.toContain("Grade Grade");
   });
 
-  it("asks for the placement to be read back from identity-svc, so a child-settings save shows at once (C6)", async () => {
+  it("resolves access without a canonical read-back: a render never calls identity-svc (O30)", async () => {
+    // Child settings asks the detail route for the read-back right after a save instead.
     await header();
-    expect(accessCalls).toEqual([[expect.objectContaining({ id: "parent-1" }), "L1", { refreshPlacement: true }]]);
+    expect(accessCalls).toEqual([[expect.objectContaining({ id: "parent-1" }), "L1"]]);
   });
 
   it("states the age alone when there is no grade band", async () => {
