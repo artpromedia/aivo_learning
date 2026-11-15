@@ -9,6 +9,8 @@ export * from "./agent-metrics.js";
 export * from "./health-check.js";
 export * from "./role-context.js";
 export * from "./safe-error-handler.js";
+export * from "./log-error.js";
+import { isErrorLike, scrubLogText, summarizeError } from "./log-error.js";
 
 // ── Sensitive-key sanitisation ─────────────────────────────────────────────
 
@@ -24,9 +26,17 @@ const ADDRESS_KEY_RE =
  * Recursively strips any key whose name matches the sensitive-key pattern
  * or the recipient-address key family from the supplied object. The original
  * object is not mutated.
+ *
+ * Thrown values are reduced by `summarizeError` (class name, SQLSTATE,
+ * constraint, literal-free statement, stack frames; never a drizzle query
+ * error's `params` or a postgres.js error's `detail`), and a string that
+ * embeds a drizzle "Failed query" message or an address is scrubbed
+ * (`scrubLogText`), so `{ err }` and `{ err: err.message }` are both safe.
  */
 export function sanitize<T>(data: T, depth = 0): T {
+  if (typeof data === "string") return scrubLogText(data) as unknown as T;
   if (depth > 10 || data === null || typeof data !== "object") return data;
+  if (isErrorLike(data)) return summarizeError(data) as unknown as T;
   if (Array.isArray(data)) {
     return data.map((v) => sanitize(v, depth + 1)) as unknown as T;
   }
@@ -57,8 +67,13 @@ export interface Logger {
   debug(data: Record<string, unknown>, message?: string): void;
 }
 
-export function createLogger(serviceName: string, context?: Record<string, unknown>): Logger {
-  const base = pino({
+export function createLogger(
+  serviceName: string,
+  context?: Record<string, unknown>,
+  /** Where lines go; stdout when omitted. Tests pass a capture stream. */
+  destination?: pino.DestinationStream,
+): Logger {
+  const options: pino.LoggerOptions = {
     name: serviceName,
     level: process.env.LOG_LEVEL || "info",
     timestamp: pino.stdTimeFunctions.isoTime,
@@ -68,7 +83,8 @@ export function createLogger(serviceName: string, context?: Record<string, unkno
       },
     },
     base: context ? sanitize({ service: serviceName, ...context }) : { service: serviceName },
-  });
+  };
+  const base = destination ? pino(options, destination) : pino(options);
 
   function normalise(a: unknown, b: unknown): { message: string; data: Record<string, unknown> } {
     if (typeof a === "string") {
@@ -79,7 +95,9 @@ export function createLogger(serviceName: string, context?: Record<string, unkno
     const message = typeof b === "string" ? b : "";
     let data: Record<string, unknown> = {};
     if (a instanceof Error) {
-      data = { err: a.message, stack: a.stack, name: a.name };
+      // Never the raw message: a drizzle query error's message carries the
+      // bound parameters. sanitize() reduces it (summarizeError).
+      data = { err: a };
     } else if (a && typeof a === "object") {
       data = a as Record<string, unknown>;
     } else if (a !== undefined) {
@@ -90,7 +108,7 @@ export function createLogger(serviceName: string, context?: Record<string, unkno
 
   function log(level: "info" | "warn" | "error" | "debug", a: unknown, b: unknown) {
     const { message, data } = normalise(a, b);
-    base[level](sanitize(data), message);
+    base[level](sanitize(data), scrubLogText(message));
   }
 
   return {
