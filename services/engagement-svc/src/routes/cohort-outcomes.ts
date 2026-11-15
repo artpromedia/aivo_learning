@@ -24,6 +24,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq, gte, lt, ne, sql } from "drizzle-orm";
 import { learners, lessonSessions } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
+import { engagementRouteLog } from "../lib/route-log.js";
 
 export const COHORT_OUTCOMES_CONTRACT = "engagement-cohort-outcomes.v1" as const;
 
@@ -136,8 +137,8 @@ export function registerCohortOutcomeRoutes(app: FastifyInstance, db: any): void
               }
             : { status: "not_measured" as const };
       } catch (err) {
-        request.log?.warn?.(
-          { event: "engagement.cohort_outcomes_unreadable", tenantId, err: String(err) },
+        engagementRouteLog.logger.warn(
+          { event: "engagement.cohort_outcomes_unreadable", tenantId, err },
           "abandonment unreadable — reported not_measured, never fabricated",
         );
         abandonment = { status: "not_measured" as const };

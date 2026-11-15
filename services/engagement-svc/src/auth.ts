@@ -7,6 +7,7 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
+import { engagementRouteLog } from "./lib/route-log.js";
 
 export interface AuthUser {
   sub: string;
@@ -40,7 +41,7 @@ export async function authenticateRequest(
       availableRoles: payload.availableRoles,
     });
     if (!activeRole.ok) {
-      request.log?.warn?.(
+      engagementRouteLog.logger.warn(
         {
           event: ACTIVE_ROLE_SPOOFING_EVENT,
           userId: payload.sub,

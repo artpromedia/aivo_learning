@@ -18,6 +18,7 @@ import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
 import { canonicalSubjectKey } from "@aivo/scoring";
 import { authenticateRequest } from "../auth.js";
 import { requireLearnerAccess } from "../lib/learner-access.js";
+import { engagementRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const LEARNING_SVC_URL =
@@ -174,7 +175,7 @@ export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof 
       }
       progress = (await res.json()) as { subjects: Record<string, ProgressSubject> };
     } catch (err) {
-      request.log.warn({ event: "levels.progress_unreachable", err: String(err) }, "learning-svc progress read failed");
+      engagementRouteLog.logger.warn({ event: "levels.progress_unreachable", err }, "learning-svc progress read failed");
       return reply.status(503).send(unavailable({ reason: "progress_read_failed" }));
     }
 
