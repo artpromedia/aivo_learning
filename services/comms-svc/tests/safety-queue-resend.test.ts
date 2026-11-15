@@ -285,3 +285,48 @@ test("an unreadable queue fails the run and raises an ops alert (throttled)", as
   await assert.rejects(runSafetyQueueResendOnce(null, { store: broken, page: p.page, env: ENV }));
   assert.equal(p.pages.length, 1, "not re-paged every minute");
 });
+
+test("a moderator page the email outbox dead-lettered raises a critical ops alert until it is retried", async () => {
+  // A queue row is marked sent once its page is in the durable outbox, and
+  // the route's own pages never reach the queue. A page the provider then
+  // refused for good was lost silently: nothing alerted.
+  const store = new MemorySafetyQueueStore();
+  const env = { NODE_ENV: "production" };
+  let dead = [{ id: "11111111-1111-4111-8111-111111111111", failedAt: new Date("2026-11-15T00:00:00Z") }];
+  const deadLetteredModeratorPages = async () => dead;
+  const p = pager();
+  const t0 = Date.now();
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0) });
+  assert.equal(p.pages.length, 1);
+  assert.equal(p.pages[0].severity, "critical");
+  assert.match(p.pages[0].title, /dead-lettered/);
+  assert.deepEqual(p.pages[0].context.outboxIds, [dead[0].id]);
+  assert.doesNotMatch(JSON.stringify(p.pages[0]), /@/, "no address");
+
+  // Inside the re-alert interval: not re-paged every minute…
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 60_000) });
+  assert.equal(p.pages.length, 1);
+  // …a newly dead-lettered page is paged at once…
+  dead = [...dead, { id: "22222222-2222-4222-8222-222222222222", failedAt: new Date("2026-11-15T00:05:00Z") }];
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 120_000) });
+  assert.equal(p.pages.length, 2);
+  assert.deepEqual(p.pages[1].context.outboxIds, [dead[1].id]);
+  // …the still-dead first one re-alerts after the interval…
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 61 * 60_000) });
+  assert.equal(p.pages.length, 3);
+  assert.deepEqual(p.pages[2].context.outboxIds, [dead[0].id]);
+  // …and once both were retried (no longer dead_letter) nothing pages.
+  dead = [];
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 200 * 60_000) });
+  assert.equal(p.pages.length, 3);
+});
+
+test("a failed dead-letter page is not recorded, so the next run pages again", async () => {
+  const store = new MemorySafetyQueueStore();
+  const env = { NODE_ENV: "production" };
+  const deadLetteredModeratorPages = async () => [{ id: "33333333-3333-4333-8333-333333333333", failedAt: new Date() }];
+  await runSafetyQueueResendOnce(null, { store, page: pager(true).page, env, deadLetteredModeratorPages });
+  const p = pager();
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages });
+  assert.equal(p.pages.length, 1);
+});

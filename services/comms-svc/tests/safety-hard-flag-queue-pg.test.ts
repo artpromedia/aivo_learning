@@ -218,6 +218,35 @@ test("a retried flag is one row, and the ops alert reads and stamps the table", 
   }
 });
 
+test("a dead-lettered moderator page is read from the email outbox and paged; a retried one is not", { skip: SKIP }, async () => {
+  const id = cid();
+  const { db, close } = await pod();
+  const { sql } = await import("drizzle-orm");
+  const { moderatorPageDedupeKey, runSafetyQueueResendOnce, resetSafetyQueueResendStateForTest } = await import("../src/lib/safety-hard-flag.js");
+  try {
+    const [row] = await rows(
+      db,
+      sql`INSERT INTO email_outbox (dedupe_key, send_kind, to_email, subject, text_body, tag, status)
+          VALUES (${moderatorPageDedupeKey(id)}, 'raw', ${MODERATOR}, 'x13', ${`Correlation id: ${id}`}, 'speech_buddy_safety', 'dead_letter')
+          RETURNING id`,
+    );
+    resetSafetyQueueResendStateForTest();
+    const pages: any[] = [];
+    await runSafetyQueueResendOnce(db, { env: { NODE_ENV: "production" }, page: async (p) => pages.push(p) });
+    const dead = pages.find((p) => /dead-lettered/.test(p.title));
+    assert.ok(dead && dead.context.outboxIds.includes(String(row.id)), JSON.stringify(pages));
+
+    // An operator retry supersedes the row: it is no longer paged.
+    await db.execute(sql`UPDATE email_outbox SET status = 'superseded' WHERE id = ${row.id}::uuid`);
+    resetSafetyQueueResendStateForTest();
+    const after: any[] = [];
+    await runSafetyQueueResendOnce(db, { env: { NODE_ENV: "production" }, page: async (p) => after.push(p) });
+    assert.ok(!after.some((p) => /dead-lettered/.test(p.title) && p.context.outboxIds.includes(String(row.id))), JSON.stringify(after));
+  } finally {
+    await close();
+  }
+});
+
 test("the 0411 down migration refuses while an unsent hard flag is queued", { skip: SKIP }, async () => {
   const id = cid();
   const { db, close } = await pod();

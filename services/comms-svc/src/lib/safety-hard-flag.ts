@@ -19,9 +19,19 @@
  *      SAFETY_QUEUE_OPS_REALERT_MS (default 1 hour). The alert names queue
  *      row ids and counts only — no correlation id, learner hash or address.
  *
+ *   3. raises a critical ops alert for every moderator page that the durable
+ *      email outbox dead-lettered (dedupe key `speech-buddy-safety:moderator:*`,
+ *      status still `dead_letter`). A queue row is marked sent once its page
+ *      is in the outbox, and the route's own pages never reach the queue; a
+ *      page the provider then refused for good would otherwise be lost
+ *      silently. Each dead-lettered page re-alerts every
+ *      SAFETY_QUEUE_OPS_REALERT_MS until an operator retries it (admin-svc's
+ *      email retry marks the row `superseded`). Outbox row ids only.
+ *
  * A queue that cannot be read raises the same ops alert (throttled) and
  * fails the run, so the job ledger shows it too.
  */
+import { sql } from "drizzle-orm";
 import { createLogger } from "@aivo/observability";
 import type { JobOutcome } from "@aivo/scheduling";
 import { safetyModeratorEmail, validateSafetyModeratorEmail } from "./safety-moderator.js";
@@ -93,6 +103,32 @@ export interface SafetyQueueResendOptions {
   now?: () => Date;
   batchSize?: number;
   leaseMs?: number;
+  /**
+   * Moderator pages the email outbox dead-lettered and nobody has retried.
+   * Defaults to the email_outbox query over `db`; with no `db` (the
+   * in-memory tests) there is nothing to read unless one is passed.
+   */
+  deadLetteredModeratorPages?: () => Promise<DeadLetteredPage[]>;
+}
+
+export interface DeadLetteredPage {
+  id: string;
+  failedAt: Date;
+}
+
+/** Outbox rows of moderator pages that reached dead_letter and were not retried. */
+export async function deadLetteredModeratorPagesPg(db: any): Promise<DeadLetteredPage[]> {
+  const r = await db.execute(sql`
+    SELECT id, updated_at FROM email_outbox
+     WHERE status = 'dead_letter'
+       AND dedupe_key LIKE ${moderatorPageDedupeKey("") + "%"}
+     ORDER BY updated_at
+     LIMIT 100`);
+  const rows: any[] = Array.isArray(r) ? r : (r?.rows ?? []);
+  return rows.map((row) => ({
+    id: String(row.id),
+    failedAt: row.updated_at instanceof Date ? row.updated_at : new Date(String(row.updated_at)),
+  }));
 }
 
 const DEFAULT_ALERT_AFTER_MS = 15 * 60 * 1000;
@@ -111,10 +147,13 @@ export function resendBackoffMs(attempts: number): number {
 }
 
 let lastUnreadableAlertAt = 0;
+/** Dead-lettered outbox row id -> when its ops alert was last raised (ms). */
+const deadLetterAlertedAt = new Map<string, number>();
 
 /** Tests only. */
 export function resetSafetyQueueResendStateForTest(): void {
   lastUnreadableAlertAt = 0;
+  deadLetterAlertedAt.clear();
 }
 
 export async function runSafetyQueueResendOnce(db: any, opts: SafetyQueueResendOptions = {}): Promise<JobOutcome> {
@@ -158,6 +197,10 @@ export async function runSafetyQueueResendOnce(db: any, opts: SafetyQueueResendO
     const at = now();
     const overdue = await store.overdue(new Date(at.getTime() - alertAfterMs), new Date(at.getTime() - realertMs), 100);
     if (overdue.length > 0) await alertOverdue(store, overdue, at, page, !!moderator);
+
+    const readDeadLetters =
+      opts.deadLetteredModeratorPages ?? (db ? () => deadLetteredModeratorPagesPg(db) : null);
+    if (readDeadLetters) await alertDeadLettered(await readDeadLetters(), at, realertMs, page);
   } catch (err: any) {
     // The queue itself could not be read or updated: nothing can say whether
     // a flag is waiting, which is an incident in its own right.
@@ -217,4 +260,39 @@ async function alertOverdue(
     overdue.map((f) => f.id),
     at,
   );
+}
+
+async function alertDeadLettered(
+  dead: DeadLetteredPage[],
+  at: Date,
+  realertMs: number,
+  page: OpsPage | null,
+): Promise<void> {
+  const current = new Set(dead.map((d) => d.id));
+  for (const id of [...deadLetterAlertedAt.keys()]) if (!current.has(id)) deadLetterAlertedAt.delete(id);
+  const due = dead.filter((d) => {
+    const last = deadLetterAlertedAt.get(d.id);
+    return last === undefined || at.getTime() - last >= realertMs;
+  });
+  if (due.length === 0) return;
+  const context = {
+    deadLetteredPages: dead.length,
+    oldestFailedAt: dead.reduce((a, b) => (a.failedAt.getTime() <= b.failedAt.getTime() ? a : b)).failedAt.toISOString(),
+    outboxIds: due.slice(0, 20).map((d) => d.id),
+  };
+  logger.error(context, "Speech Buddy moderator pages dead-lettered by the email outbox");
+  if (!page) return;
+  try {
+    await page({
+      severity: "critical",
+      title: "Speech Buddy moderator page dead-lettered",
+      message: `${dead.length} child-safety moderator page(s) were refused for good by the email provider and the on-call moderator has not been reached. Page the moderator by hand, then retry the email (admin settings, emails; ids in context).`,
+      context,
+    });
+  } catch (err: any) {
+    // Not recorded: the next run alerts again.
+    logger.error({ err: err?.message ?? String(err) }, "ops alert for dead-lettered Speech Buddy moderator pages failed");
+    return;
+  }
+  for (const d of due) deadLetterAlertedAt.set(d.id, at.getTime());
 }
