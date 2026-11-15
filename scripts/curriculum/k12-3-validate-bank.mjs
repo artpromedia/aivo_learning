@@ -4,8 +4,12 @@
  *
  * The bank is in exactly one of two review states:
  *   draft     reviewer null on the bank and on every item;
- *   reviewed  a named review record (nonblank, non-placeholder reviewer) on
- *             the bank AND on every item, so no unreviewed item can sit in a
+ *   reviewed  a review record on the bank AND on every item, in the one
+ *             attestation form shared with the studio checklist tests
+ *             (attestation-rule.mjs, O9): owner-attested:<YYYY-MM-DD>, or
+ *             reviewer:<name>; role:<role>; date:<YYYY-MM-DD> for a named
+ *             human reviewer; placeholders and AI or system identities are
+ *             refused. So no unreviewed item can sit in a
  *             reviewed bank. On 2026-11-06 the project owner attested that
  *             every item was human reviewed (reviewer "owner-attested:2026-11-06").
  * Provenance stays ai_drafted in both states: it records where the items
@@ -27,6 +31,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { readBankV3, readBankV3Dir } from "./item-bank-v3.mjs";
+import { attestationProblem } from "./attestation-rule.mjs";
 import { PLACEHOLDER_RE } from "./k12-quality-check.mjs";
 
 const BANK_FIELDS = ["bankId", "version", "status", "provenance", "reviewer", "attestation", "items"];
@@ -62,8 +67,9 @@ function checkReview(record, location, reviewed, errors) {
     if (record.reviewer !== null) errors.push(`${location}: reviewer must be null`);
   } else if (!nonblank(record.reviewer)) {
     errors.push(`${location}: reviewer must name the review record in a reviewed bank`);
-  } else if (PLACEHOLDER_RE.test(record.reviewer)) {
-    errors.push(`${location}: reviewer: placeholder text`);
+  } else {
+    const problem = attestationProblem(record.reviewer);
+    if (problem) errors.push(`${location}: reviewer: ${problem}`);
   }
 }
 
@@ -100,7 +106,10 @@ function checkAttestation(bank, reviewed, errors) {
     if (!Object.hasOwn(attestation, field)) errors.push(`${at}: missing field ${field}`);
   }
   if (!nonblank(attestation.reviewer)) errors.push(`${at}: reviewer must name who attested`);
-  else if (PLACEHOLDER_RE.test(attestation.reviewer)) errors.push(`${at}.reviewer: placeholder text`);
+  else {
+    const problem = attestationProblem(attestation.reviewer);
+    if (problem) errors.push(`${at}.reviewer: ${problem}`);
+  }
   if (!Array.isArray(bank.items) || !bank.items.every(isRecord)) return;
   if (attestation.items !== bank.items.length) {
     errors.push(`${at}: covers ${attestation.items} items but the bank holds ${bank.items.length}`);
