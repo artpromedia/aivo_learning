@@ -1423,6 +1423,31 @@ jobs:
           AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/ci/db-certification.mjs run --service learning-svc --out db-certification
 
+      # T3 reused-database proof (deferred.md T3): the suites that used to
+      # fail on a database an earlier run had used (the script's SUITES:
+      # admin-svc, learning-svc, assessment-svc, billing-svc, engagement-svc,
+      # family-svc, packages/db and apps/web suites) run twice in a row
+      # against this job's database, AFTER the
+      # learning-svc certification above has already written to it. The
+      # script (lane I, scripts/ci/reused-db-twice.mjs) takes DATABASE_URL
+      # from the job env, builds @aivo/db if stale, applies its journal, and
+      # creates aivo_learning_cert_reused_web beside it with psql for the
+      # apps/web suite (the service container's postgres role has CREATEDB).
+      # It exits non-zero on any failed, empty or unequal run. A missing
+      # script or psql fails the step instead of skipping the proof.
+      - name: Reused-database proof (T3 suites twice on one database)
+        run: |
+          set -euo pipefail
+          if [ ! -f scripts/ci/reused-db-twice.mjs ]; then
+            echo "::error title=Reused-database proof::scripts/ci/reused-db-twice.mjs is missing; the T3 proof cannot run"
+            exit 1
+          fi
+          if ! command -v psql >/dev/null 2>&1; then
+            echo "::error title=Reused-database proof::psql is not on this runner; the apps/web suite's database cannot be created"
+            exit 1
+          fi
+          node scripts/ci/reused-db-twice.mjs
+
       - name: Upload the sanitized learning attestation (always, incl. failures)
         if: always()
         uses: actions/upload-artifact@v4
