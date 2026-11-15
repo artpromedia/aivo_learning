@@ -487,7 +487,7 @@ this contract — drift means an unreviewed surface shipped.
 ### API handlers
 
 - `/api/auth/login` (POST)
-- `/api/auth/logout` (handler)
+- `/api/auth/logout` (GET, POST)
 - `/api/auth/mfa` (POST)
 - `/api/auth/mfa/resend` (POST)
 - `/api/auth/mfa/webauthn/options` (POST)
@@ -495,7 +495,7 @@ this contract — drift means an unreviewed surface shipped.
 - `/api/auth/sso/callback` (GET)
 - `/api/auth/sso/start` (GET)
 - `/api/auth/step-up` (POST)
-- `/api/bff/[svc]/[...path]` (handler)
+- `/api/bff/[svc]/[...path]` (DELETE, GET, PATCH, POST, PUT)
 - `/api/health` (GET)
 - `/api/platform/learners/[id]/profile` (GET)
 - `/api/platform/learners/[id]/profile-revisions` (GET)

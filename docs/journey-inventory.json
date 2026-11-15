@@ -13843,7 +13843,10 @@
       {
         "route": "/api/auth/logout",
         "file": "apps/platform-admin/src/app/api/auth/logout/route.ts",
-        "methods": []
+        "methods": [
+          "GET",
+          "POST"
+        ]
       },
       {
         "route": "/api/auth/mfa",
@@ -13897,7 +13900,13 @@
       {
         "route": "/api/bff/[svc]/[...path]",
         "file": "apps/platform-admin/src/app/api/bff/[svc]/[...path]/route.ts",
-        "methods": []
+        "methods": [
+          "DELETE",
+          "GET",
+          "PATCH",
+          "POST",
+          "PUT"
+        ]
       },
       {
         "route": "/api/health",
