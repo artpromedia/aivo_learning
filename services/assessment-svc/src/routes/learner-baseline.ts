@@ -18,6 +18,11 @@ import { createLogger } from "@aivo/observability";
 import { aiSvcHeaders } from "../lib/ai-svc-auth.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { AuthorizationUnavailableError } from "../lib/profile-read-authorization.js";
+import {
+  resolveBaselineRunAuthority,
+  sendRunAuthorityDenied,
+  type BaselineRunActor,
+} from "../lib/baseline-run-authority.js";
 import { eq, desc, and, sql } from "drizzle-orm";
 import {
   scoreInterests,
@@ -131,6 +136,11 @@ async function recordBaselineProblemSession(input: {
  * or caregiver progress read) or school scope (school / district admin,
  * SPED lead). Staff never cross tenants. A policy lookup that cannot decide
  * throws AuthorizationUnavailableError — the service's 503, never an allow.
+ *
+ * The two Discovery WRITES (chapter, complete) are the exception (O25): they
+ * drive the learner's run, so they are decided by `resolveBaselineRunAuthority`
+ * (lib/baseline-run-authority.ts), like the baseline-run writes — read access
+ * is not permission to answer for a learner. See `authorizeDiscoveryWrite`.
  *
  * The SERVICE principal is the one `authenticate` mints after the internal
  * service token matched. It is recognised by identity, not by its role
@@ -711,6 +721,64 @@ export const DISCOVERY_LEARNER_NOT_AVAILABLE = Object.freeze({
   body: Object.freeze({ error: "Learner not available" }),
 });
 
+function sendDiscoveryLearnerNotAvailable(reply: any) {
+  return reply.status(DISCOVERY_LEARNER_NOT_AVAILABLE.status).send({ ...DISCOVERY_LEARNER_NOT_AVAILABLE.body });
+}
+
+/**
+ * O25: the authority for the two Discovery WRITES — `chapter` (drives the run
+ * and folds the learner's IEP, therapy and caregiver context into generation)
+ * and `complete` (writes placement). They used to be decided by
+ * `canAccessLearner`, a READ rule, so a linked teacher, a therapist or
+ * caregiver with a progress read, or any district admin of the tenant could
+ * drive the learner's Discovery. They are now decided exactly as the
+ * baseline-run writes are (`resolveBaselineRunAuthority`): the learner's own
+ * session, the primary parent or a current guardian seat, platform support,
+ * and school staff only where the learner's ACTIVE policy permits proctoring.
+ * A live contributor (teacher, therapist, caregiver) or an unpermitted proctor
+ * gets the typed `assessment_capability_denied` refusal naming the adult
+ * instrument. The internal SERVICE principal is unchanged (`actor` null: it
+ * holds no learner capability).
+ *
+ * Existence (round-one review): an id no learner has, a malformed id, and a
+ * learner the caller holds NO relationship to all get the one frozen
+ * `DISCOVERY_LEARNER_NOT_AVAILABLE` answer the status route gives (X34,
+ * 6b57bf5fe). They used to be 404 "Learner not found" vs 403, which told a
+ * caller that the learner exists. The typed refusal goes only to a caller
+ * with a current relationship, who already knows the learner exists.
+ *
+ * Returns null once the refusal has been sent.
+ */
+async function authorizeDiscoveryWrite(
+  db: any,
+  user: any,
+  learnerId: string,
+  reply: any,
+): Promise<{ learner: any; actor: BaselineRunActor | null } | null> {
+  if (!ITEM_UUID_RE.test(learnerId)) {
+    sendDiscoveryLearnerNotAvailable(reply);
+    return null;
+  }
+  let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
+  if (!learner) {
+    [learner] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
+  }
+  if (!learner) {
+    sendDiscoveryLearnerNotAvailable(reply);
+    return null;
+  }
+  if (isServicePrincipal(user)) return { learner, actor: null };
+
+  const authority = await resolveBaselineRunAuthority(db, user, learner);
+  if (!authority.allow) {
+    if (authority.reason === "no_authority") sendDiscoveryLearnerNotAvailable(reply);
+    else sendRunAuthorityDenied(reply, authority);
+    return null;
+  }
+  const { actorId, actorRole, capability, performance } = authority;
+  return { learner, actor: { actorId, actorRole, capability, performance } };
+}
+
 export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
   app.get(
     "/api/assessments/learner/discovery/:learnerId/status",
@@ -841,11 +909,17 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as { learnerId: string };
       const { chapter } = req.body as { chapter: any };
 
-      let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-      if (!learner) {
-        [learner] = await db.select().from(learners).where(eq(learners.userId, learnerId)).limit(1);
+      // O25: decided by the run-write authority, not the read rule; an
+      // unknown and an unreachable learner get the same answer.
+      const authorized = await authorizeDiscoveryWrite(db, user, learnerId, reply);
+      if (!authorized) {
+        app.log.warn(
+          { learnerId, userSub: user?.sub, role: user?.role, statusCode: reply.statusCode },
+          "[discovery/chapter] refused",
+        );
+        return reply;
       }
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      const { learner } = authorized;
 
       app.log.info(
         {
@@ -855,17 +929,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           userRole: user?.role,
           learnerUserId: learner.userId,
           learnerParentId: learner.parentId,
+          capability: authorized.actor?.capability ?? "service_principal",
         },
         "[discovery/chapter] received",
       );
-
-      if (!isServicePrincipal(user) && !(await canAccessLearner(db, user, learner))) {
-        app.log.warn(
-          { learnerId, userSub: user.sub, role: user.role },
-          "[discovery/chapter] access denied",
-        );
-        return reply.status(403).send({ error: "Access denied" });
-      }
 
       const [parentAssessment] = await db
         .select()
@@ -1078,26 +1145,17 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           "[discovery/complete] received",
         );
 
-        let [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
-        if (!learner) {
-          [learner] = await db
-            .select()
-            .from(learners)
-            .where(eq(learners.userId, learnerId))
-            .limit(1);
-        }
-        if (!learner) {
-          app.log.warn({ learnerId }, "[discovery/complete] learner not found");
-          return reply.status(404).send({ error: "Learner not found" });
-        }
-
-        if (!isServicePrincipal(user) && !(await canAccessLearner(db, user, learner))) {
+        // O25: decided by the run-write authority, not the read rule; an
+        // unknown and an unreachable learner get the same answer.
+        const authorized = await authorizeDiscoveryWrite(db, user, learnerId, reply);
+        if (!authorized) {
           app.log.warn(
-            { learnerId, userSub: user.sub, role: user.role },
-            "[discovery/complete] access denied",
+            { learnerId, userSub: user?.sub, role: user?.role, statusCode: reply.statusCode },
+            "[discovery/complete] refused",
           );
-          return reply.status(403).send({ error: "Access denied" });
+          return reply;
         }
+        const { learner, actor } = authorized;
 
         const [parentCheck] = await db
           .select()
@@ -1171,6 +1229,18 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
               // (geometry, scratchpad, math expression, etc.). Stored as
               // metadata so we don't require a destructive schema change.
               surfaceSignals: Array.isArray(body.surfaceSignals) ? body.surfaceSignals : [],
+              // O25: who sent these client-counted results and under which
+              // capability, as the baseline-run writes record it. A guardian's
+              // submission is adult-mediated, never the learner's own;
+              // null for the internal SERVICE principal.
+              submittedBy: actor
+                ? {
+                    actorId: actor.actorId,
+                    actorRole: actor.actorRole,
+                    capability: actor.capability,
+                    performance: actor.performance,
+                  }
+                : null,
               // GEN-ED Phase 7 honesty label: what actually grounded this
               // attempt. "unresolved"/"fallback" must never be read as
               // district alignment.
