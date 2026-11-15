@@ -12,9 +12,14 @@ import { join } from "node:path";
 
 import {
   argumentValueText,
+  blankCommentsAndStrings,
+  buildsFastifyWithoutLogger,
+  DEAD_LOGGER_BASELINE,
+  findDeadLoggerUses,
   findDebugLogLevels,
   findEmailLogViolations,
   recipientIdentifier,
+  scanDeadLoggers,
   scanDeployLogLevels,
   scanServices,
   scannedRoots,
@@ -24,6 +29,101 @@ import {
 test("the repository is clean (every service and app log call, deploy log levels)", () => {
   assert.deepEqual(scanServices(), []);
   assert.deepEqual(scanDeployLogLevels(), []);
+  assert.deepEqual(scanDeadLoggers(), { findings: [], stale: [] });
+});
+
+test("optional-chained log calls are scanned (P1 review: two staff addresses went through req.log?.warn?.)", () => {
+  // Both lines were in identity-svc staff.ts; the first pattern required a plain `.`.
+  const cases = [
+    `req.log?.warn?.(\n  { reason: dispatch.reason, email: normalizedEmail },\n  "platform staff credential dispatch failed",\n);`,
+    `req.log?.warn?.({ reason: dispatch.reason, email: target.email }, "x");`,
+    `(req as any).log?.error({ to: payload.to }, "x");`,
+    `logger?.info?.({ email }, "x");`,
+  ];
+  for (const src of cases) assert.equal(findEmailLogViolations(src).length, 1, `expected a finding for: ${src}`);
+  assert.deepEqual(findEmailLogViolations(`req.log?.warn?.({ emailHash: emailLogHash(e) }, "x");`), []);
+});
+
+test("dead Fastify logger: every req/request/reply/app/fastify .log use is found, comments and strings are not", () => {
+  const uses = [
+    `req.log.warn({ a }, "x");`,
+    `request.log?.error?.({ event: "e" }, "x");`,
+    `(req as any).log?.warn?.({ a }, "x");`,
+    `app.log.info("x");`,
+    `fastify.log.error({ err }, "x");`,
+    `reply.log.warn("x");`,
+    `kickParseQueue(db, app.log);`,
+    `const deps = { app, db, log: app.log };`,
+    `input.request.log.warn({ err }, "audit append failed");`,
+    `const l = flag ? req.log : undefined;`,
+  ];
+  for (const src of uses) assert.equal(findDeadLoggerUses(src).length, 1, `expected a use in: ${src}`);
+  const notUses = [
+    `// req.log is a no-op here`,
+    `/* app.log.warn() */`,
+    `const s = "request.log is dead";`,
+    "const t = `app.log`;",
+    `identityRouteLog.logger.warn({ a }, "x");`,
+    `myapp.log.warn("x"); prereq.log("x");`,
+    `Math.log(2); console.log("x");`,
+  ];
+  for (const src of notUses) assert.deepEqual(findDeadLoggerUses(src), [], src);
+  assert.equal(findDeadLoggerUses(`const a = 1;\n// c\n  req.log.warn("x");`)[0].line, 3);
+  assert.equal(blankCommentsAndStrings(`a("x\ny") // z`).split("\n").length, 2);
+});
+
+test("a service counts as built without a logger only on Fastify({ … logger: false … })", () => {
+  assert.equal(buildsFastifyWithoutLogger(`const app = Fastify({ logger: false });`), true);
+  assert.equal(buildsFastifyWithoutLogger(`const app = Fastify({ logger: false, bodyLimit: 26_214_400 });`), true);
+  assert.equal(buildsFastifyWithoutLogger(`const app = fastify({ trustProxy: true, logger: false });`), true);
+  assert.equal(buildsFastifyWithoutLogger(`const app = Fastify({ logger: true });`), false);
+  assert.equal(buildsFastifyWithoutLogger(`const app = Fastify({ loggerInstance: log });`), false);
+  assert.equal(buildsFastifyWithoutLogger(`// Fastify({ logger: false })\nconst app = Fastify();`), false);
+});
+
+test("the five P1 services are not in the dead-logger baseline (only admin-svc's support route, lane M)", () => {
+  for (const file of Object.keys(DEAD_LOGGER_BASELINE)) {
+    if (/^services\/(identity|family|admin|assessment|status-page)-svc\//.test(file)) {
+      assert.equal(file, "services/admin-svc/src/routes/support.ts", file);
+    }
+  }
+  for (const n of Object.values(DEAD_LOGGER_BASELINE)) assert.ok(Number.isInteger(n) && n > 0);
+});
+
+test("scanDeadLoggers fails a no-op logger use, honours the baseline, and fails a stale pin", () => {
+  const root = mkdtempSync(join(tmpdir(), "dead-log-"));
+  try {
+    mkdirSync(join(root, "services/off-svc/src/routes"), { recursive: true });
+    mkdirSync(join(root, "services/off-svc/src/__tests__"), { recursive: true });
+    mkdirSync(join(root, "services/on-svc/src"), { recursive: true });
+    writeFileSync(join(root, "services/off-svc/src/index.ts"), `const app = Fastify({ logger: false });\n`);
+    writeFileSync(join(root, "services/off-svc/src/routes/a.ts"), `export function h(req: any) {\n  req.log.warn("x");\n}\n`);
+    writeFileSync(join(root, "services/off-svc/src/routes/b.ts"), `export function h(app: any) {\n  app.log.warn("x");\n  app.log.error("y");\n}\n`);
+    writeFileSync(join(root, "services/off-svc/src/__tests__/a.test.ts"), `req.log.warn("x");\n`);
+    writeFileSync(join(root, "services/on-svc/src/index.ts"), `const app = Fastify({ logger: true });\napp.log.info("up");\n`);
+
+    const none = scanDeadLoggers(root, {});
+    assert.deepEqual(
+      none.findings.map((f) => `${f.file}:${f.line}`),
+      ["services/off-svc/src/routes/a.ts:2", "services/off-svc/src/routes/b.ts:2", "services/off-svc/src/routes/b.ts:3"],
+      "the logger:false service's uses are flagged; the test file and the logging service are not",
+    );
+    assert.deepEqual(none.stale, []);
+
+    const pinned = scanDeadLoggers(root, { "services/off-svc/src/routes/b.ts": 2 });
+    assert.deepEqual(pinned.findings.map((f) => `${f.file}:${f.line}`), ["services/off-svc/src/routes/a.ts:2"]);
+
+    const grown = scanDeadLoggers(root, { "services/off-svc/src/routes/b.ts": 1, "services/off-svc/src/routes/a.ts": 1 });
+    assert.deepEqual(grown.findings.map((f) => f.file), ["services/off-svc/src/routes/b.ts", "services/off-svc/src/routes/b.ts"]);
+
+    const stale = scanDeadLoggers(root, { "services/off-svc/src/routes/a.ts": 3, "services/off-svc/src/gone.ts": 1 });
+    assert.deepEqual(stale.stale, [
+      { file: "services/off-svc/src/routes/a.ts", pinned: 3, actual: 1 },
+      { file: "services/off-svc/src/gone.ts", pinned: 1, actual: 0 },
+    ]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("flags every shape the red team found (pre-fix identity-svc / admin-svc lines)", () => {
