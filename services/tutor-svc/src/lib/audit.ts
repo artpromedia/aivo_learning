@@ -61,7 +61,8 @@ export interface EmitTutorAuditInput {
   request: FastifyRequest;
   eventType: TutorAuditEventType;
   tenantId: string | null;
-  learnerId: string;
+  /** null only for a read about a parent scope that served no learner (X30). */
+  learnerId: string | null;
   sessionId?: string | null;
   /** Audited resource kind; defaults to "tutor_session". Admin drilldown
    *  grants (TUTOR_SUPPORT_ACCESS_READ) use "learner_scope". */

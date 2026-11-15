@@ -12,7 +12,9 @@
  *
  *   - a same-tenant district admin with a support reason reads one learner's
  *     homework and the parent's children list (both were a 403);
- *   - another tenant's district admin is still refused on both.
+ *   - another tenant's district admin is still refused on both;
+ *   - X30: a learner the district has released is refused on the single-learner
+ *     drilldown, as on the list.
  *
  * Fixtures are written through the owner connection (DATABASE_URL). Gated on
  * AIVO_C02_PG_RUNTIME_URL — a URL for the SAME database that runs as
@@ -143,4 +145,8 @@ describe("homework district-admin scope under app_runtime (X29)", { skip: SKIP }
     assert.equal((await get(`/api/tutors/homework/parent/${h.parentId}`, caller, REASON)).status, 403);
   });
 
+  it("X30: a released learner is refused on the single-learner drilldown, as on the list", async () => {
+    const r = await get(`/api/tutors/homework/learner/${h.kid.released}`, { sub: h.adminA, role: "DISTRICT_ADMIN", tenantId: h.tenantA }, REASON);
+    assert.equal(r.status, 403, JSON.stringify(r.body));
+  });
 });
