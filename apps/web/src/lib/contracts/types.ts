@@ -74,7 +74,13 @@ export interface Learner {
   gradeBand: string;
   functioningLevel: FunctioningLevel;
   avatarUrl?: string;
-  status: "active" | "setup_needed" | "inactive";
+  /**
+   * D12 (owner accepted the recommended default on 2026-11-15): `unknown`
+   * means no service answered for this learner's setup (assessment-svc did
+   * not answer, or the roster read carries no status). Screens render no
+   * status badge for it; it is never shown as active, set up or inactive.
+   */
+  status: "active" | "setup_needed" | "inactive" | "unknown";
   streakDays: number;
   hasIep: boolean;
   guardianIds: ID[];

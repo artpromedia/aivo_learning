@@ -56,8 +56,8 @@ export const dynamic = "force-dynamic";
  * D12: the feed says nothing about the functioning level, the IEP or setup either. The level is
  * the repository's safe-unknown fallback (UNKNOWN_LEVEL_FALLBACK, SUPPORTED: never the densest
  * screen), and both it and `hasIep` are listed in `withheld`, the marker that says "not a fact
- * about this learner". `status` starts as `setup_needed` and GET replaces it from the canonical
- * onboarding stage when assessment-svc answers for the learner.
+ * about this learner". `status` starts as `unknown` (D12: rendered with no badge) and GET replaces
+ * it from the canonical onboarding stage when assessment-svc answers for the learner.
  */
 type FamilyRoster =
   | { kind: "notConfigured" }
@@ -118,7 +118,8 @@ async function fetchLearnersFromFamilySvc(actor: {
       age: 0,
       gradeBand: "",
       functioningLevel: UNKNOWN_LEVEL_FALLBACK,
-      status: "setup_needed",
+      // D12: no service has answered for this learner's setup yet.
+      status: "unknown",
       streakDays: 0,
       hasIep: false,
       withheld: ["functioningLevel", "hasIep"],

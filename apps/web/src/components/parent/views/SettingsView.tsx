@@ -282,9 +282,12 @@ function FamilyOverviewCard() {
                 <div className="text-sm font-extrabold text-ink">{l.firstName} {l.lastName}</div>
                 <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: learnerGradeText(tMeta, l) ?? "" })}</div>
               </div>
-              <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", active ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong")}>
-                {active ? t("active") : t("inactive")}
-              </span>
+              {/* D12: an unknown status gets no badge, never "inactive". */}
+              {l.status !== "unknown" && (
+                <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", active ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong")}>
+                  {active ? t("active") : t("inactive")}
+                </span>
+              )}
             </div>
           );
         })}

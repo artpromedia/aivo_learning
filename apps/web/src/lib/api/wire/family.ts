@@ -44,7 +44,9 @@ export function adaptLearners(w: ParentDashboardWire, parentId: string): Learner
       // fallback as WITHHELD_LEVEL_FALLBACK below (never the densest
       // screen), and both are marked as not facts about the learner.
       functioningLevel: 2,
-      status: "active",
+      // D12: the feed says nothing about setup, so the status is unknown
+      // (rendered with no badge), never "active".
+      status: "unknown",
       streakDays: 0,
       hasIep: false,
       withheld: ["functioningLevel", "hasIep"],

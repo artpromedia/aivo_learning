@@ -357,10 +357,13 @@ describe("family-only learners", () => {
   describe("D12: a family-only learner's unknown facts stay unknown", () => {
     const FAM = "6f0b4c1e-8a7d-4e55-9a51-0c6d2b7e9f10";
 
-    it("gets the safe-unknown level, marks level and IEP withheld, and starts as setup_needed", async () => {
+    // D12 (owner accepted the recommended default on 2026-11-15): the status
+    // no service answered for is `unknown` (rendered with no badge), no
+    // longer the `setup_needed` placeholder this case pinned before.
+    it("gets the safe-unknown level, marks level and IEP withheld, and starts as unknown", async () => {
       const got = await getRoster({ family: family([{ id: FAM, name: "Noor Hill" }]), identity: identity([]) });
       expect(got.status).toBe(200);
-      expect(got.data[0]).toMatchObject({ id: FAM, functioningLevel: 2, hasIep: false, status: "setup_needed" });
+      expect(got.data[0]).toMatchObject({ id: FAM, functioningLevel: 2, hasIep: false, status: "unknown" });
       expect(got.data[0].withheld).toEqual(["functioningLevel", "hasIep"]);
       expect(got.data[0].functioningLevel).not.toBe(1);
     });
@@ -377,6 +380,15 @@ describe("family-only learners", () => {
       });
       expect(got.status).toBe(200);
       expect(got.data[0]).toMatchObject({ id: FAM, setupComplete, status });
+    });
+
+    it("stays unknown when assessment-svc is configured but does not answer", async () => {
+      process.env.ASSESSMENT_SVC_URL = ASSESSMENT;
+      for (const assessment of [() => jsonResponse({ error: "down" }, 503), () => Promise.reject(new Error("ECONNREFUSED"))]) {
+        const got = await getRoster({ family: family([{ id: FAM, name: "Noor Hill" }]), identity: identity([]), assessment });
+        expect(got.status).toBe(200);
+        expect(got.data[0]).toMatchObject({ id: FAM, status: "unknown" });
+      }
     });
 
     it("leaves a LOCAL learner's status to its local evidence", async () => {

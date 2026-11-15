@@ -54,6 +54,17 @@ const OPEN_TASK_STATUSES = new Set(["pending", "delivered", "failed", "read"]);
 const openBrainTasks = (tasks: BrainTask[] | null | undefined): BrainTask[] =>
   (tasks ?? []).filter((task) => OPEN_TASK_STATUSES.has(task.status));
 
+/**
+ * D12 (owner accepted the recommended default on 2026-11-15): the roster
+ * card's status badge. `active` and `setup_needed` keep theirs; `unknown`
+ * (no service answered for the learner's setup) and `inactive` render none.
+ */
+export function RosterStatusBadge({ status, label }: { status: Learner["status"]; label: (key: "active" | "setup") => string }) {
+  if (status === "active") return <StatusBadge label={label("active")} tone="ok" />;
+  if (status === "setup_needed") return <StatusBadge label={label("setup")} tone="warn" />;
+  return null;
+}
+
 export function ParentHome({ tablet }: { tablet?: boolean }) {
   const { currentUser, screen, setScreen, setDetail, navigate } = useApp();
   const t = useTranslations("mobile.pages.parentHome");
@@ -238,9 +249,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // then the roster heuristic if neither read supplies an answer.
       const readinessSources =
         readiness.status === "success" ? (readiness.data?.sources ?? null) : null;
+      // D12: an unknown status keeps the fallback it had as the setup_needed
+      // placeholder (only the badge changed).
       const needsBaseline = resolveNeedsBaseline(
         readinessSources,
-        active.status === "setup_needed",
+        active.status === "setup_needed" || active.status === "unknown",
         onboarding.status === "success" ? (onboarding.data ?? null) : null,
       );
 
@@ -676,7 +689,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                       {/* Shared normalized meta (§05): never Age 0, never Grade Grade, never undefined. */}
                       <Text style={s.meta} numberOfLines={1}>{learnerMetaLine(tMeta, l)}</Text>
                     </View>
-                    {l.status === "active" ? <StatusBadge label={t("active")} tone="ok" /> : l.status === "setup_needed" ? <StatusBadge label={t("setup")} tone="warn" /> : null}
+                    <RosterStatusBadge status={l.status} label={t} />
                     <Icon name="chevron" size={16} color={C.muted} />
                   </View>
                 </MobileCard>

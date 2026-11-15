@@ -75,6 +75,8 @@ function LearnerCard({ learner }: { learner: Learner }) {
   const t = useTranslations("parent.learners");
   const tMeta = useTranslations("mobile.components.learnerMeta");
   const setup = learner.status === "setup_needed";
+  // D12: an unknown status (no service answered for setup) gets no badge.
+  const showStatus = learner.status !== "unknown";
 
   return (
     <div className="rounded-lg border border-default bg-card p-[22px] shadow-none">
@@ -85,14 +87,17 @@ function LearnerCard({ learner }: { learner: Learner }) {
             <span className="font-heading text-lg font-bold text-ink">
               {learner.firstName} {learner.lastName}
             </span>
-            <span
-              className={cn(
-                "rounded-sm px-2.5 py-1 text-xs font-extrabold",
-                setup ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700",
-              )}
-            >
-              {setup ? t("assessmentNeeded") : t("activeLearning")}
-            </span>
+            {showStatus && (
+              <span
+                data-testid="learner-status-badge"
+                className={cn(
+                  "rounded-sm px-2.5 py-1 text-xs font-extrabold",
+                  setup ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700",
+                )}
+              >
+                {setup ? t("assessmentNeeded") : t("activeLearning")}
+              </span>
+            )}
           </div>
           <div className="mt-0.5 text-sm text-muted">
             {/* An unknown age or grade is said as unknown, never as "Age 0"; a
