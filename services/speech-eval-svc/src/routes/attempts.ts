@@ -34,6 +34,7 @@ import { hasSpeechCaptureConsent } from "../services/consent.js";
 import { configuredLanguages } from "./capabilities.js";
 import { MIN_ASR_CONFIDENCE, scoreAgainstTarget, tokenize } from "./evaluate.js";
 import { requireAuth } from "./require-auth.js";
+import { speechEvalRouteLog } from "../lib/route-log.js";
 
 const ATTEMPT_KEY_RE = /^[^\s:]{1,128}$/;
 
@@ -293,7 +294,7 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
       try {
         consented = await hasSpeechCaptureConsent(db, body.learnerId);
       } catch (err) {
-        request.log?.warn?.({ err: String(err) }, "speech consent unverifiable; failing closed");
+        speechEvalRouteLog.logger.warn({ err }, "speech consent unverifiable; failing closed");
         return reply.code(503).send({ error: "consent store unavailable", code: "consent_unverifiable", retryable: true });
       }
       if (!consented) {
@@ -380,7 +381,7 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
           userAgent: request.headers["user-agent"] ?? null,
         });
       } catch (err) {
-        request.log?.warn?.({ err: String(err) }, "speech attempt audit append failed");
+        speechEvalRouteLog.logger.warn({ err }, "speech attempt audit append failed");
       }
       return attemptWire(row);
     },

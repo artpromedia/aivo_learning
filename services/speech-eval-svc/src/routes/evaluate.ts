@@ -21,6 +21,7 @@ import { isMockMode, isProduction } from "../services/mode.js";
 import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD, type ScoringGrade, type ScoringMethod } from "../services/scoring-method.js";
 import { requireAuth } from "./require-auth.js";
 import { isEvaluationLanguageConfigured } from "./capabilities.js";
+import { speechEvalRouteLog } from "../lib/route-log.js";
 
 /** Overall pipeline outcome for this response — distinct from `degraded`
  *  (which only ever means "mock scores"). See packet Workstream 5.
@@ -134,6 +135,16 @@ function buildMockResult(targetText: string, language: string): EvaluateResult {
 }
 
 // ── Route registration ───────────────────────────────────────────────────────
+
+/**
+ * The caller's language field as it may be logged: a BCP 47-shaped tag, or
+ * "unrecognized". The field is caller-supplied, so anything that is not a
+ * tag (free text) never reaches the log.
+ */
+export function loggableLanguageTag(language: string): string {
+  const tag = language.trim();
+  return /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/.test(tag) ? tag : "unrecognized";
+}
 
 export function registerEvaluateRoute(app: FastifyInstance) {
   app.post(
@@ -278,8 +289,8 @@ export function registerEvaluateRoute(app: FastifyInstance) {
       // /attempts answers. English tags and an empty language keep the
       // route's existing behaviour.
       if (language.trim() && !isEvaluationLanguageConfigured(language)) {
-        request.log.info(
-          { language: language.trim().slice(0, 35), caller: auth.sub },
+        speechEvalRouteLog.logger.info(
+          { language: loggableLanguageTag(language), caller: auth.sub },
           "speech-eval language not configured; refusing to score",
         );
         return reply.send({
@@ -300,7 +311,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
         // ever mounted in a prod context (custom embed, tests promoted) we
         // still refuse to serve placeholder scores.
         if (isProduction()) {
-          request.log.error(
+          speechEvalRouteLog.logger.error(
             { caller: auth.sub, role: auth.role },
             "speech-eval mock mode reached in production; refusing to fabricate scores",
           );
@@ -338,7 +349,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
           // score built on it. A low score here would look like "the learner
           // read poorly" when the truth is "we can't tell" — those are not
           // the same thing, so this must never fall through to scoreAgainstTarget.
-          request.log.warn(
+          speechEvalRouteLog.logger.warn(
             { provider: asrResult.provider, confidence: asrResult.confidence, caller: auth.sub },
             "ASR confidence below threshold; refusing to score (not-enough-evidence)",
           );
@@ -350,7 +361,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
 
       // Never convert an infrastructure failure into fabricated assessment
       // scores. The client can retry or offer a non-scored activity.
-      request.log.warn(
+      speechEvalRouteLog.logger.warn(
         { provider: asrResult.provider, reason: asrResult.reason, caller: auth.sub },
         "ASR provider unavailable; speech evaluation refused",
       );
