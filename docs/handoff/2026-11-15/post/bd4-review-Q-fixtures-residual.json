@@ -1,0 +1,153 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane Q's five commits (d31a2280f, b93baedf9, d7fe93c02, fdcc1e399, e7a22e63a) in /home/user/aivo-land on burn/deferred. Six of the seven reported states hold. The invite-revoke fix missed one route of the same kind: the platform revoke POST /api/admin/district-invites/:id/revoke in services/identity-svc/src/routes/admin.ts. A repeat revoke there already answered 409, but its update had no guard, so two concurrent revokes both wrote revoked_at and both wrote an audit row. I fixed it in 32938196f, with a test that forces the race on every run: it fails on the old admin.ts and passes now. The parent-invite audit address stays open as an owner decision, because its premise is false (every identity-svc invite audit stores the raw email). Re-run checks: the new tests fail on the old code (curriculum delete 2 of 7, identity revokes 5 of 11, controller round-four and cleanup cases 5 of 5, grant test after a REVOKE). All suites, the release-gate auditors and the family-svc api check pass on HEAD. Nothing was pushed.",
+ "items": [
+  {
+   "id": "D13 delete route errors",
+   "state": "closed",
+   "commits": [
+    "d31a2280f"
+   ],
+   "what": "Verified in services/family-svc/src/routes/curriculum-workspace.ts. Only a DocumentDeleteAuditError (the strict audit write failed) answers 503 audit_unavailable. Any other error in the transaction answers 500 document_delete_failed. Both codes are in schemas.ts and in the regenerated packages/api-client family-svc.json and family-svc.ts; the regenerated output matches what is committed. A soft reference (planning_assistant_sessions for the document or a draft, learner_pacing_plans, pacing_application_receipts, holiday_learning_plan_items, a superseding version of another document) refuses with 409 document_in_use. I checked the other columns that hold a version id with no foreign key: holiday_learning_plans.curriculum_version_ids, synthetic_generation_runs.source_curriculum_version_ids and the learning/tutoring/homework/assessment columns are documented as PUBLISHED-only, and curriculum_parse_jobs.result_version_id is deleted with the document. The S3 DeleteObject test runs with a stubbed client. On a scratch database all 10 cases pass, and with the old route file put back the 500 case and the soft-reference case fail."
+  },
+  {
+   "id": "D13 fixture controller document cleanup",
+   "state": "closed",
+   "commits": [
+    "e7a22e63a"
+   ],
+   "what": "Verified in scripts/ops/staging-fixture-controller-core.mts. The cleanup runs only on a mutating re-arm that holds the curriculum lease. It deletes only documents whose file name is e2e-fixture-curriculum.txt AND whose parse produced a version with the fixture title. It goes through the teacher's own DELETE route, which refuses another teacher's document and any document with a published version. It keeps the newest per flow and platform, skips drafts resolved in this run, and uses the same 24 h age rule as the existing archive prune. It deletes at most 20 per re-arm. Every answer is mapped (200, 404, 409 published/in use, 409 parse in progress and 503 retried next time, 500 reported). Failures become a warn postcondition and never fail the arm. Published versions are not archived (owner decision D13). The new controller cases fail on the old core and pass now (13 of 13 in the filtered run)."
+  },
+  {
+   "id": "Web invitation lease invite.collaboration",
+   "state": "closed",
+   "commits": [
+    "e7a22e63a"
+   ],
+   "what": "Verified. A renew with --lane and --lease-resources invite.collaboration takes the lease with a bounded wait and keeps it. The same lane's cleanup (a stable owner built from run id plus lane) releases it. leaseInvitation releases on every failed setup, and invitation-fixtures.ts releases in a finally after the journey. A refusal becomes an error that names the wait. The worst-case budget fits the test timeout: renew 270 s + journey 60 s + cleanup 90 s = 420 s. invitation-lease.test.ts passes 14 of 14, and the controller lease cases fail on the old core."
+  },
+  {
+   "id": "Invite revokes repeat and race",
+   "state": "partly-closed",
+   "commits": [
+    "b93baedf9",
+    "32938196f"
+   ],
+   "what": "b93baedf9 is correct for parents.ts, district-admins.ts, district-invitations.ts, school.ts and district.ts: with the old route files put back, 5 of its 11 cases fail. It missed POST /api/admin/district-invites/:id/revoke (admin.ts). That route answered a repeat 409 but did not guard its update, so two concurrent revokes both overwrote revoked_at and both wrote district_admin.invite_revoked. 32938196f switches it to markInviteRevoked; the loser of the race answers the same 409 as a repeat, and that 409 contract is unchanged. Its new test holds each invite update until both requests have read the invite, so the race happens on every run; it fails on the old admin.ts and passes now. staff-v1.ts invite_revoke is already safe (SELECT ... FOR UPDATE plus a version check).",
+   "remains": "The parent-invite audit details still store the raw invite address. The item's premise does not hold: every identity-svc invite audit stores the raw email (admin.ts, district-admins.ts, district-invitations.ts, parents.ts, district-onboarding.ts), none stores a hash, and the district audit search reads details::text. Owner decision. Options: (a) keep the address in all invite audits (consistent, search works); (b) store the invite id plus an email hash in ALL invite audits and hash the search term; (c) change only the parent revoke (inconsistent). Recommended default: (a) now, (b) if the owner wants data minimisation."
+  },
+  {
+   "id": "Job registry other direction",
+   "state": "closed",
+   "commits": [
+    "d7fe93c02"
+   ],
+   "what": "Verified. The pin test resolves all 55 startSafeCron calls in services/*/src; my independent count found none it cannot resolve. It fails on any started job that is neither registered nor in EXEMPT, and on a stale exemption. It compares each registered period with the real cadence and checks every stall bound. The three exemptions (two classroom-sync jobs behind a feature flag, family-relationship-outbox-drain behind an env var) are justified by their start sites. I spot-checked the start sites of the newly registered jobs: none is gated by a flag that is off in a deployment. assessment-outbox-drain needs one of three downstream URLs, which deployments set. @aivo/scheduling: 32 of 32 pass."
+  },
+  {
+   "id": "ai-svc queue INSERT privilege",
+   "state": "closed",
+   "commits": [
+    "fdcc1e399"
+   ],
+   "what": "Verified. At boot in production and staging, ai-svc runs has_table_privilege(current_user, 'safety_hard_flag_queue', 'INSERT'). A role without INSERT refuses to boot, the same pattern as the fallback-directory check (ai-svc has no ops-alert client). A check that cannot decide logs an error and boots. No message carries the URL. pytest passes 17 of 17, including the Postgres cases. packages/db safety-hard-flag-queue-grant.db.test.ts passes 2 of 2 on a migrated scratch database and fails 2 of 2 after REVOKE INSERT FROM app_runtime. It runs in the migrations.yml post-cycle step pnpm --filter @aivo/db test, whose vitest include matches the file."
+  },
+  {
+   "id": "baseline-access-modes.ts header",
+   "state": "already-fixed",
+   "commits": [
+    "e7b1717b2"
+   ],
+   "what": "The header names canAccessLearner for the GET and resolveBaselineRunAuthority for the PUT, which matches lines 147 and 234 of the file. Nothing to change in lane Q."
+  }
+ ],
+ "corrections": [
+  "The teammate reported the revoke class closed in all five revoke routes. It was not: the platform revoke in services/identity-svc/src/routes/admin.ts had the same unguarded update, so two concurrent revokes could write two audit rows and overwrite revoked_at. Fixed in 32938196f (admin.ts, a header line in lib/invite-revoke.ts, and a new case in tests/invite-revoke-idempotent.test.ts). The case fails on the old admin.ts and passes now. admin.ts was not modified by any other agent in this round."
+ ],
+ "newItems": [
+  "Owner decision preempted: e7b1717b2 (before this round) restricted baseline access-preference writes to run-authority holders. That is option (b) of the open 'Discovery access preferences' decision, whose recommended default is (a). decision-sheet.md and burndown-status.md still describe the old behaviour. The owner should either confirm (b) or have it reverted.",
+  "The D13 controller cleanup only sees documents whose parse-result version is in the teacher versions list, which is capped at 100 rows. Once published fixture versions fill that list (D13 option (a) vs (b), still open), older fixture documents are skipped silently, with no warning. Consider a warn postcondition when a fixture-named document's version is missing from the list.",
+  "The ai-svc 'unverified' boot path (table missing, database unreachable, DATABASE_URL unset in a deployed pod) leaves only an error-level log line, speech_buddy.safety.comms_queue_privilege_unverified. No alert rule is known to watch for it."
+ ],
+ "unproven": [
+  "The role in the deployed ai-svc DATABASE_URL (aivo-common-env secret) is not known from the repository. The CI grant test proves only the migration owner and app_runtime; the boot check covers whatever role is deployed.",
+  "The web lease's longer renew and test timeouts have not been tried on a real staging Playwright run that overlaps a mobile invitations shard.",
+  "The live family-svc DELETE through the BFF has not been exercised against staging.",
+  "The newly registered jobs are assumed to write daily_job_runs on the platform database that the admin-svc watchdog reads. This was not verified in a live environment."
+ ],
+ "checks": [
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 711 route files (after 32938196f)"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "2 P2s, one of them apps/shop webhooks/stripe; shop's routes were added to the auditors' scan by another lane's e0ced0bd0, not lane Q"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "packages/api-client dump-openapi --only family-svc + openapi-typescript + check-generated",
+   "result": "pass",
+   "detail": "no diff"
+  },
+  {
+   "command": "family-svc curriculum-document-delete.test.ts + curriculum-storage-s3-delete.test.ts (scratch PG16)",
+   "result": "pass",
+   "detail": "10/10; with the old route file 2 of 7 fail"
+  },
+  {
+   "command": "identity-svc invite-revoke-idempotent.test.ts + platform-district-onboarding.test.ts (scratch PG16)",
+   "result": "pass",
+   "detail": "13/13; old parents/school/district.ts: 5 fail; old admin.ts: new case fails"
+  },
+  {
+   "command": "identity-svc tsc --noEmit",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm --filter @aivo/scheduling test",
+   "result": "pass",
+   "detail": "32/32"
+  },
+  {
+   "command": "node --test --test-name-pattern='D13|round four|teacher curriculum document delete' scripts/__tests__/staging-fixture-controller.test.mjs",
+   "result": "pass",
+   "detail": "13/13; with the old core 5/5 of the new cases fail. The full 9-minute file was not re-run"
+  },
+  {
+   "command": "e2e: node --experimental-strip-types --test utils/invitation-lease.test.ts",
+   "result": "pass",
+   "detail": "14/14"
+  },
+  {
+   "command": "packages/db vitest safety-hard-flag-queue-grant.db.test.ts",
+   "result": "pass",
+   "detail": "2/2; fails 2/2 after REVOKE INSERT FROM app_runtime"
+  },
+  {
+   "command": "ai-svc pytest tests/test_speech_buddy_safety_queue_privilege_x13.py (with AIVO_X13_DATABASE_URL)",
+   "result": "pass",
+   "detail": "17 passed"
+  },
+  {
+   "command": "node scripts/ci/db-certification.mjs check-manifest",
+   "result": "pass"
+  },
+  {
+   "command": "ruff on ai-svc changes",
+   "result": "not-run",
+   "detail": "ruff is not installed in the ai-svc venv here"
+  },
+  {
+   "command": "audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "RENDER-TOOL-MISSING (helm/kustomize); no infra change"
+  }
+ ],
+ "notes": "My commit is 32938196f on burn/deferred. It touches only services/identity-svc/src/routes/admin.ts, services/identity-svc/src/lib/invite-revoke.ts and services/identity-svc/tests/invite-revoke-idempotent.test.ts, all committed with explicit pathspecs, and nothing was pushed. To test against the old code I put old versions of files back temporarily and restored them each time; git status was clean afterwards. I dropped the scratch database and role (rvq_review). All of lane Q's commit messages follow the message rule and carry the trailers, and none includes another agent's files."
+}

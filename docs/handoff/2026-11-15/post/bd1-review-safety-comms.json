@@ -1,0 +1,108 @@
+{
+ "ok": true,
+ "summary": "I reviewed the five commits in the safety and comms lane on burn/deferred: d72c46de9 (X17), 08ebc795b (X16), bee30ce06 (X15), 5c1860d5a (X14) and 15920cef8 (X28). All five items are closed, but X28 was not complete when it reached me. The lane fixed the direct push route, POST /api/comms/push. The fan-out route next to it, POST /api/comms/push/send, is also admin-only, and when it succeeded it wrote no audit row at all. It only wrote a row when it threw. I fixed that in 55e8cf54d: the route now writes one row per user it pushes to, filed under that user's own tenant and naming the admin. The new test fails on the old code (1 case) and passes now.\n\nOne part of the teammate's report is wrong. They said brain-svc might still give a 500 on a non-ASCII service token. It does not: brain-svc/routes/brain.py already compares encoded bytes at lines 455, 491 and 511.\n\nI re-ran their checks. Every new test also fails on the code before the fix: X14 9 cases, X28 4, plus my push/send case 1. Their commit messages match the rule and carry the trailers. No commit includes another agent's files, and nothing was pushed.\n\nOn your question about deferred.md: nothing in this lane needed an owner decision, so none of these five rows has to stay deferred. Two limits remain. X13 is outside this lane and still open: neither safety queue is writable or durable in deployed pods. And one default is set in X14 that the owner can reverse.",
+ "items": [
+  {
+   "id": "X17",
+   "state": "closed",
+   "what": "hmac.compare_digest now compares UTF-8 bytes in every place in ai-svc and curriculum-svc that compares a header string: ai-svc auth.require_internal_service, the homework, iep_agent, routing_admin and generate gates, the brain_generate X-Tenant-Id check, and curriculum-svc require_service and require_service_or_user. I grepped both services. Every other header compare (speech_buddy, speech_buddy_dsar, budget_admin, curriculum, tutor_agent, planning_assistant, term_syllabus) already encoded its values. A non-ASCII header now gets 401 (403 for the tenant check), not 500. Re-run: ai-svc test_internal_token_non_ascii, part of a 59-test pass, and curriculum-svc test_auth, 33 passed.",
+   "commits": [
+    "d72c46de9"
+   ],
+   "remains": "Nothing. The teammate's note that brain-svc might still return 500 is wrong: brain.py:455/491/511 already compare .encode() bytes. Only s3_transcript_store._verify_sha256 still compares strings, against S3 object metadata, not a request header; at worst a non-ASCII value there raises TypeError instead of an integrity error."
+  },
+  {
+   "id": "X16",
+   "state": "closed",
+   "what": "validateSafetyModeratorEmail now rejects example.com, example.net and example.org and their subdomains, and the TLDs .test, .example, .invalid, .localhost and .local. The only deployed values are in helm values-staging.yaml and values-production.yaml (both @aivolearning.com), and both pass. Nothing in infra/k8s, the external secrets or docker-compose.e2e.yml sets SAFETY_MODERATOR_EMAIL. The e2e stack runs comms-svc with NODE_ENV=test, where the default is safety@localhost and the boot contract does not enforce. The route itself does not re-validate the address, so the existing tests that use example.test keep working. boot-env.test.ts passes.",
+   "commits": [
+    "08ebc795b"
+   ]
+  },
+  {
+   "id": "X15",
+   "state": "closed",
+   "what": "lib/safety-queue.ts uses the correlationId as the file name only if it matches [A-Za-z0-9_-]{1,128}. Any other id gets the name cid-sha256-<hex>, and the resolved path must sit directly in the queue directory. The flag is never refused because of its id. ai-svc's fallback queue (events.py) names its files the same way; hashlib was already imported. I grepped comms-svc and ai-svc for other file paths built from request data: comms-svc has none, ai-svc FileTranscriptStore cleans its ids (dev only), and the outbox uses uuid4 names. safety-queue-path.test.ts sends requests through the real route and passes; the ai-svc queue-name test passes.",
+   "commits": [
+    "bee30ce06"
+   ]
+  },
+  {
+   "id": "X14",
+   "state": "closed",
+   "what": "The only runtime caller is ai-svc speech_buddy/events.py. The api-client has only generated types and nothing calls them. ai-svc used to drop a flag on any 4xx; it now keeps a local copy on any non-2xx. The comms route now answers 202 queued, 500, or partial instead of always 200 ok. A moderator page whose send failed is queued the same way as one with no moderator configured, and guardian emails are never held back. The response schema accepts any body for 200 and 202, so the new fields are not stripped. I put the pre-fix notifications.ts and audit.ts back temporarily: 9 delivery-truth cases fail on the old code and pass now. The ai-svc dispatch-status tests pass.",
+   "commits": [
+    "5c1860d5a"
+   ],
+   "remains": "One default for the owner to confirm: if the audit write fails after a delivery, the route still answers success and adds audit:\"failed\". A 5xx would make ai-svc store the alert and send it again, a duplicate page. Separately, X13 (outside this lane) is still open: neither queue is writable or durable in deployed pods, and nothing sweeps them."
+  },
+  {
+   "id": "X28",
+   "state": "closed",
+   "what": "POST /api/comms/push now answers an unknown or malformed id with the same 403 as a user in another tenant, so the 404 oracle is gone. Its audit row names the admin (actorId and actorRole) and is filed under the target user's users.tenant_id. Admin preference changes are filed the same way. This follows the rule in tutor-svc, assessment-svc, engagement-svc and learning-svc; I checked that tutor-svc and learning-svc take the learner's tenant from the database. Review follow-up 55e8cf54d: POST /api/comms/push/send (admin fan-out) wrote no audit row when it succeeded. It now writes one row per user pushed to, under that user's tenant, naming the admin. The response is unchanged. The new test fails on the previous code.",
+   "commits": [
+    "15920cef8",
+    "55e8cf54d"
+   ],
+   "remains": "Two small things are left. sendPushSchema in src/routes/schemas.ts still lists a 404 response that the route no longer sends; it is harmless, and removing it would change the generated api-client OpenAPI. The push/send audit row written when the fan-out throws is still filed under the admin's tenant with the admin as userId, because no target user was resolved at that point."
+  }
+ ],
+ "corrections": [
+  "X28 was not complete: POST /api/comms/push/send (requireAdmin) wrote no audit row when it succeeded. Fixed in 55e8cf54d with one row per target user, under that user's tenant, naming the admin. New cases are in services/comms-svc/tests/push-admin-audit.test.ts; one fails on the previous code.",
+  "The X17 report said brain-svc might still return 500 on a non-ASCII token. That is wrong: services/brain-svc/src/brain_svc/routes/brain.py:455/491/511 already compare encoded bytes."
+ ],
+ "unproven": [
+  "The database-only suites (speech-buddy-safety-moderator, notification-user-scope, device-tokens, batch-relay-lockdown) skip here because DATABASE_URL is not set, so their updated assertions have not run against Postgres. No new suite is database-marked, so the CI manifests did not need to change.",
+  "I did not re-run the teammate's 'fails on old code' check for X15, X16 or X17 myself. I re-ran it only for X14, X28 and my follow-up."
+ ],
+ "checks": [
+  {
+   "command": "node --test --import tsx (comms-svc) boot-env, safety-queue-path, speech-buddy-safety-delivery-truth, push-admin-audit, speech-buddy-safety-moderator, notification-user-scope, user-scope",
+   "result": "pass",
+   "detail": "49 pass, 24 skipped (need DATABASE_URL)"
+  },
+  {
+   "command": "node --test --import tsx (comms-svc) push-send-auth, push-admin-audit, notification-user-scope, device-tokens, delivery-truth, safety-queue-path, after 55e8cf54d",
+   "result": "pass",
+   "detail": "30 pass, 14 skipped"
+  },
+  {
+   "command": "pre-fix notifications.ts and audit.ts (b078fe981) put back temporarily against delivery-truth and push-admin-audit",
+   "result": "pass",
+   "detail": "13 fail on the old code as expected; files restored"
+  },
+  {
+   "command": "HEAD~ notifications.ts put back temporarily against push-admin-audit (follow-up)",
+   "result": "pass",
+   "detail": "the new push/send case fails on the old code; restored"
+  },
+  {
+   "command": "services/ai-svc/.venv/bin/python -m pytest test_internal_token_non_ascii test_speech_buddy_safety_queue_name test_speech_buddy_safety_dispatch_status test_speech_buddy_orchestrator",
+   "result": "pass",
+   "detail": "59 passed"
+  },
+  {
+   "command": "curriculum-svc pytest tests/test_auth.py (scratchpad venv-curriculum)",
+   "result": "pass",
+   "detail": "33 passed"
+  },
+  {
+   "command": "npx tsc --noEmit -p services/comms-svc",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/check-comms-audit.mjs",
+   "result": "pass",
+   "detail": "0 findings"
+  }
+ ],
+ "files": [
+  "/home/user/aivo-land/services/comms-svc/src/routes/notifications.ts",
+  "/home/user/aivo-land/services/comms-svc/tests/push-admin-audit.test.ts",
+  "/home/user/aivo-land/services/comms-svc/src/lib/safety-queue.ts",
+  "/home/user/aivo-land/services/comms-svc/src/lib/safety-moderator.ts",
+  "/home/user/aivo-land/services/comms-svc/src/lib/user-scope.ts",
+  "/home/user/aivo-land/services/ai-svc/src/ai_svc/speech_buddy/events.py"
+ ],
+ "notes": "The other agent's files (services/family-svc/src/routes/reports-recs.ts and services/family-svc/test/sessions-cursor-paging.test.ts) were left alone. I committed with explicit pathspecs only and pushed nothing. To run the before-and-after checks I swapped files in temporarily and restored them by copying, not with git checkout."
+}

@@ -1,0 +1,118 @@
+{
+ "ok": true,
+ "summary": "I reviewed the lane's four commits on burn/deferred in /home/user/aivo-land. Three of the four items are closed as reported. X11 was not: it covered only the Fastify services, and I closed it with two follow-up commits.\n\n- **X8, X9, X10:** closed as reported. I re-ran their checks and they pass. I also searched the code for the same class of bug and found nothing they missed.\n- **X11 gap 1, FastAPI services:** the five FastAPI services (ai-svc, brain-svc, curriculum-svc, mastery-svc, model-serving-svc) still served /docs, /redoc and /openapi.json in every environment with no authentication. Fixed in 13ab1b7d0.\n- **X11 gap 2, /health prefix:** the auth hooks in learning-svc and tutor-svc still let through any URL starting with /health without a credential. That is the same prefix-bypass bug as the /docs one. Fixed in dfcb02941.\n\nBoth follow-ups have tests that fail on the old code. Nothing was pushed, and each commit stages only its own files by explicit path.\n\nOn your question about deferred.md: it is the list of items that were written down instead of fixed while verified work was being merged. These four needed no owner decision, so they are now fixed in code. deferred.md still shows them as Open; I left the file alone, and its X8\u2013X11 rows should be updated to point at these commits.",
+ "items": [
+  {
+   "id": "X10",
+   "state": "closed",
+   "what": "Confirmed closed. The six services named in the item (identity, tenant, learning, billing, comms and admin), plus billing-entitlements and help-center, no longer check a configured secret's length before comparing it.\n- Each site now compares SHA-256 digests, either through @aivo/security or inline.\n- I listed every remaining timingSafeEqual call. Each one either compares digests or is on the sweep's allow-list with a correct reason; I spot-checked the HMAC and digest entries in that list.\n- Test: packages/security/tests/length-independent-compare-sweep.test.ts, which passes (3/3).",
+   "commits": [
+    "264e9beb4"
+   ]
+  },
+  {
+   "id": "X8",
+   "state": "closed",
+   "what": "Confirmed closed. bootstrapOpsAlerts' two outbox endpoints and assessment-svc /internal/outbox-backlog now answer 503 when INTERNAL_SERVICE_TOKEN is unset and 401 on a wrong token.\n- I checked the other /internal/outbox-backlog routes. recommendation-svc and problem-session-svc sit behind registerEnterpriseAuthHook, whose public paths are an exact list; learning-svc sits behind its global auth hook.\n- I found no other internal endpoint that skips its check when the token is unset.\n- The only caller, status-page-svc, sends the token. The e2e stack has no client for these endpoints.\n- Tests: packages/ops-alerts bootstrap-auth.test.ts (5/5) and assessment-svc outbox-backlog-auth.test.ts plus request-error-body.test.ts (5/5).",
+   "commits": [
+    "73b15ff9f"
+   ]
+  },
+  {
+   "id": "X11",
+   "state": "closed",
+   "what": "The lane's commit gated Swagger UI in the 13 Fastify services correctly. It missed two places, which I fixed.\n\n1. The FastAPI services (13ab1b7d0). ai-svc, brain-svc, curriculum-svc, mastery-svc and model-serving-svc served /docs, /redoc and /openapi.json unauthenticated in every environment.\n- Each app is now built with **fastapi_docs_kwargs() from a copy of api_docs.py in each service. It applies the same rule as @aivo/security api-docs.ts, including a refusal to boot if the opt-in is set in production.\n- app.openapi() still works in process, so curriculum-svc test_route_is_internal_only now reads the schema that way. The assertion is unchanged.\n- Tests: tests/test_api_docs.py in each service; the check of the service's own app fails on the old main.py. A new sweep in packages/security/tests/api-docs.test.ts fails while any FastAPI app skips the gate (shown by swapping in the old ai-svc main.py) or a copy of api_docs.py drifts.\n\n2. The /health prefix (dfcb02941). learning-svc and tutor-svc auth hooks exempted every URL starting with /health, the same prefix-bypass bug as /docs. They now match \"/\", \"/health\" (and tutor-svc's /api/tutors/version) exactly, ignoring the query string. The helm and e2e probes use exactly /health.\n- Tests: learning-svc docs-auth-exemption.test.ts (new case) and tutor-svc health-auth-exemption.test.ts (new); both fail on the old hooks.",
+   "commits": [
+    "138771bd9",
+    "13ab1b7d0",
+    "dfcb02941"
+   ]
+  },
+  {
+   "id": "X9",
+   "state": "closed",
+   "what": "Confirmed closed. A search for the public dev values (aivo-internal-dev-token, aivo-internal-dev-key, dev-tutor-svc-internal) in TypeScript and Python source finds them only in:\n- the two shared helpers;\n- local-development fallbacks that are guarded by is_deployed_environment or by an explicit development/test check;\n- engagement-svc and holiday-plans' own receiver, which are already stricter.\n\nDeployment configuration is consistent with the change:\n- Helm staging and production inject INTERNAL_SERVICE_TOKEN, INTERNAL_SERVICE_KEY and INTERNAL_AI_TOKEN, so family-svc's new boot requirement is met.\n- family-svc is not in docker/docker-compose.enterprise.yml.\n- The pilot web apps in docker-compose.e2e.yml were already NODE_ENV=production, and production behaviour did not change.\n\nTests: internal-sender-dev-fallback-sweep (3/3) and internal-service-token (9/9).",
+   "commits": [
+    "9b3f073af"
+   ],
+   "remains": "No code remains. As the lane noted, engagement-svc internal-engagement and holiday-plans' receiver are stricter than the shared rule and were left as they are."
+  }
+ ],
+ "corrections": [
+  "X11 was reported closed but only covered the Fastify services. The five FastAPI services still served /docs, /redoc and /openapi.json unauthenticated in production. Fixed in 13ab1b7d0 with a copy of api_docs.py in each service, a test in each service, and a repository sweep.",
+  "X11: the learning-svc and tutor-svc auth hooks kept a url.startsWith(\"/health\") exemption, the same prefix-bypass bug as /docs. Both now match exactly (dfcb02941), with tests that fail on the old hooks.",
+  "The lane's statement that the X11 sweep covers 'every service' is true only for Fastify. The sweep in packages/security/tests/api-docs.test.ts now covers FastAPI apps too."
+ ],
+ "unproven": [
+  "Tests that need DATABASE_URL skipped: learning-svc had 514 skipped, plus others. I added no new database-marked suite, so the two CI manifests are unchanged.",
+  "mastery-svc and model-serving-svc were tested in borrowed venvs: the brain-svc venv for mastery-svc and the ai-svc venv for model-serving-svc. Neither service has its own venv here.",
+  "Only tests that import ai_svc.main were run for ai-svc (223 passed), not the full 2380-test suite.",
+  "With docs closed whenever NODE_ENV is unset, a developer running uvicorn directly no longer gets /docs on a Python service without setting <SERVICE>_DOCS_ENABLED=1 or NODE_ENV=development. This matches the existing Fastify rule, but nothing documents the opt-in variables yet.",
+  "The packages/security active-role hint hook still skips any path starting with /health. I left it because the auth hook still runs on those paths.",
+  "Not in this lane: billing-svc rtdnPushTokenOk returns true when RTDN_PUSH_TOKEN is unset, which fails open. I did not check whether another layer, such as Pub/Sub OIDC, compensates.",
+  "The e2e stack and the helm deploys were not run. The claims about them come from reading the configuration files."
+ ],
+ "checks": [
+  {
+   "command": "packages/security pnpm test",
+   "result": "pass",
+   "detail": "225 pass, including the new FastAPI sweep. With the old ai-svc main.py swapped in, the sweep fails."
+  },
+  {
+   "command": "node --test api-docs, internal-sender-dev-fallback-sweep, length-independent-compare-sweep, internal-service-token, active-role-hook",
+   "result": "pass",
+   "detail": "13, 3, 3, 9 and 9 pass"
+  },
+  {
+   "command": "packages/ops-alerts node --test --import tsx src/bootstrap-auth.test.ts",
+   "result": "pass",
+   "detail": "5/5"
+  },
+  {
+   "command": "assessment-svc tsx --test test/outbox-backlog-auth.test.ts test/request-error-body.test.ts",
+   "result": "pass",
+   "detail": "5/5"
+  },
+  {
+   "command": "pytest tests/test_api_docs.py in ai, brain, curriculum, mastery and model-serving",
+   "result": "pass",
+   "detail": "18 each. curriculum-svc's own-app check fails on the old main.py."
+  },
+  {
+   "command": "pytest full curriculum-svc, model-serving-svc, mastery-svc, brain-svc; ai-svc tests importing main",
+   "result": "pass",
+   "detail": "802 / 1271 / 238 / 947 / 223 pass. model-serving's redteam contract first failed on a docstring that named mastery-svc; I reworded the docstring."
+  },
+  {
+   "command": "ruff check and ruff format --check on the new and changed Python files",
+   "result": "pass"
+  },
+  {
+   "command": "tutor-svc tsx --test tests/*.test.ts and tsc --noEmit",
+   "result": "pass",
+   "detail": "1552 pass, 35 skipped"
+  },
+  {
+   "command": "learning-svc tsc --noEmit and tsx --test tests/*.test.ts",
+   "result": "pass",
+   "detail": "713 pass, 514 skipped (no DATABASE_URL)"
+  },
+  {
+   "command": "commit subject regex on the six lane commits",
+   "result": "pass"
+  }
+ ],
+ "files": [
+  "/home/user/aivo-land/services/ai-svc/src/ai_svc/api_docs.py",
+  "/home/user/aivo-land/services/brain-svc/src/brain_svc/api_docs.py",
+  "/home/user/aivo-land/services/curriculum-svc/src/curriculum_svc/api_docs.py",
+  "/home/user/aivo-land/services/mastery-svc/src/mastery_svc/api_docs.py",
+  "/home/user/aivo-land/services/model-serving-svc/src/model_serving_svc/api_docs.py",
+  "/home/user/aivo-land/packages/security/tests/api-docs.test.ts",
+  "/home/user/aivo-land/services/learning-svc/src/lib/tenant.ts",
+  "/home/user/aivo-land/services/tutor-svc/src/lib/tenant.ts",
+  "/home/user/aivo-land/services/tutor-svc/tests/health-auth-exemption.test.ts",
+  "/home/user/aivo-land/services/learning-svc/tests/docs-auth-exemption.test.ts"
+ ],
+ "notes": "The two follow-up commits are 13ab1b7d0 and dfcb02941, both on burn/deferred and not pushed. They include only my files; the other agent's modified apps/web and family-svc files were left alone.\n\nThe FastAPI opt-in variables follow the existing naming: AI_SVC_DOCS_ENABLED, BRAIN_SVC_DOCS_ENABLED, CURRICULUM_SVC_DOCS_ENABLED, MASTERY_SVC_DOCS_ENABLED and MODEL_SERVING_SVC_DOCS_ENABLED."
+}

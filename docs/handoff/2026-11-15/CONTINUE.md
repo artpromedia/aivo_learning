@@ -1,0 +1,93 @@
+# Continue here
+
+Written 2026-11-15 at 20:20 UTC by the release integration session, for the session that takes over on another Claude Code account. The owner moved the work because the first account was running out of usage. This file is the whole brief: read it first, then `handoff/HANDOFF.md` and `handoff/burndown-status.md`.
+
+Repository `artpromedia/AIVO-LEARNING-ENTERPRISE-READY`. Audit pin (old main): `dda9a65be8272056d264552b81fb0a70b50d6080`.
+
+## 1. State at handoff
+
+| Item | Value |
+|---|---|
+| main | `f4b77774900977942d41edaf5cb1f4f633edee55`, 606 commits after the pin |
+| This branch | `claude/new-session-bghnlv` = main plus one commit that adds this directory. No code differs from main |
+| CI on `f4b777749` | Run 43747405357, passed, release gate included |
+| Web image | Run 43747405259, passed (the Dockerfile memory fix) |
+| Build & Publish | Run 43747405337, passed |
+| Deploy to staging | Run 43752834961, started 19:30:50 UTC, still running at 20:15 UTC. The last two deploys took about 90 minutes, so certification was expected near 21:00 UTC. Not confirmed |
+| Staging, last certified | `4ece0717a` at 15:51 UTC (run 43726155967) |
+| Staging database | Migrations through 0412 applied at 18:16 UTC (run 43744838873). Dry-run 43746102512: 413 of 413 journal entries recorded, nothing pending |
+| Device evidence | None for any commit. The deploy dispatches a Mobile E2E run after certification. It is the first that carries the fixture syllabus fix (`ff32925e8`), so the first that can pass the fixture preflight |
+| Production | Nothing applied or deployed by this engagement. Migrations 0395 to 0412 are unapplied there. Promotion is a separate decision by the owner. `handoff/HANDOFF.md` section 8 lists what the Production Certificate holds |
+| Annual Stripe prices | Ids are in `infra/helm/aivo-service/values-production.yaml`; the owner confirmed them. Amounts and intervals were not read from Stripe |
+
+## 2. What the owner has asked for and is still open
+
+In priority order. Quotations are the owner's words.
+
+1. **A final staging deploy, ready for promotion to production.** "let the burn down go to main so that we can have a final deploy to staging ready for promotion to production by 1pm" (the time zone was never stated). The candidate is `f4b777749`. Watch run 43752834961 to certification, record the time in `handoff/HANDOFF.md` section 1, then follow the Mobile E2E run it dispatches.
+2. **"check to ensure that parent onboarding-invitations-assessments and baseline assessments have been fixed without any error".** A verification workflow started at 19:55 UTC and was stopped at 20:13 UTC to save usage, before any verifier had reported. There are no findings, positive or negative. Nothing may be reported as verified. To redo it: `workflows/verify-onboarding-invites-baseline.js` is the script (five phases: trace and test per journey, independent challenge, hosted evidence, browser journeys, report). Its `SP` and `OUT` constants point at the old session's scratchpad; point them at yours. Also read the staging deploy's journey-evidence job for the same four journeys once the deploy has certified. `journey-check-partial/` holds two probe tests a stopped verifier had begun; they are unreviewed and prove nothing.
+3. **Studios as the teaching surface of every lesson, kindergarten included.** "studios are supposed to be used for teaching not just practice. the studios are supposed to replace the current lesson chat-based learning design." Then "make the studios the teaching surface for every lesson" and "include kindergarten too".
+   - Gap report: `handoff/studio-teaching-gap.md`.
+   - Design: `handoff/work/studio-led-design.md` (16 lanes, L1 to L16). Three independent designs (`studio-led/`) were judged and merged, and a checker verified 96 claims and had nine corrected. Nothing is built.
+   - Six owner questions (section 4 of the design) were shown to the owner at about 20:05 UTC. No answer yet. Until answered, the build default for question 1 is one server-checked question per lesson; the design recommends keeping every graded step after the studio.
+   - L1 to L7 need no answer and no human review and change nothing a learner sees: start there. L8 to L13 are learner-visible only behind switches that default to off. L14 to L16 wait on answers and human reviews.
+   - Studio journey tests (item S16): `handoff/work/s16-design.md`, lanes B to E, with code maps in `handoff/work/s16-map-*.md`. Not started. Kindergarten is in scope, so the real-service stack needs tutor-svc.
+4. **"accept all recommended defaults"** (decision-sheet sections 1 to 9 only; it does not cover the studio questions). Group A is built and on main. Still to build: group B (O17, O18, O19, X23, O4 and B6, X21) and group C (X2, X3, X5, X6 and B4, B7), plus S8, the rest of O3 and the O14 inputs. See `handoff/accepted-defaults-plan.md`.
+5. **Open items** listed at the end of `handoff/burndown-status.md`: 18 for engineering, 18 for the owner or an operator.
+
+## 3. Rules the owner set, and rules learned the hard way
+
+- Role: release integration lead. Bring main up to date with verified work, publish to staging, keep the handoff and the reconciliation ledger current. Production promotion is the owner's separate decision.
+- **Every push to main needs the owner's explicit word for that push.** The permission system refused a push made without it. Do not retry or work around a refusal; ask the owner.
+- **Exempting anything from a release gate is the owner's decision.** A gate allowlist edit made on the session's own initiative was refused. The owner later chose to accept the two shop routes.
+- **Ask blocking questions with the question dialog** (AskUserQuestion), with a recommended option first. A question written in plain chat went unanswered for two and a half hours; the dialog was answered at once.
+- Each push to main restarts CI, Build & Publish and the staging deploy (about two hours to certification) and supersedes the device run. The owner dislikes queued pipelines: batch changes and push once.
+- No pull request unless the owner asks. Never approve a pull request. Never skip, disable or weaken a test or gate. GitHub comments only when asked.
+- Commit subjects must match `^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+`. Use your own session's attribution trailers. No model name anywhere else in the repository.
+- The owner's email and project details are private; never send them to an outside service. Never print a secret value.
+- Reports to the owner: plain and precise, the answer first, concrete numbers, no filler.
+- The first session ran with multi-agent workflows switched on by the owner ("ultracode"). The owner has to opt in again on the new account.
+
+## 4. How the pipeline works
+
+- Push to main starts CI and **Build & Publish Artifacts**. Build & Publish is the only workflow that starts **Deploy — Staging**. "Web image (GHCR)" is a separate workflow that builds the same `apps/web/Dockerfile`.
+- The deploy's migration gate fails closed on pending migrations. Before pushing a commit that adds migrations, run `migrations.yml` by workflow dispatch on staging: `action=dry-run`, check the plan matches, `action=migrate`, then `dry-run` again. Inputs: `environment` (staging or production), `action` (status, validate, dry-run, migrate, backfill-journal, backfill-journal-heal), `allow_unmerged_journal`. The next migration number is 0413.
+- Hosted runners have 2 cores, 7.9 GB of memory and 3 GB of swap. The web `next build` fits only with `NODE_OPTIONS=--max-old-space-size=5120` and `NEXT_BUILD_CACHE=off` (about 6 GB peak). `ci.yml`, `e2e.yml`, `e2e-realinfra.yml` and `apps/web/Dockerfile` all use those two settings.
+- Release gate: `pnpm release:gate` runs 64 auditors with zero tolerance. On a machine without helm and kustomize two of them fail with RENDER-TOOL-MISSING; they pass on hosted runners.
+- Staging runs the login gate and the district probe under waivers.
+
+## 5. Working notes
+
+- Reading hosted logs: get the run's log URL (`get_workflow_run_logs_url`), download the zip, unzip, grep (`grep -l "##\[error\]"`). Logs return 404 while a run is in progress.
+- Never list a run's jobs with a large page: the output is enormous. Use `perPage` 1 to 4 with a page number, or `get_workflow_job` with a job id. `get_job_logs` with `failed_only` looks at the first 30 jobs only; Build & Publish has about 43.
+- GitHub tools can disconnect; load them again by name.
+- Cloud container: after a restart PostgreSQL is down (`pg_ctlcluster 16 main start`; superuser via `su postgres -c psql`). Foreground `sleep` is blocked; schedule a check-in instead. Docker works if you start `dockerd`; builds need `--network host` and the session proxy CA, and the disk allowance is small, so prune images and build cache afterwards.
+- Workflows of agents: this machine ran two agents at a time. Do not run two workflows that execute tests at once; timing failures look like defects.
+- Learner identity: a web PIN session's token has `sub = learners.id`; identity-issued tokens have `sub = users.id` plus a `learnerId` claim. `resolveLearnerAccess` (`packages/db/src/learner-access.ts`) accepts a learner as self only by subject, with the opt-in `learnerSession`. Four older gates still accept `sub === learnerId` without role or tenant checks (open engineering item).
+- The staging fixture syllabus must put each unit's bullets under an `Objectives:` line, because staging answers with the deterministic parser.
+- Regenerating `handoff/burndown-status.md`: `handoff/work/gen-status.py` reads `post/*-review-*.json` and `handoff/work/status-data.json`.
+
+## 6. This directory
+
+It mirrors the old session's scratchpad. Where a document says `scratchpad/...`, read it as a path under this directory.
+
+| Path | What it is |
+|---|---|
+| `handoff/HANDOFF.md` | The handoff: result, how work reached main, commits by source, migrations, builds, staging URLs, open items, production holds |
+| `handoff/burndown-status.md` | Every burn-down item: closed, closed in part, open |
+| `handoff/decision-sheet.md`, `handoff/accepted-defaults-plan.md` | The owner decisions and where each accepted default goes |
+| `handoff/deferred.md`, `handoff/landed-by-source.md`, `handoff/ledger.csv`, `handoff/ledger-summary.md` | Deferred items, what landed by source, and the reconciliation ledger of 600 refs |
+| `handoff/studio-teaching-gap.md`, `handoff/work/studio-led-design.md`, `studio-led/` | Studio gap report, the final design, and the three designs it was built from |
+| `handoff/work/s16-design.md`, `handoff/work/s16-map-*.md` | Studio journey test design and code maps |
+| `post/` | Reviewer results per burn-down lane |
+| `workflows/` | The two workflow scripts (studio design, journey verification) |
+
+This commit was pushed with `[skip ci]` so that it did not queue a CI run next to the staging deploy. It is documentation only. Whether it ever goes to main is the owner's choice; if the branch is later pushed to main and the owner does not want it there, drop this commit first.
+
+## 7. First steps
+
+1. Read this file, `handoff/HANDOFF.md` sections 1, 8 and 9, and the end of `handoff/burndown-status.md`.
+2. Check Deploy — Staging run 43752834961. If it passed, record the certification time, tell the owner, and follow the Mobile E2E run. If it failed, read the failing job's log, tell the owner the cause, and change nothing on main without their word.
+3. Redo the onboarding, invitations, assessments and baseline verification (section 2, item 2) and report with proof per step.
+4. Ask the owner the six studio questions if still unanswered, and start lanes L1 to L7.
+5. Keep `handoff/HANDOFF.md` current as you go.

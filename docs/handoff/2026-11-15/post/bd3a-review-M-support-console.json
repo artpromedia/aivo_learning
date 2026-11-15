@@ -1,0 +1,103 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane M's three commits (8547c7bcd, f989ab7bc, 0e78bb83d) and found one defect. The support case PATCH and comment routes still answered 404 with only an error string and no code field. The drawer's \"case not found\" message worked only because the console's request helper (bffMutate) copies the error text into code when code is missing. So for this one refusal the drawer was still reading error text, which is the same problem as the billing 404 the lane fixed. Follow-up commit b4231e16d adds code: \"ticket_not_found\" to all four 404s and tightens the test assertions; the tightened test fails on the old route. Everything else holds up when re-run against a scratch PostgreSQL 16 database (created for this run and dropped afterwards): admin-svc support suites 43/43, grid-envelope 7/7, platform-capability-authz 11/11, platform-admin support tests 33/33, billing plan-change-provider 9/9. rbac:audit and audit-trail:audit each found 0 problems, and i18n:audit and i18n:call-sites are clean. I put the old code back temporarily, one file at a time, and confirmed the new tests fail on it: the old admin-svc route fails 2 cases, the old SupportClient.tsx fails 18 of 20, and the pre-b4231e16d route fails the tightened test. Each file was restored afterwards. Nothing was pushed, and the commit used explicit pathspecs only.",
+ "items": [
+  {
+   "id": "D8",
+   "state": "closed",
+   "commits": [
+    "8547c7bcd"
+   ],
+   "what": "(1) Resolution note: services/admin-svc/src/lib/support-resolution.ts now refuses only when a PATCH moves a case into resolved or closed (resolved to closed counts) or writes an empty note onto a terminal case. A legacy resolved or closed case with no note can be reprioritised, reassigned, given its note or reopened. This is covered by unit and real-database tests; the existing test was changed to the new behaviour, not weakened, and still checks that an empty-note write is refused. (2) Version check: the in-write compare-and-set has been on the branch since c0b1b7daf. The new expectedVersion is checked before the write and again as the UPDATE's WHERE predicate. Every ticket body now carries version (updated_at::text, microsecond precision). The comment route's updated_at bump uses greatest(), so it only moves forward. The stale-version test and the 5-round concurrent test fail on the old route. (3) Assignee: I checked packages/db/src/platform-authority.ts lines 243-268. A platform-role token must match users.role and users.tenant_id, and user_roles rows only narrow availableRoles. So the authority check settles that a user_roles row cannot confer SUPPORT, and staying on users.role is what the task asked for, not an owner decision decided by guess. That part is pinned by a test that passes on the old code too, because the behaviour did not change."
+  },
+  {
+   "id": "C2",
+   "state": "closed",
+   "commits": [
+    "f989ab7bc",
+    "b4231e16d"
+   ],
+   "what": "The drawer in apps/platform-admin/src/app/platform/support/SupportClient.tsx shows its own message for each refusal code: resolution_required, invalid_resolution, invalid_assignee, assignee_not_eligible, ticket_changed and ticket_not_found. invalid_version is not a separate message: it re-reads the case like a 409 and shows the ticket_changed copy. Five new keys are translated in all 10 catalogs at key parity. Every PATCH sends expectedVersion. On 409 ticket_changed or 400 invalid_version the drawer re-reads the case and refreshes the queue, keeps the operator's unsaved note, and the retry carries the new version. Review fix b4231e16d: admin-svc's PATCH and comment 404s had no code field, so the not_found message depended on bffMutate copying the error text into code. All four 404s now send code: \"ticket_not_found\", the route comment documents it, the support-patch-rules assertions include the code (they fail on the previous route), and the stale comment in support-patch-refusals.test.tsx is corrected."
+  },
+  {
+   "id": "R2-billing-404-code",
+   "state": "closed",
+   "commits": [
+    "0e78bb83d"
+   ],
+   "what": "services/billing-svc/src/routes/seats.ts line 704 now sends code: \"subscription_not_found\" on the plan-change 404, and the test assertion fails on the old route. I confirmed nothing in apps/ calls plan/change: no platform-admin caller, and the route is not in the BFF allowlist. The only other references are billing-svc's own lib comment, the generated api-client type and its contract test. The schema already listed code for the 404."
+  }
+ ],
+ "corrections": [
+  "The lane's report says the drawer reads the code and never the error text. That was not true for not-found: admin-svc's PATCH and comment 404s had no code field, so bffMutate filled code from the error string. Fixed in b4231e16d.",
+  "The task text describes the D8 409 as a version comparison outside the write. The lane's correction is right: the compare-and-set has been in the UPDATE since c0b1b7daf, and the real gap was the version the operator saw. That is now expectedVersion.",
+  "The title of one test case in support-patch-refusals.test.tsx says '409 invalid_version'. The case itself correctly mocks 400, so this is cosmetic and was left unchanged."
+ ],
+ "newItems": [
+  "The same missing-code problem exists in services/billing-svc/src/routes/admin-subscriptions.ts at line 144. GET .../subscriptions/:id/recovery answers 404 {error: \"subscription_not_found\"} with no code, and the 403 and 400 refusals in that file have no code either. Its console caller uses bffGet, which reduces every failure to HTTP_<status>, so nothing reads the text today. This is outside lane M and was not fixed.",
+  "Every comment on a case now moves its version forward, including one posted by a different operator. An operator with the drawer open who then makes a change gets a 409 and a re-read, with the message 'Someone else changed this case', after any other operator comments. This is by design and tested, but it is a visible behaviour change for the support console owner to know about."
+ ],
+ "unproven": [
+  "The full admin-svc test suite was not run. I ran the support suites plus grid-envelope and platform-capability-authz.",
+  "pnpm --filter @aivo/api-client api:check was not run, because it needs all seven service dist/ builds. The support PATCH route declares no body or response schema and billing's 404 schema already listed code, so no change to the generated contract is expected.",
+  "audit:network-policy-render and audit:guardrail-flags-render were not run because helm and kustomize are not installed; nothing in this lane touches what they check.",
+  "No native speaker has reviewed the new translations for de, es, fr, pt, zh, ja, ko, ar or hi."
+ ],
+ "checks": [
+  {
+   "command": "DATABASE_URL=<scratch pg16 lane_m_review> node --test --test-concurrency=1 --import tsx tests/support-patch-rules.test.ts tests/support.test.ts tests/ws3-support-case-detail.test.ts tests/b06-support-compliance-authz.test.ts (admin-svc)",
+   "result": "pass",
+   "detail": "43/43 before and after b4231e16d"
+  },
+  {
+   "command": "tests/support-patch-rules.test.ts with routes/support.ts from 8547c7bcd~1",
+   "result": "pass",
+   "detail": "As intended, 2 cases fail on the old route (expectedVersion and concurrent expectedVersion)"
+  },
+  {
+   "command": "tests/support-patch-rules.test.ts with routes/support.ts from before b4231e16d",
+   "result": "pass",
+   "detail": "As intended, the tightened 404 assertion fails on the old route"
+  },
+  {
+   "command": "node --test tests/grid-envelope.test.ts tests/platform-capability-authz.test.ts (admin-svc, scratch DB)",
+   "result": "pass",
+   "detail": "7/7 and 11/11"
+  },
+  {
+   "command": "npx vitest run src/app/platform/support src/i18n/__tests__/catalog-parity.test.ts (platform-admin)",
+   "result": "pass",
+   "detail": "37/37; after the b4231e16d edit the support folder alone ran 33/33"
+  },
+  {
+   "command": "support-patch-refusals.test.tsx with SupportClient.tsx from f989ab7bc~1",
+   "result": "pass",
+   "detail": "As intended, 18 of 20 fail on the old drawer"
+  },
+  {
+   "command": "node --test tests/plan-change-provider.test.ts (billing-svc)",
+   "result": "pass",
+   "detail": "9/9"
+  },
+  {
+   "command": "npx tsc --noEmit -p services/admin-svc",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 679 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "pnpm i18n:audit; pnpm i18n:call-sites",
+   "result": "pass",
+   "detail": "0 findings; 0 defects"
+  }
+ ],
+ "notes": "The review fix is commit b4231e16d on burn/deferred in /home/user/aivo-land. It changes services/admin-svc/src/routes/support.ts, services/admin-svc/tests/support-patch-rules.test.ts and apps/platform-admin/src/app/platform/support/__tests__/support-patch-refusals.test.tsx, all inside lane M. I left the other agent's modified files alone (.github/workflows/ci.yml, e2e/*, docs/ci/run-ci-locally.md, scripts/ci/__tests__/workspace-shards.test.mjs). All three lane commits match the message rule, carry the trailers, and include only lane files plus the out-of-lane files they name. The scratch database lane_m_review and its role were dropped after the run. The scratch role's password was a throwaway created for this run and appears nowhere outside this session. Nothing was pushed."
+}

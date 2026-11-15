@@ -1,0 +1,108 @@
+{
+ "ok": true,
+ "summary": "I reviewed Lane F's three commits on burn/deferred: 934623413 (C4), a69df5011 (C8) and 908fc9aa2 (C9). For two of them I put the old code back and confirmed the new tests fail on it. The old SubjectPlacementCard fails 16 of its new cases. The old ParentSessions.tsx and olderSessions.ts fail 7 of the 8 C8 cases; the 8th checks that a first-page hit is not announced, as the teammate said.\n\nI found one defect in C4 and fixed it in afea89748. The grade helper still printed four of the stored Pre-K spellings raw: \"PRE_K\", \"Pre K\", \"Pre-Kindergarten\" and \"preschool\". assessment-svc lists these as spellings the platform stores (baseline-bank-readiness PREK_RE), and the profile's enrolled grade is that column as stored. They now read \"Pre-K\", with vitest and node parity cases that fail on the previous helper.\n\nC8 holds up. C9 is correctly reported as partly closed: the flow's test IDs and English copy match the code and catalogs, the plan and coverage tests pass at 69 Android flows, and nothing was weakened. Nothing was pushed. The lane's commits contain only lane files, plus the messages catalogs and i18n matrix the teammate named.",
+ "items": [
+  {
+   "id": "C4",
+   "state": "closed",
+   "commits": [
+    "934623413",
+    "afea89748"
+   ],
+   "what": "The profile grades now go through apps/web/src/components/parent/learning-profile/grade-label.ts, worded by the shared mobile.components.learnerMeta.grade.* catalog, on four surfaces: the web SubjectPlacementCard (Math and ELA), the web FamilyLearningProfileView header, the native LearningProfile header (live and offline) and the native math card. The web app has no shared grade-label helper of its own: @aivo/grade-placement has no label function, and DobGradeFields' useGradeLabel reads the onboarding catalog. Mirroring mobile's formatGradeBand, with a node test pinning the parity, is the right choice. Review fix afea89748: four more stored Pre-K spellings ('PRE_K', 'Pre K', 'Pre-Kindergarten', 'preschool') now read 'Pre-K' instead of printing raw. Its vitest cases (5) fail on the old helper; the node parity test also covers them.",
+   "remains": "Nothing in code. parent.learningProfile.gradeValue has no caller now. Removing it, or pointing C5's translator review at learnerMeta.grade.*, is a C5 and localization-owner choice."
+  },
+  {
+   "id": "C8",
+   "state": "closed",
+   "commits": [
+    "a69df5011"
+   ],
+   "what": "Checked in the code: the seekFound announcement goes out through announce() only when the session turns up on a later page. The focus effects hand focus once per state: the searching heading, then the found row, the missing heading, the bounded message or the error. The seek belongs to the learner it was opened for, and useOlderSessions ignores a first page that arrived for a different learner. All 28 tests in parent-sessions-paging pass; with the old screen and hook put back, 7 of the 8 C8 cases fail. The seekFound key is in all ten apps/web/messages catalogs, which the mobile app reads through @messages, and the i18n audit is clean.",
+   "remains": "Nothing in code. Device proof of the real screen-reader focus move is still needed (see unproven)."
+  },
+  {
+   "id": "C9",
+   "state": "partly-closed",
+   "commits": [
+    "908fc9aa2"
+   ],
+   "what": "Checked: every test ID the flow uses exists in the app; effective-badge-, effective-reason- and learner-detail-tab- are built as template strings. Its English copy matches the catalogs: 'Loading weekly plans\u2026' is in apps/mobile/src/messages/en.json and 'Add at least one goal.' is in apps/web/messages/en.json. The journey group (mutates nothing, reads only the parent's account language) matches how the other read-only parent groups are declared. The timing bound follows the COMPOSED_FLOW_BOUNDS convention, and the coverage pin goes from 68 to 69 Android flows with an Android-only check. Re-run: 125 tests in e2e-plan, e2e-coverage, e2e-flow-contracts, e2e-journey-groups and e2e-timing-baseline pass, and audit:e2e passes. The fixture aliases are derived from the flow's MAESTRO_* variables, so e2e-fixture-aliases.mts and required-state.yaml need no change.",
+   "remains": "(a) iOS coverage needs an owner call on iOS nightly capacity. The options are raising MAX_SHARDS.ios to 7, refreshing the iOS timing baseline, or accepting Android-only. Recommended default: Android-only until the baseline is refreshed, then add a custom-scheme twin. (b) The save, then effective source, then remove round trip is not written. It needs a new fixture alias that clears learner alpha's weekly plans for the week, plus a learner.alpha.weekly-plans mutation domain, in required-state.yaml and the fixture controller. (c) Device proof comes only from the next Mobile E2E Android run."
+  }
+ ],
+ "unproven": [
+  "The real screen-reader focus move and the announcement on a device: jest only checks which element is handed to focusOn.",
+  "C8 wrapped the bounded message, the older-sessions error and a found non-lesson row in a View with accessible set. On iOS that container may hide the inner test IDs (sessions-older-error, sessions-seek-bounded, sessions-row-<id> for non-lesson rows) and the error's alert role from the accessibility tree. No Maestro flow selects them today: session-review taps a lesson row, which goes through the Pressable as before. Not checked on a device.",
+  "parent-curriculum-sources-plans has never run on an emulator or device, and whether staging learner alpha's effective-sources read answers rather than degrading is unknown.",
+  "Translator review of the nine non-English seekFound strings and of the grade wording, under C5's process.",
+  "scripts/__tests__/staging-fixture-controller.test.mjs: 91 of 92 tests pass. The file-level test is cancelled because the process does not exit when the run ends. Lane F changed nothing it imports, but I did not confirm on fc1b061a9 that this was already happening before the round."
+ ],
+ "checks": [
+  {
+   "command": "apps/web: npx vitest run grade-label, SubjectPlacementCard, FamilyLearningProfileView",
+   "result": "pass",
+   "detail": "88 tests before the fix. After it, grade-label alone has 27 tests and passes. With the old helper put back, 5 grade-label cases fail. With the old SubjectPlacementCard put back, 16 card cases fail."
+  },
+  {
+   "command": "apps/mobile: node --experimental-strip-types --test src/__tests__/grade-label-parity.test.ts",
+   "result": "pass"
+  },
+  {
+   "command": "apps/mobile: npx jest src/__tests__/components/learning-profile.test.tsx",
+   "result": "pass",
+   "detail": "19 tests"
+  },
+  {
+   "command": "apps/mobile: npx jest src/__tests__/components/parent-sessions-paging.test.tsx",
+   "result": "pass",
+   "detail": "28 tests. With the old ParentSessions.tsx and olderSessions.ts put back, 7 of the 8 C8 cases fail; the files were restored afterwards."
+  },
+  {
+   "command": "apps/mobile: node --test e2e-plan, e2e-coverage, e2e-flow-contracts, e2e-journey-groups, e2e-timing-baseline",
+   "result": "pass",
+   "detail": "125 tests"
+  },
+  {
+   "command": "apps/mobile: npm run audit:e2e",
+   "result": "pass"
+  },
+  {
+   "command": "apps/web: npx eslint grade-label.ts grade-label.test.ts",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 679 route files"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/check-mobile-web-parity.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/i18n-audit.mjs",
+   "result": "pass",
+   "detail": "0 findings; docs/i18n unchanged"
+  },
+  {
+   "command": "node --test scripts/__tests__/staging-fixture-controller.test.mjs",
+   "result": "fail",
+   "detail": "91 of 92 pass; the file-level test is cancelled because the process does not exit (no lane-touched imports)"
+  }
+ ],
+ "corrections": [
+  "C4 was not fully closed in 934623413: learners stored as PRE_K, Pre K, Pre-Kindergarten or preschool still saw a raw code in the profile header, in every locale. Fixed in afea89748.",
+  "The teammate reported staging-fixture-controller.test.mjs as unconfirmed after it hung. Run with a per-test timeout, 91 of 92 tests pass; only the file-level test is cancelled because the process does not exit."
+ ],
+ "newItems": [
+  "The web parent roster cards print learner.gradeBand raw through t('ageGrade', {grade}) in ParentHomeV2.tsx (lines 531 and 893) and views/LearnersView.tsx (line 99), so a value like '3-5' passes through in every locale. Native rosters word it through formatGradeBand. These are the same kind of gap as C4, outside its scope.",
+  "ParentSessions: when the route intent carries learnerId, learnerId = requestedLearnerId ?? learner.id, so choosing another learner in the LearnerSwitcher changes the highlighted learner but not the sessions shown. This is pre-existing, not from C8. No producer of such a link was found in the code.",
+  "staging-fixture-controller.test.mjs: the run never exits, so the file-level test is cancelled even though all 91 tests that ran pass."
+ ],
+ "notes": "My only commit is afea89748. It touches three files, all inside Lane F's paths: apps/web/src/components/parent/learning-profile/grade-label.ts, apps/web/src/components/parent/learning-profile/grade-label.test.ts and apps/mobile/src/__tests__/grade-label-parity.test.ts. They were committed with explicit pathspecs. The other agent's working changes were left untouched: services/family-svc/src/lib/*.ts and apps/web/src/lib/services/bff-allowlist.ts. The temporary old-code swaps were restored, and git status shows no lane files modified. Nothing was pushed."
+}

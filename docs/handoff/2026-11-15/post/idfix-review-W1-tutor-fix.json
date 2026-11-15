@@ -1,0 +1,111 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane W1's four commits (70713bdd3, 92c067651, 62ebdbf49, b2e163dd5) and found no authorization defect. I added one follow-up commit with tests, e6f7b6698 on burn/s16 (nothing pushed).\n\n**Server fix.** The fix holds up against every attack in the brief.\n- The new \"self\" rule in the resolver (packages/db/src/learner-access.ts) is off unless a caller asks for it. Only tutor-svc's shared gate (loadAuthorizedLearner) asks for it. A grep shows none of the other 33 call sites pass the new field, so their behaviour has not changed.\n- The rule applies only to the LEARNER role, and only after the tenant check, so no tenant is crossed.\n- A non-learner whose subject or claim is a learners.id gets nothing.\n- Platform admins and district admins still need their audited reason. Service callers are handled earlier and are untouched.\n- The web BFF never adds a learnerId claim. It refuses to mint tokens for \"View As\" (impersonation) sessions.\n- Inside the twelve tutor-svc route files, the caller's id is written only as attribution: homework createdBy and capturedBy have no foreign key, receipt confirmedBy is plain text, and audit userId has no foreign key. Nothing stored by a learner's users.id is looked up by the web identity.\n\n**Tests re-run.**\n- Resolver unit tests: 11 of 11 pass; 5 fail when I disable the rule.\n- The tutor-svc database suite: 18 of 18 pass with my additions. With the old scope.ts back, 5 web-identity tests fail.\n- Existing tutor-svc suites (scope-rbac, scope-cross-tenant, b04-tutor-availability, k-lessons-route): 46 of 46 pass on a real database.\n- Web: TutorPreviewClient and StagesClient tests pass (69 of 69). With the old TutorPreviewClient back, all 8 new preview tests fail.\n- pnpm rbac:audit, audit-trail:audit and check-log-pii pass. The scratch database and role are dropped.\n\n**What I added (your kindergarten point).** The suite proved a kindergarten lesson opens, but not that a learner can then move through it. The new tests show that a web PIN learner, and an identity-svc learner, can skip a step and finish the lesson that Start opened. Another learner in the same tenant is refused on both writes and writes nothing.\n\n**Start with Nova.** The \"nothing happens on click\" defect has two parts:\n- **Server cause:** the availability check refused the learner, so Start was blocked. That refusal is fixed.\n- **Web side:** if a check is refused for real, Start now looks and reads disabled, the reason appears once next to it, a press moves focus to that reason, and the learner gets \"Check again\" and \"Pick another tutor\".\n\nWhen availability is fine, Start re-checks and goes to the stage page; for kindergarten, that page's lesson routes are now covered end to end. This is proven by route tests and jsdom tests only. No browser has run \"PIN sign-in \u2192 tutor page \u2192 Start \u2192 lesson\".\n\n**One decision is needed.** The rule also accepts a token whose signed learnerId claim names a learner its subject is not. Details are in the open item below.",
+ "items": [
+  {
+   "id": "W1-resolver",
+   "state": "closed",
+   "what": "The opt-in learnerSession rule in resolveLearnerAccess: LEARNER role only, checked after the tenant check, matching on sub === learners.id or a signed learnerId claim === learners.id. 11 unit tests; 5 fail with the rule disabled (re-verified). No other call site passes learnerSession (grep), so the other 33 call sites behave as before.",
+   "commits": [
+    "70713bdd3"
+   ]
+  },
+  {
+   "id": "W1-tutor-svc-gate",
+   "state": "closed",
+   "what": "loadAuthorizedLearner passes the signed learnerId claim. The DB suite covers availability, kindergarten eligibility, open, steps, skip and complete, plus EF breakdown and best-window, with both identities. Refusals covered: another learner in the same tenant (a sibling under the same parent; nothing written), another tenant, a forged tenant claim, no tenant claim, non-learner roles whose sub or claim is learners.id, and a district admin without a reason. Re-verified: 18/18 pass, and 5 web-identity tests fail on the old scope.ts.",
+   "commits": [
+    "92c067651",
+    "b2e163dd5",
+    "e6f7b6698"
+   ]
+  },
+  {
+   "id": "W1-claim-mismatch",
+   "state": "open-needs-decision",
+   "what": "A LEARNER token whose sub is learner B's users.id and whose learnerId claim is learner A's row gets 'self' over A. The claim branch only matters for such mismatched tokens: legitimate identity-svc tokens always carry sub = learners.userId, which the old rule already matched (pin-login and refresh mint from the 1:1 users-to-learners link). Making such a token needs the signing key. learning-svc tenant.ts accepts the claim the same way.",
+   "remains": "Option A (recommended): drop the claim-only branch in isLearnerSessionSelf, keeping only sub === learners.id, so a claim can never make 'self' a different human than the sub; decide together with learning-svc tenant.ts. Option B: keep it as the lane brief specified, documented as relying on the signing key."
+  },
+  {
+   "id": "W1-uncovered-routes",
+   "state": "partly-closed",
+   "what": "Route tests now cover tutorAvailability, kLessons (eligibility, open, steps, skip, complete) and ef.",
+   "remains": "No route tests yet for receiptConfirmation, surfaceSubmit, tutorSurface, chat, tutorSession, homework, recommendationCandidates, learningPlan, agentSession. They go through the same single gate, but their success paths need fixtures beyond it."
+  },
+  {
+   "id": "W1-tutor-page",
+   "state": "closed",
+   "what": "Checked: the availability message is said once. A Start that cannot start is aria-disabled, styled disabled, described by the reason, and a press moves focus to it. When readiness blocks Start, no button is rendered at all, so the early return is never reached by a press. Pick another tutor is a real link and Check again a real button. The hub says a page-wide status once in its notice, with a retry button. The 8 preview tests fail on the old component (re-verified).",
+   "commits": [
+    "62ebdbf49"
+   ]
+  },
+  {
+   "id": "W1-copy",
+   "state": "open-needs-decision",
+   "what": "tutorAvailability.unauthorized, tutorAvailability.loading, tutorAvailability.retry and learner.preview.pickAnotherTutor are present in all 10 locales (checked).",
+   "remains": "Translator review for ar, de, es, fr, hi, ja, ko, pt, zh. Product decision: keep one 401/403 string (Option A, recommended) or split 401 'sign in again' from 403 (Option B)."
+  },
+  {
+   "id": "W1-db-cert-registration",
+   "state": "open-needs-decision",
+   "what": "The suite runs in CI: the tutor leg of ci.yml billing-integration-suites, @aivo/tutor-svc test = tests/*.test.ts, with Postgres. tutor-svc has no db-certification leg.",
+   "remains": "Release-policy decision: add a tutor-svc certification leg (recommended, minCases 18) to db-certification-manifest.json and candidate-evidence-policy.json."
+  },
+  {
+   "id": "W1-browser-journey",
+   "state": "open-not-done",
+   "what": "No real-service browser check exists for PIN sign-in, tutor page, Start, lesson.",
+   "remains": "It needs Postgres, identity-svc, the apps/web dev server and BFF, tutor-svc, learning-svc, family-svc, brain-svc or a seeded brain, and billing entitlements or seeded rows. It should cover a grade-3 learner and a kindergarten learner."
+  }
+ ],
+ "corrections": [
+  "The DB suite now has 18 tests, not 16. The kindergarten coverage now includes stepping through (skip) and finishing (complete) the lesson Start opened, with a sibling refusal on both writes (e6f7b6698).",
+  "The teammate described the identity-issued claim path as needed for identity tokens. It is not: those tokens already match through learners.userId === sub. The claim branch only changes the result for mismatched tokens, logged as W1-claim-mismatch."
+ ],
+ "newItems": [
+  "The ef rate limit is keyed on auth.sub, so a learner who holds both identities (web and identity-svc tokens) gets two separate rate-limit buckets. Minor; it could be keyed on learners.id instead.",
+  "Audit rows written by a web learner carry userId = learners.id. This is attribution drift for any join from audit_events.user_id to users; there is no foreign key, so nothing fails. Already noted by W1.",
+  "Carried from W1, outside this lane: homework.ts verifyLearnerOwnership and curriculum.ts accept sub === learnerId for any role, with no role or tenant guard."
+ ],
+ "unproven": [
+  "I could not check the audit lane's matrix rows, including the accepted kindergarten and chat rows: no matrix file exists on this branch and I was not given that report. I only confirmed that no other resolveLearnerAccess call site opts in.",
+  "The changed web components are not type-checked: the full web tsc runs out of memory on this machine. They pass vitest in jsdom only, with no real browser and no contrast check.",
+  "No browser run of PIN sign-in, tutor page, Start, lesson. Production behaviour is not verified."
+ ],
+ "checks": [
+  {
+   "command": "packages/db vitest learner-access-learner-session.test.ts",
+   "result": "pass",
+   "detail": "11/11; 5 fail with isLearnerSessionSelf forced false"
+  },
+  {
+   "command": "tutor-svc tsx --test tests/learner-self-access.db.test.ts (real PG)",
+   "result": "pass",
+   "detail": "18/18; 5 web-identity tests fail with the learnerSession arg removed from scope.ts"
+  },
+  {
+   "command": "tutor-svc scope-rbac, scope-cross-tenant, b04-tutor-availability, k-lessons-route (real PG)",
+   "result": "pass",
+   "detail": "46/46"
+  },
+  {
+   "command": "apps/web vitest TutorPreviewClient.test.tsx StagesClient.test.tsx",
+   "result": "pass",
+   "detail": "69/69; all 8 new preview tests fail on the pre-fix component"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  }
+ ],
+ "notes": "My follow-up commit is e6f7b6698 test(tutor-svc), test-only, in /home/user/aivo-s16/services/tutor-svc/tests/learner-self-access.db.test.ts. It can be cherry-picked after 92c067651 and b2e163dd5. I committed with an explicit pathspec and left the other agent's files untouched. The scratch database rev_s16_db and role rev_s16 are dropped."
+}

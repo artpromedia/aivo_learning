@@ -1,0 +1,129 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane L's five commits (d376708fb, 3cc632dd3, e7b1717b2, f6d6ec399, 8118e709e) on burn/deferred in /home/user/aivo-land. The consent DELETE transaction, the baseline access-preference authority and the docs opt-in page hold up. X19 and X36 did not, and I fixed them in three follow-up commits: c338cd0c4, 0f55a2a73 and f7d73cbea. Nothing was pushed, and every commit used explicit pathspecs.\n\nThe X19 defects:\n1. The log-PII gate only recognised identifier names containing \"email\" and receivers named log, logger or console. It reported the tree clean while 19 log calls passed a raw address as `to` in family-svc (15), assessment-svc iep-updates (2) and status-page-svc notifier (2). It also could not see named loggers such as rosterLogger.\n2. identity-svc builds Fastify with `logger: false`, so `req.log` and `request.log` do nothing in deployed pods. All of the new refusal and failure lines (password reset, email verification, SSO JIT, the consent rollback) were silent in production. They only showed up in the test, because the test built Fastify with a logger.\n3. `{ err, emailHash }` still logged the address. A drizzle-orm 0.45 DrizzleQueryError carries the query parameters in its message and in an enumerable `params` field.\n\nThe X36 defect: SECURITY_MODEL.md's safety row described a file-based queue that 81938222a (X13, another lane) has since replaced with a Postgres table. Its X19 row described logging that did not happen in production.\n\nChecks after the fixes all pass: rbac:audit, audit-trail:audit, check-log-pii and its self-test (9/9), the db-certification manifest and self-tests, @aivo/security (228/228), tsc for identity-svc, family-svc, status-page-svc and assessment-svc, and the affected identity-svc and assessment-svc suites, including the DB suites against a scratch PostgreSQL 16 database that I created and then dropped.",
+ "items": [
+  {
+   "id": "X19",
+   "state": "closed",
+   "what": "The teammate's d376708fb ported emailLogHash, substituted the identity-svc and admin-svc call sites, added the reset and verification refusal lines and wired check-log-pii into verify-static.\n\nMy c338cd0c4 widens the gate. It now flags a `to`/`recipient` key that is shorthand or holds a member read (ids, counts and plain identifiers such as a status transition pass), and it reads named loggers. It replaces the 19 address fields the gate missed with `toHash: emailLogHash(...)`. holiday-proposer's `to` is a plan state, so its key is now toState.\n\nMy 0f55a2a73 adds services/identity-svc/src/lib/route-log.ts: identityRouteLog, which is the @aivo/observability logger with a test swap point, and errorCode(). The X19 lines in auth.ts, sso.ts, oidc-rp.ts and consent.ts now go through it, so they reach the deployed log stream. Errors are logged by their code or the driver's SQLSTATE, never by message. The token record ids are now named resetRecordId and verificationRecordId, because the observability logger redacts any key containing \"token\".\n\nTests: x19-log-redaction.test.ts now builds Fastify with logger:false, as production does. 12 of its 13 cases fail on d376708fb's auth.ts, and a new case pins the DrizzleQueryError leak. The gate's repo-clean case fails on the previous tree with 19 findings.",
+   "commits": [
+    "d376708fb",
+    "c338cd0c4",
+    "0f55a2a73"
+   ],
+   "remains": "The SSO refusals of an existing account (deactivated, or a stored platform role) and the tenant-suspension refusal in sso.ts and oidc-rp.ts still log nothing. These are not JIT rejections and are listed under newItems. The SSO JIT lines have no runtime test."
+  },
+  {
+   "id": "R1-consent-delete-audit",
+   "state": "closed",
+   "what": "Verified 3cc632dd3. The update and the CONSENT_REVOKED append share one transaction. A failed append rolls back and answers a generic 500. A non-UUID id gets 404. Against the old consent.ts, 2 of the 3 test cases fail, which I confirmed by temporarily restoring it. In 0f55a2a73 the rollback log line moved to identityRouteLog with errorCode, because req.log is a no-op in deployed pods.",
+   "commits": [
+    "3cc632dd3",
+    "0f55a2a73"
+   ]
+  },
+  {
+   "id": "R1-baseline-access-modes",
+   "state": "closed",
+   "what": "Verified e7b1717b2. The PUT is decided by resolveBaselineRunAuthority, the GET stays under canAccessLearner, the header comment and the B14 doc are correct, and AuthorizationUnavailableError becomes a 503 through the service error handler. Against the old route, 5 of the 9 DB cases fail, which I confirmed by temporarily restoring it. The only web caller, apps/web/src/lib/api/baseline-access-modes.ts, uses saveBaselineAccessPreferences, and no UI calls it, so no client breaks. minCases is 9 in both the manifest and the policy file, and the self-tests pass.",
+   "commits": [
+    "e7b1717b2"
+   ]
+  },
+  {
+   "id": "R1-docs-opt-in-docs",
+   "state": "closed",
+   "what": "Verified docs/security/api-docs-exposure.md against packages/security/src/api-docs.ts, the five vendored api_docs.py files and the 13 Fastify services plus tutor-svc's copy. It matches the code: the environment tiers, ENV and NODE_ENV with the stricter answer winning, only the exact value 1 opting in, and boot refused in production. README links to it.",
+   "commits": [
+    "f6d6ec399",
+    "8118e709e"
+   ]
+  },
+  {
+   "id": "X36",
+   "state": "closed",
+   "what": "All 41 commits and every test path cited in 8118e709e exist. Two rows were not true of the code. The safety row described a file queue that 81938222a has since replaced with the Postgres safety_hard_flag_queue table, a resend job and an ops alert. The log row described lines that were silent in production. f7d73cbea rewrites both rows with the current commits and tests. The open items still point at their decision-sheet ids (X23, O19, X3, X5, X6, B4, X2, X27, O27, O28, O17, O22, O23, X21, P7, P8, X4, X7), and X12 is still not recorded as accepted.",
+   "commits": [
+    "8118e709e",
+    "f7d73cbea"
+   ]
+  }
+ ],
+ "corrections": [
+  "X19 was reported closed with 'the rest of the tree was already clean'. It was not: 19 log calls in family-svc (learner-team, collaboration, guardian-and-pin-help, access-grants), assessment-svc iep-updates and status-page-svc notifier passed a raw recipient address as `to`, and the gate could not see them. In today's pods the family-svc lines were silent (logger:false), and the observability logger redacted the `to` key in the other two services. They are still the shape the gate exists to refuse. Fixed in c338cd0c4.",
+  "The identity-svc lines X19 added, and the JIT lines it substituted, were written to Fastify's req.log. identity-svc runs with `logger: false`, so in deployed pods they wrote nothing. The 12-case test passed only because it built Fastify with a logger. Fixed in 0f55a2a73.",
+  "`{ err, emailHash: emailLogHash(...) }` still leaked the address: a DrizzleQueryError's message and its `params` field carry the query parameters. Fixed in 0f55a2a73 with errorCode().",
+  "SECURITY_MODEL.md described the safety queue as a file whose name is derived from correlationId, a control 81938222a has since removed. Its X19 row described logging that did not happen in production. Fixed in f7d73cbea.",
+  "The teammate's newItem about POST /api/consent is wrong for deployed code. services/identity-svc/src/index.ts sets an error handler that answers every 5xx with a generic body, so no query text reaches the caller. Their test-only Fastify instance lacks that handler. I dropped this item.",
+  "The report's X19 test note says '12 cases, all fail on the old routes'. One case, the tokenRejectionReason unit test, cannot run against the old file at all, because the old file does not export that function. That is harmless, but the claim was imprecise."
+ ],
+ "newItems": [
+  "identity-svc (and family-svc, admin-svc, assessment-svc and status-page-svc, which also build Fastify with `logger: false`): every remaining req.log/app.log line is a no-op in deployed pods. identity-svc alone still has about 15 of them, among them several mfa failures, invite-accept audit-append failures and sessions-read failures. Recommended default: move each line that operators need to the service's createLogger instance, and add a gate that refuses req.log in services built with logger:false.",
+  "Error objects passed to loggers (`{ err }`) leak query parameters, including addresses, through drizzle-orm 0.45 DrizzleQueryError's message and its enumerable `params` field. The @aivo/observability sanitize() step does not strip `params`. Recommended default: have sanitize() reduce an Error to its name, code and cause code, or have check-log-pii refuse a bare `err` in a log call.",
+  "The SSO refusals of an existing account (deactivated, or a stored platform role) and the tenant-suspension refusal in services/identity-svc/src/routes/sso.ts and oidc-rp.ts are not logged. Logging them needs an ACS/callback test harness. identityRouteLog is now there to write the lines.",
+  "identity-svc DELETE /api/consent/:id revokes an already-revoked record again: it overwrites revoked_at and appends a second CONSENT_REVOKED row. This was already the behaviour before this round. The open question is whether a repeat revoke should be idempotent (answer 200 with no new row) or refused with 409."
+ ],
+ "unproven": [
+  "The SAML and OIDC JIT log lines are pinned only by check-log-pii's repo-clean test and by tsc. No runtime test drives the SAML ACS or the OIDC callback.",
+  "The c338cd0c4 field substitutions in family-svc, assessment-svc iep-updates and status-page-svc are pinned only by the gate's repo-clean test and its fixture cases, plus tsc and status-source-integrity (vitest). No runtime log-capture test covers them, and the family-svc and iep DB suites were skipped.",
+  "Full identity-svc, family-svc and assessment-svc suites were not run. I ran only the affected files: x19-log-redaction, consent-revoke-audit-atomicity, x33-consent-child-id, email-verification, verify-email-outbox, r2-suspension-enforcement and baseline-access-modes-db.",
+  "audit:network-policy-render and audit:guardrail-flags-render were not run: helm and kustomize are not installed (RENDER-TOOL-MISSING)."
+ ],
+ "checks": [
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings, 679 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs && node --test scripts/ci/__tests__/check-log-pii.test.mjs",
+   "result": "pass",
+   "detail": "9/9; before c338cd0c4 the widened gate found 19 real findings"
+  },
+  {
+   "command": "tsx --test services/identity-svc/tests/x19-log-redaction.test.ts",
+   "result": "pass",
+   "detail": "13/13; 12 fail against d376708fb's auth.ts"
+  },
+  {
+   "command": "tsx --test identity-svc consent-revoke-audit-atomicity, x33-consent-child-id, email-verification, verify-email-outbox, r2-suspension-enforcement (scratch PG16)",
+   "result": "pass",
+   "detail": "24/24; consent: 2 of 3 fail against the pre-3cc632dd3 consent.ts"
+  },
+  {
+   "command": "tsx --test services/assessment-svc/test/baseline-access-modes-db.test.ts (scratch PG16)",
+   "result": "pass",
+   "detail": "9/9; 5 fail against the pre-e7b1717b2 route"
+  },
+  {
+   "command": "pnpm --filter @aivo/security test",
+   "result": "pass",
+   "detail": "228/228"
+  },
+  {
+   "command": "tsc --noEmit identity-svc, family-svc, status-page-svc, assessment-svc",
+   "result": "pass"
+  },
+  {
+   "command": "vitest run services/status-page-svc/tests/status-source-integrity.test.ts",
+   "result": "pass",
+   "detail": "10/10"
+  },
+  {
+   "command": "node scripts/ci/db-certification.mjs check-manifest; node --test db-certification.test.mjs verify-candidate-evidence.test.mjs",
+   "result": "pass",
+   "detail": "257/257"
+  },
+  {
+   "command": "pnpm audit:network-policy-render / audit:guardrail-flags-render",
+   "result": "not-run",
+   "detail": "helm and kustomize are not installed (RENDER-TOOL-MISSING)"
+  }
+ ],
+ "notes": "My follow-up commits: c338cd0c4, 0f55a2a73 and f7d73cbea.\n\nc338cd0c4 reaches outside lane L, changing log fields only:\n- services/family-svc/src/routes/learner-team.ts\n- services/family-svc/src/routes/collaboration.ts\n- services/family-svc/src/routes/guardian-and-pin-help.ts\n- services/family-svc/src/routes/access-grants.ts\n- services/family-svc/src/lib/holiday-proposer.ts (key renamed to toState)\n- services/assessment-svc/src/routes/iep-updates.ts\n- services/status-page-svc/src/statuspage/notifier.ts\n\nI amended c338cd0c4's message once, while it was still HEAD, to correct a count and its wording. Only the message changed.\n\nThe new file is services/identity-svc/src/lib/route-log.ts.\n\nThe other agent's uncommitted files (.github/workflows/ci.yml, e2e/utils/public-enquiry-stack.ts and the untracked apps/* build directories) were left alone.\n\nI implemented no open owner decision."
+}
