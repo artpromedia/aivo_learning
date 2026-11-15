@@ -191,36 +191,117 @@ function closeBrace(s, open) {
   return s.length;
 }
 
-/** Source with comments blanked (newlines kept, so line numbers hold); string-aware. */
-export function blankComments(src) {
+/**
+ * A small JS/TS lexer for the scans below: comments are blanked (newlines
+ * kept, so line numbers hold); with `blankStrings`, string, template and
+ * regular-expression literal bodies are blanked too. Template `${…}`
+ * expressions stay code. A regular-expression literal is recognised where an
+ * expression may start, so a quote inside one (`/[",]/`, `/"/g`) no longer
+ * opens a string that swallows the rest of the file (lane T review: that hid
+ * three no-op logger uses in data-governance-svc and integration-svc).
+ */
+const REGEX_AFTER_PUNCT = /[(,=:[!&|?{};+\-*%<>~^]/;
+const REGEX_AFTER_WORD = /(?:^|[^\w$.])(?:return|typeof|instanceof|in|of|new|delete|void|throw|case|do|else|yield|await)$/;
+
+function regexMayStart(out) {
+  let k = out.length - 1;
+  while (k >= 0 && /\s/.test(out[k])) k--;
+  if (k < 0) return true;
+  if (REGEX_AFTER_PUNCT.test(out[k])) return true;
+  return REGEX_AFTER_WORD.test(out.slice(Math.max(0, k - 11), k + 1));
+}
+
+function lexSource(src, blankStrings) {
+  const blank = (t) => (blankStrings ? t.replace(/[^\n]/g, " ") : t);
   let out = "";
-  for (let i = 0; i < src.length; i++) {
+  const templates = []; // brace depth inside each open `${`
+  let i = 0;
+  const readTemplate = () => {
+    // At a template body (after "`" or the "}" closing a `${`).
+    let j = i;
+    while (j < src.length && src[j] !== "`" && !(src[j] === "$" && src[j + 1] === "{")) j += src[j] === "\\" ? 2 : 1;
+    out += blank(src.slice(i, Math.min(j, src.length)));
+    if (j >= src.length) {
+      i = src.length;
+    } else if (src[j] === "`") {
+      out += "`";
+      i = j + 1;
+    } else {
+      out += "${";
+      templates.push(0);
+      i = j + 2;
+    }
+  };
+  while (i < src.length) {
     const c = src[i];
-    if (c === "/" && src[i + 1] === "/") {
-      while (i < src.length && src[i] !== "\n") {
-        out += " ";
-        i++;
-      }
-      if (i < src.length) out += "\n";
+    const n = src[i + 1];
+    if (c === "/" && n === "/") {
+      const e = src.indexOf("\n", i);
+      const stop = e < 0 ? src.length : e;
+      out += src.slice(i, stop).replace(/[^\n]/g, " ");
+      i = stop;
       continue;
     }
-    if (c === "/" && src[i + 1] === "*") {
+    if (c === "/" && n === "*") {
       const end = src.indexOf("*/", i + 2);
       const stop = end < 0 ? src.length : end + 2;
       out += src.slice(i, stop).replace(/[^\n]/g, " ");
-      i = stop - 1;
+      i = stop;
       continue;
     }
-    if (c === '"' || c === "'" || c === "`") {
+    if (c === '"' || c === "'") {
       let j = i + 1;
-      while (j < src.length && src[j] !== c) j += src[j] === "\\" ? 2 : 1;
-      out += src.slice(i, j + 1);
-      i = j;
+      while (j < src.length && src[j] !== c && src[j] !== "\n") j += src[j] === "\\" ? 2 : 1;
+      const closed = j < src.length && src[j] === c;
+      out += c + blank(src.slice(i + 1, Math.min(j, src.length))) + (closed ? c : "");
+      i = closed ? j + 1 : Math.min(j, src.length);
       continue;
+    }
+    if (c === "`") {
+      out += "`";
+      i++;
+      readTemplate();
+      continue;
+    }
+    if (templates.length && c === "{") {
+      templates[templates.length - 1]++;
+    } else if (templates.length && c === "}") {
+      if (templates[templates.length - 1] === 0) {
+        templates.pop();
+        out += "}";
+        i++;
+        readTemplate();
+        continue;
+      }
+      templates[templates.length - 1]--;
+    }
+    if (c === "/" && regexMayStart(out)) {
+      let j = i + 1;
+      let inClass = false;
+      while (j < src.length && src[j] !== "\n") {
+        if (src[j] === "\\") { j += 2; continue; }
+        if (src[j] === "[") inClass = true;
+        else if (src[j] === "]") inClass = false;
+        else if (src[j] === "/" && !inClass) break;
+        j++;
+      }
+      if (j < src.length && src[j] === "/") {
+        let k = j + 1;
+        while (k < src.length && /[A-Za-z]/.test(src[k])) k++;
+        out += "/" + blank(src.slice(i + 1, j)) + src.slice(j, k);
+        i = k;
+        continue;
+      }
     }
     out += c;
+    i++;
   }
   return out;
+}
+
+/** Source with comments blanked (newlines kept, so line numbers hold); string- and regex-aware. */
+export function blankComments(src) {
+  return lexSource(src, false);
 }
 
 /**
@@ -343,22 +424,12 @@ const DEAD_LOG_USE =
 export const DEAD_LOGGER_BASELINE = {
 };
 
-/** Source with comments and string / template literal bodies blanked (line numbers kept). */
+/**
+ * Source with comments and string, template and regular-expression literal
+ * bodies blanked (line numbers kept); template `${…}` expressions stay code.
+ */
 export function blankCommentsAndStrings(src) {
-  const noComments = blankComments(src);
-  let out = "";
-  for (let i = 0; i < noComments.length; i++) {
-    const c = noComments[i];
-    if (c === '"' || c === "'" || c === "`") {
-      let j = i + 1;
-      while (j < noComments.length && noComments[j] !== c) j += noComments[j] === "\\" ? 2 : 1;
-      out += c + noComments.slice(i + 1, j).replace(/[^\n]/g, " ") + (j < noComments.length ? c : "");
-      i = j;
-      continue;
-    }
-    out += c;
-  }
-  return out;
+  return lexSource(src, true);
 }
 
 /** True when a service source file builds Fastify with `logger: false`. */

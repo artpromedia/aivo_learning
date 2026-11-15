@@ -72,6 +72,26 @@ test("dead Fastify logger: every req/request/reply/app/fastify .log use is found
   assert.equal(blankCommentsAndStrings(`a("x\ny") // z`).split("\n").length, 2);
 });
 
+test("a regex literal with a quote does not hide the rest of the file (lane T review)", () => {
+  // escapeHtml in integration-svc lti-dynamic-registration.ts and toCsv in
+  // data-governance-svc export-jobs.ts: the quote in the regex opened a
+  // "string" that blanked every later line, so three request.log uses passed.
+  const hidden = [
+    `const esc = (s) => s.replace(/[&<>"']/g, (c) => c);\nrequest.log?.info({ a }, "x");`,
+    `const q = (v) => (/[",\\n]/.test(v) ? v.replace(/"/g, '""') : v);\nreq.log.warn("x");`,
+    `if (ok) return /'/.test(s);\napp.log.error("y");`,
+  ];
+  for (const src of hidden) assert.equal(findDeadLoggerUses(src).length, 1, `expected a use in: ${src}`);
+  // Division is not a regex; a regex body and template text are blanked; a template expression is code.
+  assert.equal(findDeadLoggerUses(`const r = a / b; const s = c / d;\nreq.log.warn("x");`).length, 1);
+  assert.deepEqual(findDeadLoggerUses(`const re = /req.log/;`), []);
+  assert.deepEqual(findDeadLoggerUses("const t = `a ${'req.log'} b`;"), []);
+  assert.equal(findDeadLoggerUses("const t = `a ${f(req.log)} b`;").length, 1);
+  assert.equal(findDeadLoggerUses("const t = `a ${ { x: 1 }.x } \"`;\nreq.log.warn('x');").length, 1);
+  // The email scan uses the same lexer.
+  assert.equal(findEmailLogViolations(`const e = (s) => s.replace(/"/g, "");\nreq.log?.warn?.({ email: user.email }, "x");`).length, 1);
+});
+
 test("a service counts as built without a logger only on Fastify({ … logger: false … })", () => {
   assert.equal(buildsFastifyWithoutLogger(`const app = Fastify({ logger: false });`), true);
   assert.equal(buildsFastifyWithoutLogger(`const app = Fastify({ logger: false, bodyLimit: 26_214_400 });`), true);
