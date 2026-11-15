@@ -313,7 +313,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       operationKey: typeof operationKey === "string" ? operationKey : undefined,
     }); } catch (error) {
       if (error instanceof SupportAccessError) return reply.code(error.statusCode).send({error:error.code});
-      req.log.error({event:"support_start_unavailable"},"Support start failed");
+      identityRouteLog.logger.error({event:"support_start_unavailable"},"Support start failed");
       return reply.code(503).send({error:"support_start_unavailable"});
     }
 
@@ -497,7 +497,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
               query,
             );
       } catch {
-        req.log?.error?.({ event: "impersonation_history_unavailable" }, "impersonation history read failed");
+        identityRouteLog.logger.error({ event: "impersonation_history_unavailable" }, "impersonation history read failed");
         return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
       }
       if (platformReviewer) {
@@ -517,7 +517,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
             },
           });
         } catch {
-          req.log?.error?.({ event: "impersonation_history_audit_failed" }, "history read refused: audit unavailable");
+          identityRouteLog.logger.error({ event: "impersonation_history_audit_failed" }, "history read refused: audit unavailable");
           return reply.code(503).send({
             error: "temporarily_unavailable",
             code: "temporarily_unavailable",
@@ -547,3 +547,4 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
   );
 }
 import { hasPlatformCapability } from "@aivo/security";
+import { identityRouteLog } from "../lib/route-log.js";

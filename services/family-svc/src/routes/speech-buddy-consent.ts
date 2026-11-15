@@ -34,6 +34,7 @@ import {
   grantSpeechBuddyConsentSchema,
   revokeSpeechBuddyConsentSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const AGE_BANDS = ["3-5", "6-9", "10-12", "13-15"];
 const SCOPE = "speech_buddy";
@@ -233,7 +234,7 @@ export async function registerSpeechBuddyConsentRoutes(app: FastifyInstance) {
           });
         }
       } catch (err) {
-        (req as any).log?.warn?.(
+        familyRouteLog.logger.warn(
           { err },
           "speech-buddy consent DB lookup failed; trying dev allow-list",
         );

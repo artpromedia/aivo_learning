@@ -178,6 +178,7 @@ import {
   finalizeBaselineSession,
   BASELINE_GRADE_UNRESOLVABLE,
 } from "../services/baseline-finalizer.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -781,7 +782,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         } catch (err: any) {
           // Snapshot drift since the session started — the old run can't be
           // resumed honestly.
-          req.log?.warn?.({ err_message: err?.message, sessionId: inProgress.id }, "baseline_resume_failed");
+          assessmentRouteLog.logger.warn({ err_message: err?.message, sessionId: inProgress.id }, "baseline_resume_failed");
         }
         if (nothingLeftToServe) {
           // Only from the exact row that was read: a concurrent answer or
@@ -802,7 +803,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               ),
             )
             .returning();
-          req.log?.info?.({ sessionId: inProgress.id, moved: Boolean(moved) }, "baseline_resume_responses_complete");
+          assessmentRouteLog.logger.info({ sessionId: inProgress.id, moved: Boolean(moved) }, "baseline_resume_responses_complete");
           // It moved under us: a last answer (this image writes
           // awaiting_finalization; an image built before 0394 writes
           // 'completed', mapped here by the same rule) or a pause. Decide on
@@ -935,7 +936,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (isAdultGradeBand(bankParams.gradeBand)) {
         const capability = await adultCapabilityReport(db);
         if (!capability.supported) {
-          req.log?.warn?.(
+          assessmentRouteLog.logger.warn(
             { reason: capability.reason, grade_band: bankParams.gradeBand },
             "baseline_adult_unsupported",
           );
@@ -972,7 +973,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             learner.parentId ?? null,
           );
         } catch (err: any) {
-          req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
+          assessmentRouteLog.logger.warn({ err_message: err?.message }, "baseline_access_context_load_failed");
         }
         const prek = await completePrekObservationalBaseline(db, {
           learner,
@@ -980,7 +981,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           accessPreferences: body.accessPreferences,
           accessContext: prekAccessContext,
           request: req,
-          log: req.log,
+          log: assessmentRouteLog.logger,
         });
         return reply.send(prek);
       }
@@ -997,7 +998,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // bank version (contract P01a-5): a pinned bank that is not servable is
         // a typed refusal. resolveBaselineSnapshot already throws for that.
         if (err?.code === "bank_insufficient") {
-          req.log?.error?.(
+          assessmentRouteLog.logger.error(
             { learner_grade_band: bankParams.gradeBand, coverage: err.report },
             "baseline_bank_insufficient",
           );
@@ -1056,7 +1057,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
               functioningLevel: learner.functioningLevel,
             },
             bankSnapshot: snapshot,
-            log: req.log,
+            log: assessmentRouteLog.logger,
           });
           if (personalized) {
             snapshot = personalized.snapshot;
@@ -1066,7 +1067,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           }
         } catch (err: any) {
           personalizationFallbackReason = "personalizer_error";
-          req.log?.warn?.({ err_message: err?.message }, "baseline_personalization_failed");
+          assessmentRouteLog.logger.warn({ err_message: err?.message }, "baseline_personalization_failed");
         }
       } else if (poolDecision.reason !== "flag_off") {
         // The flag asked for personalization but governance refused — record
@@ -1074,7 +1075,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         // count it so the fallback rate is observable.
         personalizationFallbackReason = poolDecision.reason;
         baselinePersonalizationFallbackTotal.increment(1, { reason: poolDecision.reason });
-        req.log?.info?.(
+        assessmentRouteLog.logger.info(
           { reason: poolDecision.reason },
           "baseline_pool_personalization_refused_serving_reviewed_bank",
         );
@@ -1091,7 +1092,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       const instruction = await resolveLearnerInstructionLanguage(db, {
         learnerId: learner.id,
         tenantId: learner.tenantId ?? null,
-        log: req.log,
+        log: assessmentRouteLog.logger,
       });
       bankParams.placementLanguage = decidePlacementLanguage({
         snapshot,
@@ -1162,7 +1163,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           priorTheta = Math.max(-2.5, Math.min(3.5, (grade - 4) * 0.55));
         }
       }
-      req.log?.info?.(
+      assessmentRouteLog.logger.info(
         { learner_id: learner.id, seed_source: seedSource },
         "baseline_start_theta_seed_source",
       );
@@ -1195,7 +1196,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           learner.parentId ?? null,
         );
       } catch (err: any) {
-        req.log?.warn?.({ err_message: err?.message }, "baseline_access_context_load_failed");
+        assessmentRouteLog.logger.warn({ err_message: err?.message }, "baseline_access_context_load_failed");
       }
 
       // ACCESS-MODE STATE GATE (B14). A requested primary response mode must
@@ -1213,7 +1214,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           accessContext,
           includeSpeech: requestedMode === "speech",
           authorization: req.headers.authorization,
-          log: req.log,
+          log: assessmentRouteLog.logger,
         });
         const status = loadedModes.modes.find((m) => m.mode === requestedMode);
         const verdict: ResponseModeVerdict = status
@@ -1302,7 +1303,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (item) {
         const blueprint = resolveItem(snapshot, item.servedActivityId);
         if (!blueprint) {
-          req.log?.error?.({ item_id: item.servedActivityId }, "baseline_start_blueprint_missing");
+          assessmentRouteLog.logger.error({ item_id: item.servedActivityId }, "baseline_start_blueprint_missing");
           return reply.status(409).send({ error: "bank_integrity_error" });
         }
         try {
@@ -1320,7 +1321,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             renderItem: item,
             sessionId: null,
             readingSupport: readingDifficulty,
-            log: req.log,
+            log: assessmentRouteLog.logger,
           });
         } catch (err: any) {
           if (err instanceof BaselineItemGenerationUnavailableError) {
@@ -1891,7 +1892,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         }
       } catch (err: any) {
         // Snapshot drift / render-safety violation — fail closed.
-        req.log?.error?.({ err_message: err?.message }, "baseline_respond_failed");
+        assessmentRouteLog.logger.error({ err_message: err?.message }, "baseline_respond_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
       }
 
@@ -1913,7 +1914,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       if (instanceTracked && norm.item && !norm.done) {
         const blueprint = resolveItem(snapshot, norm.item.servedActivityId);
         if (!blueprint) {
-          req.log?.error?.(
+          assessmentRouteLog.logger.error(
             { item_id: norm.item.servedActivityId },
             "baseline_respond_blueprint_missing",
           );
@@ -1934,7 +1935,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             renderItem: norm.item as RenderSafeItem,
             sessionId: row.id,
             readingSupport: session.run.state.readingDifficulty === true,
-            log: req.log,
+            log: assessmentRouteLog.logger,
           });
         } catch (err: any) {
           if (err instanceof BaselineItemGenerationUnavailableError) {
@@ -2000,7 +2001,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             estimator: configuredServingEstimator(),
           });
         } catch (err: any) {
-          req.log?.warn?.({ err_message: err?.message, sessionId: row.id }, "baseline_discovery_coverage_failed");
+          assessmentRouteLog.logger.warn({ err_message: err?.message, sessionId: row.id }, "baseline_discovery_coverage_failed");
         }
       }
 
@@ -2296,7 +2297,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
         estimator: configuredServingEstimator(),
         exitTicket: body.exitTicket,
         request: req as any,
-        log: req.log,
+        log: assessmentRouteLog.logger,
         requestId: (req as any).id ?? null,
         actor: authority,
       });
@@ -2437,7 +2438,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
       try {
         snapshot = await resolveSessionSnapshot(db, learner.id, persisted);
       } catch (err: any) {
-        req.log?.error?.({ err_message: err?.message }, "baseline_pause_snapshot_failed");
+        assessmentRouteLog.logger.error({ err_message: err?.message }, "baseline_pause_snapshot_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
       }
 
@@ -2453,7 +2454,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
           deferSection: body.deferSection,
         });
       } catch (err: any) {
-        req.log?.error?.({ err_message: err?.message }, "baseline_pause_failed");
+        assessmentRouteLog.logger.error({ err_message: err?.message }, "baseline_pause_failed");
         return reply.status(409).send({ error: "bank_integrity_error" });
       }
 

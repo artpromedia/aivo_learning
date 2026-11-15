@@ -16,6 +16,7 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
 } from "@aivo/security";
+import { familyRouteLog } from "./lib/route-log.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -64,7 +65,7 @@ export async function authenticateRequest(
     availableRoles: payload.availableRoles,
   });
   if (!activeRole.ok) {
-    request.log?.warn?.(
+    familyRouteLog.logger.warn(
       {
         event: ACTIVE_ROLE_SPOOFING_EVENT,
         userId: payload.sub,

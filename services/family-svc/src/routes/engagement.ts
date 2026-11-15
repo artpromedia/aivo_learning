@@ -18,6 +18,7 @@ import {
   getLearnersByLearnerIdLessonRunsSchema,
   getLearnersByLearnerIdDashboardSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const SKU_TO_TUTOR: Record<string, string> = {
   ADDON_TUTOR_MATH: "nova", ADDON_TUTOR_ELA: "sage", ADDON_TUTOR_SCIENCE: "spark",
@@ -477,7 +478,7 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
       // Additive (C8): measured aggregates + trend, the estimate flag, readAt.
       return { ...legacy, minutesTodayIsEstimate: true, aggregates, readAt: new Date().toISOString() };
     } catch (err) {
-      request.log?.warn({ err: (err as Error)?.message }, "engagement read unavailable");
+      familyRouteLog.logger.warn({ err: (err as Error)?.message }, "engagement read unavailable");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
   });

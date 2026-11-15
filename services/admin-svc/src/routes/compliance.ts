@@ -45,6 +45,7 @@ import {
   sendInvalid,
   sendUnavailable,
 } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 type ControlStatus = "pass" | "warn" | "fail" | "unknown";
 type EvidenceState = "configured" | "observed" | "verified" | "stale" | "unknown";
@@ -435,7 +436,7 @@ export function registerComplianceRoutes(app: FastifyInstance, db: any) {
           sourceAsOf: isoOrNull(t?.source_as_of),
         };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "vendor-risk read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "vendor-risk read failed");
         return sendUnavailable(reply);
       }
     },
@@ -528,7 +529,7 @@ export function registerComplianceRoutes(app: FastifyInstance, db: any) {
           sourceAsOf: isoOrNull(meta?.source_as_of),
         };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "vulnerability read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "vulnerability read failed");
         return sendUnavailable(reply);
       }
     },

@@ -1114,7 +1114,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           }, "customer-public");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
-          req.log.error({ err }, "mfa: failed to start login challenge");
+          identityRouteLog.logger.error({ err }, "mfa: failed to start login challenge");
           return reply
             .status(502)
             .send({ error: "Failed to send verification code. Please try again." });
@@ -1473,7 +1473,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       try {
         await recordAdminLogin(db, user.id, "sso:" + (externalId || user.id), req.headers, clientIp);
       } catch (err) {
-        req.log.warn({ err }, "admin-sso-exchange: failed to record admin login");
+        identityRouteLog.logger.warn({ err }, "admin-sso-exchange: failed to record admin login");
       }
 
       // Each exchange is its own login session with a fresh stable sid
@@ -1671,7 +1671,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           }, "customer-enterprise");
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
-          req.log.error({ err }, "mfa: failed to start login challenge");
+          identityRouteLog.logger.error({ err }, "mfa: failed to start login challenge");
           return reply
             .status(502)
             .send({ error: "Failed to send verification code. Please try again." });
@@ -1907,7 +1907,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           );
           return { mfaPending: true, mfaToken: challenge.mfaToken, mfaMethod: challenge.mfaMethod };
         } catch (err) {
-          req.log.error({ err }, "mfa: failed to start login challenge");
+          identityRouteLog.logger.error({ err }, "mfa: failed to start login challenge");
           return reply
             .status(502)
             .send({ error: "Failed to send verification code. Please try again." });
@@ -3156,7 +3156,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             userAgent: (req.headers["user-agent"] as string) || null,
           });
         } catch (err) {
-          req.log.warn({ err: String(err) }, "operator invite-accept audit append failed");
+          identityRouteLog.logger.warn({ err: String(err) }, "operator invite-accept audit append failed");
         }
         // No session is minted on the customer door: platform operators sign
         // in on the platform surface, step-up and all.
@@ -3270,7 +3270,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             userAgent: (req.headers["user-agent"] as string) || null,
           });
         } catch (err) {
-          req.log.warn({ err: String(err) }, "operator credential-reset audit append failed");
+          identityRouteLog.logger.warn({ err: String(err) }, "operator credential-reset audit append failed");
         }
         // No session on the customer door — the operator signs in afresh on
         // the platform surface with the new credential.
@@ -3414,7 +3414,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             .set({ parentId: user.id })
             .where(eq(learners.id, invite.learnerId));
         } catch (err) {
-          req.log.warn({ err: String(err) }, "guardian learner link on accept failed");
+          identityRouteLog.logger.warn({ err: String(err) }, "guardian learner link on accept failed");
         }
       }
 
@@ -3440,7 +3440,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           userAgent: (req.headers["user-agent"] as string) ?? null,
         });
       } catch (err) {
-        req.log.warn({ err: String(err) }, "accept-invite audit append failed");
+        identityRouteLog.logger.warn({ err: String(err) }, "accept-invite audit append failed");
       }
 
       // Auto-login: mint access token + refresh session like registration
@@ -3546,7 +3546,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       }),
     }).catch(() => null);
     if (!res || !res.ok) {
-      req.log.warn(
+      identityRouteLog.logger.warn(
         { status: res?.status ?? null, inviteKind: payload.inviteKind },
         "invite request-new: comms-svc notification failed",
       );
@@ -3586,7 +3586,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         userAgent: (req.headers["user-agent"] as string) ?? null,
       });
     } catch (err) {
-      req.log.warn({ err: String(err) }, "invite request-new audit append failed");
+      identityRouteLog.logger.warn({ err: String(err) }, "invite request-new audit append failed");
     }
   }
 
@@ -3697,7 +3697,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         // Unknown token (including care-team stores with no rotation path
         // here): enumeration-safe no-op.
       } catch (err) {
-        req.log.error({ err: String(err) }, "invite request-new handler error");
+        identityRouteLog.logger.error({ err: String(err) }, "invite request-new handler error");
       }
       return respond();
     },
@@ -3814,7 +3814,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             await db.delete(tenants).where(eq(tenants.id, previousTenantId));
           }
         } catch (err) {
-          req.log.warn(
+          identityRouteLog.logger.warn(
             { err: String(err) },
             "join-organization: orphan tenant cleanup skipped",
           );
@@ -3836,7 +3836,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           userAgent: (req.headers["user-agent"] as string) ?? null,
         });
       } catch (err) {
-        req.log.warn({ err: String(err) }, "join-organization audit append failed");
+        identityRouteLog.logger.warn({ err: String(err) }, "join-organization audit append failed");
       }
 
       // Re-mint the access token (tenant + role claims changed) and refresh a
@@ -4225,7 +4225,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     } catch (err) {
       // Redesign addendum C4: a failed read is a typed 503, never an empty
       // session list (which reads as "signed out everywhere").
-      req.log?.error?.({ err: String(err) }, "sessions read failed");
+      identityRouteLog.logger.error({ err: String(err) }, "sessions read failed");
       return reply.status(503).send({
         error: "temporarily_unavailable",
         code: "temporarily_unavailable",
@@ -4448,7 +4448,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           await deleteUserCascade(db, learner.userId);
         }
       } catch (err: any) {
-        app.log.error({ err: err.message, learnerId }, "Failed to delete learner");
+        identityRouteLog.logger.error({ err: err.message, learnerId }, "Failed to delete learner");
         return reply.status(500).send({ error: "Failed to delete learner", detail: err.message });
       }
 
@@ -5721,7 +5721,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           requireUserVerification: false,
         });
       } catch (err: any) {
-        app.log.warn({ err: err.message }, "webauthn register verify failed");
+        identityRouteLog.logger.warn({ err: err.message }, "webauthn register verify failed");
         return reply.status(400).send({ error: err.message || "Registration failed" });
       }
       if (!verification.verified || !verification.registrationInfo) {
@@ -6053,7 +6053,7 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       } catch (err: any) {
         const fail = await recordMfaFailure(db, challenge.userId);
-        app.log.warn({ err: err.message, locked: fail.locked }, "webauthn login verify failed");
+        identityRouteLog.logger.warn({ err: err.message, locked: fail.locked }, "webauthn login verify failed");
         return reply.status(400).send({ error: err.message || "Authentication failed" });
       }
       if (!verification.verified) {

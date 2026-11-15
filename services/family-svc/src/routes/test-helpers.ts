@@ -41,6 +41,7 @@ import {
 } from "@aivo/db";
 import { PLAN_CATALOG_VERSION } from "@aivo/billing-entitlements";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 // Stable fixture ids (must match e2e/utils/session.ts TEAM_FIXTURE).
 const DEFAULTS = {
@@ -262,7 +263,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         planId: f.planId,
       });
     } catch (err: any) {
-      app.log.error({ err: err?.message }, "seed-team-fixture failed");
+      familyRouteLog.logger.error({ err: err?.message }, "seed-team-fixture failed");
       return reply.code(500).send({ error: err?.message ?? "seed failed" });
     }
   });
@@ -299,7 +300,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
   // present the token via the x-fixture-auth header.
   const fixtureToken = process.env.FIXTURE_AUTH_TOKEN;
   if (!fixtureToken) {
-    app.log.warn(
+    familyRouteLog.logger.warn(
       "FAMILY_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is unset — /api/__test__/quiz-fixture not registered",
     );
     return;
@@ -454,7 +455,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         submissionsCleared: subs.length,
       });
     } catch (err: any) {
-      app.log.error({ err: err?.message }, "quiz-fixture failed");
+      familyRouteLog.logger.error({ err: err?.message }, "quiz-fixture failed");
       return reply.code(500).send({ error: err?.message ?? "quiz fixture failed" });
     }
   });
@@ -537,7 +538,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       const error = typeof err === "object" && err !== null ? (err as Record<string, unknown>) : undefined;
       const errorMessage = typeof error?.message === "string" ? error.message : undefined;
       const pgFields = pgErrorFields(err);
-      app.log.error({ err: errorMessage, ...pgFields }, "teacher-classroom fixture failed");
+      familyRouteLog.logger.error({ err: errorMessage, ...pgFields }, "teacher-classroom fixture failed");
       return reply.code(500).send({
         error: errorMessage ?? "teacher classroom fixture failed",
         ...pgFields,
@@ -643,7 +644,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       }
       return reply.code(200).send({ sessionId, learnerId, discipline, reused: !!existing });
     } catch (err: any) {
-      app.log.error({ err: err?.message }, "therapy-session fixture failed");
+      familyRouteLog.logger.error({ err: err?.message }, "therapy-session fixture failed");
       return reply.code(500).send({ error: err?.message ?? "therapy session fixture failed" });
     }
   });
@@ -729,7 +730,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         repaired,
       });
     } catch (err: any) {
-      app.log.error({ err: err?.message }, "pro-entitlement fixture failed");
+      familyRouteLog.logger.error({ err: err?.message }, "pro-entitlement fixture failed");
       return reply.code(500).send({ error: err?.message ?? "pro entitlement fixture failed" });
     }
   });
@@ -869,7 +870,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
       ]
         .filter(Boolean)
         .join(" ");
-      app.log.error({ err: err?.message, code: pg?.code, constraint: pg?.constraint_name, table: pg?.table_name }, "e2e-learner-remove failed");
+      familyRouteLog.logger.error({ err: err?.message, code: pg?.code, constraint: pg?.constraint_name, table: pg?.table_name }, "e2e-learner-remove failed");
       return reply.code(200).send({
         removed: false,
         reason: "delete_failed",
@@ -939,7 +940,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         const byResource = new Map(rows.map((row) => [row.resource, row]));
         return reply.code(200).send({ snapshots: resources.map((r) => ({ resource: r, ...toSnapshot(byResource.get(r)) })) });
       } catch (err: any) {
-        app.log.error({ err: err?.message }, "fixture-lease read-many failed");
+        familyRouteLog.logger.error({ err: err?.message }, "fixture-lease read-many failed");
         return reply.code(500).send({ error: err?.message ?? "fixture lease read failed" });
       }
     }
@@ -1016,7 +1017,7 @@ export function registerTestHelperRoutes(app: FastifyInstance): void {
         .returning({ resource: e2eFixtureLeases.resource });
       return reply.code(200).send({ ok: updated.length === 1 });
     } catch (err: any) {
-      app.log.error({ err: err?.message }, "fixture-lease failed");
+      familyRouteLog.logger.error({ err: err?.message }, "fixture-lease failed");
       return reply.code(500).send({ error: err?.message ?? "fixture lease failed" });
     }
   });

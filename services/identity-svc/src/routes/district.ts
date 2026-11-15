@@ -116,6 +116,7 @@ import {
   getDistrictActivityVerifySchema,
   getDistrictSeatsRequestsSchema,
 } from "./schemas.js";
+import { identityRouteLog } from "../lib/route-log.js";
 void verifyJWT; // kept for potential token introspection helpers
 
 const IS_PROD = process.env.NODE_ENV === "production";
@@ -521,7 +522,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip || null,
         userAgent: req.headers["user-agent"] || null,
       });
-      req.log.info({ tenantId: tid, action: "district.setup_completed" }, "district setup completed");
+      identityRouteLog.logger.info({ tenantId: tid, action: "district.setup_completed" }, "district setup completed");
       return { success: true, setupComplete: true };
     },
   );
@@ -1016,7 +1017,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           "learner",
           target.id,
           { reason: parsed.value.reason },
-        ).catch((err: unknown) => req.log?.warn?.({ err: String(err) }, "district activity append failed"));
+        ).catch((err: unknown) => identityRouteLog.logger.warn({ err: String(err) }, "district activity append failed"));
       }
       return reply.status(out.status).send(out.body);
     },
@@ -1362,11 +1363,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         });
         if (!res.ok) {
           emailDelivery = { status: "failed", reason: `comms_svc_${res.status}` };
-          req.log?.warn?.({ status: res.status, commsPath }, "staff invite email rejected by comms-svc");
+          identityRouteLog.logger.warn({ status: res.status, commsPath }, "staff invite email rejected by comms-svc");
         }
       } catch (err) {
         emailDelivery = { status: "failed", reason: "comms_svc_unreachable" };
-        req.log?.warn?.({ err: String(err) }, "staff invite email enqueue failed");
+        identityRouteLog.logger.warn({ err: String(err) }, "staff invite email enqueue failed");
       }
       if (emailDelivery.status === "failed") {
         // Durable record so an admin can find + resend failed invites (and so
@@ -1386,7 +1387,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
             userAgent: (req.headers["user-agent"] as string) ?? null,
           });
         } catch (err) {
-          req.log?.warn?.({ err: String(err) }, "staff invite email-failure audit append failed");
+          identityRouteLog.logger.warn({ err: String(err) }, "staff invite email-failure audit append failed");
         }
       }
 
@@ -3488,12 +3489,12 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           signal: AbortSignal.timeout(2500),
         });
         if (!r.ok)
-          req.log?.warn(
+          identityRouteLog.logger.warn(
             { status: r.status, requestId: row.id },
             "seat-request billing-alert non-2xx",
           );
       } catch (e) {
-        req.log?.warn({ e, requestId: row.id }, "seat-request billing-alert failed");
+        identityRouteLog.logger.warn({ e, requestId: row.id }, "seat-request billing-alert failed");
       }
 
       return { ok: true, request: row };

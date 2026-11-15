@@ -36,6 +36,7 @@ import {
 import { lookupCurriculumAsync } from "../services/curriculum-lookup.js";
 import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
 import { checkEndpointRateLimit } from "../lib/invite-rate-limit.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const SCHOOLING_MODES = ["in_school", "homeschool", "hybrid", "not_in_school"] as const;
 
@@ -1131,7 +1132,7 @@ export async function registerAffiliationRoutes(app: FastifyInstance) {
         // A history or audit failure rolled the WHOLE transaction back — the
         // learner row is untouched. Log without learner PII (no names,
         // school names, emails, or tokens).
-        req.log?.error?.({ err, learnerId, route: "affiliation_patch" }, "affiliation write rolled back");
+        identityRouteLog.logger.error({ err, learnerId, route: "affiliation_patch" }, "affiliation write rolled back");
         return reply.status(500).send({ error: "affiliation_write_failed" });
       }
 

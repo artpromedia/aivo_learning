@@ -27,6 +27,7 @@ import {
   users,
 } from "@aivo/db";
 import { safeErrorForLog } from "../lib/learner-grade.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DOCUMENT_VERSION = /^[A-Za-z0-9][A-Za-z0-9._:+-]{0,63}$/;
@@ -134,7 +135,7 @@ export async function registerOnboardingConfirmationRoutes(
         });
         return reply.status(result.created ? 201 : 200).send({ confirmation: wire(result.row), created: result.created });
       } catch (err) {
-        req.log?.error({ err: safeErrorForLog(err) }, "onboarding confirmation write failed");
+        identityRouteLog.logger.error({ err: safeErrorForLog(err) }, "onboarding confirmation write failed");
         return typed(reply, 503, "TEMPORARILY_UNAVAILABLE", "We could not record this yet. Please try again.", true);
       }
     },
@@ -156,7 +157,7 @@ export async function registerOnboardingConfirmationRoutes(
           .orderBy(asc(userOnboardingConfirmations.acceptedAt), asc(userOnboardingConfirmations.kind));
         return { confirmations: rows.map(wire) };
       } catch (err) {
-        req.log?.error({ err: safeErrorForLog(err) }, "onboarding confirmation read failed");
+        identityRouteLog.logger.error({ err: safeErrorForLog(err) }, "onboarding confirmation read failed");
         return typed(reply, 503, "TEMPORARILY_UNAVAILABLE", "We could not load this yet. Please try again.", true);
       }
     },

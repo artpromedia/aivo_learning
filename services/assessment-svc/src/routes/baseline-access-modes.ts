@@ -56,6 +56,7 @@ import {
   type ResponseModeVerdict,
 } from "../services/baseline-access-modes.js";
 import { loadAccessModeStates, loadConstructRestrictions } from "../services/baseline-access-modes-loader.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 export const ACCESS_MODES_CONTRACT = "baseline-access-states/1" as const;
 
@@ -150,9 +151,9 @@ export async function registerBaselineAccessModeRoutes(app: FastifyInstance) {
           learner,
           includeSpeech: true,
           authorization: req.headers.authorization,
-          log: req.log,
+          log: assessmentRouteLog.logger,
         }),
-        loadConstructRestrictions(db, learner, req.log),
+        loadConstructRestrictions(db, learner, assessmentRouteLog.logger),
         db.select().from(learnerAccessibilityPrefs).where(eq(learnerAccessibilityPrefs.learnerId, learner.id)).limit(1),
       ]);
 
@@ -247,7 +248,7 @@ export async function registerBaselineAccessModeRoutes(app: FastifyInstance) {
           learner,
           includeSpeech: responseMode === "speech",
           authorization: req.headers.authorization,
-          log: req.log,
+          log: assessmentRouteLog.logger,
         });
         modeStatus = loaded.modes.find((m) => m.mode === responseMode) ?? null;
         const verdict: ResponseModeVerdict = modeStatus ? responseModeAdmissible(modeStatus, attestation) : UNKNOWN_MODE_VERDICT;

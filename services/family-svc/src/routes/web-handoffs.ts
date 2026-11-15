@@ -62,6 +62,7 @@ import {
   type WebHandoffPurpose,
 } from "../lib/web-handoff-policy.js";
 import { errorResponse } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 type FamilyDb = ReturnType<typeof import("@aivo/db").createDb>;
 type OperationReceipt = Parameters<typeof toOperationReceiptWire>[0];
@@ -261,7 +262,7 @@ export async function registerWebHandoffRoutes(app: FastifyInstance) {
   /** Map a thrown refusal / conflict / outage onto the reply. */
   function fail(request: FastifyRequest, reply: FastifyReply, err: unknown) {
     if (err instanceof HandoffRefusal) return reply.code(err.status).send(err.body);
-    request.log?.error({ err: (err as Error)?.message }, "web hand-off unavailable");
+    familyRouteLog.logger.error({ err: (err as Error)?.message }, "web hand-off unavailable");
     return unavailable(reply);
   }
 

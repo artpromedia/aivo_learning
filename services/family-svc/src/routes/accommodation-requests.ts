@@ -49,6 +49,7 @@ import {
   getAccommodationChangeRequestsByLearnerIdSchema,
   respondAccommodationChangeRequestByIdSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /** What the learner is asking for. Closed set. */
 export const ACCOMMODATION_REQUEST_KINDS = ["remove_support", "change_method", "other"] as const;
@@ -562,6 +563,6 @@ async function notifyParentOfChangeRequest(
       urgency: "normal",
     });
   } catch (err: any) {
-    app.log.warn({ err: err?.message }, "accommodation change request notification failed");
+    familyRouteLog.logger.warn({ err: err?.message }, "accommodation change request notification failed");
   }
 }

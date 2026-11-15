@@ -31,6 +31,7 @@ import { adaptiveEventOutbox, curriculumAssignments, pacingApplicationReceipts }
 import { authenticateRequest, isUuid } from "../auth.js";
 import { loadOwnVersion } from "./curriculum-workspace.js";
 import { getCurriculumApplicationStatusSchema } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 export type PacingApplicationStatus = "applied" | "pending" | "failed" | "unknown";
 
@@ -239,7 +240,7 @@ export async function registerCurriculumApplicationStatusRoutes(app: FastifyInst
         // The receipt store is unreachable (or migration 0406 is not applied
         // yet). Missing data is not an empty state and never a success: say
         // so explicitly instead of fabricating a status.
-        request.log.warn({ err, versionId }, "curriculum application status unavailable");
+        familyRouteLog.logger.warn({ err, versionId }, "curriculum application status unavailable");
         return reply.code(503).send({ error: "Application status is unavailable" });
       }
     },

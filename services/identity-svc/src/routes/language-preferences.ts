@@ -68,6 +68,7 @@ import {
   organizationLanguagePolicyPatchSchema,
   userLanguagePreferencesPatchSchema,
 } from "@aivo/i18n-contract/schema";
+import { identityRouteLog } from "../lib/route-log.js";
 
 /* -------------------------------------------------------------------------- */
 
@@ -442,7 +443,7 @@ export async function registerLanguagePreferenceRoutes(app: FastifyInstance) {
       } catch (err) {
         // Never swallow a failed preference write. The client's optimistic update must be
         // reverted, and it can only do that if this request actually fails.
-        req.log?.error({ err, userId: user.sub }, "language preference write failed");
+        identityRouteLog.logger.error({ err, userId: user.sub }, "language preference write failed");
         throw err;
       }
 

@@ -13,6 +13,7 @@ import {
   SupportAccessError,
   verifyDurableSupportSession,
 } from "../lib/durable-impersonation.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const resultRows = (value: any): any[] =>
   Array.isArray(value) ? value : value.rows;
@@ -138,7 +139,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
       });
       return reply.code(result.statusCode).send(result.body);
     } catch {
-      request.log.error(
+      identityRouteLog.logger.error(
         { event: "support_consent_grant_failed" },
         "Support consent grant failed",
       );
@@ -257,7 +258,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
               revokedAt: row.revoked_at ? new Date(row.revoked_at).toISOString() : null,
             };
           } else if (row) {
-            request.log?.warn?.(
+            identityRouteLog.logger.warn(
               { event: "support.consent_subject_mismatch", sessionId, consentId: session.consent_id },
               "session consent_id names a consent for a DIFFERENT subject — withheld from the evidence read",
             );
@@ -531,7 +532,7 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
       } catch (error) {
         if (error instanceof SupportAccessError)
           return reply.code(error.statusCode).send({ error: error.code });
-        request.log.error(
+        identityRouteLog.logger.error(
           { event: "support_verifier_failed" },
           "Support verification failed",
         );

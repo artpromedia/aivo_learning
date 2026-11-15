@@ -34,6 +34,7 @@ import {
   projectRawLearnerEvents,
 } from "../lib/learning-evidence.js";
 import { readLearnerEvidenceRows } from "../lib/web-learner-evidence.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const TENANT_ID_RE = /^[A-Za-z0-9_-]{1,128}$/;
 const COHORT_VALUE_RE = /^[A-Za-z0-9_.:-]{1,64}$/;
@@ -130,7 +131,7 @@ export function registerPlatformLearningEvidenceRoutes(app: FastifyInstance, db:
           userAgent: (req.headers["user-agent"] as string | undefined) ?? undefined,
         });
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "learning-evidence read audit failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "learning-evidence read audit failed");
         return reply.code(503).send({
           error: "temporarily_unavailable",
           code: "temporarily_unavailable",

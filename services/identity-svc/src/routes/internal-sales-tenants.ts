@@ -35,6 +35,7 @@ import {
   recordDistrictCreated,
   type SponsorTenantType,
 } from "../lib/district-onboarding.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const ALLOWED_CALLERS = new Set(["admin-svc"]);
 const TENANT_TYPES: readonly SponsorTenantType[] = ["B2B_DISTRICT", "B2B_NONPROFIT", "B2B_FOUNDATION"];
@@ -108,7 +109,7 @@ export function registerInternalSalesTenantRoutes(app: FastifyInstance, dbOverri
         return { kind: "created", tenant: { id: tenant.id, name: tenant.name, type: tenant.type } };
       });
     } catch (err) {
-      req.log?.error?.({ err: String(err), orderId }, "sales tenant creation failed");
+      identityRouteLog.logger.error({ err: String(err), orderId }, "sales tenant creation failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
     if (outcome.kind === "admin_unavailable") {

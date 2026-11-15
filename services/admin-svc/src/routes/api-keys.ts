@@ -29,6 +29,7 @@ import {
 } from "./schemas.js";
 import { capabilityPreHandler } from "../lib/auth.js";
 import { sendTemporarilyUnavailable } from "../lib/operations.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const DEFAULT_EXPIRY_DAYS = 90;
 const ROTATION_GRACE_HOURS = 24;
@@ -94,7 +95,7 @@ export function registerApiKeyRoutes(app: FastifyInstance, db: any) {
       } catch (err) {
         // Redesign addendum C4: a failed read is a typed 503, never
         // `keys: []` (which reads as "no keys issued").
-        req.log?.error?.({ err: String(err) }, "api-keys read failed");
+        adminRouteLog.logger.error({ err: String(err) }, "api-keys read failed");
         return sendTemporarilyUnavailable(reply, { source: "api_keys" });
       }
       return { keys: rows, readAt: new Date().toISOString() };

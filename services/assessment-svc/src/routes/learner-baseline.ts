@@ -59,6 +59,7 @@ import {
   attemptCurriculumColumns,
   BASELINE_SUBJECT_KEYS,
 } from "../lib/curriculum-context.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 // ---- Sprint 02 adapter: problem-session ledger ----------------------------
 // Flag-gated, fire-and-forget. Records a baseline-source problem session per
@@ -913,7 +914,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       // unknown and an unreachable learner get the same answer.
       const authorized = await authorizeDiscoveryWrite(db, user, learnerId, reply);
       if (!authorized) {
-        app.log.warn(
+        assessmentRouteLog.logger.warn(
           { learnerId, userSub: user?.sub, role: user?.role, statusCode: reply.statusCode },
           "[discovery/chapter] refused",
         );
@@ -921,7 +922,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       }
       const { learner } = authorized;
 
-      app.log.info(
+      assessmentRouteLog.logger.info(
         {
           learnerId,
           learnerDbId: learner.id,
@@ -942,7 +943,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         .limit(1);
 
       if (!parentAssessment?.completedAt) {
-        app.log.warn(
+        assessmentRouteLog.logger.warn(
           {
             learnerId,
             hasParentRow: !!parentAssessment,
@@ -1018,7 +1019,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         );
 
         if (totalValid === 0) {
-          app.log.warn(
+          assessmentRouteLog.logger.warn(
             {
               learnerId,
               chapterId: data.chapter_id,
@@ -1046,7 +1047,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         const surfaceErrors = surfaceIssues.filter((i) => i.severity === "error");
         const surfaceWarnings = surfaceIssues.filter((i) => i.severity === "warning");
         if (surfaceErrors.length > 0 || surfaceWarnings.length > 0) {
-          app.log.info(
+          assessmentRouteLog.logger.info(
             {
               learnerId,
               chapterId: data.chapter_id,
@@ -1113,7 +1114,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       // (/api/baseline/:learnerId/finalize) is the only production writer.
       // Every call is logged (flag on or off) so a lingering client is
       // visible; without the migration-window flag the route is gone.
-      app.log.warn(
+      assessmentRouteLog.logger.warn(
         {
           event: "legacy_client_baseline_complete_called",
           learnerId,
@@ -1133,7 +1134,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
       }
 
       try {
-        app.log.info(
+        assessmentRouteLog.logger.info(
           {
             learnerId,
             userSub: user?.sub,
@@ -1149,7 +1150,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         // unknown and an unreachable learner get the same answer.
         const authorized = await authorizeDiscoveryWrite(db, user, learnerId, reply);
         if (!authorized) {
-          app.log.warn(
+          assessmentRouteLog.logger.warn(
             { learnerId, userSub: user?.sub, role: user?.role, statusCode: reply.statusCode },
             "[discovery/complete] refused",
           );
@@ -1165,7 +1166,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           .limit(1);
 
         if (!parentCheck?.completedAt) {
-          app.log.warn(
+          assessmentRouteLog.logger.warn(
             { learnerId, hasParentRow: !!parentCheck },
             "[discovery/complete] parent assessment not completed",
           );
@@ -1253,7 +1254,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           })
           .returning();
 
-        app.log.info({ learnerId, attemptId: attempt.id }, "[discovery/complete] attempt inserted");
+        assessmentRouteLog.logger.info({ learnerId, attemptId: attempt.id }, "[discovery/complete] attempt inserted");
 
         // Audit the durable baseline-completion attempt (metadata only —
         // no per-item response content or correctness is recorded).
@@ -1294,12 +1295,12 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
                 skillId: item.skillId,
               })),
             );
-            app.log.info(
+            assessmentRouteLog.logger.info(
               { learnerId, attemptId: attempt.id, itemCount: itemResults.length },
               "[discovery/complete] per-item responses persisted",
             );
           } catch (respErr: any) {
-            app.log.error(
+            assessmentRouteLog.logger.error(
               { learnerId, attemptId: attempt.id, err: respErr?.message },
               "[discovery/complete] per-item response persistence failed (non-fatal)",
             );
@@ -1374,12 +1375,12 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
                 updatedAt: new Date(),
               },
             });
-          app.log.info(
+          assessmentRouteLog.logger.info(
             { learnerId, attemptId: attempt.id, theta: learningProfile.thetaPlacement },
             "[discovery/complete] learner_profile upserted",
           );
         } catch (profileErr: any) {
-          app.log.error(
+          assessmentRouteLog.logger.error(
             { learnerId, attemptId: attempt.id, err: profileErr?.message },
             "[discovery/complete] learner_profile upsert failed (non-fatal)",
           );
@@ -1397,7 +1398,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         // reader mistakes them for kernel output, and it never contributes
         // Discovery coverage (it writes no profile revision and no coverage).
         if (learningProfile) {
-          await applyBaselineDeliveryLevel(db, app.log, {
+          await applyBaselineDeliveryLevel(db, assessmentRouteLog.logger, {
             learnerId: learner.id,
             theta: learningProfile.thetaPlacement,
             subjectThetas: Object.keys(subjectThetas).length > 0 ? subjectThetas : null,
@@ -1412,7 +1413,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
               .set({ rebaselineRequestedAt: null })
               .where(eq(learnerProfiles.learnerId, learner.id));
           } catch (clearErr: any) {
-            app.log.warn(
+            assessmentRouteLog.logger.warn(
               { learnerId, err: clearErr?.message },
               "[discovery/complete] rebaseline marker clear failed (non-fatal)",
             );
@@ -1448,14 +1449,14 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
             const cloneData = (await cloneRes.json()) as any;
             brainCloneStatus = cloneData?.approval_status || cloneData?.approvalStatus || "cloned";
             brainStateId = cloneData?.brain_state_id || cloneData?.id || null;
-            app.log.info(
+            assessmentRouteLog.logger.info(
               { learnerId, attemptId: attempt.id, brainStateId, brainCloneStatus },
               "[discovery/complete] brain clone succeeded",
             );
           } else {
             brainCloneError = await cloneRes.text();
             brainCloneStatus = "failed";
-            app.log.error(
+            assessmentRouteLog.logger.error(
               { learnerId, attemptId: attempt.id, status: cloneRes.status, brainCloneError },
               "[discovery/complete] brain clone failed",
             );
@@ -1463,7 +1464,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         } catch (cloneErr: any) {
           brainCloneError = cloneErr?.message || String(cloneErr);
           brainCloneStatus = "failed";
-          app.log.error(
+          assessmentRouteLog.logger.error(
             { learnerId, attemptId: attempt.id, err: brainCloneError },
             "[discovery/complete] brain clone request error",
           );
@@ -1482,7 +1483,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         });
       } catch (err: any) {
         if (err instanceof AuthorizationUnavailableError) throw err;
-        app.log.error(
+        assessmentRouteLog.logger.error(
           { err: err?.message, stack: err?.stack, learnerId },
           "[discovery/complete] FAILED",
         );
@@ -1577,7 +1578,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           functioningLevel: learner.functioningLevel || null,
           reason,
         });
-        app.log.warn(
+        assessmentRouteLog.logger.warn(
           {
             learnerId: learner.id,
             reason,
@@ -1624,8 +1625,10 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         });
 
         if (!aiRes.ok) {
-          const err = await aiRes.text();
-          return fallback("ai_non_2xx", err);
+          // The status only: an ai-svc error body (a 422 echoes its input)
+          // can quote the learner context this request sent.
+          await aiRes.text().catch(() => "");
+          return fallback("ai_non_2xx", `http ${aiRes.status}`);
         }
 
         let data: any;
@@ -1657,7 +1660,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         });
 
         if (gated.hadReplacements) {
-          app.log.warn(
+          assessmentRouteLog.logger.warn(
             {
               learnerId: learner.id,
               blocked: gated.audits.filter((a) => a.shipped === "no").length,
@@ -1674,7 +1677,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           learnerId: learner.id,
           audits: gated.audits,
           batchMetadata: { model: data.model, source: "ai" },
-          log: app.log,
+          log: assessmentRouteLog.logger,
         });
 
         return reply.send({
@@ -1767,7 +1770,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
           }
           if (hinted) {
             if (!isServicePrincipal(user) && !(await canAccessLearner(db, user, hinted))) {
-              app.log.warn(
+              assessmentRouteLog.logger.warn(
                 { learnerId: hinted.id, userSub: user?.sub, role: user?.role },
                 "[baseline-llm-proxy] access denied",
               );
@@ -1776,7 +1779,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
             authorizedLearnerId = hinted.id;
           }
         }
-        const forwardBody = await enrichBaselineForwardBody(db, authorizedLearnerId, incoming, app.log);
+        const forwardBody = await enrichBaselineForwardBody(db, authorizedLearnerId, incoming, assessmentRouteLog.logger);
 
         const aiRes = await fetch(`${AI_SVC_URL}/api/ai/generate-baseline`, {
           method: "POST",
@@ -1790,7 +1793,7 @@ export async function registerLearnerBaselineRoutes(app: FastifyInstance) {
         return reply.send(text);
       } catch (e: any) {
         if (e instanceof AuthorizationUnavailableError) throw e;
-        app.log.error({ err: e?.message }, "[baseline-llm-proxy] ai-svc unreachable");
+        assessmentRouteLog.logger.error({ err: e?.message }, "[baseline-llm-proxy] ai-svc unreachable");
         return reply.status(502).send({
           error: "ai_unreachable",
           detail: e?.message ?? "unknown",

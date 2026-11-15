@@ -105,6 +105,7 @@ import {
   refreshOrderStatus,
   stepDelivery,
 } from "../lib/sales/fulfillment.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const PREFIX = "/api/admin-svc";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -336,7 +337,7 @@ function makeRunner(db: Db) {
       if (err instanceof OperationConflictError) return sendConflict(reply, err);
       const unique = uniqueConflict(err);
       if (unique) return conflict(reply, unique.code, unique.message);
-      req.log?.error?.({ err: String(err), route: spec.route }, "sales mutation failed");
+      adminRouteLog.logger.error({ err: String(err), route: spec.route }, "sales mutation failed");
       // Mutation, audit row and receipt commit together or not at all.
       return sendTemporarilyUnavailable(reply, { persisted: false });
     }
@@ -424,7 +425,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
         readAt: now.toISOString(),
       };
     } catch (err) {
-      req.log?.error?.({ err: String(err), leadId }, "lead deals read failed");
+      adminRouteLog.logger.error({ err: String(err), leadId }, "lead deals read failed");
       return sendTemporarilyUnavailable(reply);
     }
   });
@@ -441,7 +442,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
       reply.header("cache-control", "no-store");
       return { deal: await dealView(db, bundle, user, now), readAt: now.toISOString() };
     } catch (err) {
-      req.log?.error?.({ err: String(err), dealId }, "deal read failed");
+      adminRouteLog.logger.error({ err: String(err), dealId }, "deal read failed");
       return sendTemporarilyUnavailable(reply);
     }
   });
@@ -505,7 +506,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
         if (baseOrder) [baseDeal] = await db.select().from(salesDeals).where(eq(salesDeals.id, baseOrder.dealId)).limit(1);
       }
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "deal create pre-read failed");
+      adminRouteLog.logger.error({ err: String(err) }, "deal create pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!lead) return notFound(reply, "lead_not_found", "lead not found");
@@ -597,7 +598,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
       [deal] = await db.select().from(salesDeals).where(eq(salesDeals.id, dealId)).limit(1);
       if (deal) baseContract = await baseContractOf(db, deal);
     } catch (err) {
-      req.log?.error?.({ err: String(err), dealId }, "quote create pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), dealId }, "quote create pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!deal) return notFound(reply, "deal_not_found", "deal not found");
@@ -751,7 +752,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
       [quote] = await db.select().from(salesQuotes).where(eq(salesQuotes.id, quoteId)).limit(1);
       if (quote) [deal] = await db.select().from(salesDeals).where(eq(salesDeals.id, quote.dealId)).limit(1);
     } catch (err) {
-      req.log?.error?.({ err: String(err), quoteId }, "quote issue pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), quoteId }, "quote issue pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!quote || !deal) return notFound(reply, "quote_not_found", "quote not found");
@@ -901,7 +902,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
         [existingOrder] = await db.select({ id: salesOrders.id }).from(salesOrders).where(eq(salesOrders.dealId, quote.dealId)).limit(1);
       }
     } catch (err) {
-      req.log?.error?.({ err: String(err), quoteId }, "quote accept pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), quoteId }, "quote accept pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!quote || !deal) return notFound(reply, "quote_not_found", "quote not found");
@@ -1042,7 +1043,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
     try {
       [order] = await db.select().from(salesOrders).where(eq(salesOrders.id, orderId)).limit(1);
     } catch (err) {
-      req.log?.error?.({ err: String(err), orderId }, "order authorize pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), orderId }, "order authorize pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!order) return notFound(reply, "order_not_found", "order not found");
@@ -1075,7 +1076,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
       try {
         [invoice] = await db.select().from(invoices).where(eq(invoices.stripeInvoiceId, reference)).limit(1);
       } catch (err) {
-        req.log?.error?.({ err: String(err), orderId }, "invoice read failed");
+        adminRouteLog.logger.error({ err: String(err), orderId }, "invoice read failed");
         return sendTemporarilyUnavailable(reply);
       }
       const problem = !invoice
@@ -1214,7 +1215,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
         [contract] = await db.select().from(enterpriseContracts).where(eq(enterpriseContracts.id, order.enterpriseContractId)).limit(1);
       }
     } catch (err) {
-      req.log?.error?.({ err: String(err), orderId }, "fulfillment request pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), orderId }, "fulfillment request pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!order) return notFound(reply, "order_not_found", "order not found");
@@ -1391,7 +1392,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
       [order] = await db.select().from(salesOrders).where(eq(salesOrders.id, orderId)).limit(1);
       if (order) steps = await db.select().from(salesFulfillmentSteps).where(eq(salesFulfillmentSteps.orderId, orderId));
     } catch (err) {
-      req.log?.error?.({ err: String(err), orderId }, "fulfillment retry pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), orderId }, "fulfillment retry pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!order) return notFound(reply, "order_not_found", "order not found");
@@ -1496,7 +1497,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
     try {
       [deal] = await db.select().from(salesDeals).where(eq(salesDeals.id, dealId)).limit(1);
     } catch (err) {
-      req.log?.error?.({ err: String(err), dealId }, "deal close pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), dealId }, "deal close pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!deal) return notFound(reply, "deal_not_found", "deal not found");
@@ -1573,7 +1574,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
     try {
       [order] = await db.select().from(salesOrders).where(eq(salesOrders.id, orderId)).limit(1);
     } catch (err) {
-      req.log?.error?.({ err: String(err), orderId }, "order cancel pre-read failed");
+      adminRouteLog.logger.error({ err: String(err), orderId }, "order cancel pre-read failed");
       return sendTemporarilyUnavailable(reply);
     }
     if (!order) return notFound(reply, "order_not_found", "order not found");
@@ -1667,7 +1668,7 @@ export function registerSalesRoutes(app: FastifyInstance, db: Db) {
           [contract] = await db.select().from(enterpriseContracts).where(eq(enterpriseContracts.id, order.enterpriseContractId)).limit(1);
         }
       } catch (err) {
-        req.log?.error?.({ err: String(err), orderId }, `order ${action} pre-read failed`);
+        adminRouteLog.logger.error({ err: String(err), orderId }, `order ${action} pre-read failed`);
         return sendTemporarilyUnavailable(reply);
       }
       if (!order) return notFound(reply, "order_not_found", "order not found");

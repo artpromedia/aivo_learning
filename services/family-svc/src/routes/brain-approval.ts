@@ -4,6 +4,7 @@ import { brainStates, brainStateSnapshots, learners, canTeach } from "@aivo/db";
 import { authenticateRequest, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { postLearnersByLearnerIdBrainApprovalSchema } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /**
  * Shared-DB brain-approval sync (P0 — the microservices teach gate).
@@ -62,7 +63,7 @@ export async function registerBrainApprovalRoutes(app: FastifyInstance) {
         // Retired, honestly: the same human decision must land through the
         // canonical writer. 410 (not 404) so the caller knows the route is
         // gone on purpose, with the canonical target named.
-        request.log.warn(
+        familyRouteLog.logger.warn(
           { learnerId, event: "brain_approval_sync_retired" },
           "brain-approval sync called with canonical writes enforced",
         );
@@ -82,7 +83,7 @@ export async function registerBrainApprovalRoutes(app: FastifyInstance) {
           canonical: "brain-svc POST /api/brain/{learnerId}/approve",
         });
       }
-      request.log.warn(
+      familyRouteLog.logger.warn(
         { learnerId, event: "brain_approval_sync_legacy_use" },
         "DEPRECATED brain-approval sync used (ADR 0012 consolidation window)",
       );

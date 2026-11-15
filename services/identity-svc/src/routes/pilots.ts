@@ -26,6 +26,7 @@ import {
   inviteFirstDistrictAdmin,
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const BILLING_SVC_URL = process.env.BILLING_SVC_URL || "http://localhost:3009";
 
@@ -161,8 +162,8 @@ export async function registerPilotRoutes(app: FastifyInstance) {
         const payload = (await res.json().catch(() => ({}))) as BillingProvisionResult;
         if (!res.ok || !payload.ok) {
           await db.delete(tenants).where(eq(tenants.id, tenant.id));
-          req.log.error(
-            { tenantId: tenant.id, status: res.status, payload },
+          identityRouteLog.logger.error(
+            { tenantId: tenant.id, status: res.status, billingOk: payload?.ok ?? null },
             "pilot billing provision failed",
           );
           return reply.status(502).send({
@@ -172,7 +173,7 @@ export async function registerPilotRoutes(app: FastifyInstance) {
         pilot = payload;
       } catch (err) {
         await db.delete(tenants).where(eq(tenants.id, tenant.id));
-        req.log.error(
+        identityRouteLog.logger.error(
           { tenantId: tenant.id, err: String(err) },
           "pilot billing provision unreachable",
         );
@@ -220,7 +221,7 @@ export async function registerPilotRoutes(app: FastifyInstance) {
         if (err instanceof DistrictInviteDeliveryError) {
           // The district IS provisioned/entitled; only the invite email failed.
           // Surface resend guidance — never delete (entitlement must not be lost).
-          req.log.error(
+          identityRouteLog.logger.error(
             { tenantId: tenant.id, inviteId: err.invite.id },
             "pilot admin invite delivery failed",
           );

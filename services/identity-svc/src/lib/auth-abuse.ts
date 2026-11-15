@@ -1,6 +1,7 @@
 import { createHmac } from "node:crypto";
 import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import { identityRouteLog } from "./route-log.js";
 
 export function canonicalWebOrigin(env: NodeJS.ProcessEnv = process.env): string {
   // Same precedence as webOriginFor (routes/auth.ts): WEB_APP_URL is optional
@@ -106,7 +107,7 @@ export function registerAuthAbuseGuard(app: FastifyInstance, db: any) {
       // indefinite pseudonymous request history on active auth services.
       await db.execute(sql`DELETE FROM auth_request_buckets WHERE ctid IN (SELECT ctid FROM auth_request_buckets WHERE expires_at < now() - interval '1 day' LIMIT 100)`);
     } catch (error) {
-      request.log.error({ event: "auth_abuse_store_unavailable" }, "Authentication rate store unavailable");
+      identityRouteLog.logger.error({ event: "auth_abuse_store_unavailable" }, "Authentication rate store unavailable");
       return reply.header("retry-after", "5").code(503).send({ error: "auth_temporarily_unavailable", retryAfterSeconds: 5 });
     }
   });
@@ -126,7 +127,7 @@ export function registerAuthAbuseGuard(app: FastifyInstance, db: any) {
         await clearAuthBucket(db, "login-account", email, LOGIN_WINDOW_SECONDS);
       }
     } catch {
-      request.log.error({ event: "auth_abuse_store_unavailable", phase: "outcome" }, "Authentication rate store unavailable");
+      identityRouteLog.logger.error({ event: "auth_abuse_store_unavailable", phase: "outcome" }, "Authentication rate store unavailable");
     }
     return payload;
   });

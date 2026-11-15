@@ -55,6 +55,7 @@ import {
   districtInvitationsResendSchema,
   districtInvitationsRevokeSchema,
 } from "./schemas.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const logger = createLogger("identity-svc.district-invitations");
 
@@ -323,7 +324,7 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
           userAgent: (req.headers["user-agent"] as string) ?? null,
         });
       } catch (err) {
-        req.log?.warn?.({ err: String(err) }, "district invitations view audit append failed");
+        identityRouteLog.logger.warn({ err: String(err) }, "district invitations view audit append failed");
       }
 
       return {

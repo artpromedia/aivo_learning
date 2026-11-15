@@ -56,6 +56,7 @@ import { authenticateRequest } from "../auth.js";
 import { authorizeLearnerReadTiers, PROGRESS_READ, THERAPY_GOALS_READ } from "../lib/learner-read-access.js";
 import { resolveViewerTimeZone, startOfDayInZone, type DayRange } from "../lib/therapy.js";
 import { errorResponse } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 type FamilyDb = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -436,7 +437,7 @@ export async function registerWeeklyHighlightsRoutes(app: FastifyInstance) {
         };
       } catch (err) {
         const source = err instanceof HighlightsSourceError ? err.source : "highlights";
-        request.log?.warn({ source, err: (err as Error)?.message }, "weekly highlights unavailable");
+        familyRouteLog.logger.warn({ source, err: (err as Error)?.message }, "weekly highlights unavailable");
         return unavailable(source);
       }
     },

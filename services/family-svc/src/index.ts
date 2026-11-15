@@ -64,6 +64,7 @@ import { registerWeeklyHighlightsRoutes } from "./routes/weekly-highlights.js";
 import { registerWebHandoffRoutes } from "./routes/web-handoffs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
+import { familyRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("family-svc");
 const PORT = parseInt(process.env.PORT || process.env.FAMILY_PORT || "3007", 10);
@@ -220,11 +221,11 @@ async function start() {
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(db),
       ledger: createDrizzleLedger(db),
-      log: app.log as never,
+      log: familyRouteLog.logger as never,
       run: async () => {
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: "family-svc",
-          log: app.log,
+          log: familyRouteLog.logger,
           deliver: deliverFamilyOutboxRow,
         });
         return {
@@ -257,9 +258,9 @@ async function start() {
       tickIntervalMs: 5 * 60 * 1000,
       lock: createDrizzleAdvisoryLock(db),
       ledger: createDrizzleLedger(db),
-      log: app.log as never,
+      log: familyRouteLog.logger as never,
       run: async () => {
-        const r = await runHolidayLifecycleOnce(db, { log: app.log as never });
+        const r = await runHolidayLifecycleOnce(db, { log: familyRouteLog.logger as never });
         return {
           status: r.failures > 0 ? ("partial" as const) : ("ok" as const),
           sent: r.proposed + r.activated + r.ended,

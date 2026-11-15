@@ -39,6 +39,7 @@ import {
   listTeacherCurriculumRequestsSchema,
   resendCurriculumRequestSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const OPEN_STATUSES = ["SENT", "DELIVERED", "ACCEPTED", "IN_PROGRESS", "NEEDS_REVIEW"] as const;
 const DEFAULT_EXPIRY_DAYS = 30;
@@ -120,7 +121,7 @@ async function notifyParentOfRequest(
       urgency: "normal",
     } as any);
   } catch (err: any) {
-    app.log.warn({ err: err?.message }, "curriculum request notification failed");
+    familyRouteLog.logger.warn({ err: err?.message }, "curriculum request notification failed");
   }
 }
 
@@ -537,7 +538,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
           .from(learners)
           .where(eq(learners.id, row.learnerId));
         if (parentRow?.email) {
-          await sendCurriculumUpdateEmail(db, app.log, {
+          await sendCurriculumUpdateEmail(db, familyRouteLog.logger, {
             to: parentRow.email,
             learnerId: row.learnerId,
             learnerFirstName: String(learnerRow?.name || "Your learner").split(/\s+/)[0]!,
@@ -547,7 +548,7 @@ export async function registerCurriculumRequestRoutes(app: FastifyInstance) {
           });
         }
       } catch (err: any) {
-        app.log.warn({ err: err?.message }, "decline email failed");
+        familyRouteLog.logger.warn({ err: err?.message }, "decline email failed");
       }
     }
     const [updated] = await db

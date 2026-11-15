@@ -11,6 +11,7 @@ import {
 } from "../services/baseline-readiness.js";
 import { maybeAutoSynthesizeProfile } from "../services/evidence-ledger.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 /**
  * Teacher-led intake feeding the adaptive baseline generator.
@@ -362,7 +363,7 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
           persist: "on_flip",
         });
       } catch (err: any) {
-        (req as any).log?.warn?.(
+        assessmentRouteLog.logger.warn(
           { err_message: err?.message, assessment_id: assessment.id },
           "teacher_assessment_readiness_announce_failed",
         );
@@ -374,7 +375,7 @@ export async function registerTeacherAssessmentRoutes(app: FastifyInstance) {
         tenantId,
         learnerId: body.learnerId,
         requestedBy: isUuid(claims.sub) ? claims.sub : null,
-        log: (req as any).log,
+        log: assessmentRouteLog.logger,
       });
 
       return reply.send({ assessment });

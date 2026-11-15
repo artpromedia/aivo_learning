@@ -34,6 +34,7 @@ import {
   getAdminSchoolsNotificationsSchema,
   putAdminSchoolsNotificationsSchema,
 } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 export type { NotificationMatrix };
 
@@ -84,7 +85,7 @@ export function registerNotificationRoutes(
       try {
         matrix = await store.get(schoolId);
       } catch (err) {
-        req.log.warn({ err: String(err) }, "school notification matrix read failed");
+        adminRouteLog.logger.warn({ err: String(err) }, "school notification matrix read failed");
         return reply
           .code(503)
           .send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });

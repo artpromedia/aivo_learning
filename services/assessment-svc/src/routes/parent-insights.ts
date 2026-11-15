@@ -30,6 +30,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { emitAssessmentAudit } from "../lib/audit.js";
 import { generateParentInsightProfile } from "../services/parent-insight.js";
 import { backfillLegacyParentRow, normalizeInformants } from "../services/canonical-assessment.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 async function isParentOrAcceptedCaregiver(
   db: any,
@@ -148,7 +149,7 @@ export async function registerParentInsightRoutes(app: FastifyInstance) {
         });
       } catch (err: any) {
         // A clinical-boundary violation must never ship. Fail closed.
-        req.log?.error?.({ err_message: err?.message }, "parent_insight_generation_failed");
+        assessmentRouteLog.logger.error({ err_message: err?.message }, "parent_insight_generation_failed");
         return reply.status(500).send({ error: "Insight generation failed safety validation" });
       }
 

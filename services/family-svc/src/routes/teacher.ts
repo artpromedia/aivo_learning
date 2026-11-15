@@ -44,6 +44,7 @@ import {
   buildTodayQueue,
   type TodayRole,
 } from "../lib/teacher-today.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /**
  * A mastery BAND, only where there is a measurement to band.
@@ -361,7 +362,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       return await buildTodayQueue({ db, role, viewerUserId: claims.sub, tenantId: claims.tenantId, limit });
     } catch (err) {
       if (err instanceof TodayUnavailableError) {
-        request.log?.warn({ source: err.source }, "teacher today source unavailable");
+        familyRouteLog.logger.warn({ source: err.source }, "teacher today source unavailable");
         return reply.code(503).send({
           error: "temporarily_unavailable",
           code: "temporarily_unavailable",
@@ -603,7 +604,7 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
     if (!claims) return;
     reply.header("cache-control", "private, no-store");
     const calendarUnavailable = (source: string, err: unknown) => {
-      request.log?.warn({ source, err: (err as Error)?.message }, "teacher calendar source unavailable");
+      familyRouteLog.logger.warn({ source, err: (err as Error)?.message }, "teacher calendar source unavailable");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", source, retryable: true });
     };
     let students: RosterRow[];

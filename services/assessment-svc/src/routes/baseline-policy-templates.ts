@@ -92,6 +92,7 @@ import {
   sha256Hex,
   BRAIN_READINESS_RECHECK_PATH,
 } from "../services/baseline-readiness.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 const SOURCE_SERVICE = "assessment-svc";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -1163,7 +1164,7 @@ export async function registerBaselinePolicyTemplateRoutes(app: FastifyInstance)
           else skipped += 1;
         } catch (err: any) {
           failures.push({ learnerId: learner.id, error: String(err?.message ?? err) });
-          req.log?.error?.(
+          assessmentRouteLog.logger.error(
             { learner_id: learner.id, err_message: err?.message, template_id: activated.id },
             "baseline_policy_template_apply_failed",
           );
@@ -1260,7 +1261,7 @@ export async function registerBaselinePolicyTemplateRoutes(app: FastifyInstance)
           else untouched += 1;
         } catch (err: any) {
           failures.push({ learnerId: learner.id, error: String(err?.message ?? err) });
-          req.log?.error?.(
+          assessmentRouteLog.logger.error(
             { learner_id: learner.id, err_message: err?.message, template_id: template.id },
             "baseline_policy_template_archive_cleanup_failed",
           );

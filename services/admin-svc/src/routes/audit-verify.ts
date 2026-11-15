@@ -28,6 +28,7 @@ import { and, desc, gt, isNotNull, lt, lte, sql } from "drizzle-orm";
 import { getAdminSvcAuditLogVerifySchema } from "./schemas.js";
 import { capabilityPreHandler } from "../lib/auth.js";
 import { sendInvalid, sendUnavailable } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 /** Largest seq span one call verifies per table (inclusive range length). */
 export const AUDIT_VERIFY_MAX_SPAN = 100_000;
@@ -281,7 +282,7 @@ export function registerAuditVerifyRoutes(
           readAt: new Date().toISOString(),
         };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "audit chain verification failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "audit chain verification failed");
         return sendUnavailable(reply);
       }
     },

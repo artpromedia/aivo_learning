@@ -35,6 +35,7 @@ import {
 } from "@aivo/db";
 import type { AuthUser } from "../auth.js";
 import type { FamilyAuditEventType } from "./audit.js";
+import { familyRouteLog } from "./route-log.js";
 
 export interface MobileReceipt {
   operationId: string;
@@ -251,7 +252,7 @@ export async function sendReceipted(
     return reply.code(out.status).send(out.body);
   } catch (err) {
     if (err instanceof ReceiptedConflict) return reply.code(err.status).send(err.body);
-    request.log?.error({ err: (err as Error)?.message }, "receipted mutation unavailable");
+    familyRouteLog.logger.error({ err: (err as Error)?.message }, "receipted mutation unavailable");
     return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
   }
 }

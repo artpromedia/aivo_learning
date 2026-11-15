@@ -21,6 +21,7 @@ import {
   overallStatus,
   type StatusPageRepository,
 } from "../statuspage/repository.js";
+import { statusPageRouteLog } from "../lib/route-log.js";
 
 /** The public route's cache window (cache-control max-age). */
 export const PUBLIC_SUMMARY_MAX_AGE_SECONDS = 30;
@@ -158,7 +159,7 @@ export function registerPublicSummaryRoutes(app: FastifyInstance): void {
       try {
         built = await buildPublicSummary(getStatusRepo(), tenantId);
       } catch {
-        request.log?.error?.({ event: "statuspage_preview_unavailable" }, "status page preview read failed");
+        statusPageRouteLog.logger.error({ event: "statuspage_preview_unavailable" }, "status page preview read failed");
         return reply.code(503).send({
           error: "temporarily_unavailable",
           code: "temporarily_unavailable",

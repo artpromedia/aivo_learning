@@ -15,6 +15,7 @@ import {
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
 import { emitAssessmentAudit } from "../lib/audit.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 interface AuthClaims {
   sub: string;
@@ -338,7 +339,7 @@ export async function registerIepAuthoringRoutes(app: FastifyInstance) {
               })),
             );
           } catch (err) {
-            req.log.error({ err }, "iep-draft: failed to seed present-levels from evaluation");
+            assessmentRouteLog.logger.error({ err }, "iep-draft: failed to seed present-levels from evaluation");
           }
         }
       }

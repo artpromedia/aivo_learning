@@ -44,6 +44,7 @@ import {
   getAdminSchoolsLearnerImportTemplateSchema,
 } from "./schemas.js";
 import { requireSchoolScope } from "../lib/school-scope.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 // PLATFORM_ADMIN is deliberately ABSENT (redesign P0-4): these are CUSTOMER
 // console routes. Platform operators enter only through audited impersonation,
@@ -289,12 +290,12 @@ export function registerLearnerImportRoutes(
                   audience: ADMIN_SVC_SOURCE,
                   idempotencyKey: `audit:learner_import_completed:${job.jobId}`,
                 });
-                req.log.warn(
+                adminRouteLog.logger.warn(
                   { jobId: job.jobId, err: (auditErr as Error)?.message },
                   "learner-import completion audit deferred to outbox",
                 );
               } catch (outboxErr) {
-                req.log.error(
+                adminRouteLog.logger.error(
                   {
                     jobId: job.jobId,
                     auditErr: (auditErr as Error)?.message,

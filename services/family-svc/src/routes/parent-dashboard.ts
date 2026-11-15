@@ -34,6 +34,7 @@ import {
   getStreaksByLearnerIdSchema,
   getSummaryByParentIdSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -544,7 +545,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         // guardian scope sync and the support inbox treat a database failure
         // as "this parent has no learners". Typed 503 instead, the shape the
         // other family-svc reads use for the same condition.
-        app.log.error({ err, parentId }, "parent roster read failed");
+        familyRouteLog.logger.error({ err, parentId }, "parent roster read failed");
         return reply.code(503).send({
           error: "temporarily_unavailable",
           code: "temporarily_unavailable",
@@ -576,7 +577,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           );
         }
       } catch (err) {
-        app.log.error({ err, parentId }, "Failed to build parent activity feed");
+        familyRouteLog.logger.error({ err, parentId }, "Failed to build parent activity feed");
         return { activities: [], learners: parentLearners };
       }
 
@@ -698,7 +699,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           }),
         );
       } catch (err) {
-        app.log.error({ err, parentId }, "Failed to build parent summary");
+        familyRouteLog.logger.error({ err, parentId }, "Failed to build parent summary");
         learnerSummaries = parentLearners.map((l) => ({
           ...l,
           streak: { currentStreak: 0, longestStreak: 0 },
@@ -726,7 +727,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           }
           activeTutors = tutorIds.size;
         } catch (err) {
-          app.log.error({ err, parentId }, "Failed to build parent active tutors summary");
+          familyRouteLog.logger.error({ err, parentId }, "Failed to build parent active tutors summary");
         }
 
         try {
@@ -742,7 +743,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
             );
           sessionsThisWeek = Number(sessionCount?.count || 0);
         } catch (err) {
-          app.log.error({ err, parentId }, "Failed to build parent session summary");
+          familyRouteLog.logger.error({ err, parentId }, "Failed to build parent session summary");
         }
       }
 

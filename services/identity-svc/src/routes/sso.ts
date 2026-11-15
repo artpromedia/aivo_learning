@@ -41,7 +41,6 @@ import {
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
 import { emailLogHash, isPlatformRole } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
-import { identityRouteLog } from "../lib/route-log.js";
 import { ssoLoginUrlFor } from "../services/oidc-rp.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
@@ -52,6 +51,7 @@ import {
   getSsoSamlBySlugSloSchema,
   ssoSamlBySlugSloSchema,
 } from "./schemas.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 /** SAML JIT provisioning is restricted to non-platform district roles. */
 const SAML_PROVISIONABLE_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "THERAPIST"]);
@@ -192,7 +192,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         );
         reply.redirect(url);
       } catch (err: any) {
-        req.log.error({ err: err.message, slug }, "saml getAuthorizeUrl failed");
+        identityRouteLog.logger.error({ err: err.message, slug }, "saml getAuthorizeUrl failed");
         return reply.status(502).send({ error: "Failed to initiate SSO" });
       }
     },
@@ -216,7 +216,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
       profile = result.profile;
       if (!profile) throw new Error("empty SAML profile");
     } catch (err: any) {
-      req.log.warn({ err: err.message, slug }, "SAML ACS validation failed");
+      identityRouteLog.logger.warn({ err: err.message, slug }, "SAML ACS validation failed");
       return reply.status(401).send({ error: "Invalid SAML response" });
     }
 
@@ -424,7 +424,7 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         );
       }
     } catch (err: any) {
-      req.log.warn({ err: err.message, slug }, "SAML SLO validation failed");
+      identityRouteLog.logger.warn({ err: err.message, slug }, "SAML SLO validation failed");
     }
     reply.clearCookie("refreshToken", { path: "/" });
     await appendAudit(db, "audit_events", auditEvents, {

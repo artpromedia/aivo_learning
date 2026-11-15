@@ -18,7 +18,6 @@ import crypto from "crypto";
 import { tenants, districtSettings, users, sessions } from "@aivo/db";
 import { emailLogHash, isPlatformRole, signJWT, verifyJWT } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
-import { identityRouteLog } from "../lib/route-log.js";
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import { signAccessToken } from "../lib/jwt.js";
@@ -36,6 +35,7 @@ import {
   type OidcRpStoredConfig,
   type OidcRpConfig,
 } from "../services/oidc-rp.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 /** OIDC JIT provisioning is restricted to non-platform district roles. */
 const OIDC_PROVISIONABLE_ROLES = new Set(["DISTRICT_ADMIN", "TEACHER", "CAREGIVER", "THERAPIST"]);
@@ -127,7 +127,7 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
           params,
         );
       } catch (err: any) {
-        req.log.error({ err: err.message, slug }, "OIDC login: discovery/build failed");
+        identityRouteLog.logger.error({ err: err.message, slug }, "OIDC login: discovery/build failed");
         return reply.status(502).send({ error: "Failed to initiate SSO" });
       }
 
@@ -182,7 +182,7 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
       };
 
       if (query.error) {
-        req.log.warn({ slug, error: query.error }, "OIDC callback: IdP returned error");
+        identityRouteLog.logger.warn({ slug, error: query.error }, "OIDC callback: IdP returned error");
         return reply.status(401).send({ error: "SSO sign-in was cancelled or failed" });
       }
 
@@ -201,7 +201,7 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
         return reply.status(400).send({ error: "SSO transaction mismatch" });
       }
       if (!query.state || query.state !== tx.state) {
-        req.log.warn({ slug }, "OIDC callback: state mismatch (possible CSRF)");
+        identityRouteLog.logger.warn({ slug }, "OIDC callback: state mismatch (possible CSRF)");
         return reply.status(400).send({ error: "SSO state mismatch" });
       }
       if (!query.code) return reply.status(400).send({ error: "Missing authorization code" });
@@ -224,7 +224,7 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
         );
         claims = await validateIdToken(tokens.id_token, discovery, config, tx.nonce);
       } catch (err: any) {
-        req.log.warn({ err: err.message, slug }, "OIDC callback: token validation failed");
+        identityRouteLog.logger.warn({ err: err.message, slug }, "OIDC callback: token validation failed");
         return reply.status(401).send({ error: "Invalid SSO response" });
       }
 

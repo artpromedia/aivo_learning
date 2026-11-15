@@ -44,6 +44,7 @@ import {
   type Db,
   type PackStore,
 } from "../lib/pack-store.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 export const _resetPackStoreForTest = _reset;
 
@@ -132,7 +133,7 @@ export function registerContentCmsRoutes(
     // Fire-and-forget dev seeding must never surface as an unhandled
     // rejection (it can race app shutdown in tests and short-lived boots).
     void seedDbIfDevEmpty(store).catch((error) => {
-      app.log?.warn({ err: error }, "dev pack-store seeding skipped");
+      adminRouteLog.logger.warn({ err: error }, "dev pack-store seeding skipped");
     });
   }
   const audit: ContentCmsAuditFn | undefined = deps.audit ?? (db ? defaultDbAudit(db) : undefined);

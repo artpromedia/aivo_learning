@@ -16,6 +16,7 @@ import { emailLogHash, verifyJWT } from "@aivo/security";
 import { adminSvcLeadsSchema, adminSvcNewsletterSchema } from "./schemas.js";
 import { logAuditEvent } from "./audit.js";
 import { type NormalizedLead, deliverLeadToCrm } from "../lib/crm-webhook.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const logger = createLogger("admin-svc:leads");
 
@@ -386,7 +387,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
         readAt: new Date().toISOString(),
       };
     } catch (err) {
-      request.log?.error({ err: (err as Error)?.message }, "lead list read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "lead list read failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
   });
@@ -398,7 +399,7 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     try {
       return { ...(await readLeadTotals(db, me.sub)), readAt: new Date().toISOString() };
     } catch (err) {
-      request.log?.error({ err: (err as Error)?.message }, "lead totals read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "lead totals read failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
   });

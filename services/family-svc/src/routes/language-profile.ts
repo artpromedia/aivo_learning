@@ -49,6 +49,7 @@ import {
   languageProfileByLearnerIdCoughdropSyncSchema,
   getLanguageProfileByLearnerIdCoughdropSyncStatusSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 export async function registerLanguageProfileRoutes(app: FastifyInstance) {
   const db = (app as any).db;
@@ -774,7 +775,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       try {
         board = await buildSymbolBoard(db, learnerId, locale);
       } catch (err) {
-        req.log?.warn({ err: (err as Error).message, learnerId }, "AAC board build failed");
+        familyRouteLog.logger.warn({ err: (err as Error).message, learnerId }, "AAC board build failed");
         // Never sync an empty board — surface the gap instead.
         return reply
           .status(422)

@@ -53,6 +53,7 @@ import {
   type FutureAssignmentInput,
   type ResolvedClassSource,
 } from "../lib/effective-sources.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -293,7 +294,7 @@ export async function registerCurriculumEffectiveSourcesRoutes(
           authorLive.set(author, live);
         }
       } catch (err) {
-        request.log.warn({ err: String(err), learnerId }, "effective-sources: canonical rows unreadable");
+        familyRouteLog.logger.warn({ err: String(err), learnerId }, "effective-sources: canonical rows unreadable");
         rowsReadable = false;
       }
 

@@ -6,6 +6,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { familyRouteLog } from "./route-log.js";
 
 export type FamilyAuditEventType =
   | "PARENT_INTEREST_ADDED"
@@ -296,7 +297,7 @@ export async function emitFamilyAudit(input: EmitFamilyAuditInput): Promise<void
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    input.request.log.warn(
+    familyRouteLog.logger.warn(
       {
         eventType: input.eventType,
         learnerId: input.learnerId,

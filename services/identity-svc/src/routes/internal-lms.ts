@@ -39,6 +39,7 @@ import {
   findLearnerRowForUser,
   hasLiveStudentDataConsent,
 } from "../services/roster-core.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const LINKABLE_ROLES = new Set(["TEACHER", "LEARNER"]);
@@ -368,7 +369,7 @@ export function registerInternalLmsRoutes(app: FastifyInstance, db: any) {
       result = await linkLmsUser(db, b);
     } catch (err) {
       if (err instanceof LinkRefusal) return reply.status(err.status).send({ error: err.code });
-      req.log?.error?.({ err: String(err) }, "lms link-user failed");
+      identityRouteLog.logger.error({ err: String(err) }, "lms link-user failed");
       return reply.status(500).send({ error: "link_user_failed" });
     }
     if (result.linked) {

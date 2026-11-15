@@ -26,6 +26,7 @@ import {
 } from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
 import { parseIso, rowsOf, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const CRITERIA = new Set([
   "security",
@@ -390,7 +391,7 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
           readAt: now.toISOString(),
         };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "security incident summary failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "security incident summary failed");
         return sendUnavailable(reply);
       }
     },

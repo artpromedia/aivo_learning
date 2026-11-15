@@ -65,6 +65,12 @@ export interface Logger {
   warn(data: Record<string, unknown>, message?: string): void;
   error(data: Record<string, unknown> | Error | unknown, message?: string): void;
   debug(data: Record<string, unknown>, message?: string): void;
+  // Catch-all, so a Logger satisfies the `(obj: unknown, msg?: string) => void`
+  // log surfaces that route helpers declare (they were given `req.log`).
+  info(data: unknown, message?: string): void;
+  warn(data: unknown, message?: string): void;
+  error(data: unknown, message?: string): void;
+  debug(data: unknown, message?: string): void;
 }
 
 export function createLogger(

@@ -76,6 +76,7 @@ import { authenticateRequest, isUuid, type AuthUser } from "../auth.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getWholeLearnerConsentsSchema, getWholeLearnerMaterialsSchema, putWholeLearnerConsentSchema } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 type FamilyDb = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -607,7 +608,7 @@ export async function registerWholeLearnerConsentRoutes(app: FastifyInstance) {
     };
     const written = await writeConsentThroughGovernance(request, upsert);
     if (!written.ok) {
-      request.log?.error?.({ learnerId, topic, granted, detail: written.detail }, "whole-learner consent ledger write failed; refusing");
+      familyRouteLog.logger.error({ learnerId, topic, granted, detail: written.detail }, "whole-learner consent ledger write failed; refusing");
       return sendTyped(reply, 503, "consent.store_unavailable", "The consent ledger could not record the decision; nothing was changed. Please try again", {
         retryable: true,
       });

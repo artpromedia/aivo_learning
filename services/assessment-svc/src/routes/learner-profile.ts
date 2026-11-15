@@ -44,6 +44,7 @@ import { emitAssessmentAudit } from "../lib/audit.js";
 import { canAccessLearner } from "../lib/learner-access.js";
 import { PROFILE_READ_CACHE_CONTROL, authorizeRawProfileRead } from "../lib/profile-read-authorization.js";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
@@ -494,7 +495,7 @@ export async function registerLearnerProfileRoutes(app: FastifyInstance) {
       // learners row + latest brain state) so lesson generation targets the
       // learner's actual placement — per subject when the run split
       // (Wave C, G1). Non-fatal by contract — logs on failure.
-      await applyBaselineDeliveryLevel(db, req.log, {
+      await applyBaselineDeliveryLevel(db, assessmentRouteLog.logger, {
         learnerId: learner.id,
         theta: result.profile.thetaPlacement,
         subjectThetas: hasSubjectThetas ? subjectThetas : null,

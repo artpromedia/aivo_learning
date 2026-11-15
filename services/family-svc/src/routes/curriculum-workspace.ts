@@ -107,6 +107,7 @@ import {
   uploadCurriculumDocumentSchema,
   validateCurriculumStandardsSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
 const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
@@ -810,7 +811,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
 
       // Kick the queue promptly; the durable job row is the real contract
       // (the boot-time sweep drains anything this kick misses).
-      kickParseQueue(db, app.log);
+      kickParseQueue(db, familyRouteLog.logger);
 
       return reply.code(201).send({
         document: {
@@ -933,7 +934,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       details: { jobId: job.id, previousStatus: job.status },
       actor: { userId: claims.sub, role: claims.role },
     });
-    kickParseQueue(db, app.log);
+    kickParseQueue(db, familyRouteLog.logger);
     return { queued: true, jobId: job.id };
   });
 
@@ -1554,7 +1555,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       });
       mapping = { kind: "ran", ...out, state: out.model.state };
     } catch (err) {
-      app.log.warn({ err: (err as Error)?.message, versionId }, "objective mapping failed");
+      familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "objective mapping failed");
       mapping = { kind: "error", state: "error", message: "objective_mapping_failed" };
     }
 
@@ -1682,7 +1683,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           urgency: "normal",
         } as any);
       } catch (err: any) {
-        app.log.warn({ err: err?.message }, "publish notification failed");
+        familyRouteLog.logger.warn({ err: err?.message }, "publish notification failed");
       }
       // Durable email (F-20 outbox rail; minimal PII).
       try {
@@ -1697,7 +1698,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           .from(learnersTable)
           .where(eqOp(learnersTable.id, reqRow.learnerId));
         if (parentRow?.email) {
-          await sendCurriculumUpdateEmail(db, app.log, {
+          await sendCurriculumUpdateEmail(db, familyRouteLog.logger, {
             to: parentRow.email,
             learnerId: reqRow.learnerId,
             learnerFirstName: String(learnerRow?.name || "Your learner").split(/\s+/)[0]!,
@@ -1707,7 +1708,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           });
         }
       } catch (err: any) {
-        app.log.warn({ err: err?.message }, "publish email failed");
+        familyRouteLog.logger.warn({ err: err?.message }, "publish email failed");
       }
     }
 
@@ -1735,7 +1736,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     try {
       await recordPacing(db, versionId, pacing);
     } catch (err) {
-      app.log.warn({ err: (err as Error)?.message, versionId }, "pacing record failed");
+      familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "pacing record failed");
     }
 
     return reply.code(200).send({

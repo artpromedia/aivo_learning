@@ -45,6 +45,7 @@ import {
   getAdminSchoolsClassroomRosterSchema,
   postAdminSchoolsClassroomRosterSchema,
 } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 export type { Classroom };
 
@@ -191,7 +192,7 @@ export function registerClassroomRoutes(
           readAt,
         };
       } catch (err) {
-        req.log.warn({ err: String(err) }, "school classrooms read failed");
+        adminRouteLog.logger.warn({ err: String(err) }, "school classrooms read failed");
         return reply
           .code(503)
           .send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });

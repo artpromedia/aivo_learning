@@ -80,6 +80,7 @@ import {
   type VoiceSubject,
 } from "../services/learner-voice/store.js";
 import * as S from "./learner-voice-schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const CONTRACT = LEARNING_EXPERIENCE_CONTRACTS.learnerVoice;
 const ADULT_VOICE_RELATIONSHIPS: readonly LearnerRelationship[] = ["guardian", "caregiver", "teacher", "therapist"];
@@ -200,7 +201,7 @@ async function requireAdultVoiceAccess(
   } catch (err) {
     // B07: the access decision could not be made. Say so (typed, retryable)
     // instead of an untyped 500 that clients render as an empty inbox.
-    request.log?.error({ err: (err as Error)?.message }, "learner-voice access check unavailable");
+    familyRouteLog.logger.error({ err: (err as Error)?.message }, "learner-voice access check unavailable");
     voiceError(reply, 503, "authorization_unavailable", "access could not be checked right now", { retryable: true });
     return null;
   }
@@ -973,7 +974,7 @@ export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
       await audit(db, request, adult.claims, adult.subject, "LEARNER_VOICE_SHARED_READ", null, { relationship: adult.relationship, count: shares.length });
     } catch (err) {
       // C1: a failed read is a typed 503, never an empty inbox.
-      request.log?.error({ err: (err as Error)?.message }, "learner-voice shared read unavailable");
+      familyRouteLog.logger.error({ err: (err as Error)?.message }, "learner-voice shared read unavailable");
       return voiceError(reply, 503, "temporarily_unavailable", "shared requests could not be read right now", { retryable: true });
     }
     return {

@@ -38,6 +38,7 @@ import {
 import { operationActors } from "../lib/operations.js";
 import type { SchoolScopeActorClaims } from "../lib/school-scope.js";
 import { getAdminReceiptSchema, listAdminReceiptsSchema, postAdminReceiptRetrySchema } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const LIST_DEFAULT_LIMIT = 25;
 const LIST_MAX_LIMIT = 100;
@@ -185,7 +186,7 @@ export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
         readAt: new Date().toISOString(),
       };
     } catch (err) {
-      req.log?.error({ err: (err as Error)?.message }, "receipt list read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "receipt list read failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
   });

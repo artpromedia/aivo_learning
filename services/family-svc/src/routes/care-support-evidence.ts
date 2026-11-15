@@ -3,6 +3,7 @@ import { authenticateRequest, isUuid, verifyLearnerAccess } from "../auth.js";
 import { OBSERVATION_CONTRIBUTE } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { careSupportRequestKey, parseCareSupportContribution, recordCareSupportEvidence } from "../services/care-support-evidence.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const payload = { type: "object", additionalProperties: true } as const;
 const schema = {
@@ -72,7 +73,7 @@ export async function registerCareSupportEvidenceRoutes(app: FastifyInstance) {
         data: { receipt: result.receipt, deduped: result.deduped },
       });
     } catch {
-      request.log.error({ code: "CARE_SUPPORT_EVIDENCE_WRITE_FAILED" }, "care support evidence transaction failed");
+      familyRouteLog.logger.error({ code: "CARE_SUPPORT_EVIDENCE_WRITE_FAILED" }, "care support evidence transaction failed");
       return reply.code(500).send(error("CARE_SUPPORT_EVIDENCE_WRITE_FAILED", "The contribution could not be confirmed; retry with the same request key"));
     }
   });

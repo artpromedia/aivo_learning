@@ -97,6 +97,7 @@ import {
   postDeploymentSchema,
   postDeploymentTaskSchema,
 } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const PREFIX = "/api/admin-svc/platform/deployments";
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -435,7 +436,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
         ),
       );
     } catch (err) {
-      req.log?.error({ err: (err as Error)?.message }, "deployment list read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "deployment list read failed");
       return fail(reply, 503, "temporarily_unavailable", "deployments are temporarily unavailable", { retryable: true });
     }
   });
@@ -511,7 +512,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
         ),
       );
     } catch (err) {
-      req.log?.error({ err: (err as Error)?.message }, "deployment history read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "deployment history read failed");
       return fail(reply, 503, "temporarily_unavailable", "deployment history is temporarily unavailable", { retryable: true });
     }
   });
@@ -528,7 +529,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
     try {
       deployment = await loadOr404(reply, req.params.id);
     } catch (err) {
-      req.log?.error({ err: (err as Error)?.message }, "deployment read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "deployment read failed");
       return fail(reply, 503, "temporarily_unavailable", "deployments are temporarily unavailable", { retryable: true });
     }
     if (!deployment) return;
@@ -537,7 +538,7 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
       const at = now();
       return reply.send(ok({ deploymentId: deployment.id, schoolId: deployment.schoolId, device: signal, readAt: at.toISOString() }, at));
     } catch (err) {
-      req.log?.error({ err: (err as Error)?.message }, "device signal read failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "device signal read failed");
       return fail(reply, 503, "temporarily_unavailable", "the device source is temporarily unavailable", { retryable: true });
     }
   });

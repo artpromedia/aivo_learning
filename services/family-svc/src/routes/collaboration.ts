@@ -117,6 +117,7 @@ export {
   resetInviteRateLimitsForTest,
 } from "../lib/invite-rate-limit.js";
 import { checkInviteRateLimit } from "../lib/invite-rate-limit.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -149,13 +150,13 @@ async function sendTeamInviteEmail(
       body: JSON.stringify({ ...payload, acceptUrl }),
     });
     if (!res.ok) {
-      app.log.warn(
+      familyRouteLog.logger.warn(
         { toHash: emailLogHash(payload.to), role: payload.role, status: res.status },
         "team-invite email dispatch returned non-2xx",
       );
     }
   } catch (err: any) {
-    app.log.warn({ toHash: emailLogHash(payload.to), err: err?.message }, "team-invite email dispatch failed");
+    familyRouteLog.logger.warn({ toHash: emailLogHash(payload.to), err: err?.message }, "team-invite email dispatch failed");
   }
 }
 
@@ -188,7 +189,7 @@ async function sendTeacherParentInviteEmail(
       }),
     });
     if (!res.ok) {
-      app.log.warn(
+      familyRouteLog.logger.warn(
         { toHash: emailLogHash(payload.to), status: res.status },
         "teacher-invite-parent email dispatch returned non-2xx",
       );
@@ -196,7 +197,7 @@ async function sendTeacherParentInviteEmail(
     }
     return "sent";
   } catch (err: any) {
-    app.log.warn(
+    familyRouteLog.logger.warn(
       { toHash: emailLogHash(payload.to), err: err?.message },
       "teacher-invite-parent email dispatch failed",
     );
@@ -228,7 +229,7 @@ async function notifyParentOfInviteResponse(
       urgency: "normal",
     } as any);
   } catch (err: any) {
-    app.log.warn(
+    familyRouteLog.logger.warn(
       { err: err?.message, parentId: args.parentId },
       "parent invite-response notification failed",
     );
@@ -2101,7 +2102,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           // Consumed, expired, or already granted between the read and the
           // claim — not this caller's success, and not a failure of the
           // request either: leave it and keep claiming the rest.
-          request.log.info(
+          familyRouteLog.logger.info(
             { invitationId: row.id, reason: result.reason },
             "collaboration accept-invite: access invitation no longer claimable",
           );
