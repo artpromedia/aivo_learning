@@ -56,9 +56,12 @@ that 0409 was applied. Every journal entry before 0409 is then placed as if it
 ran before 0409:
 
 - an unrecorded entry with probeable objects is moved to *heal*;
-- an unrecorded data-only entry is **assumed applied and never executed**.
+- an unrecorded data-only entry has no evidence of its own, so the backfill
+  **refuses** (`UNPROVEN DATA-ONLY`, exit 1, nothing recorded or executed)
+  unless the operator names it with `--assume-applied-through <tag>`.
   `0405_weekly_plan_objective_ids` and `0408_shadowed_constraint_reassert`
-  are data-only entries.
+  are data-only entries. (Before D4 the backfill assumed such entries applied
+  and recorded them without running them.)
 
 So pre-create **only on a database whose journal is recorded through
 `0408_shadowed_constraint_reassert`**, where 0409 is the only pending entry.

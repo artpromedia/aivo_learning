@@ -295,3 +295,25 @@ it("heals the 0393 constraint replacement instead of trusting the old check's na
   await client`INSERT INTO learning_content_reviews(content_kind) VALUES ('studio_practice_lessons')`;
   backfill("--gate");
 });
+
+it("refuses to record an unrecorded data-only entry below later schema evidence (D4)", async () => {
+  // 0405 is data-only (nothing probeable); test_evidence stands in for
+  // indexes an operator pre-created out of band while 0405 is unrecorded.
+  await client`CREATE TABLE test_evidence(id integer)`;
+  prepareBackfillJournal("0405_weekly_plan_objective_ids");
+  const reportPath = path.join(harness!, "report.json");
+  for (const args of [["--report", reportPath], ["--gate"], ["--apply", "--heal-gaps"]]) {
+    const result = spawnSync(process.execPath, [path.join(harness!, "scripts/backfill.mjs"), ...args], {
+      env: { ...process.env, DATABASE_URL: databaseUrl },
+      encoding: "utf8", timeout: 30_000,
+    });
+    expect(result.status, result.stdout + result.stderr).toBe(1);
+    expect(result.stderr).toContain("UNPROVEN DATA-ONLY");
+    expect(result.stderr).toContain("0405_weekly_plan_objective_ids");
+  }
+  expect(JSON.parse(readFileSync(reportPath, "utf8")).plan.unproven).toEqual(["0405_weekly_plan_objective_ids"]);
+  expect((await client`SELECT count(*)::int AS count FROM drizzle.__drizzle_migrations`)[0].count).toBe(0);
+  // Only the operator's explicit boundary places it.
+  const placed = backfill("--assume-applied-through", "0405_weekly_plan_objective_ids");
+  expect(placed).toContain("assumed applied on the operator's --assume-applied-through: 0405_weekly_plan_objective_ids");
+});

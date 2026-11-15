@@ -22,8 +22,11 @@
  *     applied   every probe present            -> bookkeeping row
  *     pending   every probe absent             -> migrator tail, or heal
  *     mixed     some statements present, some absent -> heal (missing only)
- *     unknown   nothing probeable (data-only)  -> assumed applied when at or
- *               below the last evidence, treated as pending above it
+ *     unknown   nothing probeable (data-only)  -> pending above the last
+ *               evidence; BELOW it the plan refuses (UNPROVEN DATA-ONLY):
+ *               a later entry's objects do not prove a data-only entry ran
+ *               (e.g. indexes pre-created out of band while earlier entries
+ *               are unrecorded). Only --assume-applied-through places it.
  *   An entry the migrator cannot reach (its `when` is at or below the
  *   post-backfill head — e.g. back-journaled files, or holes behind newer
  *   applied migrations) is only fixable by healing. A statement with BOTH
@@ -44,8 +47,13 @@
  *                              action=migrate cannot run on a behind journal
  *   --report <path>            write the JSON classification/audit report
  *   --assume-applied-through <tag>  place UNKNOWN (data-only) entries: those
- *                              at or below <tag> are assumed applied. Never
- *                              overrides positive schema evidence.
+ *                              at or below <tag> are assumed applied (the
+ *                              operator's assertion, printed as a NOTE). The
+ *                              only way an unrecorded data-only entry below
+ *                              schema evidence is accepted. Never overrides
+ *                              positive schema evidence.
+ *   Rows in drizzle.__drizzle_migrations that match no journal entry (no
+ *   such `when`, or a different hash) are listed as `unmatched rows:`.
  *
  * Env: DATABASE_URL (required); ADVISORY_LOCK_KEY (default 4242042042, the
  * same key scripts/migrations/migration-preflight.sh serializes on);
@@ -507,6 +515,103 @@ async function probeExists(sql, p) {
 }
 
 // ---------------------------------------------------------------------------
+// Per-entry action plan (pure: no database access; exported for tests).
+//   row        proven applied (or operator-assumed) -> bookkeeping row only
+//   skip       recorded (when <= DB head) and schema complete
+//   migrator   pending tail the normal migrator can run
+//   heal       requires --heal-gaps: execute missing statements here
+//   ambiguous  cannot be decided -> abort
+//   unproven   unknown (data-only, nothing probeable) below schema evidence
+//              -> abort (D4): later evidence does not prove its data ran
+// Unknown entries are assumed applied ONLY at or below the operator's
+// --assume-applied-through boundary (assumePos), and treated as never-applied
+// when they sit in the pending tail above the last evidence.
+//
+// `classified` rows: { pos, tag, when, status, missing[], unitStates[] } with
+// status one of recorded|applied|pending|mixed|unknown, in journal order.
+// ---------------------------------------------------------------------------
+export function planEntries(classified, { maxDb = null, assumePos = null } = {}) {
+  const evidencePositions = classified
+    .filter((c) => c.status === "applied" || c.status === "recorded")
+    .map((c) => c.pos);
+  const lastEvidencePos = Math.max(-1, assumePos ?? -1, ...evidencePositions);
+  const evidenceAbove = (pos) => {
+    const at = evidencePositions.find((p) => p > pos);
+    if (at !== undefined) return classified.find((c) => c.pos === at).tag;
+    return classified.find((c) => c.pos === assumePos)?.tag ?? null;
+  };
+  const plan = [];
+  const problems = [];
+  for (const c of classified) {
+    let action;
+    if (c.status === "recorded") {
+      action = c.missing.length ? "heal" : "skip"; // heal: journal covers it; only the schema gap needs closing
+    } else if (c.status === "applied") {
+      action = "row";
+    } else if (c.status === "unknown") {
+      if (assumePos !== null && c.pos <= assumePos) action = "row";
+      else if (c.pos <= lastEvidencePos) action = "unproven";
+      else action = "migrator";
+    } else {
+      // pending or mixed — something is genuinely missing
+      const undecidable = c.unitStates.filter((cs) => cs.state === "mixed");
+      if (undecidable.length) {
+        problems.push(
+          `${c.tag}: statement(s) ${undecidable.map((cs) => cs.i).join(",")} are internally mixed — present: [${undecidable.flatMap((cs) => cs.present).join("; ")}], missing: [${undecidable.flatMap((cs) => cs.missing).join("; ")}]`,
+        );
+        action = "ambiguous";
+      } else if (c.status === "pending" && c.pos > lastEvidencePos) {
+        action = "migrator"; // clean tail candidate
+      } else {
+        action = "heal"; // pending-below-evidence or partially applied
+      }
+    }
+    plan.push({ ...c, action, ...(action === "unproven" ? { evidenceTag: evidenceAbove(c.pos) } : {}) });
+  }
+
+  // The migrator applies an entry iff its `when` is strictly above the max
+  // recorded created_at (the head). After backfill the head is the max
+  // covered `when`, so any "migrator" entry at or below it would be
+  // silently skipped — demote it to heal. Demotion extends coverage (the
+  // healed entry gets a bookkeeping row), so iterate to a fixpoint.
+  const uncovered = new Set(["migrator", "ambiguous", "unproven"]);
+  for (let changed = true; changed; ) {
+    changed = false;
+    const covered = plan.filter((p) => !uncovered.has(p.action));
+    const coveredWhen = Math.max(maxDb ?? 0, ...covered.map((p) => p.when));
+    for (const p of plan) {
+      if (p.action === "migrator" && p.when <= coveredWhen) {
+        p.action = "heal";
+        changed = true;
+      }
+    }
+  }
+
+  const acts = (a) => plan.filter((p) => p.action === a);
+  return {
+    plan,
+    problems,
+    unproven: acts("unproven"),
+    healSet: acts("heal"),
+    migratorTail: acts("migrator"),
+    rowSet: plan.filter((p) => (p.action === "row" || p.action === "heal") && p.when > (maxDb ?? -1)),
+  };
+}
+
+/** Rows whose created_at is no journal `when`, or whose hash differs from that entry's file. */
+export function unmatchedRows(rows, entries) {
+  const byWhen = new Map(entries.map((e) => [Number(e.when), e]));
+  const out = [];
+  for (const r of rows) {
+    const createdAt = Number(r.created_at);
+    const e = byWhen.get(createdAt);
+    if (!e) out.push({ createdAt, hash: r.hash, reason: "no journal entry has this when" });
+    else if (e.hash !== r.hash) out.push({ createdAt, hash: r.hash, reason: `hash differs from ${e.tag}` });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const url = process.env.DATABASE_URL;
@@ -534,6 +639,16 @@ async function main() {
     console.log(
       `journal: ${entries.length} entries in repo; DB has ${rows.length} rows (head created_at=${maxDb ?? "none"})`,
     );
+    // Bookkeeping rows no journal entry accounts for (an old tag's `when`, or
+    // a `when` whose file text changed since it was recorded). Reported, not
+    // fatal: the migrator only compares `when` with the head, but these rows
+    // are why db:migrate:down refuses and must be re-tagged by a reviewed change.
+    const unmatched = unmatchedRows(rows, entries);
+    report.db.unmatchedRows = unmatched;
+    if (unmatched.length)
+      console.log(
+        `unmatched rows: ${unmatched.length} bookkeeping row(s) match no journal entry: ${unmatched.map((u) => `created_at=${u.createdAt} (${u.reason})`).join(", ")}`,
+      );
 
     if (args.mode === "expect-clean") {
       const pending = entries.filter((e) => maxDb === null || e.when > maxDb);
@@ -629,80 +744,18 @@ async function main() {
       console.log(`operator override: unknown entries through ${args.assumeThrough} are assumed applied`);
     }
 
-    // -----------------------------------------------------------------------
-    // Per-entry action plan.
-    //   row        proven applied (or assumed) -> bookkeeping row only
-    //   skip       recorded (when <= DB head) and schema complete
-    //   migrator   pending tail the normal migrator can run
-    //   heal       requires --heal-gaps: execute missing statements here
-    //   ambiguous  cannot be decided -> abort
-    // Unknown (no probeable statement) entries are assumed applied when they
-    // sit at or below the last entry with applied/recorded evidence (the app
-    // has run against this schema for months), and treated as never-applied
-    // when they sit in the pending tail above it.
-    // -----------------------------------------------------------------------
-    const lastEvidencePos = Math.max(
-      -1,
-      assumePos ?? -1,
-      ...classified.filter((c) => c.status === "applied" || c.status === "recorded").map((c) => c.pos),
-    );
-    const plan = [];
-    const problems = [];
-    for (const c of classified) {
-      const e = entries[c.pos];
-      let action;
-      if (c.status === "recorded") {
-        if (c.missing.length) {
-          action = "heal"; // journal already covers it; only the schema gap needs closing
-        } else action = "skip";
-      } else if (c.status === "applied") {
-        action = "row";
-      } else if (c.status === "unknown") {
-        action = c.pos <= lastEvidencePos ? "row" : "migrator";
-      } else {
-        // pending or mixed — something is genuinely missing
-        const undecidable = c.unitStates.filter((cs) => cs.state === "mixed");
-        if (undecidable.length) {
-          problems.push(
-            `${c.tag}: statement(s) ${undecidable.map((cs) => cs.i).join(",")} are internally mixed — present: [${undecidable.flatMap((cs) => cs.present).join("; ")}], missing: [${undecidable.flatMap((cs) => cs.missing).join("; ")}]`,
-          );
-          action = "ambiguous";
-        } else if (c.status === "pending" && c.pos > lastEvidencePos) {
-          action = "migrator"; // clean tail candidate
-        } else {
-          action = "heal"; // pending-below-evidence or partially applied
-        }
-      }
-      plan.push({ ...c, action, entry: e });
-    }
-
-    // The migrator applies an entry iff its `when` is strictly above the max
-    // recorded created_at (the head). After backfill the head is the max
-    // covered `when`, so any "migrator" entry at or below it would be
-    // silently skipped — demote it to heal. Demotion extends coverage (the
-    // healed entry gets a bookkeeping row), so iterate to a fixpoint.
-    for (let changed = true; changed; ) {
-      changed = false;
-      const covered = plan.filter((p) => p.action !== "migrator" && p.action !== "ambiguous");
-      const coveredWhen = Math.max(maxDb ?? 0, ...covered.map((p) => p.when));
-      for (const p of plan) {
-        if (p.action === "migrator" && p.when <= coveredWhen) {
-          p.action = "heal";
-          changed = true;
-        }
-      }
-    }
-
-    const acts = (a) => plan.filter((p) => p.action === a);
-    const healSet = acts("heal");
-    const migratorTail = acts("migrator");
-    const rowSet = plan.filter((p) => (p.action === "row" || p.action === "heal") && p.when > (maxDb ?? -1));
+    const { plan, problems, unproven, healSet, migratorTail, rowSet } = planEntries(classified, {
+      maxDb,
+      assumePos,
+    });
+    for (const p of plan) p.entry = entries[p.pos];
 
     report.plan = {
       rows: rowSet.length,
       heal: healSet.map((p) => p.tag),
       migratorTail: migratorTail.map((p) => p.tag),
-      ambiguous: acts("ambiguous").map((p) => p.tag),
+      ambiguous: plan.filter((p) => p.action === "ambiguous").map((p) => p.tag),
+      unproven: unproven.map((p) => p.tag),
       assumedApplied: plan.filter((p) => p.action === "row" && p.status === "unknown").map((p) => p.tag),
     };
 
@@ -711,9 +764,28 @@ async function main() {
     );
     if (report.plan.assumedApplied.length)
       console.log(
-        `NOTE: ${report.plan.assumedApplied.length} data-only migration(s) assumed applied (no probeable schema evidence): ${report.plan.assumedApplied.join(", ")}`,
+        `NOTE: ${report.plan.assumedApplied.length} data-only migration(s) assumed applied on the operator's --assume-applied-through: ${report.plan.assumedApplied.join(", ")}`,
       );
 
+    if (unproven.length) {
+      // A data-only entry has nothing to probe, so schema evidence from a
+      // LATER entry (e.g. indexes pre-created out of band) says nothing about
+      // whether its UPDATE/INSERT ran. Recording it would make the migrator
+      // skip it forever; executing it could apply its data change twice.
+      // Neither is decidable here, so stop and say what would decide it.
+      console.error("UNPROVEN DATA-ONLY — refusing:");
+      for (const p of unproven)
+        console.error(
+          `  - ${p.tag}: unrecorded, nothing probeable, and below schema evidence from ${p.evidenceTag} — whether its data statements ran is unknown`,
+        );
+      console.error(
+        "  Remediate one of: (a) migrate from a commit whose journal ends before the evidence (so these run as the migrator tail); " +
+          "(b) remove the out-of-band objects that are the evidence and let the migrator build them; " +
+          "(c) if their data changes are proven applied, re-run with --assume-applied-through <tag>.",
+      );
+      process.exitCode = 1;
+      return;
+    }
     if (problems.length) {
       console.error("AMBIGUOUS STATE — refusing:");
       for (const p of problems) console.error(`  - ${p}`);
@@ -811,7 +883,11 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("backfill-drizzle-journal failed:", err);
-  process.exit(1);
-});
+// Run as a CLI only; importing the module (tests) must not touch a database.
+const invokedAs = process.argv[1] ? fs.realpathSync(path.resolve(process.argv[1])) : null;
+if (invokedAs === fs.realpathSync(fileURLToPath(import.meta.url))) {
+  main().catch((err) => {
+    console.error("backfill-drizzle-journal failed:", err);
+    process.exit(1);
+  });
+}
