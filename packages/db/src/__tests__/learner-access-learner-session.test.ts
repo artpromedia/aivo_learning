@@ -69,17 +69,17 @@ function decide(input: {
   actorRole: string | undefined;
   actorTenantId: string | undefined;
   learnerId: string;
-  learnerSession?: { learnerIdClaim?: string | null };
+  learnerSession?: boolean;
 }) {
   return resolveLearnerAccess(fakeDb(input.learnerId), input);
 }
 
-const webMe = { actorId: ME.id, actorRole: "learner", actorTenantId: TENANT_A, learnerSession: {} };
+const webMe = { actorId: ME.id, actorRole: "learner", actorTenantId: TENANT_A, learnerSession: true };
 const identityMe = {
   actorId: ME.userId,
   actorRole: "learner",
   actorTenantId: TENANT_A,
-  learnerSession: { learnerIdClaim: ME.id },
+  learnerSession: true,
 };
 
 describe("resolveLearnerAccess learner-session self", () => {
@@ -90,21 +90,24 @@ describe("resolveLearnerAccess learner-session self", () => {
     expect(d.relationships).toEqual(["self"]);
   });
 
-  it("the identity-issued token (sub = users.id + learnerId claim) is self, with or without the opt-in", async () => {
+  it("the identity-issued token (sub = users.id) is self, with or without the opt-in", async () => {
     expect((await decide({ ...identityMe, learnerId: ME.id })).relationship).toBe("self");
     const { learnerSession: _omit, ...withoutOptIn } = identityMe;
     expect((await decide({ ...withoutOptIn, learnerId: ME.id })).relationship).toBe("self");
   });
 
-  it("a verified learnerId claim alone names the row (sub not the learner's users.id)", async () => {
+  it("a learner whose subject is neither the row id nor the row's users.id is never self", async () => {
+    // A token whose learnerId claim names this row but whose subject is some
+    // other account must not act as this learner: the claim is not an input.
     const d = await decide({
       actorId: "99999999-0000-4000-8000-000000000009",
       actorRole: "learner",
       actorTenantId: TENANT_A,
       learnerId: ME.id,
-      learnerSession: { learnerIdClaim: ME.id },
+      learnerSession: true,
     });
-    expect(d.relationship).toBe("self");
+    expect(d).toMatchObject({ allow: false, reason: "no_active_relationship" });
+    expect(d.relationships).toEqual([]);
   });
 
   it("the role match is case-insensitive (JWT roles are UPPERCASE)", async () => {
@@ -128,51 +131,35 @@ describe("resolveLearnerAccess learner-session self", () => {
     for (const me of [webMe, identityMe]) {
       expect(await decide({ ...me, learnerId: ELSEWHERE.id })).toMatchObject({ allow: false, reason: "cross_tenant_denied" });
     }
-    // Even naming the other-tenant row id as its own sub/claim.
+    // Even naming the other-tenant row id as its own subject.
     const d = await decide({
       actorId: ELSEWHERE.id,
       actorRole: "learner",
       actorTenantId: TENANT_A,
       learnerId: ELSEWHERE.id,
-      learnerSession: { learnerIdClaim: ELSEWHERE.id },
+      learnerSession: true,
     });
     expect(d).toMatchObject({ allow: false, reason: "cross_tenant_denied" });
   });
 
-  it("refuses a non-learner role whose sub (or claim) equals the learners.id", async () => {
+  it("refuses a non-learner role whose sub equals the learners.id", async () => {
     for (const role of ["parent", "teacher", "caregiver", "therapist", "school_admin", "sped_lead", "service", undefined]) {
-      const bySub = await decide({ actorId: ME.id, actorRole: role, actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: {} });
+      const bySub = await decide({ actorId: ME.id, actorRole: role, actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: true });
       expect(bySub.allow, `${role} by sub`).toBe(false);
       expect(bySub.relationships).not.toContain("self");
-      const byClaim = await decide({
-        actorId: "99999999-0000-4000-8000-000000000009",
-        actorRole: role,
-        actorTenantId: TENANT_A,
-        learnerId: ME.id,
-        learnerSession: { learnerIdClaim: ME.id },
-      });
-      expect(byClaim.allow, `${role} by claim`).toBe(false);
     }
     // district/platform admins keep their own rules: no reason, no access.
     expect(
-      await decide({ actorId: ME.id, actorRole: "district_admin", actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: {} }),
+      await decide({ actorId: ME.id, actorRole: "district_admin", actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: true }),
     ).toMatchObject({ allow: false, reason: "admin_requires_reason" });
     expect(
-      await decide({ actorId: ME.id, actorRole: "platform_admin", actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: {} }),
+      await decide({ actorId: ME.id, actorRole: "platform_admin", actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: true }),
     ).toMatchObject({ allow: false, reason: "admin_requires_reason" });
   });
 
-  it("an empty or absent claim never matches", async () => {
-    for (const learnerIdClaim of ["", null, undefined]) {
-      const d = await decide({
-        actorId: "99999999-0000-4000-8000-000000000009",
-        actorRole: "learner",
-        actorTenantId: TENANT_A,
-        learnerId: ME.id,
-        learnerSession: { learnerIdClaim },
-      });
-      expect(d.allow).toBe(false);
-    }
+  it("the opt-in set to false behaves like no opt-in", async () => {
+    const d = await decide({ actorId: ME.id, actorRole: "learner", actorTenantId: TENANT_A, learnerId: ME.id, learnerSession: false });
+    expect(d).toMatchObject({ allow: false, reason: "no_active_relationship" });
   });
 
   it("a released learner keeps self with both identities, exactly as the users.id rule already did", async () => {
@@ -180,7 +167,7 @@ describe("resolveLearnerAccess learner-session self", () => {
     expect(legacy.relationship).toBe("self");
     expect((await decide({ ...webMe, actorId: RELEASED.id, learnerId: RELEASED.id })).relationship).toBe("self");
     expect(
-      (await decide({ ...identityMe, actorId: RELEASED.userId, learnerSession: { learnerIdClaim: RELEASED.id }, learnerId: RELEASED.id }))
+      (await decide({ ...identityMe, actorId: RELEASED.userId, learnerId: RELEASED.id }))
         .relationship,
     ).toBe("self");
   });

@@ -76,25 +76,28 @@ export interface LearnerAccessInput {
   /**
    * Opt-in learner-session identity bridge. A learner signed in on the web
    * (PIN login, apps/web `signInLearner`) is minted a bearer whose `sub` is
-   * the learners-ROW id with no `learnerId` claim; identity-svc's own learner
-   * tokens carry `sub` = the learner's users.id and the row id in the
-   * verified `learnerId` claim (@aivo/security JWTPayload.learnerId:
-   * "consumers must accept either identity"). Without this field "self" is
-   * recognised only as learners.userId === actorId.
+   * the learners-ROW id; identity-svc's own learner tokens carry `sub` = the
+   * learner's users.id, which the learners.userId rule already recognises.
+   * Without this field "self" is recognised only as learners.userId ===
+   * actorId.
    *
-   * When present, a caller whose verified role is LEARNER, in the learner's
+   * When true, a caller whose verified role is LEARNER, in the learner's
    * tenant (checked above for every role), is also "self" when `actorId`
-   * equals learners.id or `learnerIdClaim` equals learners.id. It never
-   * grants anything to any other role, never crosses a tenant and never
-   * names a different learner: both identities are the same human the
-   * learners.userId rule already recognises.
+   * equals learners.id. It never grants anything to any other role, never
+   * crosses a tenant and never names a different learner: the token's
+   * subject is the learner's own row.
+   *
+   * A token's `learnerId` claim is deliberately NOT an input here. The only
+   * tokens that carry it are identity-issued, and those already match
+   * through learners.userId; accepting the claim on its own would let a
+   * token whose subject is one account act as the learner its claim names
+   * (security review, 2026-11-15).
    *
    * Opt-in, not unconditional, because some callers use the actor id
    * downstream as a users.id; each service turns it on once its routes are
-   * known to accept a learners.id actor. `learnerIdClaim` must come from the
-   * verified token, never from a request body, header or query.
+   * known to accept a learners.id actor.
    */
-  learnerSession?: { learnerIdClaim?: string | null };
+  learnerSession?: boolean;
 }
 
 export interface LearnerAccessDecision {
@@ -153,9 +156,7 @@ const DISTRICT_AUTHORITY_ROLES = new Set([
 function isLearnerSessionSelf(input: LearnerAccessInput, learnerRowId: string): boolean {
   if (!input.learnerSession) return false;
   if (typeof input.actorRole !== "string" || input.actorRole.toLowerCase() !== "learner") return false;
-  if (input.actorId === learnerRowId) return true;
-  const claim = input.learnerSession.learnerIdClaim;
-  return typeof claim === "string" && claim.length > 0 && claim === learnerRowId;
+  return input.actorId === learnerRowId;
 }
 
 /**

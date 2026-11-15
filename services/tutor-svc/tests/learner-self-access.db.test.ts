@@ -297,6 +297,23 @@ describe("tutor-svc learner self-access through loadAuthorizedLearner (real Post
     });
   }
 
+  it("a LEARNER token whose learnerId claim names the row but whose subject is another account is refused", async () => {
+    // The claim is not an input to the self rule: only the token's subject
+    // can name the learner (security review, 2026-11-15). The sibling's own
+    // users.id with a claim pointing at `me` must not act as `me` either.
+    for (const caller of [
+      { sub: randomUUID(), role: "LEARNER", tenantId: h.tenantA, learnerId: h.row.me },
+      { sub: h.usr.sibling, role: "LEARNER", tenantId: h.tenantA, learnerId: h.row.me },
+      { sub: h.row.sibling, role: "LEARNER", tenantId: h.tenantA, learnerId: h.row.me },
+    ]) {
+      for (const [name, fn] of ROUTES) {
+        const r = await fn(caller, h.row.me);
+        assert.equal(r.status, 403, `${name}: ${JSON.stringify(r.body)}`);
+        assert.equal(r.body.code, "no_active_relationship", name);
+      }
+    }
+  });
+
   it("a non-learner role whose sub (or learnerId claim) is the learners.id is refused", async () => {
     for (const role of ["PARENT", "CAREGIVER", "THERAPIST", "SCHOOL_ADMIN", "SPED_LEAD"]) {
       for (const caller of [
