@@ -22,4 +22,18 @@ describe("isPlainLessonEntry", () => {
   it("an exact resume of a saved lesson-shell session stays on the lesson shell", () => {
     expect(isPlainLessonEntry({ resumeSessionId: "sess-abc-123" })).toBe(false);
   });
+
+  // O3 (owner accepted the recommended default on 2026-11-15): a targeted
+  // link skips the K switch like resume= does, so a K learner keeps the
+  // topic or skill the link names. Old code sent both through the K switch.
+  it("a topic= or graphSkillId= link stays on the lesson shell (O3)", () => {
+    expect(isPlainLessonEntry({ openTopic: "dinosaurs" })).toBe(false);
+    expect(isPlainLessonEntry({ graphSkillId: "aivo.math.k.count-to-ten" })).toBe(false);
+    expect(isPlainLessonEntry({ mode: "lesson", openTopic: "shapes", graphSkillId: "aivo.math.k.shapes" })).toBe(false);
+  });
+
+  it("an empty topic or graph skill is no target: the bare launch still asks the K switch", () => {
+    expect(isPlainLessonEntry({ openTopic: "", graphSkillId: "" })).toBe(true);
+    expect(isPlainLessonEntry({ openTopic: undefined, graphSkillId: undefined })).toBe(true);
+  });
 });
