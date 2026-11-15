@@ -56,6 +56,14 @@ describe("O3: the lesson shell's gates on a K lesson", () => {
     assert.deepEqual(kGateFromReadiness(readinessFor("nova", []), "nova"), { kind: "clear", source: "lesson_shell_readiness" });
   });
 
+  it("a locked answer that did not judge the baseline (not_entitled, consent_required) is not a clear gate", () => {
+    // decideLessonReadiness reports these INSTEAD of the baseline (else-if),
+    // while prepare checks the baseline first: with no completed baseline and
+    // no word of a placement deferral, the K lesson is refused as prepare would.
+    assert.deepEqual(kGateFromReadiness(readinessFor("nova", ["not_entitled"]), "nova"), { kind: "baseline_required" });
+    assert.deepEqual(kGateFromReadiness(readinessFor("nova", ["consent_required"]), "nova"), { kind: "baseline_required" });
+  });
+
   it("an answer that does not state this tutor's readiness is not a clear gate", () => {
     assert.equal(kGateFromReadiness(null, "nova").kind, "unavailable");
     assert.equal(kGateFromReadiness({}, "nova").kind, "unavailable");

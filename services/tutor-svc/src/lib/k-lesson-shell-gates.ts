@@ -46,8 +46,25 @@ export interface LessonShellReadinessAnswer {
 }
 
 /**
+ * Readiness reasons that the projection reports INSTEAD of judging the
+ * baseline: decideLessonReadiness checks entitlement and consent before the
+ * baseline (else-if), and reports `placement_deferred` only when the state
+ * is not locked. With one of these the answer says nothing about the
+ * baseline, while lesson-shell prepare checks the baseline before
+ * entitlement and refuses either way.
+ */
+const BASELINE_UNJUDGED_REASONS: ReadonlySet<string> = new Set(["not_entitled", "consent_required"]);
+
+/**
  * Pure: the K verdict from what the lesson shell's readiness check said for
- * this tutor. `baseline_required` among its reasons refuses; any other
+ * this tutor. Precondition: the caller has already found no completed
+ * baseline (readKLessonShellGate asks only then).
+ *
+ * `baseline_required` among its reasons refuses. `placement_deferred`
+ * clears (the lesson shell itself would serve). A locked answer that did
+ * not judge the baseline (not_entitled, consent_required) is NOT a clear
+ * gate: the baseline is known to be missing and nothing says placement is
+ * deferred, so it refuses as baseline_required, as prepare would. Any other
  * answer clears the baseline gate (inventory verdicts are the K planner's to
  * judge: the K stage serves K packs, not lesson-shell templates).
  */
@@ -58,6 +75,10 @@ export function kGateFromReadiness(answer: unknown, tutorKey: string): KLessonSh
   const reasons = row?.readinessV2?.reasons;
   if (!Array.isArray(reasons)) return { kind: "unavailable", reason: "readiness_missing_tutor" };
   if (reasons.includes("baseline_required")) return { kind: "baseline_required" };
+  if (reasons.includes("placement_deferred")) return { kind: "clear", source: "lesson_shell_readiness" };
+  if (reasons.some((reason) => typeof reason === "string" && BASELINE_UNJUDGED_REASONS.has(reason))) {
+    return { kind: "baseline_required" };
+  }
   return { kind: "clear", source: "lesson_shell_readiness" };
 }
 
