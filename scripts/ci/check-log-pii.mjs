@@ -395,7 +395,6 @@ export const DEAD_LOGGER_BASELINE = {
   "services/recommendation-svc/src/server.ts": 8,
   "services/reports-svc/src/routes/role-exports.ts": 4,
   "services/reports-svc/src/server.ts": 2,
-  "services/research-svc/src/lib/audit.ts": 1,
   "services/responsible-ai-svc/src/lib/audit.ts": 2,
   "services/responsible-ai-svc/src/lib/registry-audit.ts": 2,
   "services/speech-eval-svc/src/routes/attempts.ts": 2,
