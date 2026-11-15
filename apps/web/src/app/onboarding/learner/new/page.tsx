@@ -12,6 +12,7 @@ import { FieldError } from "@/components/states/FieldError";
 import { StepperRow, type Step } from "@/components/onboarding/Stepper";
 import { isSignupPlanId } from "@/lib/api/signupPlan";
 import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
+import { readSessionPendingLearnerCreate, writeSessionPendingLearnerCreate } from "@/lib/api/pending-learner-create";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
 import { confirmDistrictChoice } from "@/lib/onboarding/district-confirm";
 import type { ExactGrade } from "@/lib/onboarding/exact-grade";
@@ -56,6 +57,18 @@ export default function AddLearnerPage() {
   const [savedName, setSavedName] = React.useState<string | null>(null);
   const [unapplied, setUnapplied] = React.useState<readonly string[]>([]);
   const pendingCreateRef = React.useRef<PendingLearnerCreate | null>(null);
+  // A save whose answer was lost is also kept in this tab's storage, so a
+  // reload retries it with the same operation key instead of creating the
+  // child a second time (lib/api/pending-learner-create.ts).
+  React.useEffect(() => {
+    pendingCreateRef.current = readSessionPendingLearnerCreate();
+  }, []);
+  const keepPendingCreate = (pending: PendingLearnerCreate | null) => {
+    pendingCreateRef.current = pending;
+    writeSessionPendingLearnerCreate(pending);
+  };
+  // Leaving the form abandons the draft; its key must not meet a later child.
+  const abandonDraft = () => keepPendingCreate(null);
   // "generic" = create failed; "limit" = a seat-licensed (school/district)
   // contract's seat limit was reached (409 LEARNER_LIMIT). Family accounts
   // never hit this — subscriptions are per learner, so parents can add as
@@ -91,7 +104,7 @@ export default function AddLearnerPage() {
       iep,
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, (input) => api.createLearner(input));
-    pendingCreateRef.current = pending;
+    keepPendingCreate(pending);
     if (res.status === "success" && res.data) {
       setLearnerId(res.data.id);
       setUnapplied(unappliedCorrections ?? []);
@@ -139,7 +152,7 @@ export default function AddLearnerPage() {
     >
       <header className="flex w-full max-w-[560px] items-center justify-between py-5">
         <AivoLogo className="h-[30px] w-auto" />
-        <Link href="/parent/home" className="text-sm font-extrabold text-muted">
+        <Link href="/parent/home" onClick={abandonDraft} className="text-sm font-extrabold text-muted">
           {t("maybeLater")}
         </Link>
       </header>
@@ -326,7 +339,7 @@ export default function AddLearnerPage() {
               </div>
             )}
             <p className="mt-3.5 text-center text-sm">
-              <Link href="/parent/home" className="font-bold text-muted">
+              <Link href="/parent/home" onClick={abandonDraft} className="font-bold text-muted">
                 {t("back")}
               </Link>
             </p>

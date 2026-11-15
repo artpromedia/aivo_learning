@@ -19,10 +19,13 @@ import { ContributorsStep } from "@mobile/components/onboarding/ContributorsStep
 import { OfficialRecordStep } from "@mobile/components/onboarding/OfficialRecordStep";
 import {
   ONBOARDING_STEPS,
+  clearPendingLearnerCreate,
   clearStoredProgress,
+  loadPendingLearnerCreate,
   loadResumableProgress,
   loadStoredProgress,
   revalidateStoredStep,
+  savePendingLearnerCreate,
   saveStoredProgress,
   stationDotStates,
   stepIndex,
@@ -31,6 +34,7 @@ import {
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
 import { submitLearnerCreate, type PendingLearnerCreate } from "@/lib/api/learner-create-operation";
+import { parsePendingLearnerCreate, serializePendingLearnerCreate } from "@/lib/api/pending-learner-create";
 import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
 import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
@@ -118,6 +122,24 @@ export function Onboarding({
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState(false);
   const pendingLearnerCreateRef = React.useRef<PendingLearnerCreate | null>(null);
+  // A save whose answer was lost is also kept in the persisted onboarding
+  // state, so reopening the app retries it with the same operation key
+  // instead of creating the child a second time. The save waits for this
+  // read, which is why it is a promise and not a flag.
+  const pendingLearnerCreateRestored = React.useRef<Promise<void> | null>(null);
+  React.useEffect(() => {
+    pendingLearnerCreateRestored.current = loadPendingLearnerCreate(secureKeyValueStore, userId).then((raw) => {
+      if (!pendingLearnerCreateRef.current) pendingLearnerCreateRef.current = parsePendingLearnerCreate(raw);
+    });
+    // Mount-only: read once per flow entry, like the progress cursor below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // "Maybe later" abandons the draft; its key must not meet a later child.
+  const abandonAddLearner = () => {
+    pendingLearnerCreateRef.current = null;
+    void clearPendingLearnerCreate(secureKeyValueStore, userId);
+    onCancel();
+  };
   // True while the stored cursor is being read + revalidated against server
   // truth. Nothing user-visible is claimed during this window.
   const [restoring, setRestoring] = React.useState(true);
@@ -221,6 +243,7 @@ export function Onboarding({
     if (!canCreate || busy) return;
     setBusy(true);
     setErr(false);
+    await pendingLearnerCreateRestored.current;
     const { result: res, pending, unappliedCorrections } = await submitLearnerCreate(pendingLearnerCreateRef.current, {
       firstName: name.trim(),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
@@ -229,6 +252,7 @@ export function Onboarding({
       ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
     }, api.createLearner);
     pendingLearnerCreateRef.current = pending;
+    void savePendingLearnerCreate(secureKeyValueStore, userId, pending ? serializePendingLearnerCreate(pending) : null);
     if (res.status === "success" && res.data && unappliedCorrections?.length) {
       setCorrectionNotice(unappliedCorrections.includes("firstName") ? res.data.firstName : name.trim());
     }
@@ -386,7 +410,7 @@ export function Onboarding({
     <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24}>
       <View style={s.top}>
         <AivoWordmark />
-        <Pressable onPress={onCancel} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
+        <Pressable onPress={abandonAddLearner} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <StationBar phase={phase} stages={stationStages} />
       {choice.kind === "pick" || choice.kind === "confirm" ? (

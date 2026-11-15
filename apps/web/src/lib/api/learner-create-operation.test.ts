@@ -236,4 +236,92 @@ describe("submitLearnerCreate", () => {
     expect(calls[1]?.idempotencyKey).not.toBe(calls[0]?.idempotencyKey);
     expect(second).toEqual({ result: success(), pending: null });
   });
+
+  describe("a pending save restored after a reload", () => {
+    const child: CreateLearnerBody = { firstName: "Mila", dateOfBirth: "2020-01-15", grade: "1", zipCode: "90210", country: "US" };
+    const restored: PendingLearnerCreate = { key: "learner-create.restored-key-0001", body: child, restored: true };
+
+    it("the same child retyped replays the stored key and body, so the lost save is adopted, not repeated", async () => {
+      const calls: CreateInput[] = [];
+      const create: Create = async (input) => {
+        calls.push(input);
+        return success("learner-from-first-save");
+      };
+
+      const submitted = await submitLearnerCreate(restored, { ...child }, create);
+
+      expect(calls).toEqual([{ ...child, idempotencyKey: restored.key }]);
+      expect(submitted).toEqual({ result: success("learner-from-first-save"), pending: null });
+    });
+
+    it("the same child with another grade replays the stored body and writes the change as a correction", async () => {
+      const calls: CreateInput[] = [];
+      const create: Create = async (input) => {
+        calls.push(input);
+        return success("learner-from-first-save");
+      };
+      const { update, updates } = recordingUpdate();
+
+      const submitted = await submitLearnerCreate(restored, { ...child, grade: "2" }, create, update);
+
+      expect(calls).toEqual([{ ...child, idempotencyKey: restored.key }]);
+      expect(updates).toEqual([{ id: "learner-from-first-save", input: { gradeLevel: "Grade 2" } }]);
+      expect(submitted.pending).toBeNull();
+    });
+
+    it("another child is a new save with a new key: the stored key is never replayed", async () => {
+      const calls: CreateInput[] = [];
+      const create: Create = async (input) => {
+        calls.push(input);
+        return success("second-child");
+      };
+      const sibling: CreateLearnerBody = { ...child, firstName: "Milo" };
+
+      const submitted = await submitLearnerCreate(restored, sibling, create);
+
+      expect(calls).toHaveLength(1);
+      expect(requestBody(calls[0]!)).toEqual(sibling);
+      expect(calls[0]?.idempotencyKey).not.toBe(restored.key);
+      expect(calls[0]?.idempotencyKey).toMatch(/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/);
+      expect(submitted).toEqual({ result: success("second-child"), pending: null });
+    });
+
+    it("another date of birth is another child too", async () => {
+      const calls: CreateInput[] = [];
+      const create: Create = async (input) => {
+        calls.push(input);
+        return success();
+      };
+
+      await submitLearnerCreate(restored, { ...child, dateOfBirth: "2018-06-04" }, create);
+
+      expect(calls[0]?.idempotencyKey).not.toBe(restored.key);
+    });
+
+    it("still uncertain after the replay: the key stays pending, now as this page's own save", async () => {
+      const create: Create = async () => failure("IDENTITY_UNAVAILABLE");
+
+      const submitted = await submitLearnerCreate(restored, { ...child }, create);
+
+      expect(submitted.pending).toEqual({ key: restored.key, body: child });
+      // From here an edit is a correction to that save, as for any pending save on an open page.
+      const calls: CreateInput[] = [];
+      const { update, updates } = recordingUpdate();
+      await submitLearnerCreate(submitted.pending, { ...child, firstName: "Mila-Rose" }, async (input) => {
+        calls.push(input);
+        return success("learner-from-first-save");
+      }, update);
+      expect(calls).toEqual([{ ...child, idempotencyKey: restored.key }]);
+      expect(updates).toEqual([{ id: "learner-from-first-save", input: { name: "Mila-Rose" } }]);
+    });
+
+    it("another child whose save is uncertain is pending under its own key", async () => {
+      const sibling: CreateLearnerBody = { ...child, firstName: "Milo" };
+      const submitted = await submitLearnerCreate(restored, sibling, async () => failure("NETWORK"));
+
+      expect(submitted.pending?.body).toEqual(sibling);
+      expect(submitted.pending?.key).not.toBe(restored.key);
+      expect(submitted.pending).not.toHaveProperty("restored");
+    });
+  });
 });
