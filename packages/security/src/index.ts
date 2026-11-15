@@ -237,6 +237,7 @@ export * from "./platform-capabilities.js";
 export * from "./operator-provisioning.js";
 export * from "./internal-service-token.js";
 export * from "./timing-safe.js";
+export * from "./api-docs.js";
 export * from "./service-client.js";
 export * from "./pseudonym.js";
 export * from "./receipt-signing.js";

@@ -17,6 +17,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { verifyJWT } from "./index.js";
+import { isApiDocsPath } from "./api-docs.js";
 
 export const ACTIVE_ROLE_HEADER = "x-aivo-active-role";
 export const FORBIDDEN_ROLE_CODE = "FORBIDDEN_ROLE";
@@ -106,8 +107,9 @@ export function registerActiveRoleHook(app: FastifyInstance): void {
       req.method === "OPTIONS" ||
       url === "/" ||
       url.startsWith("/health") ||
-      url.startsWith("/docs") ||
-      url.startsWith("/json")
+      // Only /docs itself and paths under it (X11): a prefix match also
+      // skipped the check for any route merely starting with /docs or /json.
+      isApiDocsPath(url)
     ) {
       return;
     }

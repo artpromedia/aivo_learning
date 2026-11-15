@@ -13,6 +13,7 @@ import {
   FORBIDDEN_ROLE_CODE,
   ACTIVE_ROLE_SPOOFING_EVENT,
   matchesLegacyInternalSecret,
+  isServedApiDocsUrl,
 } from "@aivo/security";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
@@ -46,7 +47,8 @@ export function expectedInternalServiceToken(): string {
  * (Bearer header / access_token cookie) or a matching x-service-token
  * header for trusted internal callers (brain-svc, tutor-svc, etc).
  *
- * Skips healthcheck and swagger paths so probes / docs remain reachable.
+ * Skips healthcheck paths, and /docs only while the docs are served
+ * (isServedApiDocsUrl), so probes / local docs remain reachable.
  * In production INTERNAL_SERVICE_TOKEN must be set; in dev a fallback
  * keeps local hacking unblocked.
  */
@@ -55,13 +57,16 @@ export function registerAuthHook(app: FastifyInstance): void {
 
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     const url = req.url || "";
-    if (
-      req.method === "OPTIONS" ||
-      url === "/" ||
-      url.startsWith("/health") ||
-      url.startsWith("/docs") ||
-      url.startsWith("/json")
-    ) {
+    if (req.method === "OPTIONS" || url === "/" || url.startsWith("/health")) {
+      return;
+    }
+
+    // API docs (X11): exempt only /docs itself and paths under it, and only
+    // while learning-svc actually serves them (development/test, or staging
+    // with LEARNING_SVC_DOCS_ENABLED=1). The old "/docs" / "/json" prefix
+    // bypass let any route starting with either prefix (e.g. /docs-export,
+    // /json-import) skip authentication.
+    if (isServedApiDocsUrl(url, "learning-svc")) {
       return;
     }
 

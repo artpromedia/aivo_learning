@@ -33,6 +33,10 @@
     "./internal-service-token": {
       "types": "./dist/internal-service-token.d.ts",
       "import": "./dist/internal-service-token.js"
+    },
+    "./api-docs": {
+      "types": "./dist/api-docs.d.ts",
+      "import": "./dist/api-docs.js"
     }
   },
   "scripts": {
