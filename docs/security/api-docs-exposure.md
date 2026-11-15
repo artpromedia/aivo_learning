@@ -5,12 +5,12 @@ route map is reconnaissance material, so whether it is served over HTTP depends
 on the environment. The rule is the same for the Node (Fastify) and the Python
 (FastAPI) services.
 
-| Environment (`NODE_ENV`, or `ENV`) | `/docs` served? |
-| --- | --- |
-| `development` or `test` | Yes, with no setting. |
-| `staging` | No, unless `<SERVICE>_DOCS_ENABLED=1` is set on that service. |
-| `production` (under either name) | Never. Setting `<SERVICE>_DOCS_ENABLED=1` makes the service refuse to boot, so the setting cannot look as if it worked. |
-| Unset, empty or an unknown name (`prod`, `qa`, ...) | No, unless `<SERVICE>_DOCS_ENABLED=1`: an environment that does not say what it is fails closed, like staging. |
+| Environment (`NODE_ENV`, or `ENV`)                  | `/docs` served?                                                                                                         |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `development` or `test`                             | Yes, with no setting.                                                                                                   |
+| `staging`                                           | No, unless `<SERVICE>_DOCS_ENABLED=1` is set on that service.                                                           |
+| `production` (under either name)                    | Never. Setting `<SERVICE>_DOCS_ENABLED=1` makes the service refuse to boot, so the setting cannot look as if it worked. |
+| Unset, empty or an unknown name (`prod`, `qa`, ...) | No, unless `<SERVICE>_DOCS_ENABLED=1`: an environment that does not say what it is fails closed, like staging.          |
 
 `NODE_ENV` and `ENV` are both read and the stricter answer wins: a pod that says
 `production` under either name is production. Only `NODE_ENV` exactly
@@ -21,11 +21,11 @@ on the environment. The rule is the same for the Node (Fastify) and the Python
 `<SERVICE>` is the service directory name upper-cased, with every run of
 non-alphanumeric characters as `_`:
 
-| Service | Variable |
-| --- | --- |
-| `admin-svc` | `ADMIN_SVC_DOCS_ENABLED` |
-| `tutor-svc` | `TUTOR_SVC_DOCS_ENABLED` |
-| `ai-svc` | `AI_SVC_DOCS_ENABLED` |
+| Service             | Variable                         |
+| ------------------- | -------------------------------- |
+| `admin-svc`         | `ADMIN_SVC_DOCS_ENABLED`         |
+| `tutor-svc`         | `TUTOR_SVC_DOCS_ENABLED`         |
+| `ai-svc`            | `AI_SVC_DOCS_ENABLED`            |
 | `model-serving-svc` | `MODEL_SERVING_SVC_DOCS_ENABLED` |
 
 Only the exact value `1` opts in; `true`, `yes` or `on` do not.
