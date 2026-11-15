@@ -155,3 +155,18 @@ test("requiredVia follows needs transitively and reports a job no required conte
   assert.equal(requiredVia("ci.yml", jobs, "lonely"), "not required");
   assert.equal(requiredVia("mobile.yml", { validate: {} }, "validate"), "validate");
 });
+
+// Owner-accepted default (2026-11-15, "CI jobs with no required check"):
+// model-plane-network-policy and coverage-matrix block a merge through the
+// required verify context; infra-integration stays advisory.
+test("verify needs model-plane-network-policy and coverage-matrix; infra-integration stays advisory", () => {
+  const jobs = loadWorkflow("ci.yml").jobs;
+  for (const leg of ["model-plane-network-policy", "coverage-matrix"]) {
+    assert.ok(jobs.verify.needs.includes(leg), `verify must need ${leg}`);
+    assert.equal(jobs[leg].if, undefined, `${leg} runs without a job condition, so verify never sees it skipped by design`);
+    assert.equal(jobs[leg]["continue-on-error"], undefined, `${leg} may not tolerate failure`);
+    assert.equal(requiredVia("ci.yml", jobs, leg), "verify");
+  }
+  assert.equal(requiredVia("ci.yml", jobs, "infra-integration"), "not required");
+  assert.match(String(jobs.verify.if), /always\(\)/, "verify judges every leg's result, including skipped and cancelled");
+});

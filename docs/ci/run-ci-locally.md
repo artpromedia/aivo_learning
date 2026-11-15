@@ -238,19 +238,20 @@ Recorded 2026-11-15 (item S23).
 | admin-svc render gate self-test | ci.yml | verify-static | admin-svc render gate self-test | verify |
 | guardrail-flag render gate | ci.yml | verify-static | ai-svc / tutor-svc guardrail-flag render gate | verify |
 | guardrail-flag render gate self-test | ci.yml | verify-static | guardrail-flag render gate self-test | verify |
-| `pnpm ci:k8s-validate` (renders the staging values, e.g. the `LOG_LEVEL` change) | ci.yml | model-plane-network-policy | Kubernetes deploy-target render + kubeconform (incl. model plane + gateway) | not required |
+| `pnpm ci:k8s-validate` (renders the staging values, e.g. the `LOG_LEVEL` change) | ci.yml | model-plane-network-policy | Kubernetes deploy-target render + kubeconform (incl. model plane + gateway) | verify |
 | actionlint on every workflow, the staging fixture workflow included (added for S23) | ci.yml | verify-static | actionlint (every workflow, pinned) | verify |
-| `pnpm --filter @aivo/learning-svc coverage:matrix --check` | ci.yml | coverage-matrix | Re-measure the 14×K-12 coverage matrix against the committed baseline | not required |
+| `pnpm --filter @aivo/learning-svc coverage:matrix --check` | ci.yml | coverage-matrix | Re-measure the 14×K-12 coverage matrix against the committed baseline | verify |
 | whole-app web typecheck at an 8 GB heap (`turbo typecheck`, `NODE_OPTIONS=--max-old-space-size=8192`) | ci.yml | verify-static | Typecheck (incl. the frozen contract schemas) | verify |
 | full Metro export (`expo export --platform all`) | mobile.yml | validate | Bundle check (Metro export — proves the OTA payload builds) | validate |
 | pgBackRest restore suites (`pnpm backup:restore:test`, `AIVO_REQUIRE_RESTORE_DRILL_TESTS=1`) | ci.yml | release-gate | Backup restore-drill gates (C08 — safety, manifest pin, real restore incl. pgBackRest) | release-gate |
 <!-- ci-check-map:end -->
 
-Three of these run on every PR but block nothing: infra-integration,
-model-plane-network-policy (`ci:k8s-validate`) and coverage-matrix are not
-required contexts and no required job needs them, so a red run there does not
-stop a merge. Making them required is an open choice for the CI owner (add
-each to `verify`'s `needs`, or to the required contexts).
+model-plane-network-policy (`ci:k8s-validate`) and coverage-matrix are in
+`verify`'s `needs`, so a red run there fails the required `verify` context
+(the owner accepted this default on 2026-11-15, after both passed in main CI
+run 43711721296). infra-integration still runs on every PR but blocks
+nothing: it is not a required context and no required job needs it, by
+the same decision.
 
 ## Runner memory budget
 
