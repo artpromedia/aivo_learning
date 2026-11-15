@@ -147,10 +147,13 @@ export function normalizeTutorSubscriptionStatus(
  * - `grace_period` grants strictly BEFORE `graceEndsAt`; at and after it the
  *   row no longer grants, even while it still reads `grace_period` because
  *   the daily `billing.addon-grace-expiry` job has not run yet.
- * - `grace_period` with a NULL / missing `graceEndsAt` is a legacy row
- *   written before every writer stamped an end date: it keeps the pre-expiry
- *   reading (grants) and the expiry job does not touch it. Every current
- *   writer stamps an end, so new grace rows always expire.
+ * - `grace_period` with a NULL / missing `graceEndsAt` grants, and the
+ *   expiry job does not touch it. Migration 0412_tutor_addon_grace_provision
+ *   gave every such legacy row (and every grace row whose end had already
+ *   passed) seven days from the moment it ran, so none remains after it.
+ *   No current writer creates one (billing-svc webhooks, reconciliation and
+ *   test-mode seed route, tutor-svc store all stamp `now + 7 days`); only a
+ *   hand edit could, and such a row would keep granting.
  * - `grace_period` with an end that is present but unreadable (an invalid
  *   date) fails closed: it does not grant.
  * - `canceled`, `expired` and `inactive` never grant.
