@@ -16,6 +16,8 @@ import type { CompositeResult, SagaContext } from "@/server/services/assessment/
 
 export async function requireParentSagaContext(
   learnerId: string,
+  /** The request's correlation id (core/http guard), carried into the saga's diagnostic line. */
+  correlationId?: string,
 ): Promise<{ ctx: SagaContext; actor: Actor } | NextResponse> {
   const auth = await authorize("brain:write");
   if (auth instanceof NextResponse) return auth;
@@ -39,7 +41,7 @@ export async function requireParentSagaContext(
   if (!token) {
     return fail("TOKEN_UNAVAILABLE", "Could not establish your identity with the platform services.", 503);
   }
-  return { ctx: { familyBase, assessmentBase, token }, actor: auth.actor };
+  return { ctx: { familyBase, assessmentBase, token, ...(correlationId ? { correlationId } : {}) }, actor: auth.actor };
 }
 
 /** Honest composite → HTTP: 200 when complete, 207 when a leg failed (partial). */

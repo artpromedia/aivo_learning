@@ -22,10 +22,13 @@
  *
  * Every partial composite also writes ONE structured server log line
  * (`baseline_contributors.leg_failed`, see `reportPartial`). The composite is
- * otherwise visible only in the 207 body sent to the browser, and the audit
- * row keeps just `partial` and `failedLeg`, so without the line a reported
- * "one step didn't finish" could not be traced to a requirements read, a
- * requirements write or an invitation refusal after the fact.
+ * otherwise visible only in the 207 body sent to the browser, so without the
+ * line a reported "one step didn't finish" could not be traced to a
+ * requirements read, a requirements write or an invitation refusal after the
+ * fact. The line carries the BFF's correlation id (the `x-correlation-id` the
+ * response carries), and so does the route's audit row, which also names
+ * each leg's outcome (`compositeAuditDetails`), so a support ticket quoting
+ * the response header finds both (C7).
  */
 import { logEvent } from "../../core/observability";
 
@@ -46,6 +49,8 @@ export interface SagaContext {
   assessmentBase: string;
   /** The parent's Bearer token (session access token or BFF-minted stand-in). */
   token: string;
+  /** The BFF request's correlation id (core/http guard), joined to the diagnostic line. */
+  correlationId?: string;
 }
 
 export interface LegOutcome {
@@ -336,7 +341,7 @@ const BFF_FAILURE_STEPS: ReadonlySet<string> = new Set([
  * token, URLs, and the upstream's free-text error. The result is returned
  * untouched, and a logging failure never changes it.
  */
-function reportPartial(operation: ContributorOperation, result: CompositeResult): CompositeResult {
+function reportPartial(operation: ContributorOperation, result: CompositeResult, ctx: SagaContext): CompositeResult {
   if (!result.partial) return result;
   try {
     const leg = result.failedLeg ? result[result.failedLeg] : null;
@@ -352,11 +357,63 @@ function reportPartial(operation: ContributorOperation, result: CompositeResult)
       code: loggableToken(leg?.code, 80),
       retryable: typeof result.retryable === "boolean" ? result.retryable : null,
       requestId: known?.requestId ?? null,
+      correlationId: loggableToken(ctx.correlationId, 64),
     });
   } catch {
     /* diagnostics are best-effort; the composite is returned regardless */
   }
   return result;
+}
+
+/** One leg of the audit row: its outcome in machine tokens only. */
+export interface LegAuditSummary {
+  ok: boolean;
+  status: number | null;
+  /** The upstream call that failed, in the BFF's fixed vocabulary (failed legs only). */
+  step: string | null;
+  code: string | null;
+  retryable: boolean | null;
+  /** The upstream's `x-request-id` (failed legs only). */
+  requestId: string | null;
+}
+
+function legAuditSummary(leg: LegOutcome | null): LegAuditSummary | null {
+  if (!leg) return null;
+  const known = legDiagnostics.get(leg);
+  const authored = typeof leg.error === "string" && BFF_FAILURE_STEPS.has(leg.error) ? leg.error : null;
+  return {
+    ok: leg.ok === true,
+    status: typeof leg.status === "number" ? leg.status : null,
+    step: leg.ok ? null : (known?.step ?? authored),
+    code: loggableToken(leg.code, 80),
+    retryable: typeof leg.retryable === "boolean" ? leg.retryable : null,
+    requestId: known?.requestId ?? null,
+  };
+}
+
+/**
+ * The `details` of a baseline-contributor audit row (C7): `partial` and
+ * `failedLeg` as before, plus the composite's retry classification, each
+ * leg's outcome (`null` when the saga never reached that leg) and the BFF
+ * correlation id, so the row joins to the response header and the
+ * `baseline_contributors.leg_failed` line.
+ *
+ * The same PII rule as that line: statuses, fixed step names, machine codes
+ * and ids only. No learner or user ids (the row's own subject columns carry
+ * the learner), no email, no token, no URL, no upstream free text, and none
+ * of a leg's row details (invitation id, member user id, due date).
+ */
+export function compositeAuditDetails(result: CompositeResult, correlationId?: string): Record<string, unknown> {
+  return {
+    partial: result.partial,
+    failedLeg: result.failedLeg ?? null,
+    retryable: typeof result.retryable === "boolean" ? result.retryable : null,
+    legs: {
+      invitation: legAuditSummary(result.invitation),
+      requirement: legAuditSummary(result.requirement),
+    },
+    correlationId: loggableToken(correlationId, 64),
+  };
 }
 
 // ─────────────────────────────────────────────────────────────────── sagas ──
@@ -380,7 +437,7 @@ export async function inviteAndRequire(
   ctx: SagaContext,
   input: InviteAndRequireInput,
 ): Promise<CompositeResult> {
-  return reportPartial("invite", await inviteAndRequireSaga(ctx, input));
+  return reportPartial("invite", await inviteAndRequireSaga(ctx, input), ctx);
 }
 
 async function inviteAndRequireSaga(
@@ -464,7 +521,7 @@ export async function patchRequirement(
   ctx: SagaContext,
   input: Parameters<typeof patchRequirementSaga>[1],
 ): Promise<CompositeResult> {
-  return reportPartial("update", await patchRequirementSaga(ctx, input));
+  return reportPartial("update", await patchRequirementSaga(ctx, input), ctx);
 }
 
 async function patchRequirementSaga(
@@ -544,7 +601,7 @@ export async function remindContributor(
   ctx: SagaContext,
   input: Parameters<typeof remindContributorSaga>[1],
 ): Promise<CompositeResult> {
-  return reportPartial("remind", await remindContributorSaga(ctx, input));
+  return reportPartial("remind", await remindContributorSaga(ctx, input), ctx);
 }
 
 async function remindContributorSaga(
@@ -595,7 +652,7 @@ export async function replaceContributor(
   ctx: SagaContext,
   input: Parameters<typeof replaceContributorSaga>[1],
 ): Promise<CompositeResult> {
-  return reportPartial("replace", await replaceContributorSaga(ctx, input));
+  return reportPartial("replace", await replaceContributorSaga(ctx, input), ctx);
 }
 
 async function replaceContributorSaga(

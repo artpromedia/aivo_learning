@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { guard } from "@/server/core/http";
 import { appendAudit } from "@/server/core/audit";
 import { getDb } from "@/server/db/client";
-import { remindContributor } from "@/server/services/assessment/baselineContributors";
+import { compositeAuditDetails, remindContributor } from "@/server/services/assessment/baselineContributors";
 import { requireParentSagaContext, compositeResponse, clientIdempotencyKey } from "../../shared";
 
 export const runtime = "nodejs";
@@ -20,9 +20,9 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ learnerId: string; requirementId: string }> },
 ) {
-  return guard(async () => {
+  return guard(async ({ correlationId }) => {
     const { learnerId, requirementId } = await params;
-    const setup = await requireParentSagaContext(learnerId);
+    const setup = await requireParentSagaContext(learnerId, correlationId);
     if (setup instanceof NextResponse) return setup;
 
     const result = await remindContributor(setup.ctx, {
@@ -39,7 +39,7 @@ export async function POST(
         action: "baseline_contributor_reminded",
         resource: `baseline-contributors/${learnerId}/${requirementId}`,
         subjectId: learnerId,
-        details: { partial: result.partial, failedLeg: result.failedLeg ?? null },
+        details: compositeAuditDetails(result, correlationId),
       });
     } catch {
       /* audit is best-effort; the composite result is returned regardless */
