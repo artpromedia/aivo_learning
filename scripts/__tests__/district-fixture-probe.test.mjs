@@ -28,7 +28,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -90,7 +90,10 @@ async function fixtureStack(mode = "ok") {
       }
       if (req.url === "/api/auth/verify-mfa" && req.method === "POST") {
         seen.verifies++;
-        if (body.mfaToken !== "mfa-challenge" || body.code !== totp(SECRET, NOW)) return json(401, { error: "Invalid code" });
+        // The fixed test clock, or (for the CLI, which runs on the real
+        // clock) the current or previous 30 s step, as identity-svc allows.
+        const accepted = [totp(SECRET, NOW), totp(SECRET, Date.now()), totp(SECRET, Date.now() - 30_000)];
+        if (body.mfaToken !== "mfa-challenge" || !accepted.includes(body.code)) return json(401, { error: "Invalid code" });
         const role = mode === "wrongRole" ? "SCHOOL_ADMIN" : "DISTRICT_ADMIN";
         const tenantId = mode === "wrongTenant" ? "00000000-0000-4000-8000-000000000000" : TENANT;
         return json(200, { accessToken: ACCESS, user: { id: "u1", role, tenantId } }, {
@@ -248,6 +251,46 @@ describe("district-staging-probe: run-time district-admin bearer", () => {
     assert.equal(res.status, 1, res.stderr);
     assert.match(res.stderr, /FAIL district-staging-probe: not provisioned: PLATFORM_GATE_DISTRICT_EMAIL, PLATFORM_GATE_DISTRICT_TOTP_SECRET, STAGING_DISTRICT_TENANT_ID/);
     assertNoSecrets(res.stdout + res.stderr);
+  });
+
+  // The CLI end to end, as the workflow runs it: main() must hand the mask
+  // hook to the mint under GitHub Actions and load the contract build by
+  // path. Run from a copy of the probe beside a stub admin-contracts build so
+  // the test needs no package build.
+  test("the CLI under Actions masks the minted bearer before any other output and prints it nowhere else", async () => {
+    const stack = await fixtureStack();
+    const tree = mkdtempSync(join(tmpdir(), "district-probe-cli-"));
+    try {
+      const smoke = join(tree, "scripts", "smoke");
+      const dist = join(tree, "packages", "admin-contracts", "dist");
+      spawnSync("mkdir", ["-p", smoke, dist]);
+      for (const f of ["district-staging-probe.mjs", "platform-login-gate.mjs"]) {
+        writeFileSync(join(smoke, f), readFileSync(join(ROOT, "scripts", "smoke", f)));
+      }
+      writeFileSync(join(dist, "index.js"), "export function validateDistrictOverview() { return { ok: true, mismatches: [] }; }\n");
+      const res = await new Promise((resolveRun) => {
+        const child = spawn(process.execPath, [join(smoke, "district-staging-probe.mjs")], {
+          env: { PATH: process.env.PATH, GITHUB_ACTIONS: "true", PROBE_BASE_URL: stack.base, PROBE_IDENTITY_BASE_URL: stack.base, ...ENV },
+        });
+        let stdout = "";
+        let stderr = "";
+        child.stdout.on("data", (c) => (stdout += c));
+        child.stderr.on("data", (c) => (stderr += c));
+        child.on("close", (status) => resolveRun({ status, stdout, stderr }));
+      });
+      assert.equal(res.status, 0, res.stderr);
+      const lines = res.stdout.split("\n").filter(Boolean);
+      assert.equal(lines[0], `::add-mask::${ACCESS}`, "the bearer is masked before any other output");
+      assert.ok(lines.includes(`::add-mask::${REFRESH}`), "the refresh cookie is masked too");
+      assert.match(lines.at(-1), /^PASS district-staging-probe: 200 contract-valid overview/);
+      const unmasked = (res.stdout + res.stderr).split("\n").filter((l) => !l.startsWith("::add-mask::"));
+      assertNoSecrets(unmasked.join("\n"));
+      assert.deepEqual(stack.seen.overviewAuth, [`Bearer ${ACCESS}`]);
+      assert.deepEqual(stack.seen.logouts, [`refreshToken=${REFRESH}`]);
+    } finally {
+      rmSync(tree, { recursive: true, force: true });
+      await stack.close();
+    }
   });
 
   test("the contract import names the admin-contracts build by path (scripts/ is not a workspace package)", () => {
