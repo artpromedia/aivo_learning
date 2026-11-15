@@ -229,11 +229,11 @@ function gatherSourceFiles() {
 // Heuristics.
 // ---------------------------------------------------------------------------
 
-function classify(text) {
+function classify(text, file) {
   const hasFastifyRoute = /\bapp\.(get|post|put|patch|delete|head|options|all)\s*[<(]/.test(text);
   // Every export form (scripts/release/next-route-handlers.mjs), not only
-  // `export async function`.
-  const nextMethods = nextRouteHandlerMethods(text);
+  // `export async function`; with an absolute path, `export * from` too.
+  const nextMethods = nextRouteHandlerMethods(text, file && path.isAbsolute(file) ? { filePath: file } : {});
   const hasNextRoute = nextMethods.length > 0;
   const hasFastifyMutate = /\bapp\.(post|put|patch|delete)\s*[<(]/.test(text);
   const hasNextMutate = nextMethods.some((m) => /^(POST|PUT|PATCH|DELETE)$/.test(m));
@@ -681,8 +681,27 @@ function nextHandlerBlock(slice) {
   return slice;
 }
 
-/** Mutating handler bodies in the file, each once: { openIdx, handlerSrc }. */
-function mutatingHandlerBodies(text) {
+/**
+ * Next handlers whose body lives in ANOTHER module (`export { POST } from
+ * "./impl"`, `export * from "@/lib/x"`): { exportIdx, handlerSrc }. Their
+ * findings are reported at the route file's export line.
+ */
+function externalNextBodies(text, file, methodRe) {
+  if (!file || !path.isAbsolute(file)) return [];
+  const out = [];
+  for (const h of findNextRouteHandlers(text, { filePath: file })) {
+    if (!h.sourceFile || !methodRe.test(h.method) || !h.handlerSlice) continue;
+    out.push({ exportIdx: h.index, handlerSrc: nextHandlerBlock(h.handlerSlice) });
+  }
+  return out;
+}
+
+/**
+ * Mutating handler bodies in the file, each once: { openIdx, handlerSrc } for
+ * a body in this file, { exportIdx, handlerSrc, external: true } for a Next
+ * handler re-exported from another module.
+ */
+function mutatingHandlerBodies(text, file) {
   const bodies = [];
   const seen = new Set();
   HANDLER_BODY_OPEN_RE.lastIndex = 0;
@@ -703,6 +722,7 @@ function mutatingHandlerBodies(text) {
     seen.add(at);
     bodies.push({ openIdx: at - 1, handlerSrc: src });
   }
+  for (const b of externalNextBodies(text, file, /^(POST|PUT|PATCH|DELETE)$/)) bodies.push({ ...b, external: true });
   return bodies;
 }
 
@@ -738,9 +758,12 @@ function scanMutatingFakeSuccess(file, text, findings, klass) {
   // Structural exemption (not whole-file): an env-gated test seam's handlers do
   // not exist in a deploy, so their `{ ok: true }` fixtures are not prod stubs.
   if (isEnvGatedTestSeam(text)) return;
+  const bodies = mutatingHandlerBodies(text, file);
+  // A re-exported handler's body lives in another module: prefilter on it too.
+  const scanned = [text, ...bodies.filter((b) => b.external).map((b) => b.handlerSrc)].join("\n");
   if (
     !/\{\s*(?:ok|success)\s*:\s*true|status\s*:\s*['"](?:queued|dev_mode|pending|accepted|scheduled)['"]|id\s*:\s*Date\.now\b/.test(
-      text,
+      scanned,
     )
   ) return;
 
@@ -752,15 +775,19 @@ function scanMutatingFakeSuccess(file, text, findings, klass) {
   const fileGuardedForDevMode = fileHasProductionEmailGuard(text);
 
   const lines = text.split("\n");
-  for (const { openIdx, handlerSrc } of mutatingHandlerBodies(text)) {
+  for (const { openIdx, exportIdx, external, handlerSrc } of bodies) {
     const reGlobal = new RegExp(FAKE_SUCCESS_LITERAL_RE.source, "g");
     let rm;
     while ((rm = reGlobal.exec(handlerSrc)) !== null) {
       const matchAt = rm.index;
       const before = handlerSrc.slice(0, matchAt);
       if (hasPersistenceCall(before)) continue;
-      const absLine = lineNoFor(text, openIdx + 1 + matchAt);
-      const lineText = lines[absLine - 1] || "";
+      // A re-exported body is reported at this file's export line, with the
+      // matched line of the module it comes from as evidence.
+      const absLine = external ? lineNoFor(text, exportIdx) : lineNoFor(text, openIdx + 1 + matchAt);
+      const lineText = external
+        ? handlerSrc.split("\n")[lineNoFor(handlerSrc, matchAt) - 1] || ""
+        : lines[absLine - 1] || "";
       if (isCommentLine(lineText)) continue;
 
       // Recognize the per-handler prod guard: when the same handler scope
@@ -837,7 +864,7 @@ function scanStubMarkers(file, text, findings) {
 // match only `export async function GET`).
 const READ_HANDLER_OPEN_RE = /\bapp\.get\s*[<(][^{]*\{/g;
 
-function readHandlerBodies(text) {
+function readHandlerBodies(text, file) {
   const bodies = [];
   READ_HANDLER_OPEN_RE.lastIndex = 0;
   let handlerMatch;
@@ -854,16 +881,20 @@ function readHandlerBodies(text) {
     const at = text.indexOf(src);
     bodies.push({ openIdx: (at === -1 ? h.index : at) - 1, handlerSrc: src });
   }
+  for (const b of externalNextBodies(text, file, /^GET$/)) bodies.push({ ...b, external: true });
   return bodies;
 }
 
 function scanEmptyReadHandlers(file, text, findings, klass) {
   if (!klass.hasRoutes) return;
   if (isEnvGatedTestSeam(text)) return;
+  const bodies = readHandlerBodies(text, file);
+  // A re-exported handler's body lives in another module: prefilter on it too.
+  const scanned = [text, ...bodies.filter((b) => b.external).map((b) => b.handlerSrc)].join("\n");
   // (`\b` after `]` / `}` never matches before `;`: only `null` used to pass.)
-  if (!/return\s+(?:\[\s*\]|\{\s*\}|null\b)/.test(text)) return;
+  if (!/return\s+(?:\[\s*\]|\{\s*\}|null\b)/.test(scanned)) return;
   const lines = text.split("\n");
-  for (const { openIdx, handlerSrc } of readHandlerBodies(text)) {
+  for (const { openIdx, exportIdx, external, handlerSrc } of bodies) {
     const stripped = handlerSrc
       .replace(/\/\/[^\n]*/g, "")
       .replace(/\/\*[\s\S]*?\*\//g, "")
@@ -877,8 +908,8 @@ function scanEmptyReadHandlers(file, text, findings, klass) {
     const m = stripped.match(/return\s+(\[\s*\]|\{\s*\}|null)\s*;?\s*$/);
     if (!m) continue;
     if (stmts > 3) continue;
-    const absLine = lineNoFor(text, openIdx + 1 + (handlerSrc.length - 1));
-    const lineText = lines[absLine - 1] || "";
+    const absLine = external ? lineNoFor(text, exportIdx) : lineNoFor(text, openIdx + 1 + (handlerSrc.length - 1));
+    const lineText = external ? `${m[0].trim()}` : lines[absLine - 1] || "";
     findings.push({
       severity: "P1",
       file: relativize(file),
@@ -1026,7 +1057,7 @@ function dedupeAndSort(arr) {
 function scanFile(file) {
   const text = readFile(file);
   if (!text) return;
-  const klass = classify(text);
+  const klass = classify(text, file);
   scanModuleStores(file, text, findings);
   scanStoreModules(file, text, findings);
   scanMutatingFakeSuccess(file, text, findings, klass);
@@ -1046,7 +1077,7 @@ function scanFile(file) {
  */
 export function scanText(file, text) {
   const out = [];
-  const klass = classify(text);
+  const klass = classify(text, file);
   scanModuleStores(file, text, out);
   scanStoreModules(file, text, out);
   scanMutatingFakeSuccess(file, text, out, klass);

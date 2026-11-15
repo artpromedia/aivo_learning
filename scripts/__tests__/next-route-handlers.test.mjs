@@ -94,6 +94,18 @@ test("export * from a route module re-exports its methods", () => {
   assert.match(hs[0].handlerSlice, /audited\(\)/);
 });
 
+test("a module re-export through the Next `@/` alias is followed to <app>/src", () => {
+  const files = { "/repo/apps/web/src/lib/impl.ts": "export function POST() { return audited(); }\n" };
+  const hs = findNextRouteHandlers(`export { POST } from "@/lib/impl";\nexport { GET } from "some-package";\n`, {
+    filePath: "/repo/apps/web/src/app/api/x/route.ts",
+    readFile: (f) => files[f] ?? null,
+  });
+  const by = Object.fromEntries(hs.map((h) => [h.method, h]));
+  assert.match(by.POST.handlerSlice, /audited\(\)/);
+  assert.equal(by.POST.sourceFile, "/repo/apps/web/src/lib/impl.ts");
+  assert.equal(by.GET.handlerSlice, "", "a package specifier is not followed (fails closed)");
+});
+
 function routeFiles() {
   const out = [];
   const walk = (dir) => {
@@ -225,6 +237,23 @@ test("check-persistence-stubs reads non-async and const handlers (fake success, 
       1,
       `${file}: ${JSON.stringify(findings)}`,
     );
+  }
+});
+
+test("check-persistence-stubs reads handlers re-exported from another module (relative, @/ alias, export *)", () => {
+  const IMPL = `export function POST(req: Request) {\n  void req;\n  return { ok: true };\n}\nexport function GET(req: Request) {\n  const q = new URL(req.url);\n  void q;\n  return [];\n}\n`;
+  const findings = runInScratchRoot("check-persistence-stubs.mjs", {
+    "apps/web/src/lib/probe-impl.ts": IMPL,
+    "apps/web/src/app/api/probe-alias-mod/route.ts": `export { POST, GET } from "@/lib/probe-impl";\n`,
+    "apps/web/src/app/api/probe-rel-mod/route.ts": `export { POST, GET } from "../../../lib/probe-impl";\n`,
+    "apps/web/src/app/api/probe-star/route.ts": `export * from "@/lib/probe-impl";\n`,
+  });
+  for (const dir of ["probe-alias-mod", "probe-rel-mod", "probe-star"]) {
+    const file = `apps/web/src/app/api/${dir}/route.ts`;
+    const mine = findings.filter((f) => f.file === file);
+    assert.equal(mine.filter((f) => /fake-success/.test(f.message)).length, 1, `${file}: ${JSON.stringify(findings)}`);
+    assert.equal(mine.filter((f) => /returns empty literal/.test(f.message)).length, 1, `${file}: ${JSON.stringify(findings)}`);
+    assert.ok(mine.every((f) => f.line === 1), "reported at the route file's export line");
   }
 });
 

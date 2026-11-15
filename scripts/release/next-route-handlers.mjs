@@ -200,10 +200,28 @@ function localDefinitionSpan(text, name, seen = new Set()) {
   return null;
 }
 
-/** Resolve a relative module specifier to a file next to `fromFile`. */
+/** Where `@/` points for `fromFile`: its nearest ancestor directory named `src`. */
+function aliasRoot(fromFile) {
+  let dir = path.dirname(fromFile);
+  for (;;) {
+    if (path.basename(dir) === "src") return dir;
+    const up = path.dirname(dir);
+    if (up === dir) return null;
+    dir = up;
+  }
+}
+
+/** Resolve a relative (or Next `@/`-aliased) module specifier from `fromFile`. */
 function resolveModule(fromFile, spec, readFile) {
-  if (!fromFile || !spec.startsWith(".")) return null;
-  const base = path.resolve(path.dirname(fromFile), spec);
+  if (!fromFile) return null;
+  let base;
+  if (spec.startsWith(".")) base = path.resolve(path.dirname(fromFile), spec);
+  else if (spec.startsWith("@/")) {
+    // The Next apps' tsconfig maps `@/*` to `./src/*`.
+    const root = aliasRoot(fromFile);
+    if (!root) return null;
+    base = path.join(root, spec.slice(2));
+  } else return null; // package specifiers are not followed (empty body: fails closed)
   const candidates = [
     base,
     `${base}.ts`,
