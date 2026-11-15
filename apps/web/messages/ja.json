@@ -7181,7 +7181,7 @@
         "therapy": "療法"
       },
       "title": "セッション",
-      "upcomingTitle": "今後のセッション"
+      "pastTitle": "過去のセッション"
     },
     "settings": {
       "accessibility": {

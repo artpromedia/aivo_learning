@@ -7181,7 +7181,7 @@
         "therapy": "علاج"
       },
       "title": "الجلسات",
-      "upcomingTitle": "الجلسات القادمة"
+      "pastTitle": "الجلسات السابقة"
     },
     "settings": {
       "accessibility": {

@@ -7037,7 +7037,7 @@
         "therapy": "치료"
       },
       "title": "세션",
-      "upcomingTitle": "예정된 세션"
+      "pastTitle": "지난 세션"
     },
     "settings": {
       "accessibility": {

@@ -7181,7 +7181,7 @@
         "therapy": "Terapia"
       },
       "title": "Sessões",
-      "upcomingTitle": "Próximas sessões"
+      "pastTitle": "Sessões anteriores"
     },
     "settings": {
       "accessibility": {
