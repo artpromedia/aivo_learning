@@ -416,3 +416,33 @@ def test_delete_endpoint_requires_scope(dsar_client):
         headers={"x-internal-key": INTERNAL_KEY},
     )
     assert res.status_code == 400
+
+
+def test_verify_sha256_compares_encoded_bytes_in_constant_time(monkeypatch):
+    """Round-one follow-up: the digest compare runs on encoded bytes.
+
+    hmac.compare_digest on two str values raises TypeError when either holds
+    a non-ASCII character, so a corrupted or tampered ``sha256`` metadata
+    value crashed the read instead of failing integrity verification.
+    """
+    import hashlib
+    import hmac as hmac_mod
+
+    from ai_svc.speech_buddy import s3_transcript_store as mod
+
+    body = b'{"tenant_id":"tenant-A"}'
+    good = hashlib.sha256(body).hexdigest()
+    seen: list[tuple[type, type]] = []
+    real = hmac_mod.compare_digest
+
+    def spy(a, b):
+        seen.append((type(a), type(b)))
+        return real(a, b)
+
+    monkeypatch.setattr(mod.hmac, "compare_digest", spy)
+    assert S3TranscriptStore._verify_sha256("k", body, good) == good
+    assert seen == [(bytes, bytes)], "the compare is constant-time over bytes"
+
+    for recorded in ("é" * 64, good[:-1] + "é", "\udcff" + good[1:], good.upper(), "", None):
+        with pytest.raises(TranscriptIntegrityError, match="SHA-256"):
+            S3TranscriptStore._verify_sha256("k", body, recorded)
