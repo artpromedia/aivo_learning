@@ -132,13 +132,22 @@ jobs:
           verdict=0
           # main's journal, and main's listing of the migration files (blob
           # shas): a same-tag entry whose SQL differs from main's is refused
-          # like an entry main lacks.
+          # like an entry main lacks. The listing comes from the git trees
+          # API (the directory's tree sha from its parent's contents listing,
+          # then that tree, not recursive): the contents API stops at 1,000
+          # entries per directory without saying so, the trees API lists up
+          # to 100,000 and marks a truncated listing, which the check refuses.
+          migrations_parent="${MIGRATIONS_DIR%/*}"
+          migrations_name="${MIGRATIONS_DIR##*/}"
           if gh api -H "Accept: application/vnd.github.raw" "repos/${GITHUB_REPOSITORY}/contents/${JOURNAL}?ref=${MAIN_REF}" > "${main_journal}" \
-            && gh api "repos/${GITHUB_REPOSITORY}/contents/${MIGRATIONS_DIR}?ref=${MAIN_REF}" > "${main_files}"; then
+            && migrations_tree="$(gh api "repos/${GITHUB_REPOSITORY}/contents/${migrations_parent}?ref=${MAIN_REF}" \
+                 --jq ".[] | select(.type == \"dir\" and .name == \"${migrations_name}\") | .sha")" \
+            && [ -n "${migrations_tree}" ] \
+            && gh api "repos/${GITHUB_REPOSITORY}/git/trees/${migrations_tree}" > "${main_files}"; then
             node scripts/ci/check-journal-on-main.mjs --journal "${JOURNAL}" --main-journal "${main_journal}" \
               --main-files "${main_files}" --migrations-dir "${MIGRATIONS_DIR}" || verdict=$?
           else
-            echo "could not read ${JOURNAL} at ${MAIN_REF}"
+            echo "could not read ${JOURNAL} or the ${MIGRATIONS_DIR} tree at ${MAIN_REF}"
             verdict=2
           fi
           case "${verdict}" in

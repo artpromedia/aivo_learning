@@ -17,13 +17,16 @@
  * An entry with the same tag but a different idx or `when` is reported too:
  * the migrator orders and records by them, so it is not the entry main has.
  * So is an entry whose `<tag>.sql` differs from main's file of that name
- * (compared by git blob sha against main's directory listing): the migrator
+ * (compared by git blob sha against main's listing of the directory): the migrator
  * would apply and record the ref's SQL under a tag main defines differently,
  * and never re-run it once main's version lands.
  *
  * Usage:
  *   node scripts/ci/check-journal-on-main.mjs --journal <ref journal> --main-journal <main journal> \
- *     --main-files <main's contents-API listing of the migrations dir> [--migrations-dir <dir>] [--json]
+ *     --main-files <main's git-trees-API listing of the migrations dir> [--migrations-dir <dir>] [--json]
+ *   --main-files also accepts a contents-API directory listing (an array);
+ *   the workflow reads the git trees API, which lists up to 100,000 entries
+ *   and says when it truncated, where the contents API stops at 1,000.
  *   --migrations-dir defaults to the journal's grandparent (packages/db/drizzle).
  * Exit: 0 every entry is on main, 1 entries main lacks (listed), 2 unreadable input.
  */
@@ -41,9 +44,14 @@ export function gitBlobSha(bytes) {
 }
 
 /**
- * Parse main's contents-API listing of the migrations directory into
- * Map<file name, blob sha>; throws with a reason. A listing at the API's
- * per-directory limit may be truncated, so it proves nothing.
+ * Parse main's listing of the migrations directory into Map<file name, blob
+ * sha>; throws with a reason. Two shapes:
+ *   - the git trees API (`GET /repos/{o}/{r}/git/trees/{tree sha}`, not
+ *     recursive): `{ sha, tree: [{ path, type, sha }], truncated }`. A
+ *     listing the API marks `truncated` proves nothing.
+ *   - the contents API (an array of `{ name, sha }`), which lists at most
+ *     CONTENTS_LISTING_LIMIT entries without saying it stopped, so a listing
+ *     at the limit proves nothing.
  */
 export function parseListing(text, label) {
   let doc;
@@ -52,12 +60,32 @@ export function parseListing(text, label) {
   } catch (e) {
     throw new Error(`${label}: not JSON (${e.message})`);
   }
+  if (doc && !Array.isArray(doc) && typeof doc === "object" && "tree" in doc) return parseTree(doc, label);
   if (!Array.isArray(doc) || doc.length === 0) throw new Error(`${label}: not a non-empty directory listing`);
   if (doc.length >= CONTENTS_LISTING_LIMIT) throw new Error(`${label}: ${doc.length} entries reaches the contents API listing limit; it may be truncated`);
   const files = new Map();
   for (const [i, f] of doc.entries()) {
     if (!f || typeof f.name !== "string" || typeof f.sha !== "string") throw new Error(`${label}: entry ${i} has no name/sha`);
     files.set(f.name, f.sha);
+  }
+  return files;
+}
+
+function parseTree(doc, label) {
+  if (doc.truncated !== false) {
+    throw new Error(
+      doc.truncated === true
+        ? `${label}: the git trees API truncated the listing, so main's migration files cannot all be compared`
+        : `${label}: the git trees listing does not say whether it is complete (no truncated: false)`,
+    );
+  }
+  if (!Array.isArray(doc.tree) || doc.tree.length === 0) throw new Error(`${label}: not a non-empty tree listing`);
+  const files = new Map();
+  for (const [i, f] of doc.tree.entries()) {
+    if (!f || typeof f.path !== "string" || typeof f.sha !== "string" || typeof f.type !== "string") {
+      throw new Error(`${label}: tree entry ${i} has no path/type/sha`);
+    }
+    if (f.type === "blob") files.set(f.path, f.sha);
   }
   return files;
 }
