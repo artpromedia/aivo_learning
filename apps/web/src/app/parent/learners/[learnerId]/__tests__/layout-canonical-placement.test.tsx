@@ -1,19 +1,21 @@
 // @vitest-environment node
 /**
- * C6: the learner profile header shows the grade, age and name child
- * settings saved, not the ones the web store's row was created with.
+ * C6 and O30: the learner profile header shows the grade, age and name child
+ * settings saved, and a render of it never calls identity-svc.
  *
  * Child settings saves to identity-svc only. The header is rendered from the
- * guardian's LOCAL row (services/family/access.ts), which only a roster read
- * refreshed, so after a save it kept the old grade and age. The layout now
- * asks access.ts to read the placement back from identity-svc first, the
- * same read-back the parent roster uses (canonical-placement-sync).
+ * guardian's LOCAL row (services/family/access.ts). O30 (owner accepted the
+ * recommended default on 2026-11-15): the canonical learner is read back
+ * ONLY right after a child-settings save, when child settings asks
+ * GET /api/parent/learners/:learnerId?readBack=canonical once; that read
+ * updates the local row, and the header refreshed next renders from it. A
+ * plain render, and a plain detail read, make no identity-svc call.
  *
- * Rendered through the REAL layout and the REAL access resolution against an
- * isolated PGlite store, with a sealed parent session and identity-svc
- * stubbed at the fetch boundary. The catalog is the real English one; only
- * the client tab bar, links and navigation are stubbed. Every id, name,
- * date and token is synthetic.
+ * Rendered through the REAL layout, the REAL access resolution and the REAL
+ * detail route against an isolated PGlite store, with a sealed parent
+ * session and identity-svc stubbed at the fetch boundary. The catalog is the
+ * real English one; only the client tab bar, links and navigation are
+ * stubbed. Every id, name, date and token is synthetic.
  */
 import * as React from "react";
 import os from "node:os";
@@ -123,43 +125,79 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+async function detail(query = ""): Promise<{ status: number; body: { data?: Record<string, unknown> } }> {
+  const { GET } = await import("@/app/api/parent/learners/[learnerId]/route");
+  const res = await GET(new Request(`http://web.test/api/parent/learners/${LEARNER}${query}`), {
+    params: Promise.resolve({ learnerId: LEARNER }),
+  });
+  return { status: res.status, body: (await res.json()) as { data?: Record<string, unknown> } };
+}
+
+const saved = {
+  id: LEARNER,
+  tenantId: "",
+  parentId: PARENT,
+  name: "Maya Okoro Diaz",
+  gradeLevel: "Grade 4",
+  gradeSource: "parent_override",
+  ageYears: 9,
+};
+
 describe("learner profile header after a child-settings save", () => {
-  it("with identity-svc unreachable, says what the local row holds (the creation-time grade estimate)", async () => {
+  it("a render makes no identity-svc call and says what the local row holds (O30)", async () => {
     process.env.IDENTITY_SVC_URL = IDENTITY;
-    const calls = stubIdentity(null);
+    const calls = stubIdentity({ ...saved, tenantId: T, dateOfBirth: dobForAge(9) });
     const { meta, name } = await header();
-    // The saved grade (C6 c), not its band ("Grades K–2").
+    // The creation-time row: Grade 2, no date of birth (age from the grade).
     expect(meta).toContain("Age 7 · Grade 2 · ");
     expect(name).toBe("Maya Okoro");
-    expect(calls).toEqual([`${IDENTITY}/api/users/learners`]);
+    // Old code read identity-svc on every layout render.
+    expect(calls).toEqual([]);
   });
 
-  it("shows the saved grade, age and name at once, and writes them to the local row", async () => {
+  it("a plain detail read makes no identity-svc call either (O30)", async () => {
     process.env.IDENTITY_SVC_URL = IDENTITY;
-    const calls = stubIdentity({
-      id: LEARNER,
-      tenantId: T,
-      parentId: PARENT,
-      name: "Maya Okoro Diaz",
-      gradeLevel: "Grade 4",
-      gradeSource: "parent_override",
-      dateOfBirth: dobForAge(9),
-      ageYears: 9,
-    });
-    const { meta, name } = await header();
-    // Old code: "Age 7 · Grade K-2" until a roster read refreshed the row,
-    // then the band "Grade 3-5" rather than the saved grade.
-    expect(meta).toContain("Age 9 · Grade 4 · ");
-    expect(meta).not.toContain("Grade Grade");
-    expect(name).toBe("Maya Okoro Diaz");
+    const calls = stubIdentity({ ...saved, tenantId: T, dateOfBirth: dobForAge(9) });
+    const got = await detail();
+    expect(got.status).toBe(200);
+    expect(got.body.data).toMatchObject({ id: LEARNER, gradeLevel: "Grade 2", lastName: "Okoro" });
+    expect(calls).toEqual([]);
+    expect(await localRow()).toMatchObject({ grade: "Grade 2", lastName: "Okoro", dateOfBirth: null });
+  });
+
+  it("with identity-svc unreachable, the read-back after a save serves and keeps the stored row", async () => {
+    process.env.IDENTITY_SVC_URL = IDENTITY;
+    const calls = stubIdentity(null);
+    const got = await detail("?readBack=canonical");
+    expect(got.status).toBe(200);
+    expect(got.body.data).toMatchObject({ gradeLevel: "Grade 2", lastName: "Okoro" });
+    expect(calls).toEqual([`${IDENTITY}/api/users/learners`]);
+    expect((await header()).meta).toContain("Age 7 · Grade 2 · ");
+  });
+
+  it("the read-back after a save asks identity-svc once and updates the row; the header refreshed next shows the save", async () => {
+    process.env.IDENTITY_SVC_URL = IDENTITY;
+    const calls = stubIdentity({ ...saved, tenantId: T, dateOfBirth: dobForAge(9) });
+    const got = await detail("?readBack=canonical");
+    expect(got.status).toBe(200);
+    expect(got.body.data).toMatchObject({ gradeLevel: "Grade 4", lastName: "Okoro Diaz", age: 9 });
+    expect(JSON.stringify(got.body)).not.toContain(dobForAge(9));
     expect(calls).toEqual([`${IDENTITY}/api/users/learners`]);
     const row = await localRow();
     expect(row).toMatchObject({ grade: "Grade 4", firstName: "Maya", lastName: "Okoro Diaz", dateOfBirth: dobForAge(9) });
+
+    const { meta, name } = await header();
+    expect(meta).toContain("Age 9 · Grade 4 · ");
+    expect(meta).not.toContain("Grade Grade");
+    expect(name).toBe("Maya Okoro Diaz");
+    // Still only the one call: the refreshed header did not ask again.
+    expect(calls).toEqual([`${IDENTITY}/api/users/learners`]);
   });
 
-  it("never applies a canonical record that is another parent's", async () => {
+  it("the read-back never applies a canonical record that is another parent's", async () => {
     process.env.IDENTITY_SVC_URL = IDENTITY;
     stubIdentity({ id: LEARNER, tenantId: T, parentId: "c6-someone-else", name: "Other Name", gradeLevel: "Grade 8" });
+    await detail("?readBack=canonical");
     const { meta, name } = await header();
     expect(meta).toContain("Age 9 · Grade 4 · ");
     expect(meta).not.toContain("Grade 8");

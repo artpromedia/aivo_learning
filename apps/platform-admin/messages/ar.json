@@ -4738,7 +4738,12 @@
       "seatUsage": "المقاعد المستخدمة: {used} من {capacity}",
       "seatsAllocated": "المقاعد المخصصة: {count}",
       "provisionFailure": "فشل الإنشاء ({error}).",
-      "provisionAction": "إنشاء التجربة {name}"
+      "provisionAction": "إنشاء التجربة {name}",
+      "supportReasonTitle": "سبب الوصول",
+      "supportReasonIntro": "لا تُعرض بيانات الفوترة لهذه المؤسسة إلا مع سبب الحاجة إلى المعرفة. يُسجَّل السبب في سجل التدقيق مع هذه القراءة.",
+      "supportReasonLabel": "السبب",
+      "supportReasonPlaceholder": "مثال: تذكرة الدعم 4821: تستفسر المنطقة عن حدود المقاعد",
+      "supportReasonSubmit": "عرض التجربة"
     },
     "learners": {
       "loadingAuditedProfile": "جارٍ تحميل الملف المسجل تدقيقياً…",

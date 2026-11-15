@@ -14,11 +14,13 @@ const getLearner = vi.fn();
 const getParentOnboardingContext = vi.fn();
 const suggestLearnerGrade = vi.fn();
 const updateLearner = vi.fn();
+const readBackLearnerAfterSave = vi.fn();
 vi.mock("@/lib/api", () => ({
   getLearner: (...a: unknown[]) => getLearner(...a),
   getParentOnboardingContext: (...a: unknown[]) => getParentOnboardingContext(...a),
   suggestLearnerGrade: (...a: unknown[]) => suggestLearnerGrade(...a),
   updateLearner: (...a: unknown[]) => updateLearner(...a),
+  readBackLearnerAfterSave: (...a: unknown[]) => readBackLearnerAfterSave(...a),
 }));
 const push = vi.fn();
 const refresh = vi.fn();
@@ -86,6 +88,8 @@ beforeEach(() => {
   suggestLearnerGrade.mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "offline" } });
   updateLearner.mockReset();
   updateLearner.mockResolvedValue({ status: "success", data: { success: true } });
+  readBackLearnerAfterSave.mockReset();
+  readBackLearnerAfterSave.mockResolvedValue({ status: "success", data: undefined });
 });
 afterEach(() => {
   view?.unmount();
@@ -135,6 +139,37 @@ describe("child settings edit — date of birth and exact grade", () => {
     view = await renderWithIntl(<EditLearnerPage />);
     await click(saveButton());
     expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("asks for the canonical read-back once, after a save that landed and before the header is refreshed (O30)", async () => {
+    const order: string[] = [];
+    readBackLearnerAfterSave.mockImplementation(async () => {
+      order.push("readBack");
+      return { status: "success", data: undefined };
+    });
+    refresh.mockImplementation(() => order.push("refresh"));
+    view = await renderWithIntl(<EditLearnerPage />);
+    // Loading the page (a render) asks for no read-back.
+    expect(readBackLearnerAfterSave).not.toHaveBeenCalled();
+    await click(saveButton());
+    expect(readBackLearnerAfterSave).toHaveBeenCalledTimes(1);
+    expect(readBackLearnerAfterSave).toHaveBeenCalledWith("l-1");
+    expect(order).toEqual(["readBack", "refresh"]);
+
+    view.unmount();
+    readBackLearnerAfterSave.mockReset();
+    updateLearner.mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "offline" } });
+    view = await renderWithIntl(<EditLearnerPage />);
+    await click(saveButton());
+    expect(readBackLearnerAfterSave).not.toHaveBeenCalled();
+  });
+
+  it("still returns to the profile when the read-back fails: the save has landed (O30)", async () => {
+    readBackLearnerAfterSave.mockRejectedValue(new Error("offline"));
+    view = await renderWithIntl(<EditLearnerPage />);
+    await click(saveButton());
+    expect(push).toHaveBeenCalledWith("/parent/learners/l-1");
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("leaves the date out when the field was not touched", async () => {

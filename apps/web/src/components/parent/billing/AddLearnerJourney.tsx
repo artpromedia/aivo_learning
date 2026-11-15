@@ -29,6 +29,13 @@ import {
  *      until the consent checkbox is checked, and consent resets whenever
  *      the plan, interval, or quote changes.
  *
+ * P12 (owner accepted the recommended default on 2026-11-15): the annual
+ * interval is offered only when billing-svc reports an annual Stripe Price
+ * for every plan shown (STRIPE_PRICE_PRO_ANNUAL and
+ * STRIPE_PRICE_PREMIUM_ANNUAL); until then the journey is monthly only and
+ * the toggle is not rendered. Setting the prices re-enables it with no code
+ * change.
+ *
  * Checkout submits ONLY the signed previewId + the real consent flag.
  * A stale/changed quote (E6) re-fetches and shows old vs new price with
  * fresh consent required — never a silent re-price. A duplicate live
@@ -80,7 +87,7 @@ export function AddLearnerJourney({
 
   const [learnerId, setLearnerId] = React.useState<string | null>(preselectedLearnerId ?? null);
   const [planId, setPlanId] = React.useState<PaidPlanId>("pro");
-  const [interval, setInterval] = React.useState<Interval>("monthly");
+  const [chosenInterval, setInterval] = React.useState<Interval>("monthly");
 
   if (roster.status === "loading" || summary.status === "loading" || catalog.status === "loading") {
     return <Loading label={t("loading")} />;
@@ -99,6 +106,9 @@ export function AddLearnerJourney({
     (p): p is typeof p & { amountCents: number } =>
       p.selfServeCheckout && p.amountCents != null && p.amountCents > 0,
   );
+  // P12: annual only when every plan on offer can be checked out annually.
+  const annualAvailable = paidPlans.length > 0 && paidPlans.every((p) => p.annualCheckoutAvailable);
+  const interval: Interval = annualAvailable ? chosenInterval : "monthly";
   if (!s || tiers.length === 0 || paidPlans.length === 0) {
     return (
       <Card padding="lg">
@@ -144,6 +154,7 @@ export function AddLearnerJourney({
           plans={paidPlans}
           planId={planId}
           interval={interval}
+          annualAvailable={annualAvailable}
           nextPosition={nextPosition}
           nextPercent={nextPercent}
           onPlan={(p) => setPlanId(p)}
@@ -254,6 +265,7 @@ function StepPlan({
   plans,
   planId,
   interval,
+  annualAvailable,
   nextPosition,
   nextPercent,
   onPlan,
@@ -263,6 +275,7 @@ function StepPlan({
   plans: { id: string; name: string; amountCents: number; annualAmountCents: number | null }[];
   planId: PaidPlanId;
   interval: Interval;
+  annualAvailable: boolean;
   nextPosition: number;
   nextPercent: number;
   onPlan: (p: PaidPlanId) => void;
@@ -311,22 +324,29 @@ function StepPlan({
           );
         })}
       </div>
-      <div className="mt-3.5 flex gap-2" role="group" aria-label={t("plan.interval")}>
-        {(["monthly", "annual"] as const).map((iv) => (
-          <button
-            key={iv}
-            type="button"
-            aria-pressed={interval === iv}
-            onClick={() => onInterval(iv)}
-            className={[
-              "rounded-pill px-4 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action motion-reduce:transition-none",
-              interval === iv ? "bg-[#0F172A] text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
-            ].join(" ")}
-          >
-            {iv === "monthly" ? t("plan.monthly") : t("plan.annualFree")}
-          </button>
-        ))}
-      </div>
+      {annualAvailable && (
+        <div
+          className="mt-3.5 flex gap-2"
+          role="group"
+          aria-label={t("plan.interval")}
+          data-testid="add-learner-interval-toggle"
+        >
+          {(["monthly", "annual"] as const).map((iv) => (
+            <button
+              key={iv}
+              type="button"
+              aria-pressed={interval === iv}
+              onClick={() => onInterval(iv)}
+              className={[
+                "rounded-pill px-4 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action motion-reduce:transition-none",
+                interval === iv ? "bg-[#0F172A] text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
+              ].join(" ")}
+            >
+              {iv === "monthly" ? t("plan.monthly") : t("plan.annualFree")}
+            </button>
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

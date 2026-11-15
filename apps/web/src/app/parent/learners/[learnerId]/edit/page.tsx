@@ -56,11 +56,11 @@ export default function EditLearnerPage() {
   const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
   const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
   // What is on file, for the picker: a new date of birth moves the grade to
-  // the one that date suggests, except when the grade on file is the
-  // parent's explicit override, which stays until they ask for the
-  // suggestion.
+  // the one that date suggests, except when the grade on file is one the
+  // parent chose (`parent_override` or `parent_selected`, O29), which stays
+  // until they ask for the suggestion.
   //
-  // Whether it is an override is taken ONLY from what identity-svc answered
+  // Whether the parent chose it is taken ONLY from what identity-svc answered
   // on the onboarding-context request (`canonicalGradeSources`). A context
   // row and the learner record can hold the source of an earlier save, and
   // the family-svc detail read carries none. `undefined` is "not known": the
@@ -69,7 +69,8 @@ export default function EditLearnerPage() {
   // one, so the suggestion is then offered and never applied.
   const gradeOnFile = exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand);
   const gradeSourceOnFile = context.status === "success" ? context.data?.canonicalGradeSources?.[learnerId] : undefined;
-  const keepGradeOnFile = gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override";
+  const keepGradeOnFile =
+    gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override" || gradeSourceOnFile === "parent_selected";
   const dobState = readDob(dob);
   const dobOk = (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;
   const hasName = name.trim().length > 0;
@@ -87,15 +88,25 @@ export default function EditLearnerPage() {
       gradeLevel: enrolledGradeLevel(grade),
       ...(dobState.kind === "ok" ? { dateOfBirth: dobState.dateOfBirth } : {}),
     });
-    setBusy(false);
     if (res.status === "success") {
+      // O30: the one canonical read-back, right after the save: it brings
+      // the guardian's local row up to date from identity-svc. The profile
+      // header renders from that row and never calls identity-svc itself.
+      // Fail-soft: the save has landed whatever this answers.
+      try {
+        await api.readBackLearnerAfterSave(learnerId);
+      } catch {
+        // The header then shows the row as stored until the next roster read.
+      }
+      setBusy(false);
       router.push(backHref);
       // The profile header lives in the shared learner layout, which a
       // client navigation keeps as rendered: refresh it so it reads the
-      // saved grade, age and name back (C6) instead of the ones from before.
+      // updated row (C6) instead of the one from before the save.
       router.refresh();
       return;
     }
+    setBusy(false);
     const problem = dobProblemOf(res.error);
     if (problem) setServerDobProblem(problem);
     else setError(true);

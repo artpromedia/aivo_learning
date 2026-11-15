@@ -17,7 +17,7 @@
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
-import { Permission, Role, hasEffectivePermission, resolveServiceIdentity, verifyJWT } from "@aivo/security";
+import { Permission, Role, hasEffectivePermission, resolveServiceIdentity, verifyJWT, type JWTPayload } from "@aivo/security";
 import {
   ENTITLEMENT_PREVIEW_SOURCE,
   computeEntitlementPreview,
@@ -26,6 +26,7 @@ import {
   type FieldIssue,
 } from "../lib/entitlement-preview.js";
 import { billingRouteLog } from "../lib/route-log.js";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PREVIEW_ROLES = new Set<string>([Role.FINANCE, Role.PLATFORM_ADMIN]);
@@ -38,7 +39,10 @@ function fail(reply: FastifyReply, status: number, code: string, message: string
 }
 
 /** Service identity (admin-svc) or a FINANCE / PLATFORM_ADMIN operator with billing:read. */
-async function requirePreviewCaller(req: FastifyRequest, reply: FastifyReply): Promise<{ actorId: string } | null> {
+async function requirePreviewCaller(
+  req: FastifyRequest,
+  reply: FastifyReply,
+): Promise<{ actorId: string; user?: JWTPayload } | null> {
   const service = resolveServiceIdentity(req.headers as Record<string, unknown>, { audience: "billing-svc" });
   if (service.kind === "service") return { actorId: service.identity.actorId };
   if (service.kind === "invalid") {
@@ -50,7 +54,7 @@ async function requirePreviewCaller(req: FastifyRequest, reply: FastifyReply): P
     fail(reply, 401, "UNAUTHORIZED", "missing bearer token or service identity");
     return null;
   }
-  let payload: { sub?: string; role?: string; permissions?: string[] };
+  let payload: { sub?: string; role?: string; permissions?: string[]; tenantId?: string };
   try {
     payload = (await verifyJWT(auth.slice("Bearer ".length).trim())) as typeof payload;
   } catch {
@@ -61,7 +65,7 @@ async function requirePreviewCaller(req: FastifyRequest, reply: FastifyReply): P
     reply.code(403).send({ error: { code: "FORBIDDEN", message: "requires FINANCE or PLATFORM_ADMIN with billing.read", retryable: false, required_capability: "billing.read" } });
     return null;
   }
-  return { actorId: String(payload.sub ?? "unknown") };
+  return { actorId: String(payload.sub ?? "unknown"), user: payload as JWTPayload };
 }
 
 /** Read the tenant's current entitlement rows (ids and counts only). */
@@ -152,6 +156,15 @@ export function registerEntitlementPreviewRoutes(app: FastifyInstance, db: any, 
       if (!UUID_RE.test(tenantId)) return fail(reply, 404, "TENANT_NOT_FOUND", "tenant not found");
       const { fields, outcome, proposed } = validatePreviewBody(req.body);
       if (fields.length > 0 || !outcome) return fail(reply, 400, "VALIDATION", "invalid preview request", fields);
+      // X27 (owner accepted the recommended default on 2026-11-15): the
+      // preview reads the tenant's entitlement rows, so a PLATFORM_ADMIN
+      // bearer reading another tenant states an audited reason. A service
+      // caller (admin-svc's school-deployment preview) is not a support read.
+      if (
+        caller.user &&
+        !(await requireBillingSupportReason(db, req, reply, caller.user, { tenantId, resource: "entitlement_preview" }))
+      )
+        return;
 
       const rows = await loadEntitlementRows(db, tenantId);
       if (!rows) return fail(reply, 404, "TENANT_NOT_FOUND", "tenant not found");

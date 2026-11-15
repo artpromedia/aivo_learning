@@ -33,6 +33,7 @@ from typing import Any
 import httpx
 
 from ..routing.redaction import extract_text
+from ..services.ai_kill_switch import KILL_SWITCH_OUTCOME, ai_kill_switch_engaged
 from ..services.budget_caps import get_ledger, require_tenant_budget
 from ..services.self_hosted_route import (
     gateway_auth_headers,
@@ -151,6 +152,8 @@ async def read_homework_image(
     tenant = require_tenant_budget(tenant_id, purpose="homework.ocr")
     if mime_type not in _IMAGE_MIME:
         raise OcrFailed("ocr_unsupported_file", retryable=False, reason=f"mime:{mime_type}")
+    if ai_kill_switch_engaged():  # B8: nothing reaches a model
+        raise OcrFailed("ocr_unavailable", retryable=True, reason=KILL_SWITCH_OUTCOME)
     base_url = gateway_url()
     if not base_url or not should_try_self_hosted(OCR_MODEL_ID, tenant):
         raise OcrFailed("ocr_unavailable", retryable=True, reason="aivo_ocr_unconfigured")

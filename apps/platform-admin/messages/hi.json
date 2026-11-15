@@ -4738,7 +4738,12 @@
       "seatUsage": "{capacity} में से {used} सीटें उपयोग में",
       "seatsAllocated": "{count} सीटें आवंटित",
       "provisionFailure": "प्रावधान विफल ({error})।",
-      "provisionAction": "पायलट {name} बनाएँ"
+      "provisionAction": "पायलट {name} बनाएँ",
+      "supportReasonTitle": "एक्सेस का कारण",
+      "supportReasonIntro": "इस संगठन के बिलिंग रिकॉर्ड केवल जानने की आवश्यकता के कारण के साथ दिखाए जाते हैं। यह कारण इस रीड के साथ ऑडिट लॉग में दर्ज होता है।",
+      "supportReasonLabel": "कारण",
+      "supportReasonPlaceholder": "उदा. सपोर्ट टिकट 4821: ज़िला सीट सीमाओं के बारे में पूछ रहा है",
+      "supportReasonSubmit": "पायलट देखें"
     },
     "learners": {
       "loadingAuditedProfile": "लेखापरीक्षित प्रोफ़ाइल लोड हो रही है…",

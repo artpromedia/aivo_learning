@@ -1,4 +1,28 @@
-import type { BootEnvContract } from "@aivo/security";
+import type { BootEnvContract, BootEnvVar } from "@aivo/security";
+
+/**
+ * P13, RTDN half (gap G-055; owner accepted the recommended default on
+ * 2026-11-15): billing-svc requires RTDN_PUSH_TOKEN at production boot, but
+ * only after the operator has set the token in the production secret store
+ * and appended `?token=<it>` to the Google Play Pub/Sub push subscription
+ * URL. That order is encoded by this switch:
+ *
+ *   unset / "false" / "0"  today's behaviour: the token is optional at boot
+ *                          and a missing token is a P1 preflight finding
+ *                          (scripts/check-billing-env.mjs);
+ *   "true" / "1"           with NODE_ENV=production the token is a boot
+ *                          requirement (a 16+ character secret) and a missing
+ *                          token is a P0 preflight finding.
+ *
+ * The operator sets the switch to "true" in the SAME change that delivers
+ * the token to the production pods, never before (billing-svc would not
+ * boot). Staging and development are unaffected by the switch.
+ */
+export const RTDN_TOKEN_REQUIRED_SWITCH = "BILLING_RTDN_PUSH_TOKEN_REQUIRED";
+
+export function rtdnPushTokenRequired(env: NodeJS.ProcessEnv = process.env): boolean {
+  return /^(1|true)$/i.test((env[RTDN_TOKEN_REQUIRED_SWITCH] ?? "").trim());
+}
 
 /**
  * Boot environment contract (validated via @aivo/security assertBootEnv
@@ -39,5 +63,24 @@ export const bootEnvContract: BootEnvContract = {
     // Peer URLs — jobs degrade without them; validated when set.
     { name: "IDENTITY_SVC_URL", kind: "url", required: false },
     { name: "COMMS_SVC_URL", kind: "url", required: false },
+    // P13 switch (see RTDN_TOKEN_REQUIRED_SWITCH): validated as a boolean
+    // when set; billingBootEnvContract() adds the token requirement.
+    { name: RTDN_TOKEN_REQUIRED_SWITCH, kind: "boolean", required: false },
   ],
 };
+
+/** The RTDN push secret entry, added only while the P13 switch is on in production. */
+const RTDN_PUSH_TOKEN_REQUIRED_VAR: BootEnvVar = {
+  name: "RTDN_PUSH_TOKEN",
+  kind: "secret",
+  minLength: 16,
+};
+
+/**
+ * The contract start() asserts. It is bootEnvContract, plus RTDN_PUSH_TOKEN
+ * as a required secret when NODE_ENV=production and the P13 switch is on.
+ */
+export function billingBootEnvContract(env: NodeJS.ProcessEnv = process.env): BootEnvContract {
+  if (env.NODE_ENV !== "production" || !rtdnPushTokenRequired(env)) return bootEnvContract;
+  return { ...bootEnvContract, vars: [...bootEnvContract.vars, RTDN_PUSH_TOKEN_REQUIRED_VAR] };
+}

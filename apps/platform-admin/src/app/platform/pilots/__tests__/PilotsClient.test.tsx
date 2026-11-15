@@ -167,4 +167,63 @@ describe("PilotsClient query-addressable drawer", () => {
     expect(document.querySelector("aside")).toBeNull();
     expect(navigation.replace).toHaveBeenCalledWith("/platform/pilots?tab=Active", { scroll: false });
   });
+  // X27 (owner accepted the recommended default on 2026-11-15): a tenant's
+  // billing read that billing-svc refuses for want of a reason asks the
+  // operator; nothing is sent until they type one, and never a made-up one.
+  it("asks for a reason when billing-svc requires one, then repeats the read with exactly that reason", async () => {
+    search = `tab=Active&pilot=${encodeURIComponent(pilotWire.tenantId)}`;
+    fetchMock.mockResolvedValueOnce(json({ error: "Forbidden", code: "admin_requires_reason" }, 403));
+    fetchMock.mockResolvedValueOnce(json({ pilot: pilotWire }));
+
+    await mount();
+
+    const first = fetchMock.mock.calls[0]!;
+    expect(first[0]).toBe(`${DETAIL_PATH}/${encodeURIComponent(pilotWire.tenantId)}`);
+    expect((first[1]?.headers as Record<string, string>)["x-support-reason"]).toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const dialog = q<HTMLElement>('[role="dialog"]');
+    expect(dialog.getAttribute("aria-labelledby")).toBe("pilot-reason-title");
+    const textarea = q<HTMLTextAreaElement>("textarea");
+    expect(textarea.value).toBe("");
+    const submit = [...dialog.querySelectorAll("button")].find((b) => b.textContent === "View pilot")!;
+    expect(submit.disabled).toBe(true);
+
+    const reason = "Ticket 4821 — seat limits";
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!;
+      setter.call(textarea, `  ${reason}  `);
+      textarea.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    expect(submit.disabled).toBe(false);
+    await act(async () => submit.click());
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const second = fetchMock.mock.calls[1]!;
+    expect((second[1]?.headers as Record<string, string>)["x-support-reason"]).toBe(encodeURIComponent(reason));
+    expect(q("#pilot-drawer-title").textContent).toBe("Northgate USD");
+  });
+
+  it("cancelling the reason sends nothing and clears the pilot parameter", async () => {
+    search = "tab=Active&pilot=pilot-two";
+    fetchMock.mockResolvedValueOnce(json({ error: "Forbidden", code: "admin_requires_reason" }, 403));
+
+    await mount();
+    const dialog = q<HTMLElement>('[role="dialog"]');
+    const cancel = [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Cancel")!;
+    await act(async () => cancel.click());
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(navigation.replace).toHaveBeenCalledWith("/platform/pilots?tab=Active", { scroll: false });
+  });
+
+  it("a 403 that is not a reason requirement stays the unavailable notice, with no prompt", async () => {
+    search = "tab=Active&pilot=pilot-three";
+    fetchMock.mockResolvedValueOnce(json({ error: "forbidden" }, 403));
+
+    await mount();
+
+    expect(document.querySelector("textarea")).toBeNull();
+    expect(q('[role="status"]').textContent).toBe("This pilot isn't available to your role or no longer exists.");
+  });
 });

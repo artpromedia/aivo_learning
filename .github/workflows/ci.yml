@@ -1793,6 +1793,11 @@ jobs:
         db-certification,
         model-program-integration,
         real-service-journeys,
+        # Owner-accepted default (2026-11-15, "CI jobs with no required
+        # check"): both passed in main CI run 43711721296. infra-integration
+        # stays advisory on purpose.
+        model-plane-network-policy,
+        coverage-matrix,
       ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
@@ -1824,7 +1829,7 @@ jobs:
             fail=1
           fi
           [ "${fail}" -eq 0 ] || exit 1
-          echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration and real-service-journeys all passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration, real-service-journeys, model-plane-network-policy and coverage-matrix all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Explainer render worker image (Profile Visibility & Recap pack §8): the
   # isolated FFmpeg process is built from docker/Dockerfile.explainer-render-worker
@@ -2055,7 +2060,7 @@ jobs:
         run: node scripts/release/lesson-coverage-report.mjs --check
 
       - name: Curriculum gate self-tests (planted defects fail)
-        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs
+        run: node --test scripts/curriculum/__tests__/k12-universe.test.mjs scripts/curriculum/__tests__/k12-quality-check.test.mjs scripts/curriculum/__tests__/k12-coverage-report.test.mjs scripts/curriculum/__tests__/k12-2-skill-manifest.test.mjs scripts/curriculum/__tests__/attestation-rule.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs scripts/curriculum/__tests__/k12-3-item-work-order.test.mjs scripts/curriculum/__tests__/item-bank-v3.test.mjs scripts/curriculum/__tests__/k12-6-k-lesson-packs.test.mjs
 
       # Resolver parity invokes identity-svc's TypeScript implementation. The
       # Python-only matrix has no Node dependencies, so run it here with both

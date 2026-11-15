@@ -6230,8 +6230,8 @@
         "progress": "進捗",
         "sessions": "{total}セッション中{done}セッション"
       },
-      "meta": "{age}歳 · {grade}年 · {streak}日連続 · 読解と算数を重点",
-      "metaNamedGrade": "{age}歳 · {grade} · {streak}日連続 · 読解と算数を重点",
+      "meta": "{age}歳 · {grade}年 · {streak}日連続",
+      "metaNamedGrade": "{age}歳 · {grade} · {streak}日連続",
       "notFound": "その学習者が見つかりませんでした。",
       "openLearning": "学習を開く →",
       "overview": {

@@ -864,7 +864,9 @@ jobs:
   # [memory] sample every 15 s and the largest process's peak. Measured
   # locally on 4 cores (2026-11-15, this job's commands): build 425 s; the
   # fullstack lane 19 passed, 0 skipped; the authority probe PASS on all
-  # three services; the enquiry journey 2 passed. No hosted run yet.
+  # three services; the enquiry journey 2 passed. First green hosted run:
+  # 43708297835. Pinned by name in scripts/ci/candidate-evidence-policy.json
+  # (e2e-api-ui requiredJobs, S14).
   authority-stacks:
     runs-on: ubuntu-latest
     timeout-minutes: 90

@@ -420,6 +420,26 @@ export function verifyRestoreReceipt({
       err(`receipt.checks.auditChain.mode is ${JSON.stringify(chainMode)} — not a mode a passing drill records`);
     }
   }
+  // P8: the web BFF database's audit chain (checks.webAuditChain). Absent or
+  // null on receipts from drills without RECOVERY_WEB_DB (today's receipts);
+  // "not-enabled" while no start point after the X20 fix is configured; a
+  // recorded verification must be one a passing drill writes.
+  const web = checks.webAuditChain;
+  if (web !== undefined && web !== null) {
+    const webMode = typeof web === "object" && !Array.isArray(web) ? String(web.mode).slice(0, 40) : null;
+    if (webMode === null) err("receipt.checks.webAuditChain is not an object");
+    else if (typeof web.db !== "string" || !/^[a-z_][a-z0-9_]{0,62}$/.test(web.db) || web.profile !== "aivo_web") err("receipt.checks.webAuditChain does not name the web BFF database and the aivo_web profile");
+    else if (web.mode === "hash-chain") {
+      if (web.contentVerified !== true) err("receipt.checks.webAuditChain records a web chain that was NOT verified by content — a passing drill never writes that");
+      if (web.failures?.total !== 0) err(`receipt.checks.webAuditChain.failures.total is ${JSON.stringify(web.failures?.total ?? null)} (expected 0)`);
+      if (web.cannotVerify !== null && web.cannotVerify !== undefined) err("receipt.checks.webAuditChain records that the web audit history could not be verified");
+      if (typeof web.verifyFrom !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(web.verifyFrom)) err("receipt.checks.webAuditChain does not record its start point (verifyFrom)");
+    } else if (web.mode === "not-enabled") {
+      if (web.contentVerified !== false) err("receipt.checks.webAuditChain claims content verification for a web chain that was not enabled");
+    } else {
+      err(`receipt.checks.webAuditChain.mode is ${JSON.stringify(webMode)} — not a mode a passing drill records`);
+    }
+  }
   if (requireAuditContentVerification) {
     if (chain === undefined || chain === null) {
       err("audit content verification is required but the receipt carries no checks.auditChain — it comes from a drill image without the content verifier (linkage / sequence only)");

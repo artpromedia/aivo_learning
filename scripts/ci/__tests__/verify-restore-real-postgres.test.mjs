@@ -44,6 +44,10 @@
 //                                   as legacy; a sequence gap there FAILS
 //   only one hash column          → FAILS closed (never the legacy check)
 //   the web BFF's table shape     → REFUSED, not mis-verified
+//   (P8) the web BFF database      → with RECOVERY_WEB_DB + a start point, an
+//                                   intact chain whose created_at is not
+//                                   monotonic in seq at the start point
+//                                   passes; altered content after it FAILS
 // Chains written by the real appendAudit are covered against PostgreSQL in
 // packages/db/src/__tests__/restore-audit-chain-verifier.db.test.ts (this
 // suite runs in the release-gate job, which installs no workspace packages).
@@ -82,6 +86,7 @@ import { fileURLToPath } from "node:url";
 import { randomUUID } from "node:crypto";
 
 import { chainSql, representativeChain } from "./audit-chain-fixture.mjs";
+import { computeWebAuditHash } from "../../../infra/backup/verify-audit-chain.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "..", "..", "..");
@@ -211,6 +216,33 @@ class Lab {
       // the web BFF's per-tenant chain ('GENESIS' seed, integer per-tenant seq)
       aivo_webshape: `DROP TABLE audit_events; CREATE TABLE audit_events(id text PRIMARY KEY, tenant_id text NOT NULL, seq integer NOT NULL, occurred_at timestamptz NOT NULL DEFAULT now(), actor_id text NOT NULL DEFAULT '', actor_role text NOT NULL DEFAULT '', action text NOT NULL, resource text NOT NULL, subject_id text NOT NULL DEFAULT '', outcome text NOT NULL DEFAULT 'OK', details jsonb NOT NULL DEFAULT '{}'::jsonb, ip text NOT NULL DEFAULT '', prev_hash text NOT NULL, hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()); INSERT INTO audit_events(id, tenant_id, seq, action, resource, prev_hash, hash) VALUES ('w1', 'tenant-a', 1, 'read', 'learner', 'GENESIS', repeat('a', 64)), ('w2', 'tenant-b', 1, 'read', 'learner', 'GENESIS', repeat('b', 64));`,
     };
+    // The web BFF's own database (P8): two tenant chains written the way
+    // apps/web appendAudit writes them. created_at is now() of the appending
+    // transaction, so it is not monotonic in seq: tenant-a's seq 3 was
+    // appended inside a transaction that began before seq 2's, and carries the
+    // EARLIER created_at, just before the start point. The verification must
+    // still read it (the start point picks each tenant's first seq after it).
+    this.webFrom = "2026-11-20T00:00:00Z";
+    const webRows = [];
+    for (const [tenant, times] of [
+      ["tenant-a", ["2026-11-19T23:00:00Z", "2026-11-20T00:00:05Z", "2026-11-19T23:59:58Z", "2026-11-20T00:01:00Z"]],
+      ["tenant-b", ["2026-11-20T02:00:00Z", "2026-11-20T02:00:01Z"]],
+    ]) {
+      let prev = "GENESIS";
+      times.forEach((createdAt, i) => {
+        const payload = { tenantId: tenant, seq: i + 1, actorId: `actor-${i}`, actorRole: "PARENT", action: "learner.read", resource: "learner", subjectId: `subject-${i}`, outcome: "OK", details: { step: i, note: "a\u00e9" } };
+        const hash = computeWebAuditHash(prev, payload);
+        webRows.push({ id: `${tenant}-${i + 1}`, payload, prev, hash, createdAt });
+        prev = hash;
+      });
+    }
+    this.webRows = webRows;
+    const webTable = `DROP TABLE audit_events; CREATE TABLE audit_events(id text PRIMARY KEY, tenant_id text NOT NULL, seq integer NOT NULL, occurred_at timestamptz NOT NULL DEFAULT now(), actor_id text NOT NULL DEFAULT '', actor_role text NOT NULL DEFAULT '', action text NOT NULL, resource text NOT NULL, subject_id text NOT NULL DEFAULT '', outcome text NOT NULL DEFAULT 'OK', details jsonb NOT NULL DEFAULT '{}'::jsonb, ip text NOT NULL DEFAULT '', prev_hash text NOT NULL, hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()); INSERT INTO audit_events(id, tenant_id, seq, actor_id, actor_role, action, resource, subject_id, outcome, details, ip, prev_hash, hash, created_at) VALUES ${webRows
+      .map(({ id, payload: p, prev, hash, createdAt }) => `('${id}', '${p.tenantId}', ${p.seq}, '${p.actorId}', '${p.actorRole}', '${p.action}', '${p.resource}', '${p.subjectId}', '${p.outcome}', '${JSON.stringify(p.details)}'::jsonb, '198.51.100.9', '${prev}', '${hash}', '${createdAt}')`)
+      .join(", ")};`;
+    VARIANTS.aivo_web = webTable;
+    // …and a copy whose post-start row content was altered, hash untouched.
+    VARIANTS.aivo_web_altered = `${webTable} UPDATE audit_events SET details = jsonb_build_object('note', '${AUDIT_SECRET}') WHERE id = 'tenant-a-4';`;
     const variantScript = Object.entries(VARIANTS)
       .map(([db, sql]) => {
         const f = join(this.base, `${db}.sql`);
@@ -787,6 +819,34 @@ test("ACTUAL isolated Postgres restore: audit history is verified by CONTENT —
     assert.equal(r.receipt.checks.auditChain.contentVerified, true);
     assert.equal(r.receipt.checks.auditChain.failures.total, 0);
     lab.assertClean("intact");
+
+    // ── P8: the web BFF database, verified from the operator's start point ──
+    // An intact chain whose created_at is not monotonic in seq at the start
+    // point passes: tenant-a seqs 2..4 (seq 3 carries the earlier created_at)
+    // and tenant-b seqs 1..2, every row recomputed from content.
+    const webDrill = (db) => lab.drill({ RECOVERY_WEB_DB: db, RECOVERY_WEB_AUDIT_VERIFY_FROM: lab.webFrom });
+    r = webDrill("aivo_web");
+    assert.equal(r.status, 0, `the intact web chain must pass:\n${r.stderr}`);
+    assert.match(r.stderr, /aivo_web audit_events: verified — 5 row\(s\) since 2026-11-20T00:00:00Z in 2 tenant chain\(s\)/);
+    assert.equal(r.receipt.checks.webAuditChain.contentVerified, true);
+    assert.equal(r.receipt.checks.webAuditChain.rows, 5);
+    assert.equal(r.receipt.checks.webAuditChain.failures.total, 0);
+    lab.assertClean("intact web chain");
+    const webGate = spawnSync("node", [RECEIPT_VERIFIER, "--receipt", r.receiptPath, "--require-signature", "--image-digest", IMAGE_DIGEST, "--max-age-hours", "1"], {
+      encoding: "utf8",
+      env: { ...process.env, RESTORE_RECEIPT_HMAC_KEY: HMAC_KEY },
+    });
+    assert.equal(webGate.status, 0, webGate.stdout + webGate.stderr);
+    // Altered content after the start point fails the drill, redacted.
+    r = webDrill("aivo_web_altered");
+    assert.equal(r.status, 1, `altered web content must fail the drill:\n${r.stderr}`);
+    assert.match(r.stderr, /web BFF audit chain FAILED verification after restore: 1 failed check\(s\) on 1 row\(s\) — 1 content-hash mismatch\(es\)/);
+    assert.equal(r.receipt.outcome, "failed");
+    const webEverything = r.stdout + r.stderr + readFileSync(r.receiptPath, "utf8");
+    for (const needle of [AUDIT_SECRET, "tenant-a", "actor-3", "subject-3", "198.51.100.9", lab.webRows[3].hash]) {
+      assert.ok(!webEverything.includes(needle), `the drill leaked ${String(needle).slice(0, 16)}…`);
+    }
+    lab.assertClean("altered web chain");
   } finally {
     lab.teardown();
   }

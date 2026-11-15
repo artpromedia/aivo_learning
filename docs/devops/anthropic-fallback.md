@@ -46,6 +46,16 @@ both priced in the existing gateway price table.
 | `AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS` | Default 30; finite, positive, maximum 120. |
 | `AIVO_ANTHROPIC_FALLBACK_TENANTS` | Optional comma-separated allowlist; empty permits all otherwise eligible tenants. |
 
+| `AIVO_AI_KILL_SWITCH` | Global AI kill switch (B8). Unset, empty, `0`, `false`, `off` or `no` is off (today's behaviour). `1`, `true`, `on`, `yes` or any unrecognised value engages it: ai-svc sends nothing to any model, owned or hosted (gateway text calls, the Anthropic fallback, the legacy chains, OCR, owned media, shadow fan-out). Text routes answer the existing retryable 503 `dependency-unavailable` envelope (`AiKillSwitchEngaged`, a `SelfHostedUnavailable`); OCR and media answer their own typed refusals with reason `ai_kill_switch_engaged`. Read on every call; not a boot check. |
+
+There is deliberately no hard self-hosted-only boot guard while this
+temporary fallback is in use (owner decision B8, 2026-11-15); the kill
+switch above is the emergency lever for all AI traffic. To engage it, set
+`AIVO_AI_KILL_SWITCH=1` on the ai-svc deployment through the platform's
+normal emergency change process and restart the pods; unset it (or set
+`0`) to resume. Persist the value in the ai-svc Helm overlay if it must
+survive the next deploy.
+
 Disabling the flag requires an ai-svc environment update/rollout. Set
 `AIVO_ANTHROPIC_FALLBACK_ENABLED=false` in both overlays and redeploy when
 the owned models are serving reliably. Keep the strict owned-plane chains

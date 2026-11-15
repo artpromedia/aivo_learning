@@ -21,6 +21,7 @@ _DIAGNOSTIC_OUTCOMES = frozenset({
     "skipped_breaker", "third_party_ai_permission_missing", "input_transfer_blocked",
     "anthropic_unavailable", "anthropic_validation_failed", "dual_model_unavailable",
     "self_hosted_fell_back", "skipped_self_hosted_unconfigured",
+    "ai_kill_switch_engaged",
 })
 
 

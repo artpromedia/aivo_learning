@@ -13,10 +13,17 @@
  * parent with one inbox row and one child, a caregiver holding an ACCEPTED
  * grant on that child, and a tenantless user.
  *
- * Matrix: self, own-tenant admin (allow) · cross-tenant, tenantless,
- * unknown and malformed target (deny, one uniform 403) · PLATFORM_ADMIN with
- * and without a support reason (comms-svc models none) · same-tenant
- * non-admins and a delegated caregiver (deny) · audit rows · push answers.
+ * Matrix: self (allow) · own-tenant admin on a non-parent user (allow) ·
+ * own-tenant admin on a parent (deny, O27) · cross-tenant, tenantless,
+ * unknown and malformed target (deny, one uniform 403) · PLATFORM_ADMIN
+ * reads only with an audited x-support-reason (X27), fail closed on the
+ * audit write · SUPPORT (deny) · same-tenant non-admins and a delegated
+ * caregiver (deny) · audit rows · push answers.
+ *
+ * O27 and X27: the owner accepted the recommended defaults on 2026-11-15.
+ * The old allow cases ("PLATFORM_ADMIN reads with or without a support
+ * reason", "an own-tenant DISTRICT_ADMIN is admitted" to a parent) encoded
+ * the previous policy and changed with it.
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -33,6 +40,7 @@ let tenantA = "";
 let tenantB = "";
 let parentId = "";
 let tenantlessUserId = "";
+let teacherId = "";
 let learnerUserId = "";
 let learnerId = "";
 let caregiverId = "";
@@ -112,9 +120,10 @@ before(async () => {
       { tenantId: null, name: "Scope tenantless", role: "PARENT", email: `scope-tenantless-${RUN}@example.test` },
       { tenantId: tenantA, name: "Scope learner", role: "LEARNER" },
       { tenantId: tenantA, name: "Scope caregiver", role: "CAREGIVER", email: `scope-caregiver-${RUN}@example.test` },
+      { tenantId: tenantA, name: "Scope teacher", role: "TEACHER", email: `scope-teacher-${RUN}@example.test` },
     ] as any)
     .returning();
-  [parentId, tenantlessUserId, learnerUserId, caregiverId] = inserted.map((u: any) => u.id);
+  [parentId, tenantlessUserId, learnerUserId, caregiverId, teacherId] = inserted.map((u: any) => u.id);
 
   const [learner] = await db
     .insert(s.learners)
@@ -173,9 +182,9 @@ after(async () => {
     await db.delete(s.accessGrantPermissions).where(eq(s.accessGrantPermissions.grantId, grantId));
     await db.delete(s.learnerAccessGrants).where(eq(s.learnerAccessGrants.id, grantId));
     await db.delete(s.parentInAppNotifications).where(eq(s.parentInAppNotifications.parentId, parentId));
-    await db.delete(s.parentNotificationPreferences).where(eq(s.parentNotificationPreferences.parentId, parentId));
+    await db.delete(s.parentNotificationPreferences).where(inArray(s.parentNotificationPreferences.parentId, [parentId, teacherId]));
     await db.delete(s.learners).where(eq(s.learners.id, learnerId));
-    await db.delete(s.users).where(inArray(s.users.id, [parentId, tenantlessUserId, learnerUserId, caregiverId]));
+    await db.delete(s.users).where(inArray(s.users.id, [parentId, tenantlessUserId, learnerUserId, caregiverId, teacherId]));
     await db.delete(s.tenants).where(inArray(s.tenants.id, [tenantA, tenantB]));
   } finally {
     await s.closeDb(db);
@@ -221,18 +230,86 @@ test("same-tenant non-admins and a caregiver with a grant on the parent's child 
 
 // ── allow ───────────────────────────────────────────────────────────────────
 
-test("PLATFORM_ADMIN reads across tenants, with or without a support reason (comms-svc models none)", { skip: SKIP }, async () => {
+async function supportReadRows(userId = parentId) {
+  return db
+    .select()
+    .from(s.auditEvents)
+    .where(orm.and(orm.eq(s.auditEvents.userId, userId), orm.eq(s.auditEvents.eventType, "COMMS_SUPPORT_ACCESS_READ")));
+}
+
+test("X27: a PLATFORM_ADMIN without a support reason is refused both reads, is served nothing and leaves no read row", { skip: SKIP }, async () => {
+  const before = (await supportReadRows()).length;
   for (const tenant of [tenantB, null]) {
-    for (const extra of [{}, { "x-support-reason": "ticket 4821" }] as Record<string, string>[]) {
-      const token = await tokenFor("PLATFORM_ADMIN", tenant);
-      const [getPrefs, , getInbox] = userRequests(parentId);
+    const token = await tokenFor("PLATFORM_ADMIN", tenant);
+    const [getPrefs, , getInbox] = userRequests(parentId);
+    for (const extra of [{}, { "x-support-reason": "   " }] as Record<string, string>[]) {
       const prefs = await call(getPrefs, token, extra);
-      assert.equal(prefs.statusCode, 200, prefs.body);
-      assert.equal(prefs.json().userId, parentId);
+      assert.equal(prefs.statusCode, 403, prefs.body);
+      assert.deepEqual(prefs.json(), { error: "Access denied", code: "admin_requires_reason" });
       const inbox = await call(getInbox, token, extra);
-      assert.equal(inbox.statusCode, 200, inbox.body);
-      assert.deepEqual(inbox.json().map((r: any) => r.id), [inboxRowId]);
+      assert.equal(inbox.statusCode, 403, inbox.body);
+      assert.deepEqual(inbox.json(), { error: "Forbidden", code: "admin_requires_reason" });
     }
+  }
+  assert.equal((await supportReadRows()).length, before, "a refused read is not recorded as a support read");
+});
+
+test("X27: a PLATFORM_ADMIN with a support reason reads across tenants, and each read appends an audit row first", { skip: SKIP }, async () => {
+  const adminId = crypto.randomUUID();
+  const token = await tokenFor("PLATFORM_ADMIN", tenantB, adminId);
+  const [getPrefs, , getInbox] = userRequests(parentId);
+  // The console sends the reason percent-encoded UTF-8; comms-svc decodes it.
+  const reason = "Ticket 4821 — parent reports missing emails";
+  const extra = { "x-support-reason": encodeURIComponent(reason) };
+  const prefs = await call(getPrefs, token, extra);
+  assert.equal(prefs.statusCode, 200, prefs.body);
+  assert.equal(prefs.json().userId, parentId);
+  const inbox = await call(getInbox, token, extra);
+  assert.equal(inbox.statusCode, 200, inbox.body);
+  assert.deepEqual(inbox.json().map((r: any) => r.id), [inboxRowId]);
+
+  const rows = (await supportReadRows()).filter((r: any) => r.details?.actorId === adminId);
+  assert.deepEqual(rows.map((r: any) => r.details.resource).sort(), ["in_app_inbox", "notification_preferences"]);
+  for (const row of rows) {
+    assert.equal(row.userId, parentId, "userId is the user whose data was read");
+    assert.equal(row.tenantId, tenantA, "filed under the affected user's tenant (X28)");
+    assert.equal(row.details.supportReason, reason);
+    assert.equal(row.details.actorRole, "PLATFORM_ADMIN");
+  }
+});
+
+test("X27: a support read whose audit row cannot be written is refused and serves nothing", { skip: SKIP }, async () => {
+  // The same database, except that every transaction (appendAudit's) fails.
+  const failingAudit = new Proxy(db, {
+    get(target, prop, receiver) {
+      if (prop === "transaction") return async () => { throw new Error("synthetic audit write failure"); };
+      return Reflect.get(target, prop, receiver);
+    },
+  });
+  const Fastify = (await import("fastify")).default;
+  const { registerNotificationRoutes } = await import("../src/routes/notifications.js");
+  const failing = Fastify({ logger: false });
+  registerNotificationRoutes(failing, failingAudit);
+  await failing.ready();
+  try {
+    const token = await tokenFor("PLATFORM_ADMIN", tenantB);
+    for (const req of userRequests(parentId)) {
+      if (req.method !== "GET") continue;
+      const res = await failing.inject({ ...req, headers: { authorization: `Bearer ${token}`, "x-support-reason": "ticket 4821" } });
+      assert.equal(res.statusCode, 503, `${req.url}: ${res.body}`);
+      assert.deepEqual(res.json(), { error: "support_access_audit_failed", code: "support_access_audit_failed" });
+      assert.ok(!res.body.includes(inboxRowId), "nothing of the inbox is served");
+    }
+  } finally {
+    await failing.close();
+  }
+});
+
+test("X27: SUPPORT stays refused, with or without a reason", { skip: SKIP }, async () => {
+  for (const tenant of [tenantA, null]) {
+    const token = await tokenFor("SUPPORT", tenant);
+    await expectAllDenied(token, parentId, "support");
+    await expectAllDenied(token, parentId, "support + reason", { "x-support-reason": "ticket 4821" });
   }
 });
 
@@ -253,31 +330,46 @@ test("the user reads and writes their own preferences and inbox; the audit row n
   assert.ok(!("actorId" in audits[0].details), "a self-service change carries no separate actor");
 });
 
-test("an own-tenant DISTRICT_ADMIN is admitted, and their write is audited with the admin named", { skip: SKIP }, async () => {
+test("O27: an own-tenant DISTRICT_ADMIN is refused a parent's preferences and inbox, with or without a reason, and writes nothing", { skip: SKIP }, async () => {
   const adminId = crypto.randomUUID();
   const token = await tokenFor("DISTRICT_ADMIN", tenantA, adminId);
-  const [getPrefs, putPrefs, getInbox] = userRequests(parentId);
-  const before = (await prefAuditRows()).length;
+  const before = (await prefsRows())[0]?.prefs;
+  const audits = (await prefAuditRows()).length;
+  await expectAllDenied(token, parentId, "own-tenant district admin → parent");
+  await expectAllDenied(token, parentId, "own-tenant district admin → parent + reason", { "x-support-reason": "ticket 4821" });
+  assert.deepEqual((await prefsRows())[0]?.prefs, before, "the parent's preferences are unchanged");
+  assert.equal((await prefAuditRows()).length, audits, "a refused PUT is not audited as an update");
+  assert.equal(
+    (await supportReadRows()).filter((r: any) => r.details?.actorId === adminId).length,
+    0,
+    "a refused district admin leaves no support-read row",
+  );
+});
+
+test("an own-tenant DISTRICT_ADMIN keeps access to a non-parent user of their tenant, and their write is audited with the admin named", { skip: SKIP }, async () => {
+  const adminId = crypto.randomUUID();
+  const token = await tokenFor("DISTRICT_ADMIN", tenantA, adminId);
+  const [getPrefs, putPrefs, getInbox] = userRequests(teacherId);
 
   const prefs = await call(getPrefs, token);
   assert.equal(prefs.statusCode, 200, prefs.body);
-  assert.equal(prefs.json().email.enabled, false, "reads the row the parent saved");
+  assert.equal(prefs.json().userId, teacherId);
   const inbox = await call(getInbox, token);
   assert.equal(inbox.statusCode, 200, inbox.body);
-  assert.deepEqual(inbox.json().map((r: any) => r.id), [inboxRowId]);
-  assert.equal((await prefAuditRows()).length, before, "reads add no preference-update row");
+  assert.deepEqual(inbox.json(), []);
 
   const put = await call({ ...putPrefs, payload: { push: { enabled: false } } }, token);
   assert.equal(put.statusCode, 200, put.body);
-  const rows = await prefsRows();
-  assert.equal(rows.length, 1, "updates the parent's single row, never a second one");
+  const rows = await prefsRows(teacherId);
+  assert.equal(rows.length, 1);
   assert.deepEqual(rows[0].prefs, { push: { enabled: false } });
 
-  const audits = await prefAuditRows();
-  assert.equal(audits.length, before + 1);
+  const audits = await db
+    .select()
+    .from(s.auditEvents)
+    .where(orm.and(orm.eq(s.auditEvents.userId, teacherId), orm.eq(s.auditEvents.eventType, "NOTIFICATION_PREFERENCE_UPDATED")));
   const row = audits.find((r: any) => r.details?.actorId === adminId);
   assert.ok(row, "the admin's write is attributable to the admin");
-  assert.equal(row.userId, parentId, "userId stays the user whose preferences changed");
   assert.equal(row.tenantId, tenantA);
   assert.equal(row.details.actorRole, "DISTRICT_ADMIN");
   assert.deepEqual(row.details.keys, ["push"]);
@@ -289,7 +381,9 @@ test("a PLATFORM_ADMIN's write for a user in another tenant is audited with the 
   const [, putPrefs] = userRequests(parentId);
   const before = (await prefAuditRows()).length;
 
-  const put = await call({ ...putPrefs, payload: { email: { enabled: true } } }, token, { "x-support-reason": "ticket 4821" });
+  // A change is not a read: X27's reason is required of reads only, and the
+  // write keeps its own audit row naming the admin.
+  const put = await call({ ...putPrefs, payload: { email: { enabled: true } } }, token);
   assert.equal(put.statusCode, 200, put.body);
   const rows = await prefsRows();
   assert.equal(rows.length, 1, "updates the parent's single row, never a second one");

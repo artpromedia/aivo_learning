@@ -126,6 +126,16 @@ spec:
                 # created from this CronJob with either overridden still drills
                 # for real, but its receipt is refused as promotion evidence.
                 - { name: RECOVERY_DB, value: "aivo" }
+                # P8 (owner-accepted default, 2026-11-15): the web BFF's own
+                # database is the drill's second RECOVERY_DB. Its per-tenant
+                # audit chain is verified by content ONLY once the operator
+                # adds RECOVERY_WEB_AUDIT_VERIFY_FROM to backup-dr-drill-config:
+                # an RFC3339 UTC instant after the X20 fix (053f522e6) reached
+                # production. Absent key = the receipt records the web chain
+                # as "not-enabled" and nothing is read from aivo_web.
+                - { name: RECOVERY_WEB_DB, value: "aivo_web" }
+                - name: RECOVERY_WEB_AUDIT_VERIFY_FROM
+                  valueFrom: { configMapKeyRef: { name: backup-dr-drill-config, key: RECOVERY_WEB_AUDIT_VERIFY_FROM, optional: true } }
                 - { name: RECOVERY_PORT, value: "6543" }
                 - { name: RESTORE_SOURCE, value: "pgbackrest" }
                 # Dedicated scratch root INSIDE the ephemeral emptyDir; the

@@ -92,6 +92,33 @@ async function userTenantInContext(
 }
 
 /**
+ * O27 (owner accepted the recommended default on 2026-11-15): a same-tenant
+ * DISTRICT_ADMIN may not read a parent's inbox or read or change a parent's
+ * notification preferences. True when `userId` is a user whose role is
+ * PARENT, read inside the admin's own tenant context (X29), so it resolves
+ * under app_runtime. Only a caller resolveUserScope already admitted asks;
+ * a tenantless admin or a malformed id answers false and never reaches the
+ * database. A lookup failure propagates (the route answers 5xx).
+ */
+export async function isParentInAdminTenant(
+  db: any,
+  caller: UserScopeCaller | null | undefined,
+  userId: unknown,
+): Promise<boolean> {
+  if (typeof userId !== "string" || !USER_ID_RE.test(userId)) return false;
+  if (!isTenantContextId(caller?.tenantId)) return false;
+  const row = await withTenantContext(db, caller!.tenantId as string, async (tx: any) => {
+    const [r] = await tx
+      .select({ role: users.role })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+    return r as { role: string } | undefined;
+  });
+  return row?.role === "PARENT";
+}
+
+/**
  * The tenant an audit row about `userId` belongs to (X28): the affected
  * user's own `users.tenant_id`, the rule the other services' admin audits
  * follow (tutor-svc, assessment-svc, engagement-svc and learning-svc file

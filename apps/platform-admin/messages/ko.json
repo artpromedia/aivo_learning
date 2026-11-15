@@ -4738,7 +4738,12 @@
       "seatUsage": "{capacity}개 중 {used}개 좌석 사용",
       "seatsAllocated": "{count}개 좌석 할당됨",
       "provisionFailure": "생성 실패({error}).",
-      "provisionAction": "시범 운영 {name} 생성"
+      "provisionAction": "시범 운영 {name} 생성",
+      "supportReasonTitle": "접근 사유",
+      "supportReasonIntro": "이 조직의 결제 정보는 업무상 알아야 할 사유가 있을 때만 표시됩니다. 사유는 이 조회와 함께 감사 로그에 기록됩니다.",
+      "supportReasonLabel": "사유",
+      "supportReasonPlaceholder": "예: 지원 티켓 4821: 교육구가 좌석 한도를 문의함",
+      "supportReasonSubmit": "파일럿 보기"
     },
     "learners": {
       "loadingAuditedProfile": "감사 기록 프로필 로드 중…",

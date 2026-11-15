@@ -49,7 +49,10 @@
 //     table must be recorded non-empty, so a manual Job with RECOVERY_DB /
 //     REQUIRED_TABLES overridden cannot publish a weaker receipt that
 //     promotes). A missing receipt is a FAILURE — historical evidence is
-//     never assumed.
+//     never assumed. With --require-restore-audit-content-verification (P7,
+//     off unless given) the receipt must also show the restored audit history
+//     recomputed from its content (verify-restore-receipt.mjs
+//     --require-audit-content-verification).
 //
 // Inputs (env or argv):
 //   --manifest <path>          (or env MANIFEST; default release/release-manifest.json)
@@ -589,6 +592,11 @@ function main() {
         requiredTables: restoreRequiredTables,
         maxAgeHours: maxRestoreAge,
         maxRecoveryLagHours: maxRestoreLag,
+        // P7 (owner-accepted default, 2026-11-15): only after the P5 dry run
+        // has passed on restored production data does the release owner turn
+        // this on (deploy-production.yml reads a repository variable that is
+        // unset by default). Off: the receipt is judged exactly as before.
+        requireAuditContentVerification: Boolean(args["require-restore-audit-content-verification"]),
       });
       for (const w of res.warnings) process.stderr.write(`WARN: restore drill: ${w}\n`);
       for (const e of res.errors) errors.push(`restore drill: ${e}`);

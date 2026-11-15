@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { attestationProblem, isAcceptedAttestation, parseAttestation } from "../../../scripts/curriculum/attestation-rule.mjs";
 import { composeLesson } from "../src/compose.js";
 import { TEACHING_STUDIOS } from "../src/teaching-segment.js";
 import { getAllTemplates } from "../src/templates/index.js";
@@ -92,8 +93,14 @@ describe("studio kind checklist (backend)", () => {
  *   - "journey-tested": automated evidence, a real browser or device journey
  *     ran for that studio. Allowed only for a row that journey_evidence lists
  *     with its run; nothing is listed, so no row may say it.
- *   - "owner-attested:<YYYY-MM-DD>": a human approval, the value of
- *     studio_kind_attestation.reviewer. It is not a browser or device run.
+ *   - the value of studio_kind_attestation.reviewer: a human approval, not a
+ *     browser or device run. It follows the one attestation rule shared
+ *     with the K12 bank validator (scripts/curriculum/attestation-rule.mjs,
+ *     O9, owner-accepted default of 2026-11-15): "owner-attested:<YYYY-MM-DD>"
+ *     (counted as "owner-attested"; the committed record) or
+ *     "reviewer:<name>; role:<role>; date:<YYYY-MM-DD>" for a named human
+ *     reviewer (counted as "reviewer-attested"). Placeholders and AI or
+ *     system identities are refused.
  *   - "unverified": neither.
  * The attestation is bound to the kind list by digest, so a kind added,
  * removed or moved after the owner approved the list is not covered by it.
@@ -109,11 +116,13 @@ describe("studio kind checklist: journey states and the owner's attestation", ()
     rows: Row[];
   }
   const full = checklist as unknown as Full;
-  const OWNER_ATTESTED = /^owner-attested:\d{4}-\d{2}-\d{2}$/;
   const ATTESTATION_FIELDS = ["context", "kinds_sha256", "limits", "reviewer", "scope", "tutor_kind_count"];
   const JOURNEY_STATES = ["journey-tested", "owner-attested", "unverified"] as const;
   const kindsDigest = (rows: Row[]) => createHash("sha256").update(rows.map((row) => key(row.tutor, row.model_kind)).sort().join("\n")).digest("hex");
-  const state = (value: string) => (OWNER_ATTESTED.test(value) ? "owner-attested" : value);
+  const state = (value: string) => {
+    const parsed = parseAttestation(value);
+    return parsed === null ? value : parsed.form === "owner" ? "owner-attested" : "reviewer-attested";
+  };
 
   /** Every rule, as a list of problems, so planted defects can be shown to fail. */
   function problems(doc: Full): string[] {
@@ -122,7 +131,8 @@ describe("studio kind checklist: journey states and the owner's attestation", ()
     if (attestation) {
       const fields = Object.keys(attestation).sort();
       if (fields.join() !== ATTESTATION_FIELDS.join()) out.push(`attestation fields ${fields.join()} are not ${ATTESTATION_FIELDS.join()}`);
-      if (!OWNER_ATTESTED.test(attestation.reviewer)) out.push("reviewer must be owner-attested:<YYYY-MM-DD>");
+      const reviewerProblem = attestationProblem(attestation.reviewer);
+      if (reviewerProblem) out.push(`attestation reviewer ${reviewerProblem}`);
       if (attestation.tutor_kind_count !== doc.rows.length) out.push(`attestation covers ${attestation.tutor_kind_count} kinds, the checklist lists ${doc.rows.length}`);
       if (attestation.kinds_sha256 !== kindsDigest(doc.rows)) out.push("the kind list changed after the attestation");
     }
@@ -136,7 +146,7 @@ describe("studio kind checklist: journey states and the owner's attestation", ()
           if (!evidenced.has(key(row.tutor, row.model_kind))) out.push(`${where} claims an automated journey that journey_evidence does not record`);
           continue;
         }
-        if (OWNER_ATTESTED.test(value)) {
+        if (isAcceptedAttestation(value)) {
           if (value !== attestation?.reviewer) out.push(`${where} names ${value}, which no attestation records`);
           continue;
         }
@@ -192,6 +202,11 @@ describe("studio kind checklist: journey states and the owner's attestation", ()
     expect(planted((doc) => { doc.rows[0]!.web_journey = "owner-attested:2026-11-15"; })).toMatch(/which no attestation records/);
     expect(planted((doc) => { delete doc.studio_kind_attestation; })).toMatch(/which no attestation records/);
     expect(planted((doc) => { doc.studio_kind_attestation!.reviewer = "Pat Teacher, certified teacher"; })).toMatch(/reviewer must be owner-attested/);
+    // O9: the shared rule refuses placeholders, impossible dates and AI or system identities.
+    expect(planted((doc) => { doc.studio_kind_attestation!.reviewer = "TBD"; })).toMatch(/attestation reviewer placeholder text/);
+    expect(planted((doc) => { doc.studio_kind_attestation!.reviewer = "owner-attested:2026-02-30"; })).toMatch(/not a calendar date/);
+    expect(planted((doc) => { doc.studio_kind_attestation!.reviewer = "reviewer:Claude; role:content reviewer; date:2026-11-20"; })).toMatch(/AI or system identity/);
+    expect(planted((doc) => { doc.studio_kind_attestation!.reviewer = "reviewer:Pat Teacher; role:AI assistant; date:2026-11-20"; })).toMatch(/AI or system identity/);
     expect(planted((doc) => { doc.rows.push({ ...doc.rows[0]!, model_kind: "new_kind" }); })).toMatch(/kind list changed after the attestation/);
     expect(planted((doc) => { doc.rows[0]!.tutor = "sage"; })).toMatch(/kind list changed after the attestation/);
     expect(planted((doc) => { doc.rows[0]!.web_journey = "unverified"; })).toMatch(/summary .* is not the rows'/);
@@ -205,5 +220,22 @@ describe("studio kind checklist: journey states and the owner's attestation", ()
     row.web_journey = "journey-tested";
     copy.summary.web_journey = { "journey-tested": 1, "owner-attested": 167, unverified: 0 };
     expect(problems(copy)).toEqual([]);
+  });
+
+  it("O9: a named human reviewer with a role and a date is an accepted attestation, counted apart from the owner's", () => {
+    const named = "reviewer:Pat Teacher; role:certified math teacher; date:2026-11-20";
+    const copy = structuredClone(full);
+    copy.studio_kind_attestation!.reviewer = named;
+    for (const row of copy.rows) {
+      row.web_journey = named;
+      row.native_journey = named;
+    }
+    const counted = { "journey-tested": 0, "owner-attested": 0, unverified: 0, "reviewer-attested": copy.rows.length };
+    copy.summary.web_journey = counted;
+    copy.summary.native_journey = { ...counted };
+    expect(problems(copy)).toEqual([]);
+    // A row that names a different reviewer than the attestation is still refused.
+    copy.rows[0]!.web_journey = "reviewer:Sam Lee; role:teacher; date:2026-11-21";
+    expect(problems(copy).join("\n")).toMatch(/which no attestation records/);
   });
 });

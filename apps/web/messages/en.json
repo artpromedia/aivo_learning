@@ -2687,8 +2687,8 @@
     "learnerProfile": {
       "back": "Back to dashboard",
       "activeLearning": "Active learning",
-      "meta": "Age {age} · Grade {grade} · {streak}-day streak · Reading & Math focus",
-      "metaNamedGrade": "Age {age} · {grade} · {streak}-day streak · Reading & Math focus",
+      "meta": "Age {age} · Grade {grade} · {streak}-day streak",
+      "metaNamedGrade": "Age {age} · {grade} · {streak}-day streak",
       "openLearning": "Open learning →",
       "editProfile": "Edit profile",
       "edit": {

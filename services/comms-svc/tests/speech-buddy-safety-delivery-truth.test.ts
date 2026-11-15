@@ -18,7 +18,9 @@
  *     "partial", no queue entry;
  *   - every send failed, soft flag (no queue): 500;
  *   - the audit append failed: the delivery answer stands and the body
- *     carries audit:"failed".
+ *     carries audit:"failed"; ops is paged once for it (X14, owner accepted
+ *     the recommended default on 2026-11-15), with ids and counts only, and
+ *     a pager that throws does not change the answer.
  *
  * Runs without DATABASE_URL: the email outbox and the audit chain are
  * replaced by an in-memory stub that can be told to fail for one address or
@@ -91,6 +93,9 @@ const fakeDb = {
   },
 };
 
+const pages: Array<Record<string, any>> = [];
+let pagerThrows = false;
+
 let app: any;
 let queueDir = "";
 let queue: any;
@@ -102,6 +107,11 @@ before(async () => {
   const { MemorySafetyQueueStore, setSafetyQueueStore } = await import("../src/lib/safety-queue.js");
   queue = new MemorySafetyQueueStore();
   setSafetyQueueStore(queue);
+  const { setCommsOpsPager } = await import("../src/lib/ops-pager.js");
+  setCommsOpsPager(async (input) => {
+    if (pagerThrows) throw new Error("synthetic pager failure");
+    pages.push(input);
+  });
   const Fastify = (await import("fastify")).default;
   const { registerNotificationRoutes } = await import("../src/routes/notifications.js");
   app = Fastify({ logger: false });
@@ -119,6 +129,8 @@ beforeEach(() => {
   stub.outbox = [];
   stub.audits = [];
   queue.failWrites = false;
+  pages.length = 0;
+  pagerThrows = false;
 });
 
 after(async () => {
@@ -127,6 +139,8 @@ after(async () => {
     else process.env[key] = SAVED[key];
   }
   await app?.close();
+  const { setCommsOpsPager } = await import("../src/lib/ops-pager.js");
+  setCommsOpsPager(null);
   const { setEmailOutboxDb } = await import("../src/lib/postmark.js");
   setEmailOutboxDb(null);
   const { setSafetyQueueStore } = await import("../src/lib/safety-queue.js");
@@ -266,6 +280,63 @@ test("audit append failed: the delivery answer stands and the body says audit fa
   assert.equal(res.json().status, "ok");
   assert.equal(res.json().audit, "failed");
   assert.deepEqual(stub.outbox.sort(), [GUARDIAN, MODERATOR].sort());
+  // X14: ops is paged once for the missing audit row, with ids and counts only.
+  assert.equal(pages.length, 1);
+  assert.equal(pages[0].severity, "warning");
+  assert.equal(pages[0].title, "Speech Buddy safety alert sent without its audit row");
+  assert.equal(pages[0].context.correlationId, payload.correlationId);
+  assert.equal(pages[0].context.acceptedCount, 2);
+  assert.equal(pages[0].context.moderatorPaged, true);
+  const text = JSON.stringify(pages[0]);
+  for (const secret of [GUARDIAN, MODERATOR, payload.learnerIdHash]) assert.ok(!text.includes(secret), "no address or learner hash in the page");
+});
+
+test("audit append failed and the pager throws: the delivery answer still stands", async () => {
+  stub.failAudit = true;
+  pagerThrows = true;
+  const res = await post(flag({ to: GUARDIAN }));
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().status, "ok");
+  assert.equal(res.json().audit, "failed");
+});
+
+test("audit append failed and the pager hangs: the answer does not wait for the page", async () => {
+  // X14: ai-svc gives this route 2 s (events.py); OpsAlertClient.page can
+  // take up to its 5 s attempt timeout. An answer held for the page would
+  // make ai-svc queue and re-send the flag, paging the moderator twice.
+  stub.failAudit = true;
+  const { setCommsOpsPager } = await import("../src/lib/ops-pager.js");
+  let released = false;
+  let release: () => void = () => {};
+  const hanging = new Promise<void>((resolve) => { release = () => { released = true; resolve(); }; });
+  setCommsOpsPager(async (input) => {
+    pages.push(input);
+    await hanging;
+  });
+  try {
+    const answered = await Promise.race([
+      post(flag({ to: GUARDIAN })).then((res: any) => res),
+      new Promise((resolve) => setTimeout(() => resolve("timed_out"), 1500)),
+    ]);
+    assert.notEqual(answered, "timed_out", "the route answered while the page was still pending");
+    assert.equal((answered as any).statusCode, 200, (answered as any).body);
+    assert.equal((answered as any).json().audit, "failed");
+    assert.equal(pages.length, 1, "the page was still raised");
+    assert.equal(released, false);
+  } finally {
+    release();
+    setCommsOpsPager(async (input) => {
+      if (pagerThrows) throw new Error("synthetic pager failure");
+      pages.push(input);
+    });
+  }
+});
+
+test("an audit row that was written raises no ops alert", async () => {
+  const res = await post(flag({ to: GUARDIAN }));
+  assert.equal(res.statusCode, 200, res.body);
+  assert.equal(res.json().audit, undefined);
+  assert.equal(pages.length, 0);
 });
 
 test("emitCommsAudit reports whether the row was written", async () => {

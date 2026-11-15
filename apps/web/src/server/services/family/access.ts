@@ -24,7 +24,6 @@ import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import type { Learner } from "@/lib/contracts/types";
 import { toLearnerDto } from "./learner-dto";
 import { resolveSetupState, setupComplete } from "./setup-state";
-import { mayWriteLocalMirror, readCanonicalPlacements, refreshLocalPlacement } from "./canonical-placement-sync";
 
 export interface ParentLearnerAccess {
   allowed: boolean;
@@ -55,23 +54,9 @@ async function policyDenialReason(res: Response): Promise<string | null> {
   }
 }
 
-export interface ResolveParentLearnerAccessOptions {
-  /**
-   * Read the learner's name, grade and date of birth back from identity-svc
-   * before the local row is returned (C6), the way the parent roster does
-   * (canonical-placement-sync). Child settings saves to identity-svc only,
-   * so without this the learner profile header kept the creation-time grade
-   * and age until a roster read refreshed the row. Fail-soft: with no
-   * canonical answer the row is returned as stored. Off by default: the
-   * access checks that only need a yes or no do not pay for the read.
-   */
-  refreshPlacement?: boolean;
-}
-
 export async function resolveParentLearnerAccess(
   actor: { id: string; tenantId?: string; role?: string },
   learnerId: string,
-  opts: ResolveParentLearnerAccessOptions = {},
 ): Promise<ParentLearnerAccess> {
   // 1) Local web-BFF roster. Guardian membership is always required; the
   // tenant condition applies whenever the session carries a resolved tenant.
@@ -86,7 +71,6 @@ export async function resolveParentLearnerAccess(
     ))
     .limit(1);
   if (row) {
-    const placed = opts.refreshPlacement ? await withCanonicalPlacement(db, actor, row) : row;
     const [iep] = await db
       .select({ learnerId: iepProfiles.learnerId })
       .from(iepProfiles)
@@ -99,7 +83,7 @@ export async function resolveParentLearnerAccess(
     const setup = await resolveSetupState(db, row.tenantId, [learnerId]);
     return {
       allowed: true,
-      learner: toLearnerDto(placed, {
+      learner: toLearnerDto(row, {
         hasIep: Boolean(iep),
         setupComplete: setupComplete(setup, learnerId),
       }),
@@ -148,28 +132,4 @@ export async function resolveParentLearnerAccess(
     // lock the page.
   }
   return { allowed: true, learner: null };
-}
-
-/**
- * The guardian's local row with identity-svc's name, grade and date of birth
- * laid over it (written back unless the session is read-only). Never throws;
- * returns the row as stored when there is no canonical answer.
- */
-async function withCanonicalPlacement<T extends Parameters<typeof refreshLocalPlacement>[2][number]>(
-  db: Awaited<ReturnType<typeof getDb>>,
-  actor: { id: string; tenantId?: string; role?: string },
-  row: T,
-): Promise<T> {
-  if (!actor.tenantId || actor.role !== "parent") return row;
-  const scoped = { id: actor.id, role: actor.role, tenantId: actor.tenantId };
-  try {
-    const canonical = await readCanonicalPlacements(scoped);
-    if (!canonical) return row;
-    const [refreshed] = await refreshLocalPlacement(db, scoped, [row], canonical, {
-      persist: await mayWriteLocalMirror(),
-    });
-    return refreshed ?? row;
-  } catch {
-    return row;
-  }
 }

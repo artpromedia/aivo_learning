@@ -1227,6 +1227,13 @@ jobs:
           # The SAME key the drill signs with (secret/backup-dr-receipt-signing
           # in aivo-system). Required: an unsigned receipt never promotes.
           RESTORE_RECEIPT_HMAC_KEY: ${{ secrets.BACKUP_DR_RECEIPT_HMAC_KEY }}
+          # P7 (owner accepted the recommended default on 2026-11-15): the
+          # promotion also refuses a receipt whose audit history was not
+          # recomputed from its content, but only once the P5 dry run has
+          # passed on restored production data. The release owner then sets
+          # the repository variable AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION
+          # to "true". Unset (today) = the receipt is judged exactly as before.
+          REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION: ${{ vars.AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION }}
         run: |
           set -euo pipefail
           live="$(cat restore-drill/live-image-digest 2>/dev/null || true)"
@@ -1245,6 +1252,10 @@ jobs:
                 --restore-required-tables "tenants,learners,iep_profiles,audit_events")
           if [ -n "${live}" ]; then
             args+=(--restore-live-image-digest "${live}")
+          fi
+          if [ "${REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION:-}" = "true" ]; then
+            args+=(--require-restore-audit-content-verification)
+            echo "### Restore drill: audit content verification required (P7)" >> "$GITHUB_STEP_SUMMARY"
           fi
           node scripts/ci/verify-release-manifest.mjs "${args[@]}"
           {

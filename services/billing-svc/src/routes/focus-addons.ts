@@ -19,6 +19,7 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 import { asc, eq, gt } from "drizzle-orm";
 import {
   verifyJWT,
@@ -181,6 +182,15 @@ export function registerFocusAddonRoutes(app: FastifyInstance, db: any): void {
     async (req, reply) => {
       const scope = await scopeLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: a PLATFORM_ADMIN read of another tenant's learner billing states an audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "learner_focus_addon",
+          learnerId: scope.learner.id,
+        }))
+      )
+        return;
       const tenantId = scope.learner.tenantId;
       if (!tenantId) {
         // No tenant → nothing can be resolved; fail closed, never granted.

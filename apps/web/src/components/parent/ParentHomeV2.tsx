@@ -289,9 +289,11 @@ function ParentHomeV2Content({
           (s) => s.type === "learner_baseline" && (s.status === "complete" || s.status === "awaiting_review"),
         )
       : null);
+  // D12: an unknown status keeps the fallback it had as the setup_needed
+  // placeholder (only the badge changed); a known status decides as before.
   const needsBaseline = resolveNeedsBaseline(
     readinessSources,
-    learner.status === "setup_needed",
+    learner.status === "setup_needed" || learner.status === "unknown",
     projection,
   );
 

@@ -11,6 +11,23 @@ const errorResponse = {
 } as const;
 
 /**
+ * X27: a PLATFORM_ADMIN / SUPPORT read of another tenant's billing whose
+ * audit row (BILLING_SUPPORT_ACCESS_READ) cannot be written serves nothing
+ * (lib/support-read.ts). Without a reason the read is the route's existing
+ * 403, with code `admin_requires_reason`.
+ */
+const supportReadAuditRefusal = {
+  type: "object",
+  description: "A support read whose audit row could not be written; nothing is served.",
+  required: ["error"],
+  additionalProperties: true,
+  properties: {
+    error: { type: "string", enum: ["support_access_audit_failed"] },
+    code: { type: "string", enum: ["support_access_audit_failed"] },
+  },
+} as const;
+
+/**
  * 401 from a bearer-authenticated route (every `requireAuth` copy in
  * billing-svc): `code` names the refusal so callers branch on it, never on
  * the `error` text. `missing_bearer_token` when no bearer is sent,
@@ -100,6 +117,9 @@ export const listPlansSchema = {
               includedTutors: { type: "array", items: { type: "string" } },
               includedTutorCount: { type: ["integer", "string"] },
               selfServeCheckout: { type: "boolean" },
+              // P12: true only when this plan's annual Stripe Price is
+              // configured; clients offer the annual interval only then.
+              annualCheckoutAvailable: { type: "boolean" },
               features: { type: "array", items: { type: "string" } },
             },
           },
@@ -190,6 +210,7 @@ export const getSubscriptionSchema = {
     },
     401: bearerRefusal,
     403: errorResponse,
+    503: supportReadAuditRefusal,
   },
 } as const;
 
@@ -379,6 +400,7 @@ export const getUsageSchema = {
     },
     401: bearerRefusal,
     403: errorResponse,
+    503: supportReadAuditRefusal,
   },
 } as const;
 
@@ -484,6 +506,7 @@ export const listInvoicesSchema = {
     },
     401: bearerRefusal,
     403: errorResponse,
+    503: supportReadAuditRefusal,
   },
 } as const;
 
@@ -1190,6 +1213,7 @@ export const getEntitlementsSchema = {
     },
     401: bearerRefusal,
     403: errorResponse,
+    503: supportReadAuditRefusal,
   },
 } as const;
 
@@ -1262,7 +1286,7 @@ export const seatSummarySchema = {
   operationId: "getBillingSummary",
   summary: "District/tenant billing summary — totals, MRR/ARR, plan, renewal",
   params: tenantIdParam,
-  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse, 503: supportReadAuditRefusal },
 } as const;
 
 export const seatPoolSchema = {
@@ -1270,7 +1294,7 @@ export const seatPoolSchema = {
   operationId: "getSeatPool",
   summary: "Seat pool plus per-child-tenant allocations",
   params: tenantIdParam,
-  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse, 503: supportReadAuditRefusal },
 } as const;
 
 export const allocateSeatsSchema = {
@@ -1308,7 +1332,7 @@ export const listInvoicesCacheSchema = {
     type: "object",
     properties: { from: { type: "string" }, to: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse, 503: supportReadAuditRefusal },
 } as const;
 
 export const getInvoicePdfSchema = {
@@ -1332,7 +1356,7 @@ export const usageSeriesSchema = {
     type: "object",
     properties: { granularity: { type: "string", enum: ["day", "month"] } },
   },
-  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse, 503: supportReadAuditRefusal },
 } as const;
 
 /** The fail-closed plan-change refusals (routes/seats.ts), typed for the client. */
@@ -1355,7 +1379,9 @@ export const changePlanSchema = {
   summary: "Change a tenant's plan (platform admin only; step-up MFA required)",
   description:
     "Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; " +
+    "400 invalid_plan_id when planId is not a stored plan id; " +
     "409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; " +
+    "409 store_billed_subscription when the subscription is billed by the Apple App Store or Google Play; " +
     "503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be " +
     "confirmed. None of these writes a local row.",
   params: tenantIdParam,
@@ -1366,13 +1392,14 @@ export const changePlanSchema = {
   },
   response: {
     200: passthroughObject,
+    // invalid_plan_id (O20), or Fastify's body validation (no code enum).
     400: errorResponse,
     401: bearerRefusal,
     403: errorResponse,
     404: planChangeRefusal(["subscription_not_found"], "The tenant has no subscription row; nothing is written."),
     409: planChangeRefusal(
-      ["provider_price_required"],
-      "A live Stripe subscription exists and the target plan has no provider price; nothing is written.",
+      ["provider_price_required", "store_billed_subscription"],
+      "A live Stripe subscription exists and the target plan has no provider price, or the subscription is billed by the Apple App Store or Google Play; nothing is written.",
     ),
     503: planChangeRefusal(
       ["provider_unconfigured", "provider_update_unconfirmed"],

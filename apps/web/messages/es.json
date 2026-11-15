@@ -6230,8 +6230,8 @@
         "progress": "Progreso",
         "sessions": "{done} de {total} sesiones"
       },
-      "meta": "{age} años · {grade}.º grado · racha de {streak} días · enfoque en Lectura y Matemáticas",
-      "metaNamedGrade": "{age} años · {grade} · racha de {streak} días · enfoque en Lectura y Matemáticas",
+      "meta": "{age} años · {grade}.º grado · racha de {streak} días",
+      "metaNamedGrade": "{age} años · {grade} · racha de {streak} días",
       "notFound": "No pudimos encontrar a ese estudiante.",
       "openLearning": "Abrir aprendizaje →",
       "overview": {

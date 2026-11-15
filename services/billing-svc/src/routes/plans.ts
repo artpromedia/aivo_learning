@@ -54,6 +54,7 @@ import {
   getPriceIdForPlan,
   retrieveStripeSubscription,
   stripeConfigured,
+  annualPriceConfigured,
   stripeUnixToDate,
   StripeNotConfiguredError,
   type CheckoutDiscountArgs,
@@ -94,6 +95,7 @@ import {
   activateFreeSchema,
 } from "./schemas.js";
 import { billingRouteLog } from "../lib/route-log.js";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 
 const auditLog = createLogger("billing-svc.plans");
 
@@ -356,7 +358,14 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
     // pricing page must never advertise a ladder checkout won't grant.
     const householdPolicy = resolveHouseholdPolicy();
     return {
-      plans: PLAN_CATALOG,
+      // P12: annualCheckoutAvailable is read per request from the env, so
+      // setting STRIPE_PRICE_<PLAN>_ANNUAL turns the annual option on with
+      // no code change (getPriceIdForPlanInterval fails closed without it).
+      plans: PLAN_CATALOG.map((p) => ({
+        ...p,
+        annualCheckoutAvailable:
+          p.id === "pro" || p.id === "premium" ? annualPriceConfigured(p.id) : false,
+      })),
       addons: ADDON_CATALOG,
       householdDiscountPolicy: {
         version: householdPolicy.version,
@@ -376,6 +385,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
       if (!ensureBillingAccess(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "subscription" }))) return;
 
       let row = await loadSubscriptionRow(db, tenantId);
       // Self-heal an implausible period end on STRIPE-MANAGED rows. Every
@@ -1157,6 +1168,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
       if (!ensureBillingAccess(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "usage" }))) return;
       const subRow = await loadSubscriptionRow(db, tenantId);
       const periodStart =
         subRow?.currentPeriodStart ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
@@ -1192,6 +1205,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
       if (!ensureBillingAccess(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "invoices" }))) return;
       const rows = await db
         .select()
         .from(invoicesTable)
@@ -1223,6 +1238,8 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
       const { tenantId } = request.params as { tenantId: string };
       const user = (request as any).user as JWTPayload;
       if (!ensureTenantAccess(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "entitlements" }))) return;
       const [subRow, tutorRows] = await Promise.all([
         loadSubscriptionRow(db, tenantId),
         loadTutorSubsForTenant(db, tenantId),

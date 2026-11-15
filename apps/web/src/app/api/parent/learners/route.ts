@@ -11,6 +11,7 @@ import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand, UNKNOWN_LEVEL_FALLBACK } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
 import { fetchOnboardingStages } from "@/server/services/family/onboarding-stages";
+import { isGuardianRosterEntry } from "@/lib/api/wire/family";
 import {
   familyOnlyPlacement,
   mayWriteLocalMirror,
@@ -55,8 +56,8 @@ export const dynamic = "force-dynamic";
  * D12: the feed says nothing about the functioning level, the IEP or setup either. The level is
  * the repository's safe-unknown fallback (UNKNOWN_LEVEL_FALLBACK, SUPPORTED: never the densest
  * screen), and both it and `hasIep` are listed in `withheld`, the marker that says "not a fact
- * about this learner". `status` starts as `setup_needed` and GET replaces it from the canonical
- * onboarding stage when assessment-svc answers for the learner.
+ * about this learner". `status` starts as `unknown` (D12: rendered with no badge) and GET replaces
+ * it from the canonical onboarding stage when assessment-svc answers for the learner.
  */
 type FamilyRoster =
   | { kind: "notConfigured" }
@@ -93,14 +94,19 @@ async function fetchLearnersFromFamilySvc(actor: {
     return { kind: "unavailable" };
   }
   if (!res.ok) return { kind: "unavailable" };
-  let wire: { learners?: Array<{ id: string; name: string }> };
+  let wire: { learners?: Array<{ id: string; name: string; relationship?: string }> };
   try {
-    wire = (await res.json()) as { learners?: Array<{ id: string; name: string }> };
+    wire = (await res.json()) as { learners?: Array<{ id: string; name: string; relationship?: string }> };
   } catch {
     return { kind: "unavailable" };
   }
   if (!wire || (wire.learners !== undefined && !Array.isArray(wire.learners))) return { kind: "unavailable" };
-  const items = wire.learners ?? [];
+  // D10: family-svc's roster also carries this parent's co-parent seats
+  // (`relationship: "co_parent"`), whose authority is the seat's own
+  // permission profile. This roster presents each learner with the caller in
+  // `guardianIds`, i.e. as a full guardian, so it keeps the owner entries
+  // only; no web surface reads a co-parent profile yet.
+  const items = (wire.learners ?? []).filter((l) => isGuardianRosterEntry(l));
   return { kind: "ok", learners: items.map((l) => {
     const parts = (l.name ?? "").trim().split(/\s+/).filter(Boolean);
     const firstName = parts[0] || "Learner";
@@ -112,7 +118,8 @@ async function fetchLearnersFromFamilySvc(actor: {
       age: 0,
       gradeBand: "",
       functioningLevel: UNKNOWN_LEVEL_FALLBACK,
-      status: "setup_needed",
+      // D12: no service has answered for this learner's setup yet.
+      status: "unknown",
       streakDays: 0,
       hasIep: false,
       withheld: ["functioningLevel", "hasIep"],
@@ -276,10 +283,13 @@ export async function GET() {
     // rows here and fills in the family-only learners below. Fail-soft: with
     // no canonical answer (null) the local rows are served as they are.
     // A read-only "View As" session is shown the canonical values and
-    // writes nothing: the local rows stay as stored.
+    // writes nothing: the local rows stay as stored. A write that changes a
+    // row appends one `learner_mirror_synced` audit event for it, none when
+    // nothing changes (O31).
     const canonical = await readCanonicalPlacements(auth.actor);
     const rows = await refreshLocalPlacement(db, auth.actor, localRows, canonical, {
       persist: canonical ? await mayWriteLocalMirror() : false,
+      audit: { actorRole: auth.actor.role, via: "parent_roster" },
     });
 
     const learnerIds = rows.map((row) => row.id);

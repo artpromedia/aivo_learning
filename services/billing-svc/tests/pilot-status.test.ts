@@ -97,10 +97,21 @@ test("returns a district's live pilot status from real reads", async (t) => {
       name: "Ops",
     } as any);
 
-    const res = await app.inject({
+    // X27 (owner accepted the recommended default on 2026-11-15): a
+    // PLATFORM_ADMIN read of a tenant's pilot billing states an audited
+    // x-support-reason; without one it is refused.
+    const refused = await app.inject({
       method: "GET",
       url: `/api/billing/admin/pilots/${tenant.id}`,
       headers: { authorization: `Bearer ${token}` },
+    });
+    assert.equal(refused.statusCode, 403, refused.body);
+    assert.equal(refused.json().code, "admin_requires_reason");
+
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/billing/admin/pilots/${tenant.id}`,
+      headers: { authorization: `Bearer ${token}`, "x-support-reason": "pilot ops review" },
     });
     assert.equal(res.statusCode, 200, res.body);
     const { pilot } = res.json();

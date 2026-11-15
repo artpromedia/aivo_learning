@@ -186,10 +186,17 @@ restored schema, never by configuration:
   `contentVerified` is `false`. Production is not expected to take this path.
   A gate can refuse such a receipt, and any receipt from a drill image without
   the content verifier, with
-  `verify-restore-receipt.mjs --require-audit-content-verification`. No
-  workflow passes that flag yet: switching it on makes the content-verifying
-  image mandatory for the restore evidence and is a release-owner decision,
-  to be taken after the dry run below.
+  `verify-restore-receipt.mjs --require-audit-content-verification`. P7
+  (owner-accepted default, 2026-11-15) wires it in behind two switches that
+  are OFF until the dry run below has passed on restored production data:
+  the `require_audit_content_verification` input of
+  `backup-restore-drill.yml` (default `false`, per dispatch) and, for the
+  promotion gate in `deploy-production.yml`, the repository variable
+  `AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION` (unset; set it to `true`
+  to make `verify-release-manifest.mjs` pass
+  `--require-restore-audit-content-verification`). Switching them on makes
+  the content-verifying image mandatory for the restore evidence; it is the
+  release owner's step, taken after that dry run.
 - **Anything else fails closed:** a table with only one of the two columns, a
   hash chain of another shape, a table in which no row carries a hash, a
   missing verifier or node runtime in the image, and a row export that fails or
@@ -204,8 +211,32 @@ image/script fix. The receipt records the verifier's sha256
 Not covered, by design of an unanchored chain: rows removed from the end of the
 chain, and a rewrite of a row together with every later row's hash. The web
 app's own database (`aivo_web`) keeps a differently shaped per-tenant
-`audit_events`; the drill does not validate that database, and refuses that
-table shape rather than mis-verifying it.
+`audit_events`; the platform check refuses that table shape rather than
+mis-verifying it.
+
+The web BFF database is the drill's second database (P8, owner-accepted
+default of 2026-11-15): the CronJob sets `RECOVERY_WEB_DB=aivo_web`, and the
+drill verifies that database's per-tenant chain by content
+(`verify-audit-chain.mjs --profile aivo_web`) from a start point: every row
+from each tenant's first seq written at or after it (a row's `created_at` is
+the start of the transaction that appended it, so it is not monotonic in
+`seq` and never picks rows on its own). Rows written before the X20 fix (`053f522e6`, the
+per-tenant append lock) may be forked and are never verified, so the start
+point is an operator fact and is not committed. To turn the check on, once
+that fix runs in production:
+
+1. Confirm `aivo_web` lives in the cluster the `aivo` stanza backs up (the
+   check fails a drill whose restore does not contain it).
+2. Pick an RFC3339 UTC instant after the fix reached production, e.g. the
+   finish time of the production deploy that carried it, and run the
+   verifier read-only against a restored copy or quiesced replica of
+   `aivo_web` with `--profile aivo_web --verify-from <instant>` (export with
+   `export-sql`, count with `count-sql`, same flags), as for `aivo` below.
+3. When that run passes, add the key `RECOVERY_WEB_AUDIT_VERIFY_FROM` with
+   that instant to `configmap/backup-dr-drill-config` in `aivo-system`.
+
+Until step 3 the receipt records `checks.webAuditChain.mode = "not-enabled"`
+and nothing is read from `aivo_web`.
 
 If the drill reports an audit failure, the pod log names the failed check, the
 `seq` and the row id of up to 20 rows (never row content), and the receipt

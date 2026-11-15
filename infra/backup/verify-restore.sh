@@ -111,6 +111,17 @@
 #     sequence-contiguity check, and the receipt says so
 #     (checks.auditChain.mode = "legacy-seq", contentVerified false).
 #     Diagnostics name counts, seq numbers, row ids and the failed check only.
+#   * The web BFF database (P8, owner-accepted default of 2026-11-15): with
+#     RECOVERY_WEB_DB (e.g. aivo_web) AND RECOVERY_WEB_AUDIT_VERIFY_FROM (an
+#     RFC3339 UTC instant after the X20 fix, 053f522e6, reached production)
+#     the drill also verifies that database's per-tenant audit chain by
+#     content (verify-audit-chain.mjs --profile aivo_web), for every row
+#     from each tenant's first seq written at or after the start point
+#     (created_at is not monotonic in seq, so a row is never picked by its
+#     own timestamp); earlier rows are not verified. Without
+#     the start point the web chain is NOT verified and the receipt says so
+#     (checks.webAuditChain.mode = "not-enabled"); without RECOVERY_WEB_DB
+#     nothing changes (checks.webAuditChain = null).
 #   * Writes a sha256-hashed (and, with RESTORE_RECEIPT_HMAC_KEY, HMAC-SHA256
 #     signed) receipt OUTSIDE the scratch root (RESTORE_RECEIPT_DIR — a
 #     persistent volume in the CronJob) and publishes it to a ConfigMap that
@@ -151,6 +162,12 @@ STANZA="${PGBACKREST_STANZA:-aivo}"
 # The database inside the restored cluster to validate (the app DB), NOT a
 # fresh empty one.
 RECOVERY_DB="${RECOVERY_DB:-aivo}"
+# P8: the second database of the restored cluster whose audit chain is
+# verified (the web BFF's), and the start point of that verification. Both
+# empty = today's behaviour. The start point is an operator fact (when the
+# X20 fix reached production), so it is never defaulted.
+RECOVERY_WEB_DB="${RECOVERY_WEB_DB:-}"
+RECOVERY_WEB_AUDIT_VERIFY_FROM="${RECOVERY_WEB_AUDIT_VERIFY_FROM:-}"
 RECOVERY_PORT="${RECOVERY_PORT:-6543}"
 # Local superuser role that exists in the RESTORED cluster (physical restore
 # preserves the source roles). Auth is local peer/trust on the scratch socket.
@@ -255,6 +272,9 @@ TABLE_CHECKS_JSON="[]" SENTINEL_CHECKS_JSON="[]" SENTINEL_ABSENT_JSON="[]" MIGRA
 # How the audit history was judged (null until step 5 runs): mode, whether row
 # content was recomputed, counts, the first failed check. Never row content.
 AUDIT_CHAIN_JSON="null" AUDIT_VERIFIER_SHA256=""
+# How the web BFF database's audit chain was judged (P8): null when
+# RECOVERY_WEB_DB is unset.
+WEB_AUDIT_CHAIN_JSON="null"
 
 log() { echo "[$(date +'%F %T')] $*" >&2; }
 
@@ -295,6 +315,7 @@ receipt_json() { # outcome detail
     --argjson sentinels "$SENTINEL_CHECKS_JSON" --argjson sentinelsAbsent "$SENTINEL_ABSENT_JSON" \
     --arg orphans "${ORPHANS:-}" --arg gaps "${GAPS:-}" \
     --argjson auditChain "${AUDIT_CHAIN_JSON:-null}" --arg auditVerifierSha256 "${AUDIT_VERIFIER_SHA256:-}" \
+    --argjson webAuditChain "${WEB_AUDIT_CHAIN_JSON:-null}" \
     --arg imageDigest "$RECOVERY_IMAGE_DIGEST" --arg imageRepository "$RECOVERY_IMAGE_REPOSITORY" \
     --arg scriptSha256 "$(script_sha256)" --arg releaseCommit "$AIVO_RELEASE_COMMIT" \
     --argjson credsPresent "$creds_present" --arg host "$(hostname 2>/dev/null || echo unknown)" \
@@ -342,7 +363,8 @@ receipt_json() { # outcome detail
         sentinels: $sentinels, sentinelsAbsent: $sentinelsAbsent,
         orphanLearners: (if $orphans == "" then null else ($orphans | tonumber) end),
         auditChainGaps: (if $gaps == "" then null else ($gaps | tonumber) end),
-        auditChain: $auditChain
+        auditChain: $auditChain,
+        webAuditChain: $webAuditChain
       },
       image: { digest: $imageDigest, repository: (if $imageRepository == "" then null else $imageRepository end) },
       scriptSha256: $scriptSha256,
@@ -539,6 +561,23 @@ refuse_source_credentials() {
       fail "$v is no longer an input: the recovery PGDATA/socket/log are derived from this invocation's drill directory under RESTORE_SCRATCH_ROOT (refusing a configurable path that could name a live cluster)"
     fi
   done
+}
+
+# P8: the web BFF database is named by an identifier, differs from
+# RECOVERY_DB, and its start point is an RFC3339 UTC instant. A start point
+# without a database is refused (it would silently verify nothing).
+validate_web_audit_config() {
+  if [ -z "$RECOVERY_WEB_DB" ]; then
+    [ -z "$RECOVERY_WEB_AUDIT_VERIFY_FROM" ] || fail "RECOVERY_WEB_AUDIT_VERIFY_FROM is set but RECOVERY_WEB_DB is not — refusing a web audit start point that would verify nothing"
+    return 0
+  fi
+  [[ "$RECOVERY_WEB_DB" =~ ^[a-z_][a-z0-9_]{0,62}$ ]] || fail "RECOVERY_WEB_DB must be a lower-case database identifier"
+  [ "$RECOVERY_WEB_DB" != "$RECOVERY_DB" ] || fail "RECOVERY_WEB_DB names the same database as RECOVERY_DB — the web BFF chain lives in its own database"
+  if [ -n "$RECOVERY_WEB_AUDIT_VERIFY_FROM" ]; then
+    [[ "$RECOVERY_WEB_AUDIT_VERIFY_FROM" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,6})?Z$ ]] \
+      || fail "RECOVERY_WEB_AUDIT_VERIFY_FROM must be an RFC3339 UTC instant (YYYY-MM-DDTHH:MM:SSZ) after the X20 fix reached production"
+  fi
+  return 0
 }
 
 check_tools() {
@@ -1267,6 +1306,76 @@ verify_audit_hash_chain() {
   esac
 }
 
+# verify_web_audit_chain — P8: the web BFF database's per-tenant audit chain,
+# recomputed by content from the configured start point
+# (verify-audit-chain.mjs --profile aivo_web). Same fail-closed rules as the
+# platform chain; the receipt records counts, the start point and the first
+# failed check only — never a tenant id or row content.
+verify_web_audit_chain() {
+  if [ -z "$RECOVERY_WEB_DB" ]; then
+    WEB_AUDIT_CHAIN_JSON="null"
+    return 0
+  fi
+  if [ -z "$RECOVERY_WEB_AUDIT_VERIFY_FROM" ]; then
+    WEB_AUDIT_CHAIN_JSON="$(jq -cn --arg db "$RECOVERY_WEB_DB" '{db: $db, profile: "aivo_web", mode: "not-enabled", contentVerified: false}')"
+    log "  $RECOVERY_WEB_DB audit_events: NOT verified — RECOVERY_WEB_AUDIT_VERIFY_FROM (a start point after the X20 fix) is not configured"
+    return 0
+  fi
+  log "Verifying the web BFF audit chain in '$RECOVERY_WEB_DB' from $RECOVERY_WEB_AUDIT_VERIFY_FROM …"
+  WEB_AUDIT_CHAIN_JSON="$(jq -cn --arg db "$RECOVERY_WEB_DB" --arg from "$RECOVERY_WEB_AUDIT_VERIFY_FROM" '{db: $db, profile: "aivo_web", mode: "hash-chain", contentVerified: false, verifyFrom: $from}')"
+  command -v node >/dev/null 2>&1 \
+    || fail "the web BFF audit chain is configured for verification but this image has no node runtime — failing closed"
+  { [ -f "$AUDIT_CHAIN_VERIFIER" ] && [ -r "$AUDIT_CHAIN_VERIFIER" ]; } \
+    || fail "the web BFF audit chain is configured for verification but the audit-chain verifier is not installed next to the drill script — failing closed"
+  AUDIT_VERIFIER_SHA256="$(sha256sum "$AUDIT_CHAIN_VERIFIER" | cut -d' ' -f1)"
+  local -a profile=(--profile aivo_web --verify-from "$RECOVERY_WEB_AUDIT_VERIFY_FROM")
+  local shape shape_reason expected sql count_sql summary_file summary
+  local -a st
+  shape="$(psql_r -d "$RECOVERY_WEB_DB" <<<"SELECT column_name::text || ':' || data_type::text FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'audit_events' ORDER BY ordinal_position;")" \
+    || fail "the web BFF database '$RECOVERY_WEB_DB' could not be queried in the restored cluster (absent from the backup, or SQL error)"
+  if ! shape_reason="$(printf '%s\n' "$shape" | node "$AUDIT_CHAIN_VERIFIER" check-shape --profile aivo_web 2>&1 >/dev/null)"; then
+    shape_reason="$(printf '%s' "$shape_reason" | head -n1 | cut -c1-600)"
+    WEB_AUDIT_CHAIN_JSON="$(jq -cn --arg db "$RECOVERY_WEB_DB" '{db: $db, profile: "aivo_web", mode: "refused-unsupported-shape", contentVerified: false}')"
+    fail "the web BFF audit_events in '$RECOVERY_WEB_DB' is not the shape this drill can verify (${shape_reason#audit-chain: }) — refusing to verify, or to pass, an unknown chain"
+  fi
+  count_sql="$(node "$AUDIT_CHAIN_VERIFIER" count-sql "${profile[@]}")" || fail "audit-chain verifier could not state its web count query — failing closed"
+  expected="$(psql_r -d "$RECOVERY_WEB_DB" <<<"$count_sql")" || fail "web audit-chain row count failed (SQL error)"
+  [[ "$expected" =~ ^[0-9]+$ ]] || fail "web audit-chain row count returned an unexpected answer — failing closed"
+  sql="$(node "$AUDIT_CHAIN_VERIFIER" export-sql "${profile[@]}")" || fail "audit-chain verifier could not state its web export query — failing closed"
+  summary_file="$DRILL_DIR/web-audit-chain-summary.json"
+  set +e
+  PGCLIENTENCODING=UTF8 psql_r -d "$RECOVERY_WEB_DB" -v FETCH_COUNT="$AUDIT_CHAIN_FETCH_COUNT" <<<"$sql" \
+    | node "$AUDIT_CHAIN_VERIFIER" verify "${profile[@]}" --expect-rows "$expected" >"$summary_file"
+  st=("${PIPESTATUS[@]}")
+  set -e
+  summary="$(jq -c 'select(type == "object" and .kind == "aivo-audit-chain-verification" and .profile == "aivo_web")' "$summary_file" 2>/dev/null || true)"
+  [ -n "$summary" ] || fail "audit-chain verifier produced no readable web summary (row export exit ${st[0]}, verifier exit ${st[1]}) — failing closed"
+  WEB_AUDIT_CHAIN_JSON="$(jq -c --arg db "$RECOVERY_WEB_DB" '{db: $db, profile: "aivo_web", mode: "hash-chain",
+      contentVerified: (.ok == true and (has("cannotVerify") | not)), verifyFrom: (.verifyFrom // null),
+      rows: (.rows // null), hashedRows: (.hashedRows // null), tenants: (.tenants // null),
+      failures: (.failures // null), firstFailure: (.firstFailure // null), truncated: (.truncated // false),
+      cannotVerify: (.cannotVerify // null)}' <<<"$summary")" \
+    || fail "web audit-chain verifier summary could not be recorded — failing closed"
+  if [ "${st[1]}" -eq 2 ]; then
+    fail "web BFF audit chain could not be verified after restore: $(jq -r '.cannotVerify // "verifier error"' <<<"$summary" | cut -c1-300) — failing closed"
+  fi
+  [ "${st[0]}" -eq 0 ] || fail "web audit-chain row export failed (SQL error)"
+  case "${st[1]}" in
+    0)
+      jq -e --argjson n "$expected" '.ok == true and .failures.total == 0 and .rows == $n and (has("cannotVerify") | not)' <<<"$summary" >/dev/null \
+        || fail "audit-chain verifier exited 0 without an intact web summary — failing closed"
+      log "  $RECOVERY_WEB_DB audit_events: verified — $(jq -r '"\(.rows) row(s) since \(.verifyFrom) in \(.tenants) tenant chain(s), each recomputed from content and linked"' <<<"$summary")"
+      ;;
+    1)
+      fail "web BFF audit chain FAILED verification after restore: $(jq -r '
+        "\(.failures.total) failed check(s) on \(.failures.rows) row(s) — \(.failures["content-hash"]) content-hash mismatch(es), \(.failures["prev-hash-link"]) broken link(s), \(.failures["duplicate-seq"]) forked seq(s), \(.failures["seq-gap"]) seq gap(s), \(.failures["malformed-hash"]) malformed hash(es); first at seq \(.firstFailure.seq) (\(.firstFailure.check))"' <<<"$summary")"
+      ;;
+    *)
+      fail "audit-chain verifier exited ${st[1]} on the web chain — failing closed"
+      ;;
+  esac
+}
+
 verify_integrity() {
   log "Verifying the RESTORED database '$RECOVERY_DB' …"
 
@@ -1380,6 +1489,7 @@ verify_integrity() {
       fail "audit-chain schema query returned an unexpected answer — refusing to guess the audit_events shape"
       ;;
   esac
+  verify_web_audit_chain
   VERIFY_DONE_EPOCH="$(now_ms)"
 }
 
@@ -1392,6 +1502,7 @@ refuse_source_credentials
 check_tools
 check_image_identity
 check_sentinel_config
+validate_web_audit_config
 validate_lag_bound
 validate_target_time
 validate_scratch_root

@@ -223,6 +223,20 @@ describe("refreshLocalPlacement", () => {
     expect(await stored(local.id)).toMatchObject({ grade: "Grade 2", gradeSource: "suggested_confirmed", dateOfBirth: "2018-06-04", lastName: "Okoro" });
   });
 
+  it("keeps the stored last name when the canonical name is a first name only (O32: today's behaviour, kept)", async () => {
+    // A last name removed upstream stays in the local mirror; only the first name follows.
+    const local = await seed({ firstName: "Maya", lastName: "Okoro" });
+    const firstOnly = { id: local.id, tenantId: "tenant-1", parentId: "parent-1", name: "Mia" };
+    const [out] = await refreshLocalPlacement(db, PARENT, [local], placements(firstOnly), { persist: true });
+    expect(out).toMatchObject({ firstName: "Mia", lastName: "Okoro" });
+    expect(await stored(local.id)).toMatchObject({ firstName: "Mia", lastName: "Okoro" });
+    // A second read with the same first-name-only answer changes nothing.
+    const again = await stored(local.id);
+    const [same] = await refreshLocalPlacement(db, PARENT, [again], placements(firstOnly), { persist: true });
+    expect(same).toBe(again);
+    expect(await stored(local.id)).toMatchObject({ firstName: "Mia", lastName: "Okoro" });
+  });
+
   it("returns the very same rows, unwritten, when there is no canonical answer", async () => {
     const local = await seed();
     const rows = [local];

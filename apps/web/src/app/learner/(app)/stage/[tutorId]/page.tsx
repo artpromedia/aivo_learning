@@ -57,6 +57,8 @@ export default async function TutorStagePage({
     impersonatorRole: session?.impersonator?.role ?? null,
   });
   const resumeSessionId = typeof resume === "string" && RESUME_ID.test(resume) ? resume : undefined;
+  const openTopic = typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined;
+  const targetGraphSkillId = typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined;
   const lessonShell = (
     <LessonShellClient
       learnerId={user.id}
@@ -79,17 +81,26 @@ export default async function TutorStagePage({
       assignmentId={assignmentId}
       assignmentVersion={assignmentVersion ? Number(assignmentVersion) : undefined}
       entrySource={intakeId ? "homework_upload" : assignmentId ? "teacher_assigned" : undefined}
-      openTopic={typeof topic === "string" && topic.trim() ? topic.trim().slice(0, 200) : undefined}
-      graphSkillId={typeof graphSkillId === "string" && graphSkillId.trim() ? graphSkillId.trim().slice(0, 200) : undefined}
+      openTopic={openTopic}
+      graphSkillId={targetGraphSkillId}
       // The launcher's "keep going" deep link. Shape-checked here; the SERVER
       // decides whether it is this learner's resumable session for this tutor.
       resumeSessionId={resumeSessionId}
     />
   );
   // K2: only a plain lesson launch asks the K switch; homework mode, any
-  // deep-linked assignment / intake / holiday item, and an exact resume of a
-  // saved lesson-shell session stay on the lesson shell.
-  const plainLesson = isPlainLessonEntry({ mode, holidayItem, intakeId, assignmentId, resumeSessionId });
+  // deep-linked assignment / intake / holiday item, an exact resume of a
+  // saved lesson-shell session, and a targeted topic or graph-skill link
+  // (O3) stay on the lesson shell, which teaches what the link names.
+  const plainLesson = isPlainLessonEntry({
+    mode,
+    holidayItem,
+    intakeId,
+    assignmentId,
+    resumeSessionId,
+    openTopic,
+    graphSkillId: targetGraphSkillId,
+  });
   return (
     <div className={styles.page}>
       {plainLesson ? (

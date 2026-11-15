@@ -12023,7 +12023,10 @@ export interface operations {
     };
     listCurriculumVersions: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description One version status; without it, every status but ARCHIVED */
+                status?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -12863,7 +12866,15 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": ({
+                    onlyIfUnassigned?: boolean;
+                } & {
+                    [key: string]: unknown;
+                }) | null;
+            };
+        };
         responses: {
             /** @description Default Response */
             200: {
@@ -20423,7 +20434,10 @@ export interface operations {
     };
     getLearnersByLearnerIdCalendar: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description YYYY-MM (UTC) */
+                month?: string;
+            };
             header?: never;
             path: {
                 learnerId: string;
@@ -20440,7 +20454,28 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
-                    }[];
+                    }[] | ({
+                        month: string;
+                        events: {
+                            [key: string]: unknown;
+                        }[];
+                        truncated: boolean;
+                    } & {
+                        [key: string]: unknown;
+                    });
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Default Response */
@@ -21225,6 +21260,19 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        activities?: {
+                            [key: string]: unknown;
+                        }[];
+                        learners?: ({
+                            id: string;
+                            name: string;
+                            /** @enum {string} */
+                            relationship: "owner" | "co_parent";
+                            permissions?: string[];
+                        } & {
+                            [key: string]: unknown;
+                        })[];
+                    } & {
                         [key: string]: unknown;
                     };
                 };
@@ -21237,6 +21285,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        code: string;
+                        source: string;
+                        retryable: boolean;
                     } & {
                         [key: string]: unknown;
                     };

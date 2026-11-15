@@ -15,6 +15,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
+import { calendarMonthsShown, readCalendarMonths } from "./calendarMonths";
 
 const KIND_COLOR: Record<Session["kind"], string> = {
   ai_lesson: "#203E36",
@@ -43,12 +44,23 @@ export function CalendarView() {
   const id = activeLearner?.id ?? "";
   const name = activeLearner?.firstName ?? tc("aLearner");
 
+  const [viewMode, setViewMode] = React.useState<ViewMode>("month");
+  const [weekStart, setWeekStart] = React.useState<Date>(() => startOfWeekUtc(new Date()));
+  // D2: the calendar opens on the current UTC month and reads exactly the
+  // month(s) it shows (family-svc `month=YYYY-MM`), not the newest 20.
+  const [cursor, setCursor] = React.useState<{ y: number; m: number }>(() => {
+    const now = new Date();
+    return { y: now.getUTCFullYear(), m: now.getUTCMonth() };
+  });
+  const monthsShown = calendarMonthsShown(viewMode, cursor, weekStart);
+  const monthsKey = monthsShown.join(",");
+
   // Stay in "loading" until the parent's active learner resolves — otherwise the URL builder
   // emits /api/family/learners//calendar which family-svc 404s (missing :learnerId param).
   const events = useResult(
-    () => api.listCalendarEvents(id, "current"),
-    [id],
-    { enabled: Boolean(id), identity: id },
+    () => readCalendarMonths(monthsKey.split(","), (month) => api.listCalendarEvents(id, month)),
+    [id, monthsKey],
+    { enabled: Boolean(id), identity: `${id}:${monthsKey}` },
   );
   const sessions = useResult(
     () => api.listSessions(id),
@@ -78,9 +90,6 @@ export function CalendarView() {
     () => allEvents.filter((e) => !hiddenKinds.has(e.kind)),
     [allEvents, hiddenKinds],
   );
-
-  const [viewMode, setViewMode] = React.useState<ViewMode>("month");
-  const [weekStart, setWeekStart] = React.useState<Date>(() => startOfWeekUtc(new Date()));
 
   const [addOpen, setAddOpen] = React.useState(false);
   const [newTitle, setNewTitle] = React.useState("");
@@ -113,17 +122,7 @@ export function CalendarView() {
     }
   };
 
-  // Display the month of the earliest event so the schedule is visible.
-  const [cursor, setCursor] = React.useState<{ y: number; m: number } | null>(null);
-  React.useEffect(() => {
-    if (cursor === null && events.status === "success") {
-      const first = [...(events.data ?? [])].sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt))[0];
-      const base = first ? ymd(first.startsAt) : { y: new Date().getUTCFullYear(), m: new Date().getUTCMonth() };
-      setCursor({ y: base.y, m: base.m });
-    }
-  }, [events.status, events.data, cursor]);
-
-  const view = cursor ?? { y: new Date().getUTCFullYear(), m: new Date().getUTCMonth() };
+  const view = cursor;
   const weekdays = t.raw("weekdays") as string[];
   const monthLabel = new Intl.DateTimeFormat("en", { timeZone: "UTC", month: "long", year: "numeric" }).format(
     new Date(Date.UTC(view.y, view.m, 1)),

@@ -72,12 +72,21 @@
  *     [P0] production + ladder ON + any tier's coupon missing.
  *     INFO otherwise (set them before the rollout flips the flag).
  *
- *   RTDN_PUSH_TOKEN — OPTIONAL shared secret on the Google Play RTDN push URL
- *   (billing-svc routes/google-play.ts rtdnPushTokenOk). There is no boot
- *   requirement, and every pushed notification is only a pointer that is
- *   re-verified against the Play API before any write — so it is never P0.
- *     [P1] production + missing (the push endpoint skips the shared-secret check).
- *     [P1] present but shorter than 16 chars (weak shared secret).
+ *   RTDN_PUSH_TOKEN — shared secret on the Google Play RTDN push URL
+ *   (billing-svc routes/google-play.ts rtdnPushTokenOk). Every pushed
+ *   notification is only a pointer that is re-verified against the Play API
+ *   before any write. P13 (decision sheet, owner accepted 2026-11-15): it
+ *   becomes a production boot requirement once the operator turns on
+ *   BILLING_RTDN_PUSH_TOKEN_REQUIRED (billing-svc src/boot-env.ts), in the
+ *   same change that sets the token and appends ?token= to the push URL.
+ *     switch off (default): optional at boot.
+ *       [P1] production + missing (the push endpoint skips the shared-secret check).
+ *     switch on: a production boot requirement.
+ *       [P0] production + missing (billing-svc refuses to boot).
+ *     [P1] present but shorter than 16 chars (weak shared secret; P0 in
+ *          production with the switch on, where the boot check refuses it).
+ *     [P0] production + the switch set to a value that is not 0/1/true/false
+ *          (billing-svc refuses to boot).
  *
  *   APP_URL / NEXT_PUBLIC_APP_URL  (INFO) success/cancel/return URLs fall back
  *     to the request origin when unset — verify proxy Host headers in production.
@@ -109,6 +118,9 @@ export const HOUSEHOLD_COUPON_PERCENTS = [15, 25, 35, 40];
 
 /** Rollout flag for the graduated household ladder (services/billing-svc/src/lib/household-billing.ts). */
 export const HOUSEHOLD_DISCOUNT_FLAG_ENV = "AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY";
+
+/** P13 switch (services/billing-svc/src/boot-env.ts RTDN_TOKEN_REQUIRED_SWITCH). */
+export const RTDN_TOKEN_REQUIRED_SWITCH = "BILLING_RTDN_PUSH_TOKEN_REQUIRED";
 
 export const PLAN_PRICE_ENVS = [
   { name: "STRIPE_PRICE_PRO", plan: "pro", interval: "monthly" },
@@ -207,6 +219,10 @@ export function evaluateBillingEnv(env) {
   const householdFlag = inspect(HOUSEHOLD_DISCOUNT_FLAG_ENV, { credential: false });
   const householdPolicyOn = householdDiscountPolicyEnabled(env);
   const rtdn = inspect("RTDN_PUSH_TOKEN", { credential: false });
+  const rtdnSwitch = inspect(RTDN_TOKEN_REQUIRED_SWITCH, { credential: false });
+  const rtdnSwitchRaw = envValue(RTDN_TOKEN_REQUIRED_SWITCH);
+  const rtdnSwitchValid = rtdnSwitchRaw === "" || /^(0|1|true|false)$/i.test(rtdnSwitchRaw);
+  const rtdnRequired = /^(1|true)$/i.test(rtdnSwitchRaw);
   const appUrl = inspect("APP_URL", { credential: false });
   const appUrlPublic = inspect("NEXT_PUBLIC_APP_URL", { credential: false });
 
@@ -221,6 +237,7 @@ export function evaluateBillingEnv(env) {
     householdFlag,
     ...coupons.map((c) => c.v),
     rtdn,
+    rtdnSwitch,
     appUrl,
     appUrlPublic,
   ];
@@ -358,7 +375,7 @@ export function evaluateBillingEnv(env) {
       name,
       interval === "monthly"
         ? `the "${plan}" plan resolves no monthly Stripe Price — POST /api/billing/checkout/session returns 503 STRIPE_PRICE_UNCONFIGURED for it and billing-svc getPriceIdForPlan throws StripeNotConfiguredError, so the plan cannot be sold`
-        : `the "${plan}" plan resolves no annual Stripe Price — billing-svc getPriceIdForPlanInterval throws StripeNotConfiguredError (it never bills the monthly price for an annual consent), so annual checkout for the plan fails closed`,
+        : `the "${plan}" plan resolves no annual Stripe Price — billing-svc getPriceIdForPlanInterval throws StripeNotConfiguredError (it never bills the monthly price for an annual consent), so annual checkout for the plan fails closed; the web add-learner journey hides the annual option until both annual prices are set (P12)`,
       "there is no STRIPE_PRICE_FAMILY fallback — set this plan's own price_… id; price ids carry no test/live prefix, so run the live smoke test after cutover",
     );
   }
@@ -406,25 +423,47 @@ export function evaluateBillingEnv(env) {
     }
   }
 
-  // --- Google Play RTDN push secret (optional — never P0) -------------------
+  // --- Google Play RTDN push secret (P13) ----------------------------------
   // rtdnPushTokenOk() returns true for every push while RTDN_PUSH_TOKEN is
-  // unset, and billing-svc's boot contract does not require it. The pushed
-  // payload is only a pointer: every notification is re-verified against the
-  // Play API before any write, so a missing token is a hardening gap.
-  if (!rtdn.present) {
+  // unset. The pushed payload is only a pointer: every notification is
+  // re-verified against the Play API before any write. Until the operator
+  // turns BILLING_RTDN_PUSH_TOKEN_REQUIRED on, billing-svc's boot contract
+  // does not require the token and a missing token is a hardening gap (P1);
+  // with the switch on, production refuses to boot without it (P0).
+  const rtdnBootRequired = isProduction && rtdnRequired;
+  if (isProduction && !rtdnSwitchValid) {
     add(
-      isProduction ? "P1" : "INFO",
-      "RTDN_PUSH_TOKEN",
-      isProduction
-        ? "not set in production — POST /api/billing/google/rtdn accepts pushes without the shared-secret check (the token is optional; every notification is still re-verified against the Play API before any write)"
-        : "not set (non-production) — the RTDN route accepts pushes without the shared-secret check",
-      "generate a random secret, set RTDN_PUSH_TOKEN and append ?token=<it> to the Pub/Sub push subscription URL",
+      "P0",
+      RTDN_TOKEN_REQUIRED_SWITCH,
+      "set to a value that is not 0/1/true/false — billing-svc refuses to boot (boot-env.ts validates it as a boolean)",
+      "set it to true only in the change that delivers RTDN_PUSH_TOKEN and the ?token= push URL; otherwise leave it unset",
     );
+  }
+  if (!rtdn.present) {
+    if (rtdnBootRequired) {
+      add(
+        "P0",
+        "RTDN_PUSH_TOKEN",
+        `missing in production while ${RTDN_TOKEN_REQUIRED_SWITCH} is on — billing-svc refuses to boot (boot-env.ts billingBootEnvContract)`,
+        `set RTDN_PUSH_TOKEN and append ?token=<it> to the Pub/Sub push subscription URL, or turn ${RTDN_TOKEN_REQUIRED_SWITCH} off`,
+      );
+    } else {
+      add(
+        isProduction ? "P1" : "INFO",
+        "RTDN_PUSH_TOKEN",
+        isProduction
+          ? `not set in production — POST /api/billing/google/rtdn accepts pushes without the shared-secret check (optional at boot until ${RTDN_TOKEN_REQUIRED_SWITCH} is on; every notification is still re-verified against the Play API before any write)`
+          : "not set (non-production) — the RTDN route accepts pushes without the shared-secret check",
+        `generate a random secret, set RTDN_PUSH_TOKEN, append ?token=<it> to the Pub/Sub push subscription URL, and turn ${RTDN_TOKEN_REQUIRED_SWITCH} on in the same change (P13)`,
+      );
+    }
   } else if (envValue("RTDN_PUSH_TOKEN").length < 16) {
     add(
-      "P1",
+      rtdnBootRequired ? "P0" : "P1",
       "RTDN_PUSH_TOKEN",
-      "shorter than 16 characters — a weak shared secret for the RTDN push URL",
+      rtdnBootRequired
+        ? "shorter than 16 characters — billing-svc refuses to boot with a weak RTDN push secret while the switch is on"
+        : "shorter than 16 characters — a weak shared secret for the RTDN push URL",
       `len-class=${rtdn.lengthClass}`,
     );
   }
@@ -527,10 +566,22 @@ export const SELFTEST_CASES = [
     p1: [],
   },
   {
-    name: "production missing RTDN_PUSH_TOKEN is P1, never P0 (the token is optional)",
+    name: "production missing RTDN_PUSH_TOKEN is P1 while the P13 switch is off (the default)",
     env: without(completeProductionEnv(), "RTDN_PUSH_TOKEN"),
     p0: [],
     p1: ["RTDN_PUSH_TOKEN"],
+  },
+  {
+    name: "production missing RTDN_PUSH_TOKEN is P0 once the P13 switch is on (boot requirement)",
+    env: { ...without(completeProductionEnv(), "RTDN_PUSH_TOKEN"), [RTDN_TOKEN_REQUIRED_SWITCH]: "true" },
+    p0: ["RTDN_PUSH_TOKEN"],
+    p1: [],
+  },
+  {
+    name: "production with the P13 switch on and the token set is clean",
+    env: { ...completeProductionEnv(), [RTDN_TOKEN_REQUIRED_SWITCH]: "true" },
+    p0: [],
+    p1: [],
   },
   {
     name: "production missing STRIPE_WEBHOOK_SECRET is P0 (billing-svc refuses to boot)",

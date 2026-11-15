@@ -36,7 +36,8 @@ Values are examples of **format only** — never commit real values.
 | `STRIPE_PRICE_PREMIUM` | `price_…` | same file — Price for the "premium" plan |
 | `STRIPE_PRICE_PRO_ANNUAL` / `STRIPE_PRICE_PREMIUM_ANNUAL` | `price_…` | billing-svc `getPriceIdForPlanInterval()` in `services/billing-svc/src/lib/stripe.ts` (primary topology) — annual Prices for household checkout; **no fallback to the monthly price** |
 | `STRIPE_COUPON_HOUSEHOLD_15` / `_25` / `_35` / `_40` | Stripe coupon id | billing-svc `getHouseholdCouponIdForPercent()` (same file) — one percent-off-forever coupon per non-zero household discount tier; household checkout **fails closed** without the coupon for the learner's position. Read only while the graduated ladder is on (`AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY`; absent resolves **off** in production) |
-| `RTDN_PUSH_TOKEN` | random, 16+ chars | billing-svc Google Play RTDN push secret (`?token=` on the Pub/Sub push URL, `services/billing-svc/src/routes/google-play.ts`). **Optional** — every notification is re-verified against the Play API before any write |
+| `RTDN_PUSH_TOKEN` | random, 16+ chars | billing-svc Google Play RTDN push secret (`?token=` on the Pub/Sub push URL, `services/billing-svc/src/routes/google-play.ts`). Every notification is re-verified against the Play API before any write. **Optional at boot until `BILLING_RTDN_PUSH_TOKEN_REQUIRED` is on** (preflight P1); see the next row |
+| `BILLING_RTDN_PUSH_TOKEN_REQUIRED` | `true` / unset | P13 switch (`services/billing-svc/src/boot-env.ts`). Unset (default): today's behaviour. `true`: with `NODE_ENV=production` billing-svc refuses to boot without a 16+ character `RTDN_PUSH_TOKEN`, and the preflight rates a missing token P0. **Turn it on only in the change that delivers the token**: first store `RTDN_PUSH_TOKEN` in the production secret store and append `?token=<it>` to the Play Pub/Sub push subscription URL, then set this switch in the production values together with the token's delivery to the pods. Setting it first stops billing-svc from starting |
 | `STRIPE_PRICE_FAMILY` | `price_…` | legacy grandfathered family price only (`services/billing-svc/src/routes/seats.ts`) — **not a fallback** for Pro/Premium; neither checkout path reads it for them. It is also the only provider price the platform-admin plan change (`POST /api/billing/:tenantId/plan/change`) resolves: for a tenant with a live Stripe subscription every other target plan, enterprise included, is refused with `409 provider_price_required`, and an unset key or failed Stripe update is a `503` that writes nothing (see the plan-change note below) |
 | `APP_URL` (or `NEXT_PUBLIC_APP_URL`) | `https://app.example.com` | `appBaseUrl()` in both `checkout/session/route.ts` and `portal/session/route.ts` — base for Stripe success/cancel/return URLs; falls back to the request origin when unset |
 | `BILLING_SVC_URL` | `http://billing-svc:3000` | topology switch (`apps/web/src/lib/services/registry.ts`, `apps/web/src/lib/api/index.ts`). **Leave unset** for the self-contained topology this runbook covers |
@@ -68,8 +69,58 @@ Notes:
   subscription row has no `stripe_subscription_id`. A Stripe-billed tenant
   cannot be moved to enterprise through this route at all — cancelling its
   Stripe subscription does not clear `stripe_subscription_id`, so the change
-  stays refused; that move needs a deliberate billing-ops procedure, not this
-  route.
+  stays refused; that move follows the runbook below, not this route. Two
+  more refusals write nothing (O20): `400 invalid_plan_id` when `planId` is
+  not a value `subscriptions.plan` may hold (`free`, `pro`, `premium`,
+  `enterprise` or a legacy `family` / `single` / `district` / `school`), and
+  `409 store_billed_subscription` when the tenant's latest subscription row
+  is billed by the Apple App Store or Google Play (`provider` `apple` or
+  `google`): the store's own notifications own that plan, and the customer
+  changes it in the store.
+
+### Runbook: moving a Stripe-billed tenant to Enterprise
+
+Owner decision O20 (accepted 2026-11-15): the console plan change keeps its
+`409` for a Stripe-billed tenant, because the Stripe webhook treats the
+billed price as authoritative and would overwrite a local re-plan on the
+next subscription event. An enterprise move goes through Stripe and this
+procedure instead. It needs a PLATFORM_ADMIN with step-up MFA and a billing
+ops person with access to the Stripe Dashboard; record each step in the
+support ticket.
+
+1. **Commercial authorization.** The enterprise contract (or the admin-svc
+   sales order carrying its commercial authorization) exists and names the
+   tenant id, seat count and contract start. Do not start without it.
+2. **Read the current state.** In the platform-admin console, read the
+   tenant's billing (send an `x-support-reason` naming the ticket; X27) and
+   note the subscription row's plan, `stripe_subscription_id` and current
+   period end. Confirm `provider` is `stripe`; a store-billed tenant
+   (`apple` / `google`) cannot be moved here: the customer cancels in the
+   store first.
+3. **End the Stripe subscription in Stripe.** In the Stripe Dashboard,
+   cancel the subscription the contract replaces: at period end when the
+   contract starts then, or immediately with the proration or refund the
+   contract states. Never edit `subscriptions` rows by hand.
+4. **Wait for the webhook.** Confirm billing-svc applied
+   `customer.subscription.deleted` for that subscription (the row's
+   `stripe_status` is `canceled`; the `billing.subscription.canceled` audit
+   event exists). If it did not arrive, replay it through the provider inbox
+   (`POST /api/billing/ops/recovery/replay`) rather than writing the row.
+5. **Provision the enterprise entitlement.** Either let the sales order's
+   `seat_pool` step provision the pool
+   (`POST /api/billing/internal/seat-pools/:tenantId/provision`, service to
+   service), or, for a contract with no sales order, use
+   `POST /api/billing/admin/subscriptions/create` (PLATFORM_ADMIN, step-up)
+   with `plan: "enterprise"`, the contract's seat limit and duration. That
+   inserts an `ACTIVE` enterprise row with no `stripe_subscription_id`, so
+   later contract changes on it go through the console plan change locally.
+6. **Verify.** The tenant's latest subscription row is the enterprise row,
+   the seat pool shows the contracted seats, learners keep access across the
+   switch, and the audit trail shows `billing.subscription.canceled` then
+   `billing.subscription.created` (or `billing.seats.pool_provisioned`).
+7. **Rollback.** If the contract falls through before step 3, nothing has
+   changed. After step 3, the customer re-subscribes through self-serve
+   checkout; do not re-create the old Stripe row by hand.
 
 ## 2. Creating the webhook endpoint
 

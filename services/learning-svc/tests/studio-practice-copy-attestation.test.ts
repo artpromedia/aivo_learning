@@ -43,6 +43,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { STUDIO_PRACTICE_MANIFEST, STUDIO_PRACTICE_VERSION, getAllStudioPracticeTemplates } from "@aivo/lesson-shell";
 import { listReviewableItems, type ReviewableItem } from "../src/services/content-review/registry.js";
+import { attestationProblem } from "../../../scripts/curriculum/attestation-rule.mjs";
 
 interface DigestRef { content_kind: string; key: string; digest: string }
 interface PendingReview extends DigestRef { lessons: number; provenance: string; reviewer: string | null; status: string; note: string }
@@ -88,8 +89,11 @@ const ATTESTED_LISTS: Readonly<Record<string, string>> = {
   "studio-practice-lessons.compass": "f3f0e914abd4d1480158a3b46224f6e38c39675f3fb370d5b525afdecb5ba37f",
   "studio-practice-lessons.muse": "2610a1311d6be7db0a5490f132d8c45e0cdc9d86a90b999d2635e91c7ccbd889",
 };
-/** The item bank's owner-attestation form: no named person, board or credential. */
-const OWNER_ATTESTED = /^owner-attested:\d{4}-\d{2}-\d{2}$/;
+// Who attested: the one rule shared with the K12 bank validator
+// (scripts/curriculum/attestation-rule.mjs, O9, owner-accepted default of
+// 2026-11-15): owner-attested:<YYYY-MM-DD>, or a named human reviewer with a
+// role and a date; placeholders and AI or system identities are refused. The
+// committed record is the owner's form and its meaning is unchanged.
 
 function practiceCopyItems(): ReviewableItem[] {
   return listReviewableItems().filter((item) => item.kind === "studio_practice_wrapper" || item.kind === "studio_practice_lessons");
@@ -103,7 +107,8 @@ function reviewProblems(review: PracticeCopyReview, items: readonly ReviewableIt
   if (extra.length) problems.push(`unexpected field(s) ${extra.join(", ")}`);
   if (missing.length) problems.push(`missing field(s) ${missing.join(", ")}`);
   if (review.provenance !== "generated") problems.push("provenance must stay generated: a review never rewrites where the copy came from");
-  if (typeof review.reviewer !== "string" || !OWNER_ATTESTED.test(review.reviewer)) problems.push("reviewer must be owner-attested:<YYYY-MM-DD>");
+  const reviewerProblem = attestationProblem(review.reviewer);
+  if (reviewerProblem) problems.push(`reviewer ${reviewerProblem}`);
   if (review.copy_version !== STUDIO_PRACTICE_VERSION) problems.push(`copy_version must be ${STUDIO_PRACTICE_VERSION}`);
 
   const frames = items.filter((item) => item.kind === "studio_practice_wrapper");
@@ -235,10 +240,26 @@ test("planted defects fail: changed copy, a partial record, a named reviewer, a 
   assert.match(problems((review) => { review.lessons[0]!.lessons += 1; }), /attested \d+ lessons, served \d+/);
   assert.match(problems((review) => { review.lesson_count = 125; }), /lesson_count 125 is not the sum of the lists/);
   assert.match(problems((review) => { review.copy_version = STUDIO_PRACTICE_VERSION + 1; }), /copy_version must be/);
-  // Who attested: the owner-attestation form only, never an invented person or credential.
-  for (const reviewer of ["", "TBD", "Pat Teacher, certified teacher", "owner-attested", "owner-attested:14-11-2026"]) {
-    assert.match(problems((review) => { review.reviewer = reviewer; }), /reviewer must be owner-attested:<YYYY-MM-DD>/, reviewer);
+  // Who attested (O9): the shared rule. A bare name, a name without a role
+  // and date, a placeholder, an impossible date or an AI or system identity
+  // is refused; the owner's form and a named human reviewer with a role and
+  // a date are accepted.
+  const refused: Array<[string, RegExp]> = [
+    ["", /reviewer must name who attested/],
+    ["TBD", /reviewer placeholder text/],
+    ["Pat Teacher, certified teacher", /reviewer must be owner-attested:<YYYY-MM-DD> or reviewer:<name>; role:<role>; date:<YYYY-MM-DD>/],
+    ["owner-attested", /reviewer must be owner-attested:<YYYY-MM-DD>/],
+    ["owner-attested:14-11-2026", /reviewer must be owner-attested:<YYYY-MM-DD>/],
+    ["owner-attested:2026-02-30", /not a calendar date/],
+    ["reviewer:Pat Teacher; role:teacher", /reviewer must be owner-attested/],
+    ["reviewer:Claude; role:content reviewer; date:2026-11-20", /AI or system identity/],
+    ["reviewer:Pat Teacher; role:AI assistant; date:2026-11-20", /AI or system identity/],
+    ["reviewer:CI pipeline; role:teacher; date:2026-11-20", /AI or system identity/],
+  ];
+  for (const [reviewer, why] of refused) {
+    assert.match(problems((review) => { review.reviewer = reviewer; }), why, reviewer);
   }
+  assert.equal(problems((review) => { review.reviewer = "reviewer:Pat Teacher; role:certified math teacher; date:2026-11-20"; }), "", "a named human reviewer with a role and a date");
   // A review never rewrites where the copy came from, and takes no extra claims.
   assert.match(problems((review) => { review.provenance = "human_authored"; }), /provenance must stay generated/);
   assert.match(problems((review) => { (review as unknown as Record<string, unknown>).reviewedAt = "2026-11-14"; }), /unexpected field\(s\) reviewedAt/);

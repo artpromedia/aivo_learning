@@ -239,3 +239,24 @@ export function representativeChain() {
   b.append({ tenantId: tenantA, userId: null, eventType: "system.note", resourceType: null, resourceId: null, details: null, ipAddress: "", userAgent: "" });
   return { builder: b, tenantA, tenantB, user, admin };
 }
+
+// ── the web BFF's per-tenant chain (P8) ──────────────────────────────────────
+// A SEPARATE statement of apps/web/src/server/core/audit.ts computeAuditHash:
+// sha256(prev || "\x00" || sorted-key JSON of the payload), genesis "GENESIS".
+const webSortKeys = (v) => (Array.isArray(v) ? v.map(webSortKeys) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, webSortKeys(v[k])])) : v);
+export function webEventHash(prev, payload) {
+  return createHash("sha256").update(prev).update("\x00").update(JSON.stringify(webSortKeys(payload))).digest("hex");
+}
+
+/** Exported rows (the aivo_web export query's shape) of one tenant's chain. */
+export function webTenantRows(tenant, n, { startSeq = 1, anchorPrev = "GENESIS" } = {}) {
+  const rows = [];
+  let prev = startSeq === 1 ? "GENESIS" : anchorPrev;
+  for (let seq = startSeq; seq < startSeq + n; seq += 1) {
+    const payload = { tenantId: tenant, seq, actorId: `actor-${seq}`, actorRole: "PARENT", action: "learner.update", resource: "learner", subjectId: `subject-${seq}`, outcome: "OK", details: { n: seq } };
+    const hash = webEventHash(prev, payload);
+    rows.push({ tenant_id: tenant, seq: String(seq), id: randomUUID(), actor_id: payload.actorId, actor_role: payload.actorRole, action: payload.action, resource: payload.resource, subject_id: payload.subjectId, outcome: payload.outcome, details: payload.details, prev_hash: prev, hash });
+    prev = hash;
+  }
+  return rows;
+}

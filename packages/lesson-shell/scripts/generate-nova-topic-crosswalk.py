@@ -1,3 +1,18 @@
+"""Generate src/nova-topic-crosswalk.ts from two inputs.
+
+Usage: python generate-nova-topic-crosswalk.py <crosswalk_json> <family_matrix_csv> <output_ts>
+
+O14 (owner accepted the recommended default on 2026-11-15): the crosswalk is
+regenerated from committed inputs, never hand-edited, and a drift test fails
+on a hand-edit. Status: NOT YET POSSIBLE. Neither input is in the repository
+(this script arrived without them in 36b382125), and the committed
+nova-topic-crosswalk.ts was edited by hand after it was generated
+(8aea0904a, 710a14435, 54166ffff: the TeachingSpec import and
+proposedTopicTeachingSpec, learnerJourney "server_program_gated_off" with a
+learnerJourneyNote), so this template no longer reproduces it. Until the
+inputs are committed, tests/nova-frozen-universe.test.ts holds the
+crosswalk to the owner-frozen scope.
+"""
 import argparse
 import csv
 import json

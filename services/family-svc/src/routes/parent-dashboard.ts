@@ -12,7 +12,9 @@ import {
   parentInAppNotifications,
   brainStates,
   lessonRuns,
+  learnerParents,
 } from "@aivo/db";
+import { resolveGuardianSeat } from "../lib/policy.js";
 import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import {
   ACCOMMODATION_REQUESTS_READ,
@@ -35,6 +37,29 @@ import {
   getSummaryByParentIdSchema,
 } from "./schemas.js";
 import { familyRouteLog } from "../lib/route-log.js";
+
+/**
+ * D10 (owner accepted the recommended default on 2026-11-15): a co-parent
+ * seat's own permission profile, as the roster carries it — the delegated
+ * capability keys the primary parent switched on, sorted and de-duplicated.
+ * `learner_parents.permission_profile` is free-form jsonb; both shapes in
+ * use are read: `{ <key>: true }` and `{ permissions: [<key>, …] }`. Any
+ * other value (false, a string, a malformed key) grants nothing, and an
+ * empty or absent profile is `[]` — a seat that grants nothing.
+ */
+const PROFILE_KEY = /^[a-z][a-z0-9_.:-]{0,63}$/i;
+export function coParentPermissions(profile: unknown): string[] {
+  if (!profile || typeof profile !== "object" || Array.isArray(profile)) return [];
+  const keys = new Set<string>();
+  for (const [key, value] of Object.entries(profile as Record<string, unknown>)) {
+    if (key === "permissions" && Array.isArray(value)) {
+      for (const item of value) if (typeof item === "string" && PROFILE_KEY.test(item)) keys.add(item);
+      continue;
+    }
+    if (value === true && PROFILE_KEY.test(key)) keys.add(key);
+  }
+  return [...keys].sort().slice(0, 32);
+}
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -532,6 +557,13 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       }
 
       let parentLearners: Array<{ id: string; name: string }> = [];
+      // D10: the learners this parent holds through a live co-parent seat
+      // (not as learners.parent_id), each with that seat's own permission
+      // profile. They join the roster marked `relationship: "co_parent"`;
+      // owned learners are marked `relationship: "owner"`. A consumer that
+      // mirrors guardianship must never treat a co-parent entry as a full
+      // guardian (web guardian-scope-sync mirrors it limited to the profile).
+      let coParentLearners: Array<{ id: string; name: string; relationship: "co_parent"; permissions: string[] }> = [];
       try {
         parentLearners = await runScoped(db, auth, (tx) =>
           tx
@@ -539,6 +571,31 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
             .from(learners)
             .where(eq(learners.parentId, parentId)),
         );
+        const owned = new Set(parentLearners.map((l) => l.id));
+        const seats: Array<{ id: string; name: string; profile: unknown }> = await runScoped(db, auth, (tx) =>
+          tx
+            .select({ id: learners.id, name: learners.name, profile: learnerParents.permissionProfile })
+            .from(learnerParents)
+            .innerJoin(learners, eq(learnerParents.learnerId, learners.id))
+            .where(
+              and(
+                eq(learnerParents.userId, parentId),
+                inArray(learnerParents.status, ["ACCEPTED", "ACTIVE"]),
+                eq(learnerParents.isPrimary, false),
+              ),
+            ),
+        );
+        const seen = new Set<string>();
+        for (const seat of seats) {
+          if (owned.has(seat.id) || seen.has(seat.id)) continue;
+          seen.add(seat.id);
+          // The canonical seat decision (a revoked, removed, expired or
+          // suspended seat or guardian grant for the same pair denies), the
+          // same one every guardian-seat route uses.
+          const decision = await resolveGuardianSeat(db, { sub: parentId, tenantId: auth.tenantId }, seat.id);
+          if (!decision.allow) continue;
+          coParentLearners.push({ id: seat.id, name: seat.name, relationship: "co_parent", permissions: coParentPermissions(seat.profile) });
+        }
       } catch (err) {
         // D10: a roster read that failed is NOT an empty roster. Answering
         // 200 { learners: [] } made the web BFF (/api/parent/learners), the
@@ -554,8 +611,14 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         });
       }
       const learnerIds = parentLearners.map((l: { id: string; name: string }) => l.id);
+      const roster = [
+        ...parentLearners.map((l) => ({ ...l, relationship: "owner" as const })),
+        ...coParentLearners,
+      ];
 
-      if (learnerIds.length === 0) return { activities: [], learners: [] };
+      // The milestone feed stays the owner's: a co-parent seat's profile
+      // decides what it may see, and no profile key grants the feed yet.
+      if (learnerIds.length === 0) return { activities: [], learners: roster };
 
       const milestones: any[] = [];
       try {
@@ -578,12 +641,12 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         }
       } catch (err) {
         familyRouteLog.logger.error({ err, parentId }, "Failed to build parent activity feed");
-        return { activities: [], learners: parentLearners };
+        return { activities: [], learners: roster };
       }
 
       milestones.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-      return { activities: milestones.slice(0, 20), learners: parentLearners };
+      return { activities: milestones.slice(0, 20), learners: roster };
     },
   );
 

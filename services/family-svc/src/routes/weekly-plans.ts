@@ -43,6 +43,12 @@
  *    picked by recency;
  *  - GET /:id reads one plan; reads carry `readOnly` and each plan `inUse`
  *    (the plan the resolver is serving right now).
+ *
+ * Guardians (O16, owner accepted the recommended default on 2026-11-15): the
+ * list, PATCH, withdraw, retry and resolve-conflict — the routes the parent
+ * Curriculum hub's weekly-plan controls call — also serve a PARENT caller
+ * for a LEARNER context the caller holds as owner or through a live guardian
+ * seat. Creation, GET /:id and learning-contexts stay teacher-only.
  */
 import { FastifyInstance } from "fastify";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
@@ -62,7 +68,8 @@ import {
   withoutTenantContext,
 } from "@aivo/db";
 import { authenticateRequest, isUuid } from "../auth.js";
-import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
+import { listTeacherLearnerIds, resolveGuardianSeat, resolveTeacherLink } from "../lib/policy.js";
+import { verifyParentOwnership } from "../auth.js";
 import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { gradeForScope, mapWeeklyPlanObjectivesSafe } from "../lib/objective-mapping.js";
@@ -234,12 +241,58 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
     return claims;
   };
 
+  /**
+   * O16 (owner accepted the recommended default on 2026-11-15): the routes
+   * the parent Curriculum hub's weekly-plan controls call — the list, PATCH
+   * correction, retry, withdraw and resolve-conflict — also admit a PARENT
+   * caller. Admission here is the role only; the guardian-seat check itself
+   * is `authorizeContext` (and so `loadOwnPlan`), which every one of those
+   * routes runs before it reads or writes a plan. Plan creation, the single
+   * plan read and the learning-contexts list stay teacher-only
+   * (`requireTeacher`).
+   */
+  const requireWeeklyPlanControlCaller = async (request: any, reply: any) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return null;
+    if (claims.role !== "TEACHER" && claims.role !== "PARENT") {
+      reply.code(403).send({ error: "Teacher or guardian role required" });
+      return null;
+    }
+    return claims;
+  };
+
+  /**
+   * O16: a guardian's authority over a LEARNER context — the learner's owner
+   * (learners.parent_id) or a live guardian seat (an ACCEPTED/ACTIVE
+   * learner_parents row or guardian grant; a revoked, removed, expired or
+   * suspended seat denies). Only LEARNER scope: a guardian never holds a
+   * classroom. Fail closed on a lookup error.
+   */
+  async function guardianHoldsLearner(claims: { sub: string; tenantId?: string }, learnerId: string): Promise<boolean> {
+    if (!isUuid(learnerId) || !isUuid(claims.sub) || !isUuid(claims.tenantId ?? "")) return false;
+    try {
+      const [learner] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId))
+        .limit(1);
+      if (!learner || String(learner.tenantId) !== String(claims.tenantId)) return false;
+      if (await verifyParentOwnership(db, String(claims.tenantId), claims.sub, learnerId)) return true;
+      return (await resolveGuardianSeat(db, { sub: claims.sub, tenantId: String(claims.tenantId) }, learnerId)).allow;
+    } catch {
+      return false;
+    }
+  }
+
   /** The caller's REAL authority over a context, checked at request time. */
   async function authorizeContext(
-    claims: { sub: string; tenantId?: string },
+    claims: { sub: string; tenantId?: string; role?: string },
     scopeType: string,
     scopeId: string,
   ): Promise<boolean> {
+    if (claims.role === "PARENT") {
+      return scopeType === "LEARNER" && (await guardianHoldsLearner(claims, scopeId));
+    }
     if (scopeType === "CLASSROOM") {
       const [row] = await db
         .select({ classroom: classrooms, school: schools })
@@ -276,7 +329,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
     return false;
   }
 
-  async function loadOwnPlan(claims: { sub: string; tenantId?: string }, planId: string) {
+  async function loadOwnPlan(claims: { sub: string; tenantId?: string; role?: string }, planId: string) {
     if (!isUuid(planId)) return null;
     const [plan] = await db.select().from(weeklyPlans).where(eq(weeklyPlans.id, planId)).limit(1);
     if (!plan) return null;
@@ -726,7 +779,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const claims = await requireTeacher(request, reply);
+      const claims = await requireWeeklyPlanControlCaller(request, reply);
       if (!claims) return;
       const { contextType, contextId, subject } = request.query as {
         contextType: string;
@@ -798,7 +851,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const claims = await requireTeacher(request, reply);
+      const claims = await requireWeeklyPlanControlCaller(request, reply);
       if (!claims) return;
       const plan = await loadOwnPlan(claims, (request.params as any).planId);
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
@@ -1022,7 +1075,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const claims = await requireTeacher(request, reply);
+      const claims = await requireWeeklyPlanControlCaller(request, reply);
       if (!claims) return;
       const plan = await loadOwnPlan(claims, (request.params as any).planId);
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
@@ -1117,7 +1170,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const claims = await requireTeacher(request, reply);
+      const claims = await requireWeeklyPlanControlCaller(request, reply);
       if (!claims) return;
       const plan = await loadOwnPlan(claims, (request.params as any).planId);
       if (!plan) return reply.code(404).send({ error: "Plan not found" });
@@ -1277,7 +1330,7 @@ export async function registerWeeklyPlanRoutes(app: FastifyInstance) {
       },
     },
     async (request, reply) => {
-      const claims = await requireTeacher(request, reply);
+      const claims = await requireWeeklyPlanControlCaller(request, reply);
       if (!claims) return;
       const planId = String((request.params as any).planId);
       const body = request.body as {

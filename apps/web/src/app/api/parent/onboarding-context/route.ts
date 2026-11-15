@@ -21,6 +21,8 @@ export const dynamic = "force-dynamic";
  * identity-svc). The rows are brought up to date from the canonical record
  * first, as the roster does, so child settings sees the grade source of the
  * last save. Fail-soft: with no canonical answer the rows are read as they are.
+ * A write that changes a row appends one `learner_mirror_synced` audit event
+ * for it; a read that changes nothing appends none (O31).
  *
  * `canonicalGradeSources` names the recorded grade source of each of this
  * guardian's own learners exactly as identity-svc answered it on THIS
@@ -36,7 +38,7 @@ export async function GET() {
     const auth = await authorize("progress:read");
     if (auth instanceof NextResponse) return auth;
     const db = await getDb();
-    const canonical = await refreshGuardianPlacement(db, auth.actor);
+    const canonical = await refreshGuardianPlacement(db, auth.actor, { auditVia: "onboarding_context" });
     const context = await buildOnboardingContext(db, auth.actor);
     const canonicalGradeSources = canonicalGradeSourcesOf(canonical);
     return ok(canonicalGradeSources ? { ...context, canonicalGradeSources } : context);

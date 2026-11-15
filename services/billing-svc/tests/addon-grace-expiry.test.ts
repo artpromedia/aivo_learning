@@ -289,3 +289,92 @@ test("GET /api/billing/entitlements stops counting an ended grace add-on before 
     await app.close();
   }
 });
+
+// ── O21 (owner accepted the recommended default on 2026-11-15) ───────────────
+// A legacy NULL-end grace row is never ended by the job alone (above). The
+// backfill gives it `deactivated_at + 7 days`; the job then ends it.
+
+async function seedLegacyNullRow(label: string, deactivatedAt: Date | null, tutorSku = "ADDON_TUTOR_SPEECH") {
+  const t = await seedTenant(label, []);
+  await db.insert(schema.tutorSubscriptions).values({
+    tenantId: t.tenantId,
+    userId: t.parentId,
+    tutorSku,
+    status: "grace_period",
+    graceEndsAt: null,
+    deactivatedAt,
+  });
+  return t;
+}
+
+async function graceEnd(tenantId: string, tutorSku: string): Promise<Date | null> {
+  const [row] = await db
+    .select()
+    .from(schema.tutorSubscriptions)
+    .where(and(eq(schema.tutorSubscriptions.tenantId, tenantId), eq(schema.tutorSubscriptions.tutorSku, tutorSku)));
+  return row.graceEndsAt ?? null;
+}
+
+test("O21: the dry run counts NULL-end rows and their tenants and writes nothing", { skip: SKIP }, async () => {
+  const backfill = await import("../src/lib/legacy-grace-backfill.js");
+  const old = await seedLegacyNullRow("o21-dry-old", new Date(Date.now() - 30 * 24 * HOUR));
+  const orphan = await seedLegacyNullRow("o21-dry-orphan", null);
+  const report = await backfill.backfillLegacyGraceEndsAt(db, { tenantIds: [old.tenantId, orphan.tenantId] });
+  assert.equal(report.mode, "dry-run");
+  assert.deepEqual(
+    { ...report.counts },
+    { nullEndRows: 2, backfillable: 1, endedOnBackfill: 1, listedOnly: 1, backfilled: 0, failedTenants: 0 },
+  );
+  assert.deepEqual(report.tenants, [{ tenantId: old.tenantId, rows: 1, endedOnBackfill: 1 }]);
+  assert.equal(report.listedOnly[0]!.tenantId, orphan.tenantId);
+  // Ids and counts only: nothing in the report names a person or an address.
+  assert.doesNotMatch(JSON.stringify(report), /@|Grace Parent/);
+  assert.equal(await graceEnd(old.tenantId, "ADDON_TUTOR_SPEECH"), null, "a dry run writes nothing");
+});
+
+test("O21: --apply backfills deactivated_at + 7 days, then the expiry job ends a NULL-end row", { skip: SKIP }, async () => {
+  const backfill = await import("../src/lib/legacy-grace-backfill.js");
+  const startedOld = new Date(Math.floor((Date.now() - 30 * 24 * HOUR) / 1000) * 1000);
+  const startedRecent = new Date(Math.floor((Date.now() - 2 * 24 * HOUR) / 1000) * 1000);
+  const old = await seedLegacyNullRow("o21-apply-old", startedOld);
+  const recent = await seedLegacyNullRow("o21-apply-recent", startedRecent, "ADDON_TUTOR_CODING");
+  const orphan = await seedLegacyNullRow("o21-apply-orphan", null);
+  const scope = [old.tenantId, recent.tenantId, orphan.tenantId];
+
+  // Before the backfill the job leaves every NULL-end row in grace.
+  await job.runAddonGraceExpiry(db);
+  assert.equal((await statuses(old.tenantId)).ADDON_TUTOR_SPEECH, "grace_period");
+
+  const report = await backfill.backfillLegacyGraceEndsAt(db, { apply: true, tenantIds: scope });
+  assert.equal(report.mode, "apply");
+  assert.equal(report.counts.backfilled, 2);
+  assert.equal(report.counts.listedOnly, 1);
+  assert.equal((await graceEnd(old.tenantId, "ADDON_TUTOR_SPEECH"))!.getTime(), startedOld.getTime() + 7 * 24 * HOUR);
+  assert.equal(
+    (await graceEnd(recent.tenantId, "ADDON_TUTOR_CODING"))!.getTime(),
+    startedRecent.getTime() + 7 * 24 * HOUR,
+  );
+  assert.equal(await graceEnd(orphan.tenantId, "ADDON_TUTOR_SPEECH"), null, "no recorded start: never written");
+
+  const audits = await db
+    .select()
+    .from(schema.auditEvents)
+    .where(
+      and(
+        eq(schema.auditEvents.eventType, "billing.addon.grace_backfilled"),
+        eq(schema.auditEvents.tenantId, old.tenantId),
+      ),
+    );
+  assert.equal(audits.length, 1);
+  assert.equal(audits[0].details.backfilled, 1);
+
+  // The job now ends the row whose 7 days have passed; the recent one keeps its remaining grace.
+  await job.runAddonGraceExpiry(db);
+  assert.equal((await statuses(old.tenantId)).ADDON_TUTOR_SPEECH, "expired");
+  assert.equal((await statuses(recent.tenantId)).ADDON_TUTOR_CODING, "grace_period");
+  assert.equal((await statuses(orphan.tenantId)).ADDON_TUTOR_SPEECH, "grace_period");
+
+  // Idempotent: a second apply writes nothing.
+  const again = await backfill.backfillLegacyGraceEndsAt(db, { apply: true, tenantIds: scope });
+  assert.equal(again.counts.backfilled, 0);
+});

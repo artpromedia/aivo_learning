@@ -6230,8 +6230,8 @@
         "progress": "진행 상황",
         "sessions": "{total}개 중 {done}개 세션"
       },
-      "meta": "나이 {age}세 · {grade}학년 · {streak}일 연속 · 읽기 및 수학 중점",
-      "metaNamedGrade": "나이 {age}세 · {grade} · {streak}일 연속 · 읽기 및 수학 중점",
+      "meta": "나이 {age}세 · {grade}학년 · {streak}일 연속",
+      "metaNamedGrade": "나이 {age}세 · {grade} · {streak}일 연속",
       "notFound": "해당 학습자를 찾을 수 없습니다.",
       "openLearning": "학습 열기 →",
       "overview": {

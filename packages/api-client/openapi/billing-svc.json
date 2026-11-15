@@ -167,6 +167,9 @@
                           "selfServeCheckout": {
                             "type": "boolean"
                           },
+                          "annualCheckoutAvailable": {
+                            "type": "boolean"
+                          },
                           "features": {
                             "type": "array",
                             "items": {
@@ -434,6 +437,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -1732,6 +1764,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1821,6 +1882,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -1950,6 +2040,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -4046,6 +4165,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4120,6 +4268,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -4408,6 +4585,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4613,6 +4819,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4625,7 +4860,7 @@
           "Billing",
           "Plans"
         ],
-        "description": "Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; 409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; 503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be confirmed. None of these writes a local row.",
+        "description": "Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; 400 invalid_plan_id when planId is not a stored plan id; 409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; 409 store_billed_subscription when the subscription is billed by the Apple App Store or Google Play; 503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be confirmed. None of these writes a local row.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4764,12 +4999,12 @@
             }
           },
           "409": {
-            "description": "A live Stripe subscription exists and the target plan has no provider price; nothing is written.",
+            "description": "A live Stripe subscription exists and the target plan has no provider price, or the subscription is billed by the Apple App Store or Google Play; nothing is written.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "description": "A live Stripe subscription exists and the target plan has no provider price; nothing is written.",
+                  "description": "A live Stripe subscription exists and the target plan has no provider price, or the subscription is billed by the Apple App Store or Google Play; nothing is written.",
                   "required": [
                     "error"
                   ],
@@ -4778,13 +5013,15 @@
                     "error": {
                       "type": "string",
                       "enum": [
-                        "provider_price_required"
+                        "provider_price_required",
+                        "store_billed_subscription"
                       ]
                     },
                     "code": {
                       "type": "string",
                       "enum": [
-                        "provider_price_required"
+                        "provider_price_required",
+                        "store_billed_subscription"
                       ]
                     },
                     "reconciliationRequired": {

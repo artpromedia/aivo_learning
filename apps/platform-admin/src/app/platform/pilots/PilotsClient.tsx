@@ -10,7 +10,8 @@ import { EntityCell } from "@/components/ui/StatStrip";
 import { ProgressBar } from "@/components/ui/charts";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { createPilot } from "@/lib/platform-api";
-import { bffGet } from "@/lib/platform-api/client";
+import { bffGetWithSupportReason } from "@/lib/platform-api/support-reason-read";
+import { SUPPORT_REASON_MAX } from "@/lib/platform-api/learner-profile-revisions";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { getPilotFixture } from "@/lib/platform-api/pilot-fixtures";
 import type { PilotStatusRow } from "@/lib/platform-api/types";
@@ -255,6 +256,57 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
   );
 }
 
+/**
+ * X27: the operator's need-to-know reason for one tenant's billing read,
+ * asked only after billing-svc answered 403 admin_requires_reason. Nothing
+ * is pre-filled and nothing is sent until the operator types a reason.
+ */
+function SupportReasonDialog({ onSubmit, onCancel }: { onSubmit: (reason: string) => void; onCancel: () => void }) {
+  const t = useTranslations("platformB.pilots");
+  const [draft, setDraft] = useState("");
+  const trimmed = draft.trim();
+  return (
+    <div className="fixed inset-0 z-[100] flex justify-end bg-slate-900/40 backdrop-blur-sm" onClick={onCancel}>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="pilot-reason-title"
+        className="h-full w-[min(440px,100%)] overflow-y-auto bg-white p-6 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <DialogTrap onClose={onCancel} />
+        <h2 id="pilot-reason-title" className="font-heading text-lg font-semibold text-ink">{t("supportReasonTitle")}</h2>
+        <form
+          className="mt-3 flex flex-col gap-2.5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (trimmed.length >= 3) onSubmit(trimmed);
+          }}
+        >
+          <p id="pilot-reason-intro" className="text-xs leading-snug text-slate-500">{t("supportReasonIntro")}</p>
+          <label className="block">
+            <span className="mb-1.5 block text-xs font-bold text-slate-600">{t("supportReasonLabel")}</span>
+            <textarea
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              rows={2}
+              maxLength={SUPPORT_REASON_MAX}
+              required
+              aria-describedby="pilot-reason-intro"
+              placeholder={t("supportReasonPlaceholder")}
+              className={FIELD}
+            />
+          </label>
+          <div className="flex gap-2.5">
+            <Button type="submit" disabled={trimmed.length < 3}>{t("supportReasonSubmit")}</Button>
+            <Button type="button" variant="secondary" onClick={onCancel}>{t("cancel")}</Button>
+          </div>
+        </form>
+      </aside>
+    </div>
+  );
+}
+
 export function PilotsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
   const t = useTranslations("platformB.pilots");
   const common = useTranslations("platformB.common");
@@ -266,6 +318,10 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
   const [open, setOpen] = useState<PilotRow | null>(null);
   const openRef = useRef(open);
   const [pilotUnavailable, setPilotUnavailable] = useState(false);
+  // X27: the pilot whose detail read billing-svc refused for want of a
+  // reason, and the reason the operator then typed for it.
+  const [reasonFor, setReasonFor] = useState<string | null>(null);
+  const [supportReason, setSupportReason] = useState<{ tenantId: string; reason: string } | null>(null);
   // Bumped after a successful provision so the grid re-fetches its page;
   // router.refresh() re-reads the server-rendered stat strip.
   const [reload, setReload] = useState(0);
@@ -286,13 +342,16 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
   useEffect(() => {
     if (!pilotParam) {
       setOpen(null);
+      setReasonFor(null);
       return;
     }
     if (openRef.current?.tenantId === pilotParam) return;
     let cancelled = false;
     setOpen(null);
-    void bffGet<PilotRow | null>(
+    const reason = supportReason?.tenantId === pilotParam ? supportReason.reason : null;
+    void bffGetWithSupportReason<PilotRow | null>(
       `billing/api/billing/admin/pilots/${encodeURIComponent(pilotParam)}`,
+      reason,
       () => {
         const fixture = getPilotFixture(pilotParam);
         return fixture ? adaptPilot(fixture) : null;
@@ -303,6 +362,11 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
       },
     ).then((result) => {
       if (cancelled) return;
+      if (result.status === "reason_required") {
+        setReasonFor(pilotParam);
+        return;
+      }
+      setReasonFor(null);
       const pilot = result.status === "success" ? result.data : null;
       if (pilot?.tenantId === pilotParam) {
         setOpen(pilot);
@@ -314,7 +378,7 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
       updatePilotParam(null);
       });
     return () => { cancelled = true; };
-  }, [pilotParam, updatePilotParam]);
+  }, [pilotParam, supportReason, updatePilotParam]);
 
   const columns: GridColumn<PilotRow>[] = [
     { key: "name", label: t("pilot"), sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.districtName ?? t("pilot")} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
@@ -358,7 +422,13 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
         emptyTitle={t("noPilotsYet")}
         emptyBody={t("emptyPilotsDescription")}
       />
-      {open ? <PilotDrawer pilot={open} onClose={() => { setOpen(null); updatePilotParam(null); }} /> : null}
+      {open ? <PilotDrawer pilot={open} onClose={() => { setOpen(null); setSupportReason(null); updatePilotParam(null); }} /> : null}
+      {!open && reasonFor && reasonFor === pilotParam ? (
+        <SupportReasonDialog
+          onSubmit={(reason) => setSupportReason({ tenantId: reasonFor, reason })}
+          onCancel={() => { setReasonFor(null); setSupportReason(null); updatePilotParam(null); }}
+        />
+      ) : null}
       {creating ? (
         <NewPilotDialog
           onCancel={() => setCreating(false)}

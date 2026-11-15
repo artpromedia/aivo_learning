@@ -29,6 +29,7 @@ import { registerAgentSessionRoutes } from "../src/routes/agentSession.js";
 import { createLogger } from "@aivo/observability";
 import { tutorRouteLog } from "../src/lib/route-log.js";
 import { AGENT_OPEN_DEGRADED_REASONS, agentOpenClaim } from "../src/lib/agent-open-binding.js";
+import { planReadinessOf } from "../src/lib/canonical-context.js";
 import { _resetAgenticGateForTest } from "../src/agent/eval-gate.js";
 import {
   rolloutAdmits,
@@ -1148,6 +1149,45 @@ describe("SG12: agentOpenClaim — the open claim is derived, closed and fails c
         lessonRunId: null,
         recoverable,
       });
+    }
+  });
+});
+
+// O1 (owner accepted the recommended default on 2026-11-15): the open
+// `rung` stays "full" | "conversation" and carries no readiness; readiness
+// rides only in `planReadiness`. objective_unmapped is pinned to the value
+// main returned when the decision was taken: "conversation".
+describe("O1: the open rung is a binding claim, readiness is planReadiness only", () => {
+  const UNMAPPED_REASONS = ["lesson_run_not_found", "no_lesson_plan", "no_target_skill", "skill_not_in_tutor_graphs", "a reason from a newer build", undefined];
+
+  it("objective_unmapped opens as \"conversation\" for every reason, with or without a lesson run", () => {
+    for (const reason of UNMAPPED_REASONS) {
+      for (const lessonRunId of ["run-1", null]) {
+        const binding = reason === undefined ? { outcome: "objective_unmapped" } : { outcome: "objective_unmapped", reason };
+        assert.equal(agentOpenClaim(binding, { lessonRunId }).rung, "conversation", JSON.stringify({ binding, lessonRunId }));
+        // The readiness of the same open is planReadiness's to say.
+        const readiness = planReadinessOf(binding, lessonRunId);
+        assert.equal(readiness.outcome, "objective_unmapped");
+        assert.equal(readiness.teachingMode, "conversation_only");
+        assert.equal(readiness.canCompleteAsTaught, false);
+      }
+    }
+  });
+
+  it("the rung vocabulary is closed to full | conversation whatever the readiness says", () => {
+    const outcomes = [
+      "created", "existing", "not_attempted", "not_plannable", "content_unavailable", "objective_unmapped",
+      "no_usable_content", "band_not_authored", "band_not_declared", "error", "some_future_outcome", "",
+    ];
+    for (const outcome of outcomes) {
+      for (const lessonRunId of ["run-1", null]) {
+        const claim = agentOpenClaim({ outcome }, { lessonRunId });
+        const readiness = planReadinessOf({ outcome }, lessonRunId);
+        assert.ok(claim.rung === "full" || claim.rung === "conversation", `${outcome}: ${claim.rung}`);
+        // "full" exactly when planReadiness says target_bound: the rung never adds or hides readiness.
+        assert.equal(claim.rung === "full", readiness.teachingMode === "target_bound", outcome);
+        assert.ok(!["target_bound", "conversation_only", "ready", "not_ready"].includes(claim.rung), outcome);
+      }
     }
   });
 });

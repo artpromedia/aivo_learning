@@ -3,9 +3,9 @@
  * observation ladder).
  *
  * PRE_K-labelled content packs are served through tutor-svc's plan resolver
- * (agent sessions), not through the template-driven lesson shell, so the
- * learning-svc probe producer never sees them. This module is the agent
- * counterpart: when a session's FINAL outcome is recorded against a plan
+ * (agent sessions), not through the template-driven lesson shell. This
+ * module is the PreK probe producer (learning-svc's dormant lesson-shell
+ * producer was removed, O5): when a session's FINAL outcome is recorded against a plan
  * composed from a PRE_K pack, every verified deterministic-scorer
  * observation on a segment whose reviewed activity carries the
  * observation-ladder rubric criterion becomes ONE observation on the

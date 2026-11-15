@@ -1730,6 +1730,43 @@ test("GET /api/billing/plans serves the ladder through the SAME rollout flag pri
   await app.close();
 });
 
+test("P12: GET /api/billing/plans serves annualCheckoutAvailable from the configured annual prices", async () => {
+  const saved = {
+    pro: process.env.STRIPE_PRICE_PRO_ANNUAL,
+    premium: process.env.STRIPE_PRICE_PREMIUM_ANNUAL,
+  };
+  const app = Fastify({ logger: false });
+  registerPlanRoutes(app as any, makeHouseholdDb());
+  await app.ready();
+  const flags = async () => {
+    const res = await app.inject({ method: "GET", url: "/api/billing/plans" });
+    return Object.fromEntries(
+      (res.json().plans as Array<{ id: string; annualCheckoutAvailable: boolean }>).map((p) => [
+        p.id,
+        p.annualCheckoutAvailable,
+      ]),
+    );
+  };
+  try {
+    delete process.env.STRIPE_PRICE_PRO_ANNUAL;
+    delete process.env.STRIPE_PRICE_PREMIUM_ANNUAL;
+    assert.deepEqual(await flags(), { free: false, pro: false, premium: false, enterprise: false });
+
+    // Setting the prices turns the option on with no code change (read per request).
+    process.env.STRIPE_PRICE_PRO_ANNUAL = "price_test_pro_annual_p12";
+    assert.deepEqual(await flags(), { free: false, pro: true, premium: false, enterprise: false });
+    process.env.STRIPE_PRICE_PREMIUM_ANNUAL = "price_test_premium_annual_p12";
+    assert.deepEqual(await flags(), { free: false, pro: true, premium: true, enterprise: false });
+  } finally {
+    for (const [plan, v] of Object.entries(saved)) {
+      const name = plan === "pro" ? "STRIPE_PRICE_PRO_ANNUAL" : "STRIPE_PRICE_PREMIUM_ANNUAL";
+      if (v === undefined) delete process.env[name];
+      else process.env[name] = v;
+    }
+    await app.close();
+  }
+});
+
 /* ───────────────── P0: learnerCount can never be a quantity ─────────────── */
 
 test("consumer plan checkout rejects learnerCount greater than 1 (P0)", async () => {

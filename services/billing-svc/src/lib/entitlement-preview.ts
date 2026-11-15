@@ -29,10 +29,11 @@ export const RETENTION_RULE =
  * (409 provider_price_required when the target plan has no provider price,
  * enterprise included; 503 when Stripe is unconfigured or does not confirm);
  * a contract-billed tenant with no Stripe subscription changes its stored
- * plan and seat pool; no subscription row at all is a 404.
+ * plan and seat pool; no subscription row at all is a 404; O20 adds the 400
+ * invalid_plan_id and the 409 store_billed_subscription refusals.
  */
 export const PLAN_CHANGE_WARNING =
-  "plan change is written only when it is confirmed: a Stripe-billed tenant moves only to a plan with a provider price (409 provider_price_required otherwise, enterprise included; 503 if Stripe does not confirm), a contract-billed tenant changes its stored plan and seat pool, and a tenant with no subscription row is refused (404)";
+  "plan change is written only when it is confirmed: a Stripe-billed tenant moves only to a plan with a provider price (409 provider_price_required otherwise, enterprise included; 503 if Stripe does not confirm), an Apple or Google store-billed tenant is refused (409 store_billed_subscription), a contract-billed tenant changes its stored plan and seat pool, an unknown plan id is refused (400 invalid_plan_id), and a tenant with no subscription row is refused (404)";
 
 const DAY_MS = 86_400_000;
 

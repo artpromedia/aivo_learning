@@ -156,6 +156,7 @@ import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contra
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
 import { isAuthoritativePolicyDenial } from "./policy-denial";
+import { learnerReadBackPath } from "@/lib/family/learner-read-back";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
 export type Scenario = "populated" | "empty" | "error";
@@ -639,6 +640,15 @@ export const updateLearner = (id: ID, input: LearnerProfileUpdate) =>
     (w) => ({ success: w?.success ?? true }),
     () => unavailable<{ success: boolean }>("IDENTITY_SERVICE_UNCONFIGURED", "Profile updates are unavailable right now.", "AIVO-IDENTITY-503"),
   );
+/**
+ * O30: right after a child-settings save that landed, ask the guardian-scoped
+ * local detail route to read the learner back from identity-svc ONCE and
+ * bring the local row up to date, so the profile header rendered next shows
+ * the saved grade, age and name. Only child settings calls this, and only
+ * after a save; every other read of the learner makes no identity-svc call.
+ * Fail-soft for the caller: the save has already landed either way.
+ */
+export const readBackLearnerAfterSave = (id: ID) => call<Learner | undefined>(learnerReadBackPath(id));
 /**
  * Org provisioning (§24/§12): a district/school/NGO admin provisions a learner
  * on a guardian's behalf. Proxies to identity-svc create-learner with the
@@ -2157,8 +2167,25 @@ export const listSessions = (id: ID, page?: SessionsPage, opts?: { strict?: bool
   return degradeSetupToEmpty(read, () => []);
 };
 // Flipped → family-svc (learner sessions as calendar events).
-export const listCalendarEvents = (id: ID, _month: string) =>
-  degradeSetupToEmpty(viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], [])), () => []);
+//
+// D2: a `month` of the form YYYY-MM (UTC) is sent to family-svc, which then
+// answers that month's sessions (bounded at 500) as `{ month, events,
+// truncated }`. Any other value (the legacy "current" placeholder) sends no
+// month and keeps the old bare-array read of the newest 20.
+const CALENDAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+type CalendarWire = CalendarEvent[] | { month?: string; events?: CalendarEvent[]; truncated?: boolean };
+export const listCalendarEvents = (id: ID, month: string) => {
+  const query = CALENDAR_MONTH.test(month) ? `?month=${encodeURIComponent(month)}` : "";
+  return degradeSetupToEmpty(
+    viaService<CalendarWire, CalendarEvent[]>(
+      "family",
+      `/api/family/learners/${encodeURIComponent(id)}/calendar${query}`,
+      (w) => (Array.isArray(w) ? w : Array.isArray(w?.events) ? w.events : []),
+      () => resolve<CalendarEvent[]>([], []),
+    ),
+    () => [],
+  );
+};
 
 // ---------- billing ----------
 // Flipped to billing-svc via the BFF (M4 template). Falls back to fixtures when BILLING_SVC_URL is
@@ -2649,6 +2676,12 @@ export interface HouseholdBillingCatalog {
     amountCents: number | null;
     annualAmountCents: number | null;
     selfServeCheckout: boolean;
+    /**
+     * P12: billing-svc has this plan's annual Stripe Price configured. False
+     * when the field is absent (an older billing-svc), so the annual option
+     * is never offered on a guess.
+     */
+    annualCheckoutAvailable: boolean;
   }[];
   policy: { version: string; tiers: HouseholdDiscountTierWire[] } | null;
 }
@@ -2661,7 +2694,14 @@ export interface HouseholdBillingCatalog {
 export const getHouseholdBillingCatalog = (): Promise<Result<HouseholdBillingCatalog>> =>
   viaService<
     {
-      plans?: { id: string; name: string; amountCents?: number | null; annualAmountCents?: number | null; selfServeCheckout?: boolean }[];
+      plans?: {
+        id: string;
+        name: string;
+        amountCents?: number | null;
+        annualAmountCents?: number | null;
+        selfServeCheckout?: boolean;
+        annualCheckoutAvailable?: boolean;
+      }[];
       householdDiscountPolicy?: { version: string; tiers: HouseholdDiscountTierWire[] };
     },
     HouseholdBillingCatalog
@@ -2674,6 +2714,7 @@ export const getHouseholdBillingCatalog = (): Promise<Result<HouseholdBillingCat
         amountCents: p.amountCents ?? null,
         annualAmountCents: p.annualAmountCents ?? null,
         selfServeCheckout: Boolean(p.selfServeCheckout),
+        annualCheckoutAvailable: p.annualCheckoutAvailable === true,
       })),
       policy: w.householdDiscountPolicy
         ? { version: w.householdDiscountPolicy.version, tiers: w.householdDiscountPolicy.tiers ?? [] }

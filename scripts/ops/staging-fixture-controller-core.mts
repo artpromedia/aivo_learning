@@ -1212,8 +1212,13 @@ export interface ControllerApi {
    * around the teacher's draft/save/validate/publish authority.
    */
   teacherCurriculum?: {
-    /** GET /api/teacher/curriculum/versions — the teacher's versions, newest first (the "Mine"/"Published" lists). */
-    versions(session: Session): Promise<Array<{ id: string; title: string; status: string; createdAt?: string | null }>>;
+    /**
+     * GET /api/teacher/curriculum/versions — the teacher's versions, newest
+     * first (the "Mine"/"Published" lists). Since D13 the route leaves out
+     * ARCHIVED versions unless `status` names one status (`ARCHIVED` lists
+     * exactly the archived ones).
+     */
+    versions(session: Session, opts?: { status?: string }): Promise<Array<{ id: string; title: string; status: string; createdAt?: string | null; publishedAt?: string | null }>>;
     /**
      * GET /api/teacher/curriculum/versions/:id — the review-editor detail
      * (null on 404: not the teacher's, or gone).
@@ -1252,6 +1257,15 @@ export interface ControllerApi {
      * that does not wire it re-arms without pruning and says so.
      */
     archiveVersion?(session: Session, versionId: string): Promise<void>;
+    /**
+     * POST /api/teacher/curriculum/versions/:id/archive with
+     * `{ onlyIfUnassigned: true }` — the teacher's own archive of a published
+     * fixture version the controller superseded (D13), which family-svc
+     * refuses (409 version_has_assignments) for a version that was ever
+     * assigned: archiving ends assignments, and an assignment is evidence.
+     * Optional; never throws for an HTTP answer.
+     */
+    archiveUnassignedVersion?(session: Session, versionId: string): Promise<CurriculumArchiveResult>;
     /**
      * DELETE /api/teacher/curriculum/documents/:id — the teacher's own delete
      * of a never-published document (D13 document cleanup), mapped to what the
@@ -1596,6 +1610,67 @@ export function curriculumPruneCandidates(
   });
 }
 
+/**
+ * The superseded PUBLISHED fixture versions a re-arm archives (D13): titles
+ * `curriculumFixtureTitle` generated (any namespace), status PUBLISHED, not a
+ * version this run resolved (`keep`), and created at least
+ * CURRICULUM_PRUNE_MIN_AGE_MS before `now` (a row without a readable
+ * createdAt is kept). Each was a fixture draft a flow published and a later
+ * re-arm replaced. The archive itself goes through `archiveUnassignedVersion`,
+ * so family-svc keeps (409) any of them that was ever assigned. Oldest
+ * first, at most `limit`.
+ */
+export function curriculumSupersededPublicationCandidates(
+  versions: ReadonlyArray<{ id: string; title: string; status: string; createdAt?: string | null }>,
+  keep: ReadonlySet<string>,
+  now: Date,
+  limit: number = CURRICULUM_PUBLICATION_ARCHIVE_LIMIT,
+): Array<{ id: string; title: string }> {
+  return versions
+    .map((v) => ({ v, created: v.createdAt ? Date.parse(v.createdAt) : Number.NaN }))
+    .filter(
+      ({ v, created }) =>
+        v.status === "PUBLISHED" &&
+        !keep.has(v.id) &&
+        CURRICULUM_FIXTURE_TITLE_RE.test(v.title) &&
+        Number.isFinite(created) &&
+        now.getTime() - created >= CURRICULUM_PRUNE_MIN_AGE_MS,
+    )
+    .sort((a, b) => a.created - b.created)
+    .slice(0, Math.max(0, limit))
+    .map(({ v }) => ({ id: v.id, title: v.title }));
+}
+
+/** At most this many superseded publications are archived per re-arm; the rest wait for the next one. */
+export const CURRICULUM_PUBLICATION_ARCHIVE_LIMIT = 20;
+
+/**
+ * One superseded-publication archive, as the re-arm reads it:
+ *   archived 200 {archived:true}
+ *   kept     409 version_has_assignments — evidence, never archived, never retried
+ *   gone     404, or 409 for a status the route no longer archives (already ARCHIVED)
+ *   failed   anything else — reported, the prune continues
+ */
+export type CurriculumArchiveResult = {
+  outcome: "archived" | "kept" | "gone" | "failed";
+  status: number;
+  code: string | null;
+};
+
+/** Map a POST …/versions/:id/archive `{ onlyIfUnassigned: true }` answer to what the re-arm does next. */
+export function curriculumUnassignedArchiveOutcome(
+  status: number,
+  body: { archived?: unknown; code?: unknown; error?: unknown } | null,
+): CurriculumArchiveResult {
+  const code = typeof body?.code === "string" ? body.code : null;
+  if (status === 200 && body?.archived === true) return { outcome: "archived", status, code };
+  if (status === 409 && code === "version_has_assignments") return { outcome: "kept", status, code };
+  if (status === 404 || (status === 409 && typeof body?.error === "string" && body.error.startsWith("Cannot archive a "))) {
+    return { outcome: "gone", status, code };
+  }
+  return { outcome: "failed", status, code };
+}
+
 /** The file name every fixture syllabus upload carries (prepareFixtureCurriculumDrafts). */
 export const CURRICULUM_FIXTURE_FILENAME = "e2e-fixture-curriculum.txt";
 /** At most this many documents are deleted per re-arm; the rest wait for the next one. */
@@ -1653,7 +1728,7 @@ const CURRICULUM_DELETABLE_STATUSES: readonly string[] = ["DRAFT", "PARSING", "N
  */
 export function curriculumDocumentDeleteCandidates(
   documents: ReadonlyArray<{ id: string; fileName?: string | null; uploadedAt?: string | null; parseJob: { resultVersionId: string | null } | null }>,
-  versions: ReadonlyArray<{ id: string; title: string; status: string }>,
+  versions: ReadonlyArray<{ id: string; title: string; status: string; publishedAt?: string | null }>,
   keep: ReadonlySet<string>,
   now: Date,
   limit: number = CURRICULUM_DOCUMENT_DELETE_LIMIT,
@@ -1677,7 +1752,12 @@ export function curriculumDocumentDeleteCandidates(
     list.sort((a, b) => b.at - a.at);
     for (const d of list.slice(1)) {
       if (keep.has(d.versionId)) continue;
-      if (!CURRICULUM_DELETABLE_STATUSES.includes(versionById.get(d.versionId)!.status)) continue;
+      const version = versionById.get(d.versionId)!;
+      if (!CURRICULUM_DELETABLE_STATUSES.includes(version.status)) continue;
+      // D13: an ARCHIVED version that was once published (a superseded
+      // publication the prune archived) is evidence: family-svc refuses its
+      // document, so it is never a candidate.
+      if (version.publishedAt) continue;
       if (now.getTime() - d.at < CURRICULUM_PRUNE_MIN_AGE_MS) continue;
       out.push(d);
     }
@@ -5675,6 +5755,47 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             (failures.length > 0 ? `; ${failures.length} could not be archived: ${failures.join(", ")}` : "");
           log(`[curriculum.version_publishable] ${pruneDetail}`);
         }
+        // SUPERSEDED PUBLICATIONS (D13): a flow publishes its fixture draft,
+        // the next re-arm replaces it, and the published version stayed in the
+        // teacher's list for good. Archive the older ones through the teacher's
+        // own archive route with onlyIfUnassigned, so family-svc refuses any
+        // that was ever assigned (archiving ends assignments; an assignment is
+        // evidence). Those are kept and named on the entry, never retried as a
+        // failure. Bounded per re-arm; a failure is a WARNING, never a failed arm.
+        let publicationDetail = "";
+        if (!curriculum.archiveUnassignedVersion) {
+          publicationDetail = "superseded fixture publications not archived: the unassigned-only archive is not wired";
+        } else {
+          try {
+            teacherVersions = await curriculum.versions(teacherSession);
+            const candidates = curriculumSupersededPublicationCandidates(teacherVersions, keep, now);
+            const tally = { archived: 0, kept: 0, gone: 0, failed: 0 };
+            const keptIds: string[] = [];
+            const failed: string[] = [];
+            for (const v of candidates) {
+              let r: CurriculumArchiveResult;
+              try {
+                r = await curriculum.archiveUnassignedVersion(teacherSession, v.id);
+              } catch (err) {
+                r = { outcome: "failed", status: 0, code: err instanceof Error ? err.message : String(err) };
+              }
+              tally[r.outcome] += 1;
+              if (r.outcome === "kept") keptIds.push(v.id);
+              if (r.outcome === "failed") failed.push(`${v.id} (HTTP ${r.status}${r.code ? ` ${r.code}` : ""})`);
+            }
+            publicationDetail =
+              `${tally.archived} superseded fixture publication(s) archived (unassigned only)` +
+              (tally.gone > 0 ? `, ${tally.gone} already archived or gone` : "") +
+              (tally.kept > 0 ? `; ${tally.kept} kept because they have assignments (evidence): ${keptIds.join(", ")}` : "") +
+              (tally.failed > 0 ? `; ${tally.failed} failed: ${failed.join(", ")}` : "");
+            if (tally.failed > 0) postcondition("curriculum-publications.archived", "warn", publicationDetail);
+          } catch (err) {
+            publicationDetail = `superseded fixture publications not archived: ${err instanceof Error ? err.message : String(err)}`;
+            postcondition("curriculum-publications.archived", "warn", publicationDetail);
+          }
+        }
+        log(`[curriculum.version_publishable] ${publicationDetail}`);
+        pruneDetail = pruneDetail ? `${pruneDetail}; ${publicationDetail}` : publicationDetail;
         // DOCUMENT CLEANUP (D13): the archive above leaves every uploaded
         // document (and its stored file) behind, and the documents list caps at
         // 100 rows. Delete the controller's own older uploads, per flow and
@@ -5686,7 +5807,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
           deleteDetail = "older fixture documents not deleted: the teacher document delete route is not wired";
         } else {
           try {
-            teacherVersions = await curriculum.versions(teacherSession);
+            // D13: the default list leaves out ARCHIVED versions, and a
+            // document whose draft the prune above archived is exactly one to
+            // delete, so the archived versions are read too.
+            teacherVersions = [
+              ...(await curriculum.versions(teacherSession)),
+              ...(await curriculum.versions(teacherSession, { status: "ARCHIVED" })),
+            ];
             // The re-arm's last parse poll already read the documents.
             const documents = documentsAfterRearm ?? (await curriculum.documents(teacherSession));
             const candidates = curriculumDocumentDeleteCandidates(documents, teacherVersions, keep, now);

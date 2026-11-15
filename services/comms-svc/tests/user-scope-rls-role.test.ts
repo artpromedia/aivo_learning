@@ -9,7 +9,11 @@
  * run inside the admin's own tenant context (withTenantContext). This suite
  * mounts the routes on an `app_runtime` connection and proves:
  *
- *   - a same-tenant district admin reads a parent's preferences (it was a 403);
+ *   - a same-tenant district admin reads a teacher's preferences (it was a 403);
+ *   - O27 (owner accepted the recommended default on 2026-11-15): the same
+ *     admin is refused a parent's preferences, the parent's role read inside
+ *     the admin's tenant context (it was allowed; this case changed with the
+ *     policy);
  *   - another tenant's district admin is still refused, with the same 403;
  *   - the batch relay admits a same-tenant recipient and refuses another
  *     tenant's, under the role.
@@ -34,7 +38,7 @@ let owner: any;
 let runtime: any;
 let s: any;
 let orm: any;
-const ids = { tenantA: "", tenantB: "", parentA: "", parentB: "", adminA: crypto.randomUUID(), adminB: crypto.randomUUID() };
+const ids = { tenantA: "", tenantB: "", parentA: "", parentB: "", teacherA: "", adminA: crypto.randomUUID(), adminB: crypto.randomUUID() };
 
 async function tokenFor(role: string, tenantId: string, sub: string) {
   const { signJWT } = await import("@aivo/security");
@@ -65,9 +69,10 @@ before(async () => {
     .values([
       { tenantId: ids.tenantA, name: "X29 parent A", role: "PARENT", email: `x29-parent-a-${RUN}@aivo-x29.org` },
       { tenantId: ids.tenantB, name: "X29 parent B", role: "PARENT", email: `x29-parent-b-${RUN}@aivo-x29.org` },
+      { tenantId: ids.tenantA, name: "X29 teacher A", role: "TEACHER", email: `x29-teacher-a-${RUN}@aivo-x29.org` },
     ] as any)
     .returning();
-  [ids.parentA, ids.parentB] = users.map((u: any) => u.id);
+  [ids.parentA, ids.parentB, ids.teacherA] = users.map((u: any) => u.id);
 
   // Without a tenant context the runtime role sees no user at all — the
   // failure X29 fixes.
@@ -91,20 +96,24 @@ after(async () => {
   for (const email of [`x29-parent-a-${RUN}@aivo-x29.org`, `x29-parent-b-${RUN}@aivo-x29.org`]) {
     await owner.execute(orm.sql`DELETE FROM email_outbox WHERE to_email = ${email}`);
   }
-  await owner.execute(orm.sql`DELETE FROM users WHERE id IN (${ids.parentA}, ${ids.parentB})`);
+  await owner.execute(orm.sql`DELETE FROM users WHERE id IN (${ids.parentA}, ${ids.parentB}, ${ids.teacherA})`);
   await owner.execute(orm.sql`DELETE FROM tenants WHERE id IN (${ids.tenantA}, ${ids.tenantB})`);
   await owner.$client?.end?.();
   await runtime.$client?.end?.();
 });
 
-test("app_runtime: a same-tenant district admin reads a parent's preferences; another tenant's is refused", { skip: SKIP }, async () => {
+test("app_runtime: a same-tenant district admin reads a teacher's preferences and is refused a parent's (O27); another tenant's is refused", { skip: SKIP }, async () => {
   const own = await tokenFor("DISTRICT_ADMIN", ids.tenantA, ids.adminA);
-  const res = await app.inject({ method: "GET", url: `/api/comms/preferences/${ids.parentA}`, headers: { authorization: `Bearer ${own}` } });
+  const res = await app.inject({ method: "GET", url: `/api/comms/preferences/${ids.teacherA}`, headers: { authorization: `Bearer ${own}` } });
   assert.equal(res.statusCode, 200, res.body);
-  assert.equal(res.json().userId, ids.parentA);
+  assert.equal(res.json().userId, ids.teacherA);
+
+  const parent = await app.inject({ method: "GET", url: `/api/comms/preferences/${ids.parentA}`, headers: { authorization: `Bearer ${own}` } });
+  assert.equal(parent.statusCode, 403, parent.body);
+  assert.deepEqual(parent.json(), { error: "Access denied" });
 
   const other = await tokenFor("DISTRICT_ADMIN", ids.tenantB, ids.adminB);
-  const denied = await app.inject({ method: "GET", url: `/api/comms/preferences/${ids.parentA}`, headers: { authorization: `Bearer ${other}` } });
+  const denied = await app.inject({ method: "GET", url: `/api/comms/preferences/${ids.teacherA}`, headers: { authorization: `Bearer ${other}` } });
   assert.equal(denied.statusCode, 403);
   assert.deepEqual(denied.json(), { error: "Access denied" });
 });

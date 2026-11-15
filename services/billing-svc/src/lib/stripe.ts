@@ -424,12 +424,30 @@ export async function createPlanCheckoutSession(
  * configured Price — a missing annual price fails loud, never bills the
  * monthly price for an annual consent.
  */
+/** Env var holding each self-serve plan's annual Stripe Price. */
+export const ANNUAL_PRICE_ENV: Record<SelfServePlan, string> = {
+  pro: "STRIPE_PRICE_PRO_ANNUAL",
+  premium: "STRIPE_PRICE_PREMIUM_ANNUAL",
+};
+
+/**
+ * P12 (owner accepted the recommended default on 2026-11-15): whether an
+ * annual checkout can be priced for this plan, i.e. its annual Price is
+ * configured. GET /api/billing/plans serves it so the web add-learner
+ * journey offers the annual option only when checkout can honour it;
+ * setting the Price re-enables the option with no code change.
+ */
+export function annualPriceConfigured(plan: SelfServePlan): boolean {
+  const v = process.env[ANNUAL_PRICE_ENV[plan]];
+  return typeof v === "string" && v.trim().length > 0;
+}
+
 export function getPriceIdForPlanInterval(
   plan: SelfServePlan,
   interval: "monthly" | "annual",
 ): string {
   if (interval === "monthly") return getPriceIdForPlan(plan);
-  const envName = plan === "pro" ? "STRIPE_PRICE_PRO_ANNUAL" : "STRIPE_PRICE_PREMIUM_ANNUAL";
+  const envName = ANNUAL_PRICE_ENV[plan];
   const v = process.env[envName];
   if (!v) throw new StripeNotConfiguredError(envName);
   return v;

@@ -26,8 +26,10 @@ const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
 // BX04: engagement-svc consumes lesson.completed and owns the XP award.
 const ENGAGEMENT_SVC_URL = process.env.ENGAGEMENT_SVC_URL ?? "http://localhost:3008";
 /**
- * B07: assessment-svc owns PreK observation evidence; the first-lesson probe
- * rows (prek-observation-probe.ts) post to its internal intake. Read per
+ * B07: assessment-svc owns PreK observation evidence and its internal
+ * intake. learning-svc's own PreK probe producer was removed (O5: nothing
+ * wrote its binding; tutor-svc's producer serves PRE_K packs); the route
+ * stays so any row addressed to assessment-svc is still delivered. Read per
  * delivery so a reconfigured pod routes without a restart; the dev default
  * is assessment-svc's local port.
  */

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { attestationProblem } from "../../../../../../../../scripts/curriculum/attestation-rule.mjs";
 import { TEACHING_STUDIOS } from "@aivo/lesson-shell/client";
 import { TEACHING_STUDIO_DOMAINS_BY_TUTOR, getTeachingStudioForSegment } from "./registry";
 
@@ -22,12 +23,14 @@ describe("studio kind checklist (web)", () => {
     for (const domain of domains) expect(getTeachingStudioForSegment({ domain, model: { kind } }), `${domain}/${kind}`).toBe(studio.Studio);
   });
   it("no journey column claims evidence nobody recorded", () => {
-    // A journey value is "unverified" or the owner's dated attestation
+    // A journey value is "unverified" or the recorded attestation
     // (studio_kind_attestation.reviewer), a human approval and not a browser
-    // or device run. "journey-tested" needs a run in journey_evidence, and none
-    // is recorded (packages/lesson-shell/tests/studio-kind-checklist.test.ts).
+    // or device run, in the one attestation form shared with the K12 bank
+    // validator (scripts/curriculum/attestation-rule.mjs, O9).
+    // "journey-tested" needs a run in journey_evidence, and none is recorded
+    // (packages/lesson-shell/tests/studio-kind-checklist.test.ts).
     const attested = checklist.studio_kind_attestation?.reviewer;
-    expect(attested).toMatch(/^owner-attested:\d{4}-\d{2}-\d{2}$/);
+    expect(attestationProblem(attested)).toBeNull();
     expect(checklist.journey_evidence).toEqual({ web: [], native: [] });
     for (const row of checklist.rows) {
       for (const value of [row.web_journey, row.native_journey]) expect(["unverified", attested]).toContain(value);

@@ -4738,7 +4738,12 @@
       "seatUsage": "{used} von {capacity} Plätzen belegt",
       "seatsAllocated": "{count} Plätze zugewiesen",
       "provisionFailure": "Bereitstellung fehlgeschlagen ({error}).",
-      "provisionAction": "Pilotprojekt {name} bereitstellen"
+      "provisionAction": "Pilotprojekt {name} bereitstellen",
+      "supportReasonTitle": "Grund für den Zugriff",
+      "supportReasonIntro": "Die Abrechnungsdaten dieser Organisation werden nur mit einem begründeten Informationsbedarf angezeigt. Der Grund wird mit diesem Abruf im Audit-Protokoll gespeichert.",
+      "supportReasonLabel": "Grund",
+      "supportReasonPlaceholder": "z. B. Support-Ticket 4821: Bezirk fragt nach Platzlimits",
+      "supportReasonSubmit": "Pilotprojekt anzeigen"
     },
     "learners": {
       "loadingAuditedProfile": "Protokolliertes Profil wird geladen…",

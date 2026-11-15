@@ -14,7 +14,7 @@ import { createLogger } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createDb, installPlatformAuthority } from "@aivo/db";
-import { bootEnvContract } from "./boot-env.js";
+import { billingBootEnvContract } from "./boot-env.js";
 import { bootstrapOpsAlerts, postgresJsOutboxClient } from "@aivo/ops-alerts";
 import {
   startSafeCron,
@@ -57,6 +57,7 @@ import { runUtilizationForScheduler } from "./jobs/utilization.js";
 import { runGoogleAckRetryForScheduler } from "./jobs/google-ack-retry.js";
 import { runProviderInboxReplayForScheduler } from "./jobs/provider-inbox-replay.js";
 import { runAddonGraceExpiryForScheduler } from "./jobs/addon-grace-expiry.js";
+import { setBillingOpsPager } from "./lib/ops-pager.js";
 
 const logger = createLogger("billing-svc");
 const PORT = parseInt(process.env.PORT || process.env.BILLING_SVC_PORT || "3009", 10);
@@ -196,7 +197,8 @@ async function start() {
     );
   }
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
-  assertBootEnv(bootEnvContract);
+  // P13: RTDN_PUSH_TOKEN joins it in production once BILLING_RTDN_PUSH_TOKEN_REQUIRED is on.
+  assertBootEnv(billingBootEnvContract(process.env));
 
   const db = createDb(process.env.DATABASE_URL ?? "");
 
@@ -332,6 +334,10 @@ async function start() {
       if (sharedSql) await sharedSql.end({ timeout: 1 });
     },
   });
+
+  // Pages raised from route handlers and the inbox replay (for example O40's
+  // unmapped Stripe price) go through the same pager as the jobs below.
+  setBillingOpsPager((input) => opsAlerts.client.page(input));
 
   if (opsAlerts.pgRequestedButUnwired) {
     logger.warn(

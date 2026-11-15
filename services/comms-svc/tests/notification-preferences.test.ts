@@ -218,28 +218,50 @@ test(
 );
 
 test(
-  "tenantless DISTRICT_ADMIN is denied and same-tenant DISTRICT_ADMIN is allowed",
+  "tenantless DISTRICT_ADMIN is denied; same-tenant DISTRICT_ADMIN is allowed for a teacher and refused a parent (O27)",
   { skip: SKIP },
   async () => {
+    // O27 (owner accepted the recommended default on 2026-11-15): a
+    // same-tenant district admin no longer reads or changes a parent's
+    // preferences or inbox. This case used to allow the parent; it changed
+    // with the policy. A non-parent user of the tenant stays reachable.
     const { app, db } = await bootstrap();
     const fix = await seed(db);
+    const { users, parentNotificationPreferences } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const [teacher] = await db
+      .insert(users)
+      .values({ tenantId: fix.tenantId, name: "prefs-teacher", role: "TEACHER", email: `prefs-teacher-${Date.now()}@test.local` } as any)
+      .returning();
     try {
       const { signJWT } = await import("@aivo/security");
       const tenantless = await signJWT({ sub: "tenantless-admin", role: "DISTRICT_ADMIN" }, "5m");
       const sameTenant = await tokenFor("same-tenant-admin", "DISTRICT_ADMIN", fix.tenantId);
+      for (const target of [fix.parentId, teacher.id as string]) {
+        for (const req of scopedRequests(target)) {
+          const denied = await app.inject({
+            ...req,
+            headers: { Authorization: `Bearer ${tenantless}`, "content-type": "application/json" },
+          });
+          assert.equal(denied.statusCode, 403, `tenantless ${req.method} ${req.url}`);
+        }
+      }
       for (const req of scopedRequests(fix.parentId)) {
-        const denied = await app.inject({
+        const refused = await app.inject({
           ...req,
-          headers: { Authorization: `Bearer ${tenantless}`, "content-type": "application/json" },
+          headers: { Authorization: `Bearer ${sameTenant}`, "content-type": "application/json" },
         });
-        assert.equal(denied.statusCode, 403, `tenantless ${req.method} ${req.url}`);
+        assert.equal(refused.statusCode, 403, `same-tenant → parent ${req.method} ${req.url}`);
+      }
+      for (const req of scopedRequests(teacher.id)) {
         const allowed = await app.inject({
           ...req,
           headers: { Authorization: `Bearer ${sameTenant}`, "content-type": "application/json" },
         });
-        assert.equal(allowed.statusCode, 200, `same-tenant ${req.method} ${req.url}`);
+        assert.equal(allowed.statusCode, 200, `same-tenant → teacher ${req.method} ${req.url}`);
       }
     } finally {
+      await db.delete(parentNotificationPreferences).where(eq(parentNotificationPreferences.parentId, teacher.id));
       await cleanup(db, fix);
       await teardown(app, db);
     }

@@ -191,3 +191,54 @@ for (const [result, message] of [["Failed", /failed/], ["Pending", /Timed out/]]
     assert.equal(outcome.calls.filter((args) => args.includes("create")).length, 1);
   });
 }
+
+// P7 (owner accepted the recommended default on 2026-11-15): the drill can
+// pass --require-audit-content-verification, as a dispatch input that is OFF
+// by default; the release owner turns it on only after the P5 dry run passed
+// on restored production data.
+function runVerify(overrides = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "restore-verify-"));
+  try {
+    const calls = join(dir, "node-calls.jsonl");
+    writeFileSync(calls, "");
+    writeFileSync(join(dir, "node"), `#!/bin/sh\nprintf '%s\\n' "$*" >> "${calls}"\nexit 0\n`, { mode: 0o755 });
+    // The receipt fetch is exercised by restore-drill-gate.test.mjs; here it is a stub in the step's cwd.
+    spawnSync("mkdir", ["-p", join(dir, "work", "scripts", "ci")]);
+    writeFileSync(join(dir, "work", "scripts", "ci", "fetch-restore-receipt.sh"), "exit 0\n");
+    const res = spawnSync("bash", ["-c", verify.run], {
+      cwd: join(dir, "work"),
+      encoding: "utf8",
+      timeout: 10000,
+      env: {
+        PATH: `${dir}:${process.env.PATH}`, HOME: dir, RECEIPT_DIR: join(dir, "receipt"),
+        GITHUB_STEP_SUMMARY: join(dir, "summary"), IMAGE_DIGEST: `sha256:${"a".repeat(64)}`,
+        STARTED_AT: "2026-11-15T00:00:00Z", RESTORE_RECEIPT_HMAC_KEY: "test-only-key-not-for-production",
+        ...overrides,
+      },
+    });
+    assert.ifError(res.error);
+    assert.equal(res.status, 0, res.stderr);
+    return readFileSync(calls, "utf8").split("\n").filter((l) => l.includes("verify-restore-receipt.mjs"));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("P7: --require-audit-content-verification is a dispatch input that defaults to off", () => {
+  const input = (workflow.on ?? workflow.true).workflow_dispatch.inputs.require_audit_content_verification;
+  assert.equal(input.type, "boolean");
+  assert.equal(input.default, false);
+  assert.match(input.description, /P5 dry run/);
+  assert.equal(verify.env.REQUIRE_AUDIT_CONTENT_VERIFICATION, "${{ inputs.require_audit_content_verification }}");
+});
+
+test("P7: off (default or false) judges the receipt as before; on passes the flag to the receipt verifier", () => {
+  for (const off of [undefined, "", "false"]) {
+    const [call] = runVerify(off === undefined ? {} : { REQUIRE_AUDIT_CONTENT_VERIFICATION: off });
+    assert.ok(call, "the receipt verifier ran");
+    assert.ok(!call.includes("--require-audit-content-verification"), `off (${JSON.stringify(off)}) adds no flag`);
+    assert.ok(call.includes("--recovery-db aivo") && call.includes("--max-recovery-lag-hours 26"), "the pinned contract is unchanged");
+  }
+  const [on] = runVerify({ REQUIRE_AUDIT_CONTENT_VERIFICATION: "true" });
+  assert.ok(on.includes("--require-audit-content-verification"), "on passes the flag");
+});

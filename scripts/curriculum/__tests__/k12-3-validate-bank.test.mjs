@@ -121,6 +121,41 @@ test("only the exact draft and reviewed states exist", () => {
   }
 });
 
+// O9 (owner accepted the recommended default on 2026-11-15): the bank, its
+// items and its attestation use the one rule shared with the studio
+// checklist tests (scripts/curriculum/attestation-rule.mjs).
+const NAMED = "reviewer:Pat Teacher; role:certified math teacher; date:2026-11-20";
+
+test("O9: a named human reviewer with a role and a date is an accepted review record", () => {
+  const items = [draftItem({ reviewer: NAMED })];
+  assert.deepEqual(validateDraftBank({ ...draftBank(items), status: "reviewed", reviewer: NAMED }, catalogue), []);
+  const attested = { ...reviewedBank(), attestation: { reviewer: NAMED, items: 1, contentSha256: bankContentDigest([draftItem({ reviewer: ATTESTED })]) } };
+  assert.deepEqual(validateDraftBank(attested, catalogue), []);
+});
+
+test("O9: a reviewer string with no role or date, or an AI or system identity, is refused on the bank, an item and the attestation", () => {
+  const refused = [
+    ["Unverified reviewer", /must be owner-attested:<YYYY-MM-DD> or reviewer:<name>; role:<role>; date:<YYYY-MM-DD>/],
+    ["Pat Teacher, certified teacher", /must be owner-attested:<YYYY-MM-DD> or reviewer:<name>/],
+    ["reviewer:Pat Teacher; role:teacher", /must be owner-attested/],
+    ["owner-attested:2026-02-30", /not a calendar date/],
+    ["Claude", /AI or system identity/],
+    ["reviewer:ChatGPT; role:content reviewer; date:2026-11-20", /AI or system identity/],
+    ["reviewer:Pat Teacher; role:AI assistant; date:2026-11-20", /AI or system identity/],
+    ["reviewer:CI pipeline; role:teacher; date:2026-11-20", /AI or system identity/],
+    ["reviewer:TBD; role:teacher; date:2026-11-20", /placeholder text/],
+  ];
+  for (const [reviewer, why] of refused) {
+    const onItem = validateDraftBank(reviewedBank([draftItem({ reviewer })]), catalogue).join("\n");
+    assert.match(onItem, new RegExp(`items\\[0\\].*reviewer: .*${why.source}`), `item ${reviewer}`);
+    const onBank = validateDraftBank({ ...reviewedBank(), reviewer }, catalogue).join("\n");
+    assert.match(onBank, new RegExp(`^bank: reviewer: .*${why.source}`, "m"), `bank ${reviewer}`);
+    const good = { ...reviewedBank(), attestation: { reviewer: ATTESTED, items: 1, contentSha256: bankContentDigest([draftItem({ reviewer: ATTESTED })]) } };
+    const onAttestation = validateDraftBank({ ...good, attestation: { ...good.attestation, reviewer } }, catalogue).join("\n");
+    assert.match(onAttestation, new RegExp(`^bank\\.attestation\\.reviewer: .*${why.source}`, "m"), `attestation ${reviewer}`);
+  }
+});
+
 const CONFIRMED = "owner-attested:2026-11-14";
 
 function attestedBank(items = [draftItem({ reviewer: ATTESTED })]) {

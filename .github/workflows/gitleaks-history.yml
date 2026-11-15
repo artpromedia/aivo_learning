@@ -1,0 +1,101 @@
+name: gitleaks-history
+
+# Secret scanning of git HISTORY (owner-accepted default, 2026-11-15, "Secret
+# scanning of history"). gitleaks.yml and security.yml scan the working tree
+# only (--no-git); a credential that was committed and later removed is still
+# in history (an expired download token is). This scheduled job runs the SAME
+# digest-pinned gitleaks image and the SAME .gitleaks.toml over every commit,
+# minus the reviewed findings in .gitleaks-history-baseline.json.
+#
+# REPORT-ONLY until a person triages the first run. The baseline starts empty,
+# so the first run reports every historical finding (rule, file, commit, line;
+# --redact keeps secret values out of the log and the artifact) and still
+# passes. The person who triages it:
+#   1. downloads the gitleaks-history-<run id> artifact (findings.json);
+#   2. rotates or confirms revoked every live credential it names;
+#   3. commits the reviewed findings as .gitleaks-history-baseline.json (the
+#      gitleaks JSON report format; one reviewed entry per finding);
+#   4. sets GITLEAKS_HISTORY_ENFORCE below to "true", so a NEW finding in
+#      history fails this workflow.
+# The workflow has no push or pull_request trigger, so it is never a required
+# check and cannot block a merge either way. A new workflow can be dispatched
+# only once it is on the default branch; until then it does not run.
+on:
+  schedule:
+    - cron: "41 4 * * 2" # weekly, Tuesday 04:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gitleaks-history
+  cancel-in-progress: false
+
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Same digest as gitleaks.yml and security.yml (X1); bump all three and
+      # the GITLEAKS_IMAGE assertion in scripts/ci/__tests__/gitleaks-config.test.mjs
+      # together.
+      GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+      # "false" (report-only) until the first run's findings are triaged into
+      # the baseline; then "true". See the header.
+      GITLEAKS_HISTORY_ENFORCE: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the whole history is the scan target
+          persist-credentials: false # gitleaks reads history; no git writes
+
+      - name: Scan git history (pinned gitleaks, committed config and baseline)
+        run: |
+          set -euo pipefail
+          mkdir -p gitleaks-history
+          set +e
+          # --exit-code 2 tells findings (2) from a failed scan (1).
+          docker run --rm -v "$PWD:/repo" -v "$PWD/gitleaks-history:/out" "${GITLEAKS_IMAGE}" \
+            git /repo --no-banner --redact -c /repo/.gitleaks.toml \
+            --baseline-path /repo/.gitleaks-history-baseline.json \
+            --report-format json --report-path /out/findings.json --exit-code 2
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ] && [ "${rc}" -ne 2 ]; then
+            echo "::error title=gitleaks history scan failed::gitleaks exited ${rc}; no verdict on history"
+            exit 1
+          fi
+          count=0
+          if [ -s gitleaks-history/findings.json ]; then
+            count="$(jq 'length' gitleaks-history/findings.json)"
+          fi
+          {
+            echo "### gitleaks history scan"
+            echo ""
+            echo "Findings not in .gitleaks-history-baseline.json: ${count} (values redacted)."
+            echo ""
+            if [ "${count}" -gt 0 ]; then
+              echo "| rule | file | commit | line |"
+              echo "| --- | --- | --- | --- |"
+              jq -r '.[] | "| \(.RuleID) | \(.File) | \(.Commit[0:12]) | \(.StartLine) |"' gitleaks-history/findings.json
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${count}" -eq 0 ]; then
+            echo "gitleaks history: no finding outside the reviewed baseline."
+            exit 0
+          fi
+          if [ "${GITLEAKS_HISTORY_ENFORCE}" = "true" ]; then
+            echo "::error title=gitleaks history::${count} finding(s) in history outside the reviewed baseline"
+            exit 1
+          fi
+          echo "::warning title=gitleaks history (report-only)::${count} finding(s) in history await triage into .gitleaks-history-baseline.json"
+
+      - name: Upload the redacted findings
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-history-${{ github.run_id }}
+          path: gitleaks-history/
+          retention-days: 30
+          if-no-files-found: warn

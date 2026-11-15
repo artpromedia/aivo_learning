@@ -14,6 +14,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
 import { verifyJWT } from "@aivo/security";
 import { requirePlatformPermission } from "../lib/platform-authz.js";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 import { Permission, hasEffectivePermission, isPlatformRole } from "@aivo/security";
 
 /**
@@ -186,6 +187,8 @@ export function registerPilotStatusRoutes(app: FastifyInstance, db: any) {
     async (req, reply) => {
       const viewer = await requirePilotViewer(req, reply, req.params.tenantId);
       if (!viewer) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, req, reply, viewer, { tenantId: req.params.tenantId, resource: "pilot_status" }))) return;
       const status = await loadPilotStatus(db, req.params.tenantId);
       if (!status) return reply.code(404).send({ error: "tenant_not_found" });
       return { pilot: status };

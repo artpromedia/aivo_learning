@@ -6230,8 +6230,8 @@
         "progress": "التقدم",
         "sessions": "{done} من {total} جلسة"
       },
-      "meta": "العمر {age} · الصف {grade} · سلسلة {streak} يوم · التركيز على القراءة والرياضيات",
-      "metaNamedGrade": "العمر {age} · {grade} · سلسلة {streak} يوم · التركيز على القراءة والرياضيات",
+      "meta": "العمر {age} · الصف {grade} · سلسلة {streak} يوم",
+      "metaNamedGrade": "العمر {age} · {grade} · سلسلة {streak} يوم",
       "notFound": "تعذّر علينا العثور على هذا المتعلّم.",
       "openLearning": "فتح التعلّم ←",
       "overview": {

@@ -34,6 +34,7 @@ import { getTutorDefinition } from "../src/modes/registry.js";
 import { projectKSteps, scoreKAnswer, nextStepAfter, titleSettingPart } from "../src/lib/k-lesson-steps.js";
 import { K_SUMMATIVE_REVIEW_INTAKE_PATH, kSummativeIdempotencyKey } from "../src/lib/k-summative-intake.js";
 import { deliverTutorOutboxRow, learningSvcBaseUrl } from "../src/lib/outbox-drain.js";
+import { readKLessonShellGate } from "../src/lib/k-lesson-shell-gates.js";
 
 const SKIP = !process.env.DATABASE_URL;
 const K_LESSONS_PACK = "math-k-lessons-fall-2026";
@@ -53,6 +54,13 @@ interface Harness {
   auth: Record<string, unknown>;
   /** Per-learner brain fetch state override (default: a usable profile). */
   brainStates: Record<string, string>;
+  /**
+   * O3: what learning-svc's lesson-shell readiness check answers for a
+   * learner: the readinessV2 reasons for every tutor (default: none, the
+   * gate is clear), or "down" when it cannot be read.
+   */
+  shellReadiness: Record<string, string[] | "down">;
+  readinessCalls: string[];
   teardown: () => Promise<void>;
 }
 
@@ -87,6 +95,8 @@ async function bootstrap(): Promise<Harness> {
     parentId: parent.id,
     auth: {},
     brainStates: {},
+    shellReadiness: {},
+    readinessCalls: [],
     teardown,
   };
   harness.app.addHook("onRequest", async (req) => {
@@ -101,6 +111,22 @@ async function bootstrap(): Promise<Harness> {
       const band = learnerId === harness.g3LearnerId ? "3" : "K";
       return { state: "usable", context: { grade_band: band, functioning_level_profile: { level: "STANDARD" } } } as never;
     },
+    // O3: the REAL gate (baseline row read on this database, then the lesson
+    // shell's readiness check) with learning-svc stubbed at the fetch boundary.
+    lessonShellGate: (input) =>
+      readKLessonShellGate(db, input, {
+        env: { LEARNING_SVC_URL: "http://learning-svc.k2.test", NODE_ENV: "test" },
+        fetchImpl: (async (url: unknown) => {
+          harness.readinessCalls.push(String(url));
+          const answer = harness.shellReadiness[input.learnerId] ?? [];
+          if (answer === "down") throw new Error("ECONNREFUSED");
+          const reasons = answer;
+          return new Response(
+            JSON.stringify({ learnerId: input.learnerId, readiness: { [input.tutorKey]: { readinessV2: { state: "ready", reasons } } } }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          );
+        }) as unknown as typeof fetch,
+      }),
   });
   await harness.app.ready();
   return harness;
@@ -621,6 +647,61 @@ describe("K2 kindergarten lesson sessions (real Postgres)", { skip: SKIP }, () =
       } finally {
         delete h.brainStates[h.kLearnerId];
       }
+    }
+  });
+
+  // O3 (owner accepted the recommended default on 2026-11-15): K lessons
+  // inherit the lesson shell's gates. Old code offered and opened a K lesson
+  // for a learner the lesson shell refuses with baseline_required.
+  it("O3: offers and opens no K lesson while the lesson shell says baseline_required; the stage keeps the lesson shell", async () => {
+    asKLearner();
+    h.shellReadiness[h.kLearnerId] = ["baseline_required"];
+    try {
+      const before = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+      const elig = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
+      assert.equal(elig.status, 200, JSON.stringify(elig.body));
+      assert.equal(elig.body.eligible, false, "the stage keeps the lesson shell, which shows its baseline state");
+      assert.equal(elig.body.lessonShellGate, "baseline_required");
+      const r = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "nova" });
+      assert.equal(r.status, 409, JSON.stringify(r.body));
+      assert.equal(r.body.code, "baseline_required");
+      const after = await h.db.select().from(h.t.tutorSessions).where(eq(h.t.tutorSessions.learnerId, h.kLearnerId));
+      assert.equal(after.length, before.length, "no session row");
+
+      // A readiness check that cannot be read refuses retryably and offers no K stage.
+      h.shellReadiness[h.kLearnerId] = "down";
+      const downElig = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
+      assert.equal(downElig.body.eligible, false);
+      assert.equal(downElig.body.lessonShellGate, "unavailable");
+      const down = await call("POST", "/api/tutor/k-lessons/open", { learnerId: h.kLearnerId, tutorKey: "nova" });
+      assert.equal(down.status, 503, JSON.stringify(down.body));
+      assert.equal(down.body.code, "lesson_readiness_unavailable");
+
+      // The lesson shell would serve with placement deferred: so may the K stage.
+      h.shellReadiness[h.kLearnerId] = ["placement_deferred"];
+      const deferred = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
+      assert.equal(deferred.body.eligible, true, JSON.stringify(deferred.body));
+    } finally {
+      delete h.shellReadiness[h.kLearnerId];
+    }
+  });
+
+  it("O3: a completed Discovery baseline clears the gate without asking learning-svc", async () => {
+    asKLearner();
+    h.shellReadiness[h.kLearnerId] = ["baseline_required"];
+    const [profile] = await h.db
+      .insert(h.t.learnerProfiles)
+      .values({ tenantId: h.tenantId, learnerId: h.kLearnerId, baselineCompletedAt: new Date("2026-11-01T00:00:00Z") } as any)
+      .returning();
+    try {
+      h.readinessCalls.length = 0;
+      const elig = await call("GET", `/api/tutor/k-lessons/eligibility?learnerId=${h.kLearnerId}&tutorKey=nova`);
+      assert.equal(elig.body.eligible, true, JSON.stringify(elig.body));
+      assert.equal(elig.body.lessonShellGate, undefined);
+      assert.deepEqual(h.readinessCalls, [], "the baseline row answers the gate");
+    } finally {
+      await h.db.delete(h.t.learnerProfiles).where(eq(h.t.learnerProfiles.id, profile.id));
+      delete h.shellReadiness[h.kLearnerId];
     }
   });
 

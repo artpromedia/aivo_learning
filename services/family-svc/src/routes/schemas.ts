@@ -831,7 +831,45 @@ export const getActivityFeedByParentIdSchema = {
     properties: { parentId: { type: "string" } },
   },
   querystring: { type: "object", additionalProperties: true, properties: {} },
-  response: { 200: passthroughObject, 403: errorResponse },
+  response: {
+    200: {
+      type: "object",
+      additionalProperties: true,
+      properties: {
+        activities: passthroughArray,
+        // D10: owned learners (`relationship: "owner"`) and live co-parent
+        // seats (`relationship: "co_parent"`, with the seat's own
+        // `permissions`). A co-parent entry is never a full guardian.
+        learners: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["id", "name", "relationship"],
+            additionalProperties: true,
+            properties: {
+              id: { type: "string" },
+              name: { type: "string" },
+              relationship: { type: "string", enum: ["owner", "co_parent"] },
+              permissions: { type: "array", items: { type: "string" } },
+            },
+          },
+        },
+      },
+    },
+    403: errorResponse,
+    // D10: the roster read failed — never a 200 with an empty roster.
+    503: {
+      type: "object",
+      required: ["error", "code", "source", "retryable"],
+      additionalProperties: true,
+      properties: {
+        error: { type: "string" },
+        code: { type: "string" },
+        source: { type: "string" },
+        retryable: { type: "boolean" },
+      },
+    },
+  },
 } as const;
 
 export const getMilestonesByLearnerIdSchema = {
@@ -1257,7 +1295,32 @@ export const getLearnersByLearnerIdCalendarSchema = {
   operationId: "getLearnersByLearnerIdCalendar",
   summary: "GET /api/family/learners/:learnerId/calendar",
   params: learnerIdParam,
-  response: { 200: passthroughArray, 403: errorResponse },
+  // D2: `month=YYYY-MM` (UTC) answers that month, bounded at 500 sessions,
+  // as an object; without it, the newest 20 as a bare array (old clients).
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { month: { type: "string", description: "YYYY-MM (UTC)" } },
+  },
+  response: {
+    200: {
+      oneOf: [
+        passthroughArray,
+        {
+          type: "object",
+          required: ["month", "events", "truncated"],
+          additionalProperties: true,
+          properties: {
+            month: { type: "string" },
+            events: passthroughArray,
+            truncated: { type: "boolean" },
+          },
+        },
+      ],
+    },
+    400: errorResponse,
+    403: errorResponse,
+  },
 } as const;
 
 export const getLearnersByLearnerIdRewardsSchema = {
@@ -1766,6 +1829,12 @@ export const listCurriculumVersionsSchema = {
   tags: ["Curriculum"],
   operationId: "listCurriculumVersions",
   summary: "GET /api/teacher/curriculum/versions",
+  // D13: without `status`, ARCHIVED versions are left out.
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { status: { type: "string", description: "One version status; without it, every status but ARCHIVED" } },
+  },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
 
@@ -1939,6 +2008,13 @@ export const archiveCurriculumVersionSchema = {
   operationId: "archiveCurriculumVersion",
   summary: "POST /api/teacher/curriculum/versions/:versionId/archive",
   params: versionIdParams,
+  // D13: `onlyIfUnassigned: true` refuses (409 version_has_assignments) a
+  // version that has ever been assigned, instead of ending its assignments.
+  body: {
+    type: ["object", "null"],
+    additionalProperties: true,
+    properties: { onlyIfUnassigned: { type: "boolean" } },
+  },
   response: {
     200: passthroughObject,
     400: errorResponse,

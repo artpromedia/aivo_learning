@@ -205,6 +205,8 @@ export const getPreferencesSchema = {
     200: passthroughObject,
     401: errorResponse,
     403: errorResponse,
+    // X27: a support read whose audit row could not be written is refused.
+    503: errorResponse,
   },
 } as const;
 

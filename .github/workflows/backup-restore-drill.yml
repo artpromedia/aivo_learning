@@ -10,6 +10,16 @@ on:
         options: [check, run]
         default: check
         required: true
+      # P7 (owner accepted the recommended default on 2026-11-15): pass
+      # --require-audit-content-verification only after the P5 dry run has
+      # passed on restored production data. Off by default, so a drill
+      # judges the receipt exactly as before; the release owner turns it on
+      # for a dispatch once that dry run has passed.
+      require_audit_content_verification:
+        description: "Refuse a receipt whose audit rows were not recomputed from their content (P7; only after the P5 dry run passed on restored production data)"
+        type: boolean
+        default: false
+        required: false
 
 permissions:
   contents: read
@@ -164,16 +174,22 @@ jobs:
           RESTORE_RECEIPT_HMAC_KEY: ${{ secrets.BACKUP_DR_RECEIPT_HMAC_KEY }}
           STARTED_AT: ${{ steps.drill.outputs.started_at }}
           IMAGE_DIGEST: ${{ steps.drill.outputs.image_digest }}
+          REQUIRE_AUDIT_CONTENT_VERIFICATION: ${{ inputs.require_audit_content_verification }}
         run: |
           set -euo pipefail
           umask 077
+          audit_flags=()
+          if [ "${REQUIRE_AUDIT_CONTENT_VERIFICATION:-false}" = "true" ]; then
+            audit_flags+=(--require-audit-content-verification)
+            echo "### Audit content verification required for this drill (P7)" >> "$GITHUB_STEP_SUMMARY"
+          fi
           bash scripts/ci/fetch-restore-receipt.sh --namespace aivo-system \
             --configmap backup-restore-receipt --cronjob backup-restore-verify --out "$RECEIPT_DIR"
           node scripts/ci/verify-restore-receipt.mjs \
             --receipt "$RECEIPT_DIR/receipt.json" --require-signature \
             --image-digest "$IMAGE_DIGEST" --stanza aivo --recovery-db aivo \
             --required-tables tenants,learners,iep_profiles,audit_events \
-            --max-age-hours 48 --max-recovery-lag-hours 26
+            --max-age-hours 48 --max-recovery-lag-hours 26 "${audit_flags[@]}"
           node --input-type=module -e '
             import { readFileSync } from "node:fs";
             const receipt = JSON.parse(readFileSync(process.env.RECEIPT_DIR + "/receipt.json", "utf8"));

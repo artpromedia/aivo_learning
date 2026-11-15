@@ -33,10 +33,12 @@ export function ParentCalendar() {
   // first-child pinning — see components/LearnerPicker.tsx.
   const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted } =
     useGuardianLearners({ permission: "caregiver.schedule.view" });
+  // D2: the screen shows the current UTC month, and asks family-svc for
+  // exactly that month (`month=YYYY-MM`, bounded at 500), not the newest 20.
   const month = new Date().toISOString().slice(0, 7);
   const r = useData<CalendarEvent[]>(
     () => (learner && permitted ? api.listCalendarEvents(learner.id, month) : present<CalendarEvent[]>([])),
-    [learner?.id, permitted],
+    [learner?.id, permitted, month],
     [],
   );
   // Web parity (CalendarView): alongside calendar events the page also reads the
