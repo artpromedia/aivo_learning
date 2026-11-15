@@ -137,13 +137,14 @@ export async function registerConsentRoutes(app: FastifyInstance) {
       return reply.code(403).send({ error: "Only parents can record consent" });
     }
     const body = (request.body as ConsentBody) || {};
-    if (!isUuid(claims.tenantId)) {
+    const tenantClaim: unknown = claims.tenantId;
+    if (!isUuid(tenantClaim)) {
       const refuse = refuseNonUuidTenantConsent();
       familyRouteLog.logger.warn(
         {
           event: NON_UUID_TENANT_CONSENT_EVENT,
           route: "POST /api/family/consent",
-          tenantClaimPresent: typeof claims.tenantId === "string" && claims.tenantId.length > 0,
+          tenantClaimPresent: typeof tenantClaim === "string" && tenantClaim.length > 0,
           learnerScoped: body.learnerId !== undefined && body.learnerId !== null,
           refused: refuse,
         },
