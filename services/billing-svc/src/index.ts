@@ -14,7 +14,7 @@ import { createLogger } from "@aivo/observability";
 import { installAuditing } from "@aivo/audit-client";
 import { assertBootEnv, corsPluginOptions } from "@aivo/security";
 import { createDb, installPlatformAuthority } from "@aivo/db";
-import { bootEnvContract } from "./boot-env.js";
+import { billingBootEnvContract } from "./boot-env.js";
 import { bootstrapOpsAlerts, postgresJsOutboxClient } from "@aivo/ops-alerts";
 import {
   startSafeCron,
@@ -197,7 +197,8 @@ async function start() {
     );
   }
   // Typed env contract — throws BootEnvError (fatal) in production/staging.
-  assertBootEnv(bootEnvContract);
+  // P13: RTDN_PUSH_TOKEN joins it in production once BILLING_RTDN_PUSH_TOKEN_REQUIRED is on.
+  assertBootEnv(billingBootEnvContract(process.env));
 
   const db = createDb(process.env.DATABASE_URL ?? "");
 

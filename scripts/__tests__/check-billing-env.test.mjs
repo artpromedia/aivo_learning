@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import {
   HOUSEHOLD_COUPON_PERCENTS,
   HOUSEHOLD_DISCOUNT_FLAG_ENV,
+  RTDN_TOKEN_REQUIRED_SWITCH,
   PLAN_PRICE_ENVS,
   completeProductionEnv,
   evaluateBillingEnv,
@@ -224,20 +225,57 @@ test("the rollout checklist runs the preflight with the household discount flag 
   );
 });
 
-test("RTDN_PUSH_TOKEN is optional: missing in production is P1, never P0", () => {
+// P13, RTDN half — a reviewed policy change (decision sheet P13, owner
+// accepted the recommended default on 2026-11-15). This test used to pin the
+// token as optional and "not a boot requirement". The accepted default makes
+// it a production boot requirement only after the operator has set the token
+// and the ?token= push URL, encoded as BILLING_RTDN_PUSH_TOKEN_REQUIRED:
+// off (default) keeps the old behaviour and its P1, on makes it boot-required
+// and P0. Both states are pinned to the billing-svc source.
+test("RTDN_PUSH_TOKEN: P1 and not boot-required while the P13 switch is off (the default)", () => {
   const prod = without(completeProductionEnv(), "RTDN_PUSH_TOKEN");
   assert.deepEqual(p0Names(prod), []);
   assert.deepEqual(p1Names(prod), ["RTDN_PUSH_TOKEN"]);
   assert.deepEqual(p1Names({ ...completeProductionEnv(), RTDN_PUSH_TOKEN: "short" }), ["RTDN_PUSH_TOKEN"]);
   assert.deepEqual(p1Names({ ...prod, NODE_ENV: "development" }).includes("RTDN_PUSH_TOKEN"), false);
+  assert.deepEqual(p0Names({ ...prod, [RTDN_TOKEN_REQUIRED_SWITCH]: "false" }), []);
 
-  // The severity follows the service. If billing-svc ever makes the token a
-  // boot requirement (or stops accepting pushes while it is unset), these
-  // pins fail and the preflight must be raised to P0 in the same change.
+  // The severity follows the service: an unset token accepts the push, and
+  // the static boot contract (the one boot-contract-parity reads) does not
+  // require the token.
   const route = source("services", "billing-svc", "src", "routes", "google-play.ts");
   const check = route.slice(route.indexOf("function rtdnPushTokenOk"));
   assert.match(check.slice(0, check.indexOf("\n}\n")), /if \(!expected\) return true;/, "an unset token accepts the push");
-  assert.doesNotMatch(source("services", "billing-svc", "src", "boot-env.ts"), /RTDN_PUSH_TOKEN/, "not a boot requirement");
+  const boot = source("services", "billing-svc", "src", "boot-env.ts");
+  const staticContract = boot.slice(boot.indexOf("export const bootEnvContract"), boot.indexOf("\n};\n", boot.indexOf("export const bootEnvContract")));
+  assert.doesNotMatch(staticContract, /"RTDN_PUSH_TOKEN"/, "not in the default boot contract");
+});
+
+test("RTDN_PUSH_TOKEN: P0 and boot-required in production once the P13 switch is on", () => {
+  assert.equal(RTDN_TOKEN_REQUIRED_SWITCH, "BILLING_RTDN_PUSH_TOKEN_REQUIRED");
+  const on = { ...completeProductionEnv(), [RTDN_TOKEN_REQUIRED_SWITCH]: "true" };
+  assert.deepEqual(p0Names(on), []);
+  assert.deepEqual(p0Names(without(on, "RTDN_PUSH_TOKEN")), ["RTDN_PUSH_TOKEN"]);
+  assert.equal(p1Names(without(on, "RTDN_PUSH_TOKEN")).includes("RTDN_PUSH_TOKEN"), false);
+  assert.deepEqual(p0Names({ ...on, RTDN_PUSH_TOKEN: "short" }), ["RTDN_PUSH_TOKEN"]);
+  assert.deepEqual(p0Names({ ...without(on, "RTDN_PUSH_TOKEN"), [RTDN_TOKEN_REQUIRED_SWITCH]: "1" }), ["RTDN_PUSH_TOKEN"]);
+  // Outside production the switch adds nothing (boot-env.ts only adds the
+  // requirement under NODE_ENV=production).
+  assert.deepEqual(p0Names({ ...without(on, "RTDN_PUSH_TOKEN"), NODE_ENV: "development" }), []);
+  // A malformed switch fails the boot (kind "boolean"), so it is P0 too.
+  assert.deepEqual(p0Names({ ...completeProductionEnv(), [RTDN_TOKEN_REQUIRED_SWITCH]: "yes" }), [RTDN_TOKEN_REQUIRED_SWITCH]);
+
+  // Pinned to the service: the same switch name, the requirement only in
+  // production with the switch on, a 16+ character secret.
+  const boot = source("services", "billing-svc", "src", "boot-env.ts");
+  assert.match(boot, /RTDN_TOKEN_REQUIRED_SWITCH = "BILLING_RTDN_PUSH_TOKEN_REQUIRED"/);
+  assert.match(boot, /name: "RTDN_PUSH_TOKEN",\s*kind: "secret",\s*minLength: 16/);
+  assert.match(boot, /env\.NODE_ENV !== "production" \|\| !rtdnPushTokenRequired\(env\)/);
+  assert.match(source("services", "billing-svc", "src", "index.ts"), /assertBootEnv\(billingBootEnvContract\(process\.env\)\)/);
+
+  const run = cli([], without(on, "RTDN_PUSH_TOKEN"));
+  assert.equal(run.status, 1, run.stdout + run.stderr);
+  assert.match(run.stdout, /\[P0\] RTDN_PUSH_TOKEN /);
 });
 
 test("the Focus add-on price stays a production P1 (the rail fails closed, plans still sell)", () => {

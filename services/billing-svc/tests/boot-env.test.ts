@@ -178,3 +178,56 @@ describe("billing-svc boot env contract", () => {
     assert.deepEqual(problems, []);
   });
 });
+
+// ── P13, RTDN half (owner accepted the recommended default on 2026-11-15) ──
+// RTDN_PUSH_TOKEN becomes a production boot requirement only once the
+// operator turns BILLING_RTDN_PUSH_TOKEN_REQUIRED on, in the same change that
+// sets the token and the ?token= push URL. Default: today's behaviour.
+import { billingBootEnvContract, rtdnPushTokenRequired } from "../src/boot-env.js";
+
+describe("billing-svc RTDN_PUSH_TOKEN boot switch (P13)", () => {
+  const COMPLETE = {
+    NODE_ENV: "production",
+    DATABASE_URL: "postgres://billing:pw@db:5432/billing",
+    STRIPE_SECRET_KEY: "sk_live_4eC39HqLyjWDarjtT1zdp7dc",
+    STRIPE_WEBHOOK_SECRET: "whsec_a_realistic_signing_secret",
+    INTERNAL_SERVICE_KEY: "an-actually-long-internal-key",
+    AIVO_INTERNAL_SECRET: "another-long-internal-secret",
+    JWT_PUBLIC_KEY: "-----BEGIN PUBLIC KEY-----\nMIIBIjAN…\n-----END PUBLIC KEY-----",
+  } as NodeJS.ProcessEnv;
+  const problemsFor = (env: NodeJS.ProcessEnv) =>
+    assertBootEnv(billingBootEnvContract(env), { env, nodeEnv: env.NODE_ENV, collect: true });
+
+  it("switch off (default): production boots without the token, as before", () => {
+    assert.equal(rtdnPushTokenRequired(COMPLETE), false);
+    assert.deepEqual(problemsFor(COMPLETE), []);
+    assert.deepEqual(problemsFor({ ...COMPLETE, BILLING_RTDN_PUSH_TOKEN_REQUIRED: "false" }), []);
+    assert.equal(billingBootEnvContract(COMPLETE), bootEnvContract, "the default contract is unchanged");
+  });
+
+  it("switch on: production refuses to boot without a real token", () => {
+    const on = { ...COMPLETE, BILLING_RTDN_PUSH_TOKEN_REQUIRED: "true" };
+    assert.equal(rtdnPushTokenRequired(on), true);
+    assert.deepEqual(problemsFor(on), ["RTDN_PUSH_TOKEN is required but unset"]);
+    assert.deepEqual(problemsFor({ ...on, RTDN_PUSH_TOKEN: "short" }), [
+      "RTDN_PUSH_TOKEN is shorter than 16 chars — weak secret",
+    ]);
+    assert.deepEqual(problemsFor({ ...on, RTDN_PUSH_TOKEN: "9c41e7a2b05d38f6e1a9" }), []);
+    assert.deepEqual(problemsFor({ ...COMPLETE, BILLING_RTDN_PUSH_TOKEN_REQUIRED: "1" }), [
+      "RTDN_PUSH_TOKEN is required but unset",
+    ]);
+  });
+
+  it("switch on outside production (staging, development) adds no requirement", () => {
+    for (const nodeEnv of ["staging", "development"]) {
+      const env = { ...COMPLETE, NODE_ENV: nodeEnv, BILLING_RTDN_PUSH_TOKEN_REQUIRED: "true" };
+      assert.deepEqual(problemsFor(env), [], nodeEnv);
+    }
+  });
+
+  it("a malformed switch value fails the production boot instead of reading as off", () => {
+    assert.deepEqual(problemsFor({ ...COMPLETE, BILLING_RTDN_PUSH_TOKEN_REQUIRED: "yes" }), [
+      "BILLING_RTDN_PUSH_TOKEN_REQUIRED must be a boolean (0/1/true/false)",
+    ]);
+  });
+});
