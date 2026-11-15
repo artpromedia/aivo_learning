@@ -26,4 +26,7 @@ test("the profile-only rules: the sentinel is absence and PK is Pre-K", () => {
   assert.equal(profileGradeLabel("Unknown"), null);
   assert.deepEqual(formatGradeBand("unspecified"), { key: "asIs", text: "unspecified" });
   assert.deepEqual(profileGradeLabel("PK"), { key: "preK" });
+  for (const raw of ["PRE_K", "Pre K", "Pre-Kindergarten", "preschool"]) {
+    assert.deepEqual(profileGradeLabel(raw), { key: "preK" }, `input ${raw}`);
+  }
 });

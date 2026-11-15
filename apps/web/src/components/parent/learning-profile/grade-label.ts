@@ -18,7 +18,8 @@
  * add only what the profile needs:
  *   - "unspecified" / "unknown" / blank are ABSENCE (null), so the surface
  *     prints its own "Not set" and never the sentinel;
- *   - the bare code "PK" is Pre-K (the profile spells it that way).
+ *   - "PK", "PRE_K", "Pre-Kindergarten" and "preschool" are Pre-K (stored
+ *     spellings of learner.gradeLevel that formatGradeBand leaves as sent).
  * A value outside the vocabulary that is already human text ("Transition")
  * is shown as sent (`asIs`), never guessed into a neighbouring key.
  */
@@ -53,7 +54,10 @@ export function profileGradeLabel(raw: string | number | null | undefined): Prof
   if (single) return { key: "single", params: { grade: single[1]! } };
   if (/^k$/i.test(bare)) return { key: "kindergarten" };
   if (/^k-?2$/i.test(bare)) return { key: "kToTwo" };
-  if (/^(pre-?k|pk)$/i.test(bare)) return { key: "preK" };
+  // Every Pre-K spelling the platform stores (PreK, Pre-K, PRE_K, Pre K,
+  // Pre-Kindergarten, PK, preschool: assessment-svc baseline-bank-readiness
+  // PREK_RE), so a legacy learner.gradeLevel never prints as a code.
+  if (/^(pre[\s_-]?k(indergarten)?|pk|preschool)$/i.test(bare)) return { key: "preK" };
   // Transitional kindergarten has no catalog key: "Grade TK", as the profile
   // header printed it before this module.
   if (/^tk$/i.test(bare)) return { key: "single", params: { grade: "TK" } };

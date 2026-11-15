@@ -36,6 +36,10 @@ describe("profileGradeLabel", () => {
     ["k2", { key: "kToTwo" }],
     ["PreK", { key: "preK" }],
     ["pk", { key: "preK" }],
+    ["PRE_K", { key: "preK" }],
+    ["Pre K", { key: "preK" }],
+    ["Pre-Kindergarten", { key: "preK" }],
+    ["preschool", { key: "preK" }],
     ["tk", { key: "single", params: { grade: "TK" } }],
     ["Transition", { key: "asIs", text: "Transition" }],
   ] as const)("%j resolves to %j", (raw, label) => {
@@ -49,5 +53,6 @@ describe("profileGradeText", () => {
     expect(profileGradeText(tMeta, "Grade 7", "Not set")).toBe("Grade 7");
     expect(profileGradeText(tMeta, "unspecified", "Not set")).toBe("Not set");
     expect(gradeLabelText(tMeta, { key: "preK" })).toBe("Pre-K");
+    expect(profileGradeText(tMeta, "PRE_K", "Not set")).toBe("Pre-K");
   });
 });
