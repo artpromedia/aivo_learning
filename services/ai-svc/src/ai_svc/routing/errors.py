@@ -131,3 +131,31 @@ class AnthropicOutputRejected(AnthropicFallbackUnavailable):
         # Code-owned rejection reasons for the corrective retry prompt. Never
         # part of str()/envelope(), so it never reaches logs or responses.
         self.feedback = feedback
+
+
+class AiKillSwitchEngaged(SelfHostedUnavailable):
+    """The global AI kill switch (``AIVO_AI_KILL_SWITCH``, B8) is engaged:
+    ai-svc sends nothing to any model, owned or hosted.
+
+    A ``SelfHostedUnavailable`` subclass on purpose: every route that answers
+    ``SelfHostedUnavailable`` with a retryable 503 already handles it, and no
+    fallback treats its outcome (``ai_kill_switch_engaged``) as an egress
+    grant. The envelope speaks the existing closed ``dependency-unavailable``
+    code (packages/aivo-intelligence-contracts) and says truthfully that
+    nothing was sent to any model.
+    """
+
+    def __init__(self, *, task_type: str | None = None, attempted: list[dict] | None = None):
+        super().__init__(task_type=task_type, attempted=attempted)
+        self.args = ("AI model calls are switched off (AIVO_AI_KILL_SWITCH)",)
+
+    def envelope(self) -> dict[str, object]:
+        return {
+            "code": "dependency-unavailable",
+            "message": (
+                "AI help is switched off right now. Nothing was sent to any "
+                "model. Please try again later."
+            ),
+            "retryable": True,
+            "details": {"taskType": self.task_type, "attempted": self.attempted},
+        }

@@ -465,7 +465,10 @@ async def fan_out_shadow(
     nothing was sent or the call failed. Never raises: a shadow problem is
     a counted non-event for the learner path.
     """
-    if not (shadow_fanout_enabled() and model_id in shadow_fanout_models()):
+    from .ai_kill_switch import ai_kill_switch_engaged
+
+    # B8: the global AI kill switch also stops shadow traffic.
+    if ai_kill_switch_engaged() or not (shadow_fanout_enabled() and model_id in shadow_fanout_models()):
         _shadow_counters["skipped_disabled"] += 1
         return None
     if context is None:
@@ -705,7 +708,14 @@ async def post_gateway_invoke(
     timeout: float,
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> httpx.Response:
-    """Send an already-authorized request to the model-serving gateway."""
+    """Send an already-authorized request to the model-serving gateway.
+
+    B8: the last line of defence for the global AI kill switch — every
+    caller checks it first, so this raise is never the normal path.
+    """
+    from .ai_kill_switch import refuse_if_ai_killed
+
+    refuse_if_ai_killed(model=model_id)
     async with httpx.AsyncClient(
         timeout=timeout, transport=transport, follow_redirects=False
     ) as client:
@@ -724,7 +734,14 @@ async def try_self_hosted(
     Returns the gateway's result on success, or None when the caller should
     fall back to the hosted cascade. Never raises: a self-hosted problem is
     a routing fallback, not a learner-visible failure.
+
+    B8: while the global AI kill switch is engaged nothing is sent (the
+    gateway entry points have already refused with the typed error).
     """
+    from .ai_kill_switch import ai_kill_switch_engaged
+
+    if ai_kill_switch_engaged():
+        return None
     if not should_try_self_hosted(model_id, tenant_id):
         return None
     # SLO halt: a canary whose fallback rate breached its SLO routes

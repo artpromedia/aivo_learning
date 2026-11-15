@@ -18,6 +18,7 @@ from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
 from ..routing.taxonomy import RoutingDecision
+from .ai_kill_switch import refuse_if_ai_killed
 from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
 from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
 from .routing_receipts import attach_routing_outcome, emit_routing_receipt
@@ -417,6 +418,7 @@ async def _generate_completion_legacy(
     # check: if the tenant has already burned through their daily cap, fail
     # fast with a structured error rather than spending more money on the
     # outbound LLM call. In strict mode an EMPTY tenant is itself refused.
+    refuse_if_ai_killed(model=preferred_model)  # B8: before any model call
     _preflight_tenant_budget(tenant_id, purpose="llm_gateway.generate_completion")
     if tenant_id:
         await get_ledger().check(tenant_id)
@@ -648,6 +650,7 @@ async def _generate_chat_completion_legacy(
     through a receipted path, and ``stream`` is deliberately NOT a parameter
     (``TypeError`` on use — tests/test_tenant_budget_call_sites.py pins this).
     """
+    refuse_if_ai_killed(model=preferred_model)  # B8: before any model call
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability).
     _preflight_tenant_budget(tenant_id, purpose="llm_gateway.generate_chat_completion")
     if tenant_id:
@@ -970,7 +973,14 @@ async def generate_completion(
     False is a transfer veto; True cannot enable the operator flag. None
     delegates to operator policy. A task routing context is required for
     fallback eligibility; unclassified calls and certification stay owned.
+
+    B8: the global AI kill switch refuses first, with the typed
+    ``AiKillSwitchEngaged``; its outcome is never a fallback grant.
     """
+    refuse_if_ai_killed(
+        task_type=routing.signals.task_type if routing is not None else None,
+        model=preferred_model,
+    )
     chain = model_chain
     if preferred_model:
         if not is_aivo_model(preferred_model):
@@ -1105,6 +1115,11 @@ async def _anthropic_fallback_completion(
     from .moderation_client import is_model_disabled
     from .quality_gate import PII_PATTERNS
 
+    # B8: re-checked here so no path reaches the vendor while the switch is on.
+    refuse_if_ai_killed(
+        task_type=routing.signals.task_type if routing is not None else None,
+        model=config.model,
+    )
     require_tenant_budget(tenant_id, purpose="anthropic_fallback")
     await get_ledger().check(tenant_id)
     if is_model_disabled(config.model):
@@ -1305,6 +1320,10 @@ async def generate_completion_self_hosted(
     routed pools cannot serve): here the AIVO-only ladder is still honestly
     tried — the request is allowed to run, just never on a vendor.
     """
+    refuse_if_ai_killed(
+        task_type=routing.signals.task_type if routing is not None else None,
+        model=requested_model,
+    )  # B8
     traffic_class = _traffic_data_class(routing)
     chain = tuple(model_chain) if model_chain else lesson_generation_model_chain()
     hosted_entries = [m for m in chain if not is_aivo_model(m)]
@@ -1449,6 +1468,10 @@ async def generate_chat_completion(
     hosted_allowed: bool | None = None,
 ):
     """Text chat with owned-first, operator-controlled fallback."""
+    refuse_if_ai_killed(
+        task_type=routing.signals.task_type if routing is not None else None,
+        model=preferred_model,
+    )  # B8
     system_text = "\n".join(
         str(m.get("content", "")) for m in messages if m.get("role") == "system"
     )

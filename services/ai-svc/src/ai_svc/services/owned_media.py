@@ -12,6 +12,7 @@ from typing import Any
 
 import httpx
 
+from .ai_kill_switch import KILL_SWITCH_OUTCOME, ai_kill_switch_engaged
 from .budget_caps import get_ledger, require_tenant_budget
 from .capacity_context import capacity_headers
 from .media_gateway import MediaEgressFailed, MediaOutput, MediaResult, emit_media_receipt
@@ -29,6 +30,8 @@ def _refuse(modality: str, code: str) -> MediaEgressFailed:
 
 
 async def _gateway(model: str, payload: dict, tenant: str, transport=None) -> dict:
+    if ai_kill_switch_engaged():  # B8: nothing reaches a model
+        raise _refuse("media", KILL_SWITCH_OUTCOME)
     base_url = gateway_url()
     if not base_url or not should_try_self_hosted(model, tenant):
         raise _refuse("media", "owned_media_model_unconfigured")
@@ -120,6 +123,8 @@ async def invoke_owned_media(
     if modality not in MODELS or len(audio_bytes) > MAX_INPUT_BYTES or len(text) > 4000:
         raise _refuse(modality, "owned_media_input_invalid")
     model = MODELS[modality]
+    if ai_kill_switch_engaged():  # B8: nothing reaches a model
+        raise _refuse(modality, KILL_SWITCH_OUTCOME)
     if not should_try_self_hosted(model, tenant):
         raise _refuse(modality, "owned_media_model_unconfigured")
     # A mounted allowlist is not a serving approval. The gateway still applies
