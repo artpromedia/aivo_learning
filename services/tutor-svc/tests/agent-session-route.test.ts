@@ -26,6 +26,8 @@ import {
   auditEvents,
 } from "@aivo/db";
 import { registerAgentSessionRoutes } from "../src/routes/agentSession.js";
+import { createLogger } from "@aivo/observability";
+import { tutorRouteLog } from "../src/lib/route-log.js";
 import { AGENT_OPEN_DEGRADED_REASONS, agentOpenClaim } from "../src/lib/agent-open-binding.js";
 import { _resetAgenticGateForTest } from "../src/agent/eval-gate.js";
 import {
@@ -254,6 +256,8 @@ function makeFakeDb(opts: {
   /** Migration-0280 test hook: the outcome-record insert loses the unique
    *  partial-index arbitration to a concurrent POST /outcome commit. */
   outcomeInsertConflicts?: boolean;
+  /** Lane T review hook: the plan insert throws this (a driver error). */
+  planInsertThrows?: Error;
 }) {
   const decisionRows: Record<string, unknown>[] = opts.decisionRows ?? [];
   const effectRows: Record<string, unknown>[] = [];
@@ -380,6 +384,7 @@ function makeFakeDb(opts: {
             // The root insert arbitrates on the session-root unique index
             // (migration 0321) through onConflictDoNothing.
             const insertRow = () => {
+              if (opts.planInsertThrows) return Promise.reject(opts.planInsertThrows);
               opts.captured.planInserts.push(v);
               return Promise.resolve([{ id: "plan-row-1", ...v }]);
             };
@@ -486,6 +491,7 @@ function makeApp(opts: {
   failAgentOutcomeInserts?: { remaining: number };
   claimRejects?: boolean;
   outcomeInsertConflicts?: boolean;
+  planInsertThrows?: Error;
   /** Every payload the route hands ai-svc, in order. */
   aiCalls?: Array<Record<string, unknown>>;
   brainContext?: Record<string, unknown>;
@@ -935,6 +941,39 @@ describe("POST /api/tutor/agent/session/open", () => {
     assert.equal(body.rung, "full");
     assert.equal(body.degradedReason, null);
     assert.deepEqual(body.binding, { state: "tutor_plan", planBound: true, lessonRunId: null, recoverable: false });
+  });
+
+  it("lane T review: a failed plan composition is logged reduced; the driver message never reaches the route log", async () => {
+    const lines: Array<Record<string, any>> = [];
+    const original = tutorRouteLog.logger;
+    tutorRouteLog.logger = createLogger("tutor-svc.routes", undefined, { write: (l: string) => void lines.push(JSON.parse(l)) });
+    try {
+      const app = makeApp({
+        sessionRow: null,
+        captured,
+        aiScript: [],
+        brainContext: { functioning_level_profile: { level: "STANDARD" }, grade_band: "K" },
+        planInsertThrows: Object.assign(
+          new Error("Failed query: insert into tutor_learning_plans values ($1)\nparams: guardian@example.com"),
+          { params: ["guardian@example.com"] },
+        ),
+      });
+      const res = await app.inject({
+        method: "POST",
+        url: "/api/tutor/agent/session/open",
+        payload: { learnerId: LEARNER, tutorKey: "sage", gradeBand: "K", objectiveSkillIds: ["ccss-ela.K.RF.2"] },
+      });
+      assert.equal(res.statusCode, 200, res.body);
+    } finally {
+      tutorRouteLog.logger = original;
+    }
+    const failed = lines.find((l) => l.msg === "plan-at-open composition failed (non-blocking)");
+    assert.ok(failed, JSON.stringify(lines));
+    const unbound = lines.find((l) => l.msg === "plan-at-open did not bind a plan");
+    assert.ok(unbound, JSON.stringify(lines));
+    assert.equal(unbound!.outcome, "error");
+    assert.equal(unbound!.detail, undefined, "the free-text detail is not logged");
+    assert.doesNotMatch(JSON.stringify(lines), /guardian@example\.com/, "no bound parameter in the log");
   });
 
   it("open binds NO plan when the lesson run's objective is unknown to the tutor; the session still opens", async () => {
