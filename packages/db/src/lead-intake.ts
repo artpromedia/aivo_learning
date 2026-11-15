@@ -613,7 +613,19 @@ export interface BackfillIntakeLeadsResult {
  */
 export async function backfillIntakeLeads(
   dbLike: TxDbLike,
-  options: { batchSize?: number; enqueueHandoff?: boolean; now?: () => Date; log?: (o: object, m?: string) => void } = {},
+  options: {
+    batchSize?: number;
+    enqueueHandoff?: boolean;
+    now?: () => Date;
+    log?: (o: object, m?: string) => void;
+    /**
+     * Restrict the pass to these receipts (contact_submissions ids). Omitted
+     * = every receipt, which is what the operator script runs; a test passes
+     * its own receipts so another suite's rows on a shared database are
+     * neither touched nor counted.
+     */
+    contactSubmissionIds?: readonly string[];
+  } = {},
 ): Promise<BackfillIntakeLeadsResult> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const db = dbLike as any;
@@ -669,6 +681,11 @@ export async function backfillIntakeLeads(
           sql`${contactSubmissions.type} IN ('demo_request', 'partner_enquiry')`,
           isNull(leadSubmissions.id),
           lastId ? sql`${contactSubmissions.id} > ${lastId}` : undefined,
+          options.contactSubmissionIds
+            ? options.contactSubmissionIds.length > 0
+              ? inArray(contactSubmissions.id, [...options.contactSubmissionIds])
+              : sql`FALSE`
+            : undefined,
         ),
       )
       .orderBy(contactSubmissions.id)
