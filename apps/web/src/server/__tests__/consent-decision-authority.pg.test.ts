@@ -34,7 +34,9 @@ vi.mock("next/headers", () => ({
 }));
 
 const URL_ = pgSuiteDatabaseUrl(); // skips without a DB; FAILS without one under AIVO_REQUIRE_DB_CERTIFICATION=1
-const T = `tenant-consent-pg-${Date.now()}`;
+// T3: a per-run tenant (and learners under it) so a database an earlier run
+// used, or a run going on at the same time, never shares a row with this one.
+const T = `tenant-consent-pg-${crypto.randomUUID()}`;
 
 describe.skipIf(!URL_)("consent decisions on real Postgres", () => {
   let connA: Db;
@@ -42,13 +44,15 @@ describe.skipIf(!URL_)("consent decisions on real Postgres", () => {
   let consent: typeof import("../services/compliance/consent");
   const closers: Array<() => Promise<void>> = [];
   let n = 0;
+  const kids: string[] = [];
 
   const guardian = (id: string): Actor => ({ id, role: "parent", tenantId: T });
   const district: Actor = { id: "district-admin-pg", role: "district_admin", tenantId: T };
 
   /** A fresh learner with one guardian. */
   async function learner(guardianId: string): Promise<string> {
-    const id = `kid-consent-pg-${Date.now()}-${(n += 1)}`;
+    const id = `kid-consent-pg-${T}-${(n += 1)}`;
+    kids.push(id);
     await connA.insert(schema.learners).values({ id, tenantId: T, firstName: "Kid", lastName: id, grade: "Grade 3", guardianIds: [guardianId] });
     return id;
   }
@@ -86,6 +90,8 @@ describe.skipIf(!URL_)("consent decisions on real Postgres", () => {
       await connA.delete(schema.consentEvents).where(eq(schema.consentEvents.tenantId, T));
       await connA.delete(schema.consents).where(eq(schema.consents.tenantId, T));
       await connA.delete(schema.learners).where(eq(schema.learners.tenantId, T));
+      // The consent service's domain events; audit_events is WORM and keeps its rows.
+      await connA.delete(schema.eventLog).where(eq(schema.eventLog.tenantId, T));
     }
     for (const c of closers) await c();
     vi.restoreAllMocks();
@@ -223,8 +229,19 @@ describe.skipIf(!URL_)("consent decisions on real Postgres", () => {
     expect(guardianOut.active).toBe(false);
     expect(await active(kid)).toEqual([]);
     expect(await consent.hasActiveConsent(connA, T, kid)).toBe(false);
-    // The lock is transaction-scoped: nothing is left held on either connection.
-    const [{ held }] = (await connA.execute(sql`SELECT count(*)::int AS held FROM pg_locks WHERE locktype = 'advisory'`)) as unknown as Array<{ held: number }>;
+    // The lock is transaction-scoped: no consent-decision lock of any learner
+    // this suite wrote is left held, on either connection or anywhere else.
+    // T3: counted per lock key in THIS database, not every advisory lock on
+    // the server — a migration lock another suite holds on the same server
+    // (provisionTestDatabase takes one) failed this case before.
+    const keys = kids.map((kid) => sql`hashtext(${`${T}:${kid}`})::oid`);
+    const [{ held }] = (await connA.execute(sql`
+      SELECT count(*)::int AS held FROM pg_locks
+       WHERE locktype = 'advisory'
+         AND database = (SELECT oid FROM pg_database WHERE datname = current_database())
+         AND classid = hashtext('aivo.web.consent_decision')::oid
+         AND objsubid = 2
+         AND objid IN (${sql.join(keys, sql`, `)})`)) as unknown as Array<{ held: number }>;
     expect(held).toBe(0);
   });
 });
