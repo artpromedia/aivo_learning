@@ -106,7 +106,7 @@ jobs:
       # cannot be read from the log (it carries neither the column nor the
       # bound values). Schema metadata only, in a READ ONLY transaction, with
       # the pod's own connection; no row is read.
-      - name: 3 — mastery tables: columns, triggers and indexes (assessment-svc only)
+      - name: 3 — mastery tables, their columns, triggers and indexes (assessment-svc only)
         if: ${{ inputs.service == 'assessment-svc' }}
         run: |
           set -uo pipefail
