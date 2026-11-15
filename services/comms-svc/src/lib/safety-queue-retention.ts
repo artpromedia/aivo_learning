@@ -16,8 +16,8 @@
 import { sql } from "drizzle-orm";
 import type { JobOutcome } from "@aivo/scheduling";
 
-export const SENT_ROW_RETENTION_DAYS = 365;
-const DAY_MS = 86_400_000;
+/** Kept for one calendar year after sent_at (not 365 days: a leap year is 366). */
+export const SENT_ROW_RETENTION_YEARS = 1;
 
 function countRows(result: unknown): number {
   if (Array.isArray(result)) return result.length;
@@ -25,9 +25,18 @@ function countRows(result: unknown): number {
   return Array.isArray(rows) ? rows.length : 0;
 }
 
-/** The instant before which a sent row is past retention. */
+/**
+ * The instant before which a sent row is past retention: the same UTC
+ * calendar date and time one year before `now`. A 29 February `now` maps to
+ * 28 February (as Postgres's `- interval '1 year'` does), the earlier of
+ * the two candidates, so no row is ever deleted before a full year.
+ */
 export function sentRowCutoff(now: Date): Date {
-  return new Date(now.getTime() - SENT_ROW_RETENTION_DAYS * DAY_MS);
+  const cutoff = new Date(now.getTime());
+  cutoff.setUTCFullYear(now.getUTCFullYear() - SENT_ROW_RETENTION_YEARS);
+  // 29 Feb -> 1 Mar rolled over: step back to the last day of February.
+  if (cutoff.getUTCMonth() !== now.getUTCMonth()) cutoff.setUTCDate(0);
+  return cutoff;
 }
 
 export async function runSafetyQueueRetention(

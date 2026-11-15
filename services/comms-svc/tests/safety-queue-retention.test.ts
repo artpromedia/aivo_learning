@@ -23,11 +23,17 @@ function recordingDb(returned: unknown[]) {
   };
 }
 
-test("the cutoff is exactly 365 days before the job's clock", async () => {
-  const { sentRowCutoff, SENT_ROW_RETENTION_DAYS } = await import("../src/lib/safety-queue-retention.js");
-  assert.equal(SENT_ROW_RETENTION_DAYS, 365);
+test("the cutoff is exactly one calendar year before the job's clock", async () => {
+  const { sentRowCutoff, SENT_ROW_RETENTION_YEARS } = await import("../src/lib/safety-queue-retention.js");
+  assert.equal(SENT_ROW_RETENTION_YEARS, 1);
   assert.equal(sentRowCutoff(new Date("2026-11-15T12:00:00.000Z")).toISOString(), "2025-11-15T12:00:00.000Z");
-  assert.equal(sentRowCutoff(new Date("2028-03-01T00:00:00.000Z")).toISOString(), "2027-03-02T00:00:00.000Z");
+  // Across a leap day the year is 366 days: a row sent 2027-03-01T06:00 is
+  // not yet a year old at 2028-03-01T00:00 and must be kept (365 days
+  // would have put the cutoff at 2027-03-02 and deleted it).
+  assert.equal(sentRowCutoff(new Date("2028-03-01T00:00:00.000Z")).toISOString(), "2027-03-01T00:00:00.000Z");
+  // 29 February maps to 28 February, the earlier candidate.
+  assert.equal(sentRowCutoff(new Date("2028-02-29T08:00:00.000Z")).toISOString(), "2027-02-28T08:00:00.000Z");
+  assert.equal(sentRowCutoff(new Date("2027-01-01T00:00:00.000Z")).toISOString(), "2026-01-01T00:00:00.000Z");
 });
 
 test("the job deletes sent rows older than the cutoff only, and reports the count", async () => {
