@@ -2014,6 +2014,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-android-s${SHARD_ID}" \
             --platform android \
+            --lane "android-shard${SHARD_ID}" \
             --only "$ONLY" \
             --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \
@@ -3924,6 +3925,7 @@ jobs:
             --base "$FIXTURE_BASE" \
             --namespace "mobile-${{ github.run_id }}-${{ github.run_attempt }}-ios-s${SHARD_ID}" \
             --platform ios \
+            --lane "ios-shard${SHARD_ID}" \
             --only "$ONLY" \
             --manifest-out "$RUNNER_TEMP/invite-lease-manifest.json" \
             --audit-log "$RUNNER_TEMP/invite-lease-audit.jsonl" \

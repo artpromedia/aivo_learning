@@ -42,6 +42,7 @@ import {
   parseYamlSubset,
   REARMED_RESOURCES,
   REPEATABLE_LEASE_RESOURCES,
+  ALIAS_WRITE_LEASES,
   isLegacyDebrisName,
   fingerprint,
   scanForSecretLeaks,
@@ -6127,6 +6128,244 @@ test("the read allow-list names only operations the ControllerApi fake actually 
     "inAppNotification", "learnerReadiness", "lessonSession", "mintInvite", "proEntitlement", "proEntitlementLocal",
     "quizFixture", "seedAccount", "teacherClassroom", "therapySession",
   ]);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// O33 — A REFUSED LEASE WRITES NOTHING, AND EVERY WRITE NAMES ITS LEASE.
+// The controller's contract (above mayMutateLeased): a run whose leases were
+// refused continues read-only. A probe found a refused converge still
+// registering accounts, setting PINs, converging six content routes, minting
+// invites and seeding relationships. ALIAS_WRITE_LEASES now names the
+// resource(s) every alias's writes need, and these tests prove the table is
+// complete and every write site honours it.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ALL_LEASE_RESOURCES = parseRequiredState(REQUIRED_STATE).mutableLeases.resources;
+
+/**
+ * Arm the tripwire and attribute every write to the alias the controller was
+ * converging when it made it (the diagnostics.setAlias hook the live
+ * transport uses to tag its retry lines). Returns alias → Set(group.op).
+ */
+function armAttributedTripwire(api, { recordOnly = true } = {}) {
+  let current = null;
+  api.diagnostics = { setAlias: (alias) => { current = alias; } };
+  const writes = armWriteTripwire(api, { recordOnly });
+  const byAlias = new Map();
+  const push = writes.push.bind(writes);
+  writes.push = (op) => {
+    const key = current ?? "(none)";
+    if (!byAlias.has(key)) byAlias.set(key, new Set());
+    byAlias.get(key).add(op);
+    return push(op);
+  };
+  return { writes, byAlias };
+}
+
+/** Aliases (or sections) that wrote something without an ALIAS_WRITE_LEASES entry. */
+function unmappedWriters(byAlias, table = ALIAS_WRITE_LEASES) {
+  return [...byAlias.entries()]
+    .filter(([alias, ops]) => ops.size > 0 && !(table[alias]?.length > 0))
+    .map(([alias, ops]) => `${alias}: ${[...ops].sort().join(", ")}`);
+}
+
+/** Every staging state the write audit offers: drifted converged staging, and a fresh (empty) one. */
+async function* writeAuditStates() {
+  for (const [scenario, drift] of Object.entries(VERIFY_DRIFT_SCENARIOS)) {
+    const fixture = await convergedFixture();
+    const learnerId = (name) => parentLearners(fixture.state).find((l) => l.firstName === name)?.id;
+    drift({ state: fixture.state, alphaId: learnerId("Alpha E2E"), betaId: learnerId("Beta E2E"), setupId: learnerId("Setup E2E") });
+    yield { scenario, ...fixture };
+  }
+  const made = makeFakeApi({ capabilities: { fixtures: true } });
+  yield { scenario: "fresh staging", ...made, env: plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" }) };
+}
+
+test("O33: a converge (and a provision) whose leases are REFUSED makes ZERO writes — fixture routes and product routes — against converged, drifted and fresh staging", async () => {
+  for (const verb of ["converge", "provision"]) {
+    for await (const { scenario, api, state, env } of writeAuditStates()) {
+      if (scenario === "fresh staging") continue; // no parent account yet: no tenant to lease (covered below)
+      const leaseStore = new InMemoryLeaseStore();
+      // Another lane holds every leasable resource.
+      const holder = await runController(...opts("preflight", api, { env, leaseStore, lane: "holder", only: ["parent.primary"], leaseResources: ALL_LEASE_RESOURCES }));
+      assert.equal(pcOf(holder, "lease.exclusive").status, "pass", `${scenario}: the holder lane holds every resource`);
+      const before = structuredClone(state);
+      const { writes, byAlias } = armAttributedTripwire(api, { recordOnly: false });
+
+      const refused = await runController(...opts(verb, api, { env, leaseStore, lane: "refused", leaseWaitSeconds: 0 }));
+
+      assert.equal(pcOf(refused, "lease.exclusive").status, "fail", `${scenario}: the ${verb} was refused`);
+      assert.deepEqual(
+        [...writes],
+        [],
+        `${verb} on ${scenario}: a refused run wrote ${[...byAlias.entries()].map(([a, o]) => `${a}: ${[...o].join(", ")}`).join("; ")}`,
+      );
+      assert.deepEqual(state, before, `${verb} on ${scenario}: staging is exactly what the refused run found`);
+    }
+  }
+});
+
+test("O33: ALIAS_WRITE_LEASES is complete — every alias that writes in any audited state has a lease resource, every resource is leasable, and required-state writes are listed", async () => {
+  // The checker itself: a NEW alias that writes with no lease resource fails.
+  assert.deepEqual(
+    unmappedWriters(new Map([["learner.alpha", new Set(["fixtures.learnerReadiness"])], ["some.new_alias", new Set(["fixtures.newRoute"])]])),
+    ["some.new_alias: fixtures.newRoute"],
+  );
+  assert.deepEqual(unmappedWriters(new Map([["learner.alpha", new Set(["x.y"])]]), { "learner.alpha": [] }), ["learner.alpha: x.y"]);
+
+  for (const [alias, resources] of Object.entries(ALIAS_WRITE_LEASES)) {
+    assert.ok(FIXTURE_ALIASES.includes(alias), `${alias} is a contract alias`);
+    assert.ok(resources.length > 0, `${alias} names at least one resource`);
+    for (const r of resources) assert.ok(ALL_LEASE_RESOURCES.includes(r), `${alias}: ${r} is a required-state mutableLeases resource`);
+  }
+  const declared = parseYamlSubset(REQUIRED_STATE).aliases;
+  for (const [alias, spec] of Object.entries(declared)) {
+    for (const r of spec?.writes ?? []) {
+      assert.ok((ALIAS_WRITE_LEASES[alias] ?? []).includes(r), `required-state.yaml: ${alias} writes ${r}, so ALIAS_WRITE_LEASES lists it`);
+    }
+  }
+
+  const seen = new Map();
+  for (const verb of ["converge", "provision"]) {
+    for await (const { scenario, api, env } of writeAuditStates()) {
+      const { byAlias } = armAttributedTripwire(api);
+      await runController(...opts(verb, api, { env, leaseStore: new InMemoryLeaseStore(), lane: `audit-${verb}` }));
+      assert.deepEqual(unmappedWriters(byAlias), [], `${verb} on ${scenario}: every writing alias has a lease resource`);
+      for (const [alias, ops] of byAlias) {
+        if (!seen.has(alias)) seen.set(alias, new Set());
+        for (const op of ops) seen.get(alias).add(op);
+      }
+    }
+  }
+  // The audit reaches the writes it exists to classify (a silent tripwire proves nothing).
+  for (const alias of [
+    "parent.primary", "learner.alpha", "learner.beta", "learner.pin", "learner.foreign", "quiz.assigned_unsubmitted", "homework.ready",
+    "lesson_run.beta_not_started", "brain.approved", "baseline.completed", "learner.baseline_handoff", "session.completed_alpha",
+    "notification.destination_rows", "invite.collaboration_existing_account", "invite.identity_new_account", "focus.entitlement",
+    "billing.pro_upgrade_subject", "learner.alpha.entry_check", "care-team.beta.teacher-seat", "caregiver.primary", "caregiver.restricted",
+    "therapist.primary", "teacher.primary", "classroom.teacher_primary", "curriculum.version_publishable",
+  ]) {
+    assert.ok(seen.get(alias)?.size > 0, `the audit observed a write by ${alias} (observed: ${[...seen.keys()].join(", ")})`);
+  }
+});
+
+test("O33: every write site is gated — a converge that holds every resource EXCEPT an alias's own makes no write for that alias", async () => {
+  // Group aliases by their resource set: withholding a set must silence every
+  // alias whose resources it covers.
+  const bySet = new Map();
+  for (const [alias, resources] of Object.entries(ALIAS_WRITE_LEASES)) {
+    const key = [...resources].sort().join("+");
+    bySet.set(key, [...(bySet.get(key) ?? []), alias]);
+  }
+  const DRIFTED = ["every re-armable state drifted", "roster, grants and parent evidence drifted", "entitlements and relationships absent"];
+  for (const [key, aliases] of bySet) {
+    const withheld = key.split("+");
+    for (const scenario of DRIFTED) {
+      const { api, state, env } = await convergedFixture();
+      const learnerId = (name) => parentLearners(state).find((l) => l.firstName === name)?.id;
+      VERIFY_DRIFT_SCENARIOS[scenario]({ state, alphaId: learnerId("Alpha E2E"), betaId: learnerId("Beta E2E"), setupId: learnerId("Setup E2E") });
+      const { byAlias } = armAttributedTripwire(api);
+      const result = await runController(...opts("converge", api, {
+        env, leaseStore: new InMemoryLeaseStore(), lane: "scoped", leaseResources: ALL_LEASE_RESOURCES.filter((r) => !withheld.includes(r)),
+      }));
+      assert.equal(pcOf(result, "lease.exclusive").status, "pass", `${scenario}: the scoped converge holds what it asked for`);
+      for (const alias of aliases) {
+        assert.deepEqual([...(byAlias.get(alias) ?? [])], [], `${scenario}: without [${withheld.join(", ")}], ${alias} must write nothing`);
+      }
+    }
+  }
+});
+
+test("O33: the baseline-handoff PIN is written only under the learner.baseline_handoff.baseline lease, never on the verb alone", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  const handoff = parentLearners(state).find((l) => String(l.firstName).includes("baseline-handoff"));
+  assert.ok(handoff, "the converged staging has the transient hand-off learner");
+  const pinWritesFor = () => calls.pinSet.filter((c) => c.learnerId === handoff.id).length;
+  const before = pinWritesFor();
+  const only = ["parent.primary", "learner.baseline_handoff"];
+  for (const verb of ["converge", "preflight"]) {
+    const without = await runController(...opts(verb, api, {
+      env, leaseStore: new InMemoryLeaseStore(), lane: `no-baseline-${verb}`, only,
+      leaseResources: ALL_LEASE_RESOURCES.filter((r) => r !== "learner.baseline_handoff.baseline"),
+    }));
+    assert.equal(pinWritesFor(), before, `verb=${verb}: no PIN write without the lease`);
+    assert.ok(entryOf(without.manifest, "learner.baseline_handoff"), `verb=${verb} reports the alias`);
+  }
+  const held = await runController(...opts("converge", api, { env, leaseStore: new InMemoryLeaseStore(), lane: "baseline", only }));
+  assert.equal(pinWritesFor(), before + 1, "the lease holder re-arms the PIN");
+  assert.equal(entryOf(held.manifest, "learner.baseline_handoff").verification.status, "verified", entryOf(held.manifest, "learner.baseline_handoff").verification.detail);
+});
+
+test("O33: an existing parent account is signed into, never re-registered; only an account that cannot sign in is registered", async () => {
+  const { api, calls, env } = await convergedFixture();
+  const registersOf = (list) => list.filter((r) => r.email === PARENT_EMAIL).length;
+  const before = registersOf(calls.register);
+  await runController(...opts("converge", api, { env, only: ["parent.primary"] }));
+  assert.equal(registersOf(calls.register), before, "a parent that signs in is not registered again");
+
+  const fresh = makeFakeApi({ capabilities: { fixtures: true } });
+  const result = await runController(...opts("provision", fresh.api, { env, only: ["parent.primary"] }));
+  assert.equal(registersOf(fresh.calls.register), 1, "an absent parent is registered once");
+  assert.equal(entryOf(result.manifest, "parent.primary").action, "created");
+});
+
+test("S8: a shard's renew rotates the collaboration invitation ONLY while its own lane holds invite.collaboration (the lease its preflight took)", async () => {
+  const COLLAB = ["invite.collaboration_existing_account"];
+  const { api, calls, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const rotations = () => calls.createCollab.length;
+
+  // Nobody holds the lease: a renew that would revoke another lane's pending invitation writes nothing.
+  const writesBefore = rotations();
+  const unheld = await runController(...opts("renew", api, { env, leaseStore, lane: "android-shard1", only: COLLAB }));
+  assert.equal(rotations(), writesBefore, "no rotation without the lease");
+  assert.equal(entryOf(unheld.manifest, COLLAB[0]).verification.status, "failed");
+  assert.match(entryOf(unheld.manifest, COLLAB[0]).verification.detail, /blocked: renew rotates the collaboration invitation only while lane android-shard1 holds the invite\.collaboration lease \(not held/);
+
+  // The shard's preflight takes the lease (the collaboration flow's scope) and keeps it.
+  const pre = await runController(...opts("preflight", api, {
+    env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"], leaseResources: ["invite.collaboration"],
+  }));
+  assert.equal(pcOf(pre, "lease.exclusive").status, "pass");
+
+  // Another lane's renew is refused while shard 1 holds it.
+  const other = await runController(...opts("renew", api, { env, leaseStore, lane: "android-shard2", only: COLLAB }));
+  assert.equal(rotations(), writesBefore, "another lane's renew rotates nothing");
+  assert.match(entryOf(other.manifest, COLLAB[0]).verification.detail, /\(held by .*#android-shard1\)/);
+
+  // The holder's own renew rotates.
+  const own = await runController(...opts("renew", api, { env, leaseStore, lane: "android-shard1", only: COLLAB }));
+  assert.equal(rotations(), writesBefore + 1, "the lease holder's renew mints exactly one fresh invitation");
+  assert.equal(entryOf(own.manifest, COLLAB[0]).verification.status, "verified", entryOf(own.manifest, COLLAB[0]).verification.detail);
+  assert.equal((await leaseStore.read("invite.collaboration")).record?.owner.endsWith("#android-shard1"), true, "renew leaves the preflight's lease in place");
+});
+
+test("S8: mobile-e2e.yml runs each shard's invite renew under the SAME lane as that shard's preflight", () => {
+  const wf = readFileSync(path.resolve(HERE, "../../.github/workflows/mobile-e2e.yml"), "utf8");
+  for (const platform of ["android", "ios"]) {
+    const preflight = new RegExp(`staging-fixture-controller\\.mts preflight \\\\\\n(?:.*\\\\\\n)*?\\s+--lane "${platform}-shard\\$\\{SHARD_ID\\}"`);
+    assert.match(wf, preflight, `${platform} shard preflight lane`);
+    const renew = new RegExp(`staging-fixture-controller\\.mts renew \\\\\\n(?:.*\\\\\\n)*?\\s+--platform ${platform} \\\\\\n\\s+--lane "${platform}-shard\\$\\{SHARD_ID\\}"`);
+    assert.match(wf, renew, `${platform} shard renew passes the preflight's lane, so it can prove the invite.collaboration lease is its own`);
+  }
+});
+
+test("S8: cleanup revokes pending collaboration invitations ONLY when it finds its own live invite.collaboration lease", async () => {
+  const COLLAB = ["invite.collaboration_existing_account"];
+  const { api, calls, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  calls.removeInvite.length = 0;
+
+  // The seed converge cycles (and releases) its leases, so its failure cleanup holds none: another lane's invitation stays.
+  const unheld = await runController(...opts("cleanup", api, { env, leaseStore, lane: "seed", only: COLLAB }));
+  assert.deepEqual(calls.removeInvite, [], "a cleanup that holds no invite.collaboration lease revokes nothing");
+  assert.match(entryOf(unheld.manifest, COLLAB[0]).verification.detail, /pending invitations left in place: this run did not hold the invite\.collaboration lease/);
+
+  // A lane that holds it gives its invitation back on cleanup.
+  await runController(...opts("preflight", api, { env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"], leaseResources: ["invite.collaboration"] }));
+  await runController(...opts("cleanup", api, { env, leaseStore, lane: "android-shard1", only: COLLAB, leaseResources: ["invite.collaboration"] }));
+  assert.ok(calls.removeInvite.length > 0, "the holder's cleanup revokes the pending invitation it leased");
+  assert.equal((await leaseStore.read("invite.collaboration")).record, null, "and releases the lease");
 });
 
 test("notification rows are created ONLY by a mutating verb that holds parent.notifications.read-state — every other verb creates nothing", async () => {
