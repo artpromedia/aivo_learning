@@ -316,3 +316,171 @@ test(
     assert.deepEqual(shape(await outboxEvents(db, row.id), fam.learnerId, row.id), expected, "the Team page route");
   },
 );
+
+/** What the Team page sends for Remind: the row's `memberType` as the kind. */
+function olderRemind(app: any, fam: { auth: Record<string, string> }, row: { id: string; memberType: string }) {
+  return app.inject({
+    method: "POST",
+    url: `/api/family/collaboration/invites/${row.memberType}/${row.id}/resend`,
+    headers: fam.auth,
+    payload: {},
+  });
+}
+
+async function parentRow(db: any, id: string) {
+  const { learnerParents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const [row] = await db.select().from(learnerParents).where(eq(learnerParents.id, id));
+  return row ?? null;
+}
+
+test("Remind on an invited co-parent row rotates the link and answers 200", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await setupFamily(db);
+  const email = `${uniq("coparent")}@test.local`;
+  assert.equal((await invite(app, fam, "parents", email)).statusCode, 201);
+  const row = await listedRow(app, fam, "parents", email);
+  assert.equal(row?.memberType, "parent");
+  assert.equal(row?.status, "PENDING");
+  const before = await parentRow(db, row.id);
+
+  const remind = await olderRemind(app, fam, row);
+  assert.equal(remind.statusCode, 200, remind.body);
+  assert.equal(remind.json().success, true);
+
+  const after = await parentRow(db, row.id);
+  assert.equal(after.status, "PENDING");
+  assert.ok(after.tokenHash && after.tokenHash !== before.tokenHash, "the reminder carries a new single-use link");
+  assert.ok(after.expiresAt > before.expiresAt, "the expiry clock restarts");
+});
+
+test("Remind on an expired co-parent invitation reopens it; the primary parent's own row is refused", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { learnerParents } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const fam = await setupFamily(db);
+  const email = `${uniq("coparent")}@test.local`;
+  assert.equal((await invite(app, fam, "parents", email)).statusCode, 201);
+  const row = await listedRow(app, fam, "parents", email);
+  // The state the accept sweep leaves once the link's time has passed.
+  await db
+    .update(learnerParents)
+    .set({ status: "EXPIRED", expiresAt: new Date(Date.now() - 86_400_000) })
+    .where(eq(learnerParents.id, row.id));
+
+  const remind = await olderRemind(app, fam, row);
+  assert.equal(remind.statusCode, 200, remind.body);
+  const after = await parentRow(db, row.id);
+  assert.equal(after.status, "PENDING", "the Team page offers Remind on an expired row, and it reopens the invitation");
+  assert.ok(after.expiresAt > new Date());
+
+  // The members route lists the primary parent's own seat too. It is not an
+  // invitation: a reminder must not turn it into one.
+  const members = await app.inject({
+    method: "GET",
+    url: `/api/family/collaboration/${fam.learnerId}/members`,
+    headers: fam.auth,
+  });
+  const own = (members.json().parents as any[]).find((p) => p.isPrimary === true);
+  assert.ok(own, "the primary parent's seat is listed");
+  const ownBefore = await parentRow(db, own.id);
+  const refused = await olderRemind(app, fam, own);
+  assert.equal(refused.statusCode, 400, refused.body);
+  assert.deepEqual(await parentRow(db, own.id), ownBefore, "the primary parent's seat is unchanged");
+});
+
+test("Remove on an invited co-parent row answers 200 and revokes it; the primary parent's own row answers 403", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await setupFamily(db);
+  const email = `${uniq("coparent")}@test.local`;
+  assert.equal((await invite(app, fam, "parents", email)).statusCode, 201);
+  const row = await listedRow(app, fam, "parents", email);
+
+  const removed = await olderRemove(app, fam, row);
+  assert.equal(removed.statusCode, 200, removed.body);
+  assert.deepEqual(removed.json(), { status: "removed" });
+  assert.equal((await parentRow(db, row.id)).status, "REVOKED");
+  assert.deepEqual(
+    (await outboxEvents(db, row.id)).map((e: any) => [e.eventType, e.payload?.role]),
+    [["relationship.revoked", "parent"]],
+  );
+
+  const members = await app.inject({
+    method: "GET",
+    url: `/api/family/collaboration/${fam.learnerId}/members`,
+    headers: fam.auth,
+  });
+  const own = (members.json().parents as any[]).find((p) => p.isPrimary === true);
+  const ownBefore = await parentRow(db, own.id);
+  const refused = await olderRemove(app, fam, own);
+  assert.equal(refused.statusCode, 403, refused.body);
+  assert.deepEqual(await parentRow(db, own.id), ownBefore, "the primary parent's seat is unchanged");
+
+  // Anything that is not a team role is still refused.
+  const unknownKind = await olderRemove(app, fam, { id: row.id, memberType: "admin" });
+  assert.equal(unknownKind.statusCode, 400, unknownKind.body);
+  const unknownRemind = await olderRemind(app, fam, { id: row.id, memberType: "admin" });
+  assert.equal(unknownRemind.statusCode, 400, unknownRemind.body);
+});
+
+test("Remind and Remove on a co-parent row stay closed to anyone but the learner's primary parent", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const fam = await setupFamily(db);
+  const other = await setupFamily(db);
+  const email = `${uniq("coparent")}@test.local`;
+  assert.equal((await invite(app, fam, "parents", email)).statusCode, 201);
+  const row = await listedRow(app, fam, "parents", email);
+  const before = await parentRow(db, row.id);
+
+  // Another family's parent, and the invited co-parent's own account.
+  const invitee = await account(db, fam.tenantId, "PARENT", email);
+  for (const caller of [other, invitee]) {
+    const remind = await olderRemind(app, caller, row);
+    assert.equal(remind.statusCode, 403, remind.body);
+    const remove = await app.inject({
+      method: "DELETE",
+      url: `/api/family/collaboration/${fam.learnerId}/member/${row.id}?memberType=parent`,
+      headers: caller.auth,
+    });
+    assert.equal(remove.statusCode, 403, remove.body);
+  }
+  assert.deepEqual(await parentRow(db, row.id), before, "the invitation is unchanged");
+});
+
+test("Remind on an expired invitation does not take back a seat that has since gone to someone else", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { learnerParents, learnerCaregivers } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const fam = await setupFamily(db);
+  const yesterday = new Date(Date.now() - 86_400_000);
+
+  // Premium holds two parent seats: the primary parent and one co-parent.
+  const first = `${uniq("coparent")}@test.local`;
+  assert.equal((await invite(app, fam, "parents", first)).statusCode, 201);
+  const lapsed = await listedRow(app, fam, "parents", first);
+  await db.update(learnerParents).set({ status: "EXPIRED", expiresAt: yesterday }).where(eq(learnerParents.id, lapsed.id));
+  const before = await parentRow(db, lapsed.id);
+  assert.equal((await invite(app, fam, "parents", `${uniq("coparent")}@test.local`)).statusCode, 201);
+
+  const noSeat = await olderRemind(app, fam, lapsed);
+  assert.equal(noSeat.statusCode, 409, noSeat.body);
+  assert.equal(noSeat.json().code, "LEARNER_RELATIONSHIP_LIMIT_REACHED");
+  assert.deepEqual(await parentRow(db, lapsed.id), before, "the expired invitation is unchanged");
+
+  // With a seat free, an address that was invited again is reminded through
+  // its newer row: the old row is not revived into a second live invitation.
+  const address = `${uniq("caregiver")}@test.local`;
+  assert.equal((await invite(app, fam, "caregivers", address)).statusCode, 201);
+  const old = await listedRow(app, fam, "caregivers", address);
+  await db.update(learnerCaregivers).set({ status: "EXPIRED", expiresAt: yesterday }).where(eq(learnerCaregivers.id, old.id));
+  const again = await invite(app, fam, "caregivers", address);
+  assert.equal(again.statusCode, 201, again.body);
+  assert.notEqual(again.json().id, old.id);
+
+  const duplicate = await olderRemind(app, fam, old);
+  assert.equal(duplicate.statusCode, 400, duplicate.body);
+  const [oldAfter] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, old.id));
+  assert.equal(oldAfter.status, "EXPIRED");
+  const current = await olderRemind(app, fam, { id: again.json().id, memberType: "caregiver" });
+  assert.equal(current.statusCode, 200, current.body);
+});

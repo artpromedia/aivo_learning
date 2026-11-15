@@ -64,7 +64,13 @@ import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { acceptAccessInvitation } from "./access-grants.js";
-import { loadTeamLearnerContext, removeTeamMember } from "./learner-team.js";
+import {
+  handleSeatDenial,
+  loadTeamLearnerContext,
+  reissueTeamInvitation,
+  removeTeamMember,
+  type TeamInvitationReissue,
+} from "./learner-team.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
@@ -72,7 +78,11 @@ import {
   ensurePrimaryParentSeat,
   SeatLimitError,
 } from "../lib/collaboration-seats.js";
-import { toCollaborationLimitError, type CollaborationRole } from "@aivo/billing-entitlements";
+import {
+  isCollaborationRole,
+  toCollaborationLimitError,
+  type CollaborationRole,
+} from "@aivo/billing-entitlements";
 import {
   getCollaborationByLearnerIdContributionsSchema,
   collaborationContributionOptOutSchema,
@@ -1192,10 +1202,13 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { memberType } = request.query as MemberTypeQuery;
 
-      if (memberType !== "teacher" && memberType !== "caregiver" && memberType !== "therapist") {
+      // Every role the Team page lists. It sends the row's role as memberType,
+      // and "parent" (an invited co-parent or guardian) used to be refused
+      // here, so Remove on that row could never succeed.
+      if (!memberType || !isCollaborationRole(memberType)) {
         return reply
           .code(400)
-          .send({ error: "memberType query param required (teacher|caregiver|therapist)" });
+          .send({ error: "memberType query param required (teacher|caregiver|therapist|parent)" });
       }
       // One removal for both routes: this one calls the function behind the
       // current DELETE /api/learners/:learnerId/team/members/:memberId, so the
@@ -1205,12 +1218,18 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       // row of this type still answers "removed", as the delete did.
       const lctx = await loadTeamLearnerContext(db, claims, learnerId);
       if (lctx && isUuid(memberId)) {
-        await removeTeamMember(db, request, claims, {
+        const outcome = await removeTeamMember(db, request, claims, {
           tenantId: lctx.tenantId,
           learnerId,
           memberId,
           role: memberType,
         });
+        // The members list includes the primary parent's own seat.
+        if (outcome.code === 403) {
+          return reply
+            .code(403)
+            .send({ error: "The primary parent cannot be removed via team management" });
+        }
       }
       return { status: "removed" };
     },
@@ -2517,15 +2536,26 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           });
       }
 
-      if (kind === "teacher" || kind === "caregiver" || kind === "therapist") {
+      // Every role the Team page lists. It sends the row's role as the kind,
+      // and "parent" (an invited co-parent or guardian) used to be refused
+      // here, so Remind on that row could never succeed.
+      if (isCollaborationRole(kind)) {
         const table =
           kind === "teacher"
             ? learnerTeachers
             : kind === "caregiver"
               ? learnerCaregivers
-              : learnerTherapists;
+              : kind === "therapist"
+                ? learnerTherapists
+                : learnerParents;
 
-        const [row] = await db.select().from(table).where(eq(table.id, id)).limit(1);
+        const [row] = isUuid(id)
+          ? await db
+              .select({ learnerId: table.learnerId, status: table.status })
+              .from(table)
+              .where(eq(table.id, id))
+              .limit(1)
+          : [];
         if (!row) return reply.code(404).send({ error: "Invite not found" });
 
         const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, row.learnerId);
@@ -2536,34 +2566,50 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           return reply.code(400).send({ error: "Invite already accepted" });
         if (row.status === "REVOKED") return reply.code(400).send({ error: "Invite was revoked" });
 
-        // Rotate a fresh single-use token and reset the TTL on every resend so
-        // the new link is the only valid one and the clock restarts.
-        const rawToken = crypto.randomBytes(32).toString("base64url");
-        const expiresAt = new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000);
-        await db
-          .update(table)
-          .set({
-            status: "PENDING",
-            invitedAt: new Date(),
-            updatedAt: new Date(),
-            tokenHash: hashInviteToken(rawToken),
-            expiresAt,
-          } as any)
-          .where(eq(table.id, id));
+        const lctx = await loadTeamLearnerContext(db, claims, row.learnerId);
+        if (!lctx) return reply.code(404).send({ error: "Invite not found" });
 
-        const inviteEmail =
-          kind === "teacher"
-            ? (row as any).teacherEmail
-            : kind === "caregiver"
-              ? (row as any).caregiverEmail
-              : (row as any).therapistEmail;
+        // The same reissue as the current resend route (a fresh single-use
+        // token, the TTL restarted), plus this route's own contract: an
+        // invitation whose link lapsed is reopened, under the seat limit.
+        let outcome: TeamInvitationReissue;
+        try {
+          outcome = await reissueTeamInvitation(db, claims, {
+            tenantId: lctx.tenantId,
+            learnerId: row.learnerId,
+            inviteId: id,
+            role: kind,
+            reopenLapsed: true,
+          });
+        } catch (e) {
+          if (e instanceof SeatLimitError) {
+            return handleSeatDenial(reply, db, app, request, {
+              tenantId: lctx.tenantId,
+              learnerId: row.learnerId,
+              requestedBy: claims.sub,
+              parentId: lctx.parentId,
+              role: kind,
+              entitlement: e.entitlement,
+            });
+          }
+          throw e;
+        }
+        if (outcome.code === 404) return reply.code(404).send({ error: "Invite not found" });
+        // A member who holds a seat (the primary parent's own row included)
+        // is not an invitation and is never turned back into one.
+        if (outcome.code === 409) {
+          return reply.code(400).send({ error: "Only a pending or lapsed invitation can be resent" });
+        }
+
         const ctx = await loadInviteContext(db, claims.tenantId, claims.sub, row.learnerId);
-        void sendTeamInviteEmail(app, {
-          to: inviteEmail,
-          role: kind,
-          token: rawToken,
-          ...ctx,
-        });
+        if (outcome.member.email) {
+          void sendTeamInviteEmail(app, {
+            to: outcome.member.email,
+            role: kind,
+            token: outcome.rawToken,
+            ...ctx,
+          });
+        }
         return { success: true };
       }
 
@@ -2627,7 +2673,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       return reply
         .code(400)
-        .send({ error: "kind must be teacher | caregiver | therapist | teacher_parent" });
+        .send({ error: "kind must be teacher | caregiver | therapist | parent | teacher_parent" });
     },
   );
 

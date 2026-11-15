@@ -569,6 +569,110 @@ export async function removeTeamMember(
   return outcome;
 }
 
+// ── invitation reissue (one implementation for both resend routes) ──────────
+
+/** What reissuing an invitation found; the calling route maps it to its own reply. */
+export type TeamInvitationReissue =
+  | { code: 404 }
+  | { code: 409; member: NormalizedMember }
+  | { code: 200; member: NormalizedMember; rawToken: string };
+
+/** Invitation states that ended without the invitee joining, and released the seat. */
+const LAPSED_INVITATION_STATUSES = new Set(["EXPIRED", "DECLINED", "CANCELLED"]);
+
+/**
+ * Give an invitation a new single-use link and restart its expiry clock. The
+ * caller has already authorized the request and sends the email.
+ *
+ * One implementation for both resend routes: the current one below and the
+ * older Team page route in collaboration.ts, which knew three of the four
+ * role tables and so refused every co-parent row.
+ *
+ * `reopenLapsed` is the older route's contract, because the Team page offers
+ * Remind on an expired row: an EXPIRED, DECLINED or CANCELLED invitation
+ * becomes PENDING again. Those states released the seat, so reopening takes it
+ * back under the same reservation as a new invitation and throws
+ * SeatLimitError when the plan has no room. The current route never reopens.
+ * A member who holds a seat (ACCEPTED, ACTIVE, SUSPENDED) or was removed is
+ * never turned back into an invitation; that includes the primary parent's
+ * own seat, which the Team page lists beside the invitations.
+ *
+ * Each write names the status it read, so an accept or a removal that commits
+ * in between is not overwritten: the reissue then answers 409.
+ */
+export async function reissueTeamInvitation(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: AuthUser,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    inviteId: string;
+    role?: CollaborationRole;
+    reopenLapsed?: boolean;
+  },
+): Promise<TeamInvitationReissue> {
+  const { tenantId, learnerId, inviteId } = args;
+  const member = await runScoped(db, claims, (tx) => findMember(tx, learnerId, inviteId, args.role));
+  if (!member) return { code: 404 };
+
+  const table = tableForRole(member.role);
+  const rawToken = crypto.randomBytes(32).toString("base64url");
+  const link = () => ({
+    tokenHash: hashInviteToken(rawToken),
+    expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
+    updatedAt: new Date(),
+  });
+  const unchangedSinceRead = and(eq((table as any).id, inviteId), eq((table as any).status, member.status));
+
+  if (member.canonicalStatus === "PENDING") {
+    const written = await runScoped(db, claims, (tx) =>
+      tx
+        .update(table as any)
+        .set({ ...link(), ...(args.reopenLapsed ? { invitedAt: new Date() } : {}) } as any)
+        .where(unchangedSinceRead)
+        .returning({ id: (table as any).id }),
+    );
+    return written.length > 0 ? { code: 200, member, rawToken } : { code: 409, member };
+  }
+
+  if (!args.reopenLapsed || !LAPSED_INVITATION_STATUSES.has(member.canonicalStatus)) {
+    return { code: 409, member };
+  }
+  const reopened = await withSeatReservation(
+    db,
+    tenantId,
+    learnerId,
+    member.role,
+    async ({ tx }) => {
+      // The same rule as a new invitation: one live row per address and role.
+      // A parent who invited the address again after the first link lapsed
+      // reminds through that newer row, not by reviving the old one.
+      if (member.email) {
+        const live = await tx
+          .select({ id: (table as any).id })
+          .from(table as any)
+          .where(
+            and(
+              eq((table as any).learnerId, learnerId),
+              eq((table as any)[emailColumnFor(member.role)], member.email),
+              inArray((table as any).status, ["PENDING", "ACCEPTED", "ACTIVE", "SUSPENDED"]),
+            ),
+          )
+          .limit(1);
+        if (live.length > 0) return false;
+      }
+      const written = await tx
+        .update(table as any)
+        .set({ ...link(), status: "PENDING", invitedAt: new Date() } as any)
+        .where(unchangedSinceRead)
+        .returning({ id: (table as any).id });
+      return written.length > 0;
+    },
+    { source: "family_invitation", action: "invite", userId: claims.sub },
+  );
+  return reopened ? { code: 200, member: { ...member, status: "PENDING", canonicalStatus: "PENDING" }, rawToken } : { code: 409, member };
+}
+
 // ── durable upgrade request (integrates with learner_upgrade_requests) ───────
 
 async function openRelationshipUpgradeRequest(
@@ -617,7 +721,7 @@ async function openRelationshipUpgradeRequest(
 
 // ── shared denial handling ───────────────────────────────────────────────────
 
-async function handleSeatDenial(
+export async function handleSeatDenial(
   reply: any,
   db: ReturnType<typeof import("@aivo/db").createDb>,
   app: FastifyInstance,
@@ -1019,21 +1123,10 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const lctx = await loadLearnerContext(claims, learnerId);
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
-      const outcome = await runScoped(db, claims, async (tx) => {
-        const member = await findMember(tx, learnerId, inviteId);
-        if (!member) return { code: 404 as const };
-        if (member.canonicalStatus !== "PENDING") return { code: 409 as const, member };
-        const rawToken = crypto.randomBytes(32).toString("base64url");
-        const table = tableForRole(member.role);
-        await tx
-          .update(table as any)
-          .set({
-            tokenHash: hashInviteToken(rawToken),
-            expiresAt: new Date(Date.now() + INVITE_TTL_HOURS * 3600 * 1000),
-            updatedAt: new Date(),
-          } as any)
-          .where(eq((table as any).id, inviteId));
-        return { code: 200 as const, member, rawToken };
+      const outcome = await reissueTeamInvitation(db, claims, {
+        tenantId: lctx.tenantId,
+        learnerId,
+        inviteId,
       });
 
       if (outcome.code === 404) return reply.code(404).send({ error: "Invitation not found" });

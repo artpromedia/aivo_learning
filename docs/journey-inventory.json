@@ -5374,7 +5374,7 @@
           "name": "revokeTeamMember",
           "wire": "service",
           "store": "services/family-svc",
-          "path": "/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}",
+          "path": "/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}",
           "auditWired": null
         },
         {
@@ -14962,7 +14962,7 @@
             "name": "revokeTeamMember",
             "wire": "service",
             "store": "services/family-svc",
-            "path": "/api/family/collaboration/${encodeURIComponent(learnerId)}/member/${encodeURIComponent(memberId)}?memberType=${kind}"
+            "path": "/api/learners/${encodeURIComponent(learnerId)}/team/members/${encodeURIComponent(memberId)}"
           },
           {
             "name": "updateBaselineContributorRequirement",
