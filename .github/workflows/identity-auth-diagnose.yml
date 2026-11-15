@@ -102,6 +102,23 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # A NOT NULL failure on a column the code leaves to its database default
+      # cannot be read from the log (it carries neither the column nor the
+      # bound values). Schema metadata only, in a READ ONLY transaction, with
+      # the pod's own connection; no row is read.
+      - name: 3 — learner_skill_mastery columns, triggers and indexes (assessment-svc only)
+        if: ${{ inputs.service == 'assessment-svc' }}
+        run: |
+          set -uo pipefail
+          OUT="$(kubectl -n "${NAMESPACE}" exec -i deploy/assessment-svc -- node --input-type=module - < scripts/ci/diagnose-identity/table-columns.mjs 2>&1)" || true
+          echo "${OUT}"
+          {
+            echo '### 3. learner_skill_mastery schema (metadata only)'
+            echo '```'
+            echo "${OUT}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: How to read this
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<'INTERP'
