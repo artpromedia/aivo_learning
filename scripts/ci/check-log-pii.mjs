@@ -340,7 +340,6 @@ const DEAD_LOG_USE =
  * go down; remove it when it reaches 0.
  */
 export const DEAD_LOGGER_BASELINE = {
-  "services/admin-svc/src/routes/support.ts": 1,  // lane M (support console)
   "services/learning-svc/src/index.ts": 11,
   "services/learning-svc/src/lib/audit.ts": 1,
   "services/learning-svc/src/lib/tenant.ts": 3,

@@ -44,6 +44,7 @@ import {
   isTerminalSupportStatus,
   resolveSupportResolution,
 } from "../lib/support-resolution.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
 
@@ -470,8 +471,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
             .where(eq(supportTicketComments.ticketId, row.id))
             .orderBy(asc(supportTicketComments.createdAt));
         }
-      } catch {
-        req.log?.error?.({ event: "support_case_detail_unavailable" }, "support case read failed");
+      } catch (err) {
+        adminRouteLog.logger.error({ event: "support_case_detail_unavailable", err }, "support case read failed");
         return reply.code(503).send(UNAVAILABLE);
       }
       // 404 (not 403) on a cross-tenant miss so tenant existence isn't leaked.
