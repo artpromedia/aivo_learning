@@ -216,6 +216,99 @@ def hand_off_to_comms_queue(entry: dict[str, Any], *, database_url: str | None =
         return False
 
 
+#: The privilege probe ai-svc runs at boot. Unqualified, like the hand-off's
+#: INSERT, so it resolves the table through the same search_path.
+_SAFETY_QUEUE_PRIVILEGE_SQL = (
+    "SELECT to_regclass('safety_hard_flag_queue') IS NOT NULL AS present, "
+    "CASE WHEN to_regclass('safety_hard_flag_queue') IS NULL THEN false "
+    "ELSE has_table_privilege(current_user, 'safety_hard_flag_queue', 'INSERT') END AS can_insert"
+)
+
+
+def safety_queue_insert_privilege(database_url: str) -> str | None:
+    """Whether ai-svc's database role may INSERT into comms-svc's queue.
+
+    ``"allowed"`` or ``"denied"`` from ``has_table_privilege`` for the role
+    the URL logs in as; ``"table_missing"`` when the table does not exist
+    (migration 0411 not applied to this database); ``None`` when the check
+    could not run (no SQLAlchemy, the database unreachable or slow), which
+    says nothing about the grant. Never raises, never logs the URL.
+    """
+    try:
+        engine = _platform_db_engine(database_url)
+        if engine is None:
+            return None
+        from sqlalchemy import text as sql_text
+
+        with engine.connect() as conn:
+            row = conn.execute(sql_text(_SAFETY_QUEUE_PRIVILEGE_SQL)).one()
+    except Exception as err:
+        logger.error(
+            "speech_buddy.safety.comms_queue_privilege_check_failed",
+            extra={"error_type": type(err).__name__},
+        )
+        return None
+    if not row.present:
+        return "table_missing"
+    return "allowed" if row.can_insert else "denied"
+
+
+def assert_safety_queue_insert_privilege(
+    env: dict[str, str] | None = None,
+    *,
+    check: Any = None,
+) -> None:
+    """X13: refuse to boot a deployed pod whose role may not write the queue.
+
+    ai-svc hands a hard flag (self-harm, abuse disclosure) that did not reach
+    comms-svc to comms-svc's ``safety_hard_flag_queue`` with its own database
+    role (packages/db migration 0411 creates the table; app_runtime gets
+    INSERT through 0106's default privileges, an owner role has it anyway).
+    Nothing used to check that role, so a missing grant surfaced only as a
+    failed INSERT on the first flag, which then fell back to the pod-local
+    copy that dies with the pod.
+
+    In production and staging, like the fallback directory check above:
+
+      - the role lacks INSERT on the table: refuse to boot (a grant problem
+        that every hard flag would hit);
+      - the check cannot decide (DATABASE_URL unset, the table missing, the
+        database unreachable at boot): log
+        ``speech_buddy.safety.comms_queue_privilege_unverified`` at error
+        with the reason and boot; the hand-off still falls back per flag.
+        (CI's production-mode ai-svc boots run against databases without
+        the platform schema, or without one at all.)
+
+    Messages never carry the connection string. Anywhere else a no-op.
+    """
+    if not is_deployed_environment(env):
+        return
+    source = os.environ if env is None else env
+    url = (source.get("DATABASE_URL") or "").strip()
+    if not url:
+        logger.error(
+            "speech_buddy.safety.comms_queue_privilege_unverified",
+            extra={"reason": "database_url_unset"},
+        )
+        return
+    probe = check if check is not None else safety_queue_insert_privilege
+    verdict = probe(url)
+    if verdict == "allowed":
+        return
+    if verdict == "denied":
+        raise RuntimeError(
+            "ai-svc refused to boot: its database role may not INSERT into "
+            "safety_hard_flag_queue, so a Speech Buddy hard flag that cannot reach "
+            "comms-svc would never reach comms-svc's durable queue. Grant INSERT on "
+            "safety_hard_flag_queue to the role in DATABASE_URL (packages/db "
+            "migrations 0106 and 0411)."
+        )
+    logger.error(
+        "speech_buddy.safety.comms_queue_privilege_unverified",
+        extra={"reason": verdict or "check_failed"},
+    )
+
+
 class EventEmitter:
     """Tiny event emitter that logs and (for safety hard flags) pages comms-svc."""
 
@@ -607,7 +700,9 @@ __all__ = [
     "EVT_TURN_RECORDED",
     "EventEmitter",
     "assert_safety_fallback_queue_writable",
+    "assert_safety_queue_insert_privilege",
     "hand_off_to_comms_queue",
     "hash_learner_id",
     "safety_queue_dir",
+    "safety_queue_insert_privilege",
 ]
