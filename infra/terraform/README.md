@@ -198,11 +198,19 @@ environment — staging first, production only after staging is green:
    mc encrypt set sse-kms aivo-sse-1 "aivo/$B"
    mc ilm rule add --noncurrent-expire-days 90 "aivo/$B"
    ```
-4. **Grant the app-shared account read/write on it.** Find the policy behind
-   the access key the pods receive (`secret/aivo-<env>/storage/app-shared`
-   `AWS_ACCESS_KEY_ID`; read it with `vault kv get -field=AWS_ACCESS_KEY_ID`
-   on the bastion and paste it at the prompt — it is the key id, not the
-   secret):
+4. **Grant the account the pods actually use read/write on it.** Take the
+   access key id from the running pods, not from Vault: the chart lists the
+   `<release>-external` Secret (which carries `storage/app-shared`) FIRST in
+   `envFrom` and `aivo-common-env` after it, so a live `aivo-common-env`
+   that also carries `AWS_ACCESS_KEY_ID` wins. From a second terminal (the
+   key id is not the secret; never print `AWS_SECRET_ACCESS_KEY`):
+   ```bash
+   NS=aivo-staging        # production: NS=aivo-prod
+   kubectl -n "$NS" exec deploy/family-svc   -- printenv AWS_ACCESS_KEY_ID
+   kubectl -n "$NS" exec deploy/identity-svc -- printenv AWS_ACCESS_KEY_ID
+   ```
+   The two must be the same key id (stop and investigate if they differ or
+   either is empty). Paste it at the prompt in the `mc` pod:
    ```bash
    read -r APP_AK
    mc admin user svcacct info aivo "$APP_AK"      # note ParentUser and policy
