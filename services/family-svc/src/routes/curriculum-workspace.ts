@@ -17,7 +17,7 @@
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, or, sql } from "drizzle-orm";
 import {
   classrooms,
   classroomEnrollments,
@@ -1238,7 +1238,14 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     return { queued: true, jobId: job.id };
   });
 
-  /** Teacher's versions (drafts + published), newest first. */
+  /**
+   * Teacher's versions (drafts + published), newest first.
+   *
+   * D13 (owner accepted the recommended default on 2026-11-15): without a
+   * `status` filter the list leaves out ARCHIVED versions, so archived
+   * fixture and superseded versions stop filling the 100-row list. An
+   * explicit `status=ARCHIVED` still lists them.
+   */
   app.get("/api/teacher/curriculum/versions", { schema: listCurriculumVersionsSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
     if (!claims) return;
@@ -1255,6 +1262,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (sources.length === 0) return { versions: [] };
     const filters = [inArray(curriculumVersions.sourceId, sources.map((s: any) => s.id))];
     if (status) filters.push(eq(curriculumVersions.status, status.toUpperCase()));
+    else filters.push(ne(curriculumVersions.status, "ARCHIVED"));
     const rows = await db
       .select()
       .from(curriculumVersions)
@@ -2321,6 +2329,21 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     if (!version || !owned) return reply.code(404).send({ error: "Version not found" });
     if (!["PUBLISHED", "NEEDS_REVIEW", "APPROVED", "DRAFT"].includes(version.status)) {
       return reply.code(409).send({ error: `Cannot archive a ${version.status} version` });
+    }
+    // D13: archiving ends the version's live assignments, and an assignment
+    // (live or ended) is evidence. A caller that must not touch evidence (the
+    // staging fixture controller pruning its superseded versions) sends
+    // `onlyIfUnassigned: true` and is refused, with nothing changed, when the
+    // version has ever been assigned. Without the flag the route is unchanged.
+    if ((request.body as { onlyIfUnassigned?: unknown } | null)?.onlyIfUnassigned === true) {
+      const assigned = await db
+        .select({ id: curriculumAssignments.id })
+        .from(curriculumAssignments)
+        .where(eq(curriculumAssignments.curriculumVersionId, versionId))
+        .limit(1);
+      if (assigned.length > 0) {
+        return reply.code(409).send({ error: "version_has_assignments", code: "version_has_assignments" });
+      }
     }
     // Atomic end + archive (shared WS5 primitive): assignment ends, the
     // ARCHIVED transition, per-assignment outbox events, and the audit

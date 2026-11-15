@@ -7951,6 +7951,17 @@
         "tags": [
           "Curriculum"
         ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "description": "One version status; without it, every status but ARCHIVED"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Default Response",
@@ -9088,6 +9099,25 @@
         "tags": [
           "Curriculum"
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": true,
+                "properties": {
+                  "onlyIfUnassigned": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
         "parameters": [
           {
             "schema": {

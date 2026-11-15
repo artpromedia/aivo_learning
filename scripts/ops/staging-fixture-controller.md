@@ -302,8 +302,9 @@ fixture teacher): a version whose title is `E2E <any namespace> curriculum
 this run did not resolve, and whose `createdAt` is at least 24 hours old
 (`CURRICULUM_PRUNE_MIN_AGE_MS`: another run's lane may still adopt a younger
 one, and a lane cannot re-arm). A row with no readable `createdAt`, any
-`PUBLISHED` version (its archive would end live assignments — publication
-evidence) and the teacher's non-fixture work are never touched. An archive the
+`PUBLISHED` version (this prune never archives one; superseded publications go
+through the unassigned-only archive below) and the teacher's non-fixture work
+are never touched. An archive the
 route refuses is reported on the alias detail; it never fails the re-armed
 drafts. A converge that re-arms nothing prunes nothing.
 
@@ -336,12 +337,31 @@ cleanup with a failure, a deferral or a file left behind adds the WARNING
 postcondition `curriculum-documents.cleaned` (status `warn`), which never fails
 the arm: the drafts are armed either way.
 
-What still accumulates: archived rows remain rows (the versions list is capped
-at 100 newest-first and has no default status filter, so the fresh drafts stay
-on top), and every published fixture version stays with its document. Whether
-the versions list should leave out `ARCHIVED` versions and the controller
-archive the published versions it superseded is owner decision D13
-(decision-sheet.md section 9); the controller does neither.
+**Archiving superseded publications (D13).** Owner decision D13 (accepted
+recommended default, 2026-11-15): family-svc's versions list leaves out
+`ARCHIVED` versions unless `status=ARCHIVED` is asked for, and after the draft
+prune the same re-arm archives the published fixture versions it superseded:
+a version titled `E2E <any namespace> curriculum <slot> <platform>`, status
+`PUBLISHED`, not resolved by this run, with a `createdAt` at least 24 hours
+old. Archiving a published version ends its assignments, and an assignment is
+evidence, so the controller sends `{ "onlyIfUnassigned": true }`
+(`archiveUnassignedVersion`) and family-svc refuses, changing nothing, any
+version that was ever assigned (409 `version_has_assignments`). At most
+`CURRICULUM_PUBLICATION_ARCHIVE_LIMIT` (20) per re-arm, oldest first.
+
+| answer | what the controller does |
+| --- | --- |
+| 200 `archived` | counted |
+| 409 `version_has_assignments` | kept as evidence, named on the alias detail, never retried as a failure |
+| 404, 409 for a status the route no longer archives | already archived or gone |
+| anything else | reported; the WARNING postcondition `curriculum-publications.archived` (status `warn`) |
+
+The document cleanup reads the archived versions too (the default list no
+longer has them) and never sends the document of a version that was once
+published (`publishedAt` set), archived or not.
+
+What still accumulates: an assigned published fixture version stays, with its
+document, until someone ends its assignments.
 
 ## Verbs
 

@@ -1829,6 +1829,12 @@ export const listCurriculumVersionsSchema = {
   tags: ["Curriculum"],
   operationId: "listCurriculumVersions",
   summary: "GET /api/teacher/curriculum/versions",
+  // D13: without `status`, ARCHIVED versions are left out.
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { status: { type: "string", description: "One version status; without it, every status but ARCHIVED" } },
+  },
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
 
@@ -2002,6 +2008,13 @@ export const archiveCurriculumVersionSchema = {
   operationId: "archiveCurriculumVersion",
   summary: "POST /api/teacher/curriculum/versions/:versionId/archive",
   params: versionIdParams,
+  // D13: `onlyIfUnassigned: true` refuses (409 version_has_assignments) a
+  // version that has ever been assigned, instead of ending its assignments.
+  body: {
+    type: ["object", "null"],
+    additionalProperties: true,
+    properties: { onlyIfUnassigned: { type: "boolean" } },
+  },
   response: {
     200: passthroughObject,
     400: errorResponse,

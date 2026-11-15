@@ -87,6 +87,7 @@ import {
   LearnerTeamNotOwnerError,
   defaultNamespace,
   curriculumDocumentDeleteOutcome,
+  curriculumUnassignedArchiveOutcome,
   type Verb,
   type ControllerApi,
   type Session,
@@ -1353,9 +1354,11 @@ export function buildLiveApi(
       // The teacher's OWN curriculum workspace routes (family-svc
       // curriculum-workspace.ts via the BFF, requireTeacher) — called with the
       // fixture teacher's Bearer session, exactly as the Syllabus screen does.
-      async versions(session) {
-        const r = await req("GET", "/api/bff/family/api/teacher/curriculum/versions", undefined, session);
-        const j = r.json as { versions?: Array<{ id?: unknown; title?: unknown; status?: unknown; createdAt?: unknown }> } | null;
+      async versions(session, opts) {
+        // D13: without a status the route leaves out ARCHIVED versions.
+        const qs = opts?.status ? `?status=${encodeURIComponent(opts.status)}` : "";
+        const r = await req("GET", `/api/bff/family/api/teacher/curriculum/versions${qs}`, undefined, session);
+        const j = r.json as { versions?: Array<{ id?: unknown; title?: unknown; status?: unknown; createdAt?: unknown; publishedAt?: unknown }> } | null;
         if (r.status !== 200 || !Array.isArray(j?.versions)) {
           throw new Error(`teacher curriculum versions read failed: HTTP ${r.status}`);
         }
@@ -1366,6 +1369,7 @@ export function buildLiveApi(
             title: typeof v.title === "string" ? v.title : "",
             status: typeof v.status === "string" ? v.status : "",
             createdAt: typeof v.createdAt === "string" ? v.createdAt : null,
+            publishedAt: typeof v.publishedAt === "string" ? v.publishedAt : null,
           }));
       },
       async version(session, versionId) {
@@ -1458,6 +1462,21 @@ export function buildLiveApi(
         if (r.status !== 200 || j?.archived !== true) {
           throw new Error(`teacher curriculum archive failed: HTTP ${r.status} ${describeUpstreamError(j)}`.trim());
         }
+      },
+      async archiveUnassignedVersion(session, versionId) {
+        // D13: archive a superseded fixture publication only when it was never
+        // assigned; family-svc answers 409 version_has_assignments otherwise and
+        // changes nothing. Every HTTP answer maps to an outcome; only a
+        // transport failure throws, which the caller reports and moves past.
+        const r = await req(
+          "POST",
+          `/api/bff/family/api/teacher/curriculum/versions/${encodeURIComponent(versionId)}/archive`,
+          { onlyIfUnassigned: true },
+          session,
+          undefined,
+          WRITE_REPLAY.archiveVersion,
+        );
+        return curriculumUnassignedArchiveOutcome(r.status, r.json as { archived?: unknown; code?: unknown; error?: unknown } | null);
       },
       async deleteDocument(session, documentId) {
         // The teacher's own delete of a never-published fixture document
