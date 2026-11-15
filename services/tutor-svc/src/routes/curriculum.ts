@@ -1,7 +1,13 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
-import { curriculumUploads, learners, resolveLearnerAccess } from "@aivo/db";
+import {
+  curriculumUploads,
+  isTenantContextId,
+  learners,
+  resolveLearnerAccess,
+  withTenantContext,
+} from "@aivo/db";
 import { verifyJWT, JWTPayload, matchesLegacyInternalSecret } from "@aivo/security";
 import { createCounter, createLogger } from "@aivo/observability";
 import { emitTutorAudit } from "../lib/audit.js";
@@ -141,59 +147,100 @@ async function extractAuth(request: FastifyRequest): Promise<JWTPayload | null> 
   }
 }
 
+/**
+ * The single-learner ownership decision (same shape as routes/homework.ts,
+ * X29/X30). `audit_unavailable`: an admitted admin drilldown whose durable
+ * TUTOR_SUPPORT_ACCESS_READ row could not be written. The access is served
+ * only as an AUDITED access, so every caller answers 503 "Audit trail
+ * unavailable" and serves (or writes) nothing.
+ */
+type OwnershipDecision =
+  | { decision: "allowed"; tenantId?: string }
+  | { decision: "denied" }
+  | { decision: "audit_unavailable" };
+
+/** The 503 a curriculum route sends when an admin access cannot be audited. */
+function sendAuditUnavailable(reply: FastifyReply) {
+  return reply.code(503).send({ error: "Audit trail unavailable" });
+}
+
 async function verifyLearnerOwnership(
   db: any,
   learnerId: string,
   authUser: JWTPayload,
   request: FastifyRequest,
-): Promise<{ ok: boolean; tenantId?: string }> {
-  const [learner] = await db
-    .select({ parentId: learners.parentId, tenantId: learners.tenantId, userId: learners.userId })
-    .from(learners)
-    .where(eq(learners.id, learnerId));
-  if (!learner) return { ok: false };
-
+): Promise<OwnershipDecision> {
   // Service principal: the shared token authenticates the transport only —
   // the caller must name itself and a tenant scope that covers the learner
   // (lib/scope.ts checkServiceDelegation). Decisions are logged.
   if (authUser.role === SERVICE_ROLE) {
+    const [learner] = await db
+      .select({ tenantId: learners.tenantId })
+      .from(learners)
+      .where(eq(learners.id, learnerId));
+    if (!learner) return { decision: "denied" };
     const delegation = checkServiceDelegation(request, learner.tenantId);
     logServiceLearnerDecision(request, delegation, learnerId);
-    return delegation.allowed ? { ok: true, tenantId: learner.tenantId } : { ok: false };
+    return delegation.allowed ? { decision: "allowed", tenantId: learner.tenantId } : { decision: "denied" };
   }
-
-  // Legacy learner-token shape whose verified sub IS the learners-row id.
-  if (authUser.sub === learnerId) return { ok: true, tenantId: learner.tenantId };
 
   // Everyone else goes through the canonical relationship resolver:
   // guardian/self/ACCEPTED links, tenant-matched; district/platform admins
-  // need an explicit audited x-support-reason for child-level access.
+  // need an explicit audited x-support-reason for child-level access, and
+  // a learner the district has released (left or graduated) is no longer
+  // the district's (resolver reason learner_released).
   const supportReason = supportReasonFrom(request);
-  const decision = await resolveLearnerAccess(db, {
-    actorId: authUser.sub,
-    actorRole: typeof authUser.role === "string" ? authUser.role.toLowerCase() : undefined,
-    actorTenantId: authUser.tenantId,
-    learnerId,
-    supportReason,
-  });
-  if (!decision.allow) return { ok: false };
+  const resolve = (q: any) =>
+    resolveLearnerAccess(q, {
+      actorId: authUser.sub,
+      actorRole: typeof authUser.role === "string" ? authUser.role.toLowerCase() : undefined,
+      actorTenantId: authUser.tenantId,
+      learnerId,
+      supportReason,
+    });
+  // X29 class: a DISTRICT_ADMIN's lookups run inside the admin's own tenant
+  // context (learners has row-level security, 0106; under app_runtime a
+  // lookup with no context reads nothing). Another tenant's learner is
+  // invisible there, which the resolver refuses. A tenant claim that is not
+  // a tenant id matches nobody and never reaches the database.
+  let decision: Awaited<ReturnType<typeof resolveLearnerAccess>>;
+  if (authUser.role === "DISTRICT_ADMIN") {
+    if (!isTenantContextId(authUser.tenantId)) return { decision: "denied" };
+    decision = await withTenantContext(db, authUser.tenantId, (tx: any) => resolve(tx));
+  } else {
+    decision = await resolve(db);
+  }
+
+  // Legacy learner-token shape whose verified sub IS the learners-row id.
+  if (!decision.allow && authUser.sub === learnerId && decision.learner) {
+    return { decision: "allowed", tenantId: decision.learner.tenantId };
+  }
+  if (!decision.allow || !decision.learner) return { decision: "denied" };
+  const tenantId = decision.learner.tenantId;
   const adminDrilldown =
     decision.reason === "granted_support_access" ||
     decision.relationship === "district_admin" ||
     decision.relationship === "sponsor_admin";
   if (adminDrilldown) {
-    await emitTutorAudit({
-      db,
-      request,
-      eventType: "TUTOR_SUPPORT_ACCESS_READ",
-      tenantId: learner.tenantId ?? null,
-      learnerId,
-      sessionId: null,
-      resourceType: "learner_scope",
-      details: { route: request.url, supportReason, relationship: decision.relationship },
-    });
+    // X30 class: fail closed. A drilldown whose durable, hash-chained row
+    // cannot be written is not served. Attribution only — never content.
+    try {
+      await emitTutorAudit({
+        db,
+        request,
+        eventType: "TUTOR_SUPPORT_ACCESS_READ",
+        tenantId: tenantId ?? null,
+        learnerId,
+        sessionId: null,
+        resourceType: "learner_scope",
+        details: { route: request.url, supportReason, relationship: decision.relationship },
+        strict: true,
+      });
+    } catch {
+      return { decision: "audit_unavailable" };
+    }
   }
-  return { ok: true, tenantId: learner.tenantId };
+  return { decision: "allowed", tenantId };
 }
 
 function parseDateOrNull(input: unknown): Date | null {
@@ -444,8 +491,10 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       // Verify access to each learner.
       const allowed: { id: string; tenantId?: string }[] = [];
       for (const lid of learnerIdsRaw) {
-        const { ok, tenantId } = await verifyLearnerOwnership(db, lid, authUser, request);
-        if (ok) allowed.push({ id: lid, tenantId });
+        const ownership = await verifyLearnerOwnership(db, lid, authUser, request);
+        // An admin write whose drilldown cannot be audited writes nothing.
+        if (ownership.decision === "audit_unavailable") return sendAuditUnavailable(reply);
+        if (ownership.decision === "allowed") allowed.push({ id: lid, tenantId: ownership.tenantId });
       }
       if (allowed.length === 0) {
         return reply
@@ -638,8 +687,9 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { learnerId } = request.params as any;
-      const { ok } = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!ok) return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
+      const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
+      if (ownership.decision === "audit_unavailable") return sendAuditUnavailable(reply);
+      if (ownership.decision !== "allowed") return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
 
       const q = (request.query || {}) as any;
       const conds = [eq(curriculumUploads.learnerId, learnerId)];
@@ -715,8 +765,9 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       if (!authUser) return reply.code(401).send({ error: "Authentication required" });
 
       const { learnerId } = request.params as any;
-      const { ok } = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!ok) return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
+      const ownership = await verifyLearnerOwnership(db, learnerId, authUser, request);
+      if (ownership.decision === "audit_unavailable") return sendAuditUnavailable(reply);
+      if (ownership.decision !== "allowed") return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
 
       const subject = (request.query as any)?.subject as string | undefined;
       const focus = await getActiveCurriculumFocus(db, learnerId, subject);
@@ -740,9 +791,11 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
       // learner-scope path (x-support-reason) like any other child-level
       // access — a role claim alone is not authority over another tenant's
       // (or even own-tenant's) learner rows.
-      const { ok } = await verifyLearnerOwnership(db, row.learnerId, authUser, request);
+      const ownership = await verifyLearnerOwnership(db, row.learnerId, authUser, request);
       const isUploader = row.uploadedBy === authUser.sub;
-      if (!ok && !isUploader) {
+      if (ownership.decision !== "allowed" && !isUploader) {
+        // An admin delete whose drilldown cannot be audited deletes nothing.
+        if (ownership.decision === "audit_unavailable") return sendAuditUnavailable(reply);
         return reply.code(403).send({ error: "You cannot delete this upload" });
       }
 
