@@ -67,8 +67,9 @@ beforeEach(() => {
     status: "success",
     data: { id: "L1", firstName: "Maya", gradeBand: "g35", gradeLevel: "Grade 4", needsDateOfBirth: true },
   });
-  // identity-svc answered on the context request: Grade 4 is the parent's pick, not an override.
-  getParentOnboardingContext.mockResolvedValue(contextFor("parent_selected"));
+  // identity-svc answered on the context request: Grade 4 is a suggestion the
+  // parent confirmed, not a grade they chose themselves, so a new date moves it.
+  getParentOnboardingContext.mockResolvedValue(contextFor("suggested_confirmed"));
   updateLearner.mockResolvedValue({ status: "success", data: { success: true } });
   suggestLearnerGrade.mockReset();
   suggestLearnerGrade.mockResolvedValue({ status: "success", data: suggestionFor("2") });
@@ -257,8 +258,13 @@ describe("edit learner — date of birth and grade", () => {
     expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 5", dateOfBirth: "2017-06-04" });
   });
 
-  it("an explicit override on file is not replaced by the suggestion for a new date", async () => {
-    getParentOnboardingContext.mockResolvedValue(contextFor("parent_override"));
+  // O29: neither kind of parent choice follows a new date of birth silently.
+  // Old code kept only `parent_override` and moved a `parent_selected` grade.
+  it.each([
+    ["an explicit override", "parent_override"],
+    ["a grade the parent picked from the list", "parent_selected"],
+  ])("%s on file is not replaced by the suggestion for a new date (O29)", async (_label, source) => {
+    getParentOnboardingContext.mockResolvedValue(contextFor(source));
     view = await renderWithIntl(<EditLearnerPage />);
     await flush();
     await enterDob("4", "6", "2018");
@@ -289,8 +295,8 @@ describe("edit learner — date of birth and grade", () => {
     expect(updateLearner).toHaveBeenCalledWith("L1", { name: "Maya", gradeLevel: "Grade 2", dateOfBirth: "2018-06-04" });
   });
 
-  it("the parent of an override can still ask for the suggestion, which is then selected", async () => {
-    getParentOnboardingContext.mockResolvedValue(contextFor("parent_override"));
+  it.each(["parent_override", "parent_selected"])("the parent of a %s grade can still ask for the suggestion, which is then selected", async (source) => {
+    getParentOnboardingContext.mockResolvedValue(contextFor(source));
     view = await renderWithIntl(<EditLearnerPage />);
     await flush();
     await enterDob("4", "6", "2018");
@@ -363,6 +369,7 @@ describe("edit learner — date of birth and grade", () => {
       ["a suggestion the parent confirmed", "suggested_confirmed", "Grade 2"],
       ["no recorded source", null, "Grade 2"],
       ["the parent's explicit override", "parent_override", "Grade 4"],
+      ["a grade the parent picked (O29)", "parent_selected", "Grade 4"],
     ])("a learner with no local row takes the source identity-svc answered with: %s", async (_label, source, saved) => {
       getParentOnboardingContext.mockResolvedValue({ status: "success", data: { learners: [], canonicalGradeSources: { L1: source } } });
       view = await renderWithIntl(<EditLearnerPage />);
@@ -377,6 +384,7 @@ describe("edit learner — date of birth and grade", () => {
     it.each<[string, string, string]>([
       ["follows the suggestion already on screen once the context says the grade is not the parent's override", "suggested_auto", "Grade 2"],
       ["keeps the grade on file when the context then says it is the parent's override", "parent_override", "Grade 4"],
+      ["keeps the grade on file when the context then says the parent picked it (O29)", "parent_selected", "Grade 4"],
     ])("while the onboarding context is still loading the suggestion is not applied; it %s", async (_label, source, saved) => {
       let answer!: (value: unknown) => void;
       getParentOnboardingContext.mockReturnValue(new Promise((resolve) => { answer = resolve; }));

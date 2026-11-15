@@ -71,8 +71,9 @@ export function DobGradeNative({
   gradeOnFile?: ExactGrade | null;
   /**
    * With `followDobSuggestion`: the stored grade is not to be replaced by a
-   * suggestion unless the parent asks. True when it is the parent's explicit
-   * override (`parent_override`) AND when its source is not known (still
+   * suggestion unless the parent asks. True when the parent chose it (an
+   * explicit override, `parent_override`, or a grade picked from the list,
+   * `parent_selected`: O29) AND when its source is not known (still
    * being read, could not be read, or not recorded anywhere this caller can
    * see): a grade that may be an override is treated as one. When it turns
    * false while the suggestion for the entered date is already on hand (the

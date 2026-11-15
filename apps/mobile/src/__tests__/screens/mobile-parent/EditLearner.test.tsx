@@ -95,7 +95,7 @@ describe("EditLearner: a new date of birth and the grade", () => {
    * identity-svc answered with on that request. `answered: false` is a
    * context whose canonical read gave nothing: the row alone.
    */
-  const contextOnFile = (canonicalSource: string | null = "parent_selected", row: Record<string, unknown> = {}, answered = true) => ({
+  const contextOnFile = (canonicalSource: string | null = "suggested_confirmed", row: Record<string, unknown> = {}, answered = true) => ({
     status: "success",
     data: {
       learners: [{ id: "learner-1", zip: "94110", country: "US", gradeSource: canonicalSource, ...row }],
@@ -247,8 +247,13 @@ describe("EditLearner: a new date of birth and the grade", () => {
     expect(checked("onboarding-grade-6")).toBe(true);
   });
 
-  test("an explicit override on file is not replaced by the suggestion for a new date", async () => {
-    mockContextResult = contextOnFile("parent_override");
+  // O29: neither kind of parent choice follows a new date of birth silently.
+  // Old code kept only `parent_override` and moved a `parent_selected` grade.
+  test.each([
+    ["an explicit override", "parent_override"],
+    ["a grade the parent picked from the list", "parent_selected"],
+  ])("%s on file is not replaced by the suggestion for a new date (O29)", async (_label, source) => {
+    mockContextResult = contextOnFile(source);
     render(<EditLearner />);
     enterDob("4", 6, "2018");
     // The suggestion is offered, never applied: the override stays selected.
@@ -271,8 +276,8 @@ describe("EditLearner: a new date of birth and the grade", () => {
     await waitFor(() => expect(mockUpdate).toHaveBeenCalledWith("learner-1", { name: "Ada", gradeLevel: "Grade 2", dateOfBirth: "2018-06-04" }));
   });
 
-  test("the parent of an override can ask for the suggestion from the full list, which is then selected", async () => {
-    mockContextResult = contextOnFile("parent_override");
+  test.each(["parent_override", "parent_selected"])("the parent of a %s grade can ask for the suggestion from the full list, which is then selected", async (source) => {
+    mockContextResult = contextOnFile(source);
     render(<EditLearner />);
     enterDob("4", 6, "2018");
     await waitFor(() => expect(screen.getByTestId("onboarding-grade-back-to-suggestion")).toBeTruthy());
@@ -333,6 +338,7 @@ describe("EditLearner: a new date of birth and the grade", () => {
       ["a suggestion the parent confirmed", "suggested_confirmed", "Grade 2"],
       ["no recorded source", null, "Grade 2"],
       ["the parent's explicit override", "parent_override", "Grade 4"],
+      ["a grade the parent picked (O29)", "parent_selected", "Grade 4"],
     ])("a learner with no local row takes the source identity-svc answered with: %s", async (_label, source, saved) => {
       mockContextResult = contextWith({ learners: [], canonicalGradeSources: { "learner-1": source } });
       render(<EditLearner />);
@@ -347,6 +353,7 @@ describe("EditLearner: a new date of birth and the grade", () => {
     test.each<[string, string, string]>([
       ["follows the suggestion already on screen once the context says the grade is not the parent's override", "suggested_auto", "Grade 2"],
       ["keeps the grade on file when the context then says it is the parent's override", "parent_override", "Grade 4"],
+      ["keeps the grade on file when the context then says the parent picked it (O29)", "parent_selected", "Grade 4"],
     ])("while the onboarding context is still loading the suggestion is not applied; it %s", async (_label, source, saved) => {
       mockContextResult = { status: "loading", reload: jest.fn() };
       const { rerender } = render(<EditLearner />);

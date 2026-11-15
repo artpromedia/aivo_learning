@@ -56,11 +56,11 @@ export default function EditLearnerPage() {
   const row = context.status === "success" ? context.data?.learners?.find((l) => l.id === learnerId) : undefined;
   const place: SuggestionPlace = row?.zip ? { zipCode: row.zip } : row?.country ? { country: row.country } : {};
   // What is on file, for the picker: a new date of birth moves the grade to
-  // the one that date suggests, except when the grade on file is the
-  // parent's explicit override, which stays until they ask for the
-  // suggestion.
+  // the one that date suggests, except when the grade on file is one the
+  // parent chose (`parent_override` or `parent_selected`, O29), which stays
+  // until they ask for the suggestion.
   //
-  // Whether it is an override is taken ONLY from what identity-svc answered
+  // Whether the parent chose it is taken ONLY from what identity-svc answered
   // on the onboarding-context request (`canonicalGradeSources`). A context
   // row and the learner record can hold the source of an earlier save, and
   // the family-svc detail read carries none. `undefined` is "not known": the
@@ -69,7 +69,8 @@ export default function EditLearnerPage() {
   // one, so the suggestion is then offered and never applied.
   const gradeOnFile = exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand);
   const gradeSourceOnFile = context.status === "success" ? context.data?.canonicalGradeSources?.[learnerId] : undefined;
-  const keepGradeOnFile = gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override";
+  const keepGradeOnFile =
+    gradeSourceOnFile === undefined || gradeSourceOnFile === "parent_override" || gradeSourceOnFile === "parent_selected";
   const dobState = readDob(dob);
   const dobOk = (dobState.kind === "empty" || dobState.kind === "ok") && !serverDobProblem;
   const hasName = name.trim().length > 0;
