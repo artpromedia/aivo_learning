@@ -14,11 +14,15 @@
  *     write failed) is answered 500, never "queued";
  *   - soft flags never page the moderator and never queue;
  *   - X14: when every send fails the flag is queued and answered 202, not
- *     200 "ok" (the DB-free cases are in speech-buddy-safety-delivery-truth).
+ *     200 "ok" (the DB-free cases are in speech-buddy-safety-delivery-truth);
+ *   - X13: "the durable safety queue" is the safety_hard_flag_queue table
+ *     (0411), read here from Postgres; nothing is written under
+ *     SAFETY_QUEUE_DIR (pointed at an empty directory that must stay
+ *     empty). A failed queue write is simulated with a store that throws.
  *
  * Synthetic data only (example.test recipients, random correlation ids).
- * Skipped without DATABASE_URL (the email outbox and audit rows are
- * relational).
+ * Skipped without DATABASE_URL (the email outbox, audit rows and the queue
+ * are relational).
  */
 import { test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -92,11 +96,14 @@ async function auditDetails(correlationId: string): Promise<Record<string, unkno
 }
 
 async function queued(correlationId: string): Promise<Record<string, unknown> | null> {
-  try {
-    return JSON.parse(await readFile(path.join(queueDir, `${correlationId}.json`), "utf8"));
-  } catch {
-    return null;
-  }
+  // X13: the pod file system is never the queue.
+  assert.deepEqual(await readdir(queueDir), [], "nothing is written under SAFETY_QUEUE_DIR");
+  const { sql } = await import("drizzle-orm");
+  const r = await db.execute(
+    sql`SELECT correlation_id, category, severity, age_band, learner_id_hash, raised_at, reason, sent_at
+          FROM safety_hard_flag_queue WHERE correlation_id = ${correlationId}`,
+  );
+  return ((r.rows ?? r)[0] as Record<string, unknown> | undefined) ?? null;
 }
 
 before(async () => {
@@ -131,6 +138,7 @@ after(async () => {
     await db.execute(
       sql`DELETE FROM email_outbox WHERE tag = 'speech_buddy_safety' AND text_body LIKE ${`%${correlationId}%`}`,
     );
+    await db.execute(sql`DELETE FROM safety_hard_flag_queue WHERE correlation_id = ${correlationId}`);
   }
   await (db as any).$client?.end?.();
   await rm(queueDir, { recursive: true, force: true });
@@ -183,7 +191,8 @@ for (const NODE_ENV of ["production", "staging"]) {
     assert.deepEqual(await outboxRecipients(String(payload.correlationId)), []);
     const entry = await queued(String(payload.correlationId));
     assert.ok(entry, "the flag is in the durable safety queue");
-    assert.equal(entry.moderator_unpaged, true);
+    assert.equal(entry.reason, "moderator_unconfigured");
+    assert.equal(entry.sent_at, null, "unpaged until the resend job sends it");
     assert.equal(entry.category, "self_harm");
     // The queue entry carries the same minimised payload as before: no address.
     assert.doesNotMatch(JSON.stringify(entry), /@/);
@@ -202,7 +211,8 @@ test("production, no moderator, guardian present: the guardian is emailed and th
   for (const dead of DEAD_ADDRESSES) assert.ok(!recipients.includes(dead));
   const entry = await queued(String(payload.correlationId));
   assert.ok(entry, "the unpaged moderator alert is in the durable safety queue");
-  assert.equal(entry.moderator_unpaged, true);
+  assert.equal(entry.reason, "moderator_unconfigured");
+  assert.equal(entry.sent_at, null);
 });
 
 test("production, no moderator, SAFETY_HARD_FLAG_FAIL_FATAL=1: the caller gets a 500, the flag is still queued", { skip: SKIP }, async () => {
@@ -214,19 +224,19 @@ test("production, no moderator, SAFETY_HARD_FLAG_FAIL_FATAL=1: the caller gets a
   assert.ok(await queued(String(payload.correlationId)));
 });
 
-// The queue write can fail (read-only root filesystem, full disk). A hard
-// flag that reached neither the moderator nor the queue must not be
-// acknowledged as "queued": the caller (ai-svc) keeps its own durable copy
-// only when this route answers 5xx.
+// The queue write can fail (the queue table unreachable). A hard flag that
+// reached neither the moderator nor the queue must not be acknowledged as
+// "queued": the caller (ai-svc) keeps its own durable copy only when this
+// route answers 5xx.
 async function withUnwritableQueue(run: () => Promise<void>): Promise<void> {
-  const { writeFile } = await import("node:fs/promises");
-  const blocker = path.join(queueDir, `not-a-directory-${crypto.randomBytes(4).toString("hex")}`);
-  await writeFile(blocker, "synthetic");
-  process.env.SAFETY_QUEUE_DIR = path.join(blocker, "queue"); // mkdir fails: ENOTDIR
+  const { MemorySafetyQueueStore, setSafetyQueueStore } = await import("../src/lib/safety-queue.js");
+  const failing = new MemorySafetyQueueStore();
+  failing.failWrites = true;
+  setSafetyQueueStore(failing);
   try {
     await run();
   } finally {
-    await rm(blocker, { force: true });
+    setSafetyQueueStore(null);
   }
 }
 
@@ -350,7 +360,7 @@ test("a soft flag never pages the moderator and is never queued", { skip: SKIP }
   assert.equal(logged.statusCode, 200, logged.body);
   assert.equal(logged.json().status, "logged_only");
   assert.deepEqual(await outboxRecipients(String(noGuardian.correlationId)), []);
-  assert.deepEqual(await readdir(queueDir).then((files) => files.filter((f) => f.includes(String(noGuardian.correlationId)))), []);
+  assert.equal(await queued(String(noGuardian.correlationId)), null);
 });
 
 test("the route source has no hard-coded fallback recipient", async () => {

@@ -28,6 +28,7 @@ from .routes.tutor_agent import router as tutor_agent_router
 from .services.anthropic_fallback import anthropic_fallback_config
 from .services.capacity_context import VerifiedCapacityContextMiddleware
 from .services.llm_gateway import COST_PER_1K_TOKENS
+from .speech_buddy.events import assert_safety_fallback_queue_writable
 
 app = FastAPI(
     # /docs, /redoc and /openapi.json only outside production (X11, api_docs.py).
@@ -178,6 +179,9 @@ assert_llm_keys_configured()
 assert_no_mock_provider_in_production()
 assert_lesson_generation_chain_self_hosted()
 assert_guardrail_flags_configured()
+# X13: a deployed pod whose Speech Buddy safety fallback directory is not
+# writable refuses to boot, instead of losing a hard flag on its first write.
+assert_safety_fallback_queue_writable()
 # BX08 item 7: agent and planning tiers run only on AIVO's own models. A hosted
 # AIVO_AGENT_MODELS_* override refuses to boot (agent/tiering.py) in the guard's
 # own production-like env (AIVO_ENV/APP_ENV/ENVIRONMENT/NODE_ENV/DEPLOY_ENV =

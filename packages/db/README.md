@@ -48,9 +48,10 @@ Staging already ran the seven PreK/K migrations under their old tags
 1792526404499–506, from `twf6vb-integration` @ c5287fc3), then main's tree
 healed and migrated it to `0394_baseline_finalization_state`. The integrated
 journal carries those seven bodies byte-identical as `0395`–`0401`, then the
-five classroom-alignment migrations (`0402`–`0406`) and four follow-ups
+five classroom-alignment migrations (`0402`–`0406`) and five follow-ups
 (`0407_math_surface_erasure_fence`, `0408_shadowed_constraint_reassert`,
-`0409_hot_table_learner_indexes`, `0410_session_paging_grace_expiry_indexes`).
+`0409_hot_table_learner_indexes`, `0410_session_paging_grace_expiry_indexes`,
+`0411_safety_hard_flag_queue`).
 
 `scripts/migrations/staging-reconcile-rehearsal.sh` rebuilds that history on a
 local PostgreSQL (throwaway databases only), deploys the integrated tree
@@ -67,10 +68,10 @@ Operator sequence (Database Migrations workflow, from the commit on main):
 
 | Env | Step | Expected |
 |---|---|---|
-| staging | `action=dry-run` | `plan: 7 bookkeeping row(s); heal=2 [0399_baseline_access_preferences_version, 0400_k_facilitator_observations]; migrator tail=9 [0402 … 0410]`, no `NOTE:` line, no `AMBIGUOUS STATE` |
-| staging | `action=backfill-journal-heal` | `applied: 2 healed, 7 bookkeeping row(s) inserted; 9 migration(s) left for the migrator.` |
-| staging | `action=migrate` | drift `0 bookkeeping row(s); heal=0 [-]; migrator tail=9 […]`, then `clean` at head 1794672008000 |
-| production | `action=dry-run` | `0 bookkeeping row(s); heal=0 [-]; migrator tail=16 [0395 … 0410]` |
+| staging | `action=dry-run` | `plan: 7 bookkeeping row(s); heal=2 [0399_baseline_access_preferences_version, 0400_k_facilitator_observations]; migrator tail=10 [0402 … 0411]`, no `NOTE:` line, no `AMBIGUOUS STATE` |
+| staging | `action=backfill-journal-heal` | `applied: 2 healed, 7 bookkeeping row(s) inserted; 10 migration(s) left for the migrator.` |
+| staging | `action=migrate` | drift `0 bookkeeping row(s); heal=0 [-]; migrator tail=10 […]`, then `clean` at head 1794672009000 |
+| production | `action=dry-run` | `0 bookkeeping row(s); heal=0 [-]; migrator tail=17 [0395 … 0411]` |
 | production | `action=migrate` | `clean` (needs candidate evidence, backup proof, reviewer) |
 
 Stop if staging's dry-run lists a classroom-alignment tag as a row or heal, a

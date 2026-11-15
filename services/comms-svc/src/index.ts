@@ -34,6 +34,7 @@ import { registerEmailEventsRoutes } from "./routes/webhook-email-events.js";
 import { registerUnsubscribeRoutes } from "./routes/unsubscribe.js";
 import { runDigestCleanupOnce } from "./lib/digest-cleanup.js";
 import { runEmailOutboxRetentionOnce } from "./lib/email-outbox-retention.js";
+import { runSafetyQueueResendOnce } from "./lib/safety-hard-flag.js";
 import { startRateLimitCleanup } from "@aivo/rate-limit";
 import {
   runContributionNudgeForScheduler,
@@ -180,7 +181,7 @@ async function start() {
   const db = createDb(process.env.DATABASE_URL ?? "");
   const app = await buildApp(db);
 
-  await bootstrapOpsAlerts({ service: "comms-svc", app, beforeExit: () => app.close() });
+  const opsAlerts = await bootstrapOpsAlerts({ service: "comms-svc", app, beforeExit: () => app.close() });
 
   // Routes publish to the bus lazily inside best-effort try/catch, so a broken
   // broker would otherwise go unnoticed. Resolve it once here: in production
@@ -253,6 +254,21 @@ async function start() {
     ledger,
     log: logger,
     run: () => runBrainChangeReminderForScheduler(db),
+  });
+
+  // X13: the reader the Speech Buddy hard-flag queue never had. Every
+  // minute (and ~5 s after boot, so a restart re-sends at once) it re-pages
+  // the moderator for unsent rows of safety_hard_flag_queue and raises a
+  // critical ops alert while any stays unsent past the bound
+  // (lib/safety-hard-flag.ts).
+  startSafeCron({
+    jobName: "comms.safety-queue-resend",
+    periodMs: 60_000,
+    tickIntervalMs: 60_000,
+    lock,
+    ledger,
+    log: logger,
+    run: () => runSafetyQueueResendOnce(db, { page: (input) => opsAlerts.client.page(input) }),
   });
 
   startSafeCron({ jobName: "comms.push-dispatch", periodMs: 30_000, lock, ledger, log: logger, run: () => drainPushDeliveries(db) });

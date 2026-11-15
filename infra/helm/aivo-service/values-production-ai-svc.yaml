@@ -61,6 +61,14 @@ env:
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-prod-speech-buddy-transcripts"
+  # X13: the last-resort local copy of a Speech Buddy hard flag that reached
+  # neither comms-svc nor its durable queue (safety_hard_flag_queue). The root
+  # file system is read-only, so it lives on the pod's /tmp emptyDir: it
+  # survives a container restart, not a pod deletion. ai-svc refuses to boot
+  # when this directory is not writable (speech_buddy/events.py
+  # assert_safety_fallback_queue_writable) and drains it back to comms-svc on
+  # every event flush.
+  SPEECH_BUDDY_SAFETY_QUEUE_DIR: "/tmp/speech-buddy/safety-queue"
   # CC-05 — workload identity for the model-serving gateway. ai-svc reads the
   # projected service-account token at this path (self_hosted_route.py) and
   # sends it as the bearer assertion; audience = the ONE scope this caller
