@@ -39,11 +39,10 @@ import {
   type DecryptedSsoConfig,
 } from "@aivo/sso";
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
-import { emailLogHash, isPlatformRole } from "@aivo/security";
-import { platformAdminLoginUrl } from "../lib/platform-links.js";
+import { emailLogHash } from "@aivo/security";
 import { ssoLoginUrlFor } from "../services/oidc-rp.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
-import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
+import { decideSsoAccountAccess, refuseSsoSignIn } from "../lib/sso-account-decision.js";
 import {
   getSsoSamlBySlugMetadataSchema,
   getSsoSamlBySlugLoginSchema,
@@ -280,17 +279,12 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         });
       }
     }
-    // Round 2 suspension enforcement (shared decision), before any JIT
-    // provisioning or session. The deactivated and platform-role refusals
-    // below keep their precedence for an existing account.
-    if (!user || (!user.deactivatedAt && !isPlatformRole(user.role))) {
-      const tenantAccess = await decideTenantSessionAccess(
-        db,
-        user ?? { id: null, role, tenantId: tenant.id },
-      );
-      if (!tenantAccess.allowed) {
-        return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
-      }
+    // Before any JIT provisioning or session: a deactivated account, a
+    // stored platform role, then tenant suspension (round 2), each refusal
+    // logged with the hashed address and a reason code (P1 review).
+    const access = await decideSsoAccountAccess(db, { user: user ?? null, role, tenantId: tenant.id });
+    if (!access.allowed) {
+      return refuseSsoSignIn(reply, "saml", { slug, email, userId: user?.id ?? null, tenantId: tenant.id }, access);
     }
     let provisioned = false;
     if (!user) {
@@ -308,17 +302,6 @@ export async function registerSsoRoutes(app: FastifyInstance) {
         .returning();
       user = created;
       provisioned = true;
-    } else if (user.deactivatedAt) {
-      return reply.status(403).send({ error: "Account has been deactivated. Contact support." });
-    } else if (isPlatformRole(user.role)) {
-      // A STORED platform-plane identity (whatever the assertion claimed)
-      // never receives a customer session from this rail — same boundary as
-      // district-login and the Clerk exchange. Typed, and disclosed only
-      // after the IdP proved the identity (§17 carve-out).
-      return reply.status(403).send({
-        error: "platform_surface_required",
-        next: platformAdminLoginUrl(),
-      });
     } else {
       // Refresh last-login + provisioning marker so the audit shows SAML.
       await db
