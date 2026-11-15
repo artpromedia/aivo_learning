@@ -16,6 +16,8 @@ import Fastify from "fastify";
 import { registerEnterpriseAuthHook } from "@aivo/enterprise-core";
 import { registerDsarRoutes } from "../routes/dsar/index.js";
 import * as store from "../services/dsar-store.js";
+import { registerExportJobRoutes } from "../routes/export-jobs.js";
+import { exportJobStore } from "../services/export-job-store.js";
 
 const lines: Array<Record<string, any>> = [];
 let original: Logger;
@@ -93,4 +95,33 @@ test("the DSAR operator-read fallback reaches the route log with ids only, never
   assert.equal(line.details, undefined, "the query filters are not logged");
   assertNoParams();
   void failingDb;
+});
+
+// Lane T review: export-jobs.ts held two request.log lines the gate's lexer
+// missed (a regex literal with a quote opened a "string" that hid the rest of
+// the file). On the old code this line never reached the route log.
+test("the export list read failure reaches the route log, reduced (no bound parameter)", async () => {
+  const app = Fastify({ logger: false });
+  registerEnterpriseAuthHook(app, { sourceService: "data-governance-svc", skipPaths: ["/api/governance/exports/download"] });
+  registerExportJobRoutes(app as any, {});
+  await app.ready();
+  const original = exportJobStore.list;
+  exportJobStore.list = async () => {
+    throw queryError();
+  };
+  lines.length = 0;
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/governance/exports",
+      headers: { "x-actor-id": "op-1", "x-actor-role": "platform_admin", "x-tenant-id": "aaaaaaaa-1111-4111-8111-111111111111" },
+    });
+    assert.equal(res.statusCode, 503, res.body);
+  } finally {
+    exportJobStore.list = original;
+    await app.close();
+  }
+  const line = lineWith("export list read failed");
+  assert.ok(line.err, "the error is logged, reduced");
+  assertNoParams();
 });

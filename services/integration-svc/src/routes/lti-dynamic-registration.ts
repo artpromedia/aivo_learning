@@ -254,7 +254,7 @@ export function registerLtiDynamicRegistrationAdminRoutes(
         .setIssuedAt()
         .setExpirationTime(exp)
         .sign(opts.secret());
-      request.log?.info(
+      integrationRouteLog.logger.info(
         { event: "lti.dynreg.token_minted", actor: claims.sub, tenantId: claims.tenantId },
         "LTI dynamic-registration token minted",
       );

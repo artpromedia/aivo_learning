@@ -93,3 +93,45 @@ test("loggableUrl drops the query and fragment; loggableId keeps id-shaped value
   assert.equal(loggableId("a@b.example"), "invalid");
   assert.equal(loggableId("x".repeat(129)), "invalid");
 });
+
+// Lane T review: lti-dynamic-registration.ts held a request.log line the
+// gate's lexer missed (escapeHtml's /[&<>"']/g regex opened a "string" that
+// hid the rest of the file). On the old code this line never reached the
+// route log.
+test("a minted LTI dynamic-registration token is logged with ids only, never the token or its label", async () => {
+  const Fastify = (await import("fastify")).default;
+  const { initKeys, signJWT } = await import("@aivo/security");
+  const { registerLtiDynamicRegistrationAdminRoutes } = await import("../routes/lti-dynamic-registration.js");
+  await initKeys();
+  const app = Fastify({ logger: false });
+  registerLtiDynamicRegistrationAdminRoutes(app, {
+    secret: () => new TextEncoder().encode("route-log-test-secret-0123456789abcdef"),
+    launchRedirectUri: () => "https://aivo.example/api/lti/launch",
+  });
+  await app.ready();
+  const tenantId = "aaaaaaaa-1111-4111-8111-111111111111";
+  const sub = "bbbbbbbb-2222-4222-8222-222222222222";
+  lines.length = 0;
+  let registrationUrl = "";
+  try {
+    const token = await signJWT({ sub, role: "DISTRICT_ADMIN", tenantId }, "10m");
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/lti/dynamic-registration/tokens",
+      headers: { authorization: `Bearer ${token}` },
+      payload: { label: "guardian@example.com" },
+    });
+    assert.equal(res.statusCode, 201, res.body);
+    registrationUrl = res.json().registrationUrl;
+  } finally {
+    await app.close();
+  }
+  const line = lineWith("LTI dynamic-registration token minted");
+  assert.equal(line.event, "lti.dynreg.token_minted");
+  assert.equal(line.actor, sub);
+  assert.equal(line.tenantId, tenantId);
+  const minted = new URL(registrationUrl).searchParams.get("aivo_registration") ?? "";
+  assert.ok(minted.length > 20, "a registration token was minted");
+  assert.equal(JSON.stringify(lines).includes(minted), false, "the registration token is not logged");
+  assertNoParams();
+});

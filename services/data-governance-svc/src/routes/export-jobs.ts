@@ -80,6 +80,7 @@ function decodeExportCursor(raw: string): { createdAt: Date; id: string } | null
   }
 }
 import { startExportWorker, type ExportWorkerHandle } from "../services/export-worker.js";
+import { dataGovernanceRouteLog } from "../lib/route-log.js";
 
 /** Artifacts expire 7 days after generation; re-request is the only path after. */
 const ARTIFACT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -657,7 +658,7 @@ function registerSurface(
           after,
         });
       } catch (err) {
-        request.log?.error({ err: (err as Error)?.message }, "export list read failed");
+        dataGovernanceRouteLog.logger.error({ err }, "export list read failed");
         return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
       }
       const page = rows.slice(0, limit);
@@ -818,7 +819,7 @@ function registerSurface(
           },
         });
       } catch (error) {
-        request.log?.error?.({ err: String(error) }, "export job create failed");
+        dataGovernanceRouteLog.logger.error({ err: error }, "export job create failed");
         return reply.code(503).send({
           error: "temporarily_unavailable",
           code: "temporarily_unavailable",
