@@ -643,4 +643,23 @@ describe("deep-linked learner and the learner switcher", () => {
     await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
     expect(mockSwitcher?.activeId).toBe("learner-42");
   });
+
+  test("the pick still wins when Back returns to the same route entry", async () => {
+    // Opening a session pushes session-review and this screen unmounts; Back
+    // restores the SAME entry, intent object included (navState.goBack).
+    const entry = { params: { learnerId: "learner-42" } };
+    mockIntent = entry;
+    mockListSessions.mockImplementation(backend);
+    const view = render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
+    await pick(view, "learner-77");
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    view.unmount();
+
+    mockIntent = entry;
+    render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    expect(mockSwitcher?.activeId).toBe("learner-77");
+    expect(screen.getByText("Past learning sessions for Bo, newest first, and any lesson ready to start now.")).toBeTruthy();
+  });
 });

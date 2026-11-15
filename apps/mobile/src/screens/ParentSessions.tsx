@@ -14,6 +14,12 @@ import { announce, focusOn, useReducedMotion } from "@mobile/features/activation
 import { SESSIONS_PAGE_SIZE, useOlderSessions } from "@mobile/lib/olderSessions";
 import { C, FONT, SPACE } from "@mobile/theme";
 
+/**
+ * Route entries (their intent objects) on which the parent has picked a
+ * learner in the switcher. Weak, so a popped entry is not retained.
+ */
+const PICKED_ROUTE_ENTRIES = new WeakSet<object>();
+
 export function ParentSessions() {
   const { navigate, setScreen } = useApp();
   const t = useTranslations("mobile.pages.parentSessions");
@@ -28,14 +34,18 @@ export function ParentSessions() {
   // switcher, the pick wins for the rest of that route entry. It used to be
   // `requestedLearnerId ?? learner.id`, so a pick moved the highlight but not
   // the sessions shown. The pick is remembered against the intent it was
-  // made under, so a new deep link opens on its own learner again.
-  const [pickedUnder, setPickedUnder] = React.useState<typeof intent | undefined>(undefined);
-  const picked = !!intent && pickedUnder === intent;
+  // made under, so a new deep link opens on its own learner again. It is kept
+  // OUTSIDE component state: opening a session pushes session-review and this
+  // screen unmounts, and Back restores the same route entry (the same intent
+  // object, navState.goBack); the pick must still win there.
+  const [, notePick] = React.useReducer((n: number) => n + 1, 0);
+  const picked = !!intent && PICKED_ROUTE_ENTRIES.has(intent);
   const followLink = !!requestedLearnerId && !picked;
   const learnerId = (followLink ? requestedLearnerId : learner?.id) ?? "";
   const shownLearner = followLink ? learnerList.find((l) => l.id === requestedLearnerId) : learner;
   const pickLearner = (id: string) => {
-    setPickedUnder(intent);
+    if (intent) PICKED_ROUTE_ENTRIES.add(intent);
+    notePick();
     setActiveLearnerId(id);
   };
   // A deep-linked session belongs to the learner it was opened for. When the
