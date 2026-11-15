@@ -75,6 +75,7 @@ import {
   sendThreadMessageSchema,
   markThreadReadSchema,
 } from "./schemas.js";
+import { commsRouteLog } from "../lib/route-log.js";
 
 /**
  * C02 — `messages.created_at` is the send/revocation/delivery boundary, so a
@@ -137,7 +138,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<vo
   }
   const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER]);
   if (!activeRole.ok) {
-    req.log?.warn?.(
+    commsRouteLog.logger.warn(
       {
         event: ACTIVE_ROLE_SPOOFING_EVENT,
         userId: user.sub,

@@ -341,9 +341,6 @@ const DEAD_LOG_USE =
  */
 export const DEAD_LOGGER_BASELINE = {
   "services/admin-svc/src/routes/support.ts": 1,  // lane M (support console)
-  "services/comms-svc/src/lib/audit.ts": 1,
-  "services/comms-svc/src/routes/inbox-stream.ts": 1,
-  "services/comms-svc/src/routes/messages.ts": 1,
   "services/data-governance-svc/src/routes/deletion-requests.ts": 3,
   "services/data-governance-svc/src/routes/dsar/index.ts": 6,
   "services/data-governance-svc/src/routes/privacy-execution.ts": 1,

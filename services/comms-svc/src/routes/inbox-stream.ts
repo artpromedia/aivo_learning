@@ -48,6 +48,7 @@ import {
   type ThreadAccess,
   type ThreadRef,
 } from "../lib/recipients.js";
+import { commsRouteLog } from "../lib/route-log.js";
 
 interface AuthedUser {
   sub: string;
@@ -80,7 +81,7 @@ async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<Au
   }
   const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER]);
   if (!activeRole.ok) {
-    req.log?.warn?.(
+    commsRouteLog.logger.warn(
       {
         event: ACTIVE_ROLE_SPOOFING_EVENT,
         userId: user.sub,
