@@ -44,6 +44,16 @@ function isErrorEntry(json) {
   return typeof status === "number" && status >= 500;
 }
 
+const FACT_FIELDS = [
+  "stage",
+  "sqlstate",
+  "constraint",
+  "table",
+  "err_message",
+  "ref",
+  "build_sha",
+];
+
 function renderEntry(json) {
   const time = json.time ?? json.timestamp ?? "";
   const when =
@@ -52,6 +62,13 @@ function renderEntry(json) {
   const status = json.res?.statusCode ? ` status=${json.res.statusCode}` : "";
   const head = `- ${when} [${json.level ?? "?"}] ${json.msg ?? ""}${req}${status}`;
   const lines = [clean(head)];
+  // Services that log a failure as flat fields instead of an `err` object
+  // (assessment-svc's baseline finalizer: stage + Postgres facts + support
+  // ref). An allowlist, so nothing else on the line is ever printed.
+  const facts = FACT_FIELDS.filter(
+    (k) => json[k] !== undefined && json[k] !== null && json[k] !== "",
+  ).map((k) => `${k}=${String(json[k]).slice(0, 300)}`);
+  if (facts.length > 0) lines.push(clean(`    ${facts.join(" ")}`));
   const err = json.err;
   if (err) {
     if (err.type || err.message) {
