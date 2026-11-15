@@ -23,6 +23,22 @@ const MAX_PRINTED = 80;
  */
 const FACT_KEYS = ["stage", "sqlstate", "constraint", "table", "ref", "build_sha", "session_id", "err_message"];
 
+const oneLine = (value, max) => String(value).replace(/\s+/g, " ").slice(0, max);
+
+/**
+ * A query error's message is the statement followed by "params:" and the bound
+ * values. The statement holds placeholders only, so it is printed; the values
+ * are a learner's data and never are. What a NOT NULL or type failure needs is
+ * which positions were empty, so only those positions are reported.
+ */
+function failedQueryFacts(message) {
+  const at = message.search(/\sparams:/);
+  if (!message.startsWith("Failed query:") || at === -1) return oneLine(message, 400);
+  const params = message.slice(at).replace(/^\sparams:/, "").trim().split(",");
+  const empty = params.flatMap((p, i) => (p.trim() === "" ? [i + 1] : []));
+  return `${oneLine(message.slice(0, at), 2500)} | params: ${params.length} bound, empty at positions [${empty.join(", ")}]`;
+}
+
 const maskEmails = (s) =>
   s.replace(
     /([A-Za-z0-9._%+-]{1,2})[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g,
@@ -62,8 +78,8 @@ function renderEntry(json) {
   const status = json.res?.statusCode ? ` status=${json.res.statusCode}` : "";
   const head = `- ${when} [${json.level ?? "?"}] ${json.msg ?? ""}${req}${status}`;
   const lines = [clean(head)];
-  const facts = FACT_KEYS.filter((k) => json[k] !== undefined && json[k] !== null).map(
-    (k) => `${k}=${String(json[k]).replace(/\s+/g, " ").slice(0, 400)}`,
+  const facts = FACT_KEYS.filter((k) => json[k] !== undefined && json[k] !== null).map((k) =>
+    k === "err_message" ? `err_message=${failedQueryFacts(String(json[k]))}` : `${k}=${oneLine(json[k], 400)}`,
   );
   if (facts.length > 0) lines.push(clean(`    ${facts.join(" ")}`));
   const err = json.err;
