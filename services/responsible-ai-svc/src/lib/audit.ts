@@ -11,6 +11,7 @@
  */
 import { internalSenderSecret, isDeployedEnvironment } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
+import { responsibleAiRouteLog } from "./route-log.js";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 1500);
@@ -68,7 +69,7 @@ export async function emitResponsibleAiAudit(input: EmitResponsibleAiAuditInput)
       signal: controller.signal,
     });
     if (!res.ok) {
-      input.request.log.warn(
+      responsibleAiRouteLog.logger.warn(
         {
           eventType: input.eventType,
           learnerId: input.learnerId,
@@ -78,11 +79,11 @@ export async function emitResponsibleAiAudit(input: EmitResponsibleAiAuditInput)
       );
     }
   } catch (err) {
-    input.request.log.warn(
+    responsibleAiRouteLog.logger.warn(
       {
         eventType: input.eventType,
         learnerId: input.learnerId,
-        err: (err as Error).message,
+        err,
       },
       "responsible-ai-svc audit emit failed",
     );
