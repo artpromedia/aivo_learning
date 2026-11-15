@@ -33,6 +33,7 @@ import { requireLearnerAccess } from "../lib/tenant.js";
 import { learnerMayNameClassGoal } from "../services/holiday-target.js";
 import { AUTHORITATIVE_CURRICULUM_SOURCES } from "../services/instructional-target.js";
 import { getLearnerMissionSchema } from "./schemas.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 /** Mission rungs (D2). Closed set; the client renders one card per rung. */
 export const MISSION_KINDS = ["continue", "homeworkFirst", "start", "chooseTutor"] as const;
@@ -518,8 +519,8 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
           shellOf(latest)?.tutorSlug ?? tutorKeyForSku(latest.tutorSku);
       }
     } catch (err) {
-      request.log.warn(
-        { event: "mission.session_read_failed", err: String(err) },
+      learningRouteLog.logger.warn(
+        { event: "mission.session_read_failed", err },
         "lesson-session read failed; mission resolves without a resume rung",
       );
       sources.resume = "unavailable";
@@ -547,8 +548,8 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         if (dueAt) dueCandidates.push({ dueAt, source: "teacher_assignment" });
       }
     } catch (err) {
-      request.log.warn(
-        { event: "mission.teacher_assignment_read_failed", err: String(err) },
+      learningRouteLog.logger.warn(
+        { event: "mission.teacher_assignment_read_failed", err },
         "teacher assignment read failed; mission resolves without that due source",
       );
       sources.teacherAssignments = "unavailable";
@@ -580,8 +581,8 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         if (dueAt) dueCandidates.push({ dueAt, source: "external_classwork" });
       }
     } catch (err) {
-      request.log.warn(
-        { event: "mission.classwork_read_failed", err: String(err) },
+      learningRouteLog.logger.warn(
+        { event: "mission.classwork_read_failed", err },
         "classwork read failed; mission resolves without that due source",
       );
       sources.classwork = "unavailable";
@@ -636,8 +637,8 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         };
       }
     } catch (err) {
-      request.log.warn(
-        { event: "mission.decision_read_failed", err: String(err) },
+      learningRouteLog.logger.warn(
+        { event: "mission.decision_read_failed", err },
         "adaptive decision read failed; mission resolves without a reason code",
       );
       sources.decision = "unavailable";

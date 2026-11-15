@@ -123,7 +123,7 @@ export async function attempt<T>(fn: () => Promise<T>, log?: { warn: (o: unknown
     if (what && faultsForTests?.includes(what)) throw new Error(`injected_fault:${what}`);
     return await fn();
   } catch (err) {
-    log?.warn({ event: "adult_oversight.read_failed", what, err: String(err) }, "oversight section read failed (reported as service_unavailable)");
+    log?.warn({ event: "adult_oversight.read_failed", what, err }, "oversight section read failed (reported as service_unavailable)");
     return FAILED;
   }
 }

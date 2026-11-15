@@ -34,6 +34,7 @@ import {
   lessonSessions,
 } from "@aivo/db";
 import { buildStagePlan } from "../services/stageplan-builder.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 type Db = ReturnType<typeof createDb>;
 
@@ -116,13 +117,13 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
   if (!process.env.FIXTURE_AUTH_TOKEN) {
     // ONE warning, nothing registered. Never log the token (there is none,
     // and no code path here ever prints it when there is one).
-    app.log.warn(
+    learningRouteLog.logger.warn(
       "LEARNING_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is unset — /api/__test__/* helper routes NOT registered.",
     );
     return;
   }
 
-  app.log.warn(
+  learningRouteLog.logger.warn(
     "LEARNING_TEST_MODE=1: registering /api/__test__/* helper routes (x-fixture-auth gated). NEVER enable in production.",
   );
 
@@ -214,7 +215,7 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
           detail: "learnerId and tenantId must reference existing learners/tenants rows.",
         });
       }
-      app.log.error({ err: err instanceof Error ? err.message : String(err) }, "lesson-session fixture failed");
+      learningRouteLog.logger.error({ err }, "lesson-session fixture failed");
       return reply.status(500).send({ error: "fixture seed failed" });
     }
   });
@@ -277,7 +278,7 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
         });
         return reply.status(200).send({ deletedSessions });
       } catch (err) {
-        app.log.error({ err: err instanceof Error ? err.message : String(err) }, "entry-check-reset fixture failed");
+        learningRouteLog.logger.error({ err }, "entry-check-reset fixture failed");
         return reply.status(500).send({ error: "fixture reset failed" });
       }
     },
@@ -340,7 +341,7 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
             detail: "learnerId and tenantId must reference existing learners/tenants rows.",
           });
         }
-        app.log.error({ err: err instanceof Error ? err.message : String(err) }, "brain-state fixture failed");
+        learningRouteLog.logger.error({ err }, "brain-state fixture failed");
         return reply.status(500).send({ error: "fixture seed failed" });
       }
     },
@@ -407,7 +408,7 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: Db): void {
             detail: "learnerId and tenantId must reference existing learners/tenants rows.",
           });
         }
-        app.log.error({ err: err instanceof Error ? err.message : String(err) }, "baseline-profile fixture failed");
+        learningRouteLog.logger.error({ err }, "baseline-profile fixture failed");
         return reply.status(500).send({ error: "fixture seed failed" });
       }
     },

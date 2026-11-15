@@ -786,7 +786,7 @@ export async function resolveLeveledTemplate(
     } catch (err) {
       recordLessonGenerationLatency(generationStartedAtMs);
       log.warn(
-        { event: "lesson_gen.ai_unreachable", cell: templateId(cell), err: String(err) },
+        { event: "lesson_gen.ai_unreachable", cell: templateId(cell), err },
         "ai-svc generation call failed",
       );
       recordLessonGenerationFailure("ai_unreachable");
@@ -886,7 +886,7 @@ export async function resolveLeveledTemplate(
     // Store/infra errors degrade to a typed failure, never a throw into the
     // lesson flow.
     log.warn(
-      { event: "lesson_gen.failed", cell: templateId(cell), err: String(err) },
+      { event: "lesson_gen.failed", cell: templateId(cell), err },
       "leveled-script generation failed",
     );
     recordLessonGenerationFailure("ai_unreachable");

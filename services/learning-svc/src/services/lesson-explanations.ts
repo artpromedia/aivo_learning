@@ -240,7 +240,7 @@ export async function ensureExpandedExplanation(db: any, args: EnsureExpandedArg
     try {
       review = await effectiveReviewStatus(db, "explanation_extension", authored.extensionId);
     } catch (err) {
-      args.log.warn({ event: "lesson_explanation.review_status_unreadable", err: String(err) }, "extension review status unreadable; treated as draft");
+      args.log.warn({ event: "lesson_explanation.review_status_unreadable", err }, "extension review status unreadable; treated as draft");
     }
     if (draftExplanationDecision(review, env).serve) {
       extension = {

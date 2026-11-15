@@ -421,6 +421,7 @@ import { resolveLanguageContext, type LanguageContext } from "../services/langua
 import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
 import { resolveAgenticForPrepare } from "../services/agentic-discovery.js";
 import { TUTOR_SUBJECTS } from "@aivo/aivo-intelligence-contracts";
+import { learningRouteLog, loggableLocaleTag } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -641,7 +642,7 @@ async function fetchAdaptationProfile(args: {
         if (data && data.renderProfile && data.difficultyBand) return data;
       }
     } catch (err) {
-      args.log.warn({ event: "lesson_shell.adaptation_degraded", err: String(err) }, "brain-svc adaptation unavailable; using deterministic fallback");
+      args.log.warn({ event: "lesson_shell.adaptation_degraded", err }, "brain-svc adaptation unavailable; using deterministic fallback");
     }
   }
   return deriveAdaptationProfile({
@@ -971,8 +972,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               });
               if (!a.allowed && a.denialReason !== "quota_exhausted") entitlement = "not_entitled";
             } catch (err) {
-              request.log.warn(
-                { event: "lesson_shell.readiness_entitlement_unreadable", tutorSlug: slug, err: String(err) },
+              learningRouteLog.logger.warn(
+                { event: "lesson_shell.readiness_entitlement_unreadable", tutorSlug: slug, err },
                 "entitlement unreadable for readiness projection; reported as entitled",
               );
             }
@@ -1694,7 +1695,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return {
           status: "ready" as const,
           sessionId: replaySession.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(replaySession.shell, request.log, "replay")), await servePolicyFor()), replaySession.shell.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(replaySession.shell, learningRouteLog.logger, "replay")), await servePolicyFor()), replaySession.shell.renderProfile),
           renderProfile: replaySession.shell.renderProfile,
           shellState: pickShellState(replaySession.shell.state),
           // The saved studio cursor is returned only while it still belongs
@@ -1716,7 +1717,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       };
     }
 
-    request.log.info({ event: "tutor_prepare_started", learnerId, tutorSlug, mode }, "lesson-shell prepare started");
+    learningRouteLog.logger.info({ event: "tutor_prepare_started", learnerId, tutorSlug, mode }, "lesson-shell prepare started");
 
     // ---- Instructional language (requirement 9 / D9) ------------------------
     // Resolved ONCE, before any gate can return, so EVERY prepare outcome
@@ -1729,7 +1730,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       learnerId,
       tenantId,
       clientLocale: body.locale ?? null,
-      log: request.log,
+      log: learningRouteLog.logger,
       subjects: lessonSubjectsFor(tutorSlug),
     });
     if (
@@ -1740,11 +1741,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // while their child is taught in another), so this is an observation,
       // not a problem. Logged because a large divergence usually means a
       // family's instructional axis was never set.
-      request.log.info(
+      learningRouteLog.logger.info(
         {
           event: "lesson_shell.locale_hint_diverges",
           learnerId,
-          clientLocale: languageState.clientLocale,
+          clientLocale: loggableLocaleTag(languageState.clientLocale),
           instructionalLocale: languageState.requestedLocale,
         },
         "client chrome locale differs from the learner's instructional locale (instruction wins)",
@@ -1771,7 +1772,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : status === "tutor_unavailable" ? "tutor_prepare_failed"
         : status === "content_variant_unavailable" ? "content_variant_unavailable"
         : "tutor_prepare_completed";
-      request.log.info({ event: canonical, status, learnerId, tutorSlug, mode }, "lesson-shell prepare resolved");
+      learningRouteLog.logger.info({ event: canonical, status, learnerId, tutorSlug, mode }, "lesson-shell prepare resolved");
       // B01: every prepare outcome carries asOf + a content etag so clients
       // can drop stale responses after a double tap or a slow retry.
       const asOf = new Date().toISOString();
@@ -1837,7 +1838,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         if (existing && existingShell) {
           return state("ready", {
             sessionId: existing.id,
-            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(existingShell, request.log, "reuse")), await servePolicyFor()), existingShell.renderProfile),
+            lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(existingShell, learningRouteLog.logger, "reuse")), await servePolicyFor()), existingShell.renderProfile),
             renderProfile: existingShell.renderProfile,
             shellState: pickShellState(existingShell.state),
             ...teachingWireForStored(existingShell),
@@ -1906,7 +1907,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (baselineGate.markerWrite) {
       const marker = baselineGate.markerWrite;
       const logMarker = () =>
-        request.log.info(
+        learningRouteLog.logger.info(
           { event: "lesson_shell.placement_deferral", learnerId, status: marker.status, bankVersion: marker.bank?.version ?? null },
           "placement deferral marker written",
         );
@@ -1919,8 +1920,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         try {
           if (await writePlacementDeferralMarker(db, learnerId, marker)) logMarker();
         } catch (err) {
-          request.log.warn(
-            { event: "lesson_shell.placement_deferral_write_failed", learnerId, status: marker.status, err: String(err) },
+          learningRouteLog.logger.warn(
+            { event: "lesson_shell.placement_deferral_write_failed", learnerId, status: marker.status, err },
             "placement deferral marker transition not written (retried on the next prepare)",
           );
         }
@@ -1964,7 +1965,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // only case that plans without an approved revision.
     const profileLookup = await lookupGoverningProfile(db, { tenantId, learnerId });
     if (profileLookup.status === "temporarily_unavailable") {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "lesson_shell.profile_temporarily_unavailable", learnerId, tutorSlug, mode, err: profileLookup.error },
         "governing profile read failed after retry; returning a recoverable preparing state (no lesson served without its accommodations)",
       );
@@ -1977,7 +1978,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       });
     }
     if (profileLookup.status === "authority_withdrawn") {
-      request.log.info(
+      learningRouteLog.logger.info(
         { event: "lesson_shell.profile_authority_withdrawn", learnerId, tutorSlug, reason: profileLookup.reason },
         "governing profile authority withdrawn; no new adaptive processing",
       );
@@ -1997,7 +1998,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     const adultAttestations = attestationsFor(body.supportAttestations, (request as any).auth?.role);
     // The learner's own stored accessibility preferences (learner-selected
     // supports + the described-narration variant; best-effort).
-    const accessibilityPrefs = await readLearnerAccessibilityPrefs(db, learnerId, request.log);
+    const accessibilityPrefs = await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger);
     const brainAccommodations = ((normalizeRow(brainRow) as any).active_accommodations as string[] | undefined) ?? [];
     // D-C: the governing profile's planning inputs (accessProfile,
     // cognitiveProfile, brain + required accommodations, and the early
@@ -2099,7 +2100,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       tenantId,
     });
     if (languageContext.fallbackApplied && languageContext.requestedInstructionLanguage) {
-      request.log.info(
+      learningRouteLog.logger.info(
         {
           event: "lesson_shell.instruction_language_fallback",
           learnerId,
@@ -2214,7 +2215,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           })
         : null;
       if (row && resumed && resumed.supportLedger) {
-        await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: row.id, tutorSlug, boundary: "resume", ledger: resumed.supportLedger, log: request.log });
+        await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: row.id, tutorSlug, boundary: "resume", ledger: resumed.supportLedger, log: learningRouteLog.logger });
         await logShellEvent(db, {
           sessionId: row.id, tenantId, learnerId, tutorSlug,
           eventType: resumed.supportChanged ? "profile_reconciled" : "support_readiness_evaluated",
@@ -2261,7 +2262,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               resumedExplainer = { ...resumedExplainer, ...(await renderInfoFor(db, { lessonSessionId: row.id, assetId: resumedExplainer.explainerId, tenantId, request: false })) };
             }
           } catch (err) {
-            request.log.warn({ event: "lesson_explainer.resume_fetch_failed", err: String(err) }, "explainer fetch failed on resume (non-fatal)");
+            learningRouteLog.logger.warn({ event: "lesson_explainer.resume_fetch_failed", err }, "explainer fetch failed on resume (non-fatal)");
           }
         }
         const resumedContentVersion = servedContentVersion(resumed.lesson.steps as unknown[]);
@@ -2270,7 +2271,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         return state(servedStatus, {
           ...(placementDeferral ? { placementDeferral: placementDeferralWire(placementDeferral) } : {}),
           sessionId: row.id,
-          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(resumed, request.log, "resume")), await servePolicyFor()), resumed.renderProfile),
+          lesson: projectLessonForClient(withholdWholeLearnerSteps(await hydrate(storedLessonFor(resumed, learningRouteLog.logger, "resume")), await servePolicyFor()), resumed.renderProfile),
           stepIndex: resumed.state.stepIndex,
           renderProfile: resumed.renderProfile,
           shellState: pickShellState(resumed.state),
@@ -2303,7 +2304,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // that the requested session was not resumed.
       const reason = await resumeMissReason(db, { sessionId: body.resumeSessionId, learnerId, tutorSku, mode });
       resumeMiss = { requestedSessionId: body.resumeSessionId, reason };
-      request.log.info(
+      learningRouteLog.logger.info(
         { event: "lesson_shell.resume_target_missing", learnerId, tutorSlug, resumeSessionId: body.resumeSessionId, reason },
         "requested resume session is not resumable",
       );
@@ -2348,7 +2349,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         : null,
       gradeLevel,
-      log: request.log,
+      log: learningRouteLog.logger,
     });
     // B3/P06: an approved REQUIRED accommodation reaches the renderer even
     // when the brain-derived render profile lacks it, before composition
@@ -2644,7 +2645,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               if (!prerequisiteEvidence.has(id) || prerequisiteEvidence.get(id) === "unknown") prerequisiteEvidence.set(id, st);
             }
           } catch (err) {
-            request.log.warn({ event: "lesson_shell.entry_check_evidence_read_failed", err: String(err) }, "entry-check evidence unreadable; those prerequisites stay unknown (never assumed met)");
+            learningRouteLog.logger.warn({ event: "lesson_shell.entry_check_evidence_read_failed", err }, "entry-check evidence unreadable; those prerequisites stay unknown (never assumed met)");
           }
         }
         // BD-3 item 4: per-graph-skill BASELINE evidence fills in where the
@@ -2664,8 +2665,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }
           }
         } catch (err) {
-          request.log.warn(
-            { event: "lesson_shell.baseline_skill_evidence_read_failed", err: String(err) },
+          learningRouteLog.logger.warn(
+            { event: "lesson_shell.baseline_skill_evidence_read_failed", err },
             "baseline skill evidence unreadable; those skills stay unknown (never assumed met)",
           );
         }
@@ -2761,7 +2762,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             priorFrontier = prior.row;
             if (prior.prior) adaptivePlan = planAdaptiveLesson({ ...planInput, priorWalk: prior.prior }) ?? adaptivePlan;
           } catch (err) {
-            request.log.warn({ event: "lesson_shell.prior_frontier_read_failed", err: String(err) }, "persisted prerequisite frontier unreadable; this walk cannot see spent budgets (the write will report a conflict, never overwrite)");
+            learningRouteLog.logger.warn({ event: "lesson_shell.prior_frontier_read_failed", err }, "persisted prerequisite frontier unreadable; this walk cannot see spent budgets (the write will report a conflict, never overwrite)");
           }
         }
       } else {
@@ -3094,17 +3095,18 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             access_plan: adaptivePlan.accessPlan,
           },
         };
-        const certifiedOpen = await resolveCertifiedTemplate(db, openCell, request.log);
+        const certifiedOpen = await resolveCertifiedTemplate(db, openCell, learningRouteLog.logger);
         const generatedOpen = certifiedOpen
           ? null
-          : await resolveLeveledTemplate(dbScriptStore(db), openCell, request.log);
+          : await resolveLeveledTemplate(dbScriptStore(db), openCell, learningRouteLog.logger);
         if (!certifiedOpen && (!generatedOpen || generatedOpen.outcome !== "generated")) {
           // No authored fallback exists for a topic outside the graphs — the
           // honest answer is a typed, retryable unavailability.
           const reason =
             generatedOpen && generatedOpen.outcome === "failed" ? generatedOpen.reason : "flag_off";
-          request.log.warn(
-            { event: "open_topic_unavailable", learnerId, tutorSlug, slug, reason },
+          learningRouteLog.logger.warn(
+            // Never the slug: it is the learner's typed topic, lowercased.
+            { event: "open_topic_unavailable", learnerId, tutorSlug, reason },
             "open-topic lesson could not be generated",
           );
           return reply.code(503).send({
@@ -3263,7 +3265,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             enabled: true,
           }).catch(() => null);
           if (wouldBind?.bound) {
-            request.log.info(
+            learningRouteLog.logger.info(
               { event: "lesson_shell.studio_practice_yielded_to_task_support", learnerId, tutorSlug, practiceTemplateId: selection.template.id, templateId: authoredPick.template.id, itemKey: wouldBind.bound.itemKey },
               "studio practice not served: the authored lesson carries an approved task-support item",
             );
@@ -3275,7 +3277,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // B3: a refused concept request keeps ITS typed refusal — the grade
         // guard below must never relabel "no content teaches this concept".
         if (conceptTarget) {
-          request.log.warn(
+          learningRouteLog.logger.warn(
             { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId },
             "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
           );
@@ -3340,10 +3342,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // it, and the skill's own evidence, through the one helper.
               currentMastery: generationCurrentMastery({ adaptation, skillEvidence: servedSkillEvidence, skillId: nextSkill.skillId }),
             } as const;
-            const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, request.log);
+            const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, learningRouteLog.logger);
             const generatedEmpty = certifiedEmpty
               ? null
-              : await resolveLeveledTemplate(dbScriptStore(db), emptyCell, request.log);
+              : await resolveLeveledTemplate(dbScriptStore(db), emptyCell, learningRouteLog.logger);
             const resolved =
               certifiedEmpty ??
               (generatedEmpty && generatedEmpty.outcome === "generated" ? generatedEmpty : null);
@@ -3379,7 +3381,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 contentGeneratedAt: resolved.generatedAt,
                 contentHash: resolved.contentHash,
               };
-              request.log.info(
+              learningRouteLog.logger.info(
                 {
                   event: "lesson_shell.empty_cell_generated_serve",
                   learnerId,
@@ -3398,7 +3400,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 generatedEmpty && generatedEmpty.outcome === "failed"
                   ? generatedEmpty.reason
                   : "generation_unavailable";
-              request.log.warn(
+              learningRouteLog.logger.warn(
                 { event: "lesson_shell.empty_cell_generation_refused", learnerId, tutorSlug, skillCode: adaptivePlan.skill.skillId, reasonCode },
                 "empty authored cell: certified/generated resolution refused (typed generation_refused)",
               );
@@ -3438,7 +3440,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           },
         });
         if (selection) {
-          request.log.info(
+          learningRouteLog.logger.info(
             { event: "lesson_shell.studio_practice_empty_grade_serve", learnerId, tutorSlug, templateId: selection.template.id, objectiveBinding: selection.context.objectiveBinding },
             "no authored lesson in the learner's grade range; served a studio practice lesson (unscored)",
           );
@@ -3556,13 +3558,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const certified =
           scriptMode === "llm_preferred" && authoredBound
             ? null
-            : await resolveCertifiedTemplate(db, generationCell, request.log);
+            : await resolveCertifiedTemplate(db, generationCell, learningRouteLog.logger);
         const generated =
           (scriptMode === "llm_preferred" && authoredBound) || certified
             ? null
-            : await resolveLeveledTemplate(dbScriptStore(db), generationCell, request.log);
+            : await resolveLeveledTemplate(dbScriptStore(db), generationCell, learningRouteLog.logger);
         if (scriptMode === "llm_preferred" && authoredBound) {
-          request.log.info(
+          learningRouteLog.logger.info(
             {
               event: "lesson_gen.skipped_bound_authored",
               learnerId,
@@ -3620,7 +3622,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // llm_required is a promise: no generated script, no lesson —
           // an honest, retryable "preparing" state instead of a silent
           // authored substitution. No session row is created.
-          request.log.warn(
+          learningRouteLog.logger.warn(
             {
               event: "lesson_generation_unavailable",
               learnerId,
@@ -3648,7 +3650,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             fallbackReason: generated.reason,
           };
           recordAuthoredFallback(generated.reason);
-          request.log.info(
+          learningRouteLog.logger.info(
             {
               event: "fallback_lesson_used",
               learnerId,
@@ -3696,7 +3698,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                 actualReadability: certified.row.actualReadability ?? null,
               };
               provenance = { ...provenance, contentSource: "authored_variant" };
-              request.log.info(
+              learningRouteLog.logger.info(
                 {
                   event: "authored_variant_served",
                   learnerId,
@@ -3714,8 +3716,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               try {
                 measured = fleschKincaidGrade(extractProseFromLesson(template.lesson));
               } catch (err) {
-                request.log.warn(
-                  { event: "lesson_shell.readability_failed", err: String(err) },
+                learningRouteLog.logger.warn(
+                  { event: "lesson_shell.readability_failed", err },
                   "default-template readability unmeasurable; serving with null readability",
                 );
               }
@@ -3739,8 +3741,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                     })
                   ).id;
                 } catch (err) {
-                  request.log.warn(
-                    { event: "lesson_shell.variant_request_queue_failed", err: String(err) },
+                  learningRouteLog.logger.warn(
+                    { event: "lesson_shell.variant_request_queue_failed", err },
                     "content-variant request enqueue failed (refusal still returned)",
                   );
                 }
@@ -3749,7 +3751,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   createHash("sha256").update(JSON.stringify(variantKey)).digest("hex")
                 ).slice(0, 8)}`;
                 recordContentVariantRefusal(tutorSlug);
-                request.log.warn(
+                learningRouteLog.logger.warn(
                   {
                     event: "content_variant_unavailable",
                     learnerId,
@@ -3775,8 +3777,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               }
             }
           } catch (err) {
-            request.log.warn(
-              { event: "lesson_shell.variant_gate_failed", err: String(err) },
+            learningRouteLog.logger.warn(
+              { event: "lesson_shell.variant_gate_failed", err },
               "certified-variant gate errored; serving authored default (gate failures never block)",
             );
           }
@@ -3806,7 +3808,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           learnerId,
           tutorSlug,
           enrolledGrade: adaptation.gradeLevel ?? null,
-          log: request.log,
+          log: learningRouteLog.logger,
         });
         if (realized) {
           template = realized.template;
@@ -3845,7 +3847,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // only (no keys, no learner text). Logged for the delivery evidence
       // and persisted with the serve so coverage is read from what was
       // actually composed, not inferred from registry sizes.
-      request.log.info(
+      learningRouteLog.logger.info(
         {
           event: "lesson_shell.teaching_attachment",
           learnerId,
@@ -3869,7 +3871,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // only of a successful generation.
       provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { languageContext }) };
     } catch (err) {
-      request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
+      learningRouteLog.logger.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err }, "lesson composition failed");
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });
     }
 
@@ -3894,8 +3896,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     try {
       servedReadability = fleschKincaidGrade(extractProseFromLesson(composed.lesson));
     } catch (err) {
-      request.log.warn(
-        { event: "lesson_shell.readability_failed", err: String(err) },
+      learningRouteLog.logger.warn(
+        { event: "lesson_shell.readability_failed", err },
         "served-lesson readability measurement failed (persisting null)",
       );
     }
@@ -3928,11 +3930,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       adultAttestations,
     });
     if (supportReadiness.status === "blocked_recoverable") {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "lesson_shell.required_support_unavailable", learnerId, tutorSlug, reasonCodes: supportReadiness.reasonCodes, blocked: supportReadiness.supports.filter((x) => x.level === "required" && x.state === "unavailable").map((x) => x.key) },
         "a required support cannot be delivered by this task/client; recoverable refusal (no session created)",
       );
-      await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: request.log });
+      await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: null, tutorSlug, boundary: "prepare", ledger: supportLedger, log: learningRouteLog.logger });
       return state("support_unavailable", {
         supports: projectSupportsForClient(supportLedger),
         profileStatus: governedLookup.status,
@@ -3977,7 +3979,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         decideServingQualification(
           boundContract,
           conformance,
-          instructionContractEnforcementConfig(process.env, (msg) => request.log.warn({ event: "lesson_shell.enforcement_config_invalid" }, msg)),
+          instructionContractEnforcementConfig(process.env, (msg) => learningRouteLog.logger.warn({ event: "lesson_shell.enforcement_config_invalid" }, msg)),
         );
       contractConformance = conformanceOf(persistedReadability);
       servingQualification = qualificationOf(contractConformance);
@@ -4016,7 +4018,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             measure: (lesson) => fleschKincaidGrade(extractProseFromLesson(lesson)),
           });
           if (decision.withheld) {
-            request.log.info(
+            learningRouteLog.logger.info(
               {
                 event: "lesson_shell.teaching_reading_demand_withheld",
                 learnerId,
@@ -4043,7 +4045,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         } catch (err) {
           // The guard can only ever help: on any failure the refusal stands.
-          request.log.warn({ event: "lesson_shell.teaching_reading_demand_failed", learnerId, tutorSlug, err: String(err) }, "studio reading-demand guard failed; the refusal stands");
+          learningRouteLog.logger.warn({ event: "lesson_shell.teaching_reading_demand_failed", learnerId, tutorSlug, err }, "studio reading-demand guard failed; the refusal stands");
         }
       }
       provenance = {
@@ -4063,7 +4065,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       };
       const failed = contractConformance.checks.filter((c) => c.verdict === "fail").map((c) => c.check);
       const unresolved = contractConformance.checks.filter((c) => c.verdict === "unresolved").map((c) => c.check);
-      request.log.info(
+      learningRouteLog.logger.info(
         {
           event: "lesson_shell.contract_conformance",
           learnerId,
@@ -4084,7 +4086,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         "served content checked against the lesson instruction contract",
       );
       if (servingQualification.refuse) {
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "lesson_shell.contract_conformance_refused", learnerId, tutorSlug, contractDigest: instructionContract.digest, failed, blockingChecks: servingQualification.blockingChecks, enforcementReason: servingQualification.enforcementReason },
           "served content fails the instruction contract under an enforcing policy; refusing (no session created)",
         );
@@ -4106,7 +4108,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (conceptTarget) {
         const conceptRef = { id: conceptTarget.skill.id, title: conceptTarget.skill.title, gradeBand: conceptTarget.skill.gradeBand, standardCode: conceptTarget.skill.standardCode };
         if (!skillCodeMatchesSkill(effectiveSkillCode, conceptRef)) {
-          request.log.warn(
+          learningRouteLog.logger.warn(
             { event: "lesson_shell.concept_content_unavailable", learnerId, tutorSlug, conceptId: conceptTarget.conceptId, servedSkillCode: effectiveSkillCode, contentSource: provenance.contentSource },
             "no content teaches the requested concept; refusing instead of serving an unrelated lesson",
           );
@@ -4243,7 +4245,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           boundItemAnswers = heldAnswers;
         }
         if (fixedTeachingShowsKey) {
-          request.log.info(
+          learningRouteLog.logger.info(
             { event: "task_support.binding_withheld", learnerId, tutorSlug, reason: "authored_teaching_shows_item_answer", itemKey: binding.bound?.itemKey ?? null },
             "task-support item not bound: the lesson's authored teaching shows its answer",
           );
@@ -4254,12 +4256,12 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             }),
           };
         }
-        request.log.info(
+        learningRouteLog.logger.info(
           { event: "task_support.binding", learnerId, tutorSlug, skillCode: composed.lesson.skillCode, reason: fixedTeachingShowsKey ? "withheld_answer_collision" : binding.reason, itemKey: fixedTeachingShowsKey ? null : binding.bound?.itemKey ?? null },
           "task-support binding decision",
         );
       } catch (err) {
-        request.log.warn({ event: "task_support.binding_failed", learnerId, tutorSlug, err: String(err) }, "task-support binding failed; lesson served as composed");
+        learningRouteLog.logger.warn({ event: "task_support.binding_failed", learnerId, tutorSlug, err }, "task-support binding failed; lesson served as composed");
       }
     }
     // task-support@v1 cross-subject task understanding: anchor the relation
@@ -4303,7 +4305,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               : null;
           const addedAnswers = lateScoredAnswers(composed.lesson, applied.lesson);
           if (teachingShowsAnswer(applied.lesson, addedAnswers, { excludeSegmentStepId: autoStudioStepId })) {
-            request.log.info(
+            learningRouteLog.logger.info(
               { event: "lesson_shell.cross_domain_plan_withheld", learnerId, tutorSlug, reason: "authored_teaching_shows_added_answer" },
               "cross-domain plan not applied: the lesson's authored teaching shows an added step's answer",
             );
@@ -4314,7 +4316,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         }
       } catch (err) {
-        request.log.warn({ event: "lesson_shell.cross_domain_plan_failed", err: String(err) }, "cross-domain plan failed; serving the target lesson unchanged");
+        learningRouteLog.logger.warn({ event: "lesson_shell.cross_domain_plan_failed", err }, "cross-domain plan failed; serving the target lesson unchanged");
       }
     }
 
@@ -4339,7 +4341,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         });
         if (recheck.changed) {
           composed = { ...composed, lesson: recheck.lesson, teachingAttachment: recheck.outcome };
-          request.log.info(
+          learningRouteLog.logger.info(
             {
               event: "lesson_shell.teaching_isolation_recheck",
               learnerId,
@@ -4373,8 +4375,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             : composed.lesson,
           teachingAttachment: composedAttachment.path === "segment" && composedAttachment.modelSource !== "authored" ? withheld : composedAttachment,
         };
-        request.log.warn(
-          { event: "lesson_shell.teaching_isolation_recheck_failed", learnerId, tutorSlug, err: String(err) },
+        learningRouteLog.logger.warn(
+          { event: "lesson_shell.teaching_isolation_recheck_failed", learnerId, tutorSlug, err },
           "final answer-isolation re-check failed; the automatically attached studio is withheld",
         );
         provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { teachingAttachment: composed.teachingAttachment }) };
@@ -4700,7 +4702,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           ],
         });
       } catch (err) {
-        request.log.warn({ event: "lesson_shell.plan_persist_failed", err: String(err) }, "adaptive plan persistence failed (non-fatal)");
+        learningRouteLog.logger.warn({ event: "lesson_shell.plan_persist_failed", err }, "adaptive plan persistence failed (non-fatal)");
       }
       // A05/B3: persist the walk's frontier + spent budgets for the next
       // session (optimistic lock on the version read before planning; a
@@ -4717,13 +4719,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             prior: priorFrontier,
           });
           if (frontierWrite.conflict) {
-            request.log.info(
+            learningRouteLog.logger.info(
               { event: "lesson_shell.frontier_write_conflict", learnerId, targetSkillId: adaptivePlan.prerequisiteWalk.targetSkillId },
               "prerequisite frontier changed concurrently; the newer frontier stands (not overwritten)",
             );
           }
         } catch (err) {
-          request.log.warn({ event: "lesson_shell.frontier_persist_failed", err: String(err) }, "prerequisite frontier persistence failed (non-fatal; next session re-walks)");
+          learningRouteLog.logger.warn({ event: "lesson_shell.frontier_persist_failed", err }, "prerequisite frontier persistence failed (non-fatal; next session re-walks)");
         }
       }
     }
@@ -4756,7 +4758,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         };
         void reservation;
       } catch (err) {
-        request.log.warn({ event: "lesson_shell.reserve_failed", err: String(err) }, "usage reservation failed (session continues unmetered this once)");
+        learningRouteLog.logger.warn({ event: "lesson_shell.reserve_failed", err }, "usage reservation failed (session continues unmetered this once)");
       }
     }
 
@@ -4778,7 +4780,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // `unhashed:<templateId>` sentinel could bind one composed variant's
         // storyboard to every future variant of the template.
         if (!contentHash) {
-          request.log.warn(
+          learningRouteLog.logger.warn(
             { event: "lesson_explainer.no_content_hash", templateId: composed.templateId },
             "lesson served without a content hash; explainer skipped (exact binding required)",
           );
@@ -4799,7 +4801,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             locale: servedContentLocale,
             tutor: { slug: identity.slug as never, name: identity.name, emoji: identity.emoji },
             accessibility: { audioDescriptionPreferred },
-            log: request.log,
+            log: learningRouteLog.logger,
           });
           // Video mode: request the shared render (async; the lesson never
           // waits) and report its honest state beside the storyboard.
@@ -4808,7 +4810,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           }
         }
       } catch (err) {
-        request.log.warn({ event: "lesson_explainer.ensure_failed", err: String(err) }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
+        learningRouteLog.logger.warn({ event: "lesson_explainer.ensure_failed", err }, "explainer ensure failed (non-fatal; lesson serves without a preview)");
       }
     }
 
@@ -4827,10 +4829,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       supportLedger = { ...supportLedger, readiness: supportReadiness };
       sessionData.lessonShell.supportLedger = supportLedger;
       await saveShell(db, session.id, { sessionData: session.sessionData }, sessionData.lessonShell).catch((err: unknown) =>
-        request.log.warn({ event: "lesson_shell.support_ledger_update_failed", err: String(err) }, "support ledger re-evaluation not persisted"),
+        learningRouteLog.logger.warn({ event: "lesson_shell.support_ledger_update_failed", err }, "support ledger re-evaluation not persisted"),
       );
     }
-    await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: session.id, tutorSlug, boundary: "prepare", ledger: supportLedger, log: request.log });
+    await recordSupportDecision(db, { tenantId, learnerId, lessonSessionId: session.id, tutorSlug, boundary: "prepare", ledger: supportLedger, log: learningRouteLog.logger });
     await logShellEvent(db, {
       sessionId: session.id, tenantId, learnerId, tutorSlug,
       eventType: "support_readiness_evaluated",
@@ -4852,7 +4854,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       contentVersion: servedContentVersion(composed.lesson.steps as unknown[]),
     }))[0] ?? null;
     if (shellServingQuarantine) {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "lesson_shell.content_quarantined_refused", sessionId: session.id, incidentId: shellServingQuarantine.incidentId },
         "composed lesson content version is under active quarantine; refusing to serve",
       );
@@ -5188,7 +5190,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         const servePolicy = await wholeLearnerServePolicy(tx, { tenantId: scope.tenantId, learnerId: scope.learnerId });
         const withheld = wholeLearnerStepGate(step, servePolicy);
         if (withheld) {
-          request.log.info(
+          learningRouteLog.logger.info(
             { event: "whole_learner.task_withheld", sessionId, stepId: step.id, schema: step.domainTask?.schema ?? null, reason: withheld.reason, policySource: servePolicy.source },
             "whole-learner task withheld at answer time: recorded neutrally, never scored",
           );
@@ -5243,7 +5245,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             idempotencyKey: wholeLearnerSafetyIdempotencyKey(sessionId, step.id, attemptKey),
           });
           await answerFaultPoint("after_safety_escalation");
-          request.log.warn(
+          learningRouteLog.logger.warn(
             {
               event: "whole_learner.safety_route",
               sessionId,
@@ -5563,7 +5565,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               // B10: the speak step's own validity (computed with the verdict).
               : speechValidity;
         if (taskAttempt) {
-          request.log.info(
+          learningRouteLog.logger.info(
             {
               event: "task_support.attempt",
               sessionId,
@@ -5603,7 +5605,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // The attempt-key namespace was pre-empted (a `<key>:verdict|…` slot
         // already holds a different event): nothing was saved, and no retry
         // of THIS key can ever land — a client defect, never a retryable 500.
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "lesson_shell.attempt_key_collision", sessionId, stepId: body.stepId, attemptKey, slot: err.requested.clientEventId },
           "lesson-shell attempt key collides with an existing event row; client must mint a fresh key",
         );
@@ -5612,8 +5614,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // The commit failed: nothing was saved (state, attempt, receipt all
       // rolled back). Say so, and name the attempt key the client must
       // resend — never a verdict for work that was not recorded.
-      request.log.error(
-        { event: "lesson_shell.answer_not_saved", sessionId, stepId: body.stepId, attemptKey, err: String(err) },
+      learningRouteLog.logger.error(
+        { event: "lesson_shell.answer_not_saved", sessionId, stepId: body.stepId, attemptKey, err },
         "lesson-shell answer commit failed; client retries with the same attempt key",
       );
       return reply.code(500).send({ error: ANSWER_NOT_SAVED, retryable: true, attemptKey, stepId: body.stepId });
@@ -6055,7 +6057,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // A concurrent request took this request id or plan version first.
         return reply.code(409).send({ error: "plan_version_conflict", code: "plan_version_conflict", retryable: true });
       }
-      request.log.error({ event: "lesson_shell.adapt_failed", sessionId, err: String(err) }, "adaptive action commit failed; nothing was saved");
+      learningRouteLog.logger.error({ event: "lesson_shell.adapt_failed", sessionId, err }, "adaptive action commit failed; nothing was saved");
       return reply.code(500).send({ error: "adapt_not_saved", retryable: true, requestId });
     }
     if (outcome.kind === "reply") return reply.code(outcome.status as 200 | 409).send(outcome.body);
@@ -6168,7 +6170,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       if (err instanceof ShellEventCollision) {
         return reply.code(409).send({ error: ANSWER_KEY_COLLISION, retryable: false, requestId: body.requestId });
       }
-      request.log.error({ event: "task_support.serve_failed", sessionId, err: String(err) }, "task-support serve failed; nothing was recorded");
+      learningRouteLog.logger.error({ event: "task_support.serve_failed", sessionId, err }, "task-support serve failed; nothing was recorded");
       return reply.code(500).send({ error: "task_support_not_saved", retryable: true, requestId: body.requestId });
     }
     return reply.code(out.status).send(out.body);
@@ -6375,7 +6377,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       return { explainer };
     } catch (err) {
-      request.log.warn({ event: "lesson_explainer.fetch_failed", err: String(err) }, "explainer fetch failed (non-fatal)");
+      learningRouteLog.logger.warn({ event: "lesson_explainer.fetch_failed", err }, "explainer fetch failed (non-fatal)");
       return { explainer: null };
     }
   });
@@ -6416,7 +6418,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     // The quick preview's own assignment first; then an expanded / recap /
     // reteach explanation bound to this session (its own ledger).
     const result =
-      (await recordExplainerEvent(db, { ...eventArgs, log: request.log })) ??
+      (await recordExplainerEvent(db, { ...eventArgs, log: learningRouteLog.logger })) ??
       (await recordExpandedExplanationEvent(db, eventArgs));
     if (!result) {
       // No assignment, or the event references an asset not assigned to
@@ -6548,7 +6550,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         }
       }
     } catch (err) {
-      request.log.warn({ event: "lesson_shell.agent_provenance_fold_failed", err: String(err) }, "agent provenance fold failed (non-fatal; fields stay absent)");
+      learningRouteLog.logger.warn({ event: "lesson_shell.agent_provenance_fold_failed", err }, "agent provenance fold failed (non-fatal; fields stay absent)");
     }
 
     // Explainer context for adults (ADR 0017, design §23): attached iff the
@@ -6562,7 +6564,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         summary.explainerSupports = explainerRollup.explainerSupports;
       }
     } catch (err) {
-      request.log.warn({ event: "lesson_explainer.rollup_failed", err: String(err) }, "explainer summary rollup failed (non-fatal)");
+      learningRouteLog.logger.warn({ event: "lesson_explainer.rollup_failed", err }, "explainer summary rollup failed (non-fatal)");
     }
 
     const durationSeconds = Math.max(60, Math.round(state.activeMs / 1000));
@@ -6576,7 +6578,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ? (await activeQuarantinesFor(db, { contentVersion: servedContentVersion(shellData.lesson.steps as unknown[]) }))[0] ?? null
         : null;
     if (completionQuarantine) {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "lesson_shell.completion_content_quarantined", sessionId, incidentId: completionQuarantine.incidentId },
         "completion carries evidence against quarantined content; saved as work, not scored",
       );
@@ -6594,7 +6596,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           expectedLearnerId: row.learnerId,
         });
       } catch (err) {
-        request.log.warn({ event: "lesson_shell.usage_complete_failed", err: String(err) }, "usage reconcile failed (sweeper will catch up)");
+        learningRouteLog.logger.warn({ event: "lesson_shell.usage_complete_failed", err }, "usage reconcile failed (sweeper will catch up)");
       }
 
       // ---- Pure derivations + read-only queries, kept OUTSIDE the
@@ -6965,7 +6967,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           independent.length > 0 && !completionQuarantine && !evidenceKeying.practiceOnly;
         if (eligibleForSubjectMastery) {
           at("brain_fold");
-          const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
+          const fold = await proposeSessionMasteryToBrainState(tx, learningRouteLog.logger, {
             tenantId: row.tenantId,
             learnerId: row.learnerId,
             sessionId,
@@ -6976,7 +6978,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           });
           subjectAfter = fold?.subjectAfter ?? null;
           subjectBefore = fold?.subjectBefore ?? null;
-          request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
+          learningRouteLog.logger.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         }
         // Studio/homework practice is never mastery evidence: a practice-only
         // session records nothing here.
@@ -7037,9 +7039,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // recorded (summary, milestone, session row) but moves no mastery.
         // Studio/homework practice never moves it either.
         if (!completionQuarantine && !evidenceKeying.practiceOnly && independent.length > 0 && Object.keys(masteryUpdates).length > 0) {
-          await writeMasteryToWebStore(tx, request.log, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
+          await writeMasteryToWebStore(tx, learningRouteLog.logger, { tenantId: row.tenantId, learnerId: row.learnerId, updates: masteryUpdates });
         }
-        request.log.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates), independentEvidence: independent.length, practiceOnly: evidenceKeying.practiceOnly }, "mastery/progress persisted from lesson session");
+        learningRouteLog.logger.info({ event: "progress_updated", learnerId: row.learnerId, sessionId, skills: Object.keys(masteryUpdates), independentEvidence: independent.length, practiceOnly: evidenceKeying.practiceOnly }, "mastery/progress persisted from lesson session");
 
         // Durable evidence hops (ADR 0011): both emitters enqueue
         // transactional-outbox rows in THIS tx — the drain worker delivers
@@ -7133,7 +7135,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             binding: prekBinding,
             observations: prekObservations,
           });
-          request.log.info(
+          learningRouteLog.logger.info(
             { event: "lesson_shell.prek_probe_observations_enqueued", sessionId, contentPackId: prekBinding.contentPackId, skills: prekEnqueue.skillIds, observations: prekEnqueue.observations, enqueued: prekEnqueue.enqueued },
             "PreK probe observations proposed to assessment-svc",
           );
@@ -7151,7 +7153,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             proposedNext: proposedScaffoldLevels ?? undefined,
             observedAt: now,
           });
-          request.log.info(
+          learningRouteLog.logger.info(
             { event: "lesson_shell.scaffold_command_enqueued", sessionId, commandKey: scaffoldCommand.idempotencyKey, enqueued: scaffoldCommand.enqueued, proposedChanges: scaffoldChanges.length },
             "scaffold evidence proposed to brain-svc",
           );
@@ -7293,7 +7295,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               learnerRow?.gradeLevel ?? null,
           });
           if (probeBand) {
-            await applyPlacementProbeResult(tx, request.log, {
+            await applyPlacementProbeResult(tx, learningRouteLog.logger, {
               learnerId: row.learnerId,
               subjectKey: shellData.placementProbe.subjectKey,
               band: probeBand,
@@ -7306,7 +7308,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         // claim, so a retry after an abort lands them exactly once instead
         // of never.
         at("engagement");
-        await recordLessonEngagement(tx, request.log, { learnerId: row.learnerId, subject: row.subject, sessionId });
+        await recordLessonEngagement(tx, learningRouteLog.logger, { learnerId: row.learnerId, subject: row.subject, sessionId });
 
         // BX04: the ONE reward event — engagement-svc computes the XP from
         // its server policy and server-graded evidence (idempotent per
@@ -7370,7 +7372,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             },
           })
           .onConflictDoNothing();
-        request.log.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
+        learningRouteLog.logger.info({ event: "summary_posted", learnerId: row.learnerId, sessionId, tutorSlug: shellData.tutorSlug }, "session summary persisted for adult dashboards");
 
         // D05: the durable completion ledger — one row when every TARGET-role
         // step was answered under this assignment+version. Bridge-only
@@ -7420,7 +7422,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
 
       if (!txOut.claimed && "stale" in txOut && txOut.stale) {
-        request.log.warn({ event: "lesson_shell.complete_stale", sessionId }, "an answer committed while the completion was being built; client retries");
+        learningRouteLog.logger.warn({ event: "lesson_shell.complete_stale", sessionId }, "an answer committed while the completion was being built; client retries");
         return reply.code(409).send({ error: "session_changed", retryable: true, sessionId });
       }
 
@@ -7437,7 +7439,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               String((request as { requestId?: string }).requestId ?? request.id),
             );
           } catch (err) {
-            request.log.warn({ event: "lesson_shell.rewards_echo_failed", err: String(err) }, "synchronous rewards echo failed; outbox delivery still lands the award");
+            learningRouteLog.logger.warn({ event: "lesson_shell.rewards_echo_failed", err }, "synchronous rewards echo failed; outbox delivery still lands the award");
           }
         }
         // Holiday-plan item completion (WS3 rule F): AFTER the committed
@@ -7466,8 +7468,8 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
               ? { itemId: holidayRef.itemId, itemStatus: marked.itemStatus, committed: true }
               : { itemId: holidayRef.itemId, itemStatus: null, committed: false };
           } catch (err) {
-            request.log.warn(
-              { event: "lesson_shell.holiday_complete_failed", err: String(err) },
+            learningRouteLog.logger.warn(
+              { event: "lesson_shell.holiday_complete_failed", err },
               "holiday item completion write failed (client must retry the item route)",
             );
             holidayCompletion = { itemId: String(holidayRef.itemId), itemStatus: null, committed: false };

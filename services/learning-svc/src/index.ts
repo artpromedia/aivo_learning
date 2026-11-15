@@ -68,6 +68,7 @@ import { registerProjectRoutes } from "./routes/projects.js";
 import { registerPortfolioRoutes } from "./routes/portfolio.js";
 import { MEDIA_DELETION_DRAIN_JOB, drainMediaDeletionTasksOnce } from "./services/projects/media-deletion.js";
 import { defaultMediaStorage } from "./services/projects/media-storage.js";
+import { learningRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("learning-svc");
 const PORT = parseInt(process.env.PORT || process.env.LEARNING_PORT || "3005", 10);
@@ -168,7 +169,7 @@ export async function buildApp() {
   if (db) {
     const sweep = () =>
       sweepExpiredUsage(db).catch((err: unknown) =>
-        app.log.warn({ err: String(err) }, "usage-ledger sweep failed"),
+        learningRouteLog.logger.warn({ err }, "usage-ledger sweep failed"),
       );
     const sweeper = setInterval(sweep, 60_000);
     sweeper.unref?.();
@@ -189,11 +190,11 @@ export async function buildApp() {
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: learningRouteLog.logger as never,
       run: async () => {
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: "learning-svc",
-          log: app.log,
+          log: learningRouteLog.logger,
           // BH-04: share requests resolve their adults and move state at
           // delivery time; every other row keeps the HTTP/JetStream path.
           deliver: learningOutboxDeliverer(db),
@@ -219,9 +220,9 @@ export async function buildApp() {
       tickIntervalMs: 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: learningRouteLog.logger as never,
       run: async () => {
-        const stats = await reconcileCompletedSessionsOnce(db, app.log, { windowHours: 48 });
+        const stats = await reconcileCompletedSessionsOnce(db, learningRouteLog.logger, { windowHours: 48 });
         const backfilled =
           stats.enqueuedSignals +
           stats.enqueuedObservations +
@@ -249,11 +250,11 @@ export async function buildApp() {
       tickIntervalMs: 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: learningRouteLog.logger as never,
       // A refused sweeper identity (401/403) reports the pass FAILED, a
       // typed completion failure PARTIAL — never "ok" while nothing can land.
       run: async () =>
-        unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, app.log, { graceMinutes: 15 })),
+        unclaimedSweepOutcome(await claimUnclaimedFinishedSessionsOnce(app, db, learningRouteLog.logger, { graceMinutes: 15 })),
     });
     app.addHook("onClose", async () => unclaimedHandle.stop());
 
@@ -267,7 +268,7 @@ export async function buildApp() {
       tickIntervalMs: 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: learningRouteLog.logger as never,
       run: async () => {
         const r = await drainMediaDeletionTasksOnce(db, defaultMediaStorage(), { limit: 200 });
         return {
@@ -288,7 +289,7 @@ export async function buildApp() {
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: learningRouteLog.logger as never,
       run: async () => {
         const stats = await runPendingCorrectionJobsOnce(db);
         return { status: stats.failed > 0 ? ("partial" as const) : ("ok" as const), sent: stats.completed, failed: stats.failed };
@@ -304,12 +305,12 @@ export async function buildApp() {
   // downgraded to the warn below (events would silently stop flowing).
   const bus = await getRealtimeBus();
   try {
-    const offRevocations = await subscribeRelationshipRevocations(bus, app.log);
+    const offRevocations = await subscribeRelationshipRevocations(bus, learningRouteLog.logger);
     app.addHook("onClose", async () => {
       await offRevocations();
     });
   } catch (err) {
-    app.log.warn({ err }, "failed to subscribe to relationship revocations");
+    learningRouteLog.logger.warn({ err }, "failed to subscribe to relationship revocations");
   }
 
   return app;

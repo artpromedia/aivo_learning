@@ -325,7 +325,7 @@ async function readLearnerAxes(db: any, learnerId: string, log: MinimalLog): Pro
     };
   } catch (err) {
     log.warn(
-      { event: "instructional_locale.profile_read_failed", err: String(err) },
+      { event: "instructional_locale.profile_read_failed", err },
       "language profile unreadable; resolving instruction from the family and org tiers only",
     );
     return inherit;
@@ -369,7 +369,7 @@ async function readFamilyDefault(db: any, learnerId: string, log: MinimalLog): P
     return pref?.uiLocale ?? null;
   } catch (err) {
     log.warn(
-      { event: "instructional_locale.family_default_read_failed", err: String(err) },
+      { event: "instructional_locale.family_default_read_failed", err },
       "family default unreadable; resolving instruction without it",
     );
     return null;
@@ -410,7 +410,7 @@ async function readOrgPolicy(
     };
   } catch (err) {
     log.warn(
-      { event: "instructional_locale.org_policy_read_failed", err: String(err) },
+      { event: "instructional_locale.org_policy_read_failed", err },
       "organization language policy unreadable; resolving instruction without it",
     );
     return null;

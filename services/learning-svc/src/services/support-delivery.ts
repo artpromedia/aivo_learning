@@ -394,7 +394,7 @@ export async function recordSupportDecision(
       policyVersion: ledger.readiness.policyVersion,
     });
   } catch (err) {
-    args.log?.warn({ event: "lesson_shell.support_decision_not_recorded", boundary: args.boundary, err: String(err) }, "support decision record write failed");
+    args.log?.warn({ event: "lesson_shell.support_decision_not_recorded", boundary: args.boundary, err }, "support decision record write failed");
   }
 }
 

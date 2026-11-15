@@ -43,6 +43,7 @@ import { CONCEPT_REGISTRY, conceptCatalogEntry, draftContentDecision } from "../
 import { conceptTargetFrom } from "../services/adaptive-teaching-prepare.js";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
 import { emitLessonAudit } from "../lib/audit.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 function isLearnerCaller(request: unknown): boolean {
   return (request as { auth?: { role?: string } }).auth?.role === "LEARNER";
@@ -108,7 +109,7 @@ export function registerConceptRoutes(app: FastifyInstance, db: any) {
           .returning({ id: conceptCoverageRequests.id, status: conceptCoverageRequests.status, requestCount: conceptCoverageRequests.requestCount });
         coverageRequest = row ?? null;
       } catch (err) {
-        request.log.warn({ event: "concepts.coverage_request_failed", err: String(err) }, "coverage request could not be recorded");
+        learningRouteLog.logger.warn({ event: "concepts.coverage_request_failed", err }, "coverage request could not be recorded");
       }
       if (coverageRequest) {
         // Who caused the write is accountable data; the child's own words are

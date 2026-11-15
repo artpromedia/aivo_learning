@@ -20,10 +20,10 @@
  *    on as a value): with `logger: false` those are Fastify's no-op logger,
  *    so the line never reaches a deployed pod's log stream. Write through
  *    the service's @aivo/observability logger instead (identity-svc:
- *    `identityRouteLog`; family-svc, admin-svc, assessment-svc and
- *    status-page-svc: `<svc>RouteLog` in src/lib/route-log.ts). Services not
- *    yet moved are pinned per file in DEAD_LOGGER_BASELINE: a file may only
- *    go down, and a stale (too high) entry fails too, so the list shrinks.
+ *    `identityRouteLog`; every other such service: `<svc>RouteLog` in
+ *    src/lib/route-log.ts). DEAD_LOGGER_BASELINE pins per-file exceptions:
+ *    a file may only go down, and a stale (too high) entry fails too. It is
+ *    empty: the last pinned uses were moved (lane T, 2026-11-15).
  *
  * Log calls are `<x>.log.<level>(…)`, `logger.<level>(…)`, `log.<level>(…)`
  * and `console.<level>(…)`; arguments are read with balanced parentheses so
@@ -335,29 +335,12 @@ const DEAD_LOG_USE =
   /(?:\(\s*(?:_?req|request|reply|app|fastify)\s+as\s+[A-Za-z_$][\w$<>]*\s*\)|(?<![\w$])(?:_?req|request|reply|app|fastify))\s*\??\.\s*log\b/g;
 
 /**
- * Per-file count of dead-logger uses in services outside lane P1 that were
- * not moved yet (2026-11-15). Owners: the service lanes. An entry may only
- * go down; remove it when it reaches 0.
+ * Per-file count of dead-logger uses not moved yet. Empty since lane T
+ * moved the last 371 pinned uses (17 services, 2026-11-15): every service
+ * built with `logger: false` now logs through its route log. Do not add an
+ * entry for new code; an entry may only go down and is removed at 0.
  */
 export const DEAD_LOGGER_BASELINE = {
-  "services/learning-svc/src/index.ts": 11,
-  "services/learning-svc/src/lib/audit.ts": 1,
-  "services/learning-svc/src/lib/tenant.ts": 3,
-  "services/learning-svc/src/routes/adaptive.ts": 4,
-  "services/learning-svc/src/routes/adult-oversight.ts": 9,
-  "services/learning-svc/src/routes/assignments.ts": 1,
-  "services/learning-svc/src/routes/concepts.ts": 1,
-  "services/learning-svc/src/routes/content-reviews.ts": 2,
-  "services/learning-svc/src/routes/holiday-items.ts": 1,
-  "services/learning-svc/src/routes/lesson-shell-explanations.ts": 1,
-  "services/learning-svc/src/routes/lesson-shell-supports.ts": 1,
-  "services/learning-svc/src/routes/lesson-shell.ts": 95,
-  "services/learning-svc/src/routes/mission.ts": 4,
-  "services/learning-svc/src/routes/portfolio.ts": 1,
-  "services/learning-svc/src/routes/projects.ts": 1,
-  "services/learning-svc/src/routes/sessions.ts": 27,
-  "services/learning-svc/src/routes/surfaces.ts": 1,
-  "services/learning-svc/src/routes/test-helpers.ts": 6,
 };
 
 /** Source with comments and string / template literal bodies blanked (line numbers kept). */

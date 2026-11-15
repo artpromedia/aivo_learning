@@ -43,6 +43,7 @@ import {
 } from "../services/support-delivery.js";
 import { cancelSessionRenderJobs } from "../services/explainer-render-jobs.js";
 import { logShellEvent, saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -238,7 +239,7 @@ export function registerLessonShellSupportRoutes(app: FastifyInstance, db: any):
     });
     if (!outcome) return reply.code(404).send({ error: "Session not found" });
 
-    await recordSupportDecision(db, { tenantId: access.tenantId, learnerId: row.learnerId, lessonSessionId: sessionId, tutorSlug: shell.tutorSlug, boundary: "reconcile", ledger: outcome.rec.ledger, log: request.log });
+    await recordSupportDecision(db, { tenantId: access.tenantId, learnerId: row.learnerId, lessonSessionId: sessionId, tutorSlug: shell.tutorSlug, boundary: "reconcile", ledger: outcome.rec.ledger, log: learningRouteLog.logger });
     await logShellEvent(db, {
       sessionId, tenantId: access.tenantId, learnerId: row.learnerId, tutorSlug: shell.tutorSlug,
       eventType: outcome.rec.changed ? "profile_reconciled" : "support_readiness_evaluated",

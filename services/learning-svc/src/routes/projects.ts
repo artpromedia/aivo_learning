@@ -70,6 +70,7 @@ import { defaultMediaStorage, newMediaStorageKey, type MediaStorage } from "../s
 import { checkMediaIntent, defaultMediaScanner, sniffMime, type MediaScanner } from "../services/projects/media-validation.js";
 import { queueMediaDeletion } from "../services/projects/media-deletion.js";
 import { listProjectWorkItems } from "../services/projects/workload.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 export interface ProjectRouteDeps {
   storage?: MediaStorage;
@@ -267,7 +268,7 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
         rubrics: await reviewStatusesFor(db, "project_rubric", SHIPPED_RUBRICS.map((r) => r.key)),
       });
     } catch (err) {
-      request.log?.warn?.({ err: (err as Error)?.message }, "project capability review overlay unavailable");
+      learningRouteLog.logger.warn({ err }, "project capability review overlay unavailable");
       return refuse(reply, 503, "temporarily_unavailable", "project templates could not be read right now", { retryable: true });
     }
     return {

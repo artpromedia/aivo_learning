@@ -46,6 +46,7 @@ import {
 } from "../services/projects/sharing.js";
 import { defaultMediaStorage, type MediaStorage } from "../services/projects/media-storage.js";
 import { mediaWire, sendMediaBytes } from "./projects.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const CONTRACT = "learner-portfolio/v1";
 
@@ -160,7 +161,7 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
       const artIds = [...new Set(rows.map((r: any) => r.artifactId))];
       arts = artIds.length ? await db.select({ id: artifacts.id, headRevisionId: artifacts.headRevisionId }).from(artifacts).where(inArray(artifacts.id, artIds as string[])) : [];
     } catch (err) {
-      request.log?.warn?.({ err: (err as Error)?.message }, "portfolio entries read failed");
+      learningRouteLog.logger.warn({ err }, "portfolio entries read failed");
       if (reply.sent) return;
       return refuse(reply, 503, "temporarily_unavailable", "your portfolio could not be read right now", { retryable: true });
     }

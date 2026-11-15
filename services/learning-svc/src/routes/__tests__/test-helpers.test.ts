@@ -67,6 +67,12 @@ async function makeApp(env: Env, { withAuthHook = true, withEntryCheckRoutes = f
   const { createDb } = await import("@aivo/db");
   const db = createDb(process.env.DATABASE_URL!);
   const { logger, warns } = stubLogger();
+  // The registration warn goes to learningRouteLog (learning-svc builds
+  // Fastify with logger: false, so app.log is a no-op in pods): capture it
+  // there as well as on Fastify. Each app gets a fresh stub.
+  const { learningRouteLog } = await import("../../lib/route-log.js");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  learningRouteLog.logger = logger as any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const app = Fastify({ loggerInstance: logger as any });
   if (withAuthHook) registerAuthHook(app);
