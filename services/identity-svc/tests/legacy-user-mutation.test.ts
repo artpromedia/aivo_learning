@@ -553,6 +553,15 @@ test(
       // ip_address is varchar(45): an over-long forwarded address makes the
       // append fail, with no mocking.
       const unauditedEmail = `minted-unaudited-${suffix}@aivo.test`;
+      // The route answers the 500 itself and Fastify runs with `logger: false`
+      // here, so the failure counter is where operators see it.
+      const { exportMetrics } = await import("@aivo/observability");
+      const createFailures = () =>
+        exportMetrics()
+          .split("\n")
+          .filter((l) => l.startsWith("identity_admin_team_member_create_failed_total{"))
+          .reduce((sum, l) => sum + Number(l.slice(l.lastIndexOf(" ") + 1)), 0);
+      const failuresBefore = createFailures();
       const unaudited = await app.inject({
         method: "POST",
         url: "/api/admin/create-team-member",
@@ -564,6 +573,7 @@ test(
       assert.equal("temporaryPassword" in unaudited.json(), false);
       const unauditedRows = await db.select().from(dbm.users).where(drizzle.eq(dbm.users.email, unauditedEmail));
       assert.equal(unauditedRows.length, 0, "no account without its audit row");
+      assert.equal(createFailures(), failuresBefore + 1, "the rolled-back create is reported to operators");
       const created = await db
         .select()
         .from(dbm.adminAuditLog)

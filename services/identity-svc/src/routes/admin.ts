@@ -55,6 +55,14 @@ import {
   mutateLegacyCustomerUser,
   type LegacyUserMutationInput,
 } from "../lib/legacy-user-mutation.js";
+import { createCounter, createLogger } from "@aivo/observability";
+import { describeScimUserWriteFailure } from "../lib/scim-user-write.js";
+
+// create-team-member answers a failed create itself (500 create_failed), and
+// Fastify runs with `logger: false` here, so the service's error handler never
+// sees the failure: this logger and counter are where operators see it.
+const teamMemberLogger = createLogger("identity-svc.admin");
+const teamMemberCreateFailed = createCounter("identity_admin_team_member_create_failed_total", ["sqlstate"]);
 
 // Sprint 10: legacy admin reads now live behind admin-svc. Mark them
 // deprecated for one cycle (default 90 days). Mutations remain canonical
@@ -1024,7 +1032,16 @@ export async function registerAdminRoutes(app: FastifyInstance) {
           });
           return inserted;
         });
-      } catch {
+      } catch (err) {
+        // Shape-checked fields only: the driver message quotes the statement,
+        // including the new account's email and password hash.
+        const fields = describeScimUserWriteFailure(err);
+        teamMemberCreateFailed.increment(1, { sqlstate: fields.sqlstate });
+        teamMemberLogger.error("create-team-member failed; transaction rolled back", {
+          ...fields,
+          request_id: typeof req.id === "string" ? req.id : null,
+          tenantId: tenantId ?? null,
+        });
         return reply
           .status(500)
           .send({ error: "Team member could not be created; no change was applied", code: "create_failed" });
