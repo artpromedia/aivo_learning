@@ -64,7 +64,7 @@ import { listTeacherLearnerIds, resolveTeacherLink } from "../lib/policy.js";
 import { mirrorRelationshipLifecycle, toLifecycleRole } from "../lib/relationship-outbox.js";
 import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
 import { acceptAccessInvitation } from "./access-grants.js";
-import { revokeTeamMemberRow } from "./learner-team.js";
+import { loadTeamLearnerContext, removeTeamMember } from "./learner-team.js";
 import { emitFamilyAudit, emitChildProfileDisclosure } from "../lib/audit.js";
 import {
   withSeatReservation,
@@ -1197,25 +1197,21 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
           .code(400)
           .send({ error: "memberType query param required (teacher|caregiver|therapist)" });
       }
-      // The same soft delete as the current removal route
-      // (DELETE /api/learners/:learnerId/team/members/:memberId). This route
-      // used to delete the row, which fails for a therapist whose row is
-      // referenced by recorded sessions, goals or note entries: the request
-      // answered 500 and the therapist kept access. A member id that matches
-      // no row of this type still answers "removed", as the delete did.
-      if (isUuid(memberId)) {
-        await scoped(claims, (tx) => revokeTeamMemberRow(tx, { learnerId, memberId, role: memberType }));
+      // One removal for both routes: this one calls the function behind the
+      // current DELETE /api/learners/:learnerId/team/members/:memberId, so the
+      // row is revoked (not deleted), baseline readiness receives the revoke
+      // event, and the audit row and realtime event are the same. This route
+      // once deleted the row and did none of that. A member id that matches no
+      // row of this type still answers "removed", as the delete did.
+      const lctx = await loadTeamLearnerContext(db, claims, learnerId);
+      if (lctx && isUuid(memberId)) {
+        await removeTeamMember(db, request, claims, {
+          tenantId: lctx.tenantId,
+          learnerId,
+          memberId,
+          role: memberType,
+        });
       }
-
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "TEAM_MEMBER_REMOVED",
-        tenantId: claims.tenantId || null,
-        learnerId,
-        resourceId: memberId,
-        details: { memberType },
-      });
       return { status: "removed" };
     },
   );

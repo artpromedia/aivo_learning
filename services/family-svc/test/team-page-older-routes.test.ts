@@ -252,3 +252,67 @@ test("Remove on an accepted caregiver keeps the row as REVOKED and ends the acce
   assert.equal(again.statusCode, 200, again.body);
   assert.deepEqual(again.json(), { status: "removed" });
 });
+
+/** Readiness events queued for one relationship, oldest first. */
+async function outboxEvents(db: any, relationshipId: string) {
+  const { adaptiveEventOutbox } = await import("@aivo/db");
+  const { eq, asc } = await import("drizzle-orm");
+  return db
+    .select({
+      eventType: adaptiveEventOutbox.eventType,
+      audience: adaptiveEventOutbox.audience,
+      payload: adaptiveEventOutbox.payload,
+    })
+    .from(adaptiveEventOutbox)
+    .where(eq(adaptiveEventOutbox.aggregateId, relationshipId))
+    .orderBy(asc(adaptiveEventOutbox.createdAt));
+}
+
+test(
+  "Remove queues the same relationship.revoked event for baseline readiness as the current removal route",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+
+    // The Team page route.
+    const fam = await setupFamily(db);
+    const email = `${uniq("teacher")}@test.local`;
+    assert.equal((await invite(app, fam, "teachers", email)).statusCode, 201);
+    const row = await listedRow(app, fam, "teachers", email);
+    assert.equal((await olderRemove(app, fam, row)).statusCode, 200);
+
+    // The current route, on an identical invitation in another family.
+    const fam2 = await setupFamily(db);
+    const email2 = `${uniq("teacher")}@test.local`;
+    assert.equal((await invite(app, fam2, "teachers", email2)).statusCode, 201);
+    const row2 = await listedRow(app, fam2, "teachers", email2);
+    const current = await app.inject({
+      method: "DELETE",
+      url: `/api/learners/${fam2.learnerId}/team/members/${row2.id}`,
+      headers: fam2.auth,
+    });
+    assert.equal(current.statusCode, 200, current.body);
+
+    const shape = (events: any[], learnerId: string, relationshipId: string) =>
+      events.map((e) => ({
+        eventType: e.eventType,
+        audience: e.audience,
+        kind: e.payload?.kind,
+        role: e.payload?.role,
+        reason: e.payload?.reason,
+        forThisRow: e.payload?.learnerId === learnerId && e.payload?.relationshipId === relationshipId,
+      }));
+    const expected = [
+      {
+        eventType: "relationship.revoked",
+        audience: "assessment-svc",
+        kind: "revoked",
+        role: "teacher",
+        reason: "parent_removed",
+        forThisRow: true,
+      },
+    ];
+    assert.deepEqual(shape(await outboxEvents(db, row2.id), fam2.learnerId, row2.id), expected, "the current route");
+    assert.deepEqual(shape(await outboxEvents(db, row.id), fam.learnerId, row.id), expected, "the Team page route");
+  },
+);
