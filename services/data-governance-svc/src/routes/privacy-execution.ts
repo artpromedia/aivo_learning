@@ -11,6 +11,7 @@ import {
   executePrivacyBatch,
   PrivacyExecutionError,
 } from "../services/privacy-execution.js";
+import { dataGovernanceRouteLog } from "../lib/route-log.js";
 const rows = (r: any): any[] => (Array.isArray(r) ? r : r.rows);
 const uuid = (v: unknown): v is string =>
   typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v);
@@ -201,7 +202,7 @@ export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
       });
     } catch (error) {
       if (error instanceof GlobalReadScoped) {
-        request.log?.error?.(
+        dataGovernanceRouteLog.logger.error(
           { event: "privacy_jobs_global_read_rls_scoped" },
           "global privacy-job list refused: row security would hide other tenants",
         );
