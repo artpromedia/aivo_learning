@@ -76,7 +76,14 @@ export function ReadinessBanner({
   const showStart = (state === "ready" || state === "ready_optional_pending") && readiness.canStart && onStartBaseline;
 
   return (
-    <div role="status" className={cn("flex flex-wrap items-start gap-3.5 rounded-lg border p-5", meta.tone)}>
+    // data-state is the canonical banner state (doc 09: journeys wait on
+    // state by id, never on copy).
+    <div
+      role="status"
+      data-testid="readiness-banner"
+      data-state={state}
+      className={cn("flex flex-wrap items-start gap-3.5 rounded-lg border p-5", meta.tone)}
+    >
       <Icon className="mt-0.5 size-6 shrink-0" aria-hidden />
       <div className="min-w-0 flex-1">
         <div className="font-heading text-lg font-bold">{meta.title}</div>

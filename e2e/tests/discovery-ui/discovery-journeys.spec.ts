@@ -133,15 +133,15 @@ async function assessThroughUi(
       .toBe(true);
   }
 
+  // The attestation that gates submit is a checkbox (RoleAssessmentRunner
+  // AttestationBar); a missing one is a product regression, not a fallback.
   const attestation = page.getByRole("checkbox");
-  if (await attestation.count()) {
-    const first = attestation.first();
-    if (await first.isVisible() && !(await first.isChecked())) await first.check();
-  } else {
-    await page.getByText(/These answers reflect my own observations/i).click();
-  }
+  await expect(attestation.first(), "the attestation checkbox gates submit").toBeVisible();
+  const first = attestation.first();
+  if (!(await first.isChecked())) await first.check();
   await page.getByRole("button", { name: "Submit assessment", exact: true }).click();
-  await expect(page.getByText(/submitted|syncing/i).first()).toBeVisible();
+  // The submitted panel, by id: its sync badge renders whatever the sync state.
+  await expect(page.getByTestId("role-assessment-sync-status")).toBeVisible();
 }
 
 async function consentAndReadinessAxe(page: Page): Promise<void> {
@@ -244,7 +244,7 @@ test("FD-2: unsure parent answers reach the first real discovery item", async ({
       response_method: "unknown",
     });
     await principal.page.goto(`/parent/learners/${family.learnerId}/readiness`);
-    await expect(principal.page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(principal.page.getByTestId("readiness-banner")).toHaveAttribute("data-state", "ready");
     await consentAndReadinessAxe(principal.page);
     await startDiscovery(principal.page);
   } finally {
@@ -269,7 +269,7 @@ test("FD-2: guardian consent is granted in the real UI before discovery starts",
     await expect(principal.page.getByRole("button", { name: /Yes|I agree|Continue/i }).first()).toBeVisible();
     await principal.page.goBack();
     await expect(principal.page.getByTestId("readiness-guardian-consent")).toHaveCount(0);
-    await expect(principal.page.getByText("Ready", { exact: true })).toBeVisible();
+    await expect(principal.page.getByTestId("readiness-banner")).toHaveAttribute("data-state", "ready");
     await consentAndReadinessAxe(principal.page);
     await startDiscovery(principal.page);
   } finally {
@@ -300,11 +300,12 @@ test("FD-2: teacher input counts while the parent's own required assessment rema
     await parentPage.page.goto(`/assessment/${encodeURIComponent(family.learnerId)}`);
     await expect(parentPage.page.getByRole("button", { name: /Save & continue/i }).first()).toBeVisible();
     await parentPage.page.goto(`/parent/learners/${family.learnerId}/readiness`);
-    await expect(parentPage.page.getByText(/Waiting for .*required input/i)).toBeVisible();
+    await expect(parentPage.page.getByTestId("readiness-banner")).toHaveAttribute("data-state", "waiting_for_required_inputs");
     await consentAndReadinessAxe(parentPage.page);
     const parentRequirement = parentPage.page.getByRole("listitem").filter({ hasText: family.parentName });
     await expect(parentRequirement).toContainText(/Parent\s*parent\s*Accepted.*not started/i);
-    await expect(parentPage.page.getByText(/isn't finished yet|not started/i).first()).toBeVisible();
+    // The parent's own required row: accepted, not started (by state, not copy).
+    await expect(parentRequirement.getByTestId("readiness-evidence-state")).toHaveAttribute("data-assessment-status", "accepted");
   } finally {
     await saveFinalScreenshot(teacherPage.page, testInfo, "fd2-teacher-next-steps-final.png");
     await saveFinalScreenshot(parentPage.page, testInfo, "fd2-teacher-parent-readiness-final.png");

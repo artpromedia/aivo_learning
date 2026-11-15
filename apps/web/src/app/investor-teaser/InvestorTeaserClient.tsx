@@ -240,7 +240,7 @@ export function InvestorTeaserClient({ payload }: InvestorTeaserClientProps) {
                   className="rounded-lg border border-default px-2 py-1 text-xs"
                 >
                   <div className="flex items-start justify-between gap-1.5">
-                    <strong className="leading-tight text-ink">{displayTitle}</strong>
+                    <strong data-testid={`teaser-channel-title-${idx}`} className="leading-tight text-ink">{displayTitle}</strong>
                     <span className="shrink-0 rounded bg-surface-dark px-1.5 py-0.5 font-mono text-xs font-bold text-ink-inverse">
                       n={card.learners_count}
                     </span>

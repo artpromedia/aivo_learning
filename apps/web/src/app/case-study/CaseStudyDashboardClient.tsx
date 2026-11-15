@@ -184,7 +184,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
       {/* GOVERNANCE & PRIVACY DISCLOSURE BANNER */}
       <div className="border-b border-default bg-surface-dark px-4 py-3 text-ink-inverse">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
-          <p className="text-xs font-medium leading-relaxed text-slate-200">
+          <p data-testid="case-study-disclosure-badge" className="text-xs font-medium leading-relaxed text-slate-200">
             {governance_notice.disclosure_badge}
           </p>
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -266,7 +266,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
             <div className="rounded-xl border border-default bg-surface p-3.5">
               <span className="text-xs font-bold uppercase text-muted">Unassisted Mastery</span>
-              <p className="mt-1 font-mono text-xl font-extrabold text-primary">
+              <p data-testid="case-study-kpi-mastery" className="mt-1 font-mono text-xl font-extrabold text-primary">
                 +{headline_metrics.mean_grade_mastery_lift_pts} pts
               </p>
               <span className="font-mono text-xs text-ink-2">
@@ -277,7 +277,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
             <div className="rounded-xl border border-default bg-surface p-3.5">
               <span className="text-xs font-bold uppercase text-muted">Grade Deficit Closed</span>
-              <p className="mt-1 font-mono text-xl font-extrabold text-journey-status-complete-fg">
+              <p data-testid="case-study-kpi-gle" className="mt-1 font-mono text-xl font-extrabold text-journey-status-complete-fg">
                 +{headline_metrics.mean_gle_closed} GLE
               </p>
               <span className="font-mono text-xs text-ink-2">
@@ -288,7 +288,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
             <div className="rounded-xl border border-default bg-surface p-3.5">
               <span className="text-xs font-bold uppercase text-muted">Task Completion</span>
-              <p className="mt-1 font-mono text-xl font-extrabold text-journey-role-teacher-fg">
+              <p data-testid="case-study-kpi-completion" className="mt-1 font-mono text-xl font-extrabold text-journey-role-teacher-fg">
                 +{completionDeltaPp} pp
               </p>
               <span className="font-mono text-xs text-ink-2">
@@ -302,7 +302,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
               <p className="mt-1 font-mono text-xl font-extrabold text-journey-status-decision-fg">
                 +{scaffoldingTaperGle} GLE
               </p>
-              <span className="font-mono text-xs text-ink-2">
+              <span data-testid="case-study-kpi-taper-detail" className="font-mono text-xs text-ink-2">
                 {before_after_cohort_overview.before_scaffolding_gle_mean} →{" "}
                 {before_after_cohort_overview.after_scaffolding_gle_mean}G ({totalStepUps}↑)
               </span>
@@ -310,7 +310,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
             <div className="rounded-xl border border-default bg-surface p-3.5">
               <span className="text-xs font-bold uppercase text-muted">Adult Supervision</span>
-              <p className="mt-1 font-mono text-xl font-extrabold text-ink">
+              <p data-testid="case-study-kpi-supervision" className="mt-1 font-mono text-xl font-extrabold text-ink">
                 {supervision.autonomousPct}% Auto
               </p>
               <span className="text-xs text-journey-status-complete-fg">
@@ -466,7 +466,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
 
                   <div className="mt-4 w-full border-t border-default pt-3">
                     <div className="flex items-baseline justify-between font-mono text-xs">
-                      <span className="text-muted-strong">
+                      <span data-testid="profile-metric-range" data-metric={profileMetric} className="text-muted-strong">
                         {profileMetric === "mastery" &&
                           `${prof.before_mastery} → ${prof.after_mastery}`}
                         {profileMetric === "completion" &&
@@ -474,7 +474,7 @@ export function CaseStudyDashboardClient({ payload }: CaseStudyDashboardClientPr
                         {profileMetric === "gle" &&
                           `${prof.before_gle_gap} → ${prof.after_gle_gap}G`}
                       </span>
-                      <span className="font-bold text-journey-status-complete-fg">
+                      <span data-testid="profile-metric-delta" data-metric={profileMetric} className="font-bold text-journey-status-complete-fg">
                         {profileMetric === "mastery" && `+${prof.net_mastery_gain} pts`}
                         {profileMetric === "completion" &&
                           `+${Number(

@@ -23,12 +23,15 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
     await page.goto("/case-study");
 
     // 1. Verify Governance Disclosure Badge & KPI Strip Parity (N=47)
-    await expect(page.getByText(/Privacy-Preserving Digital Twin Telemetry \(N=47\)/i)).toBeVisible();
-    await expect(page.getByText("+17.8 pts").first()).toBeVisible();
-    await expect(page.getByText("+1.27 GLE").first()).toBeVisible();
-    await expect(page.getByText("+38.3 pp").first()).toBeVisible();
-    await expect(page.getByText(/536↑/).first()).toBeVisible();
-    await expect(page.getByText(/72% Auto/i).first()).toBeVisible();
+    // Selected by id; the asserted values are the payload's figures.
+    const disclosure = page.getByTestId("case-study-disclosure-badge");
+    await expect(disclosure).toBeVisible();
+    await expect(disclosure).toContainText(/Privacy-Preserving Digital Twin Telemetry \(N=47\)/i);
+    await expect(page.getByTestId("case-study-kpi-mastery")).toContainText("+17.8 pts");
+    await expect(page.getByTestId("case-study-kpi-gle")).toContainText("+1.27 GLE");
+    await expect(page.getByTestId("case-study-kpi-completion")).toContainText("+38.3 pp");
+    await expect(page.getByTestId("case-study-kpi-taper-detail")).toContainText(/536↑/);
+    await expect(page.getByTestId("case-study-kpi-supervision")).toContainText(/72% Auto/i);
 
     // 2. Verify Featured Twin CTA opens pinned LRN-1531 Case Card with unlinked Pathway Parent Voice
     await page.getByTestId("open-featured-twin-btn").click();
@@ -50,9 +53,13 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
 
     // 3. Verify Profile Metric Switcher updates before/after delta displays
     await page.getByRole("button", { name: "Task Completion %" }).click();
-    await expect(page.getByText("52% → 90%").first()).toBeVisible();
+    const ranges = page.getByTestId("profile-metric-range");
+    await expect(ranges.first()).toHaveAttribute("data-metric", "completion");
+    await expect(ranges.filter({ hasText: "52% → 90%" }).first()).toBeVisible();
     await page.getByRole("button", { name: "Grade Deficit Shrunk" }).click();
-    await expect(page.getByText("+1.3 GLE").first()).toBeVisible();
+    const deltas = page.getByTestId("profile-metric-delta");
+    await expect(deltas.first()).toHaveAttribute("data-metric", "gle");
+    await expect(deltas.filter({ hasText: "+1.3 GLE" }).first()).toBeVisible();
     await page.getByRole("button", { name: "Unassisted Mastery" }).click();
 
     // 4. Verify Voices from Home FTC Provenance Banner & Synchronized Profile Filtering
@@ -122,17 +129,17 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
   }) => {
     const runtimeErrors = attachRuntimeErrorCollector(page);
     await page.goto("/console/pilot-monitor");
-    await expect(page.getByText(/Sandbox Safe • Zero Live PII/i)).toBeVisible();
+    await expect(page.getByTestId("pilot-monitor-sandbox-badge")).toContainText(/Sandbox Safe • Zero Live PII/i);
 
     // Default Flagged queue -> approve 1-click adjustment
     const approveBtn = page.getByRole("button", { name: /Approve 1-Click Adjustment/i });
     await expect(approveBtn).toBeVisible();
     await approveBtn.click();
-    await expect(page.getByText(/Approved in Demo/i)).toBeVisible();
+    await expect(page.getByTestId("pilot-monitor-adjustment-approved")).toContainText(/Approved in Demo/i);
 
     // Verify Autonomous (34) and All (47) queue tabs work
     await page.getByTestId("queue-tab-autonomous").click();
-    await expect(page.getByText(/Autonomous pathway: cleared/i)).toBeVisible();
+    await expect(page.getByTestId("pilot-monitor-autonomous-pathway")).toContainText(/Autonomous pathway: cleared/i);
     await page.getByTestId("queue-tab-all").click();
     await page.getByTestId("queue-tab-flagged").click();
 
@@ -146,7 +153,7 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
     await expect(quoteCard).toContainText(/Representative Pilot Feedback Preview/i);
 
     await page.getByRole("button", { name: /Approve Mobile Warm-Up Adjustment/i }).click();
-    await expect(page.getByText(/Mobile Check-In Confirmed in Preview/i)).toBeVisible();
+    await expect(page.getByTestId("pilot-monitor-checkin-confirmed")).toContainText(/Mobile Check-In Confirmed in Preview/i);
 
     // Featured Spotlight quick button works
     await page.getByRole("button", { name: /Spotlight LRN-1531/i }).click();
@@ -182,7 +189,7 @@ test.describe("Aivo Multi-Surface Case Study, Testimonials, Spotlight Modal & Pr
     // Verify NDA MOU partner-naming toggle works before printing
     const modeBtn = page.getByRole("button", { name: /Mode:/i });
     await modeBtn.click();
-    await expect(page.getByText(/Rewired for Autism Cohort Pilot/i)).toBeVisible();
+    await expect(page.getByTestId("teaser-channel-title-2")).toContainText(/Rewired for Autism Cohort Pilot/i);
 
     // Switch browser into @media print emulation with NDA + 2 Parent Quotes active
     await page.emulateMedia({ media: "print" });
