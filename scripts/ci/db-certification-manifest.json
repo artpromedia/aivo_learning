@@ -407,6 +407,10 @@
           "minCases": 6
         },
         {
+          "file": "test/x35-resolve-learner-row-id-rls.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/recommendations-honest.test.ts",
           "minCases": 2
         },

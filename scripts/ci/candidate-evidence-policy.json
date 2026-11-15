@@ -182,6 +182,7 @@
                 "test/curriculum-effective-sources.test.ts": 10,
                 "test/family-consent-ownership.test.ts": 8,
                 "test/quiz-submit-learner-binding.test.ts": 5,
+                "test/x35-resolve-learner-row-id-rls.test.ts": 2,
                 "test/role-task-http.test.ts": 1,
                 "test/role-task-microseconds.test.ts": 1,
                 "test/role-task-pagination.test.ts": 10,
