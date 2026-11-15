@@ -26,7 +26,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { emailLogHash } from "@aivo/security";
 import { mayAutoAcceptInvite, type ExistingInvitee } from "../lib/invite-eligibility.js";
-import { FastifyInstance } from "fastify";
+import { FastifyInstance, type FastifyRequest } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import crypto from "node:crypto";
 import {
@@ -131,7 +131,7 @@ function userIdColumnFor(role: CollaborationRole): string {
   }
 }
 
-interface NormalizedMember {
+export interface NormalizedMember {
   id: string;
   role: CollaborationRole;
   email: string | null;
@@ -203,37 +203,6 @@ async function findMember(
     if (row) return normalizeRow(role, row);
   }
   return null;
-}
-
-/** What a removal found; the calling route maps it to its own reply. */
-export type TeamMemberRemoval =
-  | { code: 404 }
-  | { code: 403 }
-  | { code: 200; member: NormalizedMember };
-
-/**
- * Remove one team member's row. Soft delete: REVOKED keeps the row (history,
- * provenance, and the therapy sessions, goals and note entries that reference
- * a therapist's row) and releases the seat. We never hard-delete user
- * contributions.
- *
- * One implementation for both removal routes: the current one below and the
- * older Team page route in collaboration.ts, which used to delete the row and
- * so answered 500 for any member another table referenced.
- */
-export async function revokeTeamMemberRow(
-  tx: TenantTransaction,
-  args: { learnerId: string; memberId: string; role?: CollaborationRole },
-): Promise<TeamMemberRemoval> {
-  const member = await findMember(tx, args.learnerId, args.memberId, args.role);
-  if (!member) return { code: 404 };
-  if (member.isPrimary) return { code: 403 };
-  const table = tableForRole(member.role);
-  await tx
-    .update(table as any)
-    .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
-    .where(eq((table as any).id, args.memberId));
-  return { code: 200, member };
 }
 
 /** Cross-tenant best-effort lookup of an existing user by email (auto-accept). */
@@ -501,6 +470,105 @@ export async function sendTeamInviteEmail(
   }
 }
 
+// ── member removal (one implementation for both removal routes) ─────────────
+
+/** The learner fields every team mutation needs, read in the caller's scope. */
+export async function loadTeamLearnerContext(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  claims: AuthUser,
+  learnerId: string,
+) {
+  const rows = await runScoped(db, claims, (tx) =>
+    tx
+      .select({ tenantId: learners.tenantId, name: learners.name, parentId: learners.parentId })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1),
+  );
+  return rows[0] ?? null;
+}
+
+/** What a removal found; the calling route maps it to its own reply. */
+export type TeamMemberRemoval =
+  | { code: 404 }
+  | { code: 403 }
+  | { code: 200; member: NormalizedMember };
+
+/**
+ * Remove one team member. The caller has already authorized the request.
+ *
+ * Soft delete: REVOKED keeps the row (history, provenance, and the therapy
+ * sessions, goals and note entries that reference a therapist's row) and
+ * releases the seat. We never hard-delete user contributions.
+ *
+ * One implementation for both removal routes, the current one below and the
+ * older Team page route in collaboration.ts, so a removal has the same four
+ * effects whichever URL the client used: the status write, the readiness
+ * event in the same transaction, the audit row and the realtime event. The
+ * older route once did only a row delete: it answered 500 for any member
+ * another table referenced, and baseline readiness never heard of a removal.
+ */
+export async function removeTeamMember(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  request: FastifyRequest,
+  claims: AuthUser,
+  args: { tenantId: string; learnerId: string; memberId: string; role?: CollaborationRole },
+): Promise<TeamMemberRemoval> {
+  const { tenantId, learnerId, memberId } = args;
+  const outcome = await runScoped(db, claims, async (tx): Promise<TeamMemberRemoval> => {
+    const member = await findMember(tx, learnerId, memberId, args.role);
+    if (!member) return { code: 404 };
+    if (member.isPrimary) return { code: 403 };
+    const table = tableForRole(member.role);
+    await tx
+      .update(table as any)
+      .set({ status: "REVOKED", revokedAt: new Date(), updatedAt: new Date() } as any)
+      .where(eq((table as any).id, memberId));
+    // Durable readiness mirror — same tx as the status write.
+    await mirrorRelationshipLifecycle(tx, {
+      tenantId,
+      learnerId,
+      relationshipId: memberId,
+      role: member.role,
+      userId: member.userId,
+      kind: "revoked",
+      reason: "parent_removed",
+    });
+    if (member.role === "parent") {
+      await reconcileCoParentMembership(tx, {
+        userId: member.userId,
+        tenantId,
+        actorId: claims.sub,
+      });
+    }
+    return { code: 200, member };
+  });
+  if (outcome.code !== 200) return outcome;
+
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "TEAM_MEMBER_REMOVED",
+    tenantId,
+    learnerId,
+    resourceId: memberId,
+    details: { role: outcome.member.role },
+    actor: { userId: claims.sub, role: "parent" },
+  });
+  // Fan out so other services invalidate the revoked member's access
+  // (live channels, caches). The per-request status gate already denies it.
+  void publishRelationshipEvent({
+    kind: "revoked",
+    learnerId,
+    memberId,
+    userId: outcome.member.userId,
+    role: outcome.member.role,
+    reason: "parent_removed",
+    tenantId,
+  });
+  return outcome;
+}
+
 // ── durable upgrade request (integrates with learner_upgrade_requests) ───────
 
 async function openRelationshipUpgradeRequest(
@@ -683,16 +751,8 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     return claims;
   }
 
-  async function loadLearnerContext(claims: AuthUser, learnerId: string) {
-    const rows = await runScoped(db, claims, (tx) =>
-      tx
-        .select({ tenantId: learners.tenantId, name: learners.name, parentId: learners.parentId })
-        .from(learners)
-        .where(eq(learners.id, learnerId))
-        .limit(1),
-    );
-    return rows[0] ?? null;
-  }
+  const loadLearnerContext = (claims: AuthUser, learnerId: string) =>
+    loadTeamLearnerContext(db, claims, learnerId);
 
   // ── GET entitlements (per-role seat snapshot) ──────────────────────────────
   app.get(
@@ -1230,56 +1290,16 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const lctx = await loadLearnerContext(claims, learnerId);
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
-      const outcome = await runScoped(db, claims, async (tx) => {
-        const revoked = await revokeTeamMemberRow(tx, { learnerId, memberId });
-        if (revoked.code !== 200) return revoked;
-        const { member } = revoked;
-        // Durable readiness mirror — same tx as the status write.
-        await mirrorRelationshipLifecycle(tx, {
-          tenantId: lctx.tenantId,
-          learnerId,
-          relationshipId: memberId,
-          role: member.role,
-          userId: member.userId,
-          kind: "revoked",
-          reason: "parent_removed",
-        });
-        if (member.role === "parent") {
-          await reconcileCoParentMembership(tx, {
-            userId: member.userId,
-            tenantId: lctx.tenantId,
-            actorId: claims.sub,
-          });
-        }
-        return { code: 200 as const, member };
+      const outcome = await removeTeamMember(db, request, claims, {
+        tenantId: lctx.tenantId,
+        learnerId,
+        memberId,
       });
       if (outcome.code === 404) return reply.code(404).send({ error: "Member not found" });
       if (outcome.code === 403)
         return reply
           .code(403)
           .send({ error: "The primary parent cannot be removed via team management" });
-
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "TEAM_MEMBER_REMOVED",
-        tenantId: lctx.tenantId,
-        learnerId,
-        resourceId: memberId,
-        details: { role: outcome.member.role },
-        actor: { userId: claims.sub, role: "parent" },
-      });
-      // Fan out so other services invalidate the revoked member's access
-      // (live channels, caches). The per-request status gate already denies it.
-      void publishRelationshipEvent({
-        kind: "revoked",
-        learnerId,
-        memberId,
-        userId: outcome.member.userId,
-        role: outcome.member.role,
-        reason: "parent_removed",
-        tenantId: lctx.tenantId,
-      });
       return { status: "removed" };
     },
   );
