@@ -125,6 +125,30 @@ async function resolveRosterSchoolId(
   return null;
 }
 
+/**
+ * X24: a roster write and its audit row commit in ONE transaction. The
+ * roster core opens a savepoint inside the caller's transaction, so an audit
+ * append that fails rolls the account change (and its session revocation)
+ * back, and the request fails with a generic 500 that carries no query text.
+ * A refusal decided by the core writes nothing and keeps its own status.
+ */
+class RosterAuditedWriteFailed extends Error {}
+
+async function auditedRosterWrite<T>(db: any, write: (tx: any) => Promise<T>): Promise<T> {
+  try {
+    return await db.transaction(write);
+  } catch (err) {
+    throw new RosterAuditedWriteFailed("roster write failed; no change was applied", { cause: err });
+  }
+}
+
+function rosterWriteFailure(reply: any, err: unknown) {
+  if (err instanceof RosterAuditedWriteFailed) {
+    return reply.status(500).send({ error: "roster write failed; no change was applied", code: "roster_write_failed" });
+  }
+  throw err;
+}
+
 /** IX04 §B2 — one SIS student record. */
 async function upsertStudentRecord(
   db: any,
@@ -147,20 +171,30 @@ async function upsertStudentRecord(
       .limit(1);
     if (!row) return { ok: true, skipped: "learner_unresolved" };
     if (row.role !== "LEARNER") return reply.status(409).send({ error: "role_conflict" });
-    const result = await applyUserDeactivate(db, { tenantId, userId: row.id });
+    let result: Awaited<ReturnType<typeof applyUserDeactivate>>;
+    try {
+      result = await auditedRosterWrite(db, async (tx) => {
+        const applied = await applyUserDeactivate(tx, { tenantId, userId: row.id });
+        if (applied.ok) {
+          await appendAudit(tx, "audit_events", auditEvents, {
+            tenantId,
+            userId: applied.user.id,
+            eventType: "ROSTER_USER_DEACTIVATED",
+            resourceType: "user",
+            resourceId: applied.user.id,
+            details: { externalId: record.sourcedId, provider: provider ?? null, via: "upsert", role: "LEARNER" },
+            ipAddress: requestIp(req),
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        }
+        return applied;
+      });
+    } catch (err) {
+      return rosterWriteFailure(reply, err);
+    }
     if (!result.ok) {
       return reply.status(result.error.status).send({ error: result.error.message });
     }
-    await appendAudit(db, "audit_events", auditEvents, {
-      tenantId,
-      userId: result.user.id,
-      eventType: "ROSTER_USER_DEACTIVATED",
-      resourceType: "user",
-      resourceId: result.user.id,
-      details: { externalId: record.sourcedId, provider: provider ?? null, via: "upsert", role: "LEARNER" },
-      ipAddress: requestIp(req),
-      userAgent: (req.headers["user-agent"] as string) || null,
-    });
     return { ok: true, userId: result.user.id, deactivated: true };
   }
 
@@ -184,28 +218,38 @@ async function upsertStudentRecord(
     : undefined;
   const email = typeof record.email === "string" && record.email.includes("@") ? record.email : null;
   const schoolId = await resolveRosterSchoolId(db, tenantId, provider, record.orgSourcedIds);
-  const result = await applyLearnerUpsert(db, {
-    tenantId,
-    externalId: record.sourcedId,
-    name,
-    email,
-    gradeLevel: firstGrade ?? null,
-    schoolId,
-    provisionedBy: provider === "csv" ? "csv" : "sis",
-  });
+  let result: Awaited<ReturnType<typeof applyLearnerUpsert>>;
+  try {
+    result = await auditedRosterWrite(db, async (tx) => {
+      const applied = await applyLearnerUpsert(tx, {
+        tenantId,
+        externalId: record.sourcedId,
+        name,
+        email,
+        gradeLevel: firstGrade ?? null,
+        schoolId,
+        provisionedBy: provider === "csv" ? "csv" : "sis",
+      });
+      if (applied.ok) {
+        await appendAudit(tx, "audit_events", auditEvents, {
+          tenantId,
+          userId: applied.user.id,
+          eventType: applied.created ? "ROSTER_USER_CREATED" : "ROSTER_USER_UPDATED",
+          resourceType: "user",
+          resourceId: applied.user.id,
+          details: { externalId: record.sourcedId, role: "LEARNER", provider: provider ?? null },
+          ipAddress: requestIp(req),
+          userAgent: (req.headers["user-agent"] as string) || null,
+        });
+      }
+      return applied;
+    });
+  } catch (err) {
+    return rosterWriteFailure(reply, err);
+  }
   if (!result.ok) {
     return reply.status(result.error.status).send({ error: result.error.code });
   }
-  await appendAudit(db, "audit_events", auditEvents, {
-    tenantId,
-    userId: result.user.id,
-    eventType: result.created ? "ROSTER_USER_CREATED" : "ROSTER_USER_UPDATED",
-    resourceType: "user",
-    resourceId: result.user.id,
-    details: { externalId: record.sourcedId, role: "LEARNER", provider: provider ?? null },
-    ipAddress: requestIp(req),
-    userAgent: (req.headers["user-agent"] as string) || null,
-  });
   return { ok: true, userId: result.user.id, learnerId: result.learner.id, created: result.created };
 }
 
@@ -243,55 +287,75 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
       if (record.enabled === false) {
         // A staff record can never switch off a child's / family's
         // account it happens to collide with (409 role_conflict).
-        const result = await applyUserDeactivate(db, {
-          tenantId,
-          externalId: record.sourcedId,
-          email,
-          refuseRoles: CHILD_ACCOUNT_ROLES,
-          // …nor an account whose role is outside the provisionable set.
-          staffRecord: true,
-        });
+        let result: Awaited<ReturnType<typeof applyUserDeactivate>>;
+        try {
+          result = await auditedRosterWrite(db, async (tx) => {
+            const applied = await applyUserDeactivate(tx, {
+              tenantId,
+              externalId: record.sourcedId,
+              email,
+              refuseRoles: CHILD_ACCOUNT_ROLES,
+              // …nor an account whose role is outside the provisionable set.
+              staffRecord: true,
+            });
+            if (applied.ok) {
+              await appendAudit(tx, "audit_events", auditEvents, {
+                tenantId,
+                userId: applied.user.id,
+                eventType: "ROSTER_USER_DEACTIVATED",
+                resourceType: "user",
+                resourceId: applied.user.id,
+                details: { externalId: record.sourcedId, provider: provider ?? null, via: "upsert" },
+                ipAddress:
+                  req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+                userAgent: (req.headers["user-agent"] as string) || null,
+              });
+            }
+            return applied;
+          });
+        } catch (err) {
+          return rosterWriteFailure(reply, err);
+        }
         if (!result.ok) {
           return reply.status(result.error.status).send({ error: result.error.message });
         }
-        await appendAudit(db, "audit_events", auditEvents, {
-          tenantId,
-          userId: result.user.id,
-          eventType: "ROSTER_USER_DEACTIVATED",
-          resourceType: "user",
-          resourceId: result.user.id,
-          details: { externalId: record.sourcedId, provider: provider ?? null, via: "upsert" },
-          ipAddress:
-            req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
-          userAgent: (req.headers["user-agent"] as string) || null,
-        });
         return { ok: true, userId: result.user.id, deactivated: true };
       }
 
       // applyUserUpsert refuses 409 role_conflict when the (tenant,
       // externalId) / (tenant, email) match is a LEARNER or PARENT account.
-      const result = await applyUserUpsert(db, {
-        tenantId,
-        email,
-        name,
-        role,
-        externalId: record.sourcedId,
-        provisionedBy: provider === "csv" ? "csv" : "sis",
-      });
+      let result: Awaited<ReturnType<typeof applyUserUpsert>>;
+      try {
+        result = await auditedRosterWrite(db, async (tx) => {
+          const applied = await applyUserUpsert(tx, {
+            tenantId,
+            email,
+            name,
+            role,
+            externalId: record.sourcedId,
+            provisionedBy: provider === "csv" ? "csv" : "sis",
+          });
+          if (applied.ok) {
+            await appendAudit(tx, "audit_events", auditEvents, {
+              tenantId,
+              userId: applied.user.id,
+              eventType: applied.created ? "ROSTER_USER_CREATED" : "ROSTER_USER_UPDATED",
+              resourceType: "user",
+              resourceId: applied.user.id,
+              details: { externalId: record.sourcedId, role, provider: provider ?? null },
+              ipAddress:
+                req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+            });
+          }
+          return applied;
+        });
+      } catch (err) {
+        return rosterWriteFailure(reply, err);
+      }
       if (!result.ok) {
         return reply.status(result.error.status).send({ error: result.error.message });
       }
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId,
-        userId: result.user.id,
-        eventType: result.created ? "ROSTER_USER_CREATED" : "ROSTER_USER_UPDATED",
-        resourceType: "user",
-        resourceId: result.user.id,
-        details: { externalId: record.sourcedId, role, provider: provider ?? null },
-        ipAddress:
-          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
-        userAgent: (req.headers["user-agent"] as string) || null,
-      });
       return { ok: true, userId: result.user.id, created: result.created };
     },
   );
@@ -307,21 +371,31 @@ export function registerInternalRosterRoutes(app: FastifyInstance, db: any) {
       if (!tenantId || !sourcedId) {
         return reply.status(400).send({ error: "tenantId and sourcedId are required" });
       }
-      const result = await applyUserDeactivate(db, { tenantId, externalId: sourcedId });
+      let result: Awaited<ReturnType<typeof applyUserDeactivate>>;
+      try {
+        result = await auditedRosterWrite(db, async (tx) => {
+          const applied = await applyUserDeactivate(tx, { tenantId, externalId: sourcedId });
+          if (applied.ok) {
+            await appendAudit(tx, "audit_events", auditEvents, {
+              tenantId,
+              userId: applied.user.id,
+              eventType: "ROSTER_USER_DEACTIVATED",
+              resourceType: "user",
+              resourceId: applied.user.id,
+              details: { externalId: sourcedId, via: "deactivate" },
+              ipAddress:
+                req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
+              userAgent: (req.headers["user-agent"] as string) || null,
+            });
+          }
+          return applied;
+        });
+      } catch (err) {
+        return rosterWriteFailure(reply, err);
+      }
       if (!result.ok) {
         return reply.status(result.error.status).send({ error: result.error.message });
       }
-      await appendAudit(db, "audit_events", auditEvents, {
-        tenantId,
-        userId: result.user.id,
-        eventType: "ROSTER_USER_DEACTIVATED",
-        resourceType: "user",
-        resourceId: result.user.id,
-        details: { externalId: sourcedId, via: "deactivate" },
-        ipAddress:
-          req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null,
-        userAgent: (req.headers["user-agent"] as string) || null,
-      });
       return { ok: true, userId: result.user.id };
     },
   );
