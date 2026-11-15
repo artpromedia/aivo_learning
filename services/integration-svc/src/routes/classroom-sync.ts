@@ -91,6 +91,7 @@ import {
   triggerSyncSchema,
   updatePolicySchema,
 } from "./classroom-sync-schemas.js";
+import { integrationRouteLog } from "../lib/route-log.js";
 
 const ADMIN_ROLES = ["PLATFORM_ADMIN", "DISTRICT_ADMIN"];
 const SCHOOL_ROLES = [...ADMIN_ROLES, "SCHOOL_ADMIN"];
@@ -1931,7 +1932,7 @@ export function registerClassroomSyncRoutes(
       entries = await learnerFeed(req.params.learnerId, tab);
     } catch (err) {
       // Fail closed: an unreadable feed is not an empty one.
-      req.log?.warn({ err: (err as Error)?.message }, "learner classwork feed unavailable");
+      integrationRouteLog.logger.warn({ err }, "learner classwork feed unavailable");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
     const connection = await providerConnectionFor(req.params.learnerId, authorized.learner?.tenantId ?? null);
@@ -2441,7 +2442,7 @@ export function registerClassroomSyncRoutes(
         // let Pub/Sub redeliver — never acknowledge dropped work. A partial
         // multi-target enqueue is safe to repeat: delta jobs are idempotent.
         await settleDedup({ outcome: "ENQUEUE_FAILED" }).catch(() => undefined);
-        req.log?.error?.({ err: String(err?.message ?? err), messageId }, "google push enqueue failed");
+        integrationRouteLog.logger.error({ err, messageId }, "google push enqueue failed");
         return reply.code(503).send({ error: "sync queue unavailable — will retry" });
       }
     }

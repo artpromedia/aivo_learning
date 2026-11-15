@@ -61,6 +61,7 @@ import {
   type LtiDb,
   type PlatformLookupRecord,
 } from "../lti/persistence.js";
+import { integrationRouteLog, loggableId, loggableUrl } from "../lib/route-log.js";
 
 // Secret used to sign the short-lived aivo_lti_session token handed to the web
 // app after a validated LTI launch (consumed by apps/web
@@ -527,7 +528,7 @@ export function registerLtiOidcRoutes(
       clientId: params.client_id?.trim() || undefined,
     });
     if (platforms.length === 0) {
-      request.log?.warn({ iss, clientId: params.client_id }, "LTI login from unknown issuer");
+      integrationRouteLog.logger.warn({ iss: loggableUrl(iss), clientId: loggableId(params.client_id) }, "LTI login from unknown issuer");
       return reply.code(403).send({ error: "unregistered_platform" });
     }
     if (platforms.length > 1) {
@@ -590,7 +591,7 @@ export function registerLtiOidcRoutes(
     if (params.lti_message_hint) auth.set("lti_message_hint", params.lti_message_hint);
 
     const sep = platform.authLoginUrl.includes("?") ? "&" : "?";
-    request.log?.info(
+    integrationRouteLog.logger.info(
       { event: "lti.login.initiated", issuer: platform.issuer, clientId: platform.clientId },
       "LTI OIDC login initiated",
     );
@@ -644,7 +645,7 @@ export function registerLtiOidcRoutes(
   const jwksHandler = async (request: FastifyRequest, reply: FastifyReply) => {
     const { keys, complete } = await getToolPublicJwks(db);
     if (!complete) {
-      request.log?.warn({ event: "lti.jwks.db_keys_unavailable" }, "LTI JWKS served without the oidc_signing_keys set");
+      integrationRouteLog.logger.warn({ event: "lti.jwks.db_keys_unavailable" }, "LTI JWKS served without the oidc_signing_keys set");
     }
     reply.header("cache-control", complete ? "public, max-age=300" : "no-store");
     return { keys };
@@ -723,7 +724,7 @@ export function registerLtiOidcRoutes(
         return reply.code(401).send({ error: "invalid_client", detail: "audience mismatch" });
       }
     } catch (err: any) {
-      request.log?.warn({ err: err?.message, clientId }, "LTI client assertion rejected");
+      integrationRouteLog.logger.warn({ err, clientId }, "LTI client assertion rejected");
       return reply.code(401).send({ error: "invalid_client" });
     }
 
@@ -742,7 +743,7 @@ export function registerLtiOidcRoutes(
     } catch {
       return reply.code(500).send({ error: "LTI_PRIVATE_KEY not configured" });
     }
-    request.log?.info(
+    integrationRouteLog.logger.info(
       { event: "lti.token.issued", clientId, scopes },
       "LTI client-credentials token issued",
     );
@@ -939,7 +940,7 @@ export function registerLtiRoutes(
       }
       throw err;
     }
-    request.log?.info(
+    integrationRouteLog.logger.info(
       {
         event: "lti.platform.registered",
         actor: claims.sub,
@@ -997,7 +998,7 @@ export function registerLtiRoutes(
             )
           : undefined,
       });
-      request.log?.info(
+      integrationRouteLog.logger.info(
         {
           event: "lti.platform.updated",
           actor: claims.sub,
@@ -1037,7 +1038,7 @@ export function registerLtiRoutes(
 
     const ok = await deletePlatform(db, request.params.id, claims.tenantId);
     if (!ok) return reply.code(404).send({ error: "Platform not found" });
-    request.log?.info(
+    integrationRouteLog.logger.info(
       {
         event: "lti.platform.deleted",
         actor: claims.sub,
@@ -1098,7 +1099,7 @@ export function registerLtiRoutes(
     // verification.
     const pinned = ["platform_jwks_url", "issuer", "audience"].filter((k) => body[k] !== undefined);
     if (pinned.length > 0) {
-      request.log?.warn({ pinned }, "LTI launch body tried to pin verification material");
+      integrationRouteLog.logger.warn({ pinned }, "LTI launch body tried to pin verification material");
       return reply.code(400).send({
         error: "platform_pinning_in_body",
         detail: `the launch body must carry only id_token and state; refused: ${pinned.join(", ")}`,
@@ -1131,7 +1132,7 @@ export function registerLtiRoutes(
       }
     }
     if (!platform) {
-      request.log?.warn({ iss: tokenIssuer }, "LTI launch for an unregistered platform");
+      integrationRouteLog.logger.warn({ iss: loggableUrl(tokenIssuer) }, "LTI launch for an unregistered platform");
       return reply.code(401).send({ error: "unregistered_platform" });
     }
 
@@ -1140,7 +1141,7 @@ export function registerLtiRoutes(
     try {
       claims = await verifyLaunchJwt(id_token, platform, opts.outboundLookup);
     } catch (err: any) {
-      request.log?.warn({ err: err.message, issuer: platform.issuer }, "LTI launch JWT verify failed");
+      integrationRouteLog.logger.warn({ err, issuer: platform.issuer }, "LTI launch JWT verify failed");
       return reply.code(401).send({ error: "invalid_id_token" });
     }
     const issuer = platform.issuer;
@@ -1167,7 +1168,7 @@ export function registerLtiRoutes(
     }
     const stateConsume = await store.consumeOidcSecret("state", stateClaims.jti);
     if (stateConsume.status === "replayed") {
-      request.log?.warn({ issuer }, "LTI launch replayed state");
+      integrationRouteLog.logger.warn({ issuer }, "LTI launch replayed state");
       return reply.code(401).send({ error: "state_replayed" });
     }
     if (stateConsume.status !== "ok") {
@@ -1177,11 +1178,11 @@ export function registerLtiRoutes(
     // ── nonce: issued by us, unconsumed, younger than the TTL ──────────────
     const nonceConsume = await store.consumeOidcSecret("nonce", claims.nonce);
     if (nonceConsume.status === "unknown") {
-      request.log?.warn({ issuer }, "LTI launch with a nonce we never issued");
+      integrationRouteLog.logger.warn({ issuer }, "LTI launch with a nonce we never issued");
       return reply.code(401).send({ error: "unknown_nonce" });
     }
     if (nonceConsume.status === "replayed") {
-      request.log?.warn({ issuer }, "LTI launch nonce replay rejected");
+      integrationRouteLog.logger.warn({ issuer }, "LTI launch nonce replay rejected");
       return reply.code(401).send({ error: "nonce_replayed" });
     }
     if (nonceConsume.status === "expired") {
@@ -1224,8 +1225,8 @@ export function registerLtiRoutes(
     // leak a freshly-signed AIVO session to an attacker-controlled origin.
     const linkTarget = resolveLaunchTarget(rawLinkTarget);
     if (linkTarget === null) {
-      request.log?.warn(
-        { issuer, target: rawLinkTarget },
+      integrationRouteLog.logger.warn(
+        { issuer, target: loggableUrl(rawLinkTarget) },
         "LTI launch rejected: target_link_uri not on the allowlist",
       );
       return reply.code(400).send({ error: "invalid_target_link_uri" });
@@ -1239,11 +1240,11 @@ export function registerLtiRoutes(
       try {
         live = await store.hasLiveStudentDataConsent(launchTenantId);
       } catch (err: any) {
-        request.log?.error({ err: err?.message }, "LTI consent-basis read failed");
+        integrationRouteLog.logger.error({ err }, "LTI consent-basis read failed");
         return reply.code(503).send({ error: "jit_provisioning_unavailable" });
       }
       if (!live) {
-        request.log?.warn({ tenantId: launchTenantId }, "LTI learner launch refused: no consent basis");
+        integrationRouteLog.logger.warn({ tenantId: launchTenantId }, "LTI learner launch refused: no consent basis");
         return reply.code(403).send({ error: "consent_basis_missing" });
       }
     }
@@ -1283,14 +1284,14 @@ export function registerLtiRoutes(
       }
     } catch (err) {
       if (err instanceof UnregisteredPlatformError) {
-        request.log?.warn(
+        integrationRouteLog.logger.warn(
           { issuer, clientId: platform.clientId },
           "LTI launch from unregistered platform",
         );
         return reply.code(403).send({ error: "unregistered_platform" });
       }
       if (err instanceof UnregisteredDeploymentError) {
-        request.log?.warn({ issuer, deploymentId }, "LTI launch for an unregistered deployment");
+        integrationRouteLog.logger.warn({ issuer, deploymentId }, "LTI launch for an unregistered deployment");
         return reply.code(401).send({ error: "unregistered_deployment" });
       }
       throw err;
@@ -1316,7 +1317,7 @@ export function registerLtiRoutes(
       classroomSchoolId: (classroomId) => store.classroomSchoolId(launchTenantId, classroomId),
     });
     if (!provisioned.ok) {
-      request.log?.warn(
+      integrationRouteLog.logger.warn(
         { issuer, tenantId: launchTenantId, role: aivoRole, error: provisioned.error },
         "LTI launch refused: JIT provisioning failed",
       );
@@ -1327,7 +1328,7 @@ export function registerLtiRoutes(
       // teacher's roster record nor a single active school names the
       // course's school. The session still mints (no classroom); the course
       // is not assignable until it is linked.
-      request.log?.warn(
+      integrationRouteLog.logger.warn(
         { issuer, tenantId: launchTenantId, role: aivoRole, warnings: provisioned.warnings },
         "LTI launch provisioned without a classroom",
       );
@@ -1356,7 +1357,7 @@ export function registerLtiRoutes(
           opts.outboundLookup,
         );
         if (!lineitemAllowed) {
-          request.log?.warn({ issuer }, "LTI launch line item is not on the registration's origins — ignored");
+          integrationRouteLog.logger.warn({ issuer }, "LTI launch line item is not on the registration's origins — ignored");
         }
       }
       const plan = planLaunchAssignment(parsed, {
@@ -1387,7 +1388,7 @@ export function registerLtiRoutes(
           });
         }
       } catch (err: any) {
-        request.log?.error({ err: err?.message }, "LTI assignment binding failed");
+        integrationRouteLog.logger.error({ err }, "LTI assignment binding failed");
         return reply.code(503).send({ error: "assignment_binding_unavailable" });
       }
     }
@@ -1724,7 +1725,7 @@ export function registerLtiRoutes(
           resourceLinkDbId: resource_link_db_id,
         });
       } catch (err: any) {
-        request.log?.warn({ err: err?.message }, "AGS stored line item lookup failed");
+        integrationRouteLog.logger.warn({ err }, "AGS stored line item lookup failed");
         lineitem_url = null;
       }
     }
@@ -1735,7 +1736,7 @@ export function registerLtiRoutes(
       });
     }
     if (!(await isAllowedAgsLineitemUrl(lineitem_url, platform, opts.outboundLookup))) {
-      request.log?.warn(
+      integrationRouteLog.logger.warn(
         { platformId: platform.platformId, tenantId: platform.tenantId },
         "AGS score refused: lineitem_url is not https on the registered platform origin",
       );
@@ -1768,7 +1769,7 @@ export function registerLtiRoutes(
           return reply.send({ ...(dup[0].responseBody as object), deduplicated: true });
         }
       } catch (err: any) {
-        request.log?.warn({ err: err?.message }, "AGS idempotency read failed — posting anyway");
+        integrationRouteLog.logger.warn({ err }, "AGS idempotency read failed — posting anyway");
       }
     }
 
@@ -1785,7 +1786,7 @@ export function registerLtiRoutes(
       try {
         bearer = await mintAgsAccessToken(platform);
       } catch (err: any) {
-        request.log?.error({ err: err?.message }, "AGS token mint failed");
+        integrationRouteLog.logger.error({ err }, "AGS token mint failed");
         return reply.code(502).send({ error: "token_mint_failed", detail: err?.message });
       }
     }
@@ -1802,7 +1803,7 @@ export function registerLtiRoutes(
           label: lineitem_label,
         });
       } catch (err: any) {
-        request.log?.warn({ err: err?.message }, "AGS lineitem persistence failed");
+        integrationRouteLog.logger.warn({ err }, "AGS lineitem persistence failed");
       }
     }
 
@@ -1832,7 +1833,7 @@ export function registerLtiRoutes(
         }),
       });
     } catch (err: any) {
-      request.log?.warn({ err: err?.message }, "AGS score POST failed");
+      integrationRouteLog.logger.warn({ err }, "AGS score POST failed");
       return reply.code(502).send({ error: "platform_unreachable" });
     }
     if (!res.ok) {
@@ -1855,7 +1856,7 @@ export function registerLtiRoutes(
           })
           .onConflictDoNothing();
       } catch (err: any) {
-        request.log?.warn({ err: err?.message }, "AGS idempotency write failed");
+        integrationRouteLog.logger.warn({ err }, "AGS idempotency write failed");
       }
     }
     reply.send(body);

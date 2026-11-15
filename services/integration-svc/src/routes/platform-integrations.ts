@@ -35,6 +35,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
 import { decidePlatformCapability, verifyJWT } from "@aivo/security";
+import { integrationRouteLog } from "../lib/route-log.js";
 
 export const STALE_AFTER_HOURS = 26;
 const MAX_LIMIT = 200;
@@ -357,7 +358,7 @@ export function registerPlatformIntegrationRoutes(app: FastifyInstance, db: any)
           sourceAsOf: newestOf(ordered),
         };
       } catch (err) {
-        req.log?.error?.({ err: String(err) }, "integration tenant detail unavailable");
+        integrationRouteLog.logger.error({ err }, "integration tenant detail unavailable");
         return reply.code(503).send(UNAVAILABLE);
       }
       try {
@@ -456,7 +457,7 @@ export function registerPlatformIntegrationRoutes(app: FastifyInstance, db: any)
           sourceAsOf: newestOf(items),
         };
       } catch (err) {
-        req.log?.error?.({ err: String(err) }, "integration provider tenants unavailable");
+        integrationRouteLog.logger.error({ err }, "integration provider tenants unavailable");
         return reply.code(503).send(UNAVAILABLE);
       }
       try {
