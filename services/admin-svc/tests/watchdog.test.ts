@@ -81,3 +81,37 @@ test("watchdog tick does not crash when no alerts client is configured", async (
   // Stale jobs are still reported in the return value; we just don't page.
   assert.ok(Array.isArray(result.alerted));
 });
+
+test("X13: pages when comms.safety-queue-resend stops, but not on 60 s tick drift", async () => {
+  const { JOB_REGISTRY } = await import("@aivo/scheduling");
+  const job = "comms.safety-queue-resend";
+  assert.ok(
+    JOB_REGISTRY.some((j) => j.jobName === job),
+    "the safety queue's only reader must be in JOB_REGISTRY",
+  );
+  const now = Date.now();
+  const rowsWith = (ageMs: number) =>
+    JOB_REGISTRY.map((j) => {
+      const at = new Date(j.jobName === job ? now - ageMs : now);
+      return { job_name: j.jobName, last_run_at: at, last_finished_at: at, last_status: "ok" };
+    });
+  for (const [ageMs, expectAlert] of [
+    [3 * 60_000, false],
+    [11 * 60_000, true],
+  ] as const) {
+    const { client, calls } = makeStubAlerts();
+    _setWatchdogAlertsForTest(client);
+    try {
+      const result = await runWatchdogOnce(makeFakeDb(rowsWith(ageMs)));
+      assert.equal(result.alerted.includes(job), expectAlert, `age ${ageMs} ms`);
+      if (expectAlert) {
+        const alert = calls.find((c) => c.dedupKey === `job-stale:${job}`);
+        assert.ok(alert, "expected a job-stale page for the resend job");
+        assert.equal(alert.severity, "critical");
+        assert.match(alert.body, /~11m \(expected every 1m\)/);
+      }
+    } finally {
+      _setWatchdogAlertsForTest(null);
+    }
+  }
+});

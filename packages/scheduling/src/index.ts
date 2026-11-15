@@ -345,6 +345,12 @@ export type JobRegistryEntry = {
   description: string;
   /** Expected period between runs in ms. */
   periodMs: number;
+  /**
+   * Optional stall bound in ms, for a job whose period is too short for the
+   * watchdog's `1.5 × periodMs` rule (it would page on ordinary tick drift).
+   * Consumers pass it to `computeFreshness` as `staleAfterMs`.
+   */
+  staleAfterMs?: number;
 };
 
 /**
@@ -429,6 +435,18 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
     description:
       "Schedule due curriculum authority connectors and execute sync runs (automation stops at NEEDS_REVIEW).",
     periodMs: 5 * 60_000,
+  },
+  {
+    // X13: the only reader of the durable Speech Buddy hard-flag queue
+    // (safety_hard_flag_queue). It runs every 60 s; the watchdog pages when
+    // no run has finished for 10 minutes, so a stopped reader is noticed
+    // without paging on ordinary tick drift.
+    jobName: "comms.safety-queue-resend",
+    service: "comms-svc",
+    description:
+      "Re-page the moderator for unsent Speech Buddy hard-flag queue rows and raise an ops alert while any stays unsent.",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
   },
   {
     jobName: "admin.audit-retention",

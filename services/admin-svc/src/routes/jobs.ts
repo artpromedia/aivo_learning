@@ -209,6 +209,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
       const freshness = computeFreshness({
         jobName: entry.jobName,
         periodMs: entry.periodMs,
+        staleAfterMs: entry.staleAfterMs,
         lastRunAt,
         lastFinishedAt,
         lastStatus: row?.last_status ?? null,
@@ -545,6 +546,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         return computeFreshness({
           jobName: entry.jobName,
           periodMs: entry.periodMs,
+          staleAfterMs: entry.staleAfterMs,
           lastRunAt: row?.last_run_at ? new Date(row.last_run_at) : null,
           lastFinishedAt: row?.last_finished_at ? new Date(row.last_finished_at) : null,
           lastStatus: row?.last_status ?? null,

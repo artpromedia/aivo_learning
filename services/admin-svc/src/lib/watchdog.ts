@@ -94,6 +94,11 @@ export interface WatchdogOptions {
 
 const DEFAULT_INTERVAL_MS = 15 * 60 * 1000; // 15 minutes
 
+/** Hours for long ages, minutes under an hour (a 60 s job's age is not "0h"). */
+function formatAge(ms: number): string {
+  return ms >= 3600_000 ? `${Math.round(ms / 3600_000)}h` : `${Math.max(1, Math.round(ms / 60_000))}m`;
+}
+
 export async function runWatchdogOnce(
   db: any,
   log?: WatchdogOptions["log"],
@@ -132,6 +137,7 @@ export async function runWatchdogOnce(
     const report = computeFreshness({
       jobName: entry.jobName,
       periodMs: entry.periodMs,
+      staleAfterMs: entry.staleAfterMs,
       lastRunAt: row?.last_run_at ? new Date(row.last_run_at) : null,
       lastFinishedAt: row?.last_finished_at ? new Date(row.last_finished_at) : null,
       lastStatus: row?.last_status ?? null,
@@ -149,7 +155,7 @@ export async function runWatchdogOnce(
               ? `Job ${entry.jobName} has never been recorded as running on this database.`
               : report.failed
                 ? `Job ${entry.jobName} reported status=failed at last finish.`
-                : `Job ${entry.jobName} hasn't reported a finish in ~${ageHours}h (expected every ${Math.round(entry.periodMs / 3600_000)}h).`,
+                : `Job ${entry.jobName} hasn't reported a finish in ~${formatAge(report.ageMs ?? 0)} (expected every ${formatAge(entry.periodMs)}).`,
           dedupKey: `job-stale:${entry.jobName}`,
           fields: {
             service: entry.service,
