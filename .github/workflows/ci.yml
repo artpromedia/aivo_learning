@@ -747,22 +747,34 @@ jobs:
         # turns it into the turbo filter. The app list must equal the
         # workspace's Next.js apps (scripts/ci/__tests__/workspace-shards.test.mjs).
         # Caps: about twice the expected cold duration of that one target.
+        # heap-mb / next-build-cache: see the Build step. Only apps/web reads
+        # NEXT_BUILD_CACHE (apps/web/next.config.mjs).
         include:
           - target: packages
             app-dir: ""
             timeout: 25
+            heap-mb: 8192
+            next-build-cache: "on"
           - target: "@aivo/web"
             app-dir: apps/web
             timeout: 30
+            heap-mb: 5120
+            next-build-cache: "off"
           - target: "@aivo/platform-admin"
             app-dir: apps/platform-admin
             timeout: 20
+            heap-mb: 8192
+            next-build-cache: "on"
           - target: "@aivo/help-center"
             app-dir: apps/help-center
             timeout: 20
+            heap-mb: 8192
+            next-build-cache: "on"
           - target: "@aivo/shop"
             app-dir: apps/shop
             timeout: 20
+            heap-mb: 8192
+            next-build-cache: "on"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -790,9 +802,11 @@ jobs:
       # Next's own incremental compile cache (webpack/SWC artifacts). turbo
       # replays .next only on an exact task-hash hit; on a miss Next reuses
       # this cache and recompiles only what changed. Keyed to the lockfile
-      # (a dependency bump invalidates it) and the commit.
+      # (a dependency bump invalidates it) and the commit. Not for apps/web:
+      # its build runs with webpack's on-disk cache off (see the Build step),
+      # so there is nothing to carry between runs.
       - name: Restore Next.js build cache
-        if: ${{ matrix.app-dir != '' }}
+        if: ${{ matrix.app-dir != '' && matrix.next-build-cache != 'off' }}
         uses: actions/cache@v4
         with:
           path: ${{ matrix.app-dir }}/.next/cache
@@ -803,20 +817,24 @@ jobs:
       - name: Install (clean, lockfile-pinned)
         run: pnpm install --frozen-lockfile
 
-      # NODE_OPTIONS: the web Next.js build sits right at Node's default
-      # ~2 GB old-space ceiling and OOMs nondeterministically (observed: the
-      # identical tree built green one push and died with "Reached heap
-      # limit" the next, with only a workflow-timeout change between them).
-      # The web compile has since outgrown 4 GB as well (exit 134 on main once
-      # the teaching surfaces merged), so the ceiling is 8 GB, the same as the
-      # typecheck step. It is a ceiling, not a reservation. At most one
-      # Next.js build runs per runner now, after the packages it depends on,
-      # so the old --concurrency=2 (two heavy builds in flight on one 16 GB
-      # runner) is no longer needed; 4 matches the runner's vCPUs.
+      # Memory. These runners have 7.9 GB of memory, 3 GB of swap and 2 cores
+      # (.github/workflows/e2e-realinfra.yml records the measurements). The
+      # web build does not fit under an 8 GB heap ceiling with webpack's
+      # on-disk cache: it peaked at 9.1 GB, and the runner was shut down a few
+      # minutes into `next build` ("The runner has received a shutdown
+      # signal"): CI run 43676636033 on main, attempts 1 and 2, and the
+      # single-runner leg before it, which ran past its cap on 0005a08a7.
+      # With NEXT_BUILD_CACHE=off and a 5 GB ceiling the same build peaks at
+      # 5.8 GB, which is what the E2E and k6 builds already use. The other
+      # targets are small and keep the 8 GB ceiling (a ceiling, not a
+      # reservation). The step prints memory before and after and the peak of
+      # its largest process, so a target that outgrows the runner shows up as
+      # a number before it shows up as a lost runner.
       - name: Build (compiles all /api route handlers)
         env:
           TARGET: ${{ matrix.target }}
-          NODE_OPTIONS: --max-old-space-size=8192
+          NODE_OPTIONS: --max-old-space-size=${{ matrix.heap-mb }}
+          NEXT_BUILD_CACHE: ${{ matrix.next-build-cache }}
           # verify-static separately blocks on lint and typecheck. Repeating
           # both in Next's build worker exhausts its heap and stalls this leg.
           NEXT_SKIP_BUILD_CHECKS: "1"
@@ -824,8 +842,16 @@ jobs:
           set -euo pipefail
           args_text="$(node scripts/ci/workspace-shards.mjs build-args "${TARGET}")"
           mapfile -t args <<<"${args_text}"
+          echo "runner: $(nproc) cores"
+          free -m
           echo "pnpm turbo build --concurrency=4 ${args[*]}"
-          pnpm turbo build --concurrency=4 "${args[@]}"
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f "build ${TARGET}: %e s; its largest process peaked at %M kB" \
+              pnpm turbo build --concurrency=4 "${args[@]}"
+          else
+            pnpm turbo build --concurrency=4 "${args[@]}"
+          fi
+          free -m
 
       # OpenAPI coverage ratchet (mirrors the DB schema-drift guard): boots family-svc in-process,
       # reads the generated spec, and fails if any parent-flow route regresses below the committed

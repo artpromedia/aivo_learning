@@ -14,6 +14,9 @@
       "env": [
         "NEXT_SKIP_BUILD_CHECKS"
       ],
+      "passThroughEnv": [
+        "NEXT_BUILD_CACHE"
+      ],
       "outputs": [
         "dist/**",
         ".next/**",
