@@ -305,7 +305,7 @@ test("no subscription row: 404 subscription_not_found and the seat pool is not m
   try {
     const res = await changePlan(app, "enterprise");
     assert.equal(res.statusCode, 404, res.body);
-    assert.deepEqual(res.json(), { error: "subscription_not_found" });
+    assert.deepEqual(res.json(), { error: "subscription_not_found", code: "subscription_not_found" });
     assert.deepEqual(writes, []);
     assert.deepEqual(audits, []);
   } finally {
