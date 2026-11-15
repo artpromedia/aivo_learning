@@ -8,6 +8,7 @@ import { apiDocsEnabled } from "@aivo/security";
 import { createLogger } from "@aivo/observability";
 import { createDb } from "@aivo/db";
 import { bootstrapOpsAlerts } from "@aivo/ops-alerts";
+import { setCommsOpsPager } from "./lib/ops-pager.js";
 import {
   assertBootEnv,
   assertServiceProductionEnv,
@@ -182,6 +183,8 @@ async function start() {
   const app = await buildApp(db);
 
   const opsAlerts = await bootstrapOpsAlerts({ service: "comms-svc", app, beforeExit: () => app.close() });
+  // X14: request handlers page through the same client (lib/ops-pager.ts).
+  setCommsOpsPager((input) => opsAlerts.client.page(input));
 
   // Routes publish to the bus lazily inside best-effort try/catch, so a broken
   // broker would otherwise go unnoticed. Resolve it once here: in production

@@ -20,6 +20,7 @@ import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
 import { auditTenantOfUser, isParentInAdminTenant, resolveUserScope } from "../lib/user-scope.js";
+import { pageOps } from "../lib/ops-pager.js";
 import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
@@ -3018,6 +3019,26 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // would re-send it), but the response and an error-level log say so.
       if (!auditWritten) {
         logger.error({ category, correlationId }, "Speech Buddy safety alert dispatched but its audit row was not written");
+        // X14 (owner accepted the recommended default on 2026-11-15): the
+        // answer stays a success with audit "failed" (a 5xx would make
+        // ai-svc store the alert and send it again, paging the moderator
+        // twice), and ops is paged so the missing audit row is handled.
+        // Ids and counts only: no address, no learner hash.
+        await pageOps({
+          severity: "warning",
+          title: "Speech Buddy safety alert sent without its audit row",
+          message:
+            "comms-svc delivered a Speech Buddy safety alert but could not write its SAFETY_ALERT_DISPATCHED audit row, so the audit trail lacks this delivery. Check the comms-svc database connection, then record the delivery from the correlation id in context (email outbox, tag speech_buddy_safety).",
+          context: {
+            route: "/api/comms/internal/speech-buddy-safety",
+            correlationId: String(correlationId),
+            category: String(category),
+            severity: severity == null ? null : String(severity),
+            acceptedCount,
+            failedCount,
+            moderatorPaged: pagesModerator ? moderatorSendAccepted : null,
+          },
+        });
       }
       const audit = auditWritten ? undefined : ("failed" as const);
       const moderatorState = moderatorUnpaged ? "unconfigured" : moderatorSendFailed ? "send_failed" : null;
