@@ -946,20 +946,11 @@ export async function registerAdminRoutes(app: FastifyInstance) {
             email: { type: "string", format: "email" },
             role: {
               type: "string",
-              enum: [
-                "PARENT",
-                "LEARNER",
-                "TEACHER",
-                "CAREGIVER",
-                "THERAPIST",
-                "PLATFORM_ADMIN",
-                "SALES",
-                "MARKETING",
-                "CUSTOMER_CARE",
-                "SUPPORT",
-                "FINANCE",
-                "DEVOPS",
-              ],
+              // Customer roles only (X25). Platform staff are created through
+              // the staff lifecycle (/api/admin/staff); a platform role is
+              // refused by the schema, and the handler guard below stays as
+              // defense in depth.
+              enum: ["PARENT", "LEARNER", "TEACHER", "CAREGIVER", "THERAPIST"],
             },
             tenantId: { type: "string" },
           },
@@ -1000,30 +991,44 @@ export async function registerAdminRoutes(app: FastifyInstance) {
 
       const tempPassword = crypto.randomBytes(6).toString("base64url");
 
-      const [member] = await db
-        .insert(users)
-        .values({
-          email,
-          passwordHash: await argon2.hash(tempPassword),
-          name,
-          role: role as any,
-          tenantId,
-        })
-        .returning();
+      const passwordHash = await argon2.hash(tempPassword);
 
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        action: "user.created_by_admin",
-        actorId: req.user.sub,
-        actorEmail: req.user.email || "",
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "user",
-        resourceId: member.id,
-        details: { email, role, tenantId: member.tenantId || null },
-        ipAddress: clientIp(req),
-        userAgent: (req.headers["user-agent"] as string) || null,
-        tenantId: member.tenantId || null,
-      });
+      // X25: the account and its audit row commit together. An account an
+      // operator minted with a temporary password never exists without its
+      // audit row; a failed append rolls the insert back.
+      let member: any;
+      try {
+        member = await db.transaction(async (tx: any) => {
+          const [inserted] = await tx
+            .insert(users)
+            .values({
+              email,
+              passwordHash,
+              name,
+              role: role as any,
+              tenantId,
+            })
+            .returning();
+          await appendAudit(tx, "admin_audit_log", adminAuditLog, {
+            action: "user.created_by_admin",
+            actorId: req.user.sub,
+            actorEmail: req.user.email || "",
+            actorRole: req.user.role,
+            onBehalfOfId: null,
+            resourceType: "user",
+            resourceId: inserted.id,
+            details: { email, role, tenantId: inserted.tenantId || null },
+            ipAddress: clientIp(req),
+            userAgent: (req.headers["user-agent"] as string) || null,
+            tenantId: inserted.tenantId || null,
+          });
+          return inserted;
+        });
+      } catch {
+        return reply
+          .status(500)
+          .send({ error: "Team member could not be created; no change was applied", code: "create_failed" });
+      }
 
       return {
         user: {
