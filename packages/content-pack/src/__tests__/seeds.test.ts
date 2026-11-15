@@ -36,9 +36,14 @@ function formatIssues(issues: ReturnType<typeof validateContentPack>): string {
 }
 
 describe("authored content-pack seeds", () => {
+  // Registry-wide: re-validates the production-authoring floor of EVERY seeded
+  // pack in one test, so its cost grows with the content (the 16 kindergarten
+  // lesson packs added 2,624 activities). It asserts correctness, not speed:
+  // on a shared CI runner it took 5.6 s and tripped vitest's 5 s default, so
+  // it carries an explicit bound, like the whole-package entry-points test.
   it("the registry loads (assertSeedRegistryValid does not throw)", () => {
     expect(() => assertSeedRegistryValid()).not.toThrow();
-  });
+  }, 30_000);
 
   it("covers every (subject, gradeBand) slice with exactly one pack id key", () => {
     expect(Object.keys(SEEDED_PACKS).length).toBeGreaterThanOrEqual(36);
@@ -116,5 +121,6 @@ describe("authored content-pack seeds", () => {
     expect(() => assertSeedRegistryValid(Date.parse("2000-01-01T00:00:00Z"))).toThrow(
       /production-authoring floor/,
     );
-  });
+    // Registry-wide like the load test above: 4.3 s on the same CI runner.
+  }, 30_000);
 });
