@@ -100,6 +100,54 @@
    transaction; never cast a UUID into a guessed district identifier.
    Rollback restores the UUID layout only if canonical affiliations have not
    subsequently changed, otherwise it refuses rather than discarding new data.
+   **Tutor add-on grace (P14, O21).** This release ends a tutor add-on's grace
+   at `grace_ends_at` (readers stop granting; billing-svc's daily
+   `billing.addon-grace-expiry` job moves the row to `expired`, one audit event
+   per tenant). Nobody is cut off by the deploy itself: migration
+   `0412_tutor_addon_grace_provision` gives every add-on in grace whose end has
+   already passed, or that has no end, seven days counted from the moment the
+   migrate step runs in that environment, and prints the numbers in the
+   migrate log:
+   `0412_tutor_addon_grace_provision: N tutor add-on row(s) across M tenant(s) given seven days of grace, until <time> UTC (K with a non-canonical status spelling)`.
+   Grace rows that still had time left keep their own end. Before migrating,
+   run this read-only count (any read-only role; it changes nothing) to know
+   what to expect; the migrate log's numbers are the authoritative ones, since
+   more rows can lapse in between:
+   ```sql
+   -- ws = the readers' trim set (JavaScript String.prototype.trim()), the
+   -- same list 0412 uses on a UTF8 database. Do not write E'\v': in
+   -- PostgreSQL that is the letter v.
+   WITH ws AS (
+     SELECT chr(9) || chr(10) || chr(11) || chr(12) || chr(13) || chr(32)
+         || chr(160) || chr(5760) || chr(8192) || chr(8193) || chr(8194)
+         || chr(8195) || chr(8196) || chr(8197) || chr(8198) || chr(8199)
+         || chr(8200) || chr(8201) || chr(8202) || chr(8232) || chr(8233)
+         || chr(8239) || chr(8287) || chr(12288) || chr(65279) AS s
+   )
+   SELECT count(*)                                         AS addons,
+          count(DISTINCT tenant_id)                        AS tenants,
+          count(*) FILTER (WHERE grace_ends_at IS NULL)    AS without_end,
+          count(*) FILTER (WHERE status <> 'grace_period') AS noncanonical
+     FROM tutor_subscriptions, ws
+    WHERE lower(btrim(status, ws.s)) = 'grace_period'
+      AND (grace_ends_at IS NULL OR grace_ends_at <= now() AT TIME ZONE 'UTC');
+   ```
+   Who to tell, and by when: give the migrate log's `N` / `M` and the `until`
+   time to the billing owner and support on the day the migrate step runs, so
+   the affected families can be contacted well before that time (after it, the
+   tutors stop and the job expires the rows). The seven days start at the
+   migrate step, not at the deploy: the pending-migration gate makes the
+   migrate run before the new code serves traffic, and until the new code is
+   live the old code keeps granting these rows, so the days in between are
+   simply part of the seven. Deploy promptly after migrating; if the deploy
+   slips past the `until` time, the new readers stop those tutors the moment
+   they serve (0412 does not run again), so stop and ask the billing owner
+   before deploying. If `K` is not 0, also tell the
+   billing owner: those rows' status is stored in a non-standard spelling, so
+   the readers stop granting them at the new end but the job does not mark
+   them `expired`. The down file keeps the new end dates (see
+   `packages/db/drizzle/down/0412_tutor_addon_grace_provision.down.sql`); the
+   earlier ones are only in the pre-migration backup.
    **P01 gate:** `migrate` (and `backfill-journal*`) in production runs only
    after `verify-migration-evidence` passed the `production-migration` verdict
    for the EXACT commit being applied (the dispatched ref's `github.sha`: its

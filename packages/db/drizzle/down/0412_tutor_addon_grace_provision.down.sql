@@ -1,0 +1,27 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0412_tutor_addon_grace_provision
+-- Reverses: drizzle/0412_tutor_addon_grace_provision.sql
+-- Hand-written and reviewed. Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+--
+-- DATA EFFECT ON ROLLBACK — read before running in production:
+-- none; the provisioned end dates are deliberately KEPT.
+--   * What 0412 did: set tutor_subscriptions.grace_ends_at to (run time + 7
+--     days) on grace rows whose end was NULL or already reached. Nothing
+--     else changed.
+--   * What this down CAN undo: nothing in the data. It removes the journal
+--     entry only (the migrator's bookkeeping), so a later re-apply runs 0412
+--     again and provisions whatever has lapsed by then.
+--   * What it CANNOT undo: the previous end dates were not recorded (they
+--     were NULL or already in the past), so they cannot be restored from
+--     this file. Restoring them would also be harmful: a past end cuts the
+--     add-on off at once (the P14 cliff 0412 exists to prevent) and a NULL
+--     end grants for ever (O21). Pre-0412 code reads the column the same way,
+--     so the kept dates are safe for it. If the old values are truly needed,
+--     restore those rows' grace_ends_at from a backup taken before 0412; the
+--     migrate log's 0412 NOTICE gives the number of rows affected.
+-- No rows are dropped, deleted or rewritten here, so there is nothing to
+-- export (no destructive-exports.json entry).
+-- ============================================================================
+
+SELECT 1;

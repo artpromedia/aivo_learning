@@ -16,11 +16,20 @@
  *     predicate uses) move to the terminal status `expired`, so the stored
  *     state, the live-slot unique index and every status-only reader agree.
  *
- * A legacy `grace_period` row with a NULL `grace_ends_at` is left alone: the
- * predicate keeps granting it (its pre-expiry reading) and there is no end
- * date to expire it at. O21: the operator backfill
- * (scripts/backfill-legacy-grace-ends-at.ts, lib/legacy-grace-backfill.ts)
- * gives such a row `deactivated_at + 7 days`, after which this job ends it.
+ * Grace rows with no end, or whose end had already passed when this release
+ * first reached a database, were given seven days from that moment by
+ * migration 0412_tutor_addon_grace_provision (P14, O21), so no NULL-end grace
+ * row remains after it runs and nobody is cut off by the first deploy. A
+ * NULL-end `grace_period` row that appears later is still left alone here (no
+ * end date to expire it at) and still reads as granting in the predicate. No
+ * current writer creates one: webhooks.ts reconcileTutorItems and
+ * subscription.deleted, reconciliationService and tutor-svc routes/store.ts
+ * all stamp `now + 7 days`, and the test-mode seed route
+ * (routes/test-helpers.ts) does too; only a hand edit could.
+ * The operator backfill (scripts/backfill-legacy-grace-ends-at.ts,
+ * lib/legacy-grace-backfill.ts) was written for O21 before 0412 existed.
+ * After 0412 its dry run should list no rows; it stays only as a repair
+ * tool for a NULL-end row that a hand edit creates later.
  *
  * Each tenant is flipped in its own transaction together with exactly one
  * strict audit event, so a tenant is either flipped and audited or untouched
