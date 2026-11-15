@@ -137,6 +137,25 @@ test("check-audit-trail: the three apps' unaudited mutations are reported, by ea
   assert.deepEqual(at(findings, "apps/help-center/src/app/api/feedback/route.ts"), []);
 });
 
+test("check-audit-trail: the shop's two accepted routes are exactly checkout and the Stripe webhook", () => {
+  // Owner decision, 2026-11-15: the shop has no audit sink; its order and
+  // payment-event rows are the record of these two writes. The acceptance is
+  // by app and exact path: any other shop mutation, and the same paths in
+  // another app, are still reported.
+  const findings = runInScratchRoot("check-audit-trail.mjs", {
+    "apps/shop/src/app/api/checkout/route.ts": UNGUARDED_POST,
+    "apps/shop/src/app/api/webhooks/stripe/route.ts": UNGUARDED_POST,
+    "apps/shop/src/app/api/checkout/refund/route.ts": UNGUARDED_POST,
+    "apps/shop/src/app/api/orders/route.ts": UNGUARDED_POST,
+    "apps/help-center/src/app/api/checkout/route.ts": UNGUARDED_POST,
+  });
+  assert.deepEqual(at(findings, "apps/shop/src/app/api/checkout/route.ts"), [], JSON.stringify(findings));
+  assert.deepEqual(at(findings, "apps/shop/src/app/api/webhooks/stripe/route.ts"), []);
+  assert.equal(at(findings, "apps/shop/src/app/api/checkout/refund/route.ts").length, 1, "a longer path is not covered");
+  assert.equal(at(findings, "apps/shop/src/app/api/orders/route.ts").length, 1, "another shop mutation is still reported");
+  assert.equal(at(findings, "apps/help-center/src/app/api/checkout/route.ts").length, 1, "the same path in another app is still reported");
+});
+
 test("check-audit-trail: platform-admin's identity and service transports are recognized, nothing else", () => {
   const forwards = `import { platformVerifyMfa } from "@/lib/auth/identity";\nexport async function POST(req: Request) {\n  const result = await platformVerifyMfa("t", "c");\n  return Response.json(result);\n}\n`;
   const local = `async function verifyHere(t: string, c: string) { return db.mfa.update({ t, c }); }\nexport async function POST(req: Request) {\n  const result = await verifyHere("t", "c");\n  return Response.json(result);\n}\n`;

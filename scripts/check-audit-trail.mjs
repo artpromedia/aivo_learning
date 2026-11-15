@@ -1054,7 +1054,16 @@ const OTHER_APP_UNAUDITED_ROUTES = {
     "/api/support/requests": "audited by createSupportRequest in lib/support.ts",
     "/api/support/attachments/:id": "removes an anonymous upload no request has claimed; claimed attachments cannot be deleted here. The submit that claims uploads is audited (attachmentCount) and so is every infected rejection",
   },
-  shop: {},
+  shop: {
+    // Owner decision, 2026-11-15 ("Accept both routes"): the shop app has no
+    // audit sink of its own. Until it has one, the order row and the
+    // payment-event row are the record of these two writes, the same
+    // reasoning that exempts billing-svc's Stripe webhook receiver in
+    // ALLOW_PATH_SUFFIXES. Removing an entry makes the gate fail again;
+    // a shop audit log would let both entries go.
+    "/api/checkout": "writes the shop_orders row (pending, then its Stripe session id) in reserveOrder and the route; that row is the record; the shop has no audit sink yet",
+    "/api/webhooks/stripe": "Stripe-signed receiver: inserts the event id into shop_payment_events (the idempotency ledger) and moves shop_orders to paid or expired in one transaction; those rows are the record",
+  },
 };
 
 function isPublicRoute(routePath, app = "web") {
