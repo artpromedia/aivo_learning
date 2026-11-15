@@ -371,6 +371,10 @@
           "minCases": 11
         },
         {
+          "file": "test/legacy-invite-preview.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "test/lx-e5-learner-voice.test.ts",
           "minCases": 7
         },

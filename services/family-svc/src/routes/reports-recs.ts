@@ -3,6 +3,7 @@ import crypto from "node:crypto";
 import { eq, and, desc, gte, lt, sql } from "drizzle-orm";
 import { recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
+import { normalizeRelationshipStatus } from "@aivo/billing-entitlements";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
 import { resolveGuardianSeat } from "../lib/policy.js";
 import {
@@ -646,6 +647,34 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     return { saved: true };
   });
 
+  /**
+   * What the invite page may show for a stored invitation status. Only a
+   * PENDING row whose time has not passed is open. Everything that was neither
+   * accepted nor declined used to read as "pending", so a revoked, cancelled
+   * or expired invitation opened with an Accept button.
+   */
+  const invitePreviewStatus = (
+    stored: string,
+    expiresAt: Date | null,
+  ): "pending" | "accepted" | "declined" | "expired" | "revoked" => {
+    switch (normalizeRelationshipStatus(stored)) {
+      case "PENDING":
+        // Not yet swept, but the link's time has passed (the accept refuses it).
+        return expiresAt && expiresAt <= new Date() ? "expired" : "pending";
+      case "ACCEPTED":
+      case "ACTIVE":
+      case "SUSPENDED":
+        return "accepted";
+      case "DECLINED":
+        return "declined";
+      case "EXPIRED":
+        return "expired";
+      default:
+        // CANCELLED, REVOKED, REMOVED: withdrawn by the inviter.
+        return "revoked";
+    }
+  };
+
   // Invite by token (getInvite) — the invite link's token is the caregiver-invite id.
   // Any other token shape (an access-invitation single-use token, an identity
   // invite, garbage) is "not one of these": answer 404 like an unknown id. The
@@ -659,13 +688,14 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const [inv] = await db.select().from(learnerCaregivers).where(eq(learnerCaregivers.id, token)).limit(1);
     if (!inv) return reply.code(404).send({ error: "Invite not found" });
     const [lr] = await db.select({ name: learners.name }).from(learners).where(eq(learners.id, inv.learnerId)).limit(1);
-    const status = inv.status === "ACCEPTED" ? "accepted" : inv.status === "DECLINED" ? "declined" : "pending";
     return {
       id: inv.id, learnerId: inv.learnerId, learnerName: (lr?.name ?? "Learner").replace(/\s*\([^)]*\)\s*$/, "").trim(),
       inviterName: "Parent", inviterRole: "parent", inviteeEmail: inv.caregiverEmail, role: "caregiver",
-      permissions: (inv.permissions as string[]) ?? [], status,
+      permissions: (inv.permissions as string[]) ?? [], status: invitePreviewStatus(inv.status, inv.expiresAt),
       sentAt: (inv.invitedAt instanceof Date ? inv.invitedAt : new Date()).toISOString(),
-      expiresAt: new Date(Date.now() + 14 * 86_400_000).toISOString(),
+      // The row's own expiry; "" when it has none (a legacy invite without a
+      // TTL). This used to be 14 days from now whatever the row said.
+      expiresAt: inv.expiresAt instanceof Date ? inv.expiresAt.toISOString() : "",
     };
   });
 
