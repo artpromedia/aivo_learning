@@ -11,7 +11,11 @@
  *     closed against Stripe: a tenant with a live Stripe subscription
  *     changes plan only after Stripe confirms the price swap (404 no
  *     subscription, 409 provider_price_required, 503 provider_unconfigured /
- *     provider_update_unconfirmed; none of them writes a local row).
+ *     provider_update_unconfirmed; none of them writes a local row). O20:
+ *     an unknown planId is a 400 invalid_plan_id and an Apple or Google
+ *     store-billed row is a 409 store_billed_subscription, both before any
+ *     write. The Stripe-billed enterprise move is the runbook procedure in
+ *     docs/deploy/stripe-live-mode.md, not this route.
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
@@ -36,7 +40,7 @@ import {
   resolveSchoolRecord,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
-import { SEAT_LIST_RATE_CENTS } from "@aivo/billing-entitlements";
+import { SEAT_LIST_RATE_CENTS, isStoredPlanId } from "@aivo/billing-entitlements";
 import { emitBillingAudit } from "../lib/audit.js";
 import {
   StripeNotConfiguredError,
@@ -699,11 +703,26 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       if (!(await requirePlanChangeStepUp(user, request, reply))) return;
 
       const { planId } = request.body as { planId: string };
+      // O20 (owner accepted the recommended default on 2026-11-15): only a
+      // value subscriptions.plan may hold is written; anything else would be
+      // read back by normalizeStoredPlan as premium-equivalent.
+      if (typeof planId !== "string" || !isStoredPlanId(planId)) {
+        return reply.code(400).send({ error: "invalid_plan_id", code: "invalid_plan_id" });
+      }
       const sub = await loadSubscription(db, tenantId);
       // No subscription row: there is nothing to change, and the seat pool
       // must not be moved onto a plan no subscription records.
       if (!sub) return reply.code(404).send({ error: "subscription_not_found", code: "subscription_not_found" });
       const previousPlan = sub.plan ?? "none";
+
+      // O20: an Apple or Google store row is billed by the store, whose
+      // notifications own its plan; a local re-plan would diverge from what
+      // the customer pays for and be overwritten by the next notification.
+      if (sub.provider === "apple" || sub.provider === "google") {
+        return reply
+          .code(409)
+          .send({ error: "store_billed_subscription", code: "store_billed_subscription" });
+      }
 
       // The local plan must never diverge from the provider. A tenant with
       // a live Stripe subscription changes plan only when Stripe confirms the

@@ -1355,7 +1355,9 @@ export const changePlanSchema = {
   summary: "Change a tenant's plan (platform admin only; step-up MFA required)",
   description:
     "Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; " +
+    "400 invalid_plan_id when planId is not a stored plan id; " +
     "409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; " +
+    "409 store_billed_subscription when the subscription is billed by the Apple App Store or Google Play; " +
     "503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be " +
     "confirmed. None of these writes a local row.",
   params: tenantIdParam,
@@ -1366,13 +1368,14 @@ export const changePlanSchema = {
   },
   response: {
     200: passthroughObject,
+    // invalid_plan_id (O20), or Fastify's body validation (no code enum).
     400: errorResponse,
     401: bearerRefusal,
     403: errorResponse,
     404: planChangeRefusal(["subscription_not_found"], "The tenant has no subscription row; nothing is written."),
     409: planChangeRefusal(
-      ["provider_price_required"],
-      "A live Stripe subscription exists and the target plan has no provider price; nothing is written.",
+      ["provider_price_required", "store_billed_subscription"],
+      "A live Stripe subscription exists and the target plan has no provider price, or the subscription is billed by the Apple App Store or Google Play; nothing is written.",
     ),
     503: planChangeRefusal(
       ["provider_unconfigured", "provider_update_unconfirmed"],

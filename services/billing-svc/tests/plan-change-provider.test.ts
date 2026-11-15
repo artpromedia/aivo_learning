@@ -385,3 +385,70 @@ test("the platform-only and step-up gates still run before any read or provider 
     }
   }
 });
+
+// ── O20 (owner accepted the recommended default on 2026-11-15) ───────────────
+
+test("O20: an unknown planId is refused with 400 invalid_plan_id before any read or write", async () => {
+  for (const planId of ["gold", "PREMIUM ", "", "enterprise; drop"]) {
+    const { db, writes, audits, reads } = fakeDb(subWithoutStripe);
+    const stripe = fakeStripe({ failUpdates: 0 });
+    setStripeClientForTests(stripe.client);
+    const app = await appWith(db);
+    try {
+      const res = await changePlan(app, planId);
+      assert.equal(res.statusCode, 400, `${JSON.stringify(planId)}: ${res.body}`);
+      assert.deepEqual(res.json(), { error: "invalid_plan_id", code: "invalid_plan_id" });
+      assert.deepEqual(reads, [], "the subscription is not read");
+      assert.deepEqual(writes, []);
+      assert.deepEqual(audits, []);
+      assert.equal(stripe.updates.length, 0);
+    } finally {
+      await app.close();
+    }
+  }
+});
+
+test("O20: an Apple or Google store-billed row is refused with 409 store_billed_subscription", async () => {
+  for (const provider of ["apple", "google"]) {
+    for (const planId of ["enterprise", "pro", "family"]) {
+      const { db, writes, audits } = fakeDb({
+        id: SUB_ROW_ID,
+        tenantId: TENANT,
+        plan: "premium",
+        provider,
+        stripeSubscriptionId: null,
+      });
+      const stripe = fakeStripe({ failUpdates: 0 });
+      setStripeClientForTests(stripe.client);
+      const app = await appWith(db);
+      try {
+        const res = await changePlan(app, planId);
+        assert.equal(res.statusCode, 409, `${provider}/${planId}: ${res.body}`);
+        assert.deepEqual(res.json(), {
+          error: "store_billed_subscription",
+          code: "store_billed_subscription",
+        });
+        assert.deepEqual(writes, [], `${provider}/${planId}: nothing written`);
+        assert.deepEqual(audits, [], `${provider}/${planId}: no audit`);
+        assert.equal(stripe.updates.length, 0);
+      } finally {
+        await app.close();
+      }
+    }
+  }
+});
+
+test("O20: a contract-billed stripe-provider row without a Stripe subscription still changes locally", async () => {
+  const { db, writes } = fakeDb({ ...subWithoutStripe, provider: "stripe" });
+  const app = await appWith(db);
+  try {
+    const res = await changePlan(app, "enterprise");
+    assert.equal(res.statusCode, 200, res.body);
+    assert.deepEqual(
+      writes.map((w) => w.table),
+      ["subscriptions", "seat_pools"],
+    );
+  } finally {
+    await app.close();
+  }
+});

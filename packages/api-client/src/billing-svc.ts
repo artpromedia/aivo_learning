@@ -1266,7 +1266,7 @@ export interface paths {
         put?: never;
         /**
          * Change a tenant's plan (platform admin only; step-up MFA required)
-         * @description Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; 409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; 503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be confirmed. None of these writes a local row.
+         * @description Never records a plan the provider does not have: 404 subscription_not_found without a subscription row; 400 invalid_plan_id when planId is not a stored plan id; 409 provider_price_required when a live Stripe subscription exists and the target plan has no provider price; 409 store_billed_subscription when the subscription is billed by the Apple App Store or Google Play; 503 provider_unconfigured / provider_update_unconfirmed (reconciliationRequired) when the Stripe update cannot be confirmed. None of these writes a local row.
          */
         post: operations["changeBillingPlan"];
         delete?: never;
@@ -5505,7 +5505,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description A live Stripe subscription exists and the target plan has no provider price; nothing is written. */
+            /** @description A live Stripe subscription exists and the target plan has no provider price, or the subscription is billed by the Apple App Store or Google Play; nothing is written. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -5513,9 +5513,9 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        error: "provider_price_required";
+                        error: "provider_price_required" | "store_billed_subscription";
                         /** @enum {string} */
-                        code?: "provider_price_required";
+                        code?: "provider_price_required" | "store_billed_subscription";
                         reconciliationRequired?: boolean;
                     } & {
                         [key: string]: unknown;

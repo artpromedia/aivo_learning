@@ -36,7 +36,8 @@ describe("billing-svc and tutor-svc generated contracts", () => {
     const codes = (status: string) =>
       op.responses[status].content["application/json"].schema.properties.code.enum;
     expect(codes("404")).toEqual(["subscription_not_found"]);
-    expect(codes("409")).toEqual(["provider_price_required"]);
+    // O20: a store-billed (Apple / Google) row is refused with its own 409 code.
+    expect(codes("409")).toEqual(["provider_price_required", "store_billed_subscription"]);
     expect(codes("503")).toEqual(["provider_unconfigured", "provider_update_unconfirmed"]);
     expect(
       op.responses["503"].content["application/json"].schema.properties.reconciliationRequired.type,
@@ -45,6 +46,8 @@ describe("billing-svc and tutor-svc generated contracts", () => {
     const types = read("src", "billing-svc.ts");
     expect(types).toContain('"provider_price_required"');
     expect(types).toContain('"provider_update_unconfirmed"');
+    expect(types).toContain('"store_billed_subscription"');
+    expect(op.description).toContain("400 invalid_plan_id");
   });
 
   it("the parent homework route lists its 503", () => {

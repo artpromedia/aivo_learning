@@ -68,8 +68,58 @@ Notes:
   subscription row has no `stripe_subscription_id`. A Stripe-billed tenant
   cannot be moved to enterprise through this route at all — cancelling its
   Stripe subscription does not clear `stripe_subscription_id`, so the change
-  stays refused; that move needs a deliberate billing-ops procedure, not this
-  route.
+  stays refused; that move follows the runbook below, not this route. Two
+  more refusals write nothing (O20): `400 invalid_plan_id` when `planId` is
+  not a value `subscriptions.plan` may hold (`free`, `pro`, `premium`,
+  `enterprise` or a legacy `family` / `single` / `district` / `school`), and
+  `409 store_billed_subscription` when the tenant's latest subscription row
+  is billed by the Apple App Store or Google Play (`provider` `apple` or
+  `google`): the store's own notifications own that plan, and the customer
+  changes it in the store.
+
+### Runbook: moving a Stripe-billed tenant to Enterprise
+
+Owner decision O20 (accepted 2026-11-15): the console plan change keeps its
+`409` for a Stripe-billed tenant, because the Stripe webhook treats the
+billed price as authoritative and would overwrite a local re-plan on the
+next subscription event. An enterprise move goes through Stripe and this
+procedure instead. It needs a PLATFORM_ADMIN with step-up MFA and a billing
+ops person with access to the Stripe Dashboard; record each step in the
+support ticket.
+
+1. **Commercial authorization.** The enterprise contract (or the admin-svc
+   sales order carrying its commercial authorization) exists and names the
+   tenant id, seat count and contract start. Do not start without it.
+2. **Read the current state.** In the platform-admin console, read the
+   tenant's billing (send an `x-support-reason` naming the ticket; X27) and
+   note the subscription row's plan, `stripe_subscription_id` and current
+   period end. Confirm `provider` is `stripe`; a store-billed tenant
+   (`apple` / `google`) cannot be moved here: the customer cancels in the
+   store first.
+3. **End the Stripe subscription in Stripe.** In the Stripe Dashboard,
+   cancel the subscription the contract replaces: at period end when the
+   contract starts then, or immediately with the proration or refund the
+   contract states. Never edit `subscriptions` rows by hand.
+4. **Wait for the webhook.** Confirm billing-svc applied
+   `customer.subscription.deleted` for that subscription (the row's
+   `stripe_status` is `canceled`; the `billing.subscription.canceled` audit
+   event exists). If it did not arrive, replay it through the provider inbox
+   (`POST /api/billing/ops/recovery/replay`) rather than writing the row.
+5. **Provision the enterprise entitlement.** Either let the sales order's
+   `seat_pool` step provision the pool
+   (`POST /api/billing/internal/seat-pools/:tenantId/provision`, service to
+   service), or, for a contract with no sales order, use
+   `POST /api/billing/admin/subscriptions/create` (PLATFORM_ADMIN, step-up)
+   with `plan: "enterprise"`, the contract's seat limit and duration. That
+   inserts an `ACTIVE` enterprise row with no `stripe_subscription_id`, so
+   later contract changes on it go through the console plan change locally.
+6. **Verify.** The tenant's latest subscription row is the enterprise row,
+   the seat pool shows the contracted seats, learners keep access across the
+   switch, and the audit trail shows `billing.subscription.canceled` then
+   `billing.subscription.created` (or `billing.seats.pool_provisioned`).
+7. **Rollback.** If the contract falls through before step 3, nothing has
+   changed. After step 3, the customer re-subscribes through self-serve
+   checkout; do not re-create the old Stripe row by hand.
 
 ## 2. Creating the webhook endpoint
 
