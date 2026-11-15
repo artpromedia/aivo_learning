@@ -42,6 +42,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { nextRouteHandlerMethods } from "./release/next-route-handlers.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "..");
@@ -292,25 +293,17 @@ function handlerAudits(routeFile) {
 
 // ── generic helpers shared by the non-web app tracers ────────────────────────
 
-const HTTP_METHODS = "GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS";
 /**
  * The HTTP methods a Next.js route handler exports, in every form the App
  * Router accepts: `export (async) function GET`, `export const GET = ...`
- * (also let/var, with or without a type annotation) and
- * `export { handler as GET, POST }`. Sorted, de-duplicated (T5: the function
- * form alone left `"methods": []` for seven const-exported handlers).
+ * (also let/var, with or without a type annotation), `export { handler as
+ * GET, POST }` and module re-exports. Sorted, de-duplicated (T5: the function
+ * form alone left `"methods": []` for seven const-exported handlers). The
+ * reading is shared with the release-gate auditors:
+ * scripts/release/next-route-handlers.mjs.
  */
-function routeHandlerMethods(text) {
-  const found = new Set();
-  for (const m of text.matchAll(new RegExp(`\\bexport\\s+(?:async\\s+)?function\\s+(${HTTP_METHODS})\\b`, "g"))) found.add(m[1]);
-  for (const m of text.matchAll(new RegExp(`\\bexport\\s+(?:const|let|var)\\s+(${HTTP_METHODS})\\s*[:=]`, "g"))) found.add(m[1]);
-  for (const m of text.matchAll(/\bexport\s*\{([^}]*)\}/g)) {
-    for (const spec of m[1].split(",")) {
-      const name = spec.trim().split(/\s+as\s+/).pop()?.trim();
-      if (name && new RegExp(`^(?:${HTTP_METHODS})$`).test(name)) found.add(name);
-    }
-  }
-  return [...found].sort();
+function routeHandlerMethods(text, filePath) {
+  return nextRouteHandlerMethods(text, { filePath });
 }
 
 /** Walk an App Router tree for page + API-handler files. */
@@ -334,7 +327,7 @@ function findNextFiles(appDir) {
       } else if (entry.name === "route.ts" || entry.name === "route.tsx") {
         const routeSegs = segs.filter((s) => !(s.startsWith("(") && s.endsWith(")")));
         const text = readText(full);
-        apis.push({ file: full, route: "/" + routeSegs.join("/"), methods: routeHandlerMethods(text) });
+        apis.push({ file: full, route: "/" + routeSegs.join("/"), methods: routeHandlerMethods(text, full) });
       }
     }
   };

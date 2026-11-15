@@ -64,6 +64,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findNextRouteHandlers } from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -664,8 +665,6 @@ function checkSubscriptionAudit(file, text) {
   const routeRe =
     /\b(?:app|fastify|server|router)\s*\.\s*(post|put|patch|delete)\s*\(\s*(["'`])([^"'`]*\/(?:subscription|subscriptions|plan|plans|invoice|invoices|payment-method|cancel|reactivate|upgrade|checkout|seats?)\b[^"'`]*)\2/gi;
 
-  const nextHandlerRe =
-    /export\s+(?:const|async\s+function)\s+(POST|PUT|PATCH|DELETE)\b/g;
 
   const fileEmitsAudit = hasAuditEmit(text);
 
@@ -698,9 +697,10 @@ function checkSubscriptionAudit(file, text) {
       : slashedAbs;
     // Compute delegation lazily — only if file doesn't directly emit.
     const fileDelegates = !fileEmitsAudit && bffDelegatesAudit(file, text);
-    let h;
-    while ((h = nextHandlerRe.exec(text)) !== null) {
-      const method = h[1];
+    // Every export form (scripts/release/next-route-handlers.mjs): a
+    // non-async `export function POST` or a re-export used to go unseen.
+    for (const h of findNextRouteHandlers(text, { filePath: file })) {
+      const method = h.method;
       // Only mutating methods.
       if (!/^(POST|PUT|PATCH|DELETE)$/.test(method)) continue;
       // Skip webhook receivers — audit happens on the downstream pipeline.

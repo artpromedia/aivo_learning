@@ -27,6 +27,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { nextRouteHandlerMethods } from "./release/next-route-handlers.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -163,11 +164,8 @@ function collectLocalApiRoutes() {
     const norm = normalizePath(urlPath);
     let text;
     try { text = readFileSync(file, "utf8"); } catch { continue; }
-    const methods = new Set();
-    for (const verb of ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]) {
-      const re = new RegExp(`\\bexport\\s+(?:const|async\\s+function|function)\\s+${verb}\\b`);
-      if (re.test(text)) methods.add(verb);
-    }
+    // Every export form, re-exports included (scripts/release/next-route-handlers.mjs).
+    const methods = new Set(nextRouteHandlerMethods(text, { filePath: file }));
     if (methods.size === 0) methods.add("GET"); // be permissive
     if (!out.has(norm)) out.set(norm, new Set());
     for (const v of methods) out.get(norm).add(v);

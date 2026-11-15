@@ -59,6 +59,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { findNextRouteHandlers, nextRouteHandlerMethods } from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -230,11 +231,12 @@ function gatherSourceFiles() {
 
 function classify(text) {
   const hasFastifyRoute = /\bapp\.(get|post|put|patch|delete|head|options|all)\s*[<(]/.test(text);
-  const hasNextRoute =
-    /export\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/.test(text);
+  // Every export form (scripts/release/next-route-handlers.mjs), not only
+  // `export async function`.
+  const nextMethods = nextRouteHandlerMethods(text);
+  const hasNextRoute = nextMethods.length > 0;
   const hasFastifyMutate = /\bapp\.(post|put|patch|delete)\s*[<(]/.test(text);
-  const hasNextMutate =
-    /export\s+async\s+function\s+(POST|PUT|PATCH|DELETE)\b/.test(text);
+  const hasNextMutate = nextMethods.some((m) => /^(POST|PUT|PATCH|DELETE)$/.test(m));
   return {
     hasFastifyRoute,
     hasNextRoute,
@@ -666,8 +668,43 @@ function fileHasProductionEmailGuard(text) {
 const HANDLER_PROD_GUARD_RE =
   /\bemailProviderUnconfigured\s*\(\s*reply\s*\)[\s\S]{0,200}?if\s*\(\s*blocked\s*\)\s*return\s+blocked\s*;?/;
 
+// Fastify mutations and async arrows. Next.js POST/PUT/PATCH/DELETE handlers
+// come from scripts/release/next-route-handlers.mjs in every export form
+// (this used to match only `export async function METHOD`).
 const HANDLER_BODY_OPEN_RE =
-  /\b(?:app\.(?:post|put|patch|delete)\s*[<(][^{]*\{|async\s+\([^)]*\)\s*=>\s*\{|async\s+function\s+(?:POST|PUT|PATCH|DELETE)\s*\([^)]*\)\s*\{)/g;
+  /\b(?:app\.(?:post|put|patch|delete)\s*[<(][^{]*\{|async\s+\([^)]*\)\s*=>\s*\{)/g;
+
+/** A Next handler's block body: a function body, or an arrow's `{ ... }`. */
+function nextHandlerBlock(slice) {
+  const arrow = /^\s*(?:async\s*)?\([^)]*\)\s*(?::[^=]+)?=>\s*\{/.exec(slice);
+  if (arrow && slice.trimEnd().endsWith("}")) return slice.slice(arrow[0].length, slice.trimEnd().length - 1);
+  return slice;
+}
+
+/** Mutating handler bodies in the file, each once: { openIdx, handlerSrc }. */
+function mutatingHandlerBodies(text) {
+  const bodies = [];
+  const seen = new Set();
+  HANDLER_BODY_OPEN_RE.lastIndex = 0;
+  let handlerMatch;
+  while ((handlerMatch = HANDLER_BODY_OPEN_RE.exec(text)) !== null) {
+    const openIdx = text.indexOf("{", handlerMatch.index + handlerMatch[0].length - 1);
+    if (openIdx === -1) continue;
+    const closeIdx = balanceBraces(text, openIdx);
+    if (closeIdx === -1) continue;
+    seen.add(openIdx + 1);
+    bodies.push({ openIdx, handlerSrc: text.slice(openIdx + 1, closeIdx) });
+  }
+  for (const h of findNextRouteHandlers(text)) {
+    if (!/^(POST|PUT|PATCH|DELETE)$/.test(h.method) || !h.handlerSlice) continue;
+    const src = nextHandlerBlock(h.handlerSlice);
+    const at = text.indexOf(src);
+    if (at === -1 || seen.has(at)) continue;
+    seen.add(at);
+    bodies.push({ openIdx: at - 1, handlerSrc: src });
+  }
+  return bodies;
+}
 
 function balanceBraces(text, openBraceIdx, maxBytes = 16384) {
   let depth = 1;
@@ -715,15 +752,7 @@ function scanMutatingFakeSuccess(file, text, findings, klass) {
   const fileGuardedForDevMode = fileHasProductionEmailGuard(text);
 
   const lines = text.split("\n");
-  HANDLER_BODY_OPEN_RE.lastIndex = 0;
-  let handlerMatch;
-  while ((handlerMatch = HANDLER_BODY_OPEN_RE.exec(text)) !== null) {
-    const openIdx = text.indexOf("{", handlerMatch.index + handlerMatch[0].length - 1);
-    if (openIdx === -1) continue;
-    const closeIdx = balanceBraces(text, openIdx);
-    if (closeIdx === -1) continue;
-    const handlerSrc = text.slice(openIdx + 1, closeIdx);
-
+  for (const { openIdx, handlerSrc } of mutatingHandlerBodies(text)) {
     const reGlobal = new RegExp(FAKE_SUCCESS_LITERAL_RE.source, "g");
     let rm;
     while ((rm = reGlobal.exec(handlerSrc)) !== null) {
@@ -803,14 +832,13 @@ function scanStubMarkers(file, text, findings) {
 // ---------------------------------------------------------------------------
 // (D) Read endpoint whose body is essentially `return [] / {} / null`.
 // ---------------------------------------------------------------------------
-const READ_HANDLER_OPEN_RE =
-  /\b(?:app\.get\s*[<(][^{]*\{|export\s+async\s+function\s+GET\s*\([^)]*\)\s*\{)/g;
+// Fastify `app.get(... {`. Next.js GET handlers come from
+// scripts/release/next-route-handlers.mjs, in every export form (this used to
+// match only `export async function GET`).
+const READ_HANDLER_OPEN_RE = /\bapp\.get\s*[<(][^{]*\{/g;
 
-function scanEmptyReadHandlers(file, text, findings, klass) {
-  if (!klass.hasRoutes) return;
-  if (isEnvGatedTestSeam(text)) return;
-  if (!/return\s+(?:\[\s*\]|\{\s*\}|null)\b/.test(text)) return;
-  const lines = text.split("\n");
+function readHandlerBodies(text) {
+  const bodies = [];
   READ_HANDLER_OPEN_RE.lastIndex = 0;
   let handlerMatch;
   while ((handlerMatch = READ_HANDLER_OPEN_RE.exec(text)) !== null) {
@@ -818,7 +846,24 @@ function scanEmptyReadHandlers(file, text, findings, klass) {
     if (openIdx === -1) continue;
     const closeIdx = balanceBraces(text, openIdx);
     if (closeIdx === -1) continue;
-    const handlerSrc = text.slice(openIdx + 1, closeIdx);
+    bodies.push({ openIdx, handlerSrc: text.slice(openIdx + 1, closeIdx) });
+  }
+  for (const h of findNextRouteHandlers(text)) {
+    if (h.method !== "GET" || !h.handlerSlice) continue;
+    const src = nextHandlerBlock(h.handlerSlice);
+    const at = text.indexOf(src);
+    bodies.push({ openIdx: (at === -1 ? h.index : at) - 1, handlerSrc: src });
+  }
+  return bodies;
+}
+
+function scanEmptyReadHandlers(file, text, findings, klass) {
+  if (!klass.hasRoutes) return;
+  if (isEnvGatedTestSeam(text)) return;
+  // (`\b` after `]` / `}` never matches before `;`: only `null` used to pass.)
+  if (!/return\s+(?:\[\s*\]|\{\s*\}|null\b)/.test(text)) return;
+  const lines = text.split("\n");
+  for (const { openIdx, handlerSrc } of readHandlerBodies(text)) {
     const stripped = handlerSrc
       .replace(/\/\/[^\n]*/g, "")
       .replace(/\/\*[\s\S]*?\*\//g, "")
