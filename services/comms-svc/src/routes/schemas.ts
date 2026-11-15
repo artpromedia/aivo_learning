@@ -126,7 +126,7 @@ export const sendBatchEmailSchema = {
 export const sendPushSchema = {
   tags: ["Comms"],
   operationId: "sendPush",
-  summary: "Queue a push notification (admin only, currently a stub)",
+  summary: "Push a notification to one user's registered devices (admin only)",
   body: {
     type: "object",
     required: ["userId", "title"],
@@ -138,12 +138,13 @@ export const sendPushSchema = {
       data: passthroughObject,
     },
   },
+  // X28 made an unknown user the same 403 as another tenant's, so the route
+  // sends no 404 (routes/notifications.ts POST /api/comms/push).
   response: {
     200: sendStatusResponse,
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
-    404: errorResponse,
     429: errorResponse,
   },
 } as const;
