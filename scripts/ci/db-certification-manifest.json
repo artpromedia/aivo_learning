@@ -268,7 +268,7 @@
         },
         {
           "file": "test/family-consent-ownership.test.ts",
-          "minCases": 8
+          "minCases": 10
         },
         {
           "file": "test/fixture-lease-route.test.ts",
@@ -597,6 +597,22 @@
         {
           "file": "test/teacher-quiz-question-builder.test.ts",
           "minCases": 5
+        },
+        {
+          "file": "test/weekly-plans-guardian.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "test/d2-calendar-month.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "test/d10-co-parent-roster.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "test/d13-curriculum-versions-archived.test.ts",
+          "minCases": 4
         }
       ]
     },
@@ -1534,6 +1550,10 @@
         {
           "file": "tests/domain-item-list-route.test.ts",
           "minCases": 11
+        },
+        {
+          "file": "tests/d2-summaries-month.test.ts",
+          "minCases": 4
         }
       ]
     },
