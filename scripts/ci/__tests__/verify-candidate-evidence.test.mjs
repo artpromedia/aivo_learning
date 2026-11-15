@@ -353,6 +353,19 @@ describe("acceptance: every gap HOLDs", () => {
     }
   });
 
+  test("S14: the e2e.yml authority-stacks job is required e2e-api-ui evidence: a run without it, or with it failed or skipped, HOLDs", () => {
+    const def = F.policy().evidence.find((e) => e.id === "e2e-api-ui");
+    assert.ok(def.requiredJobs.includes("authority-stacks"), "e2e-api-ui requiredJobs must pin authority-stacks");
+    const noJob = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("e2e-api-ui", (runs) => { runs[0].jobs = runs[0].jobs.filter((j) => j.name !== "authority-stacks"); return runs; }) }) });
+    assert.equal(noJob.decision, DECISION.HOLD);
+    has(noJob, "e2e-api-ui:job-missing");
+    for (const conclusion of ["failure", "skipped", "cancelled"]) {
+      const v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("e2e-api-ui", (runs) => { setJob(runs[0], "authority-stacks", { conclusion }); return runs; }) }) });
+      assert.equal(v.decision, DECISION.HOLD, conclusion);
+      assert.notEqual(v.evidence.find((e) => e.id === "e2e-api-ui").status, "PASS", conclusion);
+    }
+  });
+
   test("missing device evidence HOLDs; a skipped device matrix or a non-full lane never certifies", () => {
     let v = evaluate({ snapshot: F.completeSnapshot("pre-mutation", { mutate: mutateEvidence("mobile-device-certification", () => []) }) });
     has(v, "mobile-device-certification:evidence-missing");
