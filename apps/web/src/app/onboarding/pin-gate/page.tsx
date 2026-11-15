@@ -22,6 +22,7 @@ export default function PinGatePage() {
   // (components/auth/LearnerProfileForm.tsx): the same two states of the same
   // sign-in, so they read the same in both places.
   const tProfile = useTranslations("auth.profile");
+  const tOnboarding = useTranslations("onboarding");
   const router = useRouter();
   const params = useSearchParams();
   const urlLearnerId = params.get("learnerId") ?? "";
@@ -58,7 +59,7 @@ export default function PinGatePage() {
   }, [urlLearnerId]);
 
   const learnerId = urlLearnerId || picked?.id || "";
-  const name = urlName || picked?.name || "your child";
+  const name = urlName || picked?.name || tOnboarding("yourChild");
   const needsPicker = !urlLearnerId && !picked && (roster?.length ?? 0) > 1;
 
   const [pin, setPin] = React.useState("");

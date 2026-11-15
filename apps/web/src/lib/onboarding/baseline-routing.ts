@@ -11,6 +11,7 @@ import {
   BASELINE_BANK_INSUFFICIENT,
   BASELINE_PREREQUISITES_INCOMPLETE,
 } from "@/lib/api/baseline-new";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 export interface BaselineConfigProbe {
   adaptive?: boolean;
@@ -47,7 +48,7 @@ export async function resolveBaselineTarget(
 
 /** Build the baseline URL for a learner from the resolved target path. */
 export function baselineTargetUrl(target: string, learnerId: string, name: string): string {
-  return `${target}?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
+  return `${target}?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(name)}`;
 }
 
 // ---------------------------------------------------------------------------

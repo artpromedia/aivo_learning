@@ -9,3 +9,15 @@
  * and on a React Native TextInput count.
  */
 export const LEARNER_NAME_MAX_LENGTH = 255;
+
+/**
+ * The `name` part of a link from one onboarding step to the next: `&name=…`
+ * when the page has the learner's real name, nothing when it does not.
+ *
+ * A page with no name shows a translated stand-in (`onboarding.yourChild`).
+ * That stand-in is copy, not a name: carried in the link, the next page would
+ * show it as the learner's name, in whatever language the first page was in.
+ */
+export function learnerNameParam(name: string | null | undefined): string {
+  return name ? `&name=${encodeURIComponent(name)}` : "";
+}

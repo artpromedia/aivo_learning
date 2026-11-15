@@ -35,6 +35,7 @@ import {
   type OfficialRecordStationState,
 } from "@/lib/onboarding/official-record-station";
 import { baselineTargetUrl, resolveBaselineTarget } from "@/lib/onboarding/baseline-routing";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 import { IepIngestionFlow } from "@/components/iep/IepIngestionFlow";
 
 export default function OfficialRecordStationPage() {
@@ -42,7 +43,10 @@ export default function OfficialRecordStationPage() {
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") || "your child";
+  const tOnboarding = useTranslations("onboarding");
+  // The translated stand-in is copy for this page; links carry only a real name.
+  const givenName = params.get("name") || "";
+  const name = givenName || tOnboarding("yourChild");
 
   // The canonical projection tells a returning guardian what already stands.
   // A projection failure only loses the "already on file" shortcut — the
@@ -68,8 +72,8 @@ export default function OfficialRecordStationPage() {
     if (navigating) return;
     setNavigating(true);
     const target = await resolveBaselineTarget();
-    router.push(baselineTargetUrl(target, learnerId, name));
-  }, [navigating, router, learnerId, name]);
+    router.push(baselineTargetUrl(target, learnerId, givenName));
+  }, [navigating, router, learnerId, givenName]);
 
   // No learner in the URL — nothing to review; hand off to the parent home.
   React.useEffect(() => {
@@ -137,7 +141,7 @@ export default function OfficialRecordStationPage() {
               )}
               <IepIngestionFlow
                 learnerId={learnerId}
-                backHref={`/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`}
+                backHref={`/onboarding/contributors?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`}
                 variant="embedded"
                 finalizeVia="officialRecord"
                 onFinalized={(ing, evidence) => {

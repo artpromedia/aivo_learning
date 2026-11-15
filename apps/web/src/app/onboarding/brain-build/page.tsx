@@ -26,14 +26,17 @@ import { ArrowRight, Lock } from "lucide-react";
 import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 import { BrainCloneWatch } from "@/components/brain-clone/BrainCloneWatch";
 import { AivoLogo } from "@/components/brand/AivoLogo";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 export default function OnboardingBrainBuildPage() {
   const t = useTranslations("onboarding.brainReview");
   const tBuild = useTranslations("onboarding.brainBuild");
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") ?? "your child";
-  const qs = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
+  // This page shows no name of its own; it only passes a real one on. A
+  // link without a name used to hand an English stand-in to PIN setup as
+  // the learner's name.
+  const qs = `learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(params.get("name"))}`;
 
   // Truthful order: review + consent happen BEFORE a Brain may exist (COPPA),
   // so the build stage sits after them — matching what actually occurred.

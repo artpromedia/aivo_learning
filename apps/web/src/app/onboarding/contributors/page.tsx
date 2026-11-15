@@ -67,7 +67,10 @@ export default function ContributorsStepPage() {
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") || "your child";
+  const tOnboarding = useTranslations("onboarding");
+  // The translated stand-in is copy for this page; links carry only a real name.
+  const givenName = params.get("name") || "";
+  const name = givenName || tOnboarding("yourChild");
 
   const team = useResult(
     () => (learnerId ? api.listTeamMembers(learnerId) : Promise.resolve({ status: "success" as const, data: [] })),
@@ -95,8 +98,8 @@ export default function ContributorsStepPage() {
   // owns the topology-aware baseline hand-off on ITS continue/skip).
   const goToNextStation = React.useCallback(async () => {
     setNavigating(true);
-    router.push(officialRecordStationUrl(learnerId, name));
-  }, [router, learnerId, name]);
+    router.push(officialRecordStationUrl(learnerId, givenName));
+  }, [router, learnerId, givenName]);
 
   /** A failed saga send → honest copy: a plan/policy refusal is a denial
    * (nothing was created), never the "one step didn't finish" partial — and a

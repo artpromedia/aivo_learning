@@ -20,6 +20,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { AivoLogo } from "@/components/brand/AivoLogo";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 export default function BrainReviewPage() {
   const t = useTranslations("onboarding.brainReview");
@@ -27,8 +28,11 @@ export default function BrainReviewPage() {
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") ?? "your child";
-  const qs = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
+  // A link without a name gets a translated stand-in on this page. It is
+  // copy, not a name, so the links onwards carry only a real one.
+  const givenName = params.get("name") || "";
+  const name = givenName || tRoot("yourChild");
+  const qs = `learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`;
 
   const brain = useResult(() => api.getBrainProfile(learnerId), [learnerId]);
   // Canonical stage truth for the stepper. A failure only costs the two ✓s
