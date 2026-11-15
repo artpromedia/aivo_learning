@@ -3023,8 +3023,12 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
         // answer stays a success with audit "failed" (a 5xx would make
         // ai-svc store the alert and send it again, paging the moderator
         // twice), and ops is paged so the missing audit row is handled.
-        // Ids and counts only: no address, no learner hash.
-        await pageOps({
+        // Ids and counts only: no address, no learner hash. The page is NOT
+        // awaited: OpsAlertClient.page can wait up to its 5 s attempt
+        // timeout (and then an outbox write) while ai-svc gives this route
+        // 2 s; an answer held past that would make ai-svc queue and re-send
+        // the flag, paging the moderator twice. pageOps never rejects.
+        void pageOps({
           severity: "warning",
           title: "Speech Buddy safety alert sent without its audit row",
           message:

@@ -300,6 +300,38 @@ test("audit append failed and the pager throws: the delivery answer still stands
   assert.equal(res.json().audit, "failed");
 });
 
+test("audit append failed and the pager hangs: the answer does not wait for the page", async () => {
+  // X14: ai-svc gives this route 2 s (events.py); OpsAlertClient.page can
+  // take up to its 5 s attempt timeout. An answer held for the page would
+  // make ai-svc queue and re-send the flag, paging the moderator twice.
+  stub.failAudit = true;
+  const { setCommsOpsPager } = await import("../src/lib/ops-pager.js");
+  let released = false;
+  let release: () => void = () => {};
+  const hanging = new Promise<void>((resolve) => { release = () => { released = true; resolve(); }; });
+  setCommsOpsPager(async (input) => {
+    pages.push(input);
+    await hanging;
+  });
+  try {
+    const answered = await Promise.race([
+      post(flag({ to: GUARDIAN })).then((res: any) => res),
+      new Promise((resolve) => setTimeout(() => resolve("timed_out"), 1500)),
+    ]);
+    assert.notEqual(answered, "timed_out", "the route answered while the page was still pending");
+    assert.equal((answered as any).statusCode, 200, (answered as any).body);
+    assert.equal((answered as any).json().audit, "failed");
+    assert.equal(pages.length, 1, "the page was still raised");
+    assert.equal(released, false);
+  } finally {
+    release();
+    setCommsOpsPager(async (input) => {
+      if (pagerThrows) throw new Error("synthetic pager failure");
+      pages.push(input);
+    });
+  }
+});
+
 test("an audit row that was written raises no ops alert", async () => {
   const res = await post(flag({ to: GUARDIAN }));
   assert.equal(res.statusCode, 200, res.body);
