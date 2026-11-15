@@ -269,6 +269,25 @@ env:
   REPORTS_ARTIFACT_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
   REPORTS_ARTIFACT_S3_REGION: "us-east-1"
   REPORTS_ARTIFACT_S3_KMS_KEY_ID: "aivo-sse-1"
+  # STORE-012 — curriculum + syllabus document storage (SYLLABUS_S3_*).
+  # family-svc (lib/curriculum-storage.ts, lib/syllabus-storage.ts) and
+  # identity-svc (lib/curriculum-sync-storage.ts,
+  # routes/district-curriculum-library.ts) write to S3 when the bucket is set
+  # and otherwise to <cwd>/../../data/syllabi — /data/syllabi in the image
+  # (WORKDIR /app), which the chart's readOnlyRootFilesystem refuses (EROFS),
+  # and which would split documents across replicas even if it were
+  # writable. Same MinIO endpoint as the stores above; credentials come from
+  # the SDK default chain (AWS_ACCESS_KEY_ID, storage/app-shared), so no new
+  # Vault field or ExternalSecret remoteRef is needed. Encryption at rest is
+  # the bucket's default SSE-KMS (operator steps, in order:
+  # infra/terraform/README.md "Curriculum document bucket"). Boot checks
+  # only the name's shape (family-svc boot-env.ts kind "s3-bucket"); before
+  # the bucket exists an upload still fails with a 500 (NoSuchBucket), as it
+  # fails today, and no pod is refused.
+  SYLLABUS_S3_BUCKET: "aivo-prod-curriculum-documents"
+  SYLLABUS_S3_ENDPOINT: "http://minio.aivo.svc.cluster.local:9000"
+  SYLLABUS_S3_REGION: "us-east-1"
+  SYLLABUS_S3_FORCE_PATH_STYLE: "true"
   # BILL-007 — Apple StoreKit config (production App Store server).
   # APPLE_APP_APPLE_ID (numeric) comes from App Store Connect — the chart
   # skips empty env values, so this renders nothing until it is set.
