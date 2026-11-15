@@ -117,6 +117,9 @@ author's own tenant, as before; `404 Quiz submission not found`, the answer of a
 submission id, for one stored under another tenant. A review never moves the rows: the
 submission and its responses keep the learner's tenant, and the `GRADE_RECORDED` audit event
 is written under that tenant. The teacher's retry receipt stays under the teacher's tenant.
+The teacher grading queues (role tasks `grading_due`, teacher today `review`) list a pending
+submission by authorship of the quiz and the same live relationship, whatever tenant the
+submission is stored under.
 
 ---
 
