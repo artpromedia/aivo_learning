@@ -305,11 +305,17 @@ env:
   GOOGLE_PRODUCT_FOCUS: "aivo.focus.monthly"
   # BILL-004/005 — LIVE price IDs from the Stripe LIVE dashboard (empty
   # entries render nothing). Pro $39.99/mo and Premium $59.99/mo match
-  # PLAN_CATALOG; annual prices are not created in Stripe yet.
+  # PLAN_CATALOG. The annual prices (list x 10, two months free: Pro
+  # $399.90/yr, Premium $599.90/yr per learner) were created in Stripe by the
+  # repository owner on 2026-11-15, who supplied these two ids. Setting both
+  # turns the annual option on in the add-learner journey (P12) and clears the
+  # two annual rows of scripts/check-billing-env.mjs.
   BILLING_TEST_MODE: "false"
   STRIPE_PRICE_FAMILY: ""
   STRIPE_PRICE_PRO: "price_1TsuQ5Gfp5ieRP4ZzDEkJYK2"
   STRIPE_PRICE_PREMIUM: "price_1TsuQ6Gfp5ieRP4ZERgOAva3"
+  STRIPE_PRICE_PRO_ANNUAL: "price_1Uc7QAGfp5ieRP4ZM7SfZlFa"
+  STRIPE_PRICE_PREMIUM_ANNUAL: "price_1Uc7QtGfp5ieRP4Z3JIfHYQS"
   # billing-svc default Checkout/portal return targets (lib/stripe.ts
   # getReturnUrl); caller URLs on these trusted origins take precedence.
   APP_BILLING_SUCCESS_URL: "https://app.aivolearning.com/parent/billing/success"
