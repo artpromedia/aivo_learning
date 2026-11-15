@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import * as api from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 interface Opt { id: string; correct: boolean; icon: LucideIcon; color: string }
 interface QData { keyKey: string; opts: Opt[] }
@@ -51,7 +52,10 @@ export default function LegacyBaselineClient() {
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") ?? "your child";
+  const tOnboarding = useTranslations("onboarding");
+  // The translated stand-in is copy for this page; links carry only a real name.
+  const givenName = params.get("name") || "";
+  const name = givenName || tOnboarding("yourChild");
 
   const [qi, setQi] = React.useState(0);
   const [stars, setStars] = React.useState(12);
@@ -177,7 +181,7 @@ export default function LegacyBaselineClient() {
           </p>
           <button
             type="button"
-            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
+            onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`)}
             className="inline-flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {t("cta")} <ArrowRight className="size-5" aria-hidden />

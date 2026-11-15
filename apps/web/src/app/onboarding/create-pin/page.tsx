@@ -8,14 +8,19 @@ import { Lock, Check, ArrowRight } from "lucide-react";
 import * as api from "@/lib/api";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
 import { AivoLogo } from "@/components/brand/AivoLogo";
+import { learnerNameParam } from "@/lib/onboarding/learner-name";
 
 export default function CreatePinPage() {
   const t = useTranslations("onboarding.createPin");
+  const tOnboarding = useTranslations("onboarding");
   const router = useRouter();
   const params = useSearchParams();
   const learnerId = params.get("learnerId") ?? "";
-  const name = params.get("name") ?? "your child";
-  const qs = `learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`;
+  // A link without a name gets a translated stand-in on this page. It is
+  // copy, not a name, so the link onwards carries only a real one.
+  const givenName = params.get("name") || "";
+  const name = givenName || tOnboarding("yourChild");
+  const qs = `learnerId=${encodeURIComponent(learnerId)}${learnerNameParam(givenName)}`;
 
   const [stage, setStage] = React.useState<"create" | "confirm" | "done">("create");
   const [pin, setPin] = React.useState("");
