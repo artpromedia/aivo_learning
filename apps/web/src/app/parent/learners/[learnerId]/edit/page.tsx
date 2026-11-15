@@ -36,10 +36,13 @@ export default function EditLearnerPage() {
   const [seeded, setSeeded] = React.useState(false);
 
   // Prefill once from the loaded record. The date of birth never travels on
-  // the learner DTO, so it starts blank and is only sent when entered.
+  // the learner DTO, so it starts blank and is only sent when entered. The
+  // name field is the WHOLE name: identity-svc stores what is saved as the
+  // learner's name, so prefilling the first name alone dropped the last
+  // name on every save (C6).
   React.useEffect(() => {
     if (!seeded && learner.status === "success" && learner.data) {
-      setName(learner.data.firstName ?? "");
+      setName([learner.data.firstName, learner.data.lastName].map((part) => (part ?? "").trim()).filter(Boolean).join(" "));
       setGrade(exactGradeOf(learner.data.gradeLevel ?? learner.data.gradeBand));
       setSeeded(true);
     }
@@ -87,6 +90,10 @@ export default function EditLearnerPage() {
     setBusy(false);
     if (res.status === "success") {
       router.push(backHref);
+      // The profile header lives in the shared learner layout, which a
+      // client navigation keeps as rendered: refresh it so it reads the
+      // saved grade, age and name back (C6) instead of the ones from before.
+      router.refresh();
       return;
     }
     const problem = dobProblemOf(res.error);

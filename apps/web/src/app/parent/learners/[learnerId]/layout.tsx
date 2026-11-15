@@ -6,7 +6,7 @@ import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { initialsFrom } from "@aivo/identity-display";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
-import { unknownPlacementText } from "@/lib/family/learner-placement-text";
+import { gradeWithoutLabel, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Badge } from "@/components/primitives/Badge";
 import { Button } from "@/components/primitives/Button";
@@ -28,7 +28,10 @@ export default async function LearnerProfileLayout({
   // Server component: resolve access in-process (local roster or family-svc
   // direct) — routing this through the client API layer's HTTP BFF fails for
   // every parent server-side (no absolute origin, no cookie forwarding).
-  const access = await resolveParentLearnerAccess(user, learnerId);
+  // The header states the age and grade, which child settings saves to
+  // identity-svc only: read them back from there (C6) so a save shows here
+  // at once instead of after the next roster read.
+  const access = await resolveParentLearnerAccess(user, learnerId, { refreshPlacement: true });
   if (!access.allowed) {
     return (
       <div className="mx-auto max-w-md py-10">
@@ -82,7 +85,7 @@ export default async function LearnerProfileLayout({
           <div className="mt-0.5  text-muted" data-testid="learner-profile-meta">
             {unknownPlacement
               ? `${unknownPlacement} · ${tMeta("streak", { streak: learner.streakDays })}`
-              : t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
+              : t("meta", { age: learner.age, grade: gradeWithoutLabel(learner.gradeBand.trim()), streak: learner.streakDays })}
           </div>
         </div>
         <Link

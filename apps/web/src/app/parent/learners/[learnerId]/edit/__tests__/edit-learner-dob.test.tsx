@@ -17,7 +17,7 @@ vi.mock("@/lib/api", () => ({
   suggestLearnerGrade: (...a: unknown[]) => suggestLearnerGrade(...a),
 }));
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push }),
+  useRouter: () => ({ push, refresh: () => {} }),
   useParams: () => ({ learnerId: "L1" }),
 }));
 
