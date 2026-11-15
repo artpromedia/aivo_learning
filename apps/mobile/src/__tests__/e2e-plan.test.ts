@@ -657,11 +657,18 @@ test("teacher-curriculum: in the order the nightly plan runs them, on each platf
 });
 
 // C5: seven Android journeys are included in the full suite.
-test("the nightly keeps its coverage: 68 Android / 38 iOS flows, each in exactly one shard", () => {
-  for (const [platform, expected] of [["android", 68], ["ios", 38]] as const) {
+// C9: parent-curriculum-sources-plans joins the Android nightly (69); its
+// verified-link entry keeps it off the iOS simulator lane.
+test("the nightly keeps its coverage: 69 Android / 38 iOS flows, each in exactly one shard", () => {
+  for (const [platform, expected] of [["android", 69], ["ios", 38]] as const) {
     const selectedFlows = Object.keys(manifest({ suite: "full", platform }).flows).sort();
     assert.equal(selectedFlows.length, expected, `${platform} full-suite selection drifted`);
     assert.ok(selectedFlows.includes("iep-lifecycle.yaml"), `${platform} full suite must include IEP lifecycle`);
+    assert.equal(
+      selectedFlows.includes("parent-curriculum-sources-plans.yaml"),
+      platform === "android",
+      `${platform}: the parent curriculum panels flow runs on the Android nightly only`,
+    );
     const all = shardsOf(scheduled, platform).flatMap((s) => list(s.flows));
     assert.equal(new Set(all).size, all.length, `${platform}: a flow is scheduled twice`);
     assert.deepEqual([...all].sort(), selectedFlows, `${platform}: shards must cover the selection exactly`);

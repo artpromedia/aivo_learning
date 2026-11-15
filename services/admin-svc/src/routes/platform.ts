@@ -61,6 +61,7 @@ import {
   getAdminSvcUsersSchema,
   updateAdminSvcConfigSchema,
 } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -132,7 +133,7 @@ async function proxyToIdentity(req: any, reply: FastifyReply, downstreamPath: st
       signal: AbortSignal.timeout(8000),
     });
   } catch (e: any) {
-    req.log?.error({ err: e?.message, downstreamPath }, "identity-svc proxy failed");
+    adminRouteLog.logger.error({ err: e?.message, downstreamPath }, "identity-svc proxy failed");
     return reply.status(502).send({ error: "Upstream identity-svc unavailable" });
   }
 
@@ -995,7 +996,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         sourceAsOf: spendByModelFamily.sourceAsOf,
       };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "ai-costs read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "ai-costs read failed");
         return sendUnavailable(reply);
       }
     },
@@ -1123,7 +1124,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         mastery = pct(avg(skills.map((s: any) => Number(s.p) || 0)) * 100);
       } catch (err) {
         // Query FAILED — do not fabricate 0% mastery.
-        (req as any).log?.error({ err, learnerId: id, section: "mastery" }, "learner profile section unavailable");
+        adminRouteLog.logger.error({ err, learnerId: id, section: "mastery" }, "learner profile section unavailable");
         mastery = null;
         unavailable.push("mastery");
       }
@@ -1165,7 +1166,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         }));
       } catch (err) {
         // Query FAILED — do not fabricate 0% engagement or an empty tutor list.
-        (req as any).log?.error({ err, learnerId: id, section: "tutors" }, "learner profile section unavailable");
+        adminRouteLog.logger.error({ err, learnerId: id, section: "tutors" }, "learner profile section unavailable");
         engagement = null;
         tutors = null;
         unavailable.push("engagement", "tutors");
@@ -1181,7 +1182,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           .limit(1);
         streak = Number(s?.streak ?? 0);
       } catch (err) {
-        (req as any).log?.error({ err, learnerId: id, section: "streak" }, "learner profile section unavailable");
+        adminRouteLog.logger.error({ err, learnerId: id, section: "streak" }, "learner profile section unavailable");
         streak = null;
         unavailable.push("streak");
       }
@@ -1201,7 +1202,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
             `${bp.status ? `, ${String(bp.status).toLowerCase()}` : ""} (revision ${bp.rev ?? 1}).`;
         }
       } catch (err) {
-        (req as any).log?.error({ err, learnerId: id, section: "brainCloneSummary" }, "learner profile section unavailable");
+        adminRouteLog.logger.error({ err, learnerId: id, section: "brainCloneSummary" }, "learner profile section unavailable");
         summary = null;
         unavailable.push("brainCloneSummary");
       }
@@ -1227,7 +1228,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           return { area: String(g.domain || "Goal"), description: String(g.goalText || ""), progress: p, status };
         });
       } catch (err) {
-        (req as any).log?.error({ err, learnerId: id, section: "iepGoals" }, "learner profile section unavailable");
+        adminRouteLog.logger.error({ err, learnerId: id, section: "iepGoals" }, "learner profile section unavailable");
         goals = null;
         unavailable.push("iepGoals");
       }
@@ -1625,7 +1626,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         } catch (err) {
           // Redesign addendum C4: a failed read must not render the
           // DEFAULTS as if they were this operator's saved choices.
-          req.log?.error?.({ err: String(err) }, "notification-prefs read failed");
+          adminRouteLog.logger.error({ err: String(err) }, "notification-prefs read failed");
           return reply.code(503).send({
             error: "temporarily_unavailable",
             code: "temporarily_unavailable",
@@ -2543,7 +2544,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
           signal: AbortSignal.timeout(60_000),
         });
       } catch (e: any) {
-        req.log?.error({ err: e?.message }, "brain-svc playground proxy failed");
+        adminRouteLog.logger.error({ err: e?.message }, "brain-svc playground proxy failed");
         return reply.status(502).send({ error: "Upstream brain-svc unavailable" });
       }
       reply.status(res.status as 200);

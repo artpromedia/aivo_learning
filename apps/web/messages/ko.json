@@ -22274,6 +22274,7 @@
         "olderRetry": "이전 세션 다시 불러오기",
         "olderEnd": "기록된 세션은 여기까지입니다.",
         "seekSearching": "이 세션을 찾는 중…",
+        "seekFound": "이 세션을 찾았습니다.",
         "seekMissing": "기록된 세션 중에서 이 세션을 찾지 못했습니다.",
         "seekBounded": "{count, plural, other {이 세션은 최근 세션 #개 중에 없습니다. 계속 찾으려면 ‘이전 세션 보기’를 탭하세요.}}"
       },

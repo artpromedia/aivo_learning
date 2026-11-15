@@ -64,6 +64,7 @@ import {
 import { publishRelationshipEvent } from "../lib/relationship-events.js";
 import { mirrorRelationshipLifecycle } from "../lib/relationship-outbox.js";
 import { reconcileCoParentMembership } from "../lib/co-parent-membership.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const INVITE_TTL_HOURS = 72;
 // Resolved at call time (not module load) so the fail-loud email path reflects
@@ -259,7 +260,7 @@ async function notifyParent(
       urgency: "normal",
     } as any);
   } catch (err: any) {
-    app.log.warn({ err: err?.message }, "team notification failed");
+    familyRouteLog.logger.warn({ err: err?.message }, "team notification failed");
   }
 }
 
@@ -388,7 +389,7 @@ export async function sendTeamInviteEmail(
   if (!commsConfigured()) {
     await recordOutbox("pending", { lastError: "COMMS_SVC_URL not configured" });
     if (isProd()) {
-      app.log.error(
+      familyRouteLog.logger.error(
         { toHash: emailLogHash(payload.to), role: payload.role, learnerId: payload.learnerId },
         "team-invite email NOT sent: COMMS_SVC_URL is not configured (required in production); enqueued to email_outbox",
       );
@@ -397,7 +398,7 @@ export async function sendTeamInviteEmail(
         "comms_unconfigured",
       );
     }
-    app.log.warn(
+    familyRouteLog.logger.warn(
       { toHash: emailLogHash(payload.to), role: payload.role, learnerId: payload.learnerId },
       "team-invite email enqueued to email_outbox (COMMS_SVC_URL unset in dev — will drain when comms-svc is configured)",
     );
@@ -415,7 +416,7 @@ export async function sendTeamInviteEmail(
     if (!res.ok) {
       const body = await res.text().catch(() => "");
       await recordOutbox("failed", { lastError: `comms-svc HTTP ${res.status}: ${body.slice(0, 300)}` });
-      app.log.error(
+      familyRouteLog.logger.error(
         { toHash: emailLogHash(payload.to), role: payload.role, status: res.status },
         "team-invite email rejected by comms-svc",
       );
@@ -431,7 +432,7 @@ export async function sendTeamInviteEmail(
       | null;
     if (outcome?.status === "failed") {
       await recordOutbox("failed", { lastError: "comms-svc reported provider send failure" });
-      app.log.error({ toHash: emailLogHash(payload.to), role: payload.role }, "team-invite email failed at provider");
+      familyRouteLog.logger.error({ toHash: emailLogHash(payload.to), role: payload.role }, "team-invite email failed at provider");
       throw new TeamInviteEmailError(
         "Invite created, but the messaging service could not deliver the invitation email.",
         "comms_rejected",
@@ -448,7 +449,7 @@ export async function sendTeamInviteEmail(
     }
     if (outcome?.status === "dev_mode") {
       await recordOutbox("not_sent", { lastError: "comms-svc has no email provider configured (dev mode)" });
-      app.log.warn({ toHash: emailLogHash(payload.to), role: payload.role }, "team-invite email not sent: comms-svc is in dev mode");
+      familyRouteLog.logger.warn({ toHash: emailLogHash(payload.to), role: payload.role }, "team-invite email not sent: comms-svc is in dev mode");
       return { status: "not_sent", reason: "provider_not_configured" };
     }
     await recordOutbox("queued", { providerMessageId });
@@ -456,7 +457,7 @@ export async function sendTeamInviteEmail(
   } catch (err: any) {
     if (err instanceof TeamInviteEmailError) throw err;
     await recordOutbox("failed", { lastError: err?.message ?? "comms-svc unreachable" });
-    app.log.error({ err: err?.message, toHash: emailLogHash(payload.to) }, "team-invite email failed: comms-svc unreachable");
+    familyRouteLog.logger.error({ err: err?.message, toHash: emailLogHash(payload.to) }, "team-invite email failed: comms-svc unreachable");
     throw new TeamInviteEmailError(
       "Invite created, but the invitation email could not be sent because the messaging service is unreachable.",
       "comms_unreachable",
@@ -506,7 +507,7 @@ async function openRelationshipUpgradeRequest(
       } as any)
       .onConflictDoNothing();
   } catch (err: any) {
-    app.log.warn({ err: err?.message }, "relationship upgrade request insert failed");
+    familyRouteLog.logger.warn({ err: err?.message }, "relationship upgrade request insert failed");
   }
 }
 
@@ -865,7 +866,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
                 status: "failed",
                 reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
               };
-              app.log.error(
+              familyRouteLog.logger.error(
                 { err: mailErr instanceof Error ? mailErr.message : String(mailErr), reason },
                 "team-invite email dispatch failed after invite creation",
               );
@@ -963,7 +964,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
             status: "failed",
             reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
           };
-          app.log.error(
+          familyRouteLog.logger.error(
             { err: mailErr instanceof Error ? mailErr.message : String(mailErr) },
             "team-invite resend email dispatch failed",
           );

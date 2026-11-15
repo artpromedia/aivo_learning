@@ -6,6 +6,7 @@
  */
 import { internalSenderSecret, isDeployedEnvironment } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
+import { statusPageRouteLog } from "../lib/route-log.js";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 1500);
@@ -51,9 +52,9 @@ export async function emitStatusAudit(
       body: JSON.stringify(payload),
       signal: controller.signal,
     });
-    if (!res.ok) req.log.warn({ action, status: res.status }, "status audit non-2xx");
+    if (!res.ok) statusPageRouteLog.logger.warn({ action, status: res.status }, "status audit non-2xx");
   } catch (err) {
-    req.log.warn({ action, err: (err as Error).message }, "status audit failed");
+    statusPageRouteLog.logger.warn({ action, err: (err as Error).message }, "status audit failed");
   } finally {
     clearTimeout(timer);
   }

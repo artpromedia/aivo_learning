@@ -65,6 +65,7 @@ import {
   resolveEducationContext,
 } from "../lib/education-context.js";
 import { errorResponse, passthroughObject } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const OPEN_STATUSES = [
   "CREATED",
@@ -154,7 +155,7 @@ function sessionWire(row: any, extra: Record<string, unknown> = {}) {
 
 export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
   const db = (app as any).db;
-  const deps = { app, db, log: app.log };
+  const deps = { app, db, log: familyRouteLog.logger };
 
   const flags = () =>
     resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
@@ -567,7 +568,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           session: toSessionRow(session),
           authHeaders: forwardedAuthHeaders(request),
           snapshotPatch: {},
-          log: app.log,
+          log: familyRouteLog.logger,
         },
         "GET",
         "/api/teacher/curriculum/documents",
@@ -651,7 +652,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
           session: toSessionRow(session),
           authHeaders: forwardedAuthHeaders(request),
           snapshotPatch: {},
-          log: app.log,
+          log: familyRouteLog.logger,
         },
         "PUT",
         `/api/teacher/curriculum/versions/${versionId}/units`,
@@ -912,7 +913,7 @@ export function registerPlanningAssistantRoutes(app: FastifyInstance): void {
         session: toSessionRow(session),
         authHeaders: forwardedAuthHeaders(request),
         snapshotPatch: {},
-        log: app.log,
+        log: familyRouteLog.logger,
       };
       const changes = Array.isArray((proposal.payload as any)?.changes)
         ? ((proposal.payload as any).changes as Array<Record<string, unknown>>)

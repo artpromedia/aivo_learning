@@ -22274,6 +22274,7 @@
         "olderRetry": "Tentar carregar as sessões anteriores novamente",
         "olderEnd": "Essas são todas as sessões registradas.",
         "seekSearching": "Procurando esta sessão…",
+        "seekFound": "Encontramos esta sessão.",
         "seekMissing": "Não encontramos esta sessão entre as sessões registradas.",
         "seekBounded": "{count, plural, one {Esta sessão não está entre a # sessão mais recente. Toque em “Mostrar sessões anteriores” para continuar procurando.} other {Esta sessão não está entre as # sessões mais recentes. Toque em “Mostrar sessões anteriores” para continuar procurando.}}"
       },

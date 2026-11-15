@@ -934,6 +934,59 @@ export const internalProvisionPilotSchema = {
 
 // ── admin subscription provisioning (platform admin + step-up) ───────────────
 
+/** A refusal that carries a stable machine-readable `code` next to the
+ *  human-readable `error` (callers branch on `code`, never on the text). */
+const codedRefusal = (codes: readonly string[]) =>
+  ({
+    type: "object",
+    required: ["error", "code"],
+    additionalProperties: true,
+    properties: { error: { type: "string" }, code: { type: "string", enum: [...codes] } },
+  }) as const;
+
+const recoveryParams = {
+  type: "object",
+  required: ["tenantId", "subscriptionId"],
+  additionalProperties: true,
+  properties: { tenantId: { type: "string" }, subscriptionId: { type: "string" } },
+} as const;
+
+export const adminSubscriptionRecoverySchema = {
+  tags: ["Billing", "Plans"],
+  operationId: "adminSubscriptionRecovery",
+  summary: "Platform admin: read a subscription's recovery state and version",
+  params: recoveryParams,
+  response: {
+    200: passthroughObject,
+    400: codedRefusal(["invalid_id"]),
+    401: errorResponse,
+    403: codedRefusal(["forbidden", "FORBIDDEN_ROLE"]),
+    404: codedRefusal(["subscription_not_found"]),
+  },
+} as const;
+
+export const adminSubscriptionRevokeSchema = {
+  tags: ["Billing", "Plans"],
+  operationId: "adminSubscriptionRevoke",
+  summary: "Platform admin: revoke a subscription's plan access (no refund)",
+  params: recoveryParams,
+  response: {
+    200: passthroughObject,
+    400: codedRefusal(["invalid_recovery_request"]),
+    401: errorResponse,
+    403: codedRefusal(["forbidden", "FORBIDDEN_ROLE"]),
+    404: codedRefusal(["subscription_not_found"]),
+    409: codedRefusal([
+      "idempotency_conflict",
+      "subscription_version_conflict",
+      "store_managed_subscription",
+      "ambiguous_provider_scope",
+    ]),
+    502: errorResponse,
+    503: codedRefusal(["recovery_unconfirmed", "provider_cancellation_pending"]),
+  },
+} as const;
+
 export const adminCreateSubscriptionSchema = {
   tags: ["Billing", "Plans"],
   operationId: "adminCreateSubscription",
@@ -964,11 +1017,11 @@ export const adminCreateSubscriptionSchema = {
         expiresAt: { type: ["string", "null"], format: "date-time" },
       },
     },
-    400: errorResponse,
+    400: codedRefusal(["missing_fields", "invalid_duration", "invalid_seat_limit"]),
     401: errorResponse,
-    403: errorResponse,
-    404: errorResponse,
-    500: errorResponse,
+    403: codedRefusal(["platform_admin_required", "FORBIDDEN_ROLE"]),
+    404: codedRefusal(["tenant_not_found"]),
+    500: codedRefusal(["provisioning_failed"]),
     502: errorResponse,
   },
 } as const;

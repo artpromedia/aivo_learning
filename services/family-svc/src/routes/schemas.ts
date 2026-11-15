@@ -1699,6 +1699,65 @@ export const parseCurriculumDocumentSchema = {
   },
 } as const;
 
+/**
+ * D13: DELETE /api/teacher/curriculum/documents/:documentId — the uploading
+ * teacher removes their own document while no version was ever published
+ * from it (drafts only; published evidence stays). Refusals carry a code.
+ */
+const curriculumDocumentDeleteRefusal = {
+  type: "object",
+  required: ["error", "code"],
+  additionalProperties: true,
+  properties: {
+    error: { type: "string" },
+    code: {
+      type: "string",
+      enum: [
+        "invalid_document_id",
+        "document_not_found",
+        "document_has_published_version",
+        "document_in_use",
+        "document_parse_in_progress",
+        "audit_unavailable",
+      ],
+    },
+    versionIds: { type: "array", items: { type: "string" } },
+    references: { type: "array", items: { type: "string" } },
+  },
+} as const;
+
+export const deleteCurriculumDocumentSchema = {
+  tags: ["Curriculum"],
+  operationId: "deleteCurriculumDocument",
+  summary: "DELETE /api/teacher/curriculum/documents/:documentId",
+  description:
+    "Removes the caller's own uploaded curriculum document, its parse jobs and its never-published draft " +
+    "versions, then the stored file. Refused (409) once any version was published from the document, or " +
+    "while a version is referenced by an assignment, weekly plan, curriculum request, classroom alignment or " +
+    "source sync, or while a parse is running.",
+  params: documentIdParams,
+  response: {
+    200: {
+      type: "object",
+      required: ["deleted", "documentId", "deletedVersionIds", "storedObjectRemoved"],
+      additionalProperties: false,
+      properties: {
+        deleted: { type: "boolean" },
+        documentId: { type: "string" },
+        deletedVersionIds: { type: "array", items: { type: "string" } },
+        /** false: the rows are gone but the store refused the object delete (logged for cleanup). */
+        storedObjectRemoved: { type: "boolean" },
+      },
+    },
+    400: curriculumDocumentDeleteRefusal,
+    401: errorResponse,
+    403: errorResponse,
+    404: curriculumDocumentDeleteRefusal,
+    409: curriculumDocumentDeleteRefusal,
+    503: curriculumDocumentDeleteRefusal,
+  },
+} as const;
+
 export const listCurriculumVersionsSchema = {
   tags: ["Curriculum"],
   operationId: "listCurriculumVersions",

@@ -13,6 +13,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { assessmentRouteLog } from "./route-log.js";
 
 export type AssessmentAuditEventType =
   | "PARENT_ASSESSMENT_SUBMITTED"
@@ -189,7 +190,7 @@ export async function emitAssessmentAudit(input: EmitAssessmentAuditInput): Prom
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    input.request.log.warn(
+    assessmentRouteLog.logger.warn(
       {
         eventType: input.eventType,
         learnerId: input.learnerId,

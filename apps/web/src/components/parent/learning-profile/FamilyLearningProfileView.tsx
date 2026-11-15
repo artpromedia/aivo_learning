@@ -47,6 +47,7 @@ import { ProfileRevisionBanner, type ProfileRevisionBannerProps } from "./Profil
 import { SubjectPlacementOverview } from "./SubjectPlacementOverview";
 import { DiscoveryBundleProgress } from "./DiscoveryBundleProgress";
 import { SubjectEvidenceDrawer } from "./SubjectEvidenceDrawer";
+import { profileGradeText } from "./grade-label";
 import { BookOpen } from "lucide-react";
 
 type AckPanelState =
@@ -66,6 +67,7 @@ export function FamilyLearningProfileView({
 }) {
   const t = useTranslations("parent.learningProfile");
   const tc = useTranslations("common");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const format = useFormatter();
 
   const profile = useResult(
@@ -206,12 +208,12 @@ export function FamilyLearningProfileView({
         <dl className="mt-3 grid gap-3 sm:grid-cols-3">
           <HeaderFact
             label={t("enrolledGrade")}
-            value={gradeDisplay(view.exactEnrolledGrade, t)}
+            value={profileGradeText(tMeta, view.exactEnrolledGrade, t("notSet"))}
             hint={t("fourAreas.enrolledHint", { name: learnerName })}
           />
           <HeaderFact
             label={t("targetCurriculumGrade")}
-            value={gradeDisplay(view.targetCurriculumGrade, t)}
+            value={profileGradeText(tMeta, view.targetCurriculumGrade, t("notSet"))}
             hint={t("fourAreas.targetHint")}
           />
           <HeaderFact
@@ -359,13 +361,6 @@ export function FamilyLearningProfileView({
       <SubjectEvidenceDrawer areaKey={drawerArea} view={view} open={drawerArea !== null} onClose={() => setDrawerArea(null)} />
     </div>
   );
-}
-
-/** Bare grade codes ("5", "K") read as "Grade 5" — matching the enrolled grade, which arrives already labelled. */
-function gradeDisplay(grade: string | null, t: (key: "notSet" | "gradeValue", values?: { grade: string }) => string): string {
-  const value = grade?.trim();
-  if (!value) return t("notSet");
-  return /^(\d{1,2}|k|pk|tk)$/i.test(value) ? t("gradeValue", { grade: value.toUpperCase() }) : value;
 }
 
 function HeaderFact({ label, value, hint }: { label: string; value: string; hint?: string }) {

@@ -15,6 +15,13 @@ export interface FreshnessRecord {
   lastFinishedAt: Date | null;
   /** Last run status as reported by the job (`ok` / `partial` / `failed`). */
   lastStatus: string | null;
+  /**
+   * Optional stall bound in ms. Set for a job whose period is so short that
+   * `1.5 × periodMs` would page on ordinary tick drift (a 60 s job). When
+   * set, the run turns `stale` only once its age reaches this bound; a run
+   * past `1.5 × periodMs` but under the bound reads `warning`.
+   */
+  staleAfterMs?: number;
 }
 
 export interface FreshnessReport {
@@ -32,6 +39,9 @@ export interface FreshnessReport {
  * `warning` between 1.1× and 1.5× the period, and `stale` after that.
  *
  * The 10% slack avoids flapping when ticks happen near the boundary.
+ *
+ * With `staleAfterMs`, `stale` starts at that bound instead, and `warning`
+ * covers everything from `1.1 × periodMs` up to it.
  */
 export function computeFreshness(record: FreshnessRecord, now: Date = new Date()): FreshnessReport {
   const last = record.lastFinishedAt ?? record.lastRunAt;
@@ -48,7 +58,11 @@ export function computeFreshness(record: FreshnessRecord, now: Date = new Date()
   }
   const ageMs = now.getTime() - last.getTime();
   const fresh = record.periodMs * 1.1;
-  const warn = record.periodMs * 1.5;
+  const stallBound =
+    typeof record.staleAfterMs === "number" && Number.isFinite(record.staleAfterMs) && record.staleAfterMs > 0
+      ? Math.max(record.staleAfterMs, fresh)
+      : null;
+  const warn = stallBound ?? record.periodMs * 1.5;
   let status: FreshnessStatus = "fresh";
   if (ageMs >= warn) status = "stale";
   else if (ageMs >= fresh) status = "warning";

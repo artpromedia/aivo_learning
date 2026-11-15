@@ -8,6 +8,7 @@ import { OBSERVATIONS_READ, OBSERVATION_CONTRIBUTE, sendLearnerReadDenied } from
 import { getObservationsSchema, observationsSchema, updateObservationSchema } from "./schemas.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { getRealtimeBus } from "../realtime/bus.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /** Author-only edit window for caregiver observations (Sprint C-10). */
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
@@ -156,7 +157,7 @@ export async function registerObservationRoutes(app: FastifyInstance) {
       await bus.publish(EVENTS.CAREGIVER_OBSERVATION_CREATED, event);
     } catch (err) {
       // Best-effort: a bus outage must not fail the observation write.
-      request.log.warn({ err }, "failed to publish caregiver.observation.created");
+      familyRouteLog.logger.warn({ err }, "failed to publish caregiver.observation.created");
     }
 
     return obs;

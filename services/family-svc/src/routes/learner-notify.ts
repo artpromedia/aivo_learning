@@ -26,6 +26,7 @@ import { learners, parentNotifications } from "@aivo/db";
 import { authenticateRequest, isUuid, resolveLearnerRowId } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { learnerNotifySchema } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 export const LEARNER_NOTIFY_REASONS = ["get_my_adult", "need_help", "pin_help"] as const;
 export type LearnerNotifyReason = (typeof LEARNER_NOTIFY_REASONS)[number];
@@ -118,7 +119,7 @@ export async function registerLearnerNotifyRoutes(app: FastifyInstance) {
         })
         .returning();
     } catch (err: any) {
-      request.log.warn({ err: err?.message }, "learner adult-notify insert failed");
+      familyRouteLog.logger.warn({ err: err?.message }, "learner adult-notify insert failed");
     }
     // Fail loud. The learner surface queues on a non-2xx and keeps showing
     // "will send", which is true; a fabricated success would not be.

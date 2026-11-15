@@ -114,6 +114,15 @@ export const JOURNEY_GROUPS = {
       "session-review",
     ],
   },
+  "parent-curriculum": {
+    // C9: reads learner alpha's effective sources and weekly plans and opens
+    // the weekly-plan composer, then cancels it: no fixture domain is
+    // written, so the group is its own unit and packs into any shard. It
+    // signs in as the canonical parent and asserts English copy.
+    mutates: [],
+    reads: [LOCALE_DOMAIN],
+    flows: ["parent-curriculum-sources-plans"],
+  },
   invitations: {
     mutates: ["invite.collaboration"],
     reads: [LOCALE_DOMAIN],

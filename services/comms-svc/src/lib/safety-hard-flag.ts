@@ -26,12 +26,21 @@
  *      page the provider then refused for good would otherwise be lost
  *      silently. Each dead-lettered page re-alerts every
  *      SAFETY_QUEUE_OPS_REALERT_MS until an operator retries it (admin-svc's
- *      email retry marks the row `superseded`). Outbox row ids only.
+ *      email retry marks the row `superseded`). Outbox row ids only. Since
+ *      the P1 review the same alert covers every safety category of mail
+ *      (safety-email-categories.ts): the admin safety alerts (`safety_alert`)
+ *      too, one alert per category.
  *
  * A queue that cannot be read raises the same ops alert (throttled) and
  * fails the run, so the job ledger shows it too.
  */
 import { sql } from "drizzle-orm";
+import {
+  MODERATOR_PAGE_DEDUPE_PREFIX,
+  SAFETY_EMAIL_CATEGORIES,
+  safetyEmailCategory,
+  type SafetyEmailCategory,
+} from "./safety-email-categories.js";
 import { createLogger } from "@aivo/observability";
 import type { JobOutcome } from "@aivo/scheduling";
 import { safetyModeratorEmail, validateSafetyModeratorEmail } from "./safety-moderator.js";
@@ -70,7 +79,7 @@ export function speechBuddySafetyMessage(f: SpeechBuddyFlagFields): { subject: s
 
 /** The outbox dedupe key of the queued moderator page for one flag. */
 export function moderatorPageDedupeKey(correlationId: string): string {
-  return `speech-buddy-safety:moderator:${correlationId}`;
+  return `${MODERATOR_PAGE_DEDUPE_PREFIX}${correlationId}`;
 }
 
 /** The deliverable moderator address, or null (unset, malformed or a placeholder). */
@@ -104,9 +113,10 @@ export interface SafetyQueueResendOptions {
   batchSize?: number;
   leaseMs?: number;
   /**
-   * Moderator pages the email outbox dead-lettered and nobody has retried.
-   * Defaults to the email_outbox query over `db`; with no `db` (the
-   * in-memory tests) there is nothing to read unless one is passed.
+   * Safety-category emails (moderator pages and admin safety alerts,
+   * safety-email-categories.ts) the email outbox dead-lettered and nobody
+   * has retried. Defaults to the email_outbox query over `db`; with no `db`
+   * (the in-memory tests) there is nothing to read unless one is passed.
    */
   deadLetteredModeratorPages?: () => Promise<DeadLetteredPage[]>;
 }
@@ -114,22 +124,37 @@ export interface SafetyQueueResendOptions {
 export interface DeadLetteredPage {
   id: string;
   failedAt: Date;
+  /** The row's safety category; a moderator page when omitted. */
+  category?: SafetyEmailCategory;
 }
 
-/** Outbox rows of moderator pages that reached dead_letter and were not retried. */
-export async function deadLetteredModeratorPagesPg(db: any): Promise<DeadLetteredPage[]> {
+/**
+ * Outbox rows in a safety category (a moderator page by dedupe key or tag,
+ * or an admin safety alert) that reached dead_letter and were not retried.
+ */
+export async function deadLetteredSafetyEmailsPg(db: any): Promise<DeadLetteredPage[]> {
+  const categories = sql.join(
+    SAFETY_EMAIL_CATEGORIES.map((c) => sql`${c}`),
+    sql`, `,
+  );
   const r = await db.execute(sql`
-    SELECT id, updated_at FROM email_outbox
+    SELECT id, updated_at, tag, template_alias, dedupe_key FROM email_outbox
      WHERE status = 'dead_letter'
-       AND dedupe_key LIKE ${moderatorPageDedupeKey("") + "%"}
+       AND (dedupe_key LIKE ${MODERATOR_PAGE_DEDUPE_PREFIX + "%"}
+            OR tag IN (${categories})
+            OR template_alias IN (${categories}))
      ORDER BY updated_at
      LIMIT 100`);
   const rows: any[] = Array.isArray(r) ? r : (r?.rows ?? []);
   return rows.map((row) => ({
     id: String(row.id),
     failedAt: row.updated_at instanceof Date ? row.updated_at : new Date(String(row.updated_at)),
+    category: safetyEmailCategory(row) ?? "speech_buddy_safety",
   }));
 }
+
+/** The X13 name of the same read (it now covers every safety category). */
+export const deadLetteredModeratorPagesPg = deadLetteredSafetyEmailsPg;
 
 const DEFAULT_ALERT_AFTER_MS = 15 * 60 * 1000;
 const DEFAULT_REALERT_MS = 60 * 60 * 1000;
@@ -199,7 +224,7 @@ export async function runSafetyQueueResendOnce(db: any, opts: SafetyQueueResendO
     if (overdue.length > 0) await alertOverdue(store, overdue, at, page, !!moderator);
 
     const readDeadLetters =
-      opts.deadLetteredModeratorPages ?? (db ? () => deadLetteredModeratorPagesPg(db) : null);
+      opts.deadLetteredModeratorPages ?? (db ? () => deadLetteredSafetyEmailsPg(db) : null);
     if (readDeadLetters) await alertDeadLettered(await readDeadLetters(), at, realertMs, page);
   } catch (err: any) {
     // The queue itself could not be read or updated: nothing can say whether
@@ -262,6 +287,22 @@ async function alertOverdue(
   );
 }
 
+/** What the ops alert says for each safety category (P1 review: not only moderator pages). */
+const DEAD_LETTER_ALERT: Record<SafetyEmailCategory, { title: string; message: (n: number) => string; log: string }> = {
+  speech_buddy_safety: {
+    title: "Speech Buddy moderator page dead-lettered",
+    message: (n) =>
+      `${n} child-safety moderator page(s) were refused for good by the email provider and the on-call moderator has not been reached. Page the moderator by hand, then retry the email (admin settings, emails; ids in context).`,
+    log: "Speech Buddy moderator pages dead-lettered by the email outbox",
+  },
+  safety_alert: {
+    title: "Admin safety alert email dead-lettered",
+    message: (n) =>
+      `${n} tutor safety alert email(s) to the safety admins were refused for good by the email provider, so a flagged learner conversation has not reached a reviewer. Review the flag by hand (moderation queue), then retry the email (admin settings, emails; ids in context).`,
+    log: "admin safety alert emails dead-lettered by the email outbox",
+  },
+};
+
 async function alertDeadLettered(
   dead: DeadLetteredPage[],
   at: Date,
@@ -270,29 +311,32 @@ async function alertDeadLettered(
 ): Promise<void> {
   const current = new Set(dead.map((d) => d.id));
   for (const id of [...deadLetterAlertedAt.keys()]) if (!current.has(id)) deadLetterAlertedAt.delete(id);
-  const due = dead.filter((d) => {
-    const last = deadLetterAlertedAt.get(d.id);
-    return last === undefined || at.getTime() - last >= realertMs;
-  });
-  if (due.length === 0) return;
-  const context = {
-    deadLetteredPages: dead.length,
-    oldestFailedAt: dead.reduce((a, b) => (a.failedAt.getTime() <= b.failedAt.getTime() ? a : b)).failedAt.toISOString(),
-    outboxIds: due.slice(0, 20).map((d) => d.id),
-  };
-  logger.error(context, "Speech Buddy moderator pages dead-lettered by the email outbox");
-  if (!page) return;
-  try {
-    await page({
-      severity: "critical",
-      title: "Speech Buddy moderator page dead-lettered",
-      message: `${dead.length} child-safety moderator page(s) were refused for good by the email provider and the on-call moderator has not been reached. Page the moderator by hand, then retry the email (admin settings, emails; ids in context).`,
-      context,
+  // One alert per category, so each names the human it failed to reach.
+  for (const category of SAFETY_EMAIL_CATEGORIES) {
+    const inCategory = dead.filter((d) => (d.category ?? "speech_buddy_safety") === category);
+    const due = inCategory.filter((d) => {
+      const last = deadLetterAlertedAt.get(d.id);
+      return last === undefined || at.getTime() - last >= realertMs;
     });
-  } catch (err: any) {
-    // Not recorded: the next run alerts again.
-    logger.error({ err: err?.message ?? String(err) }, "ops alert for dead-lettered Speech Buddy moderator pages failed");
-    return;
+    if (due.length === 0) continue;
+    const text = DEAD_LETTER_ALERT[category];
+    const context = {
+      category,
+      deadLetteredPages: inCategory.length,
+      oldestFailedAt: inCategory
+        .reduce((a, b) => (a.failedAt.getTime() <= b.failedAt.getTime() ? a : b))
+        .failedAt.toISOString(),
+      outboxIds: due.slice(0, 20).map((d) => d.id),
+    };
+    logger.error(context, text.log);
+    if (!page) continue;
+    try {
+      await page({ severity: "critical", title: text.title, message: text.message(inCategory.length), context });
+    } catch (err: any) {
+      // Not recorded: the next run alerts again.
+      logger.error({ err: err?.message ?? String(err), category }, "ops alert for dead-lettered safety emails failed");
+      continue;
+    }
+    for (const d of due) deadLetterAlertedAt.set(d.id, at.getTime());
   }
-  for (const d of due) deadLetterAlertedAt.set(d.id, at.getTime());
 }

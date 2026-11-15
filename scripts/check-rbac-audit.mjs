@@ -64,6 +64,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findNextRouteHandlers } from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -436,7 +437,8 @@ function extractFastifyRoutes(text) {
 
 /**
  * Find every Next.js App Router route handler in the file. Each exported
- * async function GET/POST/PUT/PATCH/DELETE is a route. We treat the function
+ * GET/POST/PUT/PATCH/DELETE/HEAD/OPTIONS handler is a route, whatever its
+ * export form. We treat the function
  * body as both the handler body and (effectively) the registration scope
  * (Next.js has no separate "register" step — auth happens inside the body).
  */
@@ -456,35 +458,19 @@ function extractNextRoutes(text, filePath) {
         .map((seg) => seg.replace(/^\[(\.\.\.)?([^\]]+)\]$/, ":$2"))
         .join("/");
   }
-  const re =
-    /export\s+(?:const|async\s+function)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
-  let mm;
-  while ((mm = re.exec(text)) !== null) {
-    const method = mm[1].toLowerCase();
-    // The function signature opens with `(` after the name; balance to its
-    // matching `)`, then the next `{` is the function body opener (this
-    // avoids accidentally consuming the `{ params }` destructuring brace).
-    const sigOpen = text.indexOf("(", mm.index);
-    if (sigOpen === -1) continue;
-    const sigClose = matchBalanced(text, sigOpen, "(", ")");
-    if (sigClose === -1) continue;
-    // Skip TypeScript return annotation (e.g. `): Promise<Response> {`) by
-    // walking forward past whitespace, `:`, and the type expression until we
-    // hit the opening `{` of the body.
-    let cursor = sigClose + 1;
-    while (cursor < text.length && text[cursor] !== "{") cursor++;
-    if (cursor >= text.length) continue;
-    const open = cursor;
-    const close = matchBalanced(text, open, "{", "}");
-    if (close === -1) continue;
+  // Every export form the App Router accepts (async and non-async function,
+  // const / alias, local and module re-export): scripts/release/
+  // next-route-handlers.mjs. The handler slice is the handler's own body,
+  // followed through aliases and re-exports.
+  for (const h of findNextRouteHandlers(text, { filePath })) {
     out.push({
-      method,
+      method: h.method.toLowerCase(),
       routePath,
-      registerStart: mm.index,
-      registerEnd: close + 1,
-      registerSlice: text.slice(mm.index, close + 1),
-      handlerSlice: text.slice(open + 1, close),
-      lineNumber: lineFromOffset(text, mm.index),
+      registerStart: h.registerStart,
+      registerEnd: h.registerEnd,
+      registerSlice: h.registerSlice,
+      handlerSlice: h.handlerSlice,
+      lineNumber: h.lineNumber,
     });
   }
   return out;

@@ -229,6 +229,7 @@ seeded backend — the flow proves the whole chain into the signed-in shell.
 | `messages-notification-destinations` | Notification destination navigation, server read state, and legacy no-link row. |
 | `session-review` | Completed session review and honest not-found deep link. |
 | `classroom-sync` | Teacher weekly classroom freshness/results card and web handoff; no mobile sync trigger exists. |
+| `parent-curriculum-sources-plans` | (Android, verified-link entry) Parent Curriculum tab: this week's effective sources answer with a known source kind; the weekly plans panel loads, offers the add control to the guardian, and its composer refuses an empty save; Cancel and the toggle close it. Never saves. |
 
 Both learner-edit deep-link flows scroll to **Save changes** after the date-of-birth
 and grade controls. They assert the writable form but never submit it.
@@ -237,6 +238,25 @@ The `baseline-handoff` learner must have an unfinished canonical onboarding
 baseline. Parent home prefers that projection over legacy brain readiness and
 roster status, while retaining the guardian-consent and required-input gates.
 A missing first-run CTA is not satisfied by the normal active-home actions.
+
+## Parent weekly plans
+
+`parent-curriculum-sources-plans` reads learner alpha's effective sources and
+weekly plans and cancels the composer, so it needs only `parent.primary` and
+`learner.alpha`. What it does NOT prove, and what only a device run can:
+that the panels render on a real screen and scroll into reach, that the
+staging effective-sources read answers (a degraded read fails the flow), and
+that the composer's validation shows. It does not run on the iOS simulator:
+its entry is the verified app link, and the iOS nightly plan has no shard
+left for it (`MAX_SHARDS.ios` in `scripts/e2e-plan.mjs`).
+
+A save → "Your weekly plan" in effective sources → remove round trip is not
+written yet. It needs a fixture alias that does not exist: one that converges
+learner alpha to no parent weekly plan for the current week before the flow
+runs and holds a `learner.alpha.weekly-plans` mutation domain, so a plan left
+by a failed run cannot change what another lane's effective-sources read
+shows. Add the alias to `e2e/fixtures/required-state.yaml` (and the
+controller) first, then the flow and its journey group.
 
 ## Push-notification taps
 

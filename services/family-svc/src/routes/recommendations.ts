@@ -12,6 +12,7 @@ import {
   getRecommendationsByLearnerIdHistorySchema,
   getRecommendationsByLearnerIdConflictsSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 interface LearnerId {
   learnerId: string;
@@ -266,7 +267,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
             reason: body.notes,
             authorization: request.headers.authorization,
           },
-          request.log,
+          familyRouteLog.logger,
         );
         await emitFamilyAudit({
           db,
@@ -365,7 +366,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
             reason: body.notes,
             authorization: request.headers.authorization,
           },
-          request.log,
+          familyRouteLog.logger,
         );
 
         return {
@@ -382,7 +383,7 @@ export async function registerRecommendationRoutes(app: FastifyInstance) {
             applyError: message,
           })
           .where(eq(brainRecommendations.id, recId));
-        request.log.error({ err, recId, learnerId }, "Failed to apply recommendation effect");
+        familyRouteLog.logger.error({ err, recId, learnerId }, "Failed to apply recommendation effect");
         return reply.code(500).send({
           error: "Failed to apply recommendation",
           detail: message,

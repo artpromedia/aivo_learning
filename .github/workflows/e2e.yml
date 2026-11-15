@@ -831,3 +831,225 @@ jobs:
 
       - name: Discovery UI — production web and real services
         run: pnpm e2e:discovery-ui
+
+  # S14 — THE STACKS UNDER THE PER-REQUEST AUTHORITY CHECK (R7,
+  # docs/security/access-token-authority.md). identity-svc, admin-svc and
+  # billing-svc re-read the identity store on every access-token
+  # verification (installPlatformAuthority at boot, unconditionally), so a
+  # stack that boots any of them runs with the check on. Where each stack
+  # runs in this workflow:
+  #   * iep-canonical  — api-lanes, step "Canonical IEP real-infra lifecycle
+  #                      suite" (iep-svc only: none of the three services);
+  #   * baseline-stack — baseline-readiness, and the golden-journey step,
+  #                      learning-loop and discovery-ui (none of the three);
+  #   * lms-stack      — lms-passback (identity-svc's buildApp, check on);
+  #   * fullstack      — THIS job, the only place it runs: the release-
+  #                      certification launcher (e2e/fullstack/launcher.ts,
+  #                      013de3f09 backs every bearer with a live session)
+  #                      with identity, admin, billing, comms and governance
+  #                      as real processes and the production web build;
+  #   * the public enquiry browser journey (admin-svc, check on) — also
+  #     here, on the same production build, so one dispatch of this
+  #     workflow proves the whole set on a branch (ci.yml's
+  #     real-service-journeys runs it too).
+  # Then a services-only boot of the same launcher proves the check is ON in
+  # all three services: a live session is honoured, the same bearer after
+  # its session row is deleted is refused, and a session-less platform
+  # bearer is refused (scripts/e2e/fullstack-authority-probe.sh).
+  #
+  # Memory (2 cores, 7.9 GB, 3 GB swap): ONE production web build, made
+  # before any stack boots, with the settings measured for this runner
+  # (cache off, 5 GB heap ceiling: 6,102,896 kB in CI run 43684510183); then
+  # one stack at a time, each under `next start` on that build, with a
+  # [memory] sample every 15 s and the largest process's peak. Measured
+  # locally on 4 cores (2026-11-15, this job's commands): build 425 s; the
+  # fullstack lane 19 passed, 0 skipped; the authority probe PASS on all
+  # three services; the enquiry journey 2 passed. No hosted run yet.
+  authority-stacks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: aivo_public_enquiry
+        ports:
+          - 55432:5432
+        # Over TCP, not the socket: the image's temporary init server listens
+        # on the socket only, so a socket probe can pass before the real
+        # server is up.
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_public_enquiry"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      # The production web build's rate limiter requires its shared store and
+      # fails closed without one (apps/web/src/server/core/ratelimit.ts).
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      # e2e/fullstack/launcher.ts creates its own databases on this server.
+      CERT_PG_BASE: postgresql://postgres:test@127.0.0.1:55432
+      REDIS_URL: redis://127.0.0.1:6379
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # no git operations after checkout
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install root (lockfile-pinned — the launchers run the services from source)
+        run: pnpm install --frozen-lockfile
+
+      # The e2e package pins @playwright/test; install it FIRST so the browser
+      # below is the build that pinned version launches.
+      - name: Install E2E deps (standalone package)
+        working-directory: e2e
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        working-directory: e2e
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            echo "::warning::playwright install --with-deps attempt ${attempt} failed (apt mirror flake) — retrying in 15 s"
+            sleep 15
+          done
+          echo "::warning::--with-deps failed 3x; installing browser only (system libs already on the runner image)"
+          npx playwright install chromium
+
+      # The launcher signs every certification bearer with the key in
+      # .local/jwt-keys and every service verifies with the same pair. A
+      # per-run keypair, never a deployed secret.
+      - name: Per-run RS256 keypair for the certification stack
+        run: |
+          set -euo pipefail
+          mkdir -p .local/jwt-keys
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out .local/jwt-keys/private.pem
+          openssl pkey -in .local/jwt-keys/private.pem -pubout -out .local/jwt-keys/public.pem
+          chmod 600 .local/jwt-keys/private.pem
+
+      # ONE production build for both web-booting stacks below, made with
+      # nothing else running. NEXT_DIST_DIR is the directory the public
+      # enquiry harness accepts (e2e/utils/public-enquiry-stack.ts) and the
+      # fullstack launcher's `next start` inherits it from the step env.
+      - name: Build the production web app (measured runner settings)
+        env:
+          NEXT_DIST_DIR: .next-public-enquiry
+          NEXT_BUILD_TARGET: server
+          NEXT_SKIP_BUILD_CHECKS: "1"
+          NEXT_BUILD_CACHE: "off"
+          NODE_OPTIONS: --max-old-space-size=5120
+        run: |
+          set -euo pipefail
+          pnpm --filter @aivo/lesson-shell build
+          echo "runner: $(nproc) cores"
+          free -m
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'web build (authority stacks): %e s; its largest process peaked at %M kB' \
+              pnpm --filter @aivo/web build
+          else
+            pnpm --filter @aivo/web build
+          fi
+          free -m
+
+      # e2e/fullstack/run.sh: launcher boot, the fullstack Playwright project,
+      # and the anti-skip gate (assert-journeys-ran: >= 19 journeys, zero
+      # skips, zero failures). FULLSTACK_SKIP_WEB_BUILD=1 because the build
+      # above IS this run's certification build; run.sh would otherwise build
+      # again, with neither the measured settings nor the dist dir.
+      - name: Fullstack release certification (real services, production web, no skips)
+        env:
+          FULLSTACK_SKIP_WEB_BUILD: "1"
+          NEXT_DIST_DIR: .next-public-enquiry
+        run: |
+          free -m
+          ( while sleep 15; do
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+            done ) &
+          sampler=$!
+          set +e
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'fullstack certification: %e s; its largest process peaked at %M kB' \
+              pnpm e2e:fullstack
+          else
+            pnpm e2e:fullstack
+          fi
+          lane_exit=$?
+          kill "${sampler}" 2>/dev/null
+          set -e
+          free -m
+          exit "${lane_exit}"
+
+      - name: Per-request authority check is ON in identity, admin and billing (fullstack services)
+        run: |
+          free -m
+          bash scripts/e2e/fullstack-authority-probe.sh
+          free -m
+
+      - name: Migrate the public enquiry journey's database (full journal)
+        env:
+          DATABASE_URL: postgresql://postgres:test@127.0.0.1:55432/aivo_public_enquiry
+        run: pnpm --filter @aivo/db run db:migrate
+
+      - name: Public enquiry form → platform lead queue (real browsers and services; no skips)
+        working-directory: e2e
+        env:
+          E2E_PUBLIC_ENQUIRY_DATABASE_URL: postgresql://postgres:test@127.0.0.1:55432/aivo_public_enquiry
+          E2E_PUBLIC_ENQUIRY_WEB_DIST_DIR: .next-public-enquiry
+          E2E_PUBLIC_ENQUIRY_REDIS_URL: redis://127.0.0.1:6379
+          JOURNEY_RESULTS_FILE: ${{ runner.temp }}/journeys/public-enquiry-browser.report.json
+          PLAYWRIGHT_OUTPUT_DIR: ${{ runner.temp }}/journeys/public-enquiry-browser-traces
+        run: |
+          mkdir -p "${RUNNER_TEMP}/journeys"
+          free -m
+          ( while sleep 15; do
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+            done ) &
+          sampler=$!
+          set +e
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' \
+              npm run test:public-enquiry
+          else
+            npm run test:public-enquiry
+          fi
+          runner_exit=$?
+          kill "${sampler}" 2>/dev/null
+          set -e
+          free -m
+          node ../scripts/ci/assert-journeys-ran.mjs "${JOURNEY_RESULTS_FILE}" \
+            --min 2 --runner-exit "${runner_exit}" \
+            --summary-out "${RUNNER_TEMP}/journeys/public-enquiry-browser.summary.json"
+
+      - name: Upload the stacks' reports, logs and traces (evidence, always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: authority-stacks-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            e2e/fullstack-journey-results.json
+            e2e/.fullstack/launcher.log
+            e2e/.fullstack/authority-launcher.log
+            e2e/.fullstack/evidence
+            e2e/test-results
+            ${{ runner.temp }}/journeys
+          retention-days: 14
+          if-no-files-found: ignore

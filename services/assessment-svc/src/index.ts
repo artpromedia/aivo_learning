@@ -55,6 +55,7 @@ import { registerAccessibilityPreferencesRoutes } from "./routes/accessibility-p
 import { registerPrekObservationRoutes } from "./routes/prek-observations.js";
 import { registerBaselineAccessModeRoutes } from "./routes/baseline-access-modes.js";
 import { registerSpeechEducationalProbeRoutes } from "./routes/speech-educational-probes.js";
+import { assessmentRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("assessment-svc");
 const PORT = parseInt(process.env.PORT || process.env.ASSESSMENT_PORT || "3012", 10);
@@ -251,11 +252,11 @@ async function start() {
       tickIntervalMs: 30 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: assessmentRouteLog.logger as never,
       run: async () => {
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: "assessment-svc",
-          log: app.log,
+          log: assessmentRouteLog.logger,
           deliver: deliverAssessmentOutboxRow,
         });
         return {
@@ -284,9 +285,9 @@ async function start() {
       tickIntervalMs: 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: assessmentRouteLog.logger as never,
       run: async () => {
-        const stats = await reconcileUnfinalizedBaselinesOnce(db, app.log, {
+        const stats = await reconcileUnfinalizedBaselinesOnce(db, assessmentRouteLog.logger, {
           estimator: configuredServingEstimator(),
         });
         return {
@@ -314,9 +315,9 @@ async function start() {
       tickIntervalMs: 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: assessmentRouteLog.logger as never,
       run: async () => {
-        const stats = await reconcileCanonicalCompletionOutbox(db, app.log);
+        const stats = await reconcileCanonicalCompletionOutbox(db, assessmentRouteLog.logger);
         return {
           status: stats.failed > 0 ? ("partial" as const) : ("ok" as const),
           sent: stats.enqueued,
@@ -340,7 +341,7 @@ async function start() {
       tickIntervalMs: 5 * 60 * 1000,
       lock: createDrizzleAdvisoryLock(dbAny),
       ledger: createDrizzleLedger(dbAny),
-      log: app.log as never,
+      log: assessmentRouteLog.logger as never,
       run: async () => {
         const stats = await runIepDocumentRetentionOnce(db);
         return {

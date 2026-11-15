@@ -49,6 +49,7 @@ import {
 import { rawRevisionWire } from "../services/adaptive-profile-writer.js";
 import { stepUpRefused } from "./baseline-policy-templates.js";
 import { runProfileSynthesis } from "../services/evidence-ledger.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 const REVIEWER_ROLES = new Set(["PLATFORM_ADMIN", "DISTRICT_ADMIN", "SCHOOL_ADMIN", "SPED_LEAD"]);
 
@@ -525,7 +526,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       // parent home's rung-2 primary action clears (best-effort; never
       // fails the review).
       const { resolveProfileReviewTasks } = await import("../services/brain-review-notifier.js");
-      await resolveProfileReviewTasks(db, { learnerId: learner.id }, req.log ?? undefined);
+      await resolveProfileReviewTasks(db, { learnerId: learner.id }, assessmentRouteLog.logger ?? undefined);
 
       return reply.send({ revision: revisionSummary(updated) });
     },
@@ -590,7 +591,7 @@ export async function registerLearnerAdaptiveProfileRoutes(app: FastifyInstance)
       );
       if (!comparison.consistent) {
         // Rule A violated somewhere — this is the rollout alarm signal.
-        req.log?.error?.(
+        assessmentRouteLog.logger.error(
           { learnerId: learner.id, diffs: comparison.diffs },
           "dual_read_placement_mismatch",
         );

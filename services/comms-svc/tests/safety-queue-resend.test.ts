@@ -330,3 +330,52 @@ test("a failed dead-letter page is not recorded, so the next run pages again", a
   await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages });
   assert.equal(p.pages.length, 1);
 });
+
+test("a dead-lettered admin safety alert email raises the same critical ops alert, under its own title (P1 review)", async () => {
+  // The outbox dead-lettered safety_alert mail (tutor safety flags to the
+  // safety admins) with only a log line; only moderator pages were paged.
+  const store = new MemorySafetyQueueStore();
+  const env = { NODE_ENV: "production" };
+  const moderatorPage = { id: "44444444-4444-4444-8444-444444444444", failedAt: new Date("2026-11-15T01:00:00Z") };
+  const adminAlert = {
+    id: "55555555-5555-4555-8555-555555555555",
+    failedAt: new Date("2026-11-15T01:05:00Z"),
+    category: "safety_alert" as const,
+  };
+  let dead: any[] = [adminAlert];
+  const deadLetteredModeratorPages = async () => dead;
+  const p = pager();
+  const t0 = Date.now();
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0) });
+  assert.equal(p.pages.length, 1);
+  assert.equal(p.pages[0].severity, "critical");
+  assert.match(p.pages[0].title, /safety alert email dead-lettered/i);
+  assert.deepEqual(p.pages[0].context.outboxIds, [adminAlert.id]);
+  assert.equal(p.pages[0].context.category, "safety_alert");
+  assert.doesNotMatch(JSON.stringify(p.pages[0]), /@/, "no address");
+
+  // A moderator page dead-lettered next is its own alert; the admin alert is not re-paged inside the interval.
+  dead = [adminAlert, moderatorPage];
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 60_000) });
+  assert.equal(p.pages.length, 2);
+  assert.match(p.pages[1].title, /moderator page dead-lettered/);
+  assert.deepEqual(p.pages[1].context.outboxIds, [moderatorPage.id]);
+
+  // After the interval both re-alert, one alert each; once retried, nothing pages.
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 62 * 60_000) });
+  assert.equal(p.pages.length, 4);
+  assert.deepEqual(p.pages.slice(2).map((x) => x.context.category).sort(), ["safety_alert", "speech_buddy_safety"]);
+  dead = [];
+  await runSafetyQueueResendOnce(null, { store, page: p.page, env, deadLetteredModeratorPages, now: () => new Date(t0 + 200 * 60_000) });
+  assert.equal(p.pages.length, 4);
+});
+
+test("the safety categories of outbox mail are the moderator page and the admin safety alert", async () => {
+  const { SAFETY_EMAIL_CATEGORIES, safetyEmailCategory } = await import("../src/lib/safety-email-categories.js");
+  assert.deepEqual([...SAFETY_EMAIL_CATEGORIES], ["speech_buddy_safety", "safety_alert"]);
+  assert.equal(safetyEmailCategory({ tag: "safety_alert" }), "safety_alert");
+  assert.equal(safetyEmailCategory({ tag: "speech_buddy_safety" }), "speech_buddy_safety");
+  assert.equal(safetyEmailCategory({ tag: null, dedupe_key: "speech-buddy-safety:moderator:abc" }), "speech_buddy_safety");
+  assert.equal(safetyEmailCategory({ template_alias: "safety_alert", tag: null }), "safety_alert");
+  for (const tag of ["password_reset", "ops_alert", "verify_email", null]) assert.equal(safetyEmailCategory({ tag }), null, String(tag));
+});

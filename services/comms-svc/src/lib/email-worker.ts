@@ -41,6 +41,7 @@ import {
   type ReservedEmailRow,
 } from "./email-outbox.js";
 import { hashAddress } from "./address-hash.js";
+import { safetyEmailCategory } from "./safety-email-categories.js";
 import { _sendEmailDirect, _sendTemplateEmailDirect, type SendResult } from "./postmark.js";
 import { isEmailConfigured, isPermanentError, sendRawWithFailover } from "./email-dispatch.js";
 import { renderKnownTemplate } from "./templates.js";
@@ -192,9 +193,14 @@ export async function runEmailOutboxDrainOnce(
       });
       if (terminal) {
         out.deadLettered++;
+        // A safety-category email (a moderator page, an admin safety alert)
+        // is also paged by comms.safety-queue-resend until an operator
+        // retries it (safety-hard-flag.ts); the category on this line lets
+        // the log stream say which.
+        const safetyCategory = safetyEmailCategory(row);
         logger.error(
-          { id: row.id, toHash: hashAddress(row.to_email), error: message, permanent },
-          "email moved to dead_letter",
+          { id: row.id, toHash: hashAddress(row.to_email), error: message, permanent, safetyCategory },
+          safetyCategory ? "safety email moved to dead_letter" : "email moved to dead_letter",
         );
       } else {
         out.failed++;

@@ -10,6 +10,7 @@ import {
   PROVISIONABLE_OPERATOR_ROLES,
   Permission,
   assignableOperatorRoles,
+  emailLogHash,
   isProvisionableOperatorRole,
   verifyJWT,
 } from "@aivo/security";
@@ -17,6 +18,7 @@ import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permis
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { requireStepUp } from "./step-up.js";
 import { sendStaffDirectoryV1 } from "./staff-v1.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 // The operator role sets are the SERVER-AUTHORITATIVE contract in
 // @aivo/security (operator-provisioning.ts, B07/BR08): the directory covers
@@ -110,7 +112,7 @@ export async function requirePlatformStaffActor(req: any, reply: any) {
         return null;
       }
     } catch (err) {
-      req.log?.warn?.({ err: String(err) }, "staff authority re-check failed — refusing (fail closed)");
+      identityRouteLog.logger.warn({ err: String(err) }, "staff authority re-check failed — refusing (fail closed)");
       reply.status(503).send({ error: "Authority could not be verified. Try again shortly." });
       return null;
     }
@@ -343,8 +345,8 @@ export async function registerStaffRoutes(app: FastifyInstance) {
         tempPassword,
       });
       if (dispatch.state === "email_failed") {
-        req.log?.warn?.(
-          { reason: dispatch.reason, email: normalizedEmail },
+        identityRouteLog.logger.warn(
+          { reason: dispatch.reason, emailHash: emailLogHash(normalizedEmail) },
           "platform staff credential dispatch failed",
         );
       }
@@ -409,8 +411,8 @@ export async function registerStaffRoutes(app: FastifyInstance) {
         tempPassword,
       });
       if (dispatch.state === "email_failed") {
-        req.log?.warn?.(
-          { reason: dispatch.reason, email: target.email },
+        identityRouteLog.logger.warn(
+          { reason: dispatch.reason, userId: target.id, emailHash: emailLogHash(target.email) },
           "platform staff reset credential dispatch failed",
         );
       }

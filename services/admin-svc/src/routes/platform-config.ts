@@ -45,6 +45,7 @@ import {
   adminSvcPlatformConfigApplySchema,
   adminSvcPlatformConfigRollbackSchema,
 } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 export type ConfigScalar = string | number | boolean;
 
@@ -388,7 +389,7 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
       });
     } catch (err) {
       if (err instanceof OperationConflictError) return sendConflict(reply, err);
-      req.log?.error?.({ err: String(err), domain: spec.domain.key }, "platform-config write failed");
+      adminRouteLog.logger.error({ err: String(err), domain: spec.domain.key }, "platform-config write failed");
       // Version row and audit commit together or not at all: nothing was
       // persisted, so the client may retry.
       return sendTemporarilyUnavailable(reply, { persisted: false });
@@ -509,7 +510,7 @@ export function registerPlatformConfigRoutes(app: FastifyInstance, db: any) {
           )
           .limit(1);
       } catch (err) {
-        req.log?.error?.({ err: String(err) }, "platform-config rollback target read failed");
+        adminRouteLog.logger.error({ err: String(err) }, "platform-config rollback target read failed");
         return sendTemporarilyUnavailable(reply);
       }
       if (!target) {

@@ -43,6 +43,7 @@ import {
   updateDistrictCurriculumPolicySchema,
 } from "./schemas.js";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const MANUAL_SOURCE = "manual_override";
 
@@ -75,7 +76,7 @@ async function auditRead(
       userAgent: (req.headers["user-agent"] as string) ?? null,
     });
   } catch (err) {
-    req.log?.warn?.({ err: String(err) }, `${action} audit append failed`);
+    identityRouteLog.logger.warn({ err: String(err) }, `${action} audit append failed`);
   }
 }
 

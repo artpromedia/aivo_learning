@@ -35,7 +35,11 @@ import { tenants } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { emitBillingAudit } from "../lib/audit.js";
 import { provisionTenantEntitlement } from "../lib/provision-tenant.js";
-import { adminCreateSubscriptionSchema } from "./schemas.js";
+import {
+  adminCreateSubscriptionSchema,
+  adminSubscriptionRecoverySchema,
+  adminSubscriptionRevokeSchema,
+} from "./schemas.js";
 
 const log = createLogger("billing-svc.admin-subscriptions");
 
@@ -134,24 +138,24 @@ async function requireStepUp(
 
 export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
   registerAdjustmentPolicyRoutes(app, db, requireAuth, requireStepUp);
-  app.get<{ Params: { tenantId: string; subscriptionId: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/recovery", async (request, reply) => {
+  app.get<{ Params: { tenantId: string; subscriptionId: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/recovery", { schema: adminSubscriptionRecoverySchema }, async (request, reply) => {
     const user = await requireAuth(request, reply);
     if (!user) return;
-    if (!isPlatform(user) || user.imp) return reply.code(403).send({ error: "forbidden" });
+    if (!isPlatform(user) || user.imp) return reply.code(403).send({ error: "forbidden", code: "forbidden" });
     const { tenantId, subscriptionId } = request.params;
-    if (![tenantId, subscriptionId].every(v => /^[0-9a-f-]{36}$/i.test(v))) return reply.code(400).send({ error: "invalid_id" });
+    if (![tenantId, subscriptionId].every(v => /^[0-9a-f-]{36}$/i.test(v))) return reply.code(400).send({ error: "invalid_id", code: "invalid_id" });
     const row = await readRecoverySubscription(db, tenantId, subscriptionId);
-    return row ? { subscriptionId: row.id, tenantId: row.tenant_id, status: row.stripe_status ?? row.status, provider: row.provider, version: row.version, refundPerformed: false } : reply.code(404).send({ error: "subscription_not_found" });
+    return row ? { subscriptionId: row.id, tenantId: row.tenant_id, status: row.stripe_status ?? row.status, provider: row.provider, version: row.version, refundPerformed: false } : reply.code(404).send({ error: "subscription_not_found", code: "subscription_not_found" });
   });
-  app.post<{ Params: { tenantId: string; subscriptionId: string }; Body: { reason?: string; expectedVersion?: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/revoke", async (request, reply) => {
+  app.post<{ Params: { tenantId: string; subscriptionId: string }; Body: { reason?: string; expectedVersion?: string } }>("/api/billing/admin/tenants/:tenantId/subscriptions/:subscriptionId/revoke", { schema: adminSubscriptionRevokeSchema }, async (request, reply) => {
     const user = await requireAuth(request, reply);
     if (!user) return;
-    if (!isPlatform(user) || user.imp) return reply.code(403).send({ error: "forbidden" });
+    if (!isPlatform(user) || user.imp) return reply.code(403).send({ error: "forbidden", code: "forbidden" });
     const { tenantId, subscriptionId } = request.params;
     const key = request.headers["idempotency-key"];
     const reason = typeof request.body?.reason === "string" ? request.body.reason.trim() : "";
     const version = request.body?.expectedVersion;
-    if (![tenantId, subscriptionId].every(v => /^[0-9a-f-]{36}$/i.test(v)) || typeof key !== "string" || !/^[A-Za-z0-9_.:-]{16,128}$/.test(key) || !reason || reason.length > 1000 || !version || !/^[a-f0-9]{32}$/.test(version)) return reply.code(400).send({ error: "invalid_recovery_request" });
+    if (![tenantId, subscriptionId].every(v => /^[0-9a-f-]{36}$/i.test(v)) || typeof key !== "string" || !/^[A-Za-z0-9_.:-]{16,128}$/.test(key) || !reason || reason.length > 1000 || !version || !/^[a-f0-9]{32}$/.test(version)) return reply.code(400).send({ error: "invalid_recovery_request", code: "invalid_recovery_request" });
     if (!(await requireStepUp(user, request, reply, true))) return;
     try {
       return await revokePlanAccess(db, { tenantId, subscriptionId, actorId: user.sub, expectedVersion: version, operationKey: key, reason }, async (id, operationKey) => {
@@ -161,9 +165,9 @@ export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
         return stripe.subscriptions.cancel(id, {}, { idempotencyKey: operationKey, timeout: 10000 });
       });
     } catch (error) {
-      if (error instanceof RecoveryError) return reply.code(error.statusCode).send({ error: error.code });
+      if (error instanceof RecoveryError) return reply.code(error.statusCode).send({ error: error.code, code: error.code });
       request.log.error({ event: "subscription_recovery_unconfirmed" }, "Retry the same recovery operation to reconcile provider and access state");
-      return reply.code(503).send({ error: "recovery_unconfirmed", retryable: true });
+      return reply.code(503).send({ error: "recovery_unconfirmed", code: "recovery_unconfirmed", retryable: true });
     }
   });
   app.post(
@@ -173,7 +177,9 @@ export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
       const user = await requireAuth(request, reply);
       if (!user) return;
       if (!isPlatform(user)) {
-        return reply.code(403).send({ error: "Only platform admins may provision subscriptions" });
+        return reply
+          .code(403)
+          .send({ error: "Only platform admins may provision subscriptions", code: "platform_admin_required" });
       }
       if (!(await requireStepUp(user, request, reply))) return;
 
@@ -192,13 +198,13 @@ export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
         body.durationDays == null ? 365 : Number(body.durationDays);
 
       if (!tenantId || !plan) {
-        return reply.code(400).send({ error: "missing_fields" });
+        return reply.code(400).send({ error: "missing_fields", code: "missing_fields" });
       }
       if (!Number.isInteger(durationDays) || durationDays <= 0 || durationDays > 3650) {
-        return reply.code(400).send({ error: "invalid_duration" });
+        return reply.code(400).send({ error: "invalid_duration", code: "invalid_duration" });
       }
       if (seatLimit != null && (!Number.isInteger(seatLimit) || seatLimit < 1)) {
-        return reply.code(400).send({ error: "invalid_seat_limit" });
+        return reply.code(400).send({ error: "invalid_seat_limit", code: "invalid_seat_limit" });
       }
 
       // Tenant must exist — never mint an entitlement for a dangling id.
@@ -208,7 +214,7 @@ export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
         .where(eq(tenants.id, tenantId))
         .limit(1);
       if (!tenant) {
-        return reply.code(404).send({ error: "tenant_not_found" });
+        return reply.code(404).send({ error: "tenant_not_found", code: "tenant_not_found" });
       }
 
       let expiresAt: unknown = null;
@@ -231,7 +237,7 @@ export function registerAdminSubscriptionRoutes(app: FastifyInstance, db: any) {
           err: err?.message ?? String(err),
           tenantId,
         });
-        return reply.code(500).send({ error: "provisioning_failed" });
+        return reply.code(500).send({ error: "provisioning_failed", code: "provisioning_failed" });
       }
 
       await emitBillingAudit(db, log, {

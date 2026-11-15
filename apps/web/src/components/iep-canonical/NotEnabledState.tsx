@@ -13,7 +13,7 @@ export function NotEnabledState({ backHref, backLabel }: { backHref?: string; ba
   const t = useTranslations("iep.canonical");
   const tc = useTranslations("common");
   return (
-    <div className="mx-auto max-w-lg py-10">
+    <div className="mx-auto max-w-lg py-10" data-testid="iep-not-enabled">
       <PermissionDenied
         title={t("notEnabled.title")}
         body={t("notEnabled.body")}

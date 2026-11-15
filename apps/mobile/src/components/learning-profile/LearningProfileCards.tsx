@@ -22,6 +22,7 @@ import type {
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import type { FamilyAcademicPlacement } from "@/lib/api/family-learning-profile";
+import { profileGradeText } from "@/components/parent/learning-profile/grade-label";
 import {
   coverageChipFor,
   precisionLabelFor,
@@ -145,6 +146,7 @@ export function SubjectPlacementCardRN({
 }) {
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const precision = precisionLabelFor(placement);
   const conditions = placement?.supportedEvidence?.conditionKeys ?? null;
   const supportedLevel = conditions && placement?.currentSupportedLevel ? placement.currentSupportedLevel : null;
@@ -202,7 +204,7 @@ export function SubjectPlacementCardRN({
               <IndependentValueText precision={precision} />
               <View style={[s.rowBetween, { marginTop: 8 }]}>
                 <Text style={s.factLabel}>{tf("curriculumTarget")}</Text>
-                <Text style={s.value}>{placement?.targetGrade ?? t("notSet")}</Text>
+                <Text style={s.value}>{profileGradeText(tMeta, placement?.targetGrade, t("notSet"))}</Text>
               </View>
               <View style={[s.rowBetween, { marginTop: 8 }]}>
                 <Text style={s.factLabel}>{tf("supported")}</Text>

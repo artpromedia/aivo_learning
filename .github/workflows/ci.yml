@@ -397,6 +397,8 @@ jobs:
             scripts/ci/__tests__/backup-restore-bootstrap.test.mjs \
             scripts/ci/__tests__/ops-drill.test.mjs \
             scripts/ci/__tests__/model-serving-gate-workflow.test.mjs \
+            scripts/__tests__/district-fixture-probe.test.mjs \
+            scripts/ci/__tests__/e2e-authority-stacks.test.mjs \
             scripts/deploy/__tests__/deploy-from-manifest.test.mjs \
             scripts/rollback/__tests__/rollback-from-manifest.test.mjs
       # P11: the production certificate can never be FULL_GO on unknown, red,

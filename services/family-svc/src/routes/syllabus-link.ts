@@ -59,6 +59,7 @@ import {
 import { authenticateRequest, isUuid } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { kickParseQueue } from "../lib/curriculum-parse.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -354,7 +355,7 @@ export async function registerSyllabusLinkRoutes(app: FastifyInstance) {
       const assignmentId = outcome.assignmentIds[0] ?? reused?.assignmentId ?? null;
       // Latency optimisation only: the outbox event committed above is what
       // durably propagates the assignment; this kick may fail harmlessly.
-      await kickReResolve(body.classId, app.log);
+      await kickReResolve(body.classId, familyRouteLog.logger);
       const linkState = await classLinkState(body.classId, version.id);
       if (outcome.assignmentIds.length === 0) {
         // Idempotent: linking the already-linked version changes nothing.
@@ -425,7 +426,7 @@ export async function registerSyllabusLinkRoutes(app: FastifyInstance) {
         details: { classId: body.classId, source: "upload", jobId: job.id, intentId: intent.id },
         actor: { userId: claims.sub, role: claims.role },
       });
-      kickParseQueue(db, app.log);
+      kickParseQueue(db, familyRouteLog.logger);
       return {
         status: "parsing",
         jobId: job.id,
@@ -471,7 +472,7 @@ export async function registerSyllabusLinkRoutes(app: FastifyInstance) {
       details: { classId: body.classId, source: "lms_course" },
       actor: { userId: claims.sub, role: claims.role },
     });
-    await kickReResolve(body.classId, app.log);
+    await kickReResolve(body.classId, familyRouteLog.logger);
     // Honest: without a linked syllabus, LMS classwork aligns only when the
     // class has a published curriculum — the response says which state holds.
     return { status: "ready", mappingId: mapping.id, syllabusLinked: active.length > 0 };

@@ -5,17 +5,18 @@
  * identity-svc builds Fastify with `logger: false` (src/index.ts), so
  * `req.log` / `request.log` are Fastify's no-op logger in every deployed
  * pod: a line written there exists only in a test that builds Fastify with a
- * logger. The X19 lines (refused password resets and email verifications,
- * reset and verification email failures, SSO JIT rejections, a rolled-back
- * consent revocation) are written here instead, through the
- * @aivo/observability logger, which also redacts any key that names a
- * token, secret or recipient address (`sanitize`).
+ * logger. Every route line is written here instead (the X19 lines first;
+ * since the P1 review every former req.log / request.log / app.log line),
+ * through the @aivo/observability logger, which also redacts any key that
+ * names a token, secret or recipient address and reduces a thrown value to
+ * its class, SQLSTATE and constraint (`sanitize`). scripts/ci/check-log-pii.mjs
+ * refuses a new req.log / request.log / app.log in this service.
  *
  * Field names: a key containing "token" or "key" is redacted by that
  * logger, so a token row's id is logged as `resetRecordId` /
- * `verificationRecordId`. Never log an Error object or its message here: a
- * Drizzle query error's message carries the query parameters (an address);
- * log `errorCode(err)` instead.
+ * `verificationRecordId`. Prefer `errorCode(err)` to an Error object: since
+ * the P1 review sanitize() strips a Drizzle query error's parameters, but
+ * the code alone is all an operator needs.
  *
  * `logger` is swappable so tests can capture the lines.
  */

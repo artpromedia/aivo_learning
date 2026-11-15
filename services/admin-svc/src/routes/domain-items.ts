@@ -24,6 +24,7 @@ import { requireCapability } from "../lib/auth.js";
 import { sql } from "drizzle-orm";
 import { logAuditEvent } from "./audit.js";
 import { rowsOf, sendUnavailable } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -118,7 +119,7 @@ export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
         sourceAsOf: meta?.source_as_of ?? null,
       };
     } catch (err) {
-      req.log?.error({ err: (err as Error)?.message }, "item bank summary failed");
+      adminRouteLog.logger.error({ err: (err as Error)?.message }, "item bank summary failed");
       return sendUnavailable(reply);
     }
   });

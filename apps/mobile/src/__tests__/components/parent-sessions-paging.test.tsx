@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AccessibilityInfo } from "react-native";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react-native";
 import type { Session } from "@mobile/shared";
 
 /**
@@ -65,7 +65,7 @@ jest.mock("@mobile/shared", () => {
 });
 
 import { ParentSessions } from "@mobile/screens/ParentSessions";
-import { SEEK_PAGE_BOUND, mergeOlderPage } from "@mobile/lib/olderSessions";
+import { SEEK_PAGE_BOUND, mergeOlderPage, useOlderSessions } from "@mobile/lib/olderSessions";
 
 const DAY = 86_400_000;
 const T0 = Date.UTC(2026, 9, 1, 15, 0, 0, 0);
@@ -411,4 +411,169 @@ test("an older page of learner A that settles after a switch to learner B is dro
   fireEvent.press(screen.getByTestId("sessions-older"));
   expect(mockListSessions).toHaveBeenLastCalledWith("learner-77", { limit: 21, before: b[19].startsAt, beforeId: b[19].id }, { strict: true });
   await waitFor(() => expect(shownIds()).toEqual(b.slice(0, 40).map((r) => r.id)));
+});
+
+// ── C8: the deep-link seek's announcement, focus and learner-switch cancel ──
+// `findNodeHandle` yields no tag under the test renderer, so focus is pinned
+// at the app helper: which element the screen hands to `focusOn`. A node
+// mock gives each host element's ref its type and props to compare.
+const mockFocusOn = jest.fn();
+jest.mock("@mobile/features/activation-v2/accessibility/a11y", () => ({
+  ...jest.requireActual("@mobile/features/activation-v2/accessibility/a11y"),
+  focusOn: (ref: { current: unknown }) => mockFocusOn(ref.current),
+}));
+const createNodeMock = (el: { type: unknown; props: Record<string, unknown> }) => ({ type: el.type, props: el.props });
+/** Text content of a focused node (its own children, or its first Text child's). */
+const focusedText = (call: number): string => {
+  const node = mockFocusOn.mock.calls[call]?.[0] as { props?: { children?: unknown } } | null;
+  const flat = (c: unknown): string =>
+    c == null || typeof c === "boolean" ? "" : typeof c === "string" || typeof c === "number" ? String(c)
+      : Array.isArray(c) ? c.map(flat).join("") : flat((c as { props?: { children?: unknown } }).props?.children);
+  return flat(node?.props?.children);
+};
+
+describe("deep-link seek (C8)", () => {
+  beforeEach(() => mockFocusOn.mockClear());
+
+  test("announces when the search finds its session on a later page", async () => {
+    const all = rows(45);
+    mockIntent = { params: { sessionId: all[33].id } };
+    mockListSessions.mockImplementation(pagingBackend(all));
+    render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual([all[33].id]));
+    expect(announce).toHaveBeenCalledWith("Looking for this session…");
+    expect(announce).toHaveBeenLastCalledWith("Found this session.");
+  });
+
+  test("a session already on the first page is shown without a found announcement", async () => {
+    const all = rows(45);
+    mockIntent = { params: { sessionId: all[3].id } };
+    mockListSessions.mockImplementation(pagingBackend(all));
+    render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual([all[3].id]));
+    expect(announce).not.toHaveBeenCalledWith("Found this session.");
+  });
+
+  test("pressing the control past the bound keeps focus: the searching state, then the found row", async () => {
+    const all = rows(200);
+    const target = all[150];
+    mockIntent = { params: { sessionId: target.id } };
+    let hold: (() => void) | null = null;
+    let calls = 0;
+    mockListSessions.mockImplementation((id, page) => {
+      calls += 1;
+      // The first page after the granted press is held so the searching state can be observed.
+      if (calls === 2 + SEEK_PAGE_BOUND) return new Promise<Res>((r) => { hold = () => void pagingBackend(all)(id, page).then(r); });
+      return pagingBackend(all)(id, page);
+    });
+    render(<ParentSessions />, { createNodeMock } as never);
+    await waitFor(() => expect(screen.getByTestId("sessions-seek-bounded")).toBeTruthy());
+    expect(mockFocusOn).not.toHaveBeenCalled();
+
+    fireEvent.press(screen.getByTestId("sessions-older"));
+    // The control went away: focus is handed to the searching state's heading.
+    await screen.findByTestId("sessions-seek-searching");
+    await waitFor(() => expect(mockFocusOn).toHaveBeenCalledTimes(1));
+    expect(focusedText(0)).toBe("Looking for this session…");
+
+    await act(async () => hold!());
+    await waitFor(() => expect(shownIds()).toEqual([target.id]));
+    // Then to the found row: the row's button, which holds the session's title.
+    await waitFor(() => expect(mockFocusOn).toHaveBeenCalledTimes(2));
+    expect((mockFocusOn.mock.calls[1][0] as { props: { accessibilityRole?: string } }).props.accessibilityRole).toBe("button");
+    expect(focusedText(1)).toContain(target.title);
+    expect(announce).toHaveBeenLastCalledWith("Found this session.");
+  });
+
+  test("pressing the control past the bound when the list ends focuses the missing state", async () => {
+    const all = rows(130);
+    mockIntent = { params: { sessionId: "00000000-0000-4000-8000-ffffffffffff" } };
+    mockListSessions.mockImplementation(pagingBackend(all));
+    render(<ParentSessions />, { createNodeMock } as never);
+    await waitFor(() => expect(screen.getByTestId("sessions-seek-bounded")).toBeTruthy());
+    fireEvent.press(screen.getByTestId("sessions-older"));
+    await waitFor(() => expect(screen.getByTestId("sessions-seek-missing")).toBeTruthy());
+    await waitFor(() => expect(mockFocusOn).toHaveBeenCalledTimes(2));
+    expect(focusedText(0)).toBe("Looking for this session…");
+    expect(focusedText(1)).toBe("We couldn’t find this session among the sessions on record.");
+  });
+
+  test("pressing the control past the bound and reaching it again focuses the bounded message", async () => {
+    const all = rows(400);
+    mockIntent = { params: { sessionId: "00000000-0000-4000-8000-ffffffffffff" } };
+    mockListSessions.mockImplementation(pagingBackend(all));
+    render(<ParentSessions />, { createNodeMock } as never);
+    await waitFor(() => expect(screen.getByTestId("sessions-seek-bounded")).toBeTruthy());
+    fireEvent.press(screen.getByTestId("sessions-older"));
+    await waitFor(() => expect(mockListSessions).toHaveBeenCalledTimes(1 + 2 * SEEK_PAGE_BOUND));
+    await waitFor(() => expect(mockFocusOn).toHaveBeenCalledTimes(2));
+    expect(focusedText(1)).toContain("This session isn’t among the 220 most recent sessions.");
+    // The searching state stayed up across five pages and was focused once.
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(mockFocusOn).toHaveBeenCalledTimes(2);
+    expect(focusedText(0)).toBe("Looking for this session…");
+  });
+
+  test("pressing the control past the bound when the next page fails focuses the error", async () => {
+    const all = rows(300);
+    mockIntent = { params: { sessionId: "00000000-0000-4000-8000-ffffffffffff" } };
+    let calls = 0;
+    mockListSessions.mockImplementation((id, page) => {
+      calls += 1;
+      if (calls === 2 + SEEK_PAGE_BOUND) return Promise.resolve({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "down" } });
+      return pagingBackend(all)(id, page);
+    });
+    render(<ParentSessions />, { createNodeMock } as never);
+    await waitFor(() => expect(screen.getByTestId("sessions-seek-bounded")).toBeTruthy());
+    fireEvent.press(screen.getByTestId("sessions-older"));
+    await waitFor(() => expect(screen.getByTestId("sessions-older-error")).toBeTruthy());
+    await waitFor(() => expect(mockFocusOn).toHaveBeenCalledTimes(2));
+    expect(focusedText(1)).toBe("We couldn’t load older sessions.");
+  });
+
+  test("a learner switch cancels the seek: no page of the new learner is fetched for it and its list shows in full", async () => {
+    const a = rows(45);
+    const b = rows(45).map((r, i) => ({ ...r, id: `11111111-0000-4000-8000-${String(1000 - i).padStart(12, "0")}`, learnerId: "learner-77" }));
+    mockIntent = { params: { sessionId: a[33].id } };
+    let release: (r: Res) => void = () => {};
+    mockListSessions.mockImplementation((id, page) => {
+      if (id === "learner-42" && page?.before !== undefined) return new Promise<Res>((r) => { release = r; });
+      return pagingBackend(id === "learner-42" ? a : b)(id, page);
+    });
+    const view = render(<ParentSessions />);
+    await screen.findByTestId("sessions-seek-searching");
+    mockActive = { id: "learner-77", firstName: "Bo" };
+    view.rerender(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(b.slice(0, 20).map((r) => r.id)));
+    // A's seek page answers late and is dropped.
+    await act(async () => release({ status: "success", data: a.slice(20, 41) }));
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    expect(shownIds()).toEqual(b.slice(0, 20).map((r) => r.id));
+    expect(screen.queryByTestId("sessions-seek-searching")).toBeNull();
+    // B: only its first page, never an older page sought for A's session,
+    // and nothing sent for B with A's cursor.
+    expect(mockListSessions.mock.calls.filter(([id]) => id === "learner-77")).toEqual([["learner-77", { limit: 21 }]]);
+    expect(screen.getByTestId("sessions-older")).toBeTruthy();
+    expect(announce).not.toHaveBeenCalledWith("Found this session.");
+  });
+
+  test("the hook never seeks the new learner with the previous learner's page still in hand", async () => {
+    // At a switch the new learner's first read starts a commit later, so for
+    // a render the old page arrives under the new learner id.
+    const page = rows(45).slice(0, 21); // one array: a new one would read as a new first page
+    mockListSessions.mockImplementation(() => new Promise<Res>(() => {}));
+    const { rerender, result } = renderHook(
+      (p: { learnerId: string }) => useOlderSessions({ learnerId: p.learnerId, enabled: true, firstPage: page, seekId: "00000000-0000-4000-8000-ffffffffffff" }),
+      { initialProps: { learnerId: "learner-42" } },
+    );
+    // Learner A: the seek asks for A's second page.
+    await waitFor(() => expect(mockListSessions).toHaveBeenCalledTimes(1));
+    expect(mockListSessions.mock.calls[0][0]).toBe("learner-42");
+    rerender({ learnerId: "learner-77" });
+    await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+    // Nothing is sent for B with A's cursor.
+    expect(mockListSessions.mock.calls.filter(([id]) => id === "learner-77")).toEqual([]);
+    expect(result.current.rows).toEqual([]);
+    expect(result.current.seek).toBe("none");
+  });
 });

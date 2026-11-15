@@ -43,6 +43,7 @@ import {
 } from "../lib/operations.js";
 import { keysetEnvelope } from "./platform.js";
 import { rowsOf, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const TEMPLATE_ALIAS_RE = /^[A-Za-z0-9_.:-]{1,100}$/;
 
@@ -216,7 +217,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
         readAt: new Date().toISOString(),
       };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "email outbox grid read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "email outbox grid read failed");
         return sendUnavailable(reply);
       }
     },
@@ -291,7 +292,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
           sourceAsOf: meta?.newest ?? null,
         };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "email daily aggregate failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "email daily aggregate failed");
         return sendUnavailable(reply);
       }
     },
@@ -346,7 +347,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
           .where(eq(emailOutbox.id, req.params.id))
           .limit(1);
       } catch (err) {
-        req.log?.error?.({ err: String(err) }, "email retry read failed");
+        adminRouteLog.logger.error({ err: String(err) }, "email retry read failed");
         return sendTemporarilyUnavailable(reply);
       }
       if (!existing) return reply.code(404).send({ error: "email_not_found", code: "email_not_found" });
@@ -467,7 +468,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
         });
       } catch (err) {
         if (err instanceof OperationConflictError) return sendConflict(reply, err);
-        req.log?.error?.({ err: String(err) }, "email retry failed");
+        adminRouteLog.logger.error({ err: String(err) }, "email retry failed");
         return sendTemporarilyUnavailable(reply, { persisted: false });
       }
       if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
@@ -498,7 +499,7 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
           .limit(100);
       } catch (err) {
         // Addendum C4: a failed read is 503, never `webhooks: []`.
-        req.log?.error?.({ err: String(err) }, "settings/webhooks read failed");
+        adminRouteLog.logger.error({ err: String(err) }, "settings/webhooks read failed");
         return sendTemporarilyUnavailable(reply, { source: "webhooks" });
       }
       return {

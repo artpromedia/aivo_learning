@@ -2,6 +2,7 @@ import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { count, eq, inArray, and, gte, lt } from "drizzle-orm";
 import { tenants, users, learners, brainStates, learnerMilestones, subscriptions, adminAuditLog, appendAudit } from "@aivo/db";
 import { verifyJWT, isPlatformRole, type JWTPayload } from "@aivo/security";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const COLORS = ["#7C3AED", "#0D9488", "#0ea5e9", "#f59e0b", "#ef4444", "#10b981"];
 const initialsOf = (s: string) => (s.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
@@ -263,7 +264,7 @@ export function registerPlatformOverviewDemoRoutes(app: FastifyInstance, db: Ret
         tenantId: admin.tenantId ?? null,
       });
     } catch (err) {
-      req.log?.warn?.(
+      adminRouteLog.logger.warn(
         { err: (err as Error).message, action, resourceId },
         "admin-svc provision audit append failed",
       );

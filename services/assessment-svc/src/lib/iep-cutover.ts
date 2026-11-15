@@ -31,6 +31,7 @@ import { eq } from "drizzle-orm";
 import { districtSettings } from "@aivo/db";
 import { createTenantFlagResolver, isValidFlagKey, type TenantFlagResolver, type TenantOverrides } from "@aivo/feature-flags";
 import { verifyJWT } from "@aivo/security";
+import { assessmentRouteLog } from "./route-log.js";
 
 /** Retired legacy IEP writer prefixes (method ∈ POST/PUT/PATCH/DELETE). */
 export const RETIRED_IEP_WRITE_PREFIXES: readonly string[] = ["/api/iep/drafts", "/api/iep/amendments"];
@@ -124,7 +125,7 @@ export function registerLegacyIepWriteGate(app: FastifyInstance, db?: unknown): 
     }
     if (!(await isIepCanonicalCutoverEnabled(tenantId))) return;
     const path = req.url.split("?")[0] ?? req.url;
-    req.log.info({ path, tenantId, event: "web.legacy_writer.hit_410" }, "[assessment-svc] legacy IEP writer refused — tenant is on the canonical plane");
+    assessmentRouteLog.logger.info({ path, tenantId, event: "web.legacy_writer.hit_410" }, "[assessment-svc] legacy IEP writer refused — tenant is on the canonical plane");
     await reply.status(410).send({
       error: "iep-legacy-write-retired",
       code: IEP_LEGACY_WRITER_RETIRED_CODE,

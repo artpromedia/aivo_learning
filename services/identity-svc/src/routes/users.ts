@@ -50,6 +50,7 @@ import {
   safeErrorForLog,
 } from "../lib/learner-grade.js";
 import { registerOnboardingConfirmationRoutes } from "./onboarding-confirmations.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 function clientIpOf(req: any): string | null {
   return req.headers["x-forwarded-for"]?.toString().split(",")[0]?.trim() || req.ip || null;
@@ -214,7 +215,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
           .where(eq(users.id, user.sub))
           .limit(1);
       } catch (err) {
-        req.log?.warn({ err: (err as Error)?.message }, "profile read failed");
+        identityRouteLog.logger.warn({ err: (err as Error)?.message }, "profile read failed");
         return reply
           .status(503)
           .send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
@@ -387,7 +388,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         // roster, the learner tier theme) reads as "no learners".
         const status = (err as { statusCode?: unknown })?.statusCode;
         if (status === 400 || status === 403) return [];
-        app.log.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to fetch learners");
+        identityRouteLog.logger.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to fetch learners");
         return reply.code(503).send({
           error: "temporarily_unavailable",
           code: "temporarily_unavailable",
@@ -774,7 +775,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
                 preferredInstructionLanguage: body.preferredLanguage,
               });
           } catch (langErr) {
-            app.log.error(
+            identityRouteLog.logger.error(
               { err: langErr, learnerId: learner.id, preferredLanguage: body.preferredLanguage },
               "Failed to persist learner language profile",
             );
@@ -866,7 +867,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
                 inviteUrl: g.inviteUrl,
               };
             } catch (gErr) {
-              app.log.error({ err: gErr, learnerId: learner.id }, "Guardian onboarding invite failed");
+              identityRouteLog.logger.error({ err: gErr, learnerId: learner.id }, "Guardian onboarding invite failed");
               provisioning.guardian = { status: "invite_failed", email: guardianEmail };
             }
           } else {
@@ -890,7 +891,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
               } as any);
               provisioning.teacher = { status: "linked", email: user.email };
             } catch (selfErr) {
-              app.log.error({ err: selfErr, learnerId: learner.id }, "Teacher self-link failed");
+              identityRouteLog.logger.error({ err: selfErr, learnerId: learner.id }, "Teacher self-link failed");
             }
 
             // Also enroll into the teacher's classroom so classroom-scoped
@@ -920,7 +921,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
                   .values({ classroomId: classroom.id, learnerId: learner.id } as any)
                   .onConflictDoNothing();
               } catch (enrollErr) {
-                app.log.error(
+                identityRouteLog.logger.error(
                   { err: enrollErr, learnerId: learner.id },
                   "Teacher classroom enrollment failed",
                 );
@@ -987,7 +988,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
                 };
               }
             } catch (tErr) {
-              app.log.error({ err: tErr, learnerId: learner.id }, "Teacher linkage failed");
+              identityRouteLog.logger.error({ err: tErr, learnerId: learner.id }, "Teacher linkage failed");
               provisioning.teacher = { status: "link_failed", email: teacherEmail };
             }
           }
@@ -1011,7 +1012,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         };
       } catch (err: any) {
         // safeErrorForLog: a database error's parameters can carry the date of birth.
-        app.log.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to create learner");
+        identityRouteLog.logger.error({ err: safeErrorForLog(err), userSub: user?.sub, role: user?.role }, "Failed to create learner");
         return reply.status(500).send({ error: "Failed to create learner" });
       }
       };
@@ -1027,7 +1028,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
       } catch (error: any) {
         if (error.provisionResult) return reply.code(error.provisionResult.statusCode).send(error.provisionResult.payload);
         if (error instanceof ProvisionOperationError) return reply.code(error.statusCode).send({ error: error.code });
-        req.log.error({ err: safeErrorForLog(error) }, "Canonical learner operation failed");
+        identityRouteLog.logger.error({ err: safeErrorForLog(error) }, "Canonical learner operation failed");
         return reply.code(503).send({ error: "provision_unavailable", retryable: true });
       }
 
@@ -1133,7 +1134,7 @@ export async function registerUserRoutes(app: FastifyInstance) {
         if (nextAlignment) {
           updateFields.curriculumAlignment = nextAlignment;
         } else {
-          req.log.warn(
+          identityRouteLog.logger.warn(
             { event: "curriculum_alignment.grade_band_unresolvable", learnerId, gradeLevel: newGradeLevel },
             "gradeLevel update did not parse to a grade band; alignment left unchanged",
           );

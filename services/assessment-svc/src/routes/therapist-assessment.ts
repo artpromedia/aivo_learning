@@ -11,6 +11,7 @@ import {
 } from "../services/baseline-readiness.js";
 import { maybeAutoSynthesizeProfile } from "../services/evidence-ledger.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 /**
  * Therapist-led intake feeding the adaptive baseline generator
@@ -373,7 +374,7 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
           persist: "on_flip",
         });
       } catch (err: any) {
-        (req as any).log?.warn?.(
+        assessmentRouteLog.logger.warn(
           { err_message: err?.message, assessment_id: assessment.id },
           "therapist_assessment_readiness_announce_failed",
         );
@@ -385,7 +386,7 @@ export async function registerTherapistAssessmentRoutes(app: FastifyInstance) {
         tenantId,
         learnerId: body.learnerId,
         requestedBy: isUuid(claims.sub) ? claims.sub : null,
-        log: (req as any).log,
+        log: assessmentRouteLog.logger,
       });
 
       return reply.send({ assessment });

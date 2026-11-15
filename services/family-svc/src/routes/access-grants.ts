@@ -70,6 +70,7 @@ import {
   listAccessibleLearners,
 } from "../lib/policy.js";
 import { sendTeamInviteEmail, TeamInviteEmailError, type TeamInviteEmailDelivery } from "./learner-team.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -267,7 +268,7 @@ async function dispatchAccessInviteEmail(
         : err instanceof Error
           ? err.message
           : "email delivery failed";
-    app.log.error(
+    familyRouteLog.logger.error(
       { err: reason, toHash: emailLogHash(args.to), learnerId: args.learnerId },
       "access-invite email dispatch failed after invitation creation",
     );
@@ -1036,7 +1037,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
         details: { relationship, invitationSource: consumed.invitationSource, permissionCount: permissionKeys.length },
       });
     } catch (err) {
-      request.log.error(
+      familyRouteLog.logger.error(
         { err, grantId: grant.id, invitationId: consumed.id },
         "access invitation accepted and committed, but post-commit audit emission failed",
       );

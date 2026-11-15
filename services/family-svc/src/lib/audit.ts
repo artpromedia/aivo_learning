@@ -6,6 +6,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { familyRouteLog } from "./route-log.js";
 
 export type FamilyAuditEventType =
   | "PARENT_INTEREST_ADDED"
@@ -161,6 +162,8 @@ export type FamilyAuditEventType =
   | "CURRICULUM_REQUEST_DECLINED"
   | "CURRICULUM_REQUEST_EXPIRED"
   | "CURRICULUM_DOCUMENT_UPLOADED"
+  // D13: a teacher removed their own never-published document (routes/curriculum-workspace.ts).
+  | "CURRICULUM_DOCUMENT_DELETED"
   | "CURRICULUM_DOCUMENT_PARSE_REQUESTED"
   | "CURRICULUM_VERSION_EDITED"
   | "CURRICULUM_VERSION_SUBMITTED"
@@ -265,6 +268,12 @@ export interface EmitFamilyAuditInput {
    * so the disclosure row records the real `userId` + role rather than null.
    */
   actor?: { userId: string | null; role: string | null };
+  /**
+   * Rethrow an append failure after logging it, for a caller whose action
+   * must not happen unaudited (it writes the row in its own transaction).
+   * Unset: an audit outage never breaks the caller.
+   */
+  strict?: boolean;
 }
 
 export async function emitFamilyAudit(input: EmitFamilyAuditInput): Promise<void> {
@@ -296,7 +305,7 @@ export async function emitFamilyAudit(input: EmitFamilyAuditInput): Promise<void
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    input.request.log.warn(
+    familyRouteLog.logger.warn(
       {
         eventType: input.eventType,
         learnerId: input.learnerId,
@@ -304,6 +313,7 @@ export async function emitFamilyAudit(input: EmitFamilyAuditInput): Promise<void
       },
       "family-svc audit append failed",
     );
+    if (input.strict) throw err;
   }
 }
 

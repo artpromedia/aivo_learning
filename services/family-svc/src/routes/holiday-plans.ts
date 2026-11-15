@@ -71,6 +71,7 @@ import {
   HOLIDAY_PLAN_READ,
   sendLearnerReadDenied,
 } from "../lib/learner-read-access.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL || "http://localhost:8010";
 const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
@@ -1971,7 +1972,7 @@ export async function registerHolidayPlanRoutes(app: FastifyInstance) {
         return reply.code(401).send({ error: "Service token required" });
       }
       const body = (request.body ?? {}) as { eventType?: unknown; idempotencyKey?: unknown };
-      request.log.info(
+      familyRouteLog.logger.info(
         { eventType: body.eventType ?? null, idempotencyKey: body.idempotencyKey ?? null },
         "holiday progress event received",
       );

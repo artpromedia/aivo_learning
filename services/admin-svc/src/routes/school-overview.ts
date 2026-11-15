@@ -32,6 +32,7 @@ import { ADMIN_SVC_SOURCE, AUDIT_APPEND_EVENT } from "../lib/operations.js";
 import { utcDayKey } from "../lib/usage-trends.js";
 import { attempt, envelopeOf, type SourceEnvelope } from "../lib/source-read.js";
 import { resolvePeriodWindow } from "../lib/period-window.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 /** Default window used for the term-progress trend + completion rate. */
 const TERM_WINDOW_DAYS = 30;
@@ -1298,7 +1299,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
             .filter(([, s]) => s.state === "unavailable" || s.state === "partial")
             .map(([k]) => k),
         },
-        req.log,
+        adminRouteLog.logger,
       );
 
       return {
@@ -1452,7 +1453,7 @@ export function registerSchoolOverviewRoutes(app: FastifyInstance, db: any) {
           rowsReturned: (learnerRows as unknown[]).length,
           total,
         },
-        req.log,
+        adminRouteLog.logger,
       );
 
       return {

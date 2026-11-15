@@ -234,3 +234,26 @@ test("leader recovery: a second replica picks up the work after the leader relea
   assert.equal(leaderRuns, 1);
   assert.equal(replicaBRuns, 1);
 });
+
+test("computeFreshness honours staleAfterMs: warning until the stall bound, stale at it", () => {
+  const now = new Date("2026-11-15T12:00:00Z");
+  const status = (ageMs: number, staleAfterMs?: number) =>
+    computeFreshness(
+      {
+        jobName: "x",
+        periodMs: 60_000,
+        staleAfterMs,
+        lastRunAt: new Date(now.getTime() - ageMs),
+        lastFinishedAt: new Date(now.getTime() - ageMs),
+        lastStatus: "ok",
+      },
+      now,
+    ).status;
+  // Without a bound, 1.5 x period is stale (unchanged behaviour).
+  assert.equal(status(120_000), "stale");
+  assert.equal(status(120_000, 600_000), "warning");
+  assert.equal(status(599_000, 600_000), "warning");
+  assert.equal(status(600_000, 600_000), "stale");
+  // A bound below the fresh window cannot make a fresh run stale.
+  assert.equal(status(30_000, 1_000), "fresh");
+});

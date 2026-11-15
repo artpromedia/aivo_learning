@@ -16,7 +16,7 @@ import {
   familyReadingPlacementFixture,
 } from "@aivo/aivo-intelligence-contracts/fixtures";
 import type { FamilyAcademicPlacementV2, MeasurementClaim } from "@aivo/aivo-intelligence-contracts";
-import { renderWithIntl, type IntlRender } from "@/test/render-with-intl";
+import { messagesFor, renderWithIntl, WEB_LOCALES, type IntlRender } from "@/test/render-with-intl";
 import { subdomainRows } from "@/lib/family/learning-profile-model";
 import { ElaPlacementCard, MathPlacementCard } from "./SubjectPlacementCard";
 
@@ -142,6 +142,65 @@ describe("ElaPlacementCard — reading and writing are separate", () => {
     expect(writing.textContent).toContain("Not measured yet");
     expect(writing.textContent).not.toContain("5.5");
     expect(r.container.textContent).toContain("ELA is never just reading");
+    expect(r.intlErrors).toEqual([]);
+  });
+});
+
+/**
+ * C4: the curriculum-target fact is worded through the shared learner-meta
+ * grade vocabulary (mobile.components.learnerMeta.grade.*), in every locale.
+ * A band code ("3-5") or the "unspecified" sentinel is never printed raw.
+ */
+describe("curriculum target grade wording (C4)", () => {
+  /** The curriculum-target fact: the first fact row of the card's `dl`. */
+  const targetFact = (root: HTMLElement) => root.querySelector("dl dd")?.textContent ?? null;
+  const mathWith = (targetGrade: string | null): FamilyAcademicPlacementV2 => ({ ...familyMathPlacementFixture, targetGrade } as FamilyAcademicPlacementV2);
+
+  it.each([
+    { targetGrade: "3-5", label: "Grades 3\u20135" },
+    { targetGrade: "g68", label: "Grades 6\u20138" },
+    { targetGrade: "4", label: "Grade 4" },
+    { targetGrade: "Grade 4", label: "Grade 4" },
+    { targetGrade: "K", label: "Kindergarten" },
+    { targetGrade: "unspecified", label: "Not set" },
+    { targetGrade: null, label: "Not set" },
+  ])("Math: '$targetGrade' reads '$label'", async ({ targetGrade, label }) => {
+    r = await renderWithIntl(
+      <MathPlacementCard placement={mathWith(targetGrade)} coverage={{ state: "provisional", subdomains: null }} learnerName="Sam" onOpenEvidence={() => {}} />,
+    );
+    expect(targetFact(r.container)).toBe(label);
+    expect(r.intlErrors).toEqual([]);
+  });
+
+  it("ELA: a band target reads as a grade range and 'unspecified' reads 'Not set'", async () => {
+    const reading = (targetGrade: string): FamilyAcademicPlacementV2 => ({ ...familyReadingPlacementFixture, targetGrade } as FamilyAcademicPlacementV2);
+    const coverage = { state: "provisional" as const, subdomains: null };
+    r = await renderWithIntl(
+      <ElaPlacementCard subdomains={subdomainRows({ academicPlacements: [reading("3-5")] })} coverage={coverage} learnerName="Sam" onOpenEvidence={() => {}} />,
+    );
+    expect(targetFact(r.container)).toBe("Grades 3\u20135");
+    await r.rerender(
+      <ElaPlacementCard subdomains={subdomainRows({ academicPlacements: [reading("unspecified")] })} coverage={coverage} learnerName="Sam" onOpenEvidence={() => {}} />,
+    );
+    expect(targetFact(r.container)).toBe("Not set");
+    expect(r.intlErrors).toEqual([]);
+  });
+
+  it.each(WEB_LOCALES.map((locale) => [locale]))("%s: a band and the sentinel resolve through the catalog, never raw", async (locale) => {
+    const messages = await messagesFor(locale);
+    const meta = (messages as any).mobile.components.learnerMeta.grade;
+    const notSet = (messages as any).parent.learningProfile.notSet as string;
+    const range = (meta.range as string).replace("{from}", "3").replace("{to}", "5");
+    r = await renderWithIntl(
+      <MathPlacementCard placement={mathWith("3-5")} coverage={{ state: "provisional", subdomains: null }} learnerName="Sam" onOpenEvidence={() => {}} />,
+      { locale, messages },
+    );
+    expect(targetFact(r.container)).toBe(range);
+    await r.rerender(
+      <MathPlacementCard placement={mathWith("unspecified")} coverage={{ state: "provisional", subdomains: null }} learnerName="Sam" onOpenEvidence={() => {}} />,
+    );
+    expect(targetFact(r.container)).toBe(notSet);
+    expect(targetFact(r.container)).not.toBe("unspecified");
     expect(r.intlErrors).toEqual([]);
   });
 });

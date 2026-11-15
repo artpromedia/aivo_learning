@@ -24,6 +24,7 @@ import { toOperationReceiptWire } from "@aivo/admin-contracts";
 import { Permission } from "@aivo/security";
 import { requirePermission } from "../lib/permissions.js";
 import { platformReceiptPath, sendTemporarilyUnavailable } from "../lib/operations.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const errorResponse = {
   type: "object",
@@ -69,7 +70,7 @@ export function registerPlatformReceiptRoutes(app: FastifyInstance, db: unknown)
             ])
           : new Map();
       } catch (err) {
-        req.log?.error?.({ err: String(err) }, "platform receipt read failed");
+        adminRouteLog.logger.error({ err: String(err) }, "platform receipt read failed");
         return sendTemporarilyUnavailable(reply);
       }
       if (!row) {

@@ -30,6 +30,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import {
   startBaselineStack,
   seedTenant,
@@ -151,19 +152,39 @@ const targetB = (grade: number) => (grade - LADDER_ANCHOR) * LADDER_STEP + 0.01;
 interface BankItem {
   subject: string;
   answerKey: string;
+  irtA: number;
   irtB: number;
+  irtC: number;
+  gradeBand: string | null;
 }
 
 async function bankItems(): Promise<Map<string, BankItem>> {
-  const rows = await stack.sql<{ item_key: string; subject: string; answer_key: string; irt_b: number }>(
-    `SELECT i.item_key, i.subject, i.answer_key, i.irt_b
+  const rows = await stack.sql<{
+    item_key: string;
+    subject: string;
+    answer_key: string;
+    irt_a: number;
+    irt_b: number;
+    irt_c: number;
+    grade_band: string | null;
+  }>(
+    `SELECT i.item_key, i.subject, i.answer_key, i.irt_a, i.irt_b, i.irt_c, i.grade_band
        FROM assessment_bank_items i
        JOIN assessment_bank_versions v ON v.id = i.bank_version_id
       WHERE v.bank_id = 'baseline-core'
       ORDER BY v.version`,
   );
   const map = new Map<string, BankItem>();
-  for (const r of rows) map.set(r.item_key, { subject: r.subject, answerKey: r.answer_key, irtB: Number(r.irt_b) });
+  for (const r of rows) {
+    map.set(r.item_key, {
+      subject: r.subject,
+      answerKey: r.answer_key,
+      irtA: Number(r.irt_a),
+      irtB: Number(r.irt_b),
+      irtC: Number(r.irt_c),
+      gradeBand: r.grade_band,
+    });
+  }
   return map;
 }
 
@@ -179,19 +200,28 @@ type AnswerPolicy = Record<string, number>;
 
 /** Grade 5 has authored inventory for both the below-grade lesson and its
  *  approved one-band raise. The exposure seed varies the item sequence, so
- *  reading/science stay all-wrong while math/writing are steered with the
- *  engine's SGD replay toward theta 0.55 (at grade under policy 1).
- *  This exercises the loop without inventing qualified grade-6 inventory. */
+ *  every answer here is a function of the ITEM alone, never of the order it
+ *  was served in: reading/science stay all-wrong, math is all-right, and
+ *  writing is steered with the engine's SGD replay toward theta 0.55.
+ *  This exercises the loop without inventing qualified grade-6 inventory.
+ *
+ *  Math at grade (band 5) needs the math theta at or above policy 1's top
+ *  boundary (0.4). Math used to be steered toward 0.55 too; with only the
+ *  engine's 4-5 counted math items, the steering's wrong answers sometimes
+ *  ended at 0.39 and the baseline placed math at band 4 (CI: "math placed at
+ *  {deliveryBand:"4",itemsSeen:4|5}", deferred item T2). All-right math
+ *  cannot end below its first correct step, and the check in step 2 proves
+ *  band 5 for every ordered draw of four items from the learner's math pool. */
 const LANE_POLICY: AnswerPolicy = {
   reading: Number.NEGATIVE_INFINITY,
   science: Number.NEGATIVE_INFINITY,
+  math: Number.POSITIVE_INFINITY,
   social_studies: Number.POSITIVE_INFINITY,
   sel: Number.POSITIVE_INFINITY,
 };
 
 /** Subjects steered against the engine's SGD replay instead of a threshold. */
 const STEERED_TARGET_THETA: Record<string, number> = {
-  math: targetB(5) - 0.01, // the authored grade-5 ladder point (0.55)
   // Sage's subject is the UMBRELLA "Reading & Writing": the planner binds it
   // at the LOWER of the reading and writing bands (BX02 item 8, pedagogy
   // resolveGradeTargets). Writing is steered above reading so the umbrella band
@@ -203,6 +233,60 @@ const STEERED_TARGET_THETA: Record<string, number> = {
 function answerIsCorrect(policy: AnswerPolicy, subject: string, irtB: number): boolean {
   const threshold = policy[subject] ?? Number.POSITIVE_INFINITY;
   return irtB <= threshold;
+}
+
+/**
+ * Order-independence check for the math answers (deferred item T2): replay
+ * the engine's own per-subject SGD (packages/adaptive-baseline, seed 0 as in
+ * subject-measurement.ts SUBJECT_ESTIMATE_SEED) over EVERY ordered draw of
+ * 4 to 6 items from the math pool a grade-5 learner can be served, answering
+ * each with the lane's policy, and return the lowest final theta.
+ *
+ * The pool mirrors legacy selection in assessment-bank-db.ts
+ * (buildBaselineSnapshotFromDb): items within GRADE_WINDOW (3) of the grade,
+ * nearest grade first then itemKey, and each learner's 6 items rotated
+ * inside the nearest 12 — so any draw the exposure seed makes comes from
+ * these 12. Four is the engine's per-subject floor of counted items (BX02).
+ */
+async function lowestMathTheta(keys: Map<string, BankItem>, policy: AnswerPolicy = LANE_POLICY): Promise<number> {
+  const repoRoot = path.resolve(__dirname, "..", "..");
+  const { replaySgd } = await import(
+    pathToFileURL(path.join(repoRoot, "packages/adaptive-baseline/src/kernel.ts")).href
+  );
+  // The responder below answers a steered subject by the running SGD theta,
+  // i.e. by serving order; math must be answered by the item alone.
+  expect(Object.keys(STEERED_TARGET_THETA), "math is answered per item, never steered by serving order").not.toContain("math");
+  expect(policy.math, "the lane's math answer policy").toBe(Number.POSITIVE_INFINITY);
+  const grade = (band: string | null) => (band === "K" ? 0 : Number.parseInt(String(band ?? ""), 10));
+  const pool = [...keys.entries()]
+    .filter(([, it]) => it.subject === "math" && Math.abs(grade(it.gradeBand) - 5) <= 3)
+    .sort(([ka, a], [kb, b]) => Math.abs(grade(a.gradeBand) - 5) - Math.abs(grade(b.gradeBand) - 5) || ka.localeCompare(kb))
+    .slice(0, 12);
+  expect(pool.length, "the grade-5 math pool").toBeGreaterThanOrEqual(6);
+  let lowest = Number.POSITIVE_INFINITY;
+  const walk = (draw: Array<[string, BankItem]>, used: Set<string>) => {
+    if (draw.length >= 4) {
+      const theta = replaySgd(
+        draw.map(([id, it]) => ({
+          item: { id, skillId: "math", difficulty: it.irtB, discrimination: it.irtA, guessing: it.irtC, modalities: [], lightReading: false },
+          correct: answerIsCorrect(policy, "math", it.irtB),
+        })) as never,
+        { priorTheta: 0 },
+      ).theta as number;
+      lowest = Math.min(lowest, theta);
+    }
+    if (draw.length === 6) return;
+    for (const entry of pool) {
+      if (used.has(entry[0])) continue;
+      used.add(entry[0]);
+      draw.push(entry);
+      walk(draw, used);
+      draw.pop();
+      used.delete(entry[0]);
+    }
+  };
+  walk([], new Set());
+  return lowest;
 }
 
 async function runSteeredBaseline(
@@ -438,6 +522,10 @@ test.describe("the learning loop — real services, one family", () => {
   test("baseline places reading below grade, math at grade, science below grade", async ({ page }) => {
     test.setTimeout(240_000);
     const keys = await bankItems();
+    // The math answers decide the band whatever order the exposure seed
+    // serves the items in: policy 1 places at grade from theta >= 0.4.
+    const lowestMath = await lowestMathTheta(keys);
+    expect(lowestMath, "the lowest math theta over every serving order of the pool").toBeGreaterThanOrEqual(0.4);
     const run = await runSteeredBaseline(fam.learnerId, fam.parentToken, keys);
     expect(run.finalize.adaptiveProfileVersion).toBeGreaterThanOrEqual(1);
 
@@ -474,6 +562,9 @@ test.describe("the learning loop — real services, one family", () => {
     expect(bandNum(readingBand), `reading placed at ${JSON.stringify(reading)}`).toBeLessThan(5);
     expect(math.status, JSON.stringify(math)).toBe("placed");
     expect(math.deliveryBand, `math placed at ${JSON.stringify(math)}`).toBe("5");
+    // The order-independence check above assumes the engine's subject-balance
+    // floor of four administered math items; itemsSeen counts at least those.
+    expect(math.itemsSeen, `math placed at ${JSON.stringify(math)}`).toBeGreaterThanOrEqual(4);
     expect(bandNum(readingBand)).toBeLessThan(bandNum(String(math.deliveryBand)));
     raisedBand = String(bandNum(readingBand) + 1);
     // The umbrella rule, pinned: Sage serves "Reading & Writing" at the LOWER

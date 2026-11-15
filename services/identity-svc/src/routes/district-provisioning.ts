@@ -40,6 +40,7 @@ import {
   postDistrictProvisioningBatchSchema,
 } from "./schemas.js";
 import { delegatedAdminRbacV2Enabled, requestPermissionForScope } from "../lib/permissions.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const BATCH_TYPES = ["schools_import", "teachers_import", "learners_provision"] as const;
 
@@ -82,7 +83,7 @@ async function auditRead(db: any, action: string, req: any, details: Record<stri
       userAgent: (req.headers["user-agent"] as string) ?? null,
     });
   } catch (err) {
-    req.log?.warn?.({ err: String(err) }, `${action} audit append failed`);
+    identityRouteLog.logger.warn({ err: String(err) }, `${action} audit append failed`);
   }
 }
 

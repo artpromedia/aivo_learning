@@ -45,6 +45,7 @@ import {
 } from "@/lib/api/family-learning-profile";
 import { discoveryAreasFor, discoveryCoverageCount, isEvidenceStale, subdomainRows } from "@/lib/family/learning-profile-model";
 import { academicPlacementForArea } from "@/lib/family/learning-profile-model";
+import { profileGradeText } from "@/components/parent/learning-profile/grade-label";
 import type { LearningProfileProjection } from "@mobile/lib/learningProfileCache";
 import { T, F } from "@mobile/components/learning-profile/theme-bridge";
 import { MobileButton, MobileField } from "@mobile/components/mobile-foundation";
@@ -83,6 +84,7 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
   const tc = useTranslations("common");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const { detail, setScreen } = useApp();
   const sizeClass = useSizeClass();
   const isTablet = tablet ?? sizeClass !== "compact";
@@ -229,8 +231,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
             <ParentResultPanel kind="unavailable" onRetry={() => profile.reload()} />
           )}
         <View style={st.headerCard}>
-          <HeaderFact label={t("enrolledGrade")} value={cached.projection.exactEnrolledGrade ?? t("notSet")} />
-          <HeaderFact label={t("targetCurriculumGrade")} value={cached.projection.targetCurriculumGrade ?? t("notSet")} />
+          <HeaderFact label={t("enrolledGrade")} value={profileGradeText(tMeta, cached.projection.exactEnrolledGrade, t("notSet"))} />
+          <HeaderFact label={t("targetCurriculumGrade")} value={profileGradeText(tMeta, cached.projection.targetCurriculumGrade, t("notSet"))} />
           <HeaderFact
             label={tf("coverageFact")}
             value={cached.projection.coverageCount === null ? tf("coverageValueUnknown") : tf("coverageValue", { count: cached.projection.coverageCount })}
@@ -285,8 +287,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       <View style={st.headerCard}>
-        <HeaderFact label={t("enrolledGrade")} value={view.exactEnrolledGrade ?? t("notSet")} />
-        <HeaderFact label={t("targetCurriculumGrade")} value={view.targetCurriculumGrade ?? t("notSet")} />
+        <HeaderFact label={t("enrolledGrade")} value={profileGradeText(tMeta, view.exactEnrolledGrade, t("notSet"))} />
+        <HeaderFact label={t("targetCurriculumGrade")} value={profileGradeText(tMeta, view.targetCurriculumGrade, t("notSet"))} />
         <HeaderFact
           label={tf("coverageFact")}
           value={coverageCount === null ? tf("coverageValueUnknown") : tf("coverageValue", { count: coverageCount })}

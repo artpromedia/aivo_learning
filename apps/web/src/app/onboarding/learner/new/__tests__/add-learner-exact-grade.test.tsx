@@ -179,6 +179,9 @@ describe("add learner — date of birth and grade suggestion", () => {
     await fillBasics();
     await typeDob("31", "2", "2018");
     expect(view.container.textContent).toContain("Check the date. It should be a real day in the past.");
+    // The message names its kind by id, so a browser journey asserts the
+    // reason without matching copy.
+    expect(q("#ln-dob-error")?.getAttribute("data-reason")).toBe("invalid");
     expect(q("#ln-dob-day")?.getAttribute("aria-invalid")).toBe("true");
     expect(suggestLearnerGrade).not.toHaveBeenCalled();
     expect(cta().disabled).toBe(true);
@@ -205,6 +208,7 @@ describe("add learner — date of birth and grade suggestion", () => {
     await click(q('[data-testid="grade-confirm"]'));
     await click(cta());
     expect(q("#ln-dob-error")?.textContent).toBe("Aivo supports learners up to age 22.");
+    expect(q("#ln-dob-error")?.getAttribute("data-reason")).toBe("too_old");
     expect(q("#ln-dob-day")?.getAttribute("aria-invalid")).toBe("true");
     expect(q("#ln-dob-year")?.getAttribute("aria-invalid")).toBe("true");
     expect(cta().disabled).toBe(true);

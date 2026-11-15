@@ -55,6 +55,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { findNextRouteHandlers } from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -528,29 +529,19 @@ function extractNextRoutes(text, filePath) {
         .map((seg) => seg.replace(/^\[(\.\.\.)?([^\]]+)\]$/, ":$2"))
         .join("/");
   }
-  const re =
-    /export\s+(?:const|async\s+function)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
-  let mm;
-  while ((mm = re.exec(text)) !== null) {
-    const method = mm[1].toLowerCase();
-    const sigOpen = text.indexOf("(", mm.index);
-    if (sigOpen === -1) continue;
-    const sigClose = matchBalanced(text, sigOpen, "(", ")");
-    if (sigClose === -1) continue;
-    let cursor = sigClose + 1;
-    while (cursor < text.length && text[cursor] !== "{") cursor++;
-    if (cursor >= text.length) continue;
-    const open = cursor;
-    const close = matchBalanced(text, open, "{", "}");
-    if (close === -1) continue;
+  // Every export form the App Router accepts (async and non-async function,
+  // const / alias, local and module re-export): scripts/release/
+  // next-route-handlers.mjs. The handler slice is the handler's own body,
+  // followed through aliases and re-exports.
+  for (const h of findNextRouteHandlers(text, { filePath })) {
     out.push({
-      method,
+      method: h.method.toLowerCase(),
       routePath,
-      registerStart: mm.index,
-      registerEnd: close + 1,
-      registerSlice: text.slice(mm.index, close + 1),
-      handlerSlice: text.slice(open + 1, close),
-      lineNumber: lineFromOffset(text, mm.index),
+      registerStart: h.registerStart,
+      registerEnd: h.registerEnd,
+      registerSlice: h.registerSlice,
+      handlerSlice: h.handlerSlice,
+      lineNumber: h.lineNumber,
     });
   }
   return out;
@@ -958,6 +949,34 @@ function handlerProxiesToService(handlerSlice) {
   return BFF_PROXY_RE.test(handlerSlice);
 }
 
+// The generic BFF proxy (apps/web/src/app/api/bff/[svc]/[...path]) relays a
+// request to the service route it names through the service registry's
+// `buildUpstreamUrl(...)`, the same transport role viaService plays: the
+// downstream service route (scanned by this auditor too) owns the audit row.
+// Its handlers are `export const POST = handler` aliases that call a
+// same-file `proxy(...)`; the export-form fix (next-route-handlers.mjs) made
+// them visible here for the first time. Recognized only when the file
+// imports buildUpstreamUrl from the BFF registry and the handler calls a
+// same-file function whose body uses it.
+const BFF_REGISTRY_IMPORT_RE = /import\s*\{[^}]*\bbuildUpstreamUrl\b[^}]*\}\s*from\s*["']@\/lib\/services\/registry["']/;
+function handlerRelaysThroughRegistry(fileText, handlerSlice) {
+  if (!BFF_REGISTRY_IMPORT_RE.test(fileText)) return false;
+  const fnRe = /\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g;
+  let m;
+  while ((m = fnRe.exec(fileText)) !== null) {
+    const name = m[1];
+    if (!new RegExp(`\\b${name}\\s*\\(`).test(handlerSlice)) continue;
+    const argOpen = fileText.indexOf("(", m.index + m[0].length - 1);
+    const argClose = argOpen === -1 ? -1 : matchBalanced(fileText, argOpen, "(", ")");
+    if (argClose === -1) continue;
+    const bodyOpen = fileText.indexOf("{", argClose);
+    const bodyClose = bodyOpen === -1 ? -1 : matchBalanced(fileText, bodyOpen, "{", "}");
+    if (bodyClose === -1) continue;
+    if (/\bbuildUpstreamUrl\s*\(/.test(fileText.slice(bodyOpen, bodyClose))) return true;
+  }
+  return false;
+}
+
 function classifySensitive(routePath, method) {
   // Only mutating methods can trigger the sensitive=P0 path.
   if (!["post", "put", "patch", "delete"].includes(method)) return null;
@@ -1066,7 +1085,9 @@ function analyzeFile(file) {
     //     audit row; emitting a BFF-side row would just duplicate.
     const isBffPassthrough =
       isNext &&
-      (handlerCallsService(text, handlerSlice) || handlerProxiesToService(handlerSlice));
+      (handlerCallsService(text, handlerSlice) ||
+        handlerProxiesToService(handlerSlice) ||
+        handlerRelaysThroughRegistry(text, handlerSlice));
     if (directEmit || helperEmit || nextEmit || isBffPassthrough) continue;
 
     const sensitive = classifySensitive(routePath, method);

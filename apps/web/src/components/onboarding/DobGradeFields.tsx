@@ -211,6 +211,14 @@ export function DobGradeFields({
     : dobMissing
       ? ta("dobRequired")
       : null;
+  /** The message's kind by id (design/e2e-state-contracts doc 09): which of the four lines renders, never inferred from copy. */
+  const dobReason = problem
+    ? problem === "too_young" || problem === "too_old"
+      ? problem
+      : "invalid"
+    : dobMissing
+      ? "required"
+      : undefined;
 
   const ready = suggestion.status === "ready" ? suggestion.data : null;
   const suggested = ready?.suggestedGrade ?? null;
@@ -281,7 +289,9 @@ export function DobGradeFields({
         <div className="flex gap-2.5">{order.map(field)}</div>
         {dobMessage && (
           <FieldError>
-            <span id={`${idPrefix}-dob-error`}>{dobMessage}</span>
+            <span id={`${idPrefix}-dob-error`} data-reason={dobReason}>
+              {dobMessage}
+            </span>
           </FieldError>
         )}
         <p id={`${idPrefix}-dob-why`} className="mt-2 flex items-start gap-1.5 text-xs text-muted-faint">

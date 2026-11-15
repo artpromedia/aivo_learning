@@ -57,6 +57,7 @@ import {
 } from "../lib/legacy-user-mutation.js";
 import { createCounter, createLogger } from "@aivo/observability";
 import { describeScimUserWriteFailure } from "../lib/scim-user-write.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 // create-team-member answers a failed create itself (500 create_failed), and
 // Fastify runs with `logger: false` here, so the service's error handler never
@@ -1133,7 +1134,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         };
       } catch (err) {
         if (err instanceof DistrictInviteDeliveryError) {
-          req.log.error(
+          identityRouteLog.logger.error(
             { err: String(err), inviteId: err.invite.id },
             "district invite delivery failed",
           );
@@ -1240,7 +1241,7 @@ export async function registerAdminRoutes(app: FastifyInstance) {
         ipAddress: clientIp(req),
         userAgent: (req.headers["user-agent"] as string) || null,
       });
-      req.log.info(
+      identityRouteLog.logger.info(
         { inviteId: id, tenantId: invite.tenantId, action: "district_admin.invite_resent" },
         "district invite resent",
       );

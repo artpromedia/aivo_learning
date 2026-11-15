@@ -129,15 +129,17 @@ export function MobileListRow({ title, description, icon, onPress, disabled = fa
 
 export type MobileStateKind = "loading" | "unavailable" | "empty" | "permission" | "error";
 /** Only use empty after a successful, complete response confirmed absence. */
-export function MobileState({ kind, title, reason, onRetry, testID }: {
+export function MobileState({ kind, title, reason, onRetry, testID, titleRef }: {
   kind: MobileStateKind; title?: string; reason?: string; onRetry?: () => void; testID?: string;
+  /** Lets a screen move screen-reader focus to the state's heading. */
+  titleRef?: React.Ref<Text>;
 }) {
   const t = useTranslations("mobileFoundation");
   const action = useAction();
   return (
     <View style={s.state} testID={testID} accessibilityLiveRegion="polite" accessibilityRole={kind === "loading" ? "progressbar" : undefined}>
       {kind === "loading" ? <ActivityIndicator color={action} /> : <Icon name={kind === "permission" ? "lock" : kind === "empty" ? "resources" : "refresh"} color={action} size={24} strokeWidth={1.75} />}
-      <Text accessibilityRole="header" style={s.cardTitle}>{title ?? t(`${kind}Title`)}</Text>
+      <Text ref={titleRef} accessibilityRole="header" style={s.cardTitle}>{title ?? t(`${kind}Title`)}</Text>
       {/* Announce the reason without merging the title and Retry into one iOS element. */}
       <Text accessibilityRole={kind === "error" || kind === "permission" ? "alert" : undefined} style={s.body}>{reason ?? t(`${kind}Body`)}</Text>
       {onRetry && kind !== "loading" ? <MobileButton label={t("retry")} variant="outline" onPress={onRetry} /> : null}

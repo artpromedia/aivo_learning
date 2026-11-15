@@ -22274,6 +22274,7 @@
         "olderRetry": "Réessayer de charger les séances précédentes",
         "olderEnd": "Ce sont toutes les séances enregistrées.",
         "seekSearching": "Recherche de cette séance…",
+        "seekFound": "Cette séance a été trouvée.",
         "seekMissing": "Cette séance ne figure pas parmi les séances enregistrées.",
         "seekBounded": "{count, plural, one {Cette séance ne figure pas parmi la # séance la plus récente. Appuyez sur « Afficher les séances précédentes » pour continuer à chercher.} other {Cette séance ne figure pas parmi les # séances les plus récentes. Appuyez sur « Afficher les séances précédentes » pour continuer à chercher.}}"
       },

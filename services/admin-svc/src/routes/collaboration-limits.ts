@@ -47,6 +47,7 @@ import {
   sendTemporarilyUnavailable,
   withReplayFlag,
 } from "../lib/operations.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 type Db = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -198,7 +199,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
       try {
         c = await loadContract(contractId);
       } catch (err) {
-        req.log?.error?.({ err: String(err), contractId }, "collaboration-limits read failed");
+        adminRouteLog.logger.error({ err: String(err), contractId }, "collaboration-limits read failed");
         return sendTemporarilyUnavailable(reply);
       }
       if (!c) return contractNotFound(reply);
@@ -309,7 +310,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
       try {
         contract = await loadContract(contractId);
       } catch (err) {
-        req.log?.error?.({ err: String(err), contractId }, "collaboration-limits contract read failed");
+        adminRouteLog.logger.error({ err: String(err), contractId }, "collaboration-limits contract read failed");
         return sendTemporarilyUnavailable(reply);
       }
       if (!contract) return contractNotFound(reply);
@@ -449,7 +450,7 @@ export function registerCollaborationLimitRoutes(app: FastifyInstance, db: Db) {
         });
       } catch (err) {
         if (err instanceof OperationConflictError) return sendConflict(reply, err);
-        req.log?.error?.({ err: String(err), contractId }, "collaboration-limits write failed");
+        adminRouteLog.logger.error({ err: String(err), contractId }, "collaboration-limits write failed");
         // The limits, the audit row and the receipt commit together or not
         // at all — nothing changed, the client may retry.
         return sendTemporarilyUnavailable(reply, { persisted: false });

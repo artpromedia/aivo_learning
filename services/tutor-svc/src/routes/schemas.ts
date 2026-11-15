@@ -149,6 +149,7 @@ export const tutorsCurriculumUploadSchema = {
     413: errorResponse,
     415: errorResponse,
     502: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -163,7 +164,7 @@ export const getTutorsCurriculumLearnerByLearnerIdSchema = {
     properties: { learnerId: { type: "string" } },
   },
   querystring: { type: "object", additionalProperties: true, properties: {} },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const getTutorsCurriculumMineSchema = {
@@ -185,7 +186,7 @@ export const getTutorsCurriculumLearnerByLearnerIdActiveSchema = {
     properties: { learnerId: { type: "string" } },
   },
   querystring: { type: "object", additionalProperties: true, properties: {} },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const deleteTutorsCurriculumByIdSchema = {
@@ -198,7 +199,7 @@ export const deleteTutorsCurriculumByIdSchema = {
     additionalProperties: true,
     properties: { id: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const tutorHealthRootSchema = {

@@ -22,6 +22,7 @@ import {
 } from "../lib/iep-extract.js";
 import { materializeOfficialEvidence } from "../services/official-evidence-materializer.js";
 import { recomputeReadiness } from "../services/baseline-readiness.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 /**
  * Canonical IEP source-document pipeline (WS7). Replaces the retired web
@@ -317,7 +318,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
       // pending_scan state, which keeps downloads blocked (clean-only).
       const av = await scanUploadOrReject(fileBuffer);
       if (!av.ok) {
-        req.log?.warn?.(
+        assessmentRouteLog.logger.warn(
           { event: "iep_document.av_reject", code: av.code, verdict: av.verdict.status, learnerId },
           "IEP document upload rejected by antivirus policy",
         );
@@ -731,7 +732,7 @@ export async function registerIepDocumentRoutes(app: FastifyInstance) {
           persist: "on_flip",
         });
       } catch (err) {
-        req.log?.warn?.(
+        assessmentRouteLog.logger.warn(
           { event: "iep_ingestion.readiness_recompute_failed", message: (err as Error).message },
           "readiness recompute after ingestion finalize failed",
         );

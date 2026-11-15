@@ -48,6 +48,7 @@ import {
   sendInvalid,
   sendUnavailable,
 } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 /** Product variant id → display name (mirrors the marketing configurator). */
 const PAD_VARIANT_NAMES: Record<string, string> = {
@@ -386,7 +387,7 @@ export function registerPadWaitlistRoutes(
         readAt: new Date().toISOString(),
       };
       } catch (err) {
-        req.log?.error({ err: (err as Error)?.message }, "pad waitlist read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "pad waitlist read failed");
         return sendUnavailable(reply);
       }
     },

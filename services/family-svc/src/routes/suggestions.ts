@@ -11,6 +11,7 @@ import {
   type LearnerReadDecision,
 } from "../lib/learner-read-access.js";
 import { getRealtimeBus } from "../realtime/bus.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 /**
  * Teacher / caregiver "suggested adjustment" route (Sprint 5, G1/G2).
@@ -152,7 +153,7 @@ export async function registerSuggestionRoutes(app: FastifyInstance) {
       const bus = await getRealtimeBus();
       await bus.publish(EVENTS.RECOMMENDATION_SUGGESTED, event);
     } catch (err) {
-      request.log.warn({ err }, "failed to publish recommendation.suggested");
+      familyRouteLog.logger.warn({ err }, "failed to publish recommendation.suggested");
     }
 
     return reply.status(201).send({

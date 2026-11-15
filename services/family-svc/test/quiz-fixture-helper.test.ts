@@ -18,7 +18,7 @@ const SKIP = dbSuiteSkip();
 
 const FIXTURE_TOKEN = "quiz-fixture-e2e-test-token";
 
-/** Minimal pino-shaped logger capturing warn lines so the single-warn contract is testable. */
+/** Minimal logger capturing warn lines so the single-warn contract is testable. */
 function makeCaptureLogger(warns: string[]): any {
   const logger: any = {
     level: "info",
@@ -35,6 +35,8 @@ function makeCaptureLogger(warns: string[]): any {
   };
   return logger;
 }
+
+let originalRouteLogger: any;
 
 async function bootstrap(opts: { fixtureToken: string | undefined; warns?: string[] }) {
   const Fastify = (await import("fastify")).default;
@@ -53,9 +55,12 @@ async function bootstrap(opts: { fixtureToken: string | undefined; warns?: strin
   else process.env.FIXTURE_AUTH_TOKEN = opts.fixtureToken;
 
   const db = createDb(process.env.DATABASE_URL!);
-  const app = opts.warns
-    ? Fastify({ loggerInstance: makeCaptureLogger(opts.warns) })
-    : Fastify({ logger: false });
+  // family-svc runs Fastify with `logger: false`; the route writes through
+  // familyRouteLog (P1 review), so the capture logger is swapped in there.
+  const { familyRouteLog } = await import("../src/lib/route-log.js");
+  originalRouteLogger ??= familyRouteLog.logger;
+  familyRouteLog.logger = opts.warns ? makeCaptureLogger(opts.warns) : originalRouteLogger;
+  const app = Fastify({ logger: false });
   (app as any).db = db;
   await registerTeacherQuizRoutes(app);
   registerTestHelperRoutes(app);

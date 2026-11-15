@@ -42,6 +42,7 @@ export interface CardCoverage {
   subdomains?: readonly { key: ElaSubdomainKey; state: CoverageState | null }[] | null;
 }
 import { AREA_META } from "./area-meta";
+import { profileGradeText } from "./grade-label";
 
 /** Known supported-condition keys → catalog leaf; an unknown key is dropped
  *  (never rendered raw). */
@@ -217,6 +218,7 @@ export function MathPlacementCard({
 }) {
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const levelCopy = useLevelCopy("parent");
   const precision = precisionLabelFor(placement);
   const conditions = supportedConditionKeys(placement);
@@ -231,7 +233,7 @@ export function MathPlacementCard({
         <PlacementPrecisionLabel placement={placement} />
       </div>
       <dl className="mt-2.5 flex flex-col gap-1.5">
-        <FactRow label={tf("curriculumTarget")}>{placement?.targetGrade ?? t("notSet")}</FactRow>
+        <FactRow label={tf("curriculumTarget")}>{profileGradeText(tMeta, placement?.targetGrade, t("notSet"))}</FactRow>
         <FactRow label={tf("independent")}>
           <IndependentValue precision={precision} />
         </FactRow>
@@ -286,12 +288,13 @@ export function ElaPlacementCard({
 }) {
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const target = subdomains.find((s) => s.placement?.targetGrade)?.placement?.targetGrade ?? null;
   const anyPlacement = subdomains.find((s) => s.placement)?.placement ?? null;
   return (
     <CardShell area="ela" tutor={AREA_META.ela.tutor} coverage={coverage} stale={stale}>
       <dl className="mt-2.5 flex flex-col gap-1.5">
-        <FactRow label={tf("curriculumTarget")}>{target ?? t("notSet")}</FactRow>
+        <FactRow label={tf("curriculumTarget")}>{profileGradeText(tMeta, target, t("notSet"))}</FactRow>
       </dl>
       <p className="mt-2 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
         {tf("insideEla")}

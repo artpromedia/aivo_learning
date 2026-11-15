@@ -45,6 +45,7 @@ import { matchesLegacyInternalSecret } from "@aivo/security";
 import { consents, learners, withTenantContext } from "@aivo/db";
 import { isUuid } from "../auth.js";
 import { errorResponse, passthroughObject } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 type FamilyDb = ReturnType<typeof import("@aivo/db").createDb>;
 
@@ -174,7 +175,7 @@ export async function registerTutorConsentRoutes(app: any) {
       try {
         decision = await resolveTutorSessionConsent(db, tenantId, learnerId);
       } catch (err) {
-        req.log?.error?.({ err }, "tutor consent ledger read failed; refusing");
+        familyRouteLog.logger.error({ err }, "tutor consent ledger read failed; refusing");
         return reply
           .code(503)
           .send({ error: "Consent store unavailable", granted: false, code: "consent_store_unavailable" });

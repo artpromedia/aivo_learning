@@ -17,7 +17,7 @@
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { FastifyInstance } from "fastify";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql } from "drizzle-orm";
 import {
   classrooms,
   classroomEnrollments,
@@ -30,6 +30,10 @@ import {
   curriculumObjectiveStandards,
   curriculumVersionUnits,
   curriculumVersions,
+  curriculumSourceDiffs,
+  curriculumSourceSyncRuns,
+  externalContentAlignments,
+  weeklyPlans,
   learners,
   parentNotifications,
   publishCurriculumVersion,
@@ -53,6 +57,7 @@ import {
   sha256Of,
   storeCurriculumDocument,
   readCurriculumDocument,
+  deleteCurriculumDocument,
   validateCurriculumFile,
 } from "../lib/curriculum-storage.js";
 import { enqueueParseJob, kickParseQueue } from "../lib/curriculum-parse.js";
@@ -92,6 +97,7 @@ import {
 import { sendCurriculumUpdateEmail } from "../lib/curriculum-notify.js";
 import {
   archiveCurriculumVersionSchema,
+  deleteCurriculumDocumentSchema,
   downloadCurriculumDocumentSchema,
   getCurriculumObjectiveSourceSchema,
   getCurriculumVersionSchema,
@@ -107,12 +113,89 @@ import {
   uploadCurriculumDocumentSchema,
   validateCurriculumStandardsSchema,
 } from "./schemas.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const CURRICULUM_SVC_URL = process.env.CURRICULUM_SVC_URL || "http://localhost:3013";
 const INTERNAL_SERVICE_TOKEN = internalSenderSecret("INTERNAL_SERVICE_TOKEN");
 
 export const EDITABLE_STATUSES = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED"] as const;
 const PUBLISHABLE_STATUSES = ["NEEDS_REVIEW", "APPROVED"] as const;
+/**
+ * D13: version statuses a never-published draft can be in. A document whose
+ * versions are all in these statuses, with no publishedAt, may be deleted.
+ */
+const DELETABLE_DRAFT_STATUSES: readonly string[] = [...EDITABLE_STATUSES, "REJECTED", "ARCHIVED"];
+
+/**
+ * D13: what still points at a document or its draft versions, named by
+ * table. A non-empty answer refuses the delete: these rows belong to other
+ * workflows (or are evidence) and are never removed or rewritten here.
+ */
+async function draftReferences(tx: any, documentId: string, versionIds: string[]): Promise<string[]> {
+  const found: string[] = [];
+  const any = async (label: string, q: Promise<unknown[]>) => {
+    if ((await q).length > 0) found.push(label);
+  };
+  await any(
+    "weekly_plans",
+    tx
+      .select({ id: weeklyPlans.id })
+      .from(weeklyPlans)
+      .where(
+        versionIds.length > 0
+          ? or(eq(weeklyPlans.documentId, documentId), inArray(weeklyPlans.curriculumVersionId, versionIds))
+          : eq(weeklyPlans.documentId, documentId),
+      )
+      .limit(1),
+  );
+  await any(
+    "curriculum_requests",
+    tx
+      .select({ id: curriculumRequests.id })
+      .from(curriculumRequests)
+      .where(
+        versionIds.length > 0
+          ? or(eq(curriculumRequests.linkedDocumentId, documentId), inArray(curriculumRequests.linkedVersionId, versionIds))
+          : eq(curriculumRequests.linkedDocumentId, documentId),
+      )
+      .limit(1),
+  );
+  if (versionIds.length > 0) {
+    await any(
+      "curriculum_assignments",
+      tx.select({ id: curriculumAssignments.id }).from(curriculumAssignments).where(inArray(curriculumAssignments.curriculumVersionId, versionIds)).limit(1),
+    );
+    await any(
+      "external_content_alignments",
+      tx
+        .select({ id: externalContentAlignments.id })
+        .from(externalContentAlignments)
+        .where(
+          or(
+            inArray(externalContentAlignments.curriculumVersionId, versionIds),
+            inArray(
+              externalContentAlignments.unitId,
+              tx.select({ id: curriculumVersionUnits.id }).from(curriculumVersionUnits).where(inArray(curriculumVersionUnits.versionId, versionIds)),
+            ),
+          ),
+        )
+        .limit(1),
+    );
+    await any(
+      "curriculum_source_sync_runs",
+      tx.select({ id: curriculumSourceSyncRuns.id }).from(curriculumSourceSyncRuns).where(inArray(curriculumSourceSyncRuns.draftVersionId, versionIds)).limit(1),
+    );
+    await any(
+      "curriculum_source_diffs",
+      tx
+        .select({ id: curriculumSourceDiffs.id })
+        .from(curriculumSourceDiffs)
+        .where(or(inArray(curriculumSourceDiffs.previousVersionId, versionIds), inArray(curriculumSourceDiffs.candidateVersionId, versionIds)))
+        .limit(1),
+    );
+  }
+  return found;
+}
 
 async function findOrCreateTeacherSource(
   db: any,
@@ -810,7 +893,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
 
       // Kick the queue promptly; the durable job row is the real contract
       // (the boot-time sweep drains anything this kick misses).
-      kickParseQueue(db, app.log);
+      kickParseQueue(db, familyRouteLog.logger);
 
       return reply.code(201).send({
         document: {
@@ -889,6 +972,141 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     return reply.send(body);
   });
 
+  /**
+   * D13: the uploading teacher removes their own document while nothing was
+   * ever published from it. A published version is evidence (assignments,
+   * run provenance, parent-facing history), so a document with one stays;
+   * so does one whose draft is referenced by someone else's workflow (an
+   * assignment, a weekly plan, a curriculum request, a classroom alignment,
+   * a source sync), and one whose parse is running. Otherwise the document,
+   * its parse jobs and link intents (FK cascade), its draft versions with
+   * their units, objectives and standards (FK cascade) and the audit row
+   * commit together; the stored object is removed after the commit.
+   */
+  app.delete(
+    "/api/teacher/curriculum/documents/:documentId",
+    { schema: deleteCurriculumDocumentSchema },
+    async (request, reply) => {
+      const claims = await requireTeacher(request, reply);
+      if (!claims) return;
+      const { documentId } = request.params as { documentId: string };
+      if (!isUuid(documentId)) {
+        return reply.code(400).send({ error: "Invalid document id", code: "invalid_document_id" });
+      }
+      const callerTenantId = isUuid(claims.tenantId) ? claims.tenantId : null;
+
+      type Outcome =
+        | { kind: "deleted"; storageKey: string; versionIds: string[]; tenantId: string | null }
+        | { kind: "refused"; status: 404 | 409; body: Record<string, unknown> };
+      let outcome: Outcome;
+      try {
+        outcome = await db.transaction(async (tx: any): Promise<Outcome> => {
+          const [doc] = await tx
+            .select()
+            .from(curriculumDocuments)
+            .where(eq(curriculumDocuments.id, documentId))
+            .for("update");
+          // Ownership AND tenant: the uploader, in the tenant they uploaded under.
+          if (!doc || doc.uploadedBy !== claims.sub || (doc.tenantId ?? null) !== callerTenantId) {
+            return { kind: "refused", status: 404, body: { error: "Document not found", code: "document_not_found" } };
+          }
+          const versions = await tx
+            .select({ id: curriculumVersions.id, status: curriculumVersions.status, publishedAt: curriculumVersions.publishedAt })
+            .from(curriculumVersions)
+            .where(eq(curriculumVersions.documentId, documentId))
+            .for("update");
+          const published = versions.filter(
+            (v: any) => v.publishedAt != null || !DELETABLE_DRAFT_STATUSES.includes(v.status),
+          );
+          if (published.length > 0) {
+            return {
+              kind: "refused",
+              status: 409,
+              body: {
+                error: "A version was published from this document; its evidence stays.",
+                code: "document_has_published_version",
+                versionIds: published.map((v: any) => String(v.id)),
+              },
+            };
+          }
+          const versionIds: string[] = versions.map((v: any) => String(v.id));
+          const jobs = await tx
+            .select({ id: curriculumParseJobs.id, status: curriculumParseJobs.status, leaseExpiresAt: curriculumParseJobs.leaseExpiresAt })
+            .from(curriculumParseJobs)
+            .where(eq(curriculumParseJobs.documentId, documentId))
+            .for("update");
+          const now = Date.now();
+          if (
+            jobs.some(
+              (j: any) => j.status === "running" && j.leaseExpiresAt != null && new Date(j.leaseExpiresAt).getTime() > now,
+            )
+          ) {
+            return {
+              kind: "refused",
+              status: 409,
+              body: { error: "This document is being parsed; try again when the parse finishes.", code: "document_parse_in_progress" },
+            };
+          }
+          const references = await draftReferences(tx, documentId, versionIds);
+          if (references.length > 0) {
+            return {
+              kind: "refused",
+              status: 409,
+              body: {
+                error: "A draft from this document is still referenced; remove those references first.",
+                code: "document_in_use",
+                references,
+              },
+            };
+          }
+          if (versionIds.length > 0) {
+            await tx.delete(curriculumVersions).where(inArray(curriculumVersions.id, versionIds));
+          }
+          await tx.delete(curriculumDocuments).where(eq(curriculumDocuments.id, documentId));
+          // Strict: the delete commits only with its audit row.
+          await emitFamilyAudit({
+            db: tx,
+            request,
+            eventType: "CURRICULUM_DOCUMENT_DELETED",
+            tenantId: doc.tenantId ?? null,
+            learnerId: "",
+            resourceId: documentId,
+            details: {
+              fileName: doc.originalFileName,
+              sha256: doc.sha256,
+              byteSize: doc.byteSize,
+              deletedVersionIds: versionIds,
+              deletedParseJobIds: jobs.map((j: any) => String(j.id)),
+            },
+            actor: { userId: claims.sub, role: claims.role },
+            strict: true,
+          });
+          return { kind: "deleted", storageKey: String(doc.storageKey), versionIds, tenantId: doc.tenantId ?? null };
+        });
+      } catch (err) {
+        familyRouteLog.logger.error(
+          { err: (err as Error).message, documentId },
+          "curriculum document delete rolled back",
+        );
+        return reply
+          .code(503)
+          .send({ error: "The document was not deleted; try again.", code: "audit_unavailable" });
+      }
+      if (outcome.kind === "refused") return reply.code(outcome.status).send(outcome.body);
+
+      // After the commit: the rows are the authority. A store failure leaves
+      // an unreferenced object, logged for cleanup, never a dangling row.
+      const storedObjectRemoved = await deleteCurriculumDocument(outcome.storageKey);
+      if (!storedObjectRemoved) {
+        familyRouteLog.logger.warn(
+          { documentId, tenantId: outcome.tenantId },
+          "curriculum document rows deleted but the stored object was not removed",
+        );
+      }
+      return { deleted: true, documentId, deletedVersionIds: outcome.versionIds, storedObjectRemoved };
+    },
+  );
+
   /** Retry a failed/dead-letter parse (replay = flip back to pending). */
   app.post("/api/teacher/curriculum/documents/:documentId/parse", { schema: parseCurriculumDocumentSchema }, async (request, reply) => {
     const claims = await requireTeacher(request, reply);
@@ -933,7 +1151,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       details: { jobId: job.id, previousStatus: job.status },
       actor: { userId: claims.sub, role: claims.role },
     });
-    kickParseQueue(db, app.log);
+    kickParseQueue(db, familyRouteLog.logger);
     return { queued: true, jobId: job.id };
   });
 
@@ -1554,7 +1772,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       });
       mapping = { kind: "ran", ...out, state: out.model.state };
     } catch (err) {
-      app.log.warn({ err: (err as Error)?.message, versionId }, "objective mapping failed");
+      familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "objective mapping failed");
       mapping = { kind: "error", state: "error", message: "objective_mapping_failed" };
     }
 
@@ -1682,7 +1900,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           urgency: "normal",
         } as any);
       } catch (err: any) {
-        app.log.warn({ err: err?.message }, "publish notification failed");
+        familyRouteLog.logger.warn({ err: err?.message }, "publish notification failed");
       }
       // Durable email (F-20 outbox rail; minimal PII).
       try {
@@ -1697,7 +1915,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           .from(learnersTable)
           .where(eqOp(learnersTable.id, reqRow.learnerId));
         if (parentRow?.email) {
-          await sendCurriculumUpdateEmail(db, app.log, {
+          await sendCurriculumUpdateEmail(db, familyRouteLog.logger, {
             to: parentRow.email,
             learnerId: reqRow.learnerId,
             learnerFirstName: String(learnerRow?.name || "Your learner").split(/\s+/)[0]!,
@@ -1707,7 +1925,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
           });
         }
       } catch (err: any) {
-        app.log.warn({ err: err?.message }, "publish email failed");
+        familyRouteLog.logger.warn({ err: err?.message }, "publish email failed");
       }
     }
 
@@ -1735,7 +1953,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
     try {
       await recordPacing(db, versionId, pacing);
     } catch (err) {
-      app.log.warn({ err: (err as Error)?.message, versionId }, "pacing record failed");
+      familyRouteLog.logger.warn({ err: (err as Error)?.message, versionId }, "pacing record failed");
     }
 
     return reply.code(200).send({

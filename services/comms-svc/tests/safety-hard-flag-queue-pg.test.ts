@@ -247,6 +247,35 @@ test("a dead-lettered moderator page is read from the email outbox and paged; a 
   }
 });
 
+test("a dead-lettered admin safety alert email is read from the outbox and paged; ordinary dead mail is not (P1 review)", { skip: SKIP }, async () => {
+  const { db, close } = await pod();
+  const { sql } = await import("drizzle-orm");
+  const { runSafetyQueueResendOnce, resetSafetyQueueResendStateForTest } = await import("../src/lib/safety-hard-flag.js");
+  try {
+    const [alertRow] = await rows(
+      db,
+      sql`INSERT INTO email_outbox (send_kind, to_email, subject, text_body, tag, status)
+          VALUES ('raw', ${MODERATOR}, 'p1-safety-alert', 'flag', 'safety_alert', 'dead_letter')
+          RETURNING id`,
+    );
+    const [plainRow] = await rows(
+      db,
+      sql`INSERT INTO email_outbox (send_kind, to_email, subject, text_body, tag, status)
+          VALUES ('raw', ${MODERATOR}, 'p1-reset', 'reset', 'password_reset', 'dead_letter')
+          RETURNING id`,
+    );
+    resetSafetyQueueResendStateForTest();
+    const pages: any[] = [];
+    await runSafetyQueueResendOnce(db, { env: { NODE_ENV: "production" }, page: async (p) => pages.push(p) });
+    const dead = pages.find((p) => p.context?.category === "safety_alert");
+    assert.ok(dead && dead.severity === "critical" && dead.context.outboxIds.includes(String(alertRow.id)), JSON.stringify(pages));
+    assert.ok(!pages.some((p) => JSON.stringify(p.context ?? {}).includes(String(plainRow.id))), "ordinary dead mail is not a safety alert");
+    await db.execute(sql`DELETE FROM email_outbox WHERE id IN (${alertRow.id}::uuid, ${plainRow.id}::uuid)`);
+  } finally {
+    await close();
+  }
+});
+
 test("the 0411 down migration refuses while an unsent hard flag is queued", { skip: SKIP }, async () => {
   const id = cid();
   const { db, close } = await pod();

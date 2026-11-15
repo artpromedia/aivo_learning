@@ -53,6 +53,7 @@ import { toCollaborationLimitError } from "@aivo/billing-entitlements";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { withSeatReservation, SeatLimitError } from "../lib/collaboration-seats.js";
+import { familyRouteLog } from "../lib/route-log.js";
 
 const INVITE_TTL_HOURS = 72;
 const PUBLIC_REF_BYTES = 6;
@@ -125,13 +126,13 @@ async function sendGuardianInviteEmail(
       }),
     });
     if (!res.ok) {
-      app.log.warn(
+      familyRouteLog.logger.warn(
         { toHash: emailLogHash(payload.to), role: payload.role, status: res.status },
         "guardian-invite email dispatch returned non-2xx",
       );
     }
   } catch (err: any) {
-    app.log.warn(
+    familyRouteLog.logger.warn(
       { toHash: emailLogHash(payload.to), err: err?.message },
       "guardian-invite email dispatch failed",
     );
@@ -162,13 +163,13 @@ async function sendPinHelpEmail(
       }),
     });
     if (!res.ok) {
-      app.log.warn(
+      familyRouteLog.logger.warn(
         { toHash: emailLogHash(payload.to), status: res.status },
         "pin-help email dispatch returned non-2xx",
       );
     }
   } catch (err: any) {
-    app.log.warn(
+    familyRouteLog.logger.warn(
       { toHash: emailLogHash(payload.to), err: err?.message },
       "pin-help email dispatch failed",
     );

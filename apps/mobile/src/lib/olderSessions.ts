@@ -76,6 +76,28 @@ export function useOlderSessions({
   /** A session id the route asks for, if any. */
   seekId?: string;
 }) {
+  // A first page belongs to the learner that was selected when it arrived.
+  // At a learner switch the read for the new learner starts one commit
+  // later, so for one render the previous learner's page is still in hand
+  // under the new learner id: it is not used as this learner's page (no
+  // seek step and no cursor from it is sent for the new learner). C8.
+  const owners = React.useRef(new WeakMap<Session[], string>());
+  if (firstPage && !owners.current.has(firstPage)) owners.current.set(firstPage, learnerId);
+  const ownPage = firstPage && owners.current.get(firstPage) === learnerId ? firstPage : undefined;
+  return useOlderPages({ learnerId, enabled, firstPage: ownPage, seekId });
+}
+
+function useOlderPages({
+  learnerId,
+  enabled,
+  firstPage,
+  seekId,
+}: {
+  learnerId: string;
+  enabled: boolean;
+  firstPage: Session[] | undefined;
+  seekId?: string;
+}) {
   const [state, setState] = React.useState<OlderState>({ base: firstPage, ...INITIAL });
   // A new first page (learner switch, reload) starts the older pages over.
   const current = React.useMemo<OlderState>(
@@ -93,7 +115,7 @@ export function useOlderSessions({
   React.useEffect(() => {
     inFlight.current = null;
     return () => { inFlight.current = null; };
-  }, [firstPage]);
+  }, [firstPage, learnerId]);
 
   const loadOlder = React.useCallback(async (opts?: { grant?: boolean }) => {
     if (!enabled || !learnerId || current.status === "loading" || inFlight.current || !hasMore) return;

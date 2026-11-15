@@ -167,7 +167,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-journey-status-complete-border bg-journey-status-complete-bg px-3 py-0.5 text-xs font-bold text-journey-status-complete-fg">
+              <span data-testid="pilot-monitor-sandbox-badge" className="rounded-full border border-journey-status-complete-border bg-journey-status-complete-bg px-3 py-0.5 text-xs font-bold text-journey-status-complete-fg">
                 Sandbox Safe • Zero Live PII
               </span>
               <span className="rounded-md bg-surface-hover px-2.5 py-0.5 font-mono text-xs text-ink-2">
@@ -369,7 +369,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                       (median adult review {activeQueueItem.checkin.review_time_seconds}s).
                     </p>
                   ) : (
-                    <p className="mt-1.5 text-sm text-ink-2">
+                    <p data-testid="pilot-monitor-autonomous-pathway" className="mt-1.5 text-sm text-ink-2">
                       Autonomous pathway: cleared{" "}
                       <strong className="font-mono">
                         {activeQueueItem.learner?.rigor_step_ups ?? 0}
@@ -405,7 +405,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                 <div className="flex flex-wrap items-center gap-3 border-t border-default pt-4">
                   {activeQueueItem.checkin &&
                     (isActiveApproved ? (
-                      <span className="inline-flex items-center gap-2 rounded-xl border border-journey-status-complete-border bg-journey-status-complete-bg px-4 py-2.5 text-xs font-extrabold text-journey-status-complete-fg">
+                      <span data-testid="pilot-monitor-adjustment-approved" className="inline-flex items-center gap-2 rounded-xl border border-journey-status-complete-border bg-journey-status-complete-bg px-4 py-2.5 text-xs font-extrabold text-journey-status-complete-fg">
                         ✓ Approved in Demo — Virtual Brain Scaffolding Recalibrated
                       </span>
                     ) : (
@@ -460,7 +460,7 @@ export function ConsolePilotMonitorClient({ payload }: ConsolePilotMonitorClient
                   </p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     {isParentPreviewApproved ? (
-                      <span className="rounded-lg border border-journey-status-complete-border bg-journey-status-complete-bg px-3 py-1.5 text-xs font-bold text-journey-status-complete-fg">
+                      <span data-testid="pilot-monitor-checkin-confirmed" className="rounded-lg border border-journey-status-complete-border bg-journey-status-complete-bg px-3 py-1.5 text-xs font-bold text-journey-status-complete-fg">
                         ✓ Mobile Check-In Confirmed in Preview
                       </span>
                     ) : (

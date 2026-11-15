@@ -12,6 +12,7 @@ import {
   iepEvaluationsByIdSuggestSchema,
   iepEvaluationsByIdSubmitSchema,
 } from "./schemas.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 const COMMS_URL = process.env.COMMS_SVC_URL || "http://localhost:3010";
 const INTERNAL_KEY =
@@ -374,7 +375,7 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
         });
         if (aiRes.ok) summary = await aiRes.json();
       } catch (err) {
-        req.log.error({ err }, "AI evaluation-evidence-summary call failed");
+        assessmentRouteLog.logger.error({ err }, "AI evaluation-evidence-summary call failed");
       }
       if (!summary) {
         return reply.code(502).send({ error: "AI evaluation evidence summary unavailable" });
@@ -461,7 +462,7 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
           if (notified.length === 0) return;
           await dispatchSubmittedNotifications(db, row);
         } catch (err) {
-          req.log.error({ err, evaluationId: id }, "evaluation-submit notify dispatch failed");
+          assessmentRouteLog.logger.error({ err, evaluationId: id }, "evaluation-submit notify dispatch failed");
         }
       })();
       return row;
@@ -652,7 +653,7 @@ export async function registerIepEvaluationRoutes(app: FastifyInstance) {
           if (notified.length === 0) return;
           await dispatchDecidedNotifications(db, updated[0]);
         } catch (err) {
-          req.log.error({ err, evaluationId: id }, "evaluation-decision notify dispatch failed");
+          assessmentRouteLog.logger.error({ err, evaluationId: id }, "evaluation-decision notify dispatch failed");
         }
       })();
       return updated[0];

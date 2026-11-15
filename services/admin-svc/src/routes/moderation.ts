@@ -24,6 +24,7 @@ import {
   sendInvalid,
   sendUnavailable,
 } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 /** content_moderation_log.status (moderation_status enum). */
 export const MODERATION_STATUSES = ["PENDING", "APPROVED", "REJECTED", "ESCALATED", "LOW_CONFIDENCE"] as const;
@@ -221,7 +222,7 @@ export function registerModerationRoutes(app: FastifyInstance, db: any) {
           readAt: new Date().toISOString(),
         };
       } catch (err) {
-        request.log?.error({ err: (err as Error)?.message }, "moderation list read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "moderation list read failed");
         return sendUnavailable(reply);
       }
     },

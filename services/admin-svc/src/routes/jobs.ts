@@ -71,6 +71,7 @@ import {
   deleteAdminSvcJobsDiscoveryByJobNameSchema,
   getAdminSvcJobsRunRequestsSchema,
 } from "./schemas.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 export interface RunNowResult {
   ok: boolean;
@@ -208,6 +209,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
       const freshness = computeFreshness({
         jobName: entry.jobName,
         periodMs: entry.periodMs,
+        staleAfterMs: entry.staleAfterMs,
         lastRunAt,
         lastFinishedAt,
         lastStatus: row?.last_status ?? null,
@@ -404,7 +406,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
           .set({ state: "running", startedAt: new Date() })
           .where(eq(jobRunRequests.id, requestId));
       } catch (err) {
-        req.log.error({ err: String(err), jobName: params.jobName }, "job run request could not be recorded");
+        adminRouteLog.logger.error({ err: String(err), jobName: params.jobName }, "job run request could not be recorded");
         reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
         return;
       }
@@ -427,7 +429,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
       } catch (err) {
         // The run already happened; the row stays `running` and reads as
         // stale — never a fabricated terminal state.
-        req.log.error({ err: String(err), requestId }, "job run request terminal state not recorded");
+        adminRouteLog.logger.error({ err: String(err), requestId }, "job run request terminal state not recorded");
       }
       // Audit the operator-triggered out-of-band run (a privileged action) with
       // its outcome. Best-effort: the job has already been dispatched by this
@@ -456,7 +458,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
           tenantId: (me as any).tenantId ?? null,
         });
       } catch (err) {
-        req.log.error({ err: String(err), jobName: params.jobName }, "job run-now audit write failed");
+        adminRouteLog.logger.error({ err: String(err), jobName: params.jobName }, "job run-now audit write failed");
       }
       if (!result.ok) {
         reply.code(502).send({ error: "remote_failed", detail: result.error, runRequest });
@@ -520,7 +522,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         readAt: now.toISOString(),
       };
     } catch (err) {
-      req.log.error({ err: String(err) }, "job run requests read failed");
+      adminRouteLog.logger.error({ err: String(err) }, "job run requests read failed");
       return sendUnavailable(reply);
     }
   });
@@ -544,6 +546,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         return computeFreshness({
           jobName: entry.jobName,
           periodMs: entry.periodMs,
+          staleAfterMs: entry.staleAfterMs,
           lastRunAt: row?.last_run_at ? new Date(row.last_run_at) : null,
           lastFinishedAt: row?.last_finished_at ? new Date(row.last_finished_at) : null,
           lastStatus: row?.last_status ?? null,

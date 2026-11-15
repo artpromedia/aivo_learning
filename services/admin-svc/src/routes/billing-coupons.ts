@@ -23,6 +23,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
 import { logAuditEvent } from "./audit.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -60,7 +61,7 @@ async function proxyToBilling(
       signal: AbortSignal.timeout(8000),
     });
   } catch (e: unknown) {
-    req.log?.error(
+    adminRouteLog.logger.error(
       { err: (e as Error)?.message, downstreamPath },
       "billing-svc coupon proxy failed",
     );

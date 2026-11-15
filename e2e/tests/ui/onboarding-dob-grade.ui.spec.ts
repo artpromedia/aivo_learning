@@ -92,7 +92,10 @@ test.describe("add learner: date of birth and grade suggestion", () => {
   test("a birthday near the cutoff offers both grades", async ({ browser, baseURL }) => {
     const page = await openAddLearner(browser, baseURL!, "near");
     await fillLearner(page, { name: "Ana", day: "30", month: "8", year: String(Y - 6) });
-    await expect(page.getByText(/close to the school-entry date/)).toBeVisible();
+    // Near the cutoff the suggestion offers both grades instead of one to
+    // confirm (DobGradeFields nearCutoff branch), by id, never copy.
+    await expect(page.getByTestId("grade-suggestion")).toBeVisible();
+    await expect(page.getByTestId("grade-confirm")).toHaveCount(0);
     await expect(page.locator('[data-testid^="suggested-grade-"]')).toHaveCount(2);
     await page.getByTestId("suggested-grade-K").click();
     const learner = await finish(page, "Ana");
@@ -106,8 +109,13 @@ test.describe("add learner: date of birth and grade suggestion", () => {
       if (r.url().includes("/grade-suggestion")) suggested++;
     });
     await fillLearner(page, { name: "Zed", day: "31", month: "2", year: String(Y - 6) });
-    await expect(page.getByText("Check the date. It should be a real day in the past.")).toBeVisible();
+    // The date error is the field's own described-by message, by id, and it
+    // is the "not a real day in the past" line (data-reason), not another
+    // of the field's messages (required, too young, too old).
+    await expect(page.locator("#ln-dob-error")).toBeVisible();
+    await expect(page.locator("#ln-dob-error")).toHaveAttribute("data-reason", "invalid");
     await expect(page.locator("#ln-dob-day")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("#ln-dob-day")).toHaveAttribute("aria-describedby", /\bln-dob-error\b/);
     await expect(cta(page)).toBeDisabled();
     expect(suggested).toBe(0);
   });

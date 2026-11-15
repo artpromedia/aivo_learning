@@ -24,6 +24,7 @@ import {
 } from "../services/baseline-readiness.js";
 import { maybeAutoSynthesizeProfile } from "../services/evidence-ledger.js";
 import { assessmentSubmissionSyncTotal, recordCanonicalSubmissionLag } from "../lib/metrics.js";
+import { assessmentRouteLog } from "../lib/route-log.js";
 
 // Which relationship authorizes `userId` to take the parent assessment for
 // `learnerId` (null = none). Three tiers share the instrument — their answers
@@ -517,7 +518,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
           persist: "on_flip",
         });
       } catch (err: any) {
-        req.log?.warn?.(
+        assessmentRouteLog.logger.warn(
           { err_message: err?.message, assessment_id: assessment.id },
           "parent_assessment_readiness_announce_failed",
         );
@@ -531,7 +532,7 @@ export async function registerParentAssessmentRoutes(app: FastifyInstance) {
         tenantId: learnerTenantId,
         learnerId: body.learnerId,
         requestedBy: submitterId ?? null,
-        log: req.log,
+        log: assessmentRouteLog.logger,
       });
 
       return {

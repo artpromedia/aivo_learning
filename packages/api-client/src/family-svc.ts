@@ -3205,6 +3205,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/teacher/curriculum/documents/{documentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * DELETE /api/teacher/curriculum/documents/:documentId
+         * @description Removes the caller's own uploaded curriculum document, its parse jobs and its never-published draft versions, then the stored file. Refused (409) once any version was published from the document, or while a version is referenced by an assignment, weekly plan, curriculum request, classroom alignment or source sync, or while a parse is running.
+         */
+        delete: operations["deleteCurriculumDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teacher/curriculum/documents/{documentId}/parse": {
         parameters: {
             query?: never;
@@ -11743,6 +11763,127 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    deleteCurriculumDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                documentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Default Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        deleted: boolean;
+                        documentId: string;
+                        deletedVersionIds: string[];
+                        storedObjectRemoved: boolean;
+                    };
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @enum {string} */
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        versionIds?: string[];
+                        references?: string[];
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @enum {string} */
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        versionIds?: string[];
+                        references?: string[];
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @enum {string} */
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        versionIds?: string[];
+                        references?: string[];
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @enum {string} */
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        versionIds?: string[];
+                        references?: string[];
                     } & {
                         [key: string]: unknown;
                     };

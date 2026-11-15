@@ -47,6 +47,7 @@ import {
   testSeedIepEvaluationFixtureSchema,
   testSeedIepAuthoringFixtureSchema,
 } from "./schemas.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 /**
  * Fixture tokens carry the sid of a REAL sessions row (R7): the per-request
@@ -74,7 +75,7 @@ function testModeEnabled(): boolean {
 export function registerTestHelperRoutes(app: FastifyInstance) {
   if (!testModeEnabled()) return;
 
-  app.log.warn(
+  identityRouteLog.logger.warn(
     "IDENTITY_TEST_MODE=1: registering /api/__test__/* helper routes. NEVER enable in production.",
   );
 
@@ -1124,7 +1125,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
   // the routes not being registered at all. See ../lib/fixture-auth.ts.
   // -----------------------------------------------------------------------
   if (!fixtureAuthConfigured()) {
-    app.log.warn(
+    identityRouteLog.logger.warn(
       "IDENTITY_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is not set: fixture routes " +
         "/api/__test__/mint-invite and /api/__test__/seed-account stay dark. " +
         "Set FIXTURE_AUTH_TOKEN (any non-empty secret) to enable them.",
@@ -1446,7 +1447,7 @@ export function registerTestHelperRoutes(app: FastifyInstance) {
       // never appear in driver error messages; emails are redacted anyway.
       errorHandler: (err, req, reply) => {
         const e = err as { message?: unknown; code?: unknown };
-        req.log?.error?.(
+        identityRouteLog.logger.error(
           { err_message: String(e?.message ?? ""), pg_code: e?.code ?? null },
           "clerk_cohort_failed",
         );

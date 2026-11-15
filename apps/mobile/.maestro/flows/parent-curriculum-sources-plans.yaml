@@ -1,0 +1,148 @@
+# Parent Curriculum tab: this week's effective sources and the weekly plans
+# panel (classroom-alignment 5d/5e; deferred item C9).
+#
+# The classroom-alignment stack shipped CurriculumEffectiveSources and
+# CurriculumWeeklyPlans on the native Curriculum tab with jest coverage only.
+# This flow drives them on a device for the canonical parent's learner:
+#
+#   - the effective-sources read ANSWERED (never the "we can't check" state)
+#     and renders at least one subject card with its badge and reason, in a
+#     known source kind;
+#   - the weekly plans panel opens from its toggle, finishes loading (never the
+#     "unavailable" state), offers "Add this week's plan" to the guardian, and
+#     the composer it opens refuses an empty save with its field error;
+#   - Cancel closes the composer and the toggle closes the panel.
+#
+# NEVER SAVES: the composer is cancelled, so no weekly plan is written and the
+# flow mutates nothing (journey group parent-curriculum: no fixture writes, a
+# reader of the parent's account language). A save-and-remove round trip
+# needs a fixture that pins learner alpha's weekly plans to a known state per
+# run; none exists yet (see .maestro/README.md, "Parent weekly plans").
+#
+# Prerequisites (staging seed): MAESTRO_LEARNER_ID is learner alpha on
+# MAESTRO_PARENT_EMAIL's roster (fixture aliases parent.primary, learner.alpha).
+appId: com.aivo.mobile
+name: parent-curriculum-sources-plans
+tags:
+  - parent
+  - universal-link
+---
+- runFlow:
+    file: ../helpers/adult-sign-in.yaml
+    env:
+      ROLE_LABEL: "Parent"
+      ROLE_ID: "auth-role-parent"
+      EMAIL: ${MAESTRO_PARENT_EMAIL}
+      PASSWORD: ${MAESTRO_PARENT_PASSWORD}
+# Entry: the same verified app link deeplink-parent-curriculum-tab proves
+# routes here. Link routing is that flow's subject, not this one's (so no
+# deeplink tag); the link is only a deterministic way in. The universal-link
+# transport keeps the flow off the iOS simulator lane, which cannot open
+# verified https links. iOS coverage of these panels needs a custom-scheme
+# entry AND room in the iOS nightly plan (MAX_SHARDS.ios is full).
+- openLink:
+    link: "https://app.aivolearning.com/parent/learners/${MAESTRO_LEARNER_ID}/curriculum"
+    autoVerify: true
+# The RIGHT learner's profile (its record attribute), on the Curriculum tab.
+- extendedWaitUntil:
+    visible:
+      id: "learner-detail-root"
+      text: "${MAESTRO_LEARNER_ID}"
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: "learner-detail-tab-curriculum"
+      selected: true
+    timeout: 20000
+
+# ── Effective sources (5d) ──
+# The read settles to one of its two shapes; only the answered one passes.
+- scrollUntilVisible:
+    element:
+      id: "(effective-sources|effective-sources-degraded)"
+    direction: DOWN
+    timeout: 45000
+- assertNotVisible:
+    id: "effective-sources-degraded"
+- assertVisible:
+    id: "effective-sources"
+- scrollUntilVisible:
+    element:
+      id: "effective-badge-.*"
+    direction: DOWN
+    timeout: 20000
+- assertVisible:
+    id: "effective-reason-.*"
+# Copy (English account language): a known source kind, never the
+# unrecognised fallback.
+- assertVisible: "(Class plan.*|Your weekly plan|No plan this week)"
+- assertNotVisible: "Source not recognised"
+
+# ── Weekly plans (5e) ──
+- scrollUntilVisible:
+    element:
+      id: "weekly-plans-toggle"
+    direction: DOWN
+    timeout: 30000
+- tapOn:
+    id: "weekly-plans-toggle"
+- extendedWaitUntil:
+    notVisible: "Loading weekly plans…"
+    timeout: 30000
+- assertNotVisible:
+    id: "weekly-plans-unavailable"
+# A guardian (not a read-only viewer) is offered the add control.
+- assertNotVisible:
+    id: "weekly-plans-readonly"
+- scrollUntilVisible:
+    element:
+      id: "weekly-plans-add"
+    direction: DOWN
+    timeout: 20000
+- tapOn:
+    id: "weekly-plans-add"
+- extendedWaitUntil:
+    visible:
+      id: "weekly-plan-composer"
+    timeout: 15000
+- assertVisible:
+    id: "weekly-plan-composer-goals"
+# Save with no goals: the composer refuses locally, nothing is sent.
+- scrollUntilVisible:
+    element:
+      id: "weekly-plan-composer-save"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "weekly-plan-composer-save"
+- extendedWaitUntil:
+    visible: "Add at least one goal."
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "weekly-plan-composer-cancel"
+    direction: DOWN
+    timeout: 15000
+- tapOn:
+    id: "weekly-plan-composer-cancel"
+- extendedWaitUntil:
+    notVisible:
+      id: "weekly-plan-composer"
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: "weekly-plans-add"
+    direction: DOWN
+    timeout: 15000
+# Closing the panel takes the add control with it.
+- scrollUntilVisible:
+    element:
+      id: "weekly-plans-toggle"
+    direction: UP
+    timeout: 20000
+- tapOn:
+    id: "weekly-plans-toggle"
+- extendedWaitUntil:
+    notVisible:
+      id: "weekly-plans-add"
+    timeout: 10000

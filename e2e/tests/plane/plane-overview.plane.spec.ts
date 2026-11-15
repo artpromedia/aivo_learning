@@ -189,8 +189,9 @@ test.describe("AOVR-evidence — the real Export evidence workflow on the compli
     await expect(panel).toBeVisible();
     await expect(panel.getByRole("button", { name: "Generate bundle…" })).toBeVisible();
     // Fixture bundles render with dates, sizes, digests, and download actions.
-    await expect(panel.getByText("2026-08-01")).toBeVisible();
-    await expect(panel.getByText("2026-07-31")).toBeVisible();
+    // Each fixture bundle is a table row whose date cell is the bundle date.
+    await expect(panel.getByRole("cell", { name: "2026-08-01", exact: true })).toBeVisible();
+    await expect(panel.getByRole("cell", { name: "2026-07-31", exact: true })).toBeVisible();
     expect(await panel.getByRole("button", { name: /Download evidence bundle/ }).count()).toBe(2);
     // Provenance rides the panel like every other read surface.
     await expect(panel.locator('[data-e2e="provenance"]')).toBeVisible();

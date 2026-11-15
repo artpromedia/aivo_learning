@@ -405,6 +405,13 @@ export const COMPOSED_FLOW_BOUNDS = {
     of: ["parent-learner-switch", "deeplink-back-restores-context"],
     why: "the measured parent context switch and destination/back restoration cover notification navigation and read convergence",
   },
+  "parent-curriculum-sources-plans": {
+    of: ["deeplink-parent-curriculum-tab", "deeplink-parent-edit-form-scheme"],
+    why:
+      "the same parent sign-in and curriculum-tab deep link as deeplink-parent-curriculum-tab, plus a " +
+      "deeplink-parent-edit-form-scheme-sized allowance (a second sign-in, link, scroll and form) for the " +
+      "effective-sources scroll and the weekly-plan panel, composer and cancel",
+  },
   "session-review": {
     of: ["deeplink-back-restores-context"],
     why: "the measured parent destination/back restoration bounds opening a completed review and a not-found review",

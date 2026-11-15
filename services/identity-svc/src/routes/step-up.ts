@@ -58,6 +58,7 @@ import {
   verifyWebauthnChallengeToken,
 } from "../services/mfa-webauthn.js";
 import { authStepUpVerifyInternalSchema } from "./schemas.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -647,7 +648,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
             };
           }
         } catch (err: any) {
-          app.log.warn({ err: err.message }, "step-up webauthn verify failed");
+          identityRouteLog.logger.warn({ err: err.message }, "step-up webauthn verify failed");
           ok = false;
         }
       } else if (challenge.factor === "totp") {
@@ -700,7 +701,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
             userAgent: (req.headers["user-agent"] as string) || null,
           });
         } catch (err: any) {
-          app.log.warn({ err: err.message }, "step-up audit insert failed");
+          identityRouteLog.logger.warn({ err: err.message }, "step-up audit insert failed");
         }
         return reply.status(400).send({
           error: fail.locked ? "Account temporarily locked" : "Verification failed",
@@ -862,7 +863,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
         // A throw inside the transaction (signing failure, post-
         // verification DB failure) rolled back EVERY proof consumption —
         // the challenge stays live and the caller may retry it.
-        app.log.error({ err: err?.message }, "step-up finalization failed; consumption rolled back");
+        identityRouteLog.logger.error({ err: err?.message }, "step-up finalization failed; consumption rolled back");
         return reply.status(500).send({ error: "Step-up finalization failed" });
       }
 
@@ -899,7 +900,7 @@ export async function registerStepUpRoutes(app: FastifyInstance) {
           userAgent: (req.headers["user-agent"] as string) || null,
         });
       } catch (err: any) {
-        app.log.warn({ err: err.message }, "step-up audit insert failed");
+        identityRouteLog.logger.warn({ err: err.message }, "step-up audit insert failed");
       }
 
       return { stepUpToken, scope: challenge.scope, factor: usedFactor, expiresIn: 300 };

@@ -52,6 +52,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
 import { canonicalizeDistrictId } from "../services/district-id-aliases.js";
+import { identityRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -122,7 +123,7 @@ async function auditRead(db: any, action: string, req: any, details: Record<stri
       userAgent: (req.headers["user-agent"] as string) ?? null,
     });
   } catch (err) {
-    req.log?.warn?.({ err: String(err) }, `${action} audit append failed`);
+    identityRouteLog.logger.warn({ err: String(err) }, `${action} audit append failed`);
   }
 }
 
@@ -1491,7 +1492,7 @@ export async function registerDistrictCurriculumLibraryRoutes(app: FastifyInstan
         userAgent: (req.headers["user-agent"] as string) ?? null,
       });
     } catch (err) {
-      req.log?.warn?.({ err: String(err) }, "platform curriculum ops audit append failed");
+      identityRouteLog.logger.warn({ err: String(err) }, "platform curriculum ops audit append failed");
     }
 
     return {

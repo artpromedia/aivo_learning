@@ -20,6 +20,7 @@ import {
 } from "./schemas.js";
 import { requirePermission } from "../lib/permissions.js";
 import { UUID_RE as CONSOLE_UUID_RE, parseIso, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
+import { adminRouteLog } from "../lib/route-log.js";
 
 export async function logAuditEvent(
   db: any,
@@ -266,7 +267,7 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
           },
         };
       } catch (err) {
-        request.log?.error({ err: (err as Error)?.message }, "audit-log read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "audit-log read failed");
         return sendUnavailable(reply);
       }
     },
@@ -327,7 +328,7 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
           readAt: new Date().toISOString(),
         };
       } catch (err) {
-        request.log?.error({ err: (err as Error)?.message }, "audit receipt read failed");
+        adminRouteLog.logger.error({ err: (err as Error)?.message }, "audit receipt read failed");
         return sendUnavailable(reply);
       }
     },
@@ -549,7 +550,7 @@ export function registerReadEventRoute(app: FastifyInstance, db: any) {
               details: {},
             });
           } catch (err) {
-            request.log.warn(
+            adminRouteLog.logger.warn(
               { err, tenantId: e.tenantId },
               "read-event: district trail append failed (platform row recorded)",
             );
