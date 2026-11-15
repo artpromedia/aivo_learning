@@ -14,8 +14,10 @@ import { test, expect, type APIResponse } from "@playwright/test";
  *   2. RESPOND — a server-scored write against the served item;
  *   3. PERSISTENCE — a fresh start request RESUMES the same session with the
  *      answer count intact (the reload-and-reassert proof the old matrix
- *      lacked). The run is deliberately NOT finalized, so the staging fixture
- *      learner stays reusable run over run;
+ *      lacked). An open run is deliberately NOT finalized, so the staging
+ *      fixture learner stays reusable run over run; when the answer closes
+ *      the run (its ladder ended), the same session must come back awaiting
+ *      finalization, and the journey finalizes it so the next run can start;
  *   4. NEGATIVE cross-tenant (a-denied-b) — the same authenticated parent is
  *      refused on a learner outside their family (fail closed, no data in the
  *      error);
@@ -148,6 +150,18 @@ async function startRun(
   return start;
 }
 
+/**
+ * Finalize the learner's run that is awaiting finalization (migration 0394: a
+ * run whose responses are complete is answered by /start as the SAME session,
+ * `awaitingFinalization: true`, until the client finalizes it — a new run is
+ * never offered while it is pending). The durable fixture learner reaches this
+ * state whenever its adaptive ladder ends.
+ */
+async function finalizeRun(page: import("@playwright/test").Page, sessionId: string): Promise<void> {
+  const res = await page.request.post(BFF(LEARNER_ID!, "finalize"), { data: { sessionId } });
+  expect(res.status(), `finalizing the completed fixture run failed: ${await res.text()}`).toBe(200);
+}
+
 function assertNoLeakage(payload: unknown, where: string) {
   const text = JSON.stringify(payload);
   for (const needle of ['"answerKey"', '"correct"', '"irt', '"difficulty"', '"discrimination"']) {
@@ -202,10 +216,14 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
       itemsAnswered?: number;
       phase?: string;
       done?: boolean;
+      awaitingFinalization?: boolean;
     };
     if (!s1.item) {
-      // The resumed run is at its terminal state and can serve nothing — open
-      // a fresh run (readiness already satisfied) so there is an item to answer.
+      // The resumed run is at its terminal state and can serve nothing. A run
+      // awaiting finalization keeps being returned by /start until it is
+      // finalized, so finalize it first; then open a fresh run (readiness
+      // already satisfied) so there is an item to answer.
+      if (s1.awaitingFinalization === true) await finalizeRun(page, s1.sessionId);
       start = await startRun(page);
       expect(start.status(), await start.text()).toBe(200);
       s1 = (await start.json()) as typeof s1;
@@ -253,16 +271,34 @@ test.describe("write-path staging journeys (authenticated, durable, fresh-read)"
     //    and resumed it). Either way the write provably survived the request.
     const again = await startRun(page);
     expect(again.status(), await again.text()).toBe(200);
-    const s2 = (await again.json()) as { sessionId: string; resumed?: boolean; itemsAnswered?: number };
+    const s2 = (await again.json()) as {
+      sessionId: string;
+      resumed?: boolean;
+      itemsAnswered?: number;
+      done?: boolean;
+      awaitingFinalization?: boolean;
+      item?: unknown;
+    };
     if (r.done === true) {
-      expect(s2.sessionId, "completed run must not be resumed").not.toBe(s1.sessionId);
+      // Migration 0394: the closed run is now AWAITING FINALIZATION, and a
+      // fresh start returns that same session as done with the answer count
+      // retained — a lost write would have re-served an item instead.
+      expect(s2.sessionId, "the closed run must be the one awaiting finalization").toBe(s1.sessionId);
+      expect(s2.awaitingFinalization, "a closed run must be awaiting finalization").toBe(true);
+      expect(s2.done).toBe(true);
+      expect(s2.item ?? null).toBeNull();
+      expect(s2.itemsAnswered ?? 0).toBeGreaterThanOrEqual(r.itemsAnswered);
+      // Completion came from the ladder, so finalize it: the next
+      // certification run must be able to open a fresh run.
+      await finalizeRun(page, s1.sessionId);
     } else {
       expect(s2.sessionId).toBe(s1.sessionId);
       expect(s2.resumed).toBe(true);
       expect(s2.itemsAnswered ?? 0).toBeGreaterThanOrEqual(r.itemsAnswered);
     }
-    // Deliberately NOT finalized here: the fixture learner stays resumable for
-    // the next certification run (completion only ever comes from the ladder).
+    // An open run is deliberately NOT finalized: the fixture learner stays
+    // resumable for the next certification run (completion only ever comes
+    // from the ladder, which the branch above finalizes).
   });
 
   test("cross-tenant learner access fails closed for an authenticated parent", async ({ page }) => {
