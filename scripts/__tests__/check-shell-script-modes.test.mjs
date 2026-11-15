@@ -3,7 +3,7 @@
  * package script runs (and every .sh under scripts/) is committed 100755 with
  * a #! line, and the compose Postgres healthchecks probe TCP, not the socket.
  *
- * Run: node --test scripts/ci/__tests__/check-shell-script-modes.test.mjs
+ * Run: node --test scripts/__tests__/check-shell-script-modes.test.mjs (also run by release:gate:meta)
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,9 +11,9 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { evaluate, evaluateRepo, normalizeToken, runSelfTest, shTokens } from "../check-shell-script-modes.mjs";
+import { evaluate, evaluateRepo, normalizeToken, runSelfTest, shTokens } from "../ci/check-shell-script-modes.mjs";
 
-const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 test("path tokens: workspace and ./ prefixes drop, variable-built paths are unresolvable", () => {
   assert.equal(normalizeToken("${GITHUB_WORKSPACE}/scripts/ci/x.sh"), "scripts/ci/x.sh");

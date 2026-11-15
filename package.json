@@ -139,7 +139,7 @@
     "audit:no-large-weights:selftest": "node scripts/ci/check-no-large-weights.mjs --self-test",
     "audit:shell-script-modes": "node scripts/ci/check-shell-script-modes.mjs",
     "audit:shell-script-modes:selftest": "node scripts/ci/check-shell-script-modes.mjs --self-test",
-    "audit:shell-script-modes:test": "node --test scripts/ci/__tests__/check-shell-script-modes.test.mjs",
+    "audit:shell-script-modes:test": "node --test scripts/__tests__/check-shell-script-modes.test.mjs",
     "audit:image-evidence": "node scripts/ci/check-image-evidence-policy.mjs",
     "audit:image-evidence:selftest": "node scripts/ci/check-image-evidence-policy.mjs --self-test",
     "audit:image-evidence:test": "node --test scripts/ci/__tests__/check-image-evidence-policy.test.mjs",
