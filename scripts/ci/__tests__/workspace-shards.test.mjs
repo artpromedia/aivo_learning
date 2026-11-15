@@ -482,7 +482,27 @@ test("ci.yml verify-build-target builds every package once and each Next.js app 
   assert.equal(job["continue-on-error"], undefined);
   assert.ok(job.steps.every((s) => !s["continue-on-error"]));
   const build = job.steps.find((s) => s.name === "Build (compiles all /api route handlers)");
-  assert.equal(build.env.NODE_OPTIONS, "--max-old-space-size=8192");
+  // Memory: the runners have 7.9 GB. The web build peaked at 9.1 GB under an
+  // 8 GB heap ceiling with webpack's on-disk cache and lost its runner twice
+  // on main (CI run 43676636033). It fits at 5 GB with the cache off, the
+  // setting the E2E and k6 builds measured (e2e-realinfra.yml). The ceiling
+  // and the cache switch are per target and must reach `next build`.
+  assert.equal(build.env.NODE_OPTIONS, "--max-old-space-size=${{ matrix.heap-mb }}");
+  assert.equal(build.env.NEXT_BUILD_CACHE, "${{ matrix.next-build-cache }}");
+  for (const entry of include) {
+    assert.ok(Number.isInteger(entry["heap-mb"]) && entry["heap-mb"] >= 2048 && entry["heap-mb"] <= 8192, `${entry.target} heap-mb`);
+    assert.ok(["on", "off"].includes(entry["next-build-cache"]), `${entry.target} next-build-cache`);
+  }
+  const web = include.find((e) => e.target === "@aivo/web");
+  assert.ok(web["heap-mb"] <= 5120, "the web build's heap ceiling must leave room on a 7.9 GB runner");
+  assert.equal(web["next-build-cache"], "off", "the web build must not keep webpack's on-disk cache in CI");
+  const turbo = JSON.parse(fs.readFileSync(new URL("../../../turbo.json", import.meta.url), "utf8"));
+  assert.ok(
+    [...(turbo.tasks.build.passThroughEnv ?? []), ...(turbo.tasks.build.env ?? [])].includes("NEXT_BUILD_CACHE"),
+    "turbo runs tasks in strict env mode: NEXT_BUILD_CACHE must be declared on the build task or next build never sees it",
+  );
+  assert.match(build.run, /free -m/, "the build step prints the runner's memory");
+  assert.match(build.run, /largest process peaked at %M kB/, "the build step prints its peak");
   assert.equal(build.env.NEXT_SKIP_BUILD_CHECKS, "1");
   assert.match(build.run, /node scripts\/ci\/workspace-shards\.mjs build-args "\$\{TARGET\}"/);
   assert.match(build.run, /pnpm turbo build --concurrency=4 "\$\{args\[@\]\}"/);
@@ -490,6 +510,7 @@ test("ci.yml verify-build-target builds every package once and each Next.js app 
   assert.equal(openapi.if, "${{ matrix.target == 'packages' }}");
   assert.ok(job.steps.indexOf(openapi) > job.steps.indexOf(build), "the OpenAPI gate runs after the build it needs");
   const next = job.steps.find((s) => s.name === "Restore Next.js build cache");
+  assert.equal(next.if, "${{ matrix.app-dir != '' && matrix.next-build-cache != 'off' }}");
   assert.equal(next.with.path, "${{ matrix.app-dir }}/.next/cache");
   assert.match(next.with.key, /hashFiles\('pnpm-lock\.yaml'\).*github\.sha/);
 });
