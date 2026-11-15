@@ -50,6 +50,7 @@ import {
   DistrictInviteDeliveryError,
 } from "../lib/district-onboarding.js";
 import { platformCapabilityPreHandler } from "../lib/platform-authz.js";
+import { inviteStateAfterMiss, markInviteRevoked } from "../lib/invite-revoke.js";
 import {
   LegacyUserMutationError,
   mutateLegacyCustomerUser,
@@ -1273,10 +1274,14 @@ export async function registerAdminRoutes(app: FastifyInstance) {
       if (invite.acceptedAt) return reply.status(409).send({ error: "Invite already accepted" });
       if (invite.revokedAt) return reply.status(409).send({ error: "Invite already revoked" });
 
-      await db
-        .update(districtAdminInvites)
-        .set({ revokedAt: new Date() })
-        .where(eq(districtAdminInvites.id, id));
+      // Only a pending invite (lib/invite-revoke.ts): the loser of two
+      // concurrent revokes matches no row and answers as a sequential repeat
+      // does, without overwriting revoked_at or writing a second audit row.
+      if (!(await markInviteRevoked(db, id))) {
+        if ((await inviteStateAfterMiss(db, id)) === "accepted")
+          return reply.status(409).send({ error: "Invite already accepted" });
+        return reply.status(409).send({ error: "Invite already revoked" });
+      }
       await appendAudit(db, "admin_audit_log", adminAuditLog, {
         tenantId: invite.tenantId,
         action: "district_admin.invite_revoked",

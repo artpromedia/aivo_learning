@@ -40,6 +40,7 @@ import { defaultExplainerMediaStorage } from "../services/explainer-media-storag
 import { requiredKeysOf } from "../services/support-delivery.js";
 import { saveShell, shellOf, withLockedShell } from "./lesson-shell.js";
 import { emitLessonAudit } from "../lib/audit.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 /** Media caching: private, bounded (re-authorised at least every 5 minutes). */
@@ -133,7 +134,7 @@ export function registerLessonShellExplanationRoutes(app: FastifyInstance, db: a
       alreadyExposedStepIds: alreadyWorked,
       contentScope,
       audioDescriptionPreferred: audioFirst || describedRequired,
-      log: request.log,
+      log: learningRouteLog.logger,
     });
 
     // Exposure accounting BEFORE the script leaves the server: every keyed

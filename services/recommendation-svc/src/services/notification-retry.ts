@@ -273,7 +273,7 @@ export async function retryFailedNotificationDeliveriesOnce(
         {
           event: "recommendation.notify_retry_error",
           taskId: task.id,
-          err: err instanceof Error ? err.message : String(err),
+          err,
         },
         "[recommendation-notifier] retry pass failed for task",
       );

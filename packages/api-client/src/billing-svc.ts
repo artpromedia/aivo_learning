@@ -3174,6 +3174,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3250,6 +3252,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3340,6 +3344,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3438,6 +3444,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3518,6 +3526,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3572,6 +3582,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3679,6 +3691,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3785,6 +3799,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3896,6 +3912,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -3951,6 +3969,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -4012,6 +4032,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5032,6 +5054,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5082,6 +5106,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5155,6 +5181,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5247,6 +5275,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5287,6 +5317,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5365,6 +5397,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5434,6 +5468,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5564,6 +5600,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5647,6 +5685,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token" | "step_up_required";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5790,6 +5830,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                        /** @enum {string} */
+                        code: "missing_bearer_token" | "invalid_token" | "step_up_required";
                     } & {
                         [key: string]: unknown;
                     };

@@ -963,7 +963,7 @@ jobs:
           echo "runner: $(nproc) cores"
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'web build (authority stacks): %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'web build (authority stacks): %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm --filter @aivo/web build
           else
             pnpm --filter @aivo/web build
@@ -982,12 +982,12 @@ jobs:
         run: |
           free -m
           ( while sleep 15; do
-              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')" | tee -a "${RUNNER_TEMP}/memory-peaks.log"
             done ) &
           sampler=$!
           set +e
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'fullstack certification: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'fullstack certification: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm e2e:fullstack
           else
             pnpm e2e:fullstack
@@ -1021,12 +1021,12 @@ jobs:
           mkdir -p "${RUNNER_TEMP}/journeys"
           free -m
           ( while sleep 15; do
-              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')" | tee -a "${RUNNER_TEMP}/memory-peaks.log"
             done ) &
           sampler=$!
           set +e
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               npm run test:public-enquiry
           else
             npm run test:public-enquiry
@@ -1053,3 +1053,20 @@ jobs:
             ${{ runner.temp }}/journeys
           retention-days: 14
           if-no-files-found: ignore
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"

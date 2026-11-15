@@ -25,6 +25,7 @@ import {
   type EntitlementRows,
   type FieldIssue,
 } from "../lib/entitlement-preview.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PREVIEW_ROLES = new Set<string>([Role.FINANCE, Role.PLATFORM_ADMIN]);
@@ -156,7 +157,7 @@ export function registerEntitlementPreviewRoutes(app: FastifyInstance, db: any, 
       if (!rows) return fail(reply, 404, "TENANT_NOT_FOUND", "tenant not found");
 
       const preview = computeEntitlementPreview({ rows, outcome, proposed, now: now() });
-      req.log?.info?.(
+      billingRouteLog.logger.info(
         { event: "billing.entitlement_preview", tenantId, outcome, destructive: preview.destructive, digest: preview.digest, actor: caller.actorId },
         "entitlement preview computed",
       );

@@ -28,6 +28,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { mainBrainFindings, notificationTasks, profileRecommendationsV2 } from "@aivo/db";
 import { requireServiceFrom } from "./require-service-token.js";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OPEN_RECOMMENDATION_STATUSES = ["CORROBORATING", "READY_FOR_REVIEW", "PENDING", "CHANGES_REQUESTED", "DEFERRED"] as const;
@@ -113,7 +114,7 @@ export function registerInternalEvidenceCorrectionRoutes(app: FastifyInstance, d
       }
       if (eventIds.length > 5000) return reply.status(400).send({ error: "eventIds[] exceeds 5000" });
       const result = await applyEvidenceCorrection(db, { incidentId, incidentKey, learnerId, tenantId, eventIds });
-      req.log?.info?.({ event: "recommendation.evidence_corrected", ...result }, "stale findings superseded after evidence correction");
+      recommendationRouteLog.logger.info({ event: "recommendation.evidence_corrected", ...result }, "stale findings superseded after evidence correction");
       return reply.send(result);
     },
   );

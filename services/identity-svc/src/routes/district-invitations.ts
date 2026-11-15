@@ -42,6 +42,7 @@ import { districtOperationActors } from "../lib/district-operations.js";
 import { IDENTITY_SOURCE } from "../lib/staff-invite-operations.js";
 import { Permission, internalServiceToken } from "@aivo/security";
 import { eq, and, or, ilike, isNull, isNotNull, desc, count, inArray, gte, lt } from "drizzle-orm";
+import { ALREADY_REVOKED, inviteStateAfterMiss, markInviteRevokedOrThrow, runInviteRevoke } from "../lib/invite-revoke.js";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import {
@@ -486,10 +487,10 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
           .status(400)
           .send({ error: "Cannot revoke an accepted invitation.", code: "invite_already_accepted" });
       // Already revoked: idempotent success, no second receipt.
-      if (invite.revokedAt) return { success: true, alreadyRevoked: true };
+      if (invite.revokedAt) return ALREADY_REVOKED;
 
       const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
-      const op = await runAdminOperation<null>(db, {
+      const run = await runInviteRevoke(() => runAdminOperation<null>(db, {
         ...districtOperationActors(req.user),
         tenantId: tid,
         schoolId: invite.schoolId ?? null,
@@ -501,10 +502,9 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
         ipAddress: req.ip ?? null,
         userAgent: (req.headers["user-agent"] as string) ?? null,
         mutate: async (tx: any) => {
-          await tx
-            .update(districtAdminInvites)
-            .set({ revokedAt: new Date() })
-            .where(eq(districtAdminInvites.id, id));
+          // Only a pending invite: a concurrent revoke rolls this one back
+          // before its audit row and receipt (lib/invite-revoke.ts).
+          await markInviteRevokedOrThrow(tx, id);
           return null;
         },
         audit: {
@@ -512,7 +512,15 @@ export async function registerDistrictInvitationRoutes(app: FastifyInstance) {
           details: { email: invite.email, role: invite.role, schoolId: invite.schoolId ?? null },
         },
         receipt: () => ({ actionLabel: "Revoke invitation" }),
-      });
+      }));
+      if (run.missed) {
+        if ((await inviteStateAfterMiss(db, id)) === "accepted")
+          return reply
+            .status(400)
+            .send({ error: "Cannot revoke an accepted invitation.", code: "invite_already_accepted" });
+        return ALREADY_REVOKED;
+      }
+      const op = run.value;
       if (op.replayed) return reply.status(op.status).send(op.body);
 
       await logActivityRow(db, {

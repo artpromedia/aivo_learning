@@ -114,6 +114,7 @@ import {
   agentMemoriesListSchema,
   agentMemoryDeleteSchema,
 } from "./schemas.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 const logger = createLogger("tutor-svc.agent-routes");
 
@@ -1017,8 +1018,8 @@ export function registerAgentSessionRoutes(
     } catch (err) {
       const code = (err as { code?: unknown } | null)?.code;
       planBinding = { outcome: typeof code === "string" ? code : "error", detail: err instanceof Error ? err.message : String(err) };
-      request.log?.warn?.(
-        { err: err instanceof Error ? err.message : String(err), sessionId: session.id },
+      tutorRouteLog.logger.warn(
+        { err, sessionId: session.id },
         "plan-at-open composition failed (non-blocking)",
       );
     }
@@ -1030,8 +1031,10 @@ export function registerAgentSessionRoutes(
       ...(planBinding.reason ? { reason: planBinding.reason } : {}),
     };
     if (planBinding.detail && planBinding.outcome !== "created" && planBinding.outcome !== "existing") {
-      request.log?.info?.(
-        { sessionId: session.id, outcome: planBinding.outcome, detail: planBinding.detail },
+      // The closed outcome/reason only: the free-text detail can carry a raw
+      // driver message (a thrown composition error is logged, reduced, above).
+      tutorRouteLog.logger.info(
+        { sessionId: session.id, outcome: planBinding.outcome, reason: planBinding.reason ?? null },
         "plan-at-open did not bind a plan",
       );
     }
@@ -1059,8 +1062,8 @@ export function registerAgentSessionRoutes(
           sourcePlatform: "learner_app",
         });
       } catch (err) {
-        request.log?.warn?.(
-          { err: String(err), sessionId: session.id },
+        tutorRouteLog.logger.warn(
+          { err, sessionId: session.id },
           "agent session usage reservation failed (non-blocking)",
         );
       }
@@ -1458,8 +1461,8 @@ export function registerAgentSessionRoutes(
       } catch (err) {
         // Composition is pure; a failure here would also fail every retry,
         // so it cannot be allowed to wedge the close claim below.
-        request.log?.warn?.(
-          { err: err instanceof Error ? err.message : String(err), sessionId },
+        tutorRouteLog.logger.warn(
+          { err, sessionId },
           "close-time outcome record composition failed (non-fatal)",
         );
         outcomeRecord = null;
@@ -1553,7 +1556,7 @@ export function registerAgentSessionRoutes(
               ),
             );
         } else {
-          request.log?.info?.(
+          tutorRouteLog.logger.info(
             { sessionId },
             "close-time outcome record lost the insert race — deferring to POST /outcome's record",
           );
@@ -1616,8 +1619,8 @@ export function registerAgentSessionRoutes(
           locale: typeof body.locale === "string" ? body.locale : undefined,
         });
       } catch (err) {
-        request.log?.warn?.(
-          { err: err instanceof Error ? err.message : String(err), sessionId },
+        tutorRouteLog.logger.warn(
+          { err, sessionId },
           "agent parent-note composition failed (non-fatal)",
         );
       }

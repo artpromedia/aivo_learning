@@ -15,6 +15,7 @@
  */
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { tutorRouteLog } from "./route-log.js";
 
 const RAI_URL = (process.env.RESPONSIBLE_AI_SVC_URL ?? "http://localhost:3071").replace(/\/+$/, "");
 const AUDIT_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
@@ -86,7 +87,7 @@ async function emitBlocked(
       }),
     });
   } catch (err) {
-    req.log?.warn?.({ err: (err as Error).message }, "ai.call.blocked audit emit failed");
+    tutorRouteLog.logger.warn({ err }, "ai.call.blocked audit emit failed");
   }
 }
 

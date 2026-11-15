@@ -14,6 +14,12 @@ import { announce, focusOn, useReducedMotion } from "@mobile/features/activation
 import { SESSIONS_PAGE_SIZE, useOlderSessions } from "@mobile/lib/olderSessions";
 import { C, FONT, SPACE } from "@mobile/theme";
 
+/**
+ * Route entries (their intent objects) on which the parent has picked a
+ * learner in the switcher. Weak, so a popped entry is not retained.
+ */
+const PICKED_ROUTE_ENTRIES = new WeakSet<object>();
+
 export function ParentSessions() {
   const { navigate, setScreen } = useApp();
   const t = useTranslations("mobile.pages.parentSessions");
@@ -24,7 +30,24 @@ export function ParentSessions() {
   const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted, can } =
     useGuardianLearners({ permission: "caregiver.schedule.view" });
   const requestedLearnerId = intent?.params.learnerId;
-  const learnerId = requestedLearnerId ?? learner?.id ?? "";
+  // A deep link opens on ITS learner; once the parent picks a learner in the
+  // switcher, the pick wins for the rest of that route entry. It used to be
+  // `requestedLearnerId ?? learner.id`, so a pick moved the highlight but not
+  // the sessions shown. The pick is remembered against the intent it was
+  // made under, so a new deep link opens on its own learner again. It is kept
+  // OUTSIDE component state: opening a session pushes session-review and this
+  // screen unmounts, and Back restores the same route entry (the same intent
+  // object, navState.goBack); the pick must still win there.
+  const [, notePick] = React.useReducer((n: number) => n + 1, 0);
+  const picked = !!intent && PICKED_ROUTE_ENTRIES.has(intent);
+  const followLink = !!requestedLearnerId && !picked;
+  const learnerId = (followLink ? requestedLearnerId : learner?.id) ?? "";
+  const shownLearner = followLink ? learnerList.find((l) => l.id === requestedLearnerId) : learner;
+  const pickLearner = (id: string) => {
+    if (intent) PICKED_ROUTE_ENTRIES.add(intent);
+    notePick();
+    setActiveLearnerId(id);
+  };
   // A deep-linked session belongs to the learner it was opened for. When the
   // parent switches to another learner the seek is cancelled: the new
   // learner's list shows in full and no page of it is fetched looking for
@@ -169,9 +192,9 @@ export function ParentSessions() {
     <View testID="sessions-root">
       <ScreenTitle
         title={t("title")}
-        subtitle={learner ? t("subForLearner", { name: learner.firstName }) : t("sub")}
+        subtitle={shownLearner ? t("subForLearner", { name: shownLearner.firstName }) : t("sub")}
       />
-      <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
+      <LearnerSwitcher list={learnerList} activeId={followLink ? requestedLearnerId : activeId} onPick={pickLearner} />
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="sessions">
         {contextBits.length ? <MetaText>{contextBits.join(" · ")}</MetaText> : null}
         {ready ? (
@@ -214,7 +237,7 @@ export function ParentSessions() {
                     focusRow={requestedSessionId ? { id: requestedSessionId, ref: seekFoundRef } : undefined}
                     onOpen={(e) =>
                       navigate("session-review", {
-                        detail: { kind: "learner", id: learnerId, title: learner?.firstName ?? "" },
+                        detail: { kind: "learner", id: learnerId, title: shownLearner?.firstName ?? "" },
                         intent: navIntent({
                           canonicalPath: `/parent/learners/${learnerId}/sessions/${encodeURIComponent(e.id)}`,
                           role: "parent",

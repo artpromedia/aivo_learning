@@ -43,6 +43,7 @@ import {
   getSyncStatusSchema,
   listRosterMappingsSchema,
 } from "./connectors-schemas.js";
+import { integrationRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -503,7 +504,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
             source: "admin_console",
           })
           .returning();
-        app.log.info({ connectorId, districtId, waitlistEntryId: entry.id }, "waitlist_signup");
+        integrationRouteLog.logger.info({ connectorId, districtId, waitlistEntryId: entry.id }, "waitlist_signup");
         return { entry };
       } catch (error: any) {
         // A concurrent identical signup can win the unique constraint. Read
@@ -690,7 +691,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         );
 
         if (!tokenRes.ok) {
-          app.log.error(
+          integrationRouteLog.logger.error(
             { connectorId: transaction.connectorId, status: tokenRes.status },
             "OAuth token exchange failed",
           );
@@ -717,7 +718,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
             configPatch = { districtId: grant.districtId };
           } catch (err) {
             const reason = err instanceof CleverDistrictGrantError ? err.code : "clever_district_lookup_failed";
-            app.log.error({ connectorId: "clever", reason }, "Clever district grant resolution failed");
+            integrationRouteLog.logger.error({ connectorId: "clever", reason }, "Clever district grant resolution failed");
             return safeFailure(reason);
           }
         } else {
@@ -778,7 +779,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
         }
         return reply.redirect(complete.toString());
       } catch (error: any) {
-        app.log.error({ err: error }, "OAuth callback failed");
+        integrationRouteLog.logger.error({ err: error }, "OAuth callback failed");
         return safeFailure("callback_failed");
       }
     },
@@ -1097,7 +1098,7 @@ export function registerConnectorRoutes(app: FastifyInstance, db: any, queue: Sy
       runSyncInBackground(db, connection, syncLog.id, {
         actor: { id: String(user.sub || user.userId || ""), role: String(user.role || "system") },
       }).catch((err: any) => {
-        app.log.error(`Sync failed for ${connectionId}: ${err.message}`);
+        integrationRouteLog.logger.error({ err, connectionId }, "connector sync failed");
       });
 
       return {

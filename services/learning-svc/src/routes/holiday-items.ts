@@ -26,6 +26,7 @@ import {
 } from "@aivo/db";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { holidayPlanTimezone, learnerPlanningTimezone, todayInTimezone } from "../services/holiday-target.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -186,8 +187,8 @@ export function registerHolidayItemRoutes(app: FastifyInstance, db: any) {
             userAgent: request.headers["user-agent"] ?? null,
           });
         } catch (err) {
-          request.log.warn(
-            { itemId, action, err: (err as Error).message },
+          learningRouteLog.logger.warn(
+            { itemId, action, err },
             "holiday item mark audit append failed",
           );
         }

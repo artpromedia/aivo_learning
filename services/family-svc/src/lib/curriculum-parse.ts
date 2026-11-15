@@ -30,7 +30,7 @@
 import { internalSenderSecret } from "@aivo/security/internal-service-token";
 import { createHash, randomUUID } from "node:crypto";
 import os from "node:os";
-import { and, asc, eq, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, lte, or, sql } from "drizzle-orm";
 import {
   curriculumDocuments,
   curriculumParseJobs,
@@ -440,6 +440,13 @@ export interface ParseRunOptions {
   extract?: typeof extractSyllabusText;
   /** Called after the parser answered, before the draft tree is committed. */
   beforeCommit?: () => Promise<void> | void;
+  /**
+   * Claim only jobs of these tenants. Omitted (every production caller): any
+   * due job. A suite on a shared or reused database passes its own tenants,
+   * so a job another suite or a killed run left due is neither parsed
+   * through its stub nor counted against it.
+   */
+  tenantIds?: readonly string[];
 }
 
 export type ParseRunResult =
@@ -471,15 +478,22 @@ export async function runOneParseJob(
     .select()
     .from(curriculumParseJobs)
     .where(
-      or(
-        and(eq(curriculumParseJobs.status, "pending"), lte(curriculumParseJobs.nextAttemptAt, now)),
-        // A claimed job whose lease ran out (or, for rows claimed before
-        // leases existed, that has not moved for a whole lease).
-        and(
-          eq(curriculumParseJobs.status, "running"),
-          or(
-            lte(curriculumParseJobs.leaseExpiresAt, now),
-            and(isNull(curriculumParseJobs.leaseExpiresAt), lte(curriculumParseJobs.updatedAt, new Date(now.getTime() - leaseMs))),
+      and(
+        opts.tenantIds
+          ? opts.tenantIds.length > 0
+            ? inArray(curriculumParseJobs.tenantId, [...opts.tenantIds])
+            : sql`FALSE`
+          : undefined,
+        or(
+          and(eq(curriculumParseJobs.status, "pending"), lte(curriculumParseJobs.nextAttemptAt, now)),
+          // A claimed job whose lease ran out (or, for rows claimed before
+          // leases existed, that has not moved for a whole lease).
+          and(
+            eq(curriculumParseJobs.status, "running"),
+            or(
+              lte(curriculumParseJobs.leaseExpiresAt, now),
+              and(isNull(curriculumParseJobs.leaseExpiresAt), lte(curriculumParseJobs.updatedAt, new Date(now.getTime() - leaseMs))),
+            ),
           ),
         ),
       ),

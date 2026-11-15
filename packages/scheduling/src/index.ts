@@ -482,4 +482,245 @@ export const JOB_REGISTRY: JobRegistryEntry[] = [
       "with zero generation latency.",
     periodMs: 7 * DEFAULT_PERIOD_MS,
   },
+  // Round four (lane Q): the jobs below were started by their services but
+  // never registered, so the watchdog never paged when they stopped. Period
+  // and tick come from each start site. Where the default bound (1.5 x the
+  // period) is shorter than the period plus two ticks, so that one late tick
+  // would page, the job carries a stall bound of max(10 min, period + 2
+  // ticks). tests/job-registry.test.ts pins both directions and the bounds.
+  {
+    // Started with periodMs 60_000 and the default 5-minute tick, so it runs
+    // every 5 minutes; registered at that cadence (round four, lane Q).
+    jobName: "admin.outbox-drain",
+    service: "admin-svc",
+    description: "Drain admin-svc's transactional outbox (deferred audit appends, lead hand-offs) and heal lead mirrors.",
+    periodMs: 5 * 60_000,
+    staleAfterMs: 15 * 60_000,
+  },
+  {
+    jobName: "admin.district-adaptive-rollup",
+    service: "admin-svc",
+    description: "Materialize the district/school adaptive posture read model (aggregate counts only).",
+    periodMs: 60 * 60_000,
+  },
+  {
+    // Started when BRAIN_SVC_URL, COMMS_SVC_URL or INTEGRATION_SVC_URL is set;
+    // production requires COMMS_SVC_URL at module import, so it always runs there.
+    jobName: "assessment-outbox-drain",
+    service: "assessment-svc",
+    description: "Deliver assessment-svc outbox rows (baseline/assessment events) to brain-svc, comms-svc and integration-svc.",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "baseline-finalize-reconcile",
+    service: "assessment-svc",
+    description: "Retry completed-but-unfinalized baseline sessions through the idempotent finalizer.",
+    periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "canonical-completion-outbox-reconcile",
+    service: "assessment-svc",
+    description: "Enqueue missing assessment.canonical_completed outbox rows and recompute affected readiness.",
+    periodMs: 10 * 60_000,
+  },
+  {
+    jobName: "iep-document-retention",
+    service: "assessment-svc",
+    description: "Purge IEP source documents past their retention (legal holds skipped).",
+    periodMs: 60 * 60_000,
+  },
+  {
+    jobName: "audit.tamper-check",
+    service: "audit-svc",
+    description: "Verify the audit event hash chain nightly and report a break.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "billing.daily-trial-ending-reminders",
+    service: "billing-svc",
+    description: "Notify subscriptions whose free trial ends within 3 days, once each.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "billing.daily-stripe-reconciliation",
+    service: "billing-svc",
+    description: "Repair local subscription drift against Stripe when a webhook was dropped or arrived out of order.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "billing.nightly-seat-utilization",
+    service: "billing-svc",
+    description: "Promote matured seat allocations, refresh per-pool use from identity-svc and raise overage events.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "billing.addon-grace-expiry",
+    service: "billing-svc",
+    description: "Move tutor add-on rows whose grace period ended to expired.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "billing.discount-reservation-sweep",
+    service: "billing-svc",
+    description: "Expire overdue discount reservations and return their slots to the campaign budget.",
+    periodMs: 60 * 60_000,
+  },
+  {
+    jobName: "billing.outbox-drain",
+    service: "billing-svc",
+    description: "Drain billing-svc's transactional outbox.",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "billing.quota-reached-scan",
+    service: "billing-svc",
+    description: "Send one notice per learner and week when metered tutor time reaches the weekly cap.",
+    periodMs: 15 * 60_000,
+  },
+  {
+    jobName: "billing.google-ack-retry",
+    service: "billing-svc",
+    description: "Retry Google Play purchase acknowledgements before the 3-day revocation cliff.",
+    periodMs: 15 * 60_000,
+  },
+  {
+    jobName: "billing.provider-inbox-replay",
+    service: "billing-svc",
+    description: "Replay received-but-unapplied payment provider events.",
+    periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "comms.email-outbox-retention",
+    service: "comms-svc",
+    description: "Scrub, clear and delete email outbox rows past their retention window.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "comms.task-escalation",
+    service: "comms-svc",
+    description: "Escalate overdue high-priority tasks and close expired ones.",
+    periodMs: 60 * 60_000,
+  },
+  {
+    // Started with periodMs 30_000 and the default 5-minute tick, so it runs
+    // every 5 minutes; registered at that cadence.
+    jobName: "comms.push-dispatch",
+    service: "comms-svc",
+    description: "Deliver queued push notifications.",
+    periodMs: 5 * 60_000,
+    staleAfterMs: 15 * 60_000,
+  },
+  {
+    // HOLIDAY_LIFECYCLE_PERIOD_MS can lengthen the period; no deployment sets it.
+    jobName: "holiday-plan-lifecycle",
+    service: "family-svc",
+    description: "Move holiday learning plans through their lifecycle (activate, end).",
+    periodMs: 60 * 60_000,
+  },
+  {
+    jobName: "identity.clerk-deactivation-reconcile",
+    service: "identity-svc",
+    description: "Revoke sessions of users deactivated in Clerk.",
+    periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "identity.outbox-drain",
+    service: "identity-svc",
+    description: "Drain identity-svc's transactional outbox (staff-invite emails).",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "iep-svc.sped-outbox-drain",
+    service: "iep-svc",
+    description: "Drain iep-svc's SPED transactional outbox.",
+    periodMs: 30_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "integration.classroom-sync-reconciliation",
+    service: "integration-svc",
+    description: "Enqueue the per-tenant classroom sync reconciliation.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "integration.lms-passback-drain",
+    service: "integration-svc",
+    description: "Deliver queued LMS grade passback rows.",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "integration.sis-import-recovery",
+    service: "integration-svc",
+    description: "Re-claim and re-run SIS import jobs whose runner died mid-flight.",
+    periodMs: DEFAULT_PERIOD_MS,
+  },
+  {
+    jobName: "learning-outbox-drain",
+    service: "learning-svc",
+    description: "Drain learning-svc's transactional outbox.",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "lesson-completion-reconcile",
+    service: "learning-svc",
+    description: "Back-fill outbox rows and summaries a completed lesson-shell session is missing.",
+    periodMs: 15 * 60_000,
+  },
+  {
+    jobName: "lesson-unclaimed-completion-sweep",
+    service: "learning-svc",
+    description: "Claim finished-but-unclaimed lessons on the server.",
+    periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "project-media-deletion-drain",
+    service: "learning-svc",
+    description: "Physically delete project media queued by erasure, learner deletes and rejected uploads.",
+    periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "learning-correction-jobs",
+    service: "learning-svc",
+    description: "Drive pending learning correction jobs (recompute, reconcile).",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "problem-session-outbox-drain",
+    service: "problem-session-svc",
+    description: "Drain problem-session-svc's transactional outbox.",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "recommendation-outbox-drain",
+    service: "recommendation-svc",
+    description: "Drain recommendation-svc's transactional outbox (brain-svc, engagement-svc).",
+    periodMs: 60_000,
+    staleAfterMs: 10 * 60_000,
+  },
+  {
+    jobName: "support-case-sweep",
+    service: "recommendation-svc",
+    description: "Escalate overdue support-case acknowledgements and run due outcome checks.",
+    periodMs: 15 * 60_000,
+    staleAfterMs: 25 * 60_000,
+  },
+  {
+    jobName: "recommendation-notify-retry",
+    service: "recommendation-svc",
+    description: "Retry failed parent recommendation notifications to comms-svc.",
+    periodMs: 5 * 60_000,
+  },
+  {
+    jobName: "main-brain-monitor-sweep",
+    service: "recommendation-svc",
+    description: "Hourly main-brain monitor reconciliation sweep.",
+    periodMs: 60 * 60_000,
+  },
 ];

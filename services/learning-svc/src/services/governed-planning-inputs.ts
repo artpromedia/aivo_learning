@@ -57,7 +57,7 @@ export async function readLearnerAccessibilityPrefs(
       .where(eq(learnerAccessibilityPrefs.learnerId, learnerId));
     return prefsRow?.prefs ?? null;
   } catch (err) {
-    log.warn({ event: "lesson_shell.accessibility_prefs_unreadable", err: String(err) }, "accessibility prefs unreadable; no learner-selected supports this serve");
+    log.warn({ event: "lesson_shell.accessibility_prefs_unreadable", err }, "accessibility prefs unreadable; no learner-selected supports this serve");
     return null;
   }
 }

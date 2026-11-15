@@ -1230,9 +1230,16 @@ export interface ControllerApi {
     } | null>;
     /** GET …/versions/:id/objectives/:objectiveId/source — whether the inert source excerpt resolves (200). */
     objectiveSource(session: Session, versionId: string, objectiveId: string): Promise<{ ok: boolean; status: number }>;
-    /** GET /api/teacher/curriculum/documents — the teacher's uploads with their parse job. */
+    /** GET /api/teacher/curriculum/documents — the teacher's uploads with their parse job (newest first, at most 100). */
     documents(session: Session): Promise<
-      Array<{ id: string; parseStatus: string | null; parseJob: { status: string; resultVersionId: string | null; lastError: string | null } | null }>
+      Array<{
+        id: string;
+        parseStatus: string | null;
+        parseJob: { status: string; resultVersionId: string | null; lastError: string | null } | null;
+        /** The uploaded file name (CURRICULUM_FIXTURE_FILENAME for the controller's own uploads). */
+        fileName?: string | null;
+        uploadedAt?: string | null;
+      }>
     >;
     /** POST /api/teacher/curriculum/documents — pasted-text upload (201) that queues the ordinary parse job. */
     uploadDocument(
@@ -1245,6 +1252,13 @@ export interface ControllerApi {
      * that does not wire it re-arms without pruning and says so.
      */
     archiveVersion?(session: Session, versionId: string): Promise<void>;
+    /**
+     * DELETE /api/teacher/curriculum/documents/:id — the teacher's own delete
+     * of a never-published document (D13 document cleanup), mapped to what the
+     * re-arm does next. Optional: an entrypoint that does not wire it re-arms
+     * without deleting and says so. Never throws for an HTTP answer.
+     */
+    deleteDocument?(session: Session, documentId: string): Promise<CurriculumDocumentDeleteResult>;
   };
   // ── Staging fixture-control routes (/api/__test__/* via the BFF) ──────────
   /**
@@ -1458,9 +1472,11 @@ export const REPEATABLE_LEASE_RESOURCES: Readonly<Record<string, string>> = Obje
  * Two writes stand outside this table, deliberately: the parent account's
  * own register (it runs only when sign-in fails, before any lease can be
  * tenant-scoped — an account that does not exist has no tenant any lane could
- * hold), and `renew`, which takes no lease; its collaboration rotation checks
- * the store's invite.collaboration record instead (S8: its own live record
- * for a lane-bound run, no other owner's live record for a run with no lane).
+ * hold), and `renew`, which takes no lease unless a lane-bound renew passes
+ * --lease-resources invite.collaboration (then it holds that one lease for
+ * the journey that follows); its collaboration rotation checks the store's
+ * invite.collaboration record (S8: its own live record for a lane-bound run,
+ * no other owner's live record for a run with no lane).
  */
 export const ALIAS_WRITE_LEASES: Readonly<Partial<Record<FixtureAlias, readonly string[]>>> = Object.freeze({
   // Namespace repair, transient reaping and the canonical learners
@@ -1580,6 +1596,98 @@ export function curriculumPruneCandidates(
   });
 }
 
+/** The file name every fixture syllabus upload carries (prepareFixtureCurriculumDrafts). */
+export const CURRICULUM_FIXTURE_FILENAME = "e2e-fixture-curriculum.txt";
+/** At most this many documents are deleted per re-arm; the rest wait for the next one. */
+export const CURRICULUM_DOCUMENT_DELETE_LIMIT = 20;
+
+/**
+ * One document delete, as the re-arm reads it:
+ *   deleted  200 — gone (storedObjectRemoved=false: the stored file was left behind)
+ *   gone     404 — already gone
+ *   kept     409 document_has_published_version / document_in_use — evidence or in use, never retried
+ *   retry    409 document_parse_in_progress, or 503 — the next re-arm tries again
+ *   failed   500 or anything else — reported, the cleanup continues
+ */
+export type CurriculumDocumentDeleteResult = {
+  outcome: "deleted" | "gone" | "kept" | "retry" | "failed";
+  status: number;
+  code: string | null;
+  storedObjectRemoved?: boolean;
+};
+
+/** Map a DELETE /api/teacher/curriculum/documents/:id answer to what the re-arm does next. */
+export function curriculumDocumentDeleteOutcome(
+  status: number,
+  body: { code?: unknown; storedObjectRemoved?: unknown } | null,
+): CurriculumDocumentDeleteResult {
+  const code = typeof body?.code === "string" ? body.code : null;
+  if (status === 200) {
+    return { outcome: "deleted", status, code, storedObjectRemoved: body?.storedObjectRemoved !== false };
+  }
+  if (status === 404) return { outcome: "gone", status, code };
+  if (status === 409 && (code === "document_has_published_version" || code === "document_in_use")) {
+    return { outcome: "kept", status, code };
+  }
+  if ((status === 409 && code === "document_parse_in_progress") || status === 503) return { outcome: "retry", status, code };
+  return { outcome: "failed", status, code };
+}
+
+/** Like CURRICULUM_FIXTURE_TITLE_RE, capturing (slot, platform). */
+const CURRICULUM_FIXTURE_TITLE_PARTS_RE = new RegExp(
+  `^E2E \\S+ curriculum (${CURRICULUM_DRAFT_SLOTS.map((s) => s.slot).join("|")}) (android|ios)$`,
+);
+/** Version statuses a never-published document's drafts can be in (family-svc delete route). */
+const CURRICULUM_DELETABLE_STATUSES: readonly string[] = ["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED", "REJECTED", "ARCHIVED"];
+
+/**
+ * The teacher's documents a re-arm deletes (D13): only the controller's own
+ * uploads — file name CURRICULUM_FIXTURE_FILENAME AND a parse result whose
+ * version title `curriculumFixtureTitle` generated (that title names the flow
+ * and platform). Per (flow, platform) the NEWEST upload is kept; every older
+ * one is a candidate, unless its draft is one this run resolved (`keep`), its
+ * draft is not an unpublished status, or it was uploaded less than
+ * CURRICULUM_PRUNE_MIN_AGE_MS ago (another run's lane may still adopt it).
+ * A document whose upload time or draft cannot be read is kept. Oldest
+ * first, at most `limit`.
+ */
+export function curriculumDocumentDeleteCandidates(
+  documents: ReadonlyArray<{ id: string; fileName?: string | null; uploadedAt?: string | null; parseJob: { resultVersionId: string | null } | null }>,
+  versions: ReadonlyArray<{ id: string; title: string; status: string }>,
+  keep: ReadonlySet<string>,
+  now: Date,
+  limit: number = CURRICULUM_DOCUMENT_DELETE_LIMIT,
+): Array<{ id: string; slot: string; platform: string; uploadedAt: string }> {
+  const versionById = new Map(versions.map((v) => [v.id, v]));
+  const groups = new Map<string, Array<{ id: string; slot: string; platform: string; uploadedAt: string; at: number; versionId: string }>>();
+  for (const d of documents) {
+    if (d.fileName !== CURRICULUM_FIXTURE_FILENAME) continue;
+    const versionId = d.parseJob?.resultVersionId;
+    const version = versionId ? versionById.get(versionId) : undefined;
+    const parts = version ? CURRICULUM_FIXTURE_TITLE_PARTS_RE.exec(version.title) : null;
+    const at = d.uploadedAt ? Date.parse(d.uploadedAt) : Number.NaN;
+    if (!version || !parts || !Number.isFinite(at)) continue;
+    const key = `${parts[1]} ${parts[2]}`;
+    const list = groups.get(key) ?? [];
+    list.push({ id: d.id, slot: parts[1]!, platform: parts[2]!, uploadedAt: d.uploadedAt!, at, versionId: version.id });
+    groups.set(key, list);
+  }
+  const out: Array<{ id: string; slot: string; platform: string; uploadedAt: string; at: number }> = [];
+  for (const list of groups.values()) {
+    list.sort((a, b) => b.at - a.at);
+    for (const d of list.slice(1)) {
+      if (keep.has(d.versionId)) continue;
+      if (!CURRICULUM_DELETABLE_STATUSES.includes(versionById.get(d.versionId)!.status)) continue;
+      if (now.getTime() - d.at < CURRICULUM_PRUNE_MIN_AGE_MS) continue;
+      out.push(d);
+    }
+  }
+  return out
+    .sort((a, b) => a.at - b.at)
+    .slice(0, Math.max(0, limit))
+    .map(({ id, slot, platform, uploadedAt }) => ({ id, slot, platform, uploadedAt }));
+}
+
 /** The manifest resolvedIds key of one slot's draft (`publishAndroidVersionId`). */
 export function curriculumResolvedIdKey(slot: string, platform: BridgePlatform): string {
   return `${slot}${platform === "ios" ? "Ios" : "Android"}VersionId`;
@@ -1609,19 +1717,21 @@ export function curriculumFixtureSource(title: string): string {
  * Upload one fixture syllabus per title as the teacher, then wait (ONE
  * bounded window for the whole batch — the parse jobs run concurrently) for
  * the ordinary parse jobs to produce their NEEDS_REVIEW drafts. Returns
- * title → new version id; throws with the pipeline's own reason when any
- * parse fails or never finishes. Never touches a version row itself.
+ * title → new version id, with the teacher's documents as the last poll read
+ * them (the D13 document cleanup reuses that read); throws with the
+ * pipeline's own reason when any parse fails or never finishes. Never
+ * touches a version row itself.
  */
 async function prepareFixtureCurriculumDrafts(
   curriculum: NonNullable<ControllerApi["teacherCurriculum"]>,
   session: Session,
   titles: readonly string[],
   deps: ControllerDeps,
-): Promise<Map<string, string>> {
+): Promise<{ prepared: Map<string, string>; documents: Awaited<ReturnType<NonNullable<ControllerApi["teacherCurriculum"]>["documents"]>> }> {
   const pending = new Map<string, string>(); // documentId → title
   for (const title of titles) {
     const uploaded = await curriculum.uploadDocument(session, {
-      filename: "e2e-fixture-curriculum.txt",
+      filename: CURRICULUM_FIXTURE_FILENAME,
       contentType: "text/plain",
       contentBase64: Buffer.from(curriculumFixtureSource(title), "utf8").toString("base64"),
       title,
@@ -1655,7 +1765,7 @@ async function prepareFixtureCurriculumDrafts(
       }
       stillPending.push(`${documentId} (parse ${job?.status ?? doc.parseStatus ?? "not queued"})`);
     }
-    if (pending.size === 0) return prepared;
+    if (pending.size === 0) return { prepared, documents: docs };
     if (waited >= CURRICULUM_PARSE_WAIT_MS || deps.signal?.aborted) {
       throw new Error(
         `curriculum document(s) ${stillPending.join(", ")} were not parsed into a draft within ${CURRICULUM_PARSE_WAIT_MS / 1000}s`,
@@ -2207,6 +2317,29 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
    * its own under its lease before its flow runs.
    */
   const laneBound = opts.lane !== undefined && opts.lane !== null && opts.lane !== "";
+  /**
+   * Round four (lane Q): a lane-bound `renew` given `--lease-resources
+   * invite.collaboration` ACQUIRES that lease (bounded by
+   * --lease-wait-seconds) and HOLDS it after it returns, like a preflight, so
+   * the journey that consumes the invitation runs under it; the same lane's
+   * `cleanup` releases it. The web Playwright invitation lease
+   * (e2e/utils/invitation-lease.ts) uses this: without it a web run that
+   * overlapped a mobile invitations shard was refused instead of waiting.
+   * renew writes nothing but the collaboration invitation, so that is the
+   * only resource it may hold.
+   */
+  const renewHolds = verb === "renew" && (opts.leaseResources ?? []).includes("invite.collaboration");
+  // A renew --lease-resources list without invite.collaboration is ignored, as
+  // before (renew takes no other lease).
+  if (renewHolds) {
+    const outside = [...(opts.leaseResources ?? []).filter((r) => r !== "invite.collaboration"), ...(opts.leaseSharedResources ?? []).map((r) => `${r} (shared)`)];
+    if (outside.length > 0) {
+      throw new Error(`renew may hold only the invite.collaboration lease (exclusive, --lease-resources); refused: ${outside.join(", ")}`);
+    }
+    if (!laneBound) {
+      throw new Error("renew --lease-resources invite.collaboration needs --lane: the lease is held after renew returns and only the same lane's cleanup may release it");
+    }
+  }
   const mayActOnCollaboration = (record: LeaseRecord | null | undefined, clock: Date, tenantId: string | null): boolean => {
     const live = !!record && !isExpired(record, clock);
     const ours = live && record!.owner === leaseOwnerId && (tenantId === null || record!.tenantId === tenantId);
@@ -2322,12 +2455,14 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     return { ok, facts };
   };
 
-  if (convergesMutable || verb === "cleanup") {
+  if (convergesMutable || verb === "cleanup" || renewHolds) {
     if (!deps.leaseStore) {
-      if (verb === "preflight") {
-        leaseBlocked =
-          "lease-store: no lease store wired for this run — preflight reconverges an identity a device flow is about to " +
-          "mutate and MUST hold it exclusively (wire the staging fixture-lease route, or pass --lease-dir for a local run)";
+      if (verb === "preflight" || renewHolds) {
+        leaseBlocked = renewHolds
+          ? "lease-store: no lease store wired for this run — renew --lease-resources holds invite.collaboration for the " +
+            "journey that follows and MUST hold it exclusively (wire the staging fixture-lease route, or pass --lease-dir for a local run)"
+          : "lease-store: no lease store wired for this run — preflight reconverges an identity a device flow is about to " +
+            "mutate and MUST hold it exclusively (wire the staging fixture-lease route, or pass --lease-dir for a local run)";
         postcondition("lease.exclusive", false, leaseBlocked);
       } else {
         postcondition(
@@ -4107,8 +4242,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         action = "renewed";
       };
 
+      if (verb === "renew" && renewHolds && leaseBlocked !== null) {
+        // Round four: this renew was asked to hold invite.collaboration and
+        // could not (held elsewhere past the bounded wait, or no store).
+        throw new Error(`blocked: renew could not take the ${COLLABORATION_RESOURCE} lease for lane ${lane} — ${leaseBlocked}`);
+      }
       if (verb === "renew" && deps.leaseStore) {
-        // S8: renew takes no lease of its own, so a shard's rotation could
+        // S8: renew takes no lease of its own unless --lease-resources asks it to hold invite.collaboration, so a shard's rotation could
         // revoke the pending invitation another lane's flow is about to
         // accept. It rotates only while THIS lane (same --lane, same run)
         // holds invite.collaboration — the lease its preflight took for the
@@ -5492,8 +5632,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       shareReasons();
       const mayRearm = mutating && mayWrite("curriculum.version_publishable", CURRICULUM_LEASE_RESOURCE);
       const stale = drafts.filter((d) => d.reason !== null);
+      let documentsAfterRearm: Awaited<ReturnType<typeof curriculum.documents>> | null = null;
       if (stale.length > 0 && mayRearm) {
-        const fresh = await prepareFixtureCurriculumDrafts(curriculum, teacherSession, stale.map((d) => d.title), deps);
+        const { prepared: fresh, documents: polled } = await prepareFixtureCurriculumDrafts(curriculum, teacherSession, stale.map((d) => d.title), deps);
+        documentsAfterRearm = polled;
         for (const d of stale) {
           d.versionId = fresh.get(d.title) ?? null;
           d.rearmed = true;
@@ -5509,12 +5651,15 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       // this run resolved, and never one young enough that another run's lane
       // could still be about to adopt it.
       let pruneDetail = "";
+      let deleteDetail = "";
       if (mayRearm && stale.length > 0) {
+        const keep = new Set(drafts.map((d) => d.versionId).filter((id): id is string => !!id));
+        let teacherVersions: Awaited<ReturnType<typeof curriculum.versions>> | null = null;
         if (!curriculum.archiveVersion) {
           pruneDetail = "older fixture drafts not pruned: the teacher archive route is not wired";
         } else {
-          const keep = new Set(drafts.map((d) => d.versionId).filter((id): id is string => !!id));
-          const candidates = curriculumPruneCandidates(await curriculum.versions(teacherSession), keep, now);
+          teacherVersions = await curriculum.versions(teacherSession);
+          const candidates = curriculumPruneCandidates(teacherVersions, keep, now);
           let archived = 0;
           const failures: string[] = [];
           for (const v of candidates) {
@@ -5529,6 +5674,57 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
             `${archived} older generated fixture draft(s) archived through the teacher archive route` +
             (failures.length > 0 ? `; ${failures.length} could not be archived: ${failures.join(", ")}` : "");
           log(`[curriculum.version_publishable] ${pruneDetail}`);
+        }
+        // DOCUMENT CLEANUP (D13): the archive above leaves every uploaded
+        // document (and its stored file) behind, and the documents list caps at
+        // 100 rows. Delete the controller's own older uploads, per flow and
+        // platform keeping the newest, through the teacher's own delete route
+        // (family-svc refuses a document with a published version or a
+        // referenced draft). Bounded per re-arm; a failed delete is a WARNING
+        // on the result, never a failed arm — the drafts above are armed.
+        if (!curriculum.deleteDocument) {
+          deleteDetail = "older fixture documents not deleted: the teacher document delete route is not wired";
+        } else {
+          try {
+            teacherVersions = await curriculum.versions(teacherSession);
+            // The re-arm's last parse poll already read the documents.
+            const documents = documentsAfterRearm ?? (await curriculum.documents(teacherSession));
+            const candidates = curriculumDocumentDeleteCandidates(documents, teacherVersions, keep, now);
+            const tally = { deleted: 0, gone: 0, kept: 0, retry: 0, failed: 0, filesLeft: 0 };
+            const notes: string[] = [];
+            for (const d of candidates) {
+              let r: CurriculumDocumentDeleteResult;
+              try {
+                r = await curriculum.deleteDocument(teacherSession, d.id);
+              } catch (err) {
+                r = { outcome: "failed", status: 0, code: err instanceof Error ? err.message : String(err) };
+              }
+              tally[r.outcome] += 1;
+              if (r.outcome === "deleted" && r.storedObjectRemoved === false) {
+                tally.filesLeft += 1;
+                log(`[curriculum.version_publishable] document ${d.id} deleted but its stored file was left behind (storedObjectRemoved=false)`);
+              }
+              if (r.outcome === "kept" || r.outcome === "retry" || r.outcome === "failed") {
+                notes.push(`${d.id} ${r.outcome} (HTTP ${r.status}${r.code ? ` ${r.code}` : ""})`);
+              }
+            }
+            deleteDetail =
+              `${tally.deleted} older fixture document(s) deleted through the teacher delete route` +
+              (tally.gone > 0 ? `, ${tally.gone} already gone` : "") +
+              (tally.filesLeft > 0 ? `, ${tally.filesLeft} stored file(s) left behind` : "") +
+              (tally.kept > 0 ? `; ${tally.kept} kept (published or in use)` : "") +
+              (tally.retry > 0 ? `; ${tally.retry} left for the next re-arm` : "") +
+              (tally.failed > 0 ? `; ${tally.failed} failed` : "") +
+              (notes.length > 0 ? `: ${notes.join(", ")}` : "");
+            log(`[curriculum.version_publishable] ${deleteDetail}`);
+            if (tally.failed > 0 || tally.retry > 0 || tally.filesLeft > 0) {
+              postcondition("curriculum-documents.cleaned", "warn", deleteDetail);
+            }
+          } catch (err) {
+            deleteDetail = `older fixture documents not deleted: ${err instanceof Error ? err.message : String(err)}`;
+            log(`[curriculum.version_publishable] ${deleteDetail}`);
+            postcondition("curriculum-documents.cleaned", "warn", deleteDetail);
+          }
         }
       }
       const shared = shareReasons();
@@ -5568,7 +5764,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
                 ? ` — re-armed ${rearmed.map((d) => `${d.slot} ${d.platform}`).join(", ")}` +
                   (rearmed.some((d) => d.previous) ? ": the previous fixture version was no longer a publishable draft" : "")
                 : "") +
-              (pruneDetail ? `; ${pruneDetail}` : ""),
+              (pruneDetail ? `; ${pruneDetail}` : "") +
+              (deleteDetail ? `; ${deleteDetail}` : ""),
           ),
           resolvedIds,
           { publishable: true, draftsPerFlow: 1 },
@@ -5897,6 +6094,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
         ? { status: "not-required", detail: "read-only verification" }
         : verb === "reset"
           ? { status: "reset", detail: "mutated content state re-armed where a reset API exists" }
+          : verb === "renew" && renewHolds
+            ? {
+                status: "pending",
+                detail:
+                  "per-suite tokens re-leased; this lane holds invite.collaboration for the journey that consumes the " +
+                  "invitation — run cleanup with the same --lane when it finishes (an abandoned lease expires on its own)",
+              }
           : verb === "renew"
             ? { status: "renewed", detail: "per-suite tokens re-leased; lease expiry extended" }
             : { status: "complete", detail: "lease released; per-run artifacts removed; durable family accounts preserved" };
@@ -5904,7 +6108,7 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // ── CYCLE the lease (every converging verb except preflight) ──────────────
   // Held only across this run's writes. `preflight` deliberately keeps its
   // lease — the device flow it precedes is the reason it took one.
-  if (leaseManager && verb !== "preflight" && verb !== "cleanup") {
+  if (leaseManager && verb !== "preflight" && verb !== "cleanup" && !renewHolds) {
     diagAlias("leases");
     for (const { resource, outcome, mode } of await leaseManager.releaseAll()) {
       const entry = leaseEntries.find((l) => l.resource === resource && l.mode === mode && l.status === "held");

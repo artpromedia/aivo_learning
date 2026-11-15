@@ -99,6 +99,7 @@ import {
   refreshLearningPathTopicsSchema,
   advanceLearningPathSchema,
 } from "./schemas.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 function requireUrl(name: string, devDefault: string): string {
@@ -581,6 +582,21 @@ function learnerListShell(shell: Record<string, unknown>, lesson: unknown): Reco
   };
 }
 
+/**
+ * Where a lesson run's resolved topic came from, as a log line may carry it:
+ * the topic itself can be the client's topic (text the learner typed).
+ */
+export function resolvedTopicSourceOf(
+  objectiveTopic: string | null,
+  activeUnit: string | null | undefined,
+  clientTopic: string | null,
+): "objective" | "active_unit" | "client" | "default" {
+  if (objectiveTopic != null) return "objective";
+  if (activeUnit != null) return "active_unit";
+  if (clientTopic != null) return "client";
+  return "default";
+}
+
 export function registerSessionRoutes(app: FastifyInstance, db: any) {
   /**
    * Fan-out a lesson-session row to every parent SSE subscriber on the
@@ -793,7 +809,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       subject,
     });
     if (!gradeResolution.ok) {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "curriculum_alignment.grade_unresolvable", learnerId },
         "no grade band resolvable for learner; refusing to generate at an arbitrary grade",
       );
@@ -804,7 +820,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       });
     }
     if (gradeResolution.source !== "alignment") {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "curriculum_alignment.missing", learnerId, source: gradeResolution.source },
         "curriculum_alignment incomplete; using fallback grade resolution",
       );
@@ -821,7 +837,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     });
     const effectiveDeliveryLevel = modelDelivery?.deliveryLevel ?? gradeResolution.deliveryLevel;
     if (modelDelivery) {
-      request.log.info(
+      learningRouteLog.logger.info(
         { event: "mastery_model.delivery", learnerId, subject, deliveryLevel: effectiveDeliveryLevel, trend: modelDelivery.masteryTrend },
         "delivery level sourced from local mastery model",
       );
@@ -848,7 +864,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     // shared brain-svc resolver and persist it as provenance on the run.
     const curriculumContext = await fetchCurriculumContext(learnerId, subject, downstreamCtx);
     const provenance = curriculumProvenanceValues(curriculumContext);
-    request.log.info(
+    learningRouteLog.logger.info(
       {
         event: "curriculum_context.resolved",
         learnerId,
@@ -907,6 +923,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     const teacherAlignmentOff = alignmentPolicy?.teacherAlignment === "off";
     const resolvedTopic =
       objectiveTopic ?? activeUnit ?? clientTopic ?? `Introduction to ${subject}`;
+    // For log lines: resolvedTopic falls back to the client's topic (text the
+    // learner typed), so only where it came from is logged.
+    const resolvedTopicSource = resolvedTopicSourceOf(objectiveTopic, activeUnit, clientTopic);
     const supplementalRun =
       authoritative &&
       body.supplemental === true &&
@@ -937,32 +956,41 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           ? clientTopic!
           : resolvedTopic
         : (clientTopic ?? `Introduction to ${subject}`);
+    // Where the run's topic came from, for log lines. The topic itself can be
+    // text the learner typed or a classwork title, so it is never logged.
+    const lessonTopicSource = externalFocusRun
+      ? "external_focus"
+      : lessonTopic === resolvedTopic
+        ? "resolved_objective"
+        : clientTopic !== null && lessonTopic === clientTopic
+          ? "client"
+          : "default";
     if (externalFocusRun) {
-      request.log.info(
+      learningRouteLog.logger.info(
         {
           event: "curriculum_topic.external_focus_selected",
           learnerId,
           subject,
-          lessonTopic,
+          lessonTopicSource,
           priorityReason: externalFocusEntry!.priorityReason,
           queueEntryId: externalFocusEntry!.id,
         },
         "classroom-sync run: approved external classwork selected as the instructional focus",
       );
     } else if (teacherAlignmentOff) {
-      request.log.info(
+      learningRouteLog.logger.info(
         {
           event: "curriculum_topic.teacher_alignment_off",
           learnerId,
           subject,
-          lessonTopic,
+          lessonTopicSource,
           teacherAlignmentSource: alignmentPolicy!.teacherAlignmentSource,
         },
         "teacherAlignment off: the teacher's objective stays visible but does not steer this run",
       );
     } else if (authoritative && !supplementalRun && clientTopic !== null && clientTopic !== lessonTopic) {
-      request.log.info(
-        { event: "curriculum_topic.client_topic_ignored", learnerId, subject, lessonTopic },
+      learningRouteLog.logger.info(
+        { event: "curriculum_topic.client_topic_ignored", learnerId, subject, lessonTopicSource },
         "curriculum-synced run: client topic ignored in favor of the resolved objective (send supplemental:true to explore off-plan)",
       );
     }
@@ -1152,7 +1180,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // once before failing the session so learners aren't dead-ended by one
       // unlucky sample; a persistent failure still 422s below.
       if (!generated.qualityGatePassed) {
-        app.log.warn(
+        learningRouteLog.logger.warn(
           { sessionId: session.id, subject, qualityScore: generated.qualityScore },
           "lesson content failed quality gate — retrying generation once",
         );
@@ -1175,7 +1203,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         downstreamCtx,
       );
       if (raiResult && !raiResult.allowed) {
-        app.log.warn(
+        learningRouteLog.logger.warn(
           { learnerId, sessionId: session.id, severity: raiResult.severity },
           "responsible-AI flagged generated lesson content",
         );
@@ -1241,14 +1269,14 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             (o) => o.text !== null && o.text === objectiveTopic,
           ));
       if (!groundingValid) {
-        request.log.warn(
+        learningRouteLog.logger.warn(
           {
             event: "curriculum_grounding.validation_failed",
             sessionId: session.id,
             learnerId,
             subject,
-            lessonTopic,
-            resolvedTopic,
+            lessonTopicSource,
+            resolvedTopicSource,
           },
           "generated lesson could not be verified against the resolved objective; dropping objective claim",
         );
@@ -1306,7 +1334,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       });
       if (servingQuarantines.length > 0) {
         const q = servingQuarantines[0];
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "learning.content_quarantined_refused", sessionId: session.id, incidentId: q.incidentId, scopeKind: q.scopeKind },
           "generated content matches an active quarantine; refusing to serve",
         );
@@ -1371,8 +1399,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               servedSurfaceId: r.id,
             }));
           } catch (err) {
-            request.log.warn(
-              { event: "learning.served_surface_persist_failed", sessionId: session.id, err: String(err) },
+            learningRouteLog.logger.warn(
+              { event: "learning.served_surface_persist_failed", sessionId: session.id, err },
               "stage serve pins not persisted — these surfaces mint no scoring receipts",
             );
           }
@@ -1407,8 +1435,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             resetsAt: sessionAccess.resetsAt,
           };
         } catch (err) {
-          request.log.warn(
-            { event: "usage.reserve_failed", learnerId, sessionId: session.id, err: String(err) },
+          learningRouteLog.logger.warn(
+            { event: "usage.reserve_failed", learnerId, sessionId: session.id, err },
             "usage reservation failed (session continues unmetered this once)",
           );
         }
@@ -1470,7 +1498,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       // code tells an honest client exactly what to remove.
       const smuggledMasteryKeys = findClientMasteryKeys(body);
       if (smuggledMasteryKeys.length > 0) {
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "learning.client_mastery_rejected", sessionId, keys: smuggledMasteryKeys },
           "completion body carried client-supplied mastery; refused",
         );
@@ -1489,7 +1517,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
       const isV2Body = isObservationContractBody(body);
       if (!isV2Body) {
         if (process.env.AIVO_LEGACY_COMPLETION_COUNTS === "deny") {
-          request.log.warn(
+          learningRouteLog.logger.warn(
             { event: "learning.legacy_completion_body_denied", sessionId },
             "count-only completion body refused (AIVO_LEGACY_COMPLETION_COUNTS=deny)",
           );
@@ -1499,7 +1527,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             detail: `submit the LessonCompletionObservation contract (contractVersion "${LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION}"); count-only bodies are no longer accepted`,
           });
         }
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "learning.legacy_completion_body", sessionId },
           "count-only completion body (deprecated): XP/quality only, no mastery movement",
         );
@@ -1552,8 +1580,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           priorCompletion,
         });
         if (!verdict.ok) {
-          request.log.warn(
-            { event: "learning.observation_rejected", sessionId, reasonCode: verdict.reasonCode, detail: verdict.detail },
+          learningRouteLog.logger.warn(
+            { event: "learning.observation_rejected", sessionId, reasonCode: verdict.reasonCode },
             "completion observations refused",
           );
           return reply.code(verdict.httpStatus).send({
@@ -1607,8 +1635,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
             expectedLearnerId: session.learnerId,
           });
         } catch (err) {
-          request.log.warn(
-            { event: "usage.complete_failed", sessionId, err: String(err) },
+          learningRouteLog.logger.warn(
+            { event: "usage.complete_failed", sessionId, err },
             "usage-ledger completion failed (sweeper will reconcile)",
           );
         }
@@ -1631,7 +1659,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           ? (await activeQuarantinesFor(db, { contentVersion: servedContentVersion(servedBeats as unknown[]) }))[0] ?? null
           : null;
       if (servingQuarantine && !alreadyCompleted) {
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "learning.completion_content_quarantined", sessionId, incidentId: servingQuarantine.incidentId },
           "completion carries evidence against quarantined content; saved as work, not scored",
         );
@@ -1650,7 +1678,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         ? { evidenceState: offlineStanding.eligible ? ("validated" as const) : ("saved_not_scored" as const), reason: offlineStanding.reason }
         : null;
       if (offlineHold) {
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "learning.completion_offline_grant_ineligible", sessionId, grantId: offlineStanding?.grantId, reason: offlineStanding?.reason },
           "offline completion saved as work, not scored",
         );
@@ -1682,7 +1710,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                 | undefined,
             ));
       if (!masteryEvidence && !alreadyCompleted) {
-        request.log.info(
+        learningRouteLog.logger.info(
           {
             event: "learning.mastery_not_derived",
             sessionId,
@@ -1764,7 +1792,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         let effectiveMasteryUpdates: Record<string, number> | undefined;
         let brainFoldCommandKey: string | null = null;
         if (masteryEvidence) {
-          const fold = await proposeSessionMasteryToBrainState(tx, request.log, {
+          const fold = await proposeSessionMasteryToBrainState(tx, learningRouteLog.logger, {
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             sessionId,
@@ -1954,7 +1982,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // transaction, so a store failure aborts the claim instead of
         // silently dropping the projection.
         if (effectiveMasteryUpdates && Object.keys(effectiveMasteryUpdates).length > 0) {
-          await writeMasteryToWebStore(tx, request.log, {
+          await writeMasteryToWebStore(tx, learningRouteLog.logger, {
             tenantId: session.tenantId,
             learnerId: session.learnerId,
             updates: effectiveMasteryUpdates,
@@ -2004,7 +2032,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // P1 (learner progress pipeline): streak + daily-activity milestone +
         // badge awards — committed with the claim, so a retry after an abort
         // lands them exactly once instead of never.
-        await recordLessonEngagement(tx, request.log, {
+        await recordLessonEngagement(tx, learningRouteLog.logger, {
           learnerId: session.learnerId,
           subject: session.subject,
           sessionId: session.id,
@@ -2128,7 +2156,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         hasInternalServiceToken() &&
         matchesInternalServiceToken(serviceToken);
       if (!isService) {
-        request.log.warn(
+        learningRouteLog.logger.warn(
           { event: "learning.client_mastery_rejected", route: "gradebook/update", learnerId, skill },
           "gradebook mastery write from a non-service caller refused",
         );
@@ -2284,8 +2312,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           servedSurfaceId: r.id,
         }));
       } catch (err) {
-        request.log.warn(
-          { event: "learning.served_surface_read_failed", sessionId: row.id, err: String(err) },
+        learningRouteLog.logger.warn(
+          { event: "learning.served_surface_read_failed", sessionId: row.id, err },
           "serve pins unreadable — session returned without servedSurfaces",
         );
       }
@@ -2697,8 +2725,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           };
         }
       } catch (err) {
-        request.log.warn(
-          { event: "usage.heartbeat_failed", sessionId: body.sessionId, err: String(err) },
+        learningRouteLog.logger.warn(
+          { event: "usage.heartbeat_failed", sessionId: body.sessionId, err },
           "usage heartbeat failed (non-blocking)",
         );
       }

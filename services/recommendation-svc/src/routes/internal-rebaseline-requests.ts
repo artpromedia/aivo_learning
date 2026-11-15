@@ -24,6 +24,7 @@ import { requireServiceFrom } from "./require-service-token.js";
 import { notifyCareTeamOfPending } from "../services/recommendation-notifier.js";
 import { dedupKeyFor, defaultRequiredRecipients, type ProfileRecommendation } from "../services/types.js";
 import { DrizzleRecommendationStore } from "../services/drizzle-recommendation-store.js";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -101,8 +102,8 @@ export function registerInternalRebaselineRoutes(app: FastifyInstance, db: any):
         updatedAt: now,
       };
       await store.create(rec);
-      await notifyCareTeamOfPending(db, req.log, { learnerId, recommendations: [rec] });
-      req.log?.info?.({ event: "recommendation.rebaseline_requested", learnerId, transitionId }, "framework-change rebaseline request created");
+      await notifyCareTeamOfPending(db, recommendationRouteLog.logger, { learnerId, recommendations: [rec] });
+      recommendationRouteLog.logger.info({ event: "recommendation.rebaseline_requested", learnerId, transitionId }, "framework-change rebaseline request created");
       return reply.code(201).send({ recommendationId: rec.id, replayed: false });
     },
   );

@@ -69,6 +69,7 @@ import {
   type Read,
   type SubjectOversightFacts,
 } from "../services/adult-oversight.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 const RECAP_SESSIONS = 5;
@@ -210,16 +211,16 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
     const gate = await scopeFor(request, reply, learnerId);
     if (!gate) return;
     const now = new Date();
-    const shared = await sharedFacts(gate.scope, request.log);
+    const shared = await sharedFacts(gate.scope, learningRouteLog.logger);
     const cards = [];
     let failedSubjects = 0;
     for (let i = 0; i < ALL_TUTOR_KEYS.length; i += 4) {
       const batch = await Promise.all(
         ALL_TUTOR_KEYS.slice(i, i + 4).map(async (key) => {
           try {
-            return subjectCardOf(projectSubjectOversight(await subjectFacts(gate.scope, gate.audience, key, now, shared, request.log)));
+            return subjectCardOf(projectSubjectOversight(await subjectFacts(gate.scope, gate.audience, key, now, shared, learningRouteLog.logger)));
           } catch (err) {
-            request.log.warn({ event: "adult_oversight.subject_failed", tutorSlug: key, err: String(err) }, "oversight subject projection failed");
+            learningRouteLog.logger.warn({ event: "adult_oversight.subject_failed", tutorSlug: key, err }, "oversight subject projection failed");
             failedSubjects += 1;
             return null;
           }
@@ -227,7 +228,7 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
       );
       cards.push(...batch.filter((c): c is NonNullable<typeof c> => c !== null));
     }
-    const corrections = await attempt(() => loadCorrections(db, { tenantId: gate.scope.tenantId, learnerId }), request.log, "corrections");
+    const corrections = await attempt(() => loadCorrections(db, { tenantId: gate.scope.tenantId, learnerId }), learningRouteLog.logger, "corrections");
     const body: LearnerOversight = {
       version: "adult-oversight/1",
       learnerId,
@@ -256,8 +257,8 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
     const gate = await scopeFor(request, reply, learnerId);
     if (!gate) return;
     const now = new Date();
-    const shared = await sharedFacts(gate.scope, request.log);
-    const oversight = projectSubjectOversight(await subjectFacts(gate.scope, gate.audience, tutorSlug, now, shared, request.log));
+    const shared = await sharedFacts(gate.scope, learningRouteLog.logger);
+    const oversight = projectSubjectOversight(await subjectFacts(gate.scope, gate.audience, tutorSlug, now, shared, learningRouteLog.logger));
     await emitLessonAudit({
       db, request, eventType: "OVERSIGHT_SUBJECT_READ", tenantId: gate.scope.tenantId, learnerId,
       resourceType: "learner_oversight", resourceId: learnerId,
@@ -284,8 +285,8 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
     // The requesting adult, recorded on the audit event (never on the case body).
     const caller = gate.scope.caller;
     const now = new Date();
-    const shared = await sharedFacts(gate.scope, request.log);
-    const facts = await subjectFacts(gate.scope, gate.audience, tutorSlug, now, shared, request.log);
+    const shared = await sharedFacts(gate.scope, learningRouteLog.logger);
+    const facts = await subjectFacts(gate.scope, gate.audience, tutorSlug, now, shared, learningRouteLog.logger);
     const { gaps, partial } = deriveGaps(facts);
     const gap = gaps.find((g) => g.id === gapId);
     if (!gap) {
@@ -337,7 +338,7 @@ export function registerAdultOversightRoutes(app: FastifyInstance, db: any): voi
     const tutors = tutorsForClassSubject(scope.classroom.subject);
     const perLearner = new Map<string, Read<Array<{ kind: OversightGapKind | "evidence_stale"; tutorSlug: string; since: string | null }>>>();
     for (const r of roster) {
-      perLearner.set(r.learnerId, await attempt(() => learnerExceptions(db, { tenantId: scope.classroom.tenantId, learnerId: r.learnerId, tutors, now }), request.log, "class_exceptions"));
+      perLearner.set(r.learnerId, await attempt(() => learnerExceptions(db, { tenantId: scope.classroom.tenantId, learnerId: r.learnerId, tutors, now }), learningRouteLog.logger, "class_exceptions"));
     }
     await emitLessonAudit({
       db, request, eventType: "OVERSIGHT_CLASS_EXCEPTIONS_READ", tenantId: scope.classroom.tenantId, learnerId: "",

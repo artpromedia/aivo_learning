@@ -39,6 +39,7 @@ import {
   type SupportCaseRecord,
 } from "../services/support-cases/types.js";
 import { requireServiceFrom, requireServiceToken } from "./require-service-token.js";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SIGNAL_SERVICES = ["learning-svc", "recommendation-svc", "family-svc"] as const;
@@ -360,7 +361,7 @@ export function registerSupportCaseRoutes(app: FastifyInstance, deps: SupportCas
   app.post("/api/support-cases/internal/sweep", { preHandler: requireServiceToken }, async (req, reply) => {
     const b = (req.body ?? {}) as { now?: unknown };
     const now = typeof b.now === "string" && !Number.isNaN(new Date(b.now).getTime()) ? new Date(b.now) : clock();
-    const result = await runSupportCaseSweepWithService(service, now, req.log as never);
+    const result = await runSupportCaseSweepWithService(service, now, recommendationRouteLog.logger as never);
     return reply.send(envelope(result, now));
   });
 

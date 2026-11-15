@@ -490,7 +490,7 @@ jobs:
         run: |
           set -euo pipefail
           for i in $(seq 1 30); do
-            docker exec cert-postgres pg_isready -U certify -d certify >/dev/null 2>&1 && break
+            docker exec cert-postgres pg_isready -h 127.0.0.1 -U certify -d certify >/dev/null 2>&1 && break
             [ "$i" -lt 30 ] || { echo "::error::cert-postgres never became ready"; exit 1; }
             sleep 2
           done

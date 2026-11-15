@@ -9,6 +9,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { commsRouteLog } from "./route-log.js";
 
 export type CommsAuditEventType =
   | "NOTIFICATION_QUEUED"
@@ -82,11 +83,11 @@ export async function emitCommsAudit(input: EmitCommsAuditInput): Promise<boolea
     });
     return true;
   } catch (err) {
-    input.request.log.warn(
+    commsRouteLog.logger.warn(
       {
         eventType: input.eventType,
         resourceId: input.resourceId,
-        err: (err as Error).message,
+        err,
       },
       "comms-svc audit append failed",
     );

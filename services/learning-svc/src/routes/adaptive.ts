@@ -89,6 +89,7 @@ import { lookupGoverningProfile } from "../services/governing-profile-lookup.js"
 import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
 import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -501,7 +502,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     // processing) — neither resolves a plan.
     const profileLookup = await lookupGoverningProfile(db, { tenantId: access.tenantId, learnerId });
     if (profileLookup.status === "temporarily_unavailable") {
-      request.log.warn(
+      learningRouteLog.logger.warn(
         { event: "access_plan.profile_temporarily_unavailable", learnerId, tutorSlug, err: profileLookup.error },
         "governing profile read failed after retry; access plan not resolved",
       );
@@ -525,7 +526,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       lookup: profileLookup,
       tutorSlug,
       brainAccommodations,
-      prefs: await readLearnerAccessibilityPrefs(db, learnerId, request.log),
+      prefs: await readLearnerAccessibilityPrefs(db, learnerId, learningRouteLog.logger),
     });
 
     const [profileRow] = await db
@@ -713,7 +714,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         anyForLearner = false;
       }
     } catch (err) {
-      request.log?.warn?.({ err: (err as Error)?.message, learnerId }, "mastery evidence read failed");
+      learningRouteLog.logger.warn({ err, learnerId }, "mastery evidence read failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
     const page = rows.slice(0, query.limit);
@@ -868,7 +869,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
         learnerGradeLevel: await learnerGradeLevelOf(learnerId),
       });
     } catch (err) {
-      request.log?.warn?.({ err: (err as Error)?.message, learnerId, tutorSlug }, "domain skills read failed");
+      learningRouteLog.logger.warn({ err, learnerId, tutorSlug }, "domain skills read failed");
       return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
     }
     const tiles = skillTiles({ ...inputs, catalogue });

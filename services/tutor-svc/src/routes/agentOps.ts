@@ -99,6 +99,7 @@ import {
 import { decidePlatformCapability } from "@aivo/security";
 import { tutorOpsStepUpRefused } from "../lib/step-up.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 /** Metrics window. 7 days matches the program's weekly readiness review. */
 const TRACE_WINDOW_DAYS = 7;
@@ -572,8 +573,8 @@ async function emitOpsAudit(
       userAgent: request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    request.log?.warn?.(
-      { eventType, tutorKey, err: (err as Error).message },
+    tutorRouteLog.logger.warn(
+      { eventType, tutorKey, err },
       "tutor-svc agent-ops audit append failed",
     );
   }
@@ -733,7 +734,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
     } catch (err) {
       // The matrix without control rows would silently show every switch as
       // off — for an ops surface that is a lie, so fail loudly instead.
-      request.log?.warn?.({ err: String(err) }, "agent-ops controls read failed");
+      tutorRouteLog.logger.warn({ err }, "agent-ops controls read failed");
       return reply.code(503).send({ error: "tutor_agent_controls unavailable — matrix withheld" });
     }
     const controls = new Map(controlRows.map((r) => [r.tutorKey, r]));
@@ -742,7 +743,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
     try {
       metricsByTutor = foldTraceAggregates(await loadTraceAggregates(db));
     } catch (err) {
-      request.log?.warn?.({ err: String(err) }, "agent-ops trace aggregation failed");
+      tutorRouteLog.logger.warn({ err }, "agent-ops trace aggregation failed");
       return reply.code(503).send({ error: "decision-trace metrics unavailable — matrix withheld" });
     }
 
@@ -767,7 +768,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         ]),
       );
     } catch (err) {
-      request.log?.warn?.({ err: String(err) }, "agent-ops lifecycle read failed");
+      tutorRouteLog.logger.warn({ err }, "agent-ops lifecycle read failed");
       return reply
         .code(503)
         .send({ error: "tutor_agent_lifecycle unavailable — matrix withheld" });
@@ -1753,7 +1754,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
           sourceAsOf: newest,
         };
       } catch (err) {
-        request.log?.error?.({ tutorKey, err: (err as Error).message }, "tutor outcome aggregates unavailable");
+        tutorRouteLog.logger.error({ tutorKey, err }, "tutor outcome aggregates unavailable");
         return reply.code(503).send(OPS_UNAVAILABLE);
       }
     },
@@ -1840,7 +1841,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
           readAt: new Date().toISOString(),
         };
       } catch (err) {
-        request.log?.error?.({ tutorKey, err: (err as Error).message }, "tutor ops audit history unavailable");
+        tutorRouteLog.logger.error({ tutorKey, err }, "tutor ops audit history unavailable");
         return reply.code(503).send(OPS_UNAVAILABLE);
       }
     },

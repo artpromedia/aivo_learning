@@ -3,6 +3,7 @@ import { chmodSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
+import { test as playwrightTest } from "@playwright/test";
 import { fixtureManifest } from "./fixture-manifest.ts";
 
 export type InvitationKind = "identity" | "collaboration";
@@ -124,7 +125,12 @@ const CONTROLLER_LOG_TAIL_CHARS = 16_000;
  * when the worker exits and when the bound elapses (SIGTERM first: the
  * controller releases what it holds on that signal; SIGKILL after the grace).
  */
-async function runController(args: string[], env: NodeJS.ProcessEnv, tokens: readonly string[] = []): Promise<string> {
+async function runController(
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  tokens: readonly string[] = [],
+  timeoutMs: number = CONTROLLER_TIMEOUT_MS,
+): Promise<string> {
   const verb = args[0] ?? "controller";
   const startedAt = Date.now();
   return new Promise<string>((resolve, reject) => {
@@ -139,11 +145,11 @@ async function runController(args: string[], env: NodeJS.ProcessEnv, tokens: rea
       child.kill("SIGTERM");
     };
     process.once("exit", killOnWorkerExit);
-    const hardStop = setTimeout(() => child.kill("SIGKILL"), CONTROLLER_TIMEOUT_MS + CONTROLLER_KILL_GRACE_MS);
+    const hardStop = setTimeout(() => child.kill("SIGKILL"), timeoutMs + CONTROLLER_KILL_GRACE_MS);
     const softStop = setTimeout(() => {
       timedOut = true;
       child.kill("SIGTERM");
-    }, CONTROLLER_TIMEOUT_MS);
+    }, timeoutMs);
     const settle = () => {
       clearTimeout(softStop);
       clearTimeout(hardStop);
@@ -166,7 +172,7 @@ async function runController(args: string[], env: NodeJS.ProcessEnv, tokens: rea
       if (timedOut) {
         return reject(
           new Error(
-            `fixture controller ${verb} did not finish within ${CONTROLLER_TIMEOUT_MS / 1000}s (stopped after ${elapsed}s` +
+            `fixture controller ${verb} did not finish within ${timeoutMs / 1000}s (stopped after ${elapsed}s` +
               `${signal ? ` by ${signal}` : `, exit ${String(code)}`}) — the staging fixture routes or rate-limit budget are not keeping up; ` +
               `controller output follows:\n${log}`,
           ),
@@ -178,16 +184,95 @@ async function runController(args: string[], env: NodeJS.ProcessEnv, tokens: rea
 }
 
 /**
- * The lease scope a web invitation cleanup reconciles. The web lease never
- * ACQUIRES a mutable lease (rotation is lane-exclusive by scheduling — see
- * scripts/ops/staging-fixture-controller.md, invite.collaboration_existing_account),
- * so the release pass is idempotent whatever its scope; left unscoped it
- * reconciled every resource in required-state.yaml — twelve unauthenticated
- * fixture-lease reads per test teardown, all drawn from the one web-pod bucket
- * family-svc counts unauthenticated requests against (120/min). Scoped to the
- * invitations domain the mobile invitations shard holds, it is one read.
+ * The lease a web COLLABORATION invitation holds. A mobile invitations shard
+ * holds `invite.collaboration` exclusively across its device flow (its
+ * preflight takes it), and a run that rotates the invitation while another
+ * owner holds it would revoke the invitation that flow is about to accept.
+ * The web lease used to take no lease at all, so a web run that overlapped a
+ * shard was REFUSED (`blocked: renew without a lane …`). It now takes the
+ * lease the same way, under its own lane: `renew --lane <web lane>
+ * --lease-resources invite.collaboration --lease-wait-seconds N` WAITS (bounded)
+ * for a holder to finish, rotates, and keeps the lease after it returns; the
+ * journey accepts the invitation under it; `cleanup` with the same lane
+ * revokes what is left and releases it. Cleanup stays scoped to this one
+ * resource (one lease read, not twelve: every read draws on the web pod's
+ * unauthenticated family-svc bucket, 120/min).
+ *
+ * The identity invitation goes to a fresh derived address each time, so no
+ * other lane can consume it; it takes no lease, and its cleanup's release pass
+ * over this scope is an idempotent no-op.
  */
 export const WEB_INVITATION_LEASE_SCOPE = "invite.collaboration";
+
+/** Default bounded wait for a live holder of the collaboration lease. */
+export const DEFAULT_INVITATION_LEASE_WAIT_SECONDS = 180;
+/** Upper bound an override may ask for (a mobile shard can hold the lease far longer; past this, fail and say so). */
+export const MAX_INVITATION_LEASE_WAIT_SECONDS = 900;
+
+/**
+ * Seconds a collaboration renew waits for the lease (E2E_INVITATION_LEASE_WAIT_SECONDS,
+ * default 180). A value that is not a whole number in [0, 900] fails the lease
+ * with that reason instead of being guessed at.
+ */
+export function invitationLeaseWaitSeconds(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.E2E_INVITATION_LEASE_WAIT_SECONDS;
+  if (raw === undefined || raw.trim() === "") return DEFAULT_INVITATION_LEASE_WAIT_SECONDS;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0 || n > MAX_INVITATION_LEASE_WAIT_SECONDS) {
+    throw new Error(
+      `E2E_INVITATION_LEASE_WAIT_SECONDS=${raw} is not a whole number of seconds between 0 and ${MAX_INVITATION_LEASE_WAIT_SECONDS}`,
+    );
+  }
+  return n;
+}
+
+/**
+ * The controller lane a web collaboration lease holds `invite.collaboration`
+ * under: one per namespace (run, consumer, attempt), hashed so two long test
+ * titles can never collapse onto the same lane, and stable so the renew and
+ * the cleanup (two processes) are recognised as the same owner.
+ */
+export function invitationLane(namespace: string): string {
+  return `web-inv-${createHash("sha256").update(namespace, "utf8").digest("hex").slice(0, 16)}`;
+}
+
+/** The controller arguments for one web invitation verb. */
+export function invitationControllerArgs(
+  verb: "renew" | "cleanup",
+  kind: InvitationKind,
+  opts: { base: string; namespace: string; secretFile?: string; manifestFile?: string; leaseWaitSeconds?: number },
+): string[] {
+  const args = [verb, "--base", opts.base, "--only", aliasFor(kind), "--platform", "web", "--namespace", opts.namespace];
+  if (kind === "collaboration") args.push("--lane", invitationLane(opts.namespace));
+  if (verb === "renew") {
+    if (kind === "collaboration") {
+      args.push("--lease-resources", WEB_INVITATION_LEASE_SCOPE, "--lease-wait-seconds", String(opts.leaseWaitSeconds ?? 0));
+    }
+    if (opts.secretFile) args.push("--secrets-out", opts.secretFile);
+    if (opts.manifestFile) args.push("--manifest-out", opts.manifestFile);
+  } else {
+    args.push("--lease-resources", WEB_INVITATION_LEASE_SCOPE);
+  }
+  return args;
+}
+
+/** Give the running Playwright test the lease wait on top of its budget (no-op outside a test). */
+function extendCurrentTestTimeout(ms: number): void {
+  if (ms <= 0) return;
+  try {
+    const info = playwrightTest.info();
+    if (info.timeout > 0) info.setTimeout(info.timeout + ms);
+  } catch {
+    // Not inside a Playwright test (unit tests, scripts): nothing to extend.
+  }
+}
+
+export type InvitationControllerRunner = (
+  args: string[],
+  env: NodeJS.ProcessEnv,
+  tokens?: readonly string[],
+  timeoutMs?: number,
+) => Promise<string>;
 
 export interface LeaseInvitationOptions {
   consumer: string;
@@ -200,7 +285,9 @@ export interface LeaseInvitationOptions {
 export async function leaseInvitation(
   kind: InvitationKind,
   opts: LeaseInvitationOptions,
+  deps: { run?: InvitationControllerRunner } = {},
 ): Promise<LeasedInvitation> {
+  const run = deps.run ?? runController;
   if (!process.env.JOURNEY_FIXTURE_MANIFEST) {
     throw new Error("JOURNEY_FIXTURE_MANIFEST is required to lease an invitation");
   }
@@ -219,51 +306,88 @@ export async function leaseInvitation(
   const report = async (name: string, body: string) => {
     if (body.trim()) await opts.diagnostics?.(name, body);
   };
-  let token: string;
-  try {
-    let renewLog = "";
+  const holdsLease = kind === "collaboration";
+  const leaseWaitSeconds = holdsLease ? invitationLeaseWaitSeconds() : 0;
+  let released = false;
+  // release() and revoke() are the same controller verb: cleanup revokes the
+  // pending per-run invitation, releases the grant its acceptance produced
+  // and, for a collaboration lease, gives invite.collaboration back.
+  let token = "";
+  const cleanup = async () => {
+    if (released) return;
+    released = true;
+    let log = "";
     try {
-      renewLog = await runController(
-        [
-          "renew",
-          "--base",
-          base,
-          "--only",
-          alias,
-          "--platform",
-          "web",
-          "--namespace",
-          namespace,
-          "--secrets-out",
-          secretFile,
-          "--manifest-out",
-          manifestFile,
-        ],
-        controllerEnv,
-      );
+      log = await run(invitationControllerArgs("cleanup", kind, { base, namespace }), controllerEnv, token ? [token] : []);
     } catch (err) {
-      await report(`fixture-controller-renew-${kind}`, err instanceof Error ? err.message : String(err));
+      await report(`fixture-controller-cleanup-${kind}`, err instanceof Error ? err.message : String(err));
       throw err;
     }
-    await report(`fixture-controller-renew-${kind}`, renewLog);
-    chmodSync(secretFile, 0o600);
-    token = readSecretFile(secretFile, envName);
-  } finally {
-    try {
-      unlinkSync(secretFile);
-    } catch {
-      // The controller may fail before creating the file.
+    await report(`fixture-controller-cleanup-${kind}`, log);
+  };
+  /**
+   * A collaboration renew may have taken invite.collaboration before it
+   * failed (a rotation error, a bad secrets file, an expiry too close): the
+   * lease would otherwise stand until its TTL and refuse every mobile
+   * invitations shard. Release it on every failed setup, then report the
+   * setup's own error.
+   */
+  const releaseAfterFailedSetup = async (err: unknown): Promise<never> => {
+    if (holdsLease) {
+      try {
+        await cleanup();
+      } catch {
+        // Reported as a diagnostic by cleanup(); the setup error is the one to surface.
+      }
     }
-  }
+    throw err;
+  };
+  // The bounded lease wait is extra time this test may spend before its journey.
+  extendCurrentTestTimeout(leaseWaitSeconds * 1000);
   let leasedManifest: { lease?: { expiresAt?: string }; entries?: Array<{ alias: string; resolvedIds?: Record<string, string> }> } = {};
   try {
-    leasedManifest = JSON.parse(readFileSync(manifestFile, "utf8")) as typeof leasedManifest;
-  } finally {
     try {
-      unlinkSync(manifestFile);
-    } catch {
-      // The controller may fail before creating the file.
+      let renewLog = "";
+      try {
+        renewLog = await run(
+          invitationControllerArgs("renew", kind, { base, namespace, secretFile, manifestFile, leaseWaitSeconds }),
+          controllerEnv,
+          [],
+          CONTROLLER_TIMEOUT_MS + leaseWaitSeconds * 1000,
+        );
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        await report(`fixture-controller-renew-${kind}`, message);
+        if (holdsLease && /invite\.collaboration/.test(message) && /lease-held|could not take/.test(message)) {
+          throw new Error(
+            `the web collaboration invitation waited ${leaseWaitSeconds}s for the ${WEB_INVITATION_LEASE_SCOPE} lease and another lane ` +
+              `(a mobile invitations shard or another web worker) still holds it — raise E2E_INVITATION_LEASE_WAIT_SECONDS ` +
+              `(max ${MAX_INVITATION_LEASE_WAIT_SECONDS}) or schedule the runs apart; controller output follows:\n${message}`,
+          );
+        }
+        throw err;
+      }
+      await report(`fixture-controller-renew-${kind}`, renewLog);
+      chmodSync(secretFile, 0o600);
+      token = readSecretFile(secretFile, envName);
+    } finally {
+      try {
+        unlinkSync(secretFile);
+      } catch {
+        // The controller may fail before creating the file.
+      }
     }
+    try {
+      leasedManifest = JSON.parse(readFileSync(manifestFile, "utf8")) as typeof leasedManifest;
+    } finally {
+      try {
+        unlinkSync(manifestFile);
+      } catch {
+        // The controller may fail before creating the file.
+      }
+    }
+  } catch (err) {
+    return releaseAfterFailedSetup(err);
   }
   const entry = manifest.entries.find((candidate) => candidate.alias === alias);
   const leasedEntry = leasedManifest.entries?.find((candidate) => candidate.alias === alias);
@@ -280,39 +404,12 @@ export async function leaseInvitation(
             : `${parent.slice(0, at)}+e2e-collab@${parent.slice(at + 1)}`;
         })()));
   const expiresAt = leasedManifest.lease?.expiresAt ?? String(entry?.expectedState?.expiresAt ?? "");
-  validateInvitationExpiry(expiresAt);
+  try {
+    validateInvitationExpiry(expiresAt);
+  } catch (err) {
+    return releaseAfterFailedSetup(err);
+  }
   const fingerprint = tokenFingerprint(token);
-  let released = false;
-  // release() and revoke() are the same controller verb: cleanup revokes the
-  // pending per-run invitation and releases the grant its acceptance produced.
-  const cleanup = async () => {
-    if (released) return;
-    released = true;
-    let log = "";
-    try {
-      log = await runController(
-        [
-          "cleanup",
-          "--base",
-          base,
-          "--only",
-          alias,
-          "--platform",
-          "web",
-          "--namespace",
-          namespace,
-          "--lease-resources",
-          WEB_INVITATION_LEASE_SCOPE,
-        ],
-        controllerEnv,
-        [token],
-      );
-    } catch (err) {
-      await report(`fixture-controller-cleanup-${kind}`, err instanceof Error ? err.message : String(err));
-      throw err;
-    }
-    await report(`fixture-controller-cleanup-${kind}`, log);
-  };
   const lease: LeasedInvitation = {
     token: () => token,
     fingerprint,

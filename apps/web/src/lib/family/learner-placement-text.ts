@@ -17,8 +17,19 @@
  * the same thing about the same learner.
  */
 import type { Learner } from "@/lib/contracts/types";
+import {
+  gradeLabelText,
+  profileGradeLabel,
+  type ProfileGradeLabel,
+} from "@/components/parent/learning-profile/grade-label";
 
-export type PlacementSubject = Pick<Learner, "age" | "gradeBand" | "placementUnavailable">;
+/**
+ * `gradeLevel` is the saved grade ("Grade 5", "K", "PreK") where the read
+ * carries it; only the learner profile header reads it (`savedGrade`).
+ */
+export type PlacementSubject = Pick<Learner, "age" | "gradeBand" | "placementUnavailable"> & {
+  gradeLevel?: string | null;
+};
 
 /** A translator bound to `mobile.components.learnerMeta` (useTranslations or getTranslations). */
 export type LearnerMetaTranslator = (key: string, values?: Record<string, string | number>) => string;
@@ -31,17 +42,42 @@ export function knownAge(learner: PlacementSubject): number | null {
 export function knownGradeBand(learner: PlacementSubject): string | null {
   if (learner.placementUnavailable) return null;
   const band = typeof learner.gradeBand === "string" ? learner.gradeBand.trim() : "";
-  return band ? band : null;
+  // A no-grade sentinel ("unspecified") is not a grade either.
+  return band && profileGradeLabel(band) ? band : null;
 }
 
 /**
- * The grade band without a leading "Grade"/"Grades" label, for a sentence
- * whose own label supplies it ("Grade {grade}"). The family-svc detail read
- * answers `gradeBand: "Grade 4"`, which such a sentence printed as
- * "Grade Grade 4". A band that is nothing but the label is kept as it is.
+ * The learner's grade as a label of the shared grade vocabulary
+ * (learning-profile/grade-label.ts, the native formatGradeBand's rules),
+ * so a stored band such as "3-5" is worded in the reader's locale
+ * ("Grades 3–5", "Klasse 3–5") instead of printed as a code. Null when no
+ * grade is known.
+ *
+ * `savedGrade: true` (the learner profile header): the saved grade
+ * (`gradeLevel`) when the read carries a readable one, else the band. A save
+ * that moves the grade inside one band (4 to 5) then shows on the header.
  */
-export function gradeWithoutLabel(band: string): string {
-  return band.replace(/^(grades?\s+)+/i, "") || band;
+export function learnerGradeLabel(
+  learner: PlacementSubject,
+  opts: { savedGrade?: boolean } = {},
+): ProfileGradeLabel | null {
+  if (learner.placementUnavailable) return null;
+  if (opts.savedGrade && typeof learner.gradeLevel === "string") {
+    const saved = profileGradeLabel(learner.gradeLevel);
+    if (saved) return saved;
+  }
+  const band = knownGradeBand(learner);
+  return band ? profileGradeLabel(band) : null;
+}
+
+/** The worded grade (see learnerGradeLabel); null when no grade is known. */
+export function learnerGradeText(
+  tMeta: LearnerMetaTranslator,
+  learner: PlacementSubject,
+  opts: { savedGrade?: boolean } = {},
+): string | null {
+  const label = learnerGradeLabel(learner, opts);
+  return label ? gradeLabelText(tMeta, label) : null;
 }
 
 /**
@@ -52,13 +88,17 @@ export function gradeWithoutLabel(band: string): string {
  *   - no age: "Age not provided", followed by the grade when there is one;
  *   - an age but no grade: the age alone.
  */
-export function unknownPlacementText(tMeta: LearnerMetaTranslator, learner: PlacementSubject): string | null {
+export function unknownPlacementText(
+  tMeta: LearnerMetaTranslator,
+  learner: PlacementSubject,
+  opts: { savedGrade?: boolean } = {},
+): string | null {
   if (learner.placementUnavailable) return tMeta("placementUnavailable");
   const age = knownAge(learner);
-  const grade = knownGradeBand(learner);
+  const grade = learnerGradeText(tMeta, learner, opts);
   if (age !== null && grade !== null) return null;
   const parts = [age !== null ? tMeta("age", { age }) : tMeta("ageUnknown")];
-  // The label supplies "Grade": a band that already carries it is not prefixed twice.
-  if (grade !== null) parts.push(tMeta("grade.single", { grade: gradeWithoutLabel(grade) }));
+  // Worded through the grade vocabulary, which carries its own label once.
+  if (grade !== null) parts.push(grade);
   return parts.join(" · ");
 }

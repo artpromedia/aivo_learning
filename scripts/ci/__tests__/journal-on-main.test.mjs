@@ -61,6 +61,14 @@ const listing = (tags, overrides = {}) =>
 const MAIN_FILES = listing(["0000_init", "0001_users"]);
 const EDITED = { "0001_users": "CREATE TABLE users (id bigint);\n" };
 const filesOf = (doc) => new Map(doc.map((f) => [f.name, f.sha]));
+// The same files as the git trees API lists them (what the guard reads).
+const treeOf = (doc, truncated = false) => ({
+  sha: "1".repeat(40),
+  url: "https://api.github.com/repos/owner/repo/git/trees/1",
+  tree: doc.map((f) => ({ path: f.name, mode: f.type === "dir" ? "040000" : "100644", type: f.type === "dir" ? "tree" : "blob", sha: f.sha })),
+  truncated,
+});
+const MAIN_TREE = treeOf(MAIN_FILES);
 
 test("entries main lacks: absent tags and same-tag entries that differ, nothing for a ref at or behind main", () => {
   assert.deepEqual(entriesMainLacks(MAIN, MAIN), []);
@@ -99,6 +107,19 @@ test("main's listing must be a readable, untruncated directory listing", () => {
   assert.throws(() => parseListing(JSON.stringify(full), "x"), /may be truncated/);
 });
 
+test("main's git trees listing: blobs by path, and a truncated or unmarked listing proves nothing", () => {
+  const files = parseListing(JSON.stringify(MAIN_TREE), "x");
+  assert.equal(files.get("0000_init.sql"), MAIN_FILES[0].sha);
+  assert.equal(files.has("meta"), false, "a subtree is not a migration file");
+  assert.throws(() => parseListing(JSON.stringify(treeOf(MAIN_FILES, true)), "x"), /git trees API truncated the listing/);
+  assert.throws(() => parseListing(JSON.stringify({ ...MAIN_TREE, truncated: undefined }), "x"), /does not say whether it is complete/);
+  assert.throws(() => parseListing(JSON.stringify({ ...MAIN_TREE, tree: [] }), "x"), /non-empty tree listing/);
+  assert.throws(() => parseListing(JSON.stringify({ ...MAIN_TREE, tree: [{ path: "a.sql" }] }), "x"), /no path\/type\/sha/);
+  // Past the contents API's 1,000: the trees API listing still judges.
+  const many = Array.from({ length: CONTENTS_LISTING_LIMIT + 500 }, (_, i) => ({ name: `${i}.sql`, sha: "0".repeat(40), type: "file" }));
+  assert.equal(parseListing(JSON.stringify(treeOf(many)), "x").size, CONTENTS_LISTING_LIMIT + 500);
+});
+
 test("the CLI exits 0 / 1 / 2 and never judges an unreadable journal or listing", () => {
   const m = write(MAIN);
   const files = write(MAIN_FILES);
@@ -112,6 +133,9 @@ test("the CLI exits 0 / 1 / 2 and never judges an unreadable journal or listing"
   assert.equal(cli(write(AHEAD), write({ entries: [] })), 2, "an empty main journal proves nothing");
   assert.equal(cli(write(AHEAD), path.join(tmp, "missing.json")), 2);
   assert.equal(cli(write(MAIN), m, write("<html>")), 2, "an unreadable listing proves nothing");
+  assert.equal(cli(write(MAIN), m, write(MAIN_TREE)), 0, "the trees API listing judges like the contents listing");
+  assert.equal(cli(write(MAIN), m, write(MAIN_TREE), sqlDir(EDITED)), 1);
+  assert.equal(cli(write(MAIN), m, write(treeOf(MAIN_FILES, true))), 2, "a truncated tree proves nothing");
   assert.equal(main(["--journal", write(MAIN), "--main-journal", m], quiet), 2, "the listing is required");
   assert.equal(main(["--journal", write(AHEAD)], quiet), 2);
   assert.throws(() => parseJournal(JSON.stringify({ entries: [{ idx: 0 }] }), "x"), /entry 0 has no tag/);
@@ -155,21 +179,32 @@ test("reusable-db-migrate: the guard runs for exactly the journal-writing action
   assert.equal(GUARD.env.JOURNAL, "packages/db/drizzle/meta/_journal.json");
   assert.equal(GUARD.env.MIGRATIONS_DIR, "packages/db/drizzle");
   assert.match(GUARD.run, /--main-files "\$\{main_files\}"/, "the guard compares the migration files, not only the journal");
+  assert.match(GUARD.run, /gh api "repos\/\$\{GITHUB_REPOSITORY\}\/git\/trees\/\$\{migrations_tree\}"/, "the listing comes from the git trees API");
+  assert.doesNotMatch(GUARD.run, /contents\/\$\{MIGRATIONS_DIR\}\?/, "not from the contents API, which stops at 1,000 entries");
 });
 
 /**
  * Run the guard's shell with a stub `gh` that serves `mainDoc` for the
- * journal and `mainFiles` for the migrations-directory listing (a missing
- * `mainDoc` or a null `mainFiles`: that call fails).
+ * journal, the migrations directory's tree sha for its parent's contents
+ * listing (the `--jq` answer; `treeSha` null: no such directory) and
+ * `mainFiles` for the git trees listing (a missing `mainDoc` or a null
+ * `mainFiles`: that call fails). Any contents-API listing of the migrations
+ * directory itself fails, so a guard that still reads it is caught.
  */
-function runGuard({ environment, action = "migrate", allow = false, ref, mainDoc, mainFiles = MAIN_FILES, sql = {} }) {
+function runGuard({ environment, action = "migrate", allow = false, ref, mainDoc, mainFiles = MAIN_TREE, treeSha = "1".repeat(40), sql = {} }) {
   const bin = path.join(tmp, `bin-${n++}`);
   fs.mkdirSync(bin);
   const migrationsDir = sqlDir(sql);
   const serve = (doc) => (doc == null ? `echo "HTTP 404" >&2; exit 1` : `cat ${JSON.stringify(write(doc))}`);
   fs.writeFileSync(
     path.join(bin, "gh"),
-    `#!/usr/bin/env bash\ncase "$*" in\n  *"/contents/${migrationsDir}?"*) ${serve(mainFiles)} ;;\n  *) ${serve(mainDoc)} ;;\nesac\n`,
+    "#!/usr/bin/env bash\n" +
+      'case "$*" in\n' +
+      `  *"/contents/${migrationsDir}?"*) echo "the contents API lists at most 1000 entries" >&2; exit 1 ;;\n` +
+      `  *"/contents/${path.dirname(migrationsDir)}?"*) ${treeSha == null ? "exit 0" : `echo ${treeSha}`} ;;\n` +
+      `  *"/git/trees/${treeSha}"*) ${serve(mainFiles)} ;;\n` +
+      `  *) ${serve(mainDoc)} ;;\n` +
+      "esac\n",
     { mode: 0o755 },
   );
   const summary = path.join(tmp, `summary-${n++}.md`);
@@ -222,6 +257,12 @@ test("staging passes a ref at or behind main, and fails closed when main's journ
   const noListing = runGuard({ environment: "staging", ref: MAIN, mainDoc: MAIN, mainFiles: null });
   assert.equal(noListing.code, 1, "no listing of main's migration files, no proof");
   assert.match(noListing.out, /could not compare/);
+  const noTree = runGuard({ environment: "staging", ref: MAIN, mainDoc: MAIN, treeSha: null });
+  assert.equal(noTree.code, 1, "no migrations directory on main, no proof");
+  assert.match(noTree.out, /could not compare/);
+  const truncated = runGuard({ environment: "staging", ref: MAIN, mainDoc: MAIN, mainFiles: treeOf(MAIN_FILES, true) });
+  assert.equal(truncated.code, 1, "a truncated tree listing fails closed");
+  assert.match(truncated.out, /git trees API truncated the listing/);
   assert.equal(runGuard({ environment: "staging", ref: MAIN, allow: true }).code, 0, "the override also covers an unreadable main journal, on staging only");
 });
 

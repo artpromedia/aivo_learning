@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "学習者を追加",
       "addLearner": "別の学習者を追加",
-      "ageGrade": "{age}歳 · {grade}年生",
       "continue": "続ける",
       "downloadPdf": "PDFをダウンロード",
       "emptyBody": "最初の学習者を追加すると、Aivoがその子専用のバーチャル・ブレインを構築します。",
@@ -6232,6 +6231,7 @@
         "sessions": "{total}セッション中{done}セッション"
       },
       "meta": "{age}歳 · {grade}年 · {streak}日連続 · 読解と算数を重点",
+      "metaNamedGrade": "{age}歳 · {grade} · {streak}日連続 · 読解と算数を重点",
       "notFound": "その学習者が見つかりませんでした。",
       "openLearning": "学習を開く →",
       "overview": {
@@ -7161,7 +7161,7 @@
     },
     "sessions": {
       "details": "詳細",
-      "empty": "予定されているセッションはありません",
+      "empty": "過去のセッションはまだありません",
       "emptyBody": "{learner}さんにレッスンや療法セッションがあると、ここに表示されます。",
       "errorTitle": "セッションを読み込めませんでした",
       "olderEnd": "記録されているセッションはこれですべてです。",
@@ -7173,7 +7173,7 @@
       "openSession": "セッションを開く",
       "readyBody": "{tutor}とのAIレッスンが準備完了で、{learner}さんの都合のよいときにいつでも始められます。",
       "readyTitle": "{subject} — 今すぐ開始できます",
-      "subtitle": "{learner}さんの各教科にわたる、ライブおよび今後の学習セッション。",
+      "subtitle": "{learner}さんの各教科にわたる過去の学習セッション（新しい順）と、今すぐ始められるレッスン。",
       "tag": {
         "ai_lesson": "AIレッスン",
         "assessment": "アセスメント",
@@ -22258,8 +22258,8 @@
       },
       "parentSessions": {
         "title": "セッション",
-        "sub": "進行中および今後の学習セッション。",
-        "subForLearner": "{name} の進行中および今後の学習セッション。",
+        "sub": "過去の学習セッション（新しい順）と、今すぐ始められるレッスン。",
+        "subForLearner": "{name} の過去の学習セッション（新しい順）と、今すぐ始められるレッスン。",
         "masterySummary": "習熟度 {pct}%",
         "homeworkSummary": "宿題 {count} 件",
         "goalsSummary": "目標 {count} 件",

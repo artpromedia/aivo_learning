@@ -9,6 +9,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { learningRouteLog } from "./route-log.js";
 
 export type LessonRunAuditEventType =
   | "LESSON_RUN_STARTED"
@@ -174,8 +175,8 @@ export async function emitLessonAudit(input: EmitLessonAuditInput): Promise<void
   } catch (err) {
     // Audit failure must not break the lesson flow. The observability
     // plugin captures the request id; we log a warn-level breadcrumb.
-    input.request.log.warn(
-      { eventType: input.eventType, sessionId: input.sessionId, err: (err as Error).message },
+    learningRouteLog.logger.warn(
+      { eventType: input.eventType, sessionId: input.sessionId, err },
       "learning-svc audit append failed",
     );
   }

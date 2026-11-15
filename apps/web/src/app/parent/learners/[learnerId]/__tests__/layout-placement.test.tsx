@@ -18,9 +18,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createTranslator } from "next-intl";
 import type { Learner } from "@/lib/contracts/types";
 import enMessages from "../../../../../../messages/en.json";
+import { WEB_LOCALES, messagesFor } from "@/test/render-with-intl";
 
 let learner: Learner | null = null;
 let allowed = true;
+let intl: { locale: string; messages: unknown } = { locale: "en", messages: enMessages };
 
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -36,7 +38,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async (namespace: string) =>
-    createTranslator({ locale: "en", messages: enMessages as never, namespace: namespace as never }),
+    createTranslator({ locale: intl.locale, messages: intl.messages as never, namespace: namespace as never }),
 }));
 vi.mock("@/lib/auth/session", () => ({ getCurrentUser: async () => ({ id: "parent-1", tenantId: "tenant-1" }) }));
 const accessCalls: unknown[][] = [];
@@ -65,15 +67,61 @@ async function header(): Promise<{ meta: string; html: string }> {
 }
 
 beforeEach(() => {
+  intl = { locale: "en", messages: enMessages };
   accessCalls.length = 0;
   allowed = true;
   learner = record({});
 });
 
 describe("learner profile header: age and grade", () => {
-  it("keeps the profile's own sentence when both are known", async () => {
+  it("keeps the profile's own sentence when both are known, with the band worded through the grade vocabulary", async () => {
     const { meta } = await header();
-    expect(meta).toContain("Age 9 · Grade 3-5 · 4-day streak");
+    expect(meta).toContain("Age 9 · Grades 3–5 · 4-day streak");
+    expect(meta).not.toContain("3-5");
+  });
+
+  it("states the saved grade over the band, so a save inside one band (4 to 5) shows (C6)", async () => {
+    learner = record({ age: 10, gradeBand: "3-5", gradeLevel: "Grade 4" });
+    expect((await header()).meta).toContain("Age 10 · Grade 4 · 4-day streak");
+    learner = record({ age: 10, gradeBand: "3-5", gradeLevel: "Grade 5" });
+    expect((await header()).meta).toContain("Age 10 · Grade 5 · 4-day streak");
+  });
+
+  it.each([
+    ["K", "Kindergarten"],
+    ["PreK", "Pre-K"],
+    ["PRE_K", "Pre-K"],
+  ])("words a saved grade %j as %j without a doubled label", async (gradeLevel, text) => {
+    learner = record({ age: 5, gradeBand: gradeLevel, gradeLevel });
+    const { meta } = await header();
+    expect(meta).toContain(`Age 5 · ${text} · 4-day streak`);
+    expect(meta).not.toMatch(/Grade (K|PreK|PRE_K|Pre-K|Kindergarten)\b/);
+  });
+
+  it.each(WEB_LOCALES)("words a named grade in %s with the locale's own vocabulary, never a code", async (locale) => {
+    const messages = await messagesFor(locale);
+    intl = { locale, messages };
+    const grade = (messages as unknown as { mobile: { components: { learnerMeta: { grade: Record<string, string> } } } }).mobile
+      .components.learnerMeta.grade;
+    learner = record({ age: 5, gradeBand: "K-2", gradeLevel: "K" });
+    const kMeta = (await header()).meta;
+    expect(kMeta).toContain(grade.kindergarten);
+    expect(kMeta).toMatch(/5/);
+    expect(kMeta).toMatch(/4/);
+    learner = record({ age: 9, gradeBand: "3-5" });
+    const bandMeta = (await header()).meta;
+    expect(bandMeta).toContain(grade.range!.replace("{from}", "3").replace("{to}", "5"));
+    expect(bandMeta).not.toContain("3-5");
+  });
+
+  it("falls back to the band when the saved grade cannot be read", async () => {
+    learner = record({ age: 9, gradeBand: "3-5", gradeLevel: "unspecified" });
+    expect((await header()).meta).toContain("Age 9 · Grades 3–5 · 4-day streak");
+  });
+
+  it("states the saved grade when the age is unknown", async () => {
+    learner = record({ age: 0, gradeBand: "3-5", gradeLevel: "Grade 5" });
+    expect((await header()).meta).toBe("Age not provided · Grade 5 · 4-day streak");
   });
 
   it("says a missing age as not provided, keeps the grade without doubling its label, and still shows the streak", async () => {

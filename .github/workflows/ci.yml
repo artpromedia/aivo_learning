@@ -129,7 +129,7 @@ jobs:
           set -euo pipefail
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'typecheck: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'typecheck: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm turbo typecheck --concurrency=2
           else
             pnpm turbo typecheck --concurrency=2
@@ -528,6 +528,7 @@ jobs:
             scripts/ci/__tests__/install-android-system-image.test.mjs \
             scripts/ci/__tests__/install-maestro-cli.test.mjs \
             scripts/ci/__tests__/secret-preflight.test.mjs \
+            scripts/env/__tests__/check-env.test.mjs \
             scripts/ci/__tests__/verify-release-manifest.test.mjs \
             scripts/ci/__tests__/mobile-native-baseline.test.mjs \
             scripts/ci/__tests__/mobile-binary-fingerprint.test.mjs \
@@ -584,6 +585,48 @@ jobs:
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
+      # The unit tests beside the E2E helpers (e2e/utils/*.test.ts: the
+      # invitation lease, the public enquiry stack's fail-closed build and
+      # Redis checks, the lesson-ready waits). They ran in no job. Node's own
+      # type stripping (.nvmrc 22.22) and node:test, no browser: the e2e
+      # package is installed for @playwright/test's types and test.info()
+      # only, and no browser is downloaded. The glob takes every helper test,
+      # including ones added later.
+      - name: Install E2E helper test deps (standalone package, no browsers)
+        working-directory: e2e
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: E2E helper unit tests (e2e/utils/*.test.ts)
+        working-directory: e2e
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          tests=(utils/*.test.ts)
+          if [ "${#tests[@]}" -eq 0 ]; then
+            echo "::error::no e2e/utils/*.test.ts found; this step would prove nothing"
+            exit 1
+          fi
+          node --test "${tests[@]}"
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
+
   verify-web-test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -616,12 +659,29 @@ jobs:
           set -euo pipefail
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f "web unit shard ${{ matrix.shard }}/4: %e s; its largest process peaked at %M kB" \
+            /usr/bin/time -f "web unit shard ${{ matrix.shard }}/4: %e s; its largest process peaked at %M kB" -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
           else
             pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
           fi
           free -m
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   # verify-test = the full web suite (verify-web-test, 4 vitest shards) plus
   # every other workspace suite (verify-test-shard, one runner per entry of
@@ -951,7 +1011,7 @@ jobs:
           free -m
           echo "pnpm turbo build --concurrency=4 ${args[*]}"
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f "build ${TARGET}: %e s; its largest process peaked at %M kB" \
+            /usr/bin/time -f "build ${TARGET}: %e s; its largest process peaked at %M kB" -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm turbo build --concurrency=4 "${args[@]}"
           else
             pnpm turbo build --concurrency=4 "${args[@]}"
@@ -974,6 +1034,23 @@ jobs:
       - name: API client contract drift (api:check)
         if: ${{ matrix.target == 'packages' }}
         run: pnpm --filter @aivo/api-client run api:check
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   # Fail-closed fan-in under the job name the candidate-evidence policy and
   # the staging deploy's verify-candidate-ci gate require.
@@ -1051,7 +1128,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_family_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_family_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1133,7 +1210,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_iep_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_iep_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1219,7 +1296,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_web_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_web_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1299,7 +1376,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_learning_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_learning_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1346,6 +1423,31 @@ jobs:
           AIVO_PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: node scripts/ci/db-certification.mjs run --service learning-svc --out db-certification
 
+      # T3 reused-database proof (deferred.md T3): the suites that used to
+      # fail on a database an earlier run had used (the script's SUITES:
+      # admin-svc, learning-svc, assessment-svc, billing-svc, engagement-svc,
+      # family-svc, packages/db and apps/web suites) run twice in a row
+      # against this job's database, AFTER the
+      # learning-svc certification above has already written to it. The
+      # script (lane I, scripts/ci/reused-db-twice.mjs) takes DATABASE_URL
+      # from the job env, builds @aivo/db if stale, applies its journal, and
+      # creates aivo_learning_cert_reused_web beside it with psql for the
+      # apps/web suite (the service container's postgres role has CREATEDB).
+      # It exits non-zero on any failed, empty or unequal run. A missing
+      # script or psql fails the step instead of skipping the proof.
+      - name: Reused-database proof (T3 suites twice on one database)
+        run: |
+          set -euo pipefail
+          if [ ! -f scripts/ci/reused-db-twice.mjs ]; then
+            echo "::error title=Reused-database proof::scripts/ci/reused-db-twice.mjs is missing; the T3 proof cannot run"
+            exit 1
+          fi
+          if ! command -v psql >/dev/null 2>&1; then
+            echo "::error title=Reused-database proof::psql is not on this runner; the apps/web suite's database cannot be created"
+            exit 1
+          fi
+          node scripts/ci/reused-db-twice.mjs
+
       - name: Upload the sanitized learning attestation (always, incl. failures)
         if: always()
         uses: actions/upload-artifact@v4
@@ -1375,7 +1477,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_coverage_matrix"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_coverage_matrix"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1442,7 +1544,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_integration_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_integration_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1525,7 +1627,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_assessment_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_assessment_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -1998,7 +2100,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_ci"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2201,7 +2303,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_ci"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2386,7 +2488,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_ci"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_ci"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2557,7 +2659,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U agent_eval -d agent_eval"
+          --health-cmd "pg_isready -h 127.0.0.1 -U agent_eval -d agent_eval"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2758,7 +2860,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_infra_test_db"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_infra_test_db"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2872,7 +2974,7 @@ jobs:
           free -m
           status=0
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'real-infra event chain: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'real-infra event chain: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               npx playwright test tests/realinfra --reporter=list || status=$?
           else
             npx playwright test tests/realinfra --reporter=list || status=$?
@@ -2892,6 +2994,23 @@ jobs:
           path: e2e/playwright-report
           retention-days: 14
           if-no-files-found: ignore
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   # Cross-platform release floor: CI must never report green while the Mobile
   # workflow for the SAME commit is red or still running. GitHub cannot express
@@ -2927,7 +3046,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_admin_cert"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_admin_cert"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -2987,7 +3106,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U postgres -d aivo_journeys"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d aivo_journeys"
           --health-interval 5s
           --health-timeout 3s
           --health-retries 20
@@ -3102,7 +3221,7 @@ jobs:
           echo "runner: $(nproc) cores"
           free -m
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'web build (public enquiry): %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'web build (public enquiry): %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm --filter @aivo/web build
           else
             pnpm --filter @aivo/web build
@@ -3123,12 +3242,12 @@ jobs:
         run: |
           free -m
           ( while sleep 15; do
-              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')"
+              echo "[memory] $(date -u +%H:%M:%S) $(free -m | awk '/^Mem:/{printf "used=%sMB available=%sMB", $3, $7} /^Swap:/{printf " swap-used=%sMB", $3}') largest: $(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %s kB", $2, $1}')" | tee -a "${RUNNER_TEMP}/memory-peaks.log"
             done ) &
           sampler=$!
           set +e
           if [ -x /usr/bin/time ]; then
-            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' \
+            /usr/bin/time -f 'public enquiry journey: %e s; its largest process peaked at %M kB' -o >(tee -a "${RUNNER_TEMP}/memory-peaks.log" >&2) \
               pnpm run test:public-enquiry
           else
             pnpm run test:public-enquiry
@@ -3194,6 +3313,23 @@ jobs:
           path: ${{ runner.temp }}/journeys/
           retention-days: 90
           if-no-files-found: error
+
+      # Every memory peak this job recorded, again, as its last log lines:
+      # each /usr/bin/time line and [memory] sample above is also appended to
+      # $RUNNER_TEMP/memory-peaks.log, and an early step's peak (the
+      # typecheck, a build) is otherwise far above the tail of the log.
+      # Runs on every outcome; prints the highest sample, not every sample.
+      - name: Memory peaks recorded by this job
+        if: always()
+        run: |
+          peaks="${RUNNER_TEMP}/memory-peaks.log"
+          if [ ! -s "${peaks}" ]; then
+            echo "no memory peak was recorded (the measured steps did not run)"
+            exit 0
+          fi
+          grep -v -e '^\[memory\]' -e '^Command ' "${peaks}" || true
+          awk '/^\[memory\]/ { if (match($0, /used=[0-9]+/)) { v = substr($0, RSTART + 5, RLENGTH - 5) + 0; if (v > max) { max = v; line = $0 } } }
+               END { if (line != "") print "highest [memory] sample: " line }' "${peaks}"
 
   cross-platform-status:
     needs: [verify, release-gate, admin-svc-district-certification]

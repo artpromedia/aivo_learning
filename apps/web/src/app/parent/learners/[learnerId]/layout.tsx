@@ -6,7 +6,8 @@ import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { initialsFrom } from "@aivo/identity-display";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
-import { gradeWithoutLabel, unknownPlacementText } from "@/lib/family/learner-placement-text";
+import { learnerGradeLabel, unknownPlacementText } from "@/lib/family/learner-placement-text";
+import { gradeLabelText } from "@/components/parent/learning-profile/grade-label";
 import { Avatar } from "@/components/primitives/Avatar";
 import { Badge } from "@/components/primitives/Badge";
 import { Button } from "@/components/primitives/Button";
@@ -51,8 +52,23 @@ export default async function LearnerProfileLayout({
 
   // An unknown age or grade is said as unknown, never printed as "Age 0" or
   // an empty grade; the profile's own sentence is for when both are known.
+  // The header states the SAVED grade (gradeLevel) when the read carries
+  // one and falls back to the band, so a save that moves the grade inside
+  // one band (4 to 5) shows here (C6). It is worded through the shared grade
+  // vocabulary: a single grade goes into the profile's own sentence, which
+  // supplies the grade label; any other label ("Kindergarten", "Pre-K",
+  // "Grades 3–5") carries its own and goes into metaNamedGrade.
   const tMeta = await getTranslations("mobile.components.learnerMeta");
-  const unknownPlacement = unknownPlacementText(tMeta, learner);
+  const unknownPlacement = unknownPlacementText(tMeta, learner, { savedGrade: true });
+  const gradeLabel = learnerGradeLabel(learner, { savedGrade: true });
+  const knownMeta =
+    gradeLabel?.key === "single"
+      ? t("meta", { age: learner.age, grade: gradeLabel.params.grade, streak: learner.streakDays })
+      : t("metaNamedGrade", {
+          age: learner.age,
+          grade: gradeLabel ? gradeLabelText(tMeta, gradeLabel) : "",
+          streak: learner.streakDays,
+        });
 
   return (
     <div data-testid="learner-detail-root" data-record={learnerId}>
@@ -85,7 +101,7 @@ export default async function LearnerProfileLayout({
           <div className="mt-0.5  text-muted" data-testid="learner-profile-meta">
             {unknownPlacement
               ? `${unknownPlacement} · ${tMeta("streak", { streak: learner.streakDays })}`
-              : t("meta", { age: learner.age, grade: gradeWithoutLabel(learner.gradeBand.trim()), streak: learner.streakDays })}
+              : knownMeta}
           </div>
         </div>
         <Link

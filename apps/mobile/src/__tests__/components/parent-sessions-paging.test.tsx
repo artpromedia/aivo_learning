@@ -18,6 +18,8 @@ const mockLearner = { id: "learner-42", firstName: "Ari" };
 let mockIntent: { params: Record<string, string> } | null = null;
 let mockActive = mockLearner;
 let mockPermitted = true;
+/** The props the screen last gave the learner switcher (highlight and pick). */
+let mockSwitcher: { activeId?: string; onPick: (id: string) => void } | null = null;
 
 jest.mock("@mobile/AppContext", () => ({
   useRouteIntent: () => mockIntent,
@@ -26,7 +28,10 @@ jest.mock("@mobile/AppContext", () => ({
 }));
 
 jest.mock("@mobile/components/LearnerPicker", () => ({
-  LearnerSwitcher: () => null,
+  LearnerSwitcher: (p: { activeId?: string; onPick: (id: string) => void }) => {
+    mockSwitcher = p;
+    return null;
+  },
   // Pass-through on purpose: the zero-request proof must not lean on the gate
   // hiding the list.
   ScopeGate: ({ children }: { children: React.ReactNode }) => children,
@@ -102,6 +107,7 @@ const shownIds = () => screen.queryAllByTestId(/^sessions-row-/).map((n) => Stri
 
 let announce: jest.SpyInstance;
 beforeEach(() => {
+  mockSwitcher = null;
   mockIntent = null;
   mockActive = mockLearner;
   mockPermitted = true;
@@ -575,5 +581,85 @@ describe("deep-link seek (C8)", () => {
     expect(mockListSessions.mock.calls.filter(([id]) => id === "learner-77")).toEqual([]);
     expect(result.current.rows).toEqual([]);
     expect(result.current.seek).toBe("none");
+  });
+});
+
+// ── A deep link's learner, then the switcher (lane R follow-up of C8) ──
+describe("deep-linked learner and the learner switcher", () => {
+  const ARI = rows(30);
+  const BO = rows(30).map((r, i) => ({ ...r, id: `22222222-0000-4000-8000-${String(1000 - i).padStart(12, "0")}`, learnerId: "learner-77", title: `Bo ${i}` }));
+  const backend = (id: string, page: Page) => pagingBackend(id === "learner-77" ? BO : ARI)(id, page);
+  /** What the real context does on a pick: the active learner becomes the picked one. */
+  const pick = async (view: ReturnType<typeof render>, id: string) => {
+    await act(async () => mockSwitcher!.onPick(id));
+    mockActive = id === "learner-77" ? { id: "learner-77", firstName: "Bo" } : mockLearner;
+    view.rerender(<ParentSessions />);
+  };
+
+  test("opens on the link's learner, and a pick in the switcher then changes the sessions shown", async () => {
+    mockActive = { id: "learner-77", firstName: "Bo" };
+    mockIntent = { params: { learnerId: "learner-42" } };
+    mockListSessions.mockImplementation(backend);
+    const view = render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
+    // The highlight and the subtitle name the learner whose sessions show.
+    expect(mockSwitcher?.activeId).toBe("learner-42");
+    expect(screen.getByText("Past learning sessions for Ari, newest first, and any lesson ready to start now.")).toBeTruthy();
+
+    // The old screen kept learner-42's sessions here: the link's id won over the pick.
+    await pick(view, "learner-77");
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    expect(mockSwitcher?.activeId).toBe("learner-77");
+    expect(screen.getByText("Past learning sessions for Bo, newest first, and any lesson ready to start now.")).toBeTruthy();
+
+    // Picking the link's learner again shows it again.
+    await pick(view, "learner-42");
+    await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
+  });
+
+  test("a pick away from a deep-linked session cancels its seek, with no found announcement", async () => {
+    mockIntent = { params: { learnerId: "learner-42", sessionId: ARI[25].id } };
+    mockListSessions.mockImplementation(backend);
+    const view = render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual([ARI[25].id]));
+    announce.mockClear();
+    await pick(view, "learner-77");
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    expect(screen.queryByTestId("sessions-seek-searching")).toBeNull();
+    expect(announce).not.toHaveBeenCalledWith("Found this session.");
+    expect(mockListSessions.mock.calls.filter(([id]) => id === "learner-77")).toEqual([["learner-77", { limit: 21 }]]);
+  });
+
+  test("a new deep link opens on its own learner again after an earlier pick", async () => {
+    mockIntent = { params: { learnerId: "learner-42" } };
+    mockListSessions.mockImplementation(backend);
+    const view = render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
+    await pick(view, "learner-77");
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    // A fresh route entry (a new intent object) for learner-42.
+    mockIntent = { params: { learnerId: "learner-42" } };
+    view.rerender(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
+    expect(mockSwitcher?.activeId).toBe("learner-42");
+  });
+
+  test("the pick still wins when Back returns to the same route entry", async () => {
+    // Opening a session pushes session-review and this screen unmounts; Back
+    // restores the SAME entry, intent object included (navState.goBack).
+    const entry = { params: { learnerId: "learner-42" } };
+    mockIntent = entry;
+    mockListSessions.mockImplementation(backend);
+    const view = render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(ARI.slice(0, 20).map((r) => r.id)));
+    await pick(view, "learner-77");
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    view.unmount();
+
+    mockIntent = entry;
+    render(<ParentSessions />);
+    await waitFor(() => expect(shownIds()).toEqual(BO.slice(0, 20).map((r) => r.id)));
+    expect(mockSwitcher?.activeId).toBe("learner-77");
+    expect(screen.getByText("Past learning sessions for Bo, newest first, and any lesson ready to start now.")).toBeTruthy();
   });
 });

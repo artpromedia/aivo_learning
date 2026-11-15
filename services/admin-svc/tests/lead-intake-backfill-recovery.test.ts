@@ -73,11 +73,15 @@ test("C12 backfill: a legacy receipt gets its request_fingerprint persisted (and
   const db = createDb(url!);
   const run = crypto.randomUUID().slice(0, 8);
   const receipt = legacyReceipt(run, "legacy", { reference: null });
+  // T3: every pass is scoped to this run's receipts, so a receipt another
+  // suite (or a killed run) left on a shared database is neither rewritten
+  // nor counted. `foreign` stands in for one: it is never passed in scope.
+  const foreign = legacyReceipt(run, "foreign", { reference: null });
   const contactIds = [receipt.id];
   const leadIds: string[] = [];
   try {
-    await db.insert(contactSubmissions).values(receipt);
-    const first = await backfillIntakeLeads(db, { batchSize: 10 });
+    await db.insert(contactSubmissions).values([receipt, foreign]);
+    const first = await backfillIntakeLeads(db, { batchSize: 10, contactSubmissionIds: contactIds });
     const [row] = await db.select().from(contactSubmissions).where(eq(contactSubmissions.id, receipt.id));
     const [lead] = await db.select().from(leadSubmissions).where(eq(leadSubmissions.contactSubmissionId, receipt.id));
     assert.ok(lead, "one lead");
@@ -89,17 +93,24 @@ test("C12 backfill: a legacy receipt gets its request_fingerprint persisted (and
     assert.equal(lead!.reference, row!.reference);
     assert.ok(first.fingerprintsFilled >= 1 && first.referencesFilled >= 1 && first.created >= 1, JSON.stringify(first));
 
-    const rerun = await backfillIntakeLeads(db, { batchSize: 10 });
+    const rerun = await backfillIntakeLeads(db, { batchSize: 10, contactSubmissionIds: contactIds });
     assert.equal(rerun.created, 0);
     assert.equal(rerun.rebound, 0);
     const mine = await db.select({ id: leadSubmissions.id }).from(leadSubmissions).where(eq(leadSubmissions.email, receipt.email));
     assert.equal(mine.length, 1, "still exactly one lead");
+
+    const [untouched] = await db.select().from(contactSubmissions).where(eq(contactSubmissions.id, foreign.id));
+    assert.equal(untouched!.requestFingerprint, null, "a receipt outside the scope is not rewritten");
+    assert.equal(untouched!.reference, null);
+    const foreignLeads = await db.select({ id: leadSubmissions.id }).from(leadSubmissions).where(eq(leadSubmissions.email, foreign.email));
+    for (const l of foreignLeads) leadIds.push(l.id);
+    assert.equal(foreignLeads.length, 0, "and gets no lead");
   } finally {
     if (leadIds.length > 0) {
       await db.delete(adaptiveEventOutbox).where(inArray(adaptiveEventOutbox.idempotencyKey, leadIds.map(leadHandoffIdempotencyKey)));
       await db.delete(leadSubmissions).where(inArray(leadSubmissions.id, leadIds));
     }
-    await db.delete(contactSubmissions).where(inArray(contactSubmissions.id, contactIds));
+    await db.delete(contactSubmissions).where(inArray(contactSubmissions.id, [...contactIds, foreign.id]));
     await closeDb(db);
   }
 });
@@ -129,7 +140,7 @@ test("C12 backfill after a rollback of 0286: re-binds each receipt's own unbound
     const legacy = legacyReceipt(run, "bfilled");
     contactIds.push(legacy.id);
     await db.insert(contactSubmissions).values(legacy);
-    const seed = await backfillIntakeLeads(db, { batchSize: 10 });
+    const seed = await backfillIntakeLeads(db, { batchSize: 10, contactSubmissionIds: contactIds });
     assert.ok(seed.created >= 1, JSON.stringify(seed));
     const [backfilled] = await db.select().from(leadSubmissions).where(eq(leadSubmissions.contactSubmissionId, legacy.id));
     assert.ok(backfilled);
@@ -160,7 +171,7 @@ test("C12 backfill after a rollback of 0286: re-binds each receipt's own unbound
     await db.update(contactSubmissions).set({ requestFingerprint: null }).where(eq(contactSubmissions.id, twin.id));
     assert.equal((await leadsFor(`bf-${run}-live@partner.test`)).length, 1, "one unbound lead survives the rollback");
 
-    const recovery = await backfillIntakeLeads(db, { batchSize: 1 });
+    const recovery = await backfillIntakeLeads(db, { batchSize: 1, contactSubmissionIds: contactIds });
     assert.equal(recovery.rebound, 2, `both surviving leads re-bound: ${JSON.stringify(recovery)}`);
     assert.equal(recovery.created, 0, `no second lead for any receipt: ${JSON.stringify(recovery)}`);
     assert.equal(recovery.skipped, 1, `the ambiguous receipt is skipped: ${JSON.stringify(recovery)}`);
@@ -185,7 +196,7 @@ test("C12 backfill after a rollback of 0286: re-binds each receipt's own unbound
     assert.equal((await leadsFor(twin.email)).length, 2);
 
     // Rerun: nothing more to do (the ambiguous receipt is reported again, not resolved by guessing).
-    const again = await backfillIntakeLeads(db, { batchSize: 10 });
+    const again = await backfillIntakeLeads(db, { batchSize: 10, contactSubmissionIds: contactIds });
     assert.equal(again.created, 0);
     assert.equal(again.rebound, 0);
     assert.equal(again.skipped, 1);

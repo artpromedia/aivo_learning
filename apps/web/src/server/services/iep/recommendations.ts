@@ -551,15 +551,18 @@ export async function listRecommendations(db: Db, actor: Actor, filter: { learne
   // family-svc for the parent's roster (bounded only by the 5 s per-parent
   // floor), so a parent who kept opening the inbox drove one roster fetch per
   // 5 s for learners that were never theirs. The set is the same rule the
-  // per-row check applies to local state (guardianIds, plus a caregiver's
-  // accepted grants); a learner the BFF has not mirrored yet appears once any
-  // per-learner read (or the filtered read below) mirrors it.
+  // per-row check applies (guardianIds, plus a caregiver's accepted grants).
+  // A caregiver's grant counts even for a learner with no local row
+  // (includeUnmirroredGrants), as caregiverHasAcceptedGrant did per row: the
+  // rows are already scoped to the actor's tenant, so this shows nothing the
+  // per-row check did not. A parent's learner the BFF has not mirrored yet
+  // appears once any per-learner read (or the filtered read below) mirrors it.
   //
   // A read filtered to ONE learner keeps the per-learner check, so it still
   // mirrors a just-accepted learner on a miss. Other roles keep the per-row
   // check: it asks no guardian roster for them.
   if (isReadScopedRole(actor.role) && !filter.learnerId) {
-    const readable = await readableLearnerIds(db, actor);
+    const readable = await readableLearnerIds(db, actor, { includeUnmirroredGrants: true });
     if (readable === null) return rows;
     return rows.filter((row) => readable.has(row.learnerId));
   }

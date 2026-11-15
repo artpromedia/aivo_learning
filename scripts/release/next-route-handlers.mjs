@@ -34,6 +34,45 @@ import fs from "node:fs";
 import path from "node:path";
 
 export const NEXT_HTTP_METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"];
+
+/**
+ * The Next.js apps whose route handlers the release-gate auditors scan, and
+ * where. apps/web: its BFF under src/app/api. platform-admin, help-center and
+ * shop: every route.ts under src/app (their /health probes live outside
+ * /api). Each auditor keeps its own exemptions for the other apps, by app:
+ * an exemption written for a web route never covers another app's route that
+ * shares its path.
+ */
+export const NEXT_ROUTE_SCAN_ROOTS = [
+  { app: "web", root: "apps/web/src/app/api" },
+  { app: "platform-admin", root: "apps/platform-admin/src/app" },
+  { app: "help-center", root: "apps/help-center/src/app" },
+  { app: "shop", root: "apps/shop/src/app" },
+];
+
+/** A scanned Next route file, as a "/"-led repo-relative path. */
+export const NEXT_ROUTE_FILE_RE =
+  /\/apps\/(?:web\/src\/app\/api\/.+|(?:platform-admin|help-center|shop)\/src\/app\/(?:.+\/)?)route\.ts$/;
+
+/**
+ * The app a Next route file belongs to and its URL path, or null:
+ *   apps/web/src/app/api/foo/[bar]/route.ts -> { app: "web", routePath: "/api/foo/:bar" }
+ *   apps/shop/src/app/api/checkout/route.ts -> { app: "shop", routePath: "/api/checkout" }
+ *   apps/platform-admin/src/app/health/route.ts -> { app: "platform-admin", routePath: "/health" }
+ * Dynamic segments become ":name" ([id], [...path], [[...slug]]); route
+ * groups ("(staff)") are not URL segments.
+ */
+export function nextRouteLocation(relPath) {
+  const slashed = String(relPath).replace(/\\/g, "/");
+  const led = slashed.startsWith("/") ? slashed : `/${slashed}`;
+  if (!NEXT_ROUTE_FILE_RE.test(led)) return null;
+  const m = /\/apps\/([^/]+)\/src\/app\/(?:(.+)\/)?route\.ts$/.exec(led);
+  const segments = (m[2] ?? "")
+    .split("/")
+    .filter((seg) => seg && !/^\(.+\)$/.test(seg))
+    .map((seg) => seg.replace(/^\[\[?(?:\.\.\.)?([^\]]+)\]\]?$/, ":$1"));
+  return { app: m[1], routePath: `/${segments.join("/")}` };
+}
 const METHOD_ALT = NEXT_HTTP_METHODS.join("|");
 const METHOD_RE = new RegExp(`^(?:${METHOD_ALT})$`);
 const IDENT = "[A-Za-z_$][\\w$]*";

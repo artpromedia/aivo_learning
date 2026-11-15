@@ -56,7 +56,7 @@ import { SetupHomeStation } from "@/components/journey";
 import type { BrainTask, MainBrainFinding } from "@/lib/api/main-brain";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { unknownPlacementText } from "@/lib/family/learner-placement-text";
+import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { Button } from "@/components/primitives/Button";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -516,6 +516,7 @@ function ParentHomeV2Content({
 
 export function ParentLearnerSwitcher() {
   const t = useTranslations("parent.home");
+  const tLearners = useTranslations("parent.learners");
   const tMeta = useTranslations("mobile.components.learnerMeta");
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
 
@@ -527,8 +528,9 @@ export function ParentLearnerSwitcher() {
     return {
       id: l.id,
       label: learnerName || t("aLearner"),
-      // An unknown age or grade is said as unknown, never as "Age 0".
-      meta: unknownPlacementText(tMeta, l) ?? t("ageGrade", { age: l.age, grade: l.gradeBand }),
+      // An unknown age or grade is said as unknown, never as "Age 0"; a
+      // known band is worded through the shared grade vocabulary, never "3-5".
+      meta: unknownPlacementText(tMeta, l) ?? tLearners("ageGrade", { age: l.age, grade: learnerGradeText(tMeta, l) ?? "" }),
       avatarUrl: l.avatarUrl,
       initial: initialsFrom(learnerName),
     };
@@ -874,6 +876,7 @@ function MasteryShareBar({
 
 function LearnerContextCard({ learner }: { learner: Learner }) {
   const t = useTranslations("parent.home");
+  const tLearners = useTranslations("parent.learners");
   const tMeta = useTranslations("mobile.components.learnerMeta");
   return (
     <section className="rounded-ws-card border border-default bg-card p-5 sm:p-6">
@@ -890,7 +893,8 @@ function LearnerContextCard({ learner }: { learner: Learner }) {
             {learner.firstName} {learner.lastName}
           </div>
           <div className="text-xs text-muted">
-            {unknownPlacementText(tMeta, learner) ?? t("ageGrade", { age: learner.age, grade: learner.gradeBand })}
+            {unknownPlacementText(tMeta, learner) ??
+              tLearners("ageGrade", { age: learner.age, grade: learnerGradeText(tMeta, learner) ?? "" })}
           </div>
         </div>
       </div>

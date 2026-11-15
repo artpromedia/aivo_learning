@@ -40,13 +40,30 @@
  * lives in each service (zod for Node, pydantic for Python; Fastify services
  * additionally boot-guard via @aivo/security assertServiceProductionEnv) — see
  * docs/devops/env-validation-runbook.md.
+ *
+ * Row rules are the secret preflight's own (scripts/ci/secret-preflight-live.mjs
+ * planChecks), imported, never copied, so env:check:production and the
+ * preflight cannot judge a row differently:
+ *   - a row's status may be a per-environment object; the effective status for
+ *     --env decides (a plain string compare counted {production: "optional"}
+ *     as required and let {production: "missing"} escape the strict gate);
+ *   - optional, deprecated and documented_but_unused rows, and conditional
+ *     rows whose condition does not hold (BILL-006 with
+ *     AIVO_ALT_PAYMENTS=disabled), are not required;
+ *   - bundled display names expand through the preflight's ROW_NAME_OVERRIDES
+ *     (ID-009 "Google OAuth (client id + secret)" expanded to no variable at
+ *     all and was never checked).
+ * scripts/env/__tests__/check-env.test.mjs fails when the two disagree on a row.
+ *
+ *   --matrix <path>   check against another matrix file (tests).
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import { effectiveStatus, isRowRequired, rowNames } from "../ci/secret-preflight-live.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const MATRIX_PATH = resolve(__dirname, "../../docs/devops/environment-credential-matrix.json");
+const DEFAULT_MATRIX_PATH = resolve(__dirname, "../../docs/devops/environment-credential-matrix.json");
 
 const argv = process.argv.slice(2);
 const has = (f) => argv.includes(f);
@@ -56,6 +73,7 @@ const val = (f) => {
 };
 
 const ENV = val("--env");
+const MATRIX_PATH = val("--matrix") ? resolve(val("--matrix")) : DEFAULT_MATRIX_PATH;
 const INVENTORY = has("--inventory");
 const JSON_OUT = has("--json");
 const CATEGORY_FILTER = (val("--category") || "").split(",").filter(Boolean);
@@ -118,15 +136,6 @@ function inferFormat(name, format) {
   return null;
 }
 
-// A matrix entry may bundle several names ("A / B / C" or "A (+ secret)").
-function expandNames(name) {
-  return name
-    .replace(/\(.*?\)/g, " ")
-    .split(/[\/,]| and /i)
-    .map((s) => s.trim())
-    .filter((s) => /^[A-Z][A-Z0-9_]*$/.test(s));
-}
-
 let matrix;
 try {
   matrix = JSON.parse(readFileSync(MATRIX_PATH, "utf8"));
@@ -151,7 +160,8 @@ if (INVENTORY) {
       for (const c of byCat[cat]) {
         const tag = c.secret ? "secret" : "config ";
         const envs = (c.requiredEnvironments || []).join(",");
-        console.log(`  [${tag}] ${c.name}  — ${envs}  (${c.status})`);
+        const status = typeof c.status === "string" ? c.status : JSON.stringify(c.status);
+        console.log(`  [${tag}] ${c.name}  — ${envs}  (${status})`);
       }
       console.log("");
     }
@@ -172,15 +182,14 @@ if (!ENV || !VALID_ENVS.includes(ENV)) {
 const results = [];
 const strictFailures = []; // { reason, id, name, category, detail }
 for (const c of creds) {
-  const required = (c.requiredEnvironments || []).includes(ENV);
-  const optional = c.status === "optional";
-  const gated = required && !optional;
+  const rowStatus = effectiveStatus(c.status, ENV);
+  const gated = isRowRequired(c, ENV, process.env);
 
   // Strict semantic gating on the MATRIX ENTRY itself: a var whose matrix row
   // says "unsafe_default" / "missing" / undecided "requires_decision" is not
   // production-ready no matter what the live shell happens to contain.
   if (STRICT && gated) {
-    if (c.status === "unsafe_default") {
+    if (rowStatus === "unsafe_default") {
       strictFailures.push({
         reason: "unsafe_default",
         id: c.id,
@@ -188,7 +197,7 @@ for (const c of creds) {
         category: c.category,
         detail: "code ships an insecure fallback; provision + update matrix status",
       });
-    } else if (c.status === "missing") {
+    } else if (rowStatus === "missing") {
       strictFailures.push({
         reason: "missing_status",
         id: c.id,
@@ -196,7 +205,7 @@ for (const c of creds) {
         category: c.category,
         detail: c.provisioningAction || "not provisioned anywhere per the matrix",
       });
-    } else if (c.status === "requires_decision" && !c.decision) {
+    } else if (rowStatus === "requires_decision" && !c.decision) {
       strictFailures.push({
         reason: "requires_decision",
         id: c.id,
@@ -207,7 +216,7 @@ for (const c of creds) {
     }
   }
 
-  for (const name of expandNames(c.name)) {
+  for (const name of rowNames(c)) {
     const present = typeof process.env[name] === "string" && process.env[name].length > 0;
     let status;
     if (!present) {
@@ -242,7 +251,7 @@ for (const c of creds) {
         }
       }
     }
-    results.push({ id: c.id, name, category: c.category, required: gated, status });
+    results.push({ id: c.id, name, category: c.category, required: gated, rowStatus, status });
   }
 }
 

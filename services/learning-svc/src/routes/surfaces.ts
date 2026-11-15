@@ -57,6 +57,7 @@ import {
   readStoredArtifact,
   validateArtifact,
 } from "../services/math-surface-artifact.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 export const MATH_SURFACE_CONTRACT_VERSION = "math-surface/1";
 
@@ -205,7 +206,7 @@ async function resolveAndOpen(
   // Defence in depth: the public projection carries no key-like field.
   const leak = findKeyLeak(body);
   if (leak) {
-    request.log.error({ leak }, "math surface payload carried a key-like field; refusing to serve");
+    learningRouteLog.logger.error({ leak }, "math surface payload carried a key-like field; refusing to serve");
     reply.code(500).send({ error: "surface_payload_invalid", code: "surface_payload_invalid" });
     return null;
   }

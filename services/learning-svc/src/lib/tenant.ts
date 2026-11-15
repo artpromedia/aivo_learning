@@ -16,6 +16,7 @@ import {
   isServedApiDocsUrl,
   internalSenderSecret,
 } from "@aivo/security";
+import { learningRouteLog } from "./route-log.js";
 
 const INTERNAL_SERVICE_TOKEN = process.env.INTERNAL_SERVICE_TOKEN || "";
 if (process.env.NODE_ENV === "production" && !INTERNAL_SERVICE_TOKEN) {
@@ -98,7 +99,7 @@ export function registerAuthHook(app: FastifyInstance): void {
         availableRoles: (auth as { availableRoles?: string[] }).availableRoles,
       });
       if (!activeRole.ok) {
-        req.log?.warn?.(
+        learningRouteLog.logger.warn(
           {
             event: ACTIVE_ROLE_SPOOFING_EVENT,
             userId: auth.sub,
@@ -272,7 +273,7 @@ export async function checkLearnerAccess(
     if (!learnerTenantId) return { ok: false, status: 404 };
     const delegatedTenant = headerValue(request, "x-tenant-id");
     if (delegatedTenant && delegatedTenant !== learnerTenantId) {
-      request.log?.warn?.(
+      learningRouteLog.logger.warn(
         { event: "learning.service_learner_access", service, learnerId, decision: "deny", reason: "tenant_scope_mismatch" },
         "service caller named a learner outside its delegated tenant",
       );
@@ -308,7 +309,7 @@ export async function checkLearnerAccess(
       supportReason,
     });
   } catch (err) {
-    request.log?.warn?.({ err: (err as Error).message, learnerId }, "learner access resolution failed");
+    learningRouteLog.logger.warn({ err, learnerId }, "learner access resolution failed");
     // `unavailable` lets typed callers (requireLearnerAccessTyped) answer
     // 503 instead; the legacy guard below still answers 404.
     return { ok: false, status: 404, unavailable: true };

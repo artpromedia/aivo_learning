@@ -22,6 +22,7 @@ import type { FastifyRequest, FastifyReply } from "fastify";
 import { eq } from "drizzle-orm";
 import { learners, resolveLearnerAccess } from "@aivo/db";
 import { emitTutorAudit } from "./audit.js";
+import { tutorRouteLog } from "./route-log.js";
 
 export interface AuthorizedLearner {
   id: string;
@@ -87,6 +88,11 @@ export function checkServiceDelegation(
   return { allowed: true, serviceName, reason: "delegated" };
 }
 
+/** The route template (or the path without its query string) for a log line. */
+function routeOf(req: FastifyRequest): string {
+  return req.routeOptions?.url ?? req.url.split("?")[0];
+}
+
 /** One structured line per service-principal learner decision — attribution
  *  only (service, learner, route, verdict), never learner content. */
 export function logServiceLearnerDecision(
@@ -98,14 +104,14 @@ export function logServiceLearnerDecision(
     event: "tutor.service_learner_access",
     service: delegation.serviceName ?? "unknown",
     learnerId,
-    route: req.url,
+    route: routeOf(req),
     decision: delegation.allowed ? "allow" : "deny",
     reason: delegation.reason,
   };
   if (delegation.allowed) {
-    req.log?.info?.(line, "service-principal learner access");
+    tutorRouteLog.logger.info(line, "service-principal learner access");
   } else {
-    req.log?.warn?.(line, "service-principal learner access denied");
+    tutorRouteLog.logger.warn(line, "service-principal learner access denied");
   }
 }
 
@@ -220,15 +226,15 @@ export function requireNamedServiceCaller(
     event: "tutor.service_learner_access",
     service: serviceName ?? "unknown",
     learnerId,
-    route: req.url,
+    route: routeOf(req),
     decision: serviceName ? "allow" : "deny",
     reason: serviceName ? "named_service" : "service_name_missing",
   };
   if (!serviceName) {
-    req.log?.warn?.(line, "anonymous service caller denied");
+    tutorRouteLog.logger.warn(line, "anonymous service caller denied");
     reply.code(403).send({ error: "Forbidden", code: "service_name_missing" });
     return false;
   }
-  req.log?.info?.(line, "service-principal learner access");
+  tutorRouteLog.logger.info(line, "service-principal learner access");
   return true;
 }

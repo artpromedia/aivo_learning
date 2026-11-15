@@ -3217,7 +3217,7 @@ export interface paths {
         post?: never;
         /**
          * DELETE /api/teacher/curriculum/documents/:documentId
-         * @description Removes the caller's own uploaded curriculum document, its parse jobs and its never-published draft versions, then the stored file. Refused (409) once any version was published from the document, or while a version is referenced by an assignment, weekly plan, curriculum request, classroom alignment or source sync, or while a parse is running.
+         * @description Removes the caller's own uploaded curriculum document, its parse jobs and its never-published draft versions, then the stored file. Refused (409) once any version was published from the document, or while a version is referenced by an assignment, weekly plan, curriculum request, classroom alignment, source sync, pacing plan or receipt, holiday plan item, superseding version or planning-assistant session, or while a parse is running. 503 audit_unavailable (retryable): the audit write failed and nothing changed. 500 document_delete_failed: any other failure; nothing changed, a retry fails the same way.
          */
         delete: operations["deleteCurriculumDocument"];
         options?: never;
@@ -11804,7 +11804,7 @@ export interface operations {
                     "application/json": {
                         error: string;
                         /** @enum {string} */
-                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable" | "document_delete_failed";
                         versionIds?: string[];
                         references?: string[];
                     } & {
@@ -11847,7 +11847,7 @@ export interface operations {
                     "application/json": {
                         error: string;
                         /** @enum {string} */
-                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable" | "document_delete_failed";
                         versionIds?: string[];
                         references?: string[];
                     } & {
@@ -11864,7 +11864,24 @@ export interface operations {
                     "application/json": {
                         error: string;
                         /** @enum {string} */
-                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable" | "document_delete_failed";
+                        versionIds?: string[];
+                        references?: string[];
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                        /** @enum {string} */
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable" | "document_delete_failed";
                         versionIds?: string[];
                         references?: string[];
                     } & {
@@ -11881,7 +11898,7 @@ export interface operations {
                     "application/json": {
                         error: string;
                         /** @enum {string} */
-                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable";
+                        code: "invalid_document_id" | "document_not_found" | "document_has_published_version" | "document_in_use" | "document_parse_in_progress" | "audit_unavailable" | "document_delete_failed";
                         versionIds?: string[];
                         references?: string[];
                     } & {

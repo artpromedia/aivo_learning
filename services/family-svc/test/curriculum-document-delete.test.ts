@@ -15,7 +15,12 @@
  *     document_parse_in_progress;
  *   - another teacher, the same teacher under another tenant, and a non-
  *     teacher are refused (404 / 404 / 403) and nothing changes;
- *   - a failed audit write rolls the whole delete back (503).
+ *   - a failed audit write rolls the whole delete back (503 audit_unavailable,
+ *     retryable); any other failure inside the transaction rolls back with
+ *     500 document_delete_failed, so a caller never retries a permanent error;
+ *   - a soft reference with no foreign key (planning-assistant session, pacing
+ *     plan or receipt, holiday plan item, a superseding version of another
+ *     document) refuses 409 document_in_use.
  *
  * DB-gated (dbSuiteSkip): skipped without DATABASE_URL; provisionTestDatabase
  * migrates. Rows are written directly, the route is driven through Fastify.
@@ -326,4 +331,157 @@ test("D13: a failed audit write rolls the delete back", { skip: SKIP }, async ()
   assert.equal(await count(db, w.s.curriculumVersions, eq(w.s.curriculumVersions.documentId, doc.id)), 1);
   const { readCurriculumDocument } = await import("../src/lib/curriculum-storage.js");
   assert.ok(await readCurriculumDocument(key), "stored object kept when the rows stay");
+});
+
+test("D13: a failure other than the audit write answers 500 document_delete_failed and changes nothing", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const Fastify = (await import("fastify")).default;
+  const { registerCurriculumWorkspaceRoutes } = await import("../src/routes/curriculum-workspace.js");
+  const w = await world(db);
+  const { doc, key } = await storedDocument(w, db);
+  await version(w, db, doc.id);
+  // Inside the transaction the document delete fails the way a permanent
+  // error (a constraint, a missing column) would: the old route answered
+  // 503 audit_unavailable for it, inviting an endless retry.
+  const inTx = (tx: any): any =>
+    new Proxy(tx, {
+      get(t, p, r) {
+        if (p === "delete") {
+          return (table: unknown) => {
+            if (table === w.s.curriculumDocuments) throw new Error("synthetic permanent failure");
+            return t.delete(table);
+          };
+        }
+        const v = Reflect.get(t, p, r);
+        return typeof v === "function" ? v.bind(t) : v;
+      },
+    });
+  const app = Fastify({ logger: false });
+  (app as any).db = new Proxy(db, {
+    get(t, p, r) {
+      if (p === "transaction") {
+        return (fn: (tx: any) => Promise<unknown>, ...rest: unknown[]) => t.transaction((tx: any) => fn(inTx(tx)), ...rest);
+      }
+      const v = Reflect.get(t, p, r);
+      return typeof v === "function" ? v.bind(t) : v;
+    },
+  });
+  await registerCurriculumWorkspaceRoutes(app);
+  await app.ready();
+  try {
+    const r = await del(app, doc.id, { sub: w.teacher.id, tenantId: w.tenant.id, role: "TEACHER" });
+    assert.equal(r.status, 500, JSON.stringify(r.body));
+    assert.equal(r.body.code, "document_delete_failed");
+  } finally {
+    await app.close();
+  }
+  assert.equal(await count(db, w.s.curriculumDocuments, eq(w.s.curriculumDocuments.id, doc.id)), 1);
+  assert.equal(await count(db, w.s.curriculumVersions, eq(w.s.curriculumVersions.documentId, doc.id)), 1);
+  const { readCurriculumDocument } = await import("../src/lib/curriculum-storage.js");
+  assert.ok(await readCurriculumDocument(key), "stored object kept when the rows stay");
+});
+
+test("D13: a soft reference (no foreign key) to the document or a draft refuses 409 document_in_use", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  const w = await world(db);
+  const claims = { sub: w.teacher.id, tenantId: w.tenant.id, role: "TEACHER" };
+  const [learnerUser] = await db
+    .insert(w.s.users)
+    .values({ tenantId: w.tenant.id, name: "Kid", role: "LEARNER", email: `${uniq("learner")}@test.local`, emailVerified: true } as any)
+    .returning();
+  const [learner] = await db
+    .insert(w.s.learners)
+    .values({ tenantId: w.tenant.id, userId: learnerUser.id, parentId: w.parent.id, name: "Soft Ref", gradeLevel: "4" } as any)
+    .returning();
+
+  const cases: Array<{ table: string; refer: (docId: string, versionId: string) => Promise<void> }> = [
+    {
+      table: "planning_assistant_sessions",
+      refer: async (docId) => {
+        await db.insert(w.s.planningAssistantSessions).values({
+          tenantId: w.tenant.id,
+          actorUserId: w.teacher.id,
+          actorRole: "TEACHER",
+          workflow: "teacher_syllabus",
+          curriculumDocumentId: docId,
+        } as any);
+      },
+    },
+    {
+      table: "planning_assistant_sessions",
+      refer: async (_docId, versionId) => {
+        await db.insert(w.s.planningAssistantSessions).values({
+          tenantId: w.tenant.id,
+          actorUserId: w.teacher.id,
+          actorRole: "TEACHER",
+          workflow: "teacher_syllabus",
+          curriculumVersionId: versionId,
+        } as any);
+      },
+    },
+    {
+      table: "pacing_application_receipts",
+      refer: async (_docId, versionId) => {
+        await db.insert(w.s.pacingApplicationReceipts).values({
+          idempotencyKey: uniq("pacing"),
+          eventType: "curriculum.published",
+          tenantId: w.tenant.id,
+          curriculumVersionId: versionId,
+          curriculumAssignmentId: "00000000-0000-4000-8000-000000000002",
+          scopeType: "LEARNER",
+          scopeId: learner.id,
+          subject: "math",
+        } as any);
+      },
+    },
+    {
+      table: "learner_pacing_plans",
+      refer: async (_docId, versionId) => {
+        await db.insert(w.s.learnerPacingPlans).values({
+          tenantId: w.tenant.id,
+          learnerId: learner.id,
+          subject: "math",
+          planStart: "2026-09-01",
+          curriculumVersionId: versionId,
+        } as any);
+      },
+    },
+    {
+      table: "holiday_learning_plan_items",
+      refer: async (_docId, versionId) => {
+        const [plan] = await db
+          .insert(w.s.holidayLearningPlans)
+          .values({ tenantId: w.tenant.id, learnerId: learner.id } as any)
+          .returning();
+        await db.insert(w.s.holidayLearningPlanItems).values({
+          planId: plan.id,
+          plannedDate: "2026-12-21",
+          subject: "math",
+          activityType: "review",
+          minutes: 15,
+          curriculumVersionId: versionId,
+        } as any);
+      },
+    },
+    {
+      table: "curriculum_versions",
+      refer: async (_docId, versionId) => {
+        const other = await storedDocument(w, db);
+        await version(w, db, other.doc.id, { supersedesVersionId: versionId });
+      },
+    },
+  ];
+  for (const c of cases) {
+    const { doc } = await storedDocument(w, db);
+    const draft = await version(w, db, doc.id);
+    await c.refer(doc.id, draft.id);
+    const r = await del(app, doc.id, claims);
+    assert.equal(r.status, 409, `${c.table}: ${JSON.stringify(r.body)}`);
+    assert.equal(r.body.code, "document_in_use");
+    assert.deepEqual(r.body.references, [c.table]);
+    assert.equal(await count(db, w.s.curriculumDocuments, eq(w.s.curriculumDocuments.id, doc.id)), 1, c.table);
+    assert.equal(await count(db, w.s.curriculumVersions, eq(w.s.curriculumVersions.id, draft.id)), 1, c.table);
+  }
 });

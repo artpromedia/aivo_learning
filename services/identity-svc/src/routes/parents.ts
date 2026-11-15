@@ -34,6 +34,7 @@ import {
 } from "@aivo/db";
 import { Permission } from "@aivo/security";
 import { eq, and, count, isNull } from "drizzle-orm";
+import { ALREADY_REVOKED, inviteStateAfterMiss, markInviteRevoked } from "../lib/invite-revoke.js";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
@@ -432,11 +433,16 @@ export async function registerParentRoutes(app: FastifyInstance) {
       if (!invite) return reply.status(404).send({ error: "Invite not found" });
       if (invite.acceptedAt)
         return reply.status(400).send({ error: "Cannot revoke an accepted invite" });
+      // A repeat revoke is a no-op: revoked_at keeps the first time and no
+      // second audit row is written (lib/invite-revoke.ts).
+      if (invite.revokedAt) return ALREADY_REVOKED;
 
-      await db
-        .update(districtAdminInvites)
-        .set({ revokedAt: new Date() })
-        .where(eq(districtAdminInvites.id, id));
+      if (!(await markInviteRevoked(db, id))) {
+        // A concurrent revoke (or accept) won the row.
+        if ((await inviteStateAfterMiss(db, id)) === "accepted")
+          return reply.status(400).send({ error: "Cannot revoke an accepted invite" });
+        return ALREADY_REVOKED;
+      }
       await logBoth(db, {
         tenantId: tid,
         action: "parent.invite_revoked",

@@ -339,7 +339,7 @@ export async function reconcileCompletedSessionsOnce(
     } catch (err) {
       stats.failed += 1;
       log.error(
-        { event: "completion_reconcile.session_failed", sessionId: gap.row.id, err: err instanceof Error ? err.message : String(err) },
+        { event: "completion_reconcile.session_failed", sessionId: gap.row.id, err },
         "completion back-fill failed for one session (retried next run)",
       );
     }

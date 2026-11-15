@@ -6,6 +6,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { researchRouteLog } from "./route-log.js";
 
 export type MeasurementAuditEventType =
   | "MEASUREMENT_PROTOCOL_CREATED"
@@ -63,7 +64,7 @@ export async function emitMeasurementAudit(input: EmitMeasurementAuditInput): Pr
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    input.request.log.warn(
+    researchRouteLog.logger.warn(
       {
         eventType: input.eventType,
         resourceId: input.resourceId ?? null,

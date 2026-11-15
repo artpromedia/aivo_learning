@@ -11,6 +11,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { tutorRouteLog } from "./route-log.js";
 
 export type TutorAuditEventType =
   | "TUTOR_REPRESENTATION_GENERATED"
@@ -99,11 +100,11 @@ export async function emitTutorAudit(input: EmitTutorAuditInput): Promise<void> 
       userAgent: input.request.headers["user-agent"] ?? null,
     });
   } catch (err) {
-    input.request.log.warn(
+    tutorRouteLog.logger.warn(
       {
         eventType: input.eventType,
         sessionId: input.sessionId,
-        err: (err as Error).message,
+        err,
       },
       "tutor-svc audit append failed",
     );

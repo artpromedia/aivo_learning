@@ -194,7 +194,7 @@ export async function drainSpedOutboxOnce(db: Database, options: DrainOptions = 
               outboxId: row.id,
               eventType: row.eventType,
               attempts,
-              error: err instanceof Error ? err.message : String(err),
+              err,
             },
             "[sped-outbox] row dead-lettered",
           );

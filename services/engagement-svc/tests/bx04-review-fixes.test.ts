@@ -106,9 +106,35 @@ before(async () => {
   serviceHeaders = internalServiceHeaders({ serviceName: "learning-svc", audience: "engagement-svc" });
 });
 
+// T3: every row this suite wrote is deleted again, so a database an earlier
+// run used carries nothing of it into the next run (audit_events is
+// append-only by trigger and keeps its rows; nothing reads them back here).
+const createdQuestIds: string[] = [];
+async function cleanup() {
+  const learnerIds = [ids.learner, ids.learnerB].filter(Boolean);
+  if (learnerIds.length > 0) {
+    for (const table of [
+      "xp_events",
+      "badges",
+      "streaks",
+      "leaderboard_entries",
+      "quest_progress",
+      "currency_transactions",
+      "virtual_currency",
+    ]) {
+      await db.execute(sqlTag`DELETE FROM ${sqlTag.identifier(table)} WHERE learner_id IN ${learnerIds}`);
+    }
+  }
+  if (createdQuestIds.length > 0) await db.execute(sqlTag`DELETE FROM quests WHERE id IN ${createdQuestIds}`);
+  await db.execute(sqlTag`DELETE FROM learners WHERE tenant_id IN ${[tenantId, otherTenantId]}`);
+  await db.execute(sqlTag`DELETE FROM users WHERE tenant_id IN ${[tenantId, otherTenantId]}`);
+  await db.execute(sqlTag`DELETE FROM tenants WHERE id IN ${[tenantId, otherTenantId]}`);
+}
+
 after(async () => {
   if (SKIP) return;
   await app?.close?.();
+  if (db && sqlTag) await cleanup();
   if (teardown) await teardown();
   if (learningStub) await new Promise<void>((resolve) => learningStub!.close(() => resolve()));
 });
@@ -347,6 +373,7 @@ describe("BX04 review fixes", () => {
         coinReward: 40,
       } as any)
       .returning();
+    createdQuestIds.push(quest.id);
     await db
       .insert(questProgress)
       .values({ learnerId: ids.learner, questId: quest.id, status: "IN_PROGRESS", score: 75 } as any);
@@ -481,7 +508,11 @@ describe("BX04 review fixes", () => {
       });
       assert.equal(res.statusCode, 401, res.body);
     } finally {
-      process.env.NODE_ENV = saved;
+      // T3: assigning `undefined` to process.env stores the STRING
+      // "undefined", which left NODE_ENV as an unknown environment for every
+      // later case whenever the runner started without NODE_ENV.
+      if (saved === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = saved;
     }
     // The same headers stay valid under test — the refusal above was the
     // environment line, not a broken fixture.

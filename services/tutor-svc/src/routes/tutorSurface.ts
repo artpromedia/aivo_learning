@@ -41,6 +41,7 @@ import {
   themedSlugsOf,
 } from "../lib/interestLoader.js";
 import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -161,7 +162,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           (typeof brain.context.grade_band === "string" ? brain.context.grade_band : null);
       }
       if (ignoredFields.length > 0) {
-        req.log?.warn?.(
+        tutorRouteLog.logger.warn(
           { learnerId: body.learnerId, tutorKey, ignored: ignoredFields },
           "tutor.surface_beats ignored client-supplied learner-context fields (non-service caller)",
         );
@@ -261,7 +262,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
                 }),
               );
             } catch (err) {
-              req.log?.warn?.(
+              tutorRouteLog.logger.warn(
                 { err, tutorKey, learnerId: body.learnerId },
                 "tutor.served_surface_persist_failed — submissions on these surfaces mint no receipts",
               );
@@ -283,7 +284,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           return reply.code(400).send({ error: err.message, code: err.code });
         }
         const message = err instanceof Error ? err.message : String(err);
-        req.log?.error?.({ err }, "tutor.surface_beats_failed");
+        tutorRouteLog.logger.error({ err }, "tutor.surface_beats_failed");
         return reply
           .code(500)
           .send({ error: "tutor surface beats generation failed", detail: message });

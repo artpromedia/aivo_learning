@@ -1116,7 +1116,11 @@ export async function persistAppliedRecommendation(
           event: "recommendation.accommodation_removal_refused",
           learnerId: recommendation.learnerId,
           recommendationId: recommendation.id,
-          refusal: err.refusal,
+          // The refusal's code and kind only: the accommodation's name next
+          // to a learner id would put that learner's accommodation in the log.
+          refusalCode: err.refusal.code,
+          protectedSource: err.refusal.protectedEntry.source,
+          protectedRequired: err.refusal.protectedEntry.required,
         },
         "[apply-persistence] refused to remove a protected accommodation",
       );
@@ -1129,7 +1133,7 @@ export async function persistAppliedRecommendation(
         learnerId: recommendation.learnerId,
         recommendationId: recommendation.id,
         type: recommendation.type,
-        err: reason,
+        err,
       },
       "[apply-persistence] durable write failed",
     );

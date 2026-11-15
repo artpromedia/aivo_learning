@@ -8,6 +8,7 @@ import { enqueueSisImportJob as enqueue } from "../services/sis-import-job.js";
 import { audited } from "@aivo/audit-client";
 import { requireFeature } from "../lib/feature-gate.js";
 import { idempotencyKeys, type Database } from "@aivo/db";
+import { integrationRouteLog } from "../lib/route-log.js";
 
 export interface SisRoutesOptions {
   db?: Database | null;
@@ -99,8 +100,8 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
             .send({ ...(dup[0].responseBody as object), deduplicated: true });
         }
       } catch (err: any) {
-        request.log?.warn(
-          { err: err?.message },
+        integrationRouteLog.logger.warn(
+          { err },
           "SIS import idempotency fast-path read failed; the atomic enqueue still dedups (no duplicate work)",
         );
       }
@@ -197,7 +198,7 @@ export function registerSisRoutes(app: FastifyInstance, options: SisRoutesOption
         })
         .onConflictDoNothing();
     } catch (err: any) {
-      request.log?.warn({ err: err?.message }, "SIS import idempotency write failed");
+      integrationRouteLog.logger.warn({ err }, "SIS import idempotency write failed");
     }
 
     return reply.code(handle.deduplicated ? 200 : 202).send(responseBody);

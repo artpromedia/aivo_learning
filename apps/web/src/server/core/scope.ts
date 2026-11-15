@@ -149,8 +149,20 @@ export async function assertCanReadLearner(db: Db, actor: Actor, learnerId: stri
  * enumerate). Non-admins get exactly their relationship-scoped learner IDs, so
  * a teacher/therapist can never enumerate the whole tenant roster (would
  * otherwise leak every learner id + IEP-status flag off-caseload).
+ *
+ * `includeUnmirroredGrants` (caregiver only): also return an accepted grant's
+ * learner that has no local `learners` row yet. Without it a grant counts only
+ * for a learner known locally in the actor's tenant, because the grant list is
+ * not tenant-scoped. Pass it ONLY when every row the set filters is already
+ * scoped to `actor.tenantId` (the recommendation inbox, O37): there it is
+ * the per-row rule `assertCanReadLearner` applies (`caregiverHasAcceptedGrant`
+ * needs no local row), so the bulk read shows what the per-row read did.
  */
-export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<string> | null> {
+export async function readableLearnerIds(
+  db: Db,
+  actor: Actor,
+  opts: { includeUnmirroredGrants?: boolean } = {},
+): Promise<Set<string> | null> {
   if (isAdmin(actor.role)) return null; // tenant-wide by design
   if (actor.role === "caregiver") {
     let acceptedIds: string[] = [];
@@ -170,7 +182,7 @@ export async function readableLearnerIds(db: Db, actor: Actor): Promise<Set<stri
       rows.filter((row) => (row.guardianIds ?? []).includes(actor.id)).map((row) => row.id),
     );
     for (const learnerId of acceptedIds) {
-      if (tenantLearnerIds.has(learnerId)) readableIds.add(learnerId);
+      if (opts.includeUnmirroredGrants || tenantLearnerIds.has(learnerId)) readableIds.add(learnerId);
     }
     return readableIds;
   }

@@ -8,6 +8,7 @@
  */
 import { internalSenderSecret, isDeployedEnvironment } from "@aivo/security/internal-service-token";
 import type { FastifyRequest } from "fastify";
+import { responsibleAiRouteLog } from "./route-log.js";
 
 const AUDIT_SVC_URL = (process.env.AUDIT_SVC_URL ?? "http://localhost:3050").replace(/\/+$/, "");
 const AUDIT_TIMEOUT_MS = Number(process.env.AUDIT_TIMEOUT_MS ?? 1500);
@@ -58,11 +59,11 @@ export async function emitRegistryAudit(
       signal: controller.signal,
     });
     if (!res.ok) {
-      request.log.warn({ action, resourceId, status: res.status }, "rai registry audit non-2xx");
+      responsibleAiRouteLog.logger.warn({ action, resourceId, status: res.status }, "rai registry audit non-2xx");
     }
   } catch (err) {
-    request.log.warn(
-      { action, resourceId, err: (err as Error).message },
+    responsibleAiRouteLog.logger.warn(
+      { action, resourceId, err },
       "rai registry audit failed",
     );
   } finally {

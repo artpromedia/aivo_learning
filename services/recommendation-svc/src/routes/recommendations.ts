@@ -61,6 +61,7 @@ import {
   recommendationEngagementsTotal,
   recommendationStaleConflictsTotal,
 } from "../lib/metrics.js";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 // Module-level defaults used when no store is injected (dev/tests).
 export const defaultStore = new InMemoryRecommendationStore();
@@ -615,7 +616,7 @@ export function registerRecommendationRoutes(
     }
 
     recommendation.status = "APPLYING";
-    const outcome = await persistAppliedRecommendation(db, request.log, recommendation, {
+    const outcome = await persistAppliedRecommendation(db, recommendationRouteLog.logger, recommendation, {
       actorId: actor.actorId,
       actorRole: actor.actorRole,
       correlationId: request.enterpriseContext?.correlationId,
@@ -698,7 +699,7 @@ export function registerRecommendationRoutes(
       },
     });
     if (db) {
-      await notifyDecisionOutcome(db, request.log, recommendation, action);
+      await notifyDecisionOutcome(db, recommendationRouteLog.logger, recommendation, action);
     }
   }
 

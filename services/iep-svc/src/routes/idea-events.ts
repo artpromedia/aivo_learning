@@ -40,6 +40,7 @@ import {
   getIepLearnerTimelineSchema,
   listIepLearnerIdeaEventsSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 /**
  * Row -> pure-engine `IdeaEvent` shape (Date -> RFC3339 string). Exported so
@@ -125,7 +126,7 @@ export function registerIdeaEventRoutes(app: FastifyInstance, db: Database): voi
         .select()
         .from(spedIdeaEvents)
         .where(and(eq(spedIdeaEvents.tenantId, learner.tenantId), eq(spedIdeaEvents.learnerId, learnerId)));
-      const rules = await resolveActiveTimelineRules(db, learner.tenantId, { log: req.log as never });
+      const rules = await resolveActiveTimelineRules(db, learner.tenantId, { log: iepRouteLog.logger as never });
       const candidateEvent: IdeaEvent = {
         id: newEventId,
         tenantId: learner.tenantId,
@@ -243,7 +244,7 @@ export function registerIdeaEventRoutes(app: FastifyInstance, db: Database): voi
         .where(and(eq(spedIdeaEvents.tenantId, access.learner.tenantId), eq(spedIdeaEvents.learnerId, learnerId)))
         .orderBy(asc(spedIdeaEvents.occurredAt));
 
-      const rules = await resolveActiveTimelineRules(db, access.learner.tenantId, { log: req.log as never });
+      const rules = await resolveActiveTimelineRules(db, access.learner.tenantId, { log: iepRouteLog.logger as never });
       const asOfIso = asOf ?? new Date().toISOString();
       const evaluation = evaluateTimeline(rules, rows.map(toIdeaEvent), asOfIso);
 

@@ -157,7 +157,7 @@ async function raiseSupportCaseSignal(
     // The finding + recommendation stand; the case signal is retried by the
     // next evaluation of this learner (open-dedup makes that idempotent).
     log.warn(
-      { err: err instanceof Error ? err.message : String(err), learnerId: input.learnerId },
+      { err, learnerId: input.learnerId },
       "[main-brain-monitor] support case signal failed",
     );
   }
@@ -530,7 +530,7 @@ export async function evaluateLearner(
   } catch (err) {
     // No frame ⇒ honest nulls. Logged so a broken curriculum read is
     // visible instead of quietly degrading every checkpoint.
-    log.warn({ learnerId, err: String(err) }, "curriculum_targets_load_failed");
+    log.warn({ learnerId, err }, "curriculum_targets_load_failed");
     targetsBySubject = new Map();
   }
   const subjectRollups = buildSubjectRollups({
@@ -653,7 +653,7 @@ export async function evaluateLearner(
       }
     } catch (err) {
       log.warn(
-        { err: err instanceof Error ? err.message : String(err), learnerId },
+        { err, learnerId },
         "[main-brain-monitor] agent synthesis failed (deterministic result stands)",
       );
     }
@@ -702,7 +702,7 @@ export async function evaluateLearner(
         });
       } catch (err) {
         log.warn(
-          { err: err instanceof Error ? err.message : String(err), learnerId },
+          { err, learnerId },
           "[main-brain-monitor] recommendation persistence failed",
         );
       }
@@ -795,7 +795,7 @@ async function proposeDownwardDelivery(
       });
     } catch (err) {
       log.warn(
-        { err: err instanceof Error ? err.message : String(err), learnerId: args.learnerId },
+        { err, learnerId: args.learnerId },
         "[main-brain-monitor] downward delivery proposal persistence failed",
       );
     }

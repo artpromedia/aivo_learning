@@ -57,6 +57,7 @@ import {
   tokenMatches,
   mintDownloadToken,
 } from "../../services/export-artifact-store.js";
+import { dataGovernanceRouteLog } from "../../lib/route-log.js";
 
 const DSAR_TYPES = new Set<DsarType>([
   "access",
@@ -118,7 +119,11 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
   const auditRead =
     options.auditRead ??
     (async (row: DsarReadAudit) => {
-      app.log?.info?.({ event: "dsar_operator_read", ...row }, "DSAR operator read (no durable audit sink)");
+      // Ids and the event only: `details` carries the caller's query filters.
+      dataGovernanceRouteLog.logger.info(
+        { event: "dsar_operator_read", actorId: row.actorId, tenantId: row.tenantId, eventType: row.eventType, resourceId: row.resourceId },
+        "DSAR operator read (no durable audit sink)",
+      );
     });
   const unavailable = (reply: any, reason?: string) =>
     reply.code(503).send({
@@ -236,7 +241,7 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
         sourceAsOf: summary.sourceAsOf,
       };
     } catch {
-      request.log?.error?.({ event: "dsar_queue_unavailable" }, "DSAR queue read failed");
+      dataGovernanceRouteLog.logger.error({ event: "dsar_queue_unavailable" }, "DSAR queue read failed");
       return unavailable(reply);
     }
     if (isPlatformAdmin(actor)) {
@@ -278,7 +283,7 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
       record = await getDsar(request.params.id);
       if (record && canAccess(actor, record.tenantId)) timeline = await getTimeline(record.id);
     } catch {
-      request.log?.error?.({ event: "dsar_detail_unavailable" }, "DSAR detail read failed");
+      dataGovernanceRouteLog.logger.error({ event: "dsar_detail_unavailable" }, "DSAR detail read failed");
       return unavailable(reply);
     }
     if (!record) return notFound();
@@ -483,7 +488,7 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
         ? signReceipt(receiptPayload, signingKeyring, "data-governance-svc")
         : null;
       if (!signature) {
-        request.log?.warn?.(
+        dataGovernanceRouteLog.logger.warn(
           { dsarId: record.id },
           "erasure receipt issued UNSIGNED — AIVO_RECEIPT_SIGNING_KEY_V1 not configured",
         );
@@ -564,7 +569,7 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
         resourceId: artifact.id,
         metadata: { dsarId: record.id, paths: sensitive.map((f) => f.path) },
       });
-      request.log?.error?.(
+      dataGovernanceRouteLog.logger.error(
         { dsarId: record.id, paths: sensitive.map((f) => f.path) },
         "DSAR export REFUSED — bundle carried credential-shaped fields",
       );
@@ -655,8 +660,8 @@ export function registerDsarRoutes(app: FastifyInstance, options: DsarRouteOptio
       try {
         await deleteArtifact(stored.storageRef);
       } catch (cleanupErr: any) {
-        request.log?.error?.(
-          { artifactId: artifact.id, storageRef: stored.storageRef, err: String(cleanupErr?.message ?? cleanupErr) },
+        dataGovernanceRouteLog.logger.error(
+          { artifactId: artifact.id, storageRef: stored.storageRef, err: cleanupErr },
           "orphan export bytes could not be deleted after fenced publish — manual cleanup required",
         );
       }

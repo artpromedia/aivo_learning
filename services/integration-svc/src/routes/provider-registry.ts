@@ -40,6 +40,7 @@ import {
 import { verifyJWT } from "@aivo/security";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { getInstructionalConnector, instructionalProviders } from "../instructional/registry.js";
+import { integrationRouteLog } from "../lib/route-log.js";
 
 const LOOSE = { type: "object", additionalProperties: true } as const;
 
@@ -346,7 +347,7 @@ export function registerProviderRegistryRoutes(app: FastifyInstance, db: any): v
       if (err instanceof OperationConflictError) {
         return reply.code(409).send({ error: "conflict", ...err.details });
       }
-      req.log?.error?.({ err: String(err) }, "provider registry write failed");
+      integrationRouteLog.logger.error({ err }, "provider registry write failed");
       return reply.code(503).send(temporarilyUnavailable({ persisted: false }));
     }
     if (out.replayed) {

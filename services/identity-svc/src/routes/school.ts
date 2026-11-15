@@ -41,6 +41,7 @@ import {
   STAFF_DORMANT_THRESHOLD_DAYS,
 } from "../lib/read-state.js";
 import { eq, and, gt, isNull, inArray, ilike, exists, notExists, count, sql } from "drizzle-orm";
+import { ALREADY_REVOKED, inviteStateAfterMiss, markInviteRevokedOrThrow, runInviteRevoke } from "../lib/invite-revoke.js";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { Permission } from "@aivo/security";
@@ -819,6 +820,9 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
           .status(400)
           .send({ error: "Cannot revoke an accepted invite", code: "invite_already_accepted" });
       }
+      // A repeat revoke is a no-op: revoked_at keeps the first time and no
+      // second audit row or receipt is written (lib/invite-revoke.ts).
+      if (invite.revokedAt) return ALREADY_REVOKED;
       const names = await actorNames(req.user);
 
       // Revocation is transactional with its audit row AND it cancels any
@@ -826,7 +830,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       // goes out afterwards is exactly the split-brain the lifecycle bans.
       // The canceled rows dead-letter with an explicit reason — truthful
       // (never sent, will not retry) rather than deleted.
-      const out = await runAdminOperation<{ canceledEmails: number }>(db, {
+      const run = await runInviteRevoke(() => runAdminOperation<{ canceledEmails: number }>(db, {
         ...inviteActors(req.user),
         tenantId: req.tenantId,
         schoolId: school.id,
@@ -837,10 +841,9 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         ipAddress: req.ip ?? null,
         userAgent: (req.headers["user-agent"] as string) ?? null,
         mutate: async (tx: any) => {
-          await tx
-            .update(districtAdminInvites)
-            .set({ revokedAt: new Date() })
-            .where(eq(districtAdminInvites.id, id));
+          // Only a pending invite: a concurrent revoke rolls this one back
+          // before its audit row and receipt.
+          await markInviteRevokedOrThrow(tx, id);
           const canceled = await tx
             .update(adaptiveEventOutbox)
             .set({ status: "dead_letter", lastError: "invite revoked before delivery" })
@@ -860,7 +863,15 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         }),
         resourceNameOf: () => invite.email,
         receipt: () => ({ actionLabel: "Revoke teacher invite" }),
-      });
+      }));
+      if (run.missed) {
+        if ((await inviteStateAfterMiss(db, id)) === "accepted")
+          return reply
+            .status(400)
+            .send({ error: "Cannot revoke an accepted invite", code: "invite_already_accepted" });
+        return ALREADY_REVOKED;
+      }
+      const out = run.value;
 
       return out.replayed
         ? { success: true }

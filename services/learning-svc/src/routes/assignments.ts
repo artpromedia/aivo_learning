@@ -5,6 +5,7 @@ import { checkLearnerAccess, requireLearnerAccess } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import { callerOf, experienceEnabled, UUID_RE } from "../lib/learning-experience.js";
 import { learnersInCallerClasses } from "../services/classroom/authority.js";
+import { learningRouteLog } from "../lib/route-log.js";
 
 /**
  * D05 teacher assignments — versioned objectives (v1 written at create;
@@ -135,7 +136,7 @@ export function registerAssignmentRoutes(app: FastifyInstance, db: any) {
       const refused = await refusedAssignees(request, db, requestedLearnerIds);
       if (refused.length > 0 && !rosterEnforced()) {
         unverifiedLearnerIds = refused;
-        request.log?.warn?.(
+        learningRouteLog.logger.warn(
           { event: "learning.assignment_unverified_learners", count: refused.length },
           "assignment names learners without a verified teacher relationship (audit mode)",
         );

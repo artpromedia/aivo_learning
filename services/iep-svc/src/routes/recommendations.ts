@@ -48,6 +48,7 @@ import {
   listIepPlanRecommendationsSchema,
   resumeIepApplySagaSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 export interface CreateRecommendationInput {
   planId: string;
@@ -417,7 +418,7 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
             await emitIepAudit({ db, request: req, eventType: saga.state === "completed" ? "IEP_APPLY_SAGA_COMPLETED" : "IEP_APPLY_SAGA_STARTED", tenantId: recommendation.tenantId, learnerId: recommendation.learnerId, resourceId: saga.id, resourceType: "sped_apply_saga", details: { state: saga.state } });
           }
         } catch (err) {
-          req.log.error({ err: String(err), recommendationId: id }, "[iep-svc] apply saga failed to start");
+          iepRouteLog.logger.error({ err, recommendationId: id }, "[iep-svc] apply saga failed to start");
           // An approved-but-unapplied decision is a durable, auditable fact —
           // tryRunApplySaga already persisted a state:'failed' saga row bound
           // to the decision; this makes it visible in the audit trail too.

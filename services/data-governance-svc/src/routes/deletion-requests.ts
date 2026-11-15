@@ -46,6 +46,7 @@ import type { LegalHoldRecord } from "../services/legal-hold-store.js";
 import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { runErasureFanout, type ErasureOutcome } from "../orchestrator/erasure.js";
 import { purgeSubjectExportArtifacts } from "../lib/export-artifact-purge.js";
+import { dataGovernanceRouteLog } from "../lib/route-log.js";
 
 /** LegalHoldRecord → the workflow's RetentionHold shape. */
 function toRetentionHold(hold: LegalHoldRecord): RetentionHold {
@@ -448,8 +449,8 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
       } catch (error) {
         // An unconfigured owner manifest (GovernanceConfigError) lands here:
         // no erasure was attempted, so the record must not advance.
-        request.log?.error?.(
-          { err: String(error), deletionRequestId: record.id },
+        dataGovernanceRouteLog.logger.error(
+          { err: error, deletionRequestId: record.id },
           "legacy deletion finalize could not run the erasure fan-out",
         );
         return reply.code(503).send({
@@ -517,7 +518,7 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
 
       const receipt = buildErasureReceipt(outcome, record, purge.erasedCount);
       if (!receipt.signature) {
-        request.log?.warn?.(
+        dataGovernanceRouteLog.logger.warn(
           { deletionRequestId: record.id },
           "deletion erasure receipt issued UNSIGNED — AIVO_RECEIPT_SIGNING_KEY_V1 not configured",
         );
@@ -545,8 +546,8 @@ export function registerDeletionRoutes(app: FastifyInstance, db?: any): void {
       } catch (error) {
         // The owners HAVE erased. Surface the conflict with the receipt so an
         // operator can reconcile rather than re-run the fan-out blindly.
-        request.log?.error?.(
-          { err: String(error), deletionRequestId: record.id, checksum: outcome.checksum },
+        dataGovernanceRouteLog.logger.error(
+          { err: error, deletionRequestId: record.id, checksum: outcome.checksum },
           "erasure confirmed but the deletion record could not be finalized",
         );
         return reply.code(409).send({

@@ -4,6 +4,7 @@ import type { SubjectContextRequest } from "../services/types.js";
 import type { MisconceptionRepository } from "../services/misconception-repository.js";
 import { refreshConsideredFromTopicMatch } from "../services/misconception-service.js";
 import { requireServiceToken } from "./require-service-token.js";
+import { subjectBrainRouteLog } from "../lib/route-log.js";
 
 export interface SubjectContextRoutesOptions {
   /** Undefined when misconception persistence isn't configured — the topic-match wiring below then no-ops. */
@@ -65,7 +66,7 @@ export function registerSubjectContextRoutes(
               // misconception persistence hiccups (e.g. the misconception
               // id isn't yet in the curriculum_misconceptions vocabulary
               // for a subject/topic not covered by the 0239 seed).
-              request.log.warn(
+              subjectBrainRouteLog.logger.warn(
                 { err, misconceptionId: risk.id, learnerId: body.learnerId },
                 "subject-brain-svc: topic-match misconception hypothesis refresh failed",
               );

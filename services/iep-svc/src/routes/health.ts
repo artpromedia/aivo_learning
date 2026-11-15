@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import type { Database } from "@aivo/db";
 import { spedOutboxBacklog } from "../lib/outbox.js";
 import { iepHealthRootSchema, iepHealthSchema, iepHealthZSchema, iepReadinessSchema } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 /** Backlog age past which readiness starts warning (still 200, degraded). */
 const BACKLOG_WARN_SECONDS = 15 * 60;
@@ -37,7 +38,7 @@ export function registerHealthRoutes(app: FastifyInstance, db: Database): void {
       return reply.status(degraded ? 503 : 200).send(body);
     } catch (err) {
       // A driver error message carries the failed statement; never echo it.
-      req.log.error({ err: err instanceof Error ? err.message : String(err) }, "readiness check failed");
+      iepRouteLog.logger.error({ err }, "readiness check failed");
       return reply.status(503).send({
         status: "fail",
         service: "iep-svc",

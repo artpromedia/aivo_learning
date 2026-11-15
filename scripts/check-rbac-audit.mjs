@@ -7,6 +7,9 @@
  * Scope:
  *   services/<svc>/src/routes/**.ts         (Fastify / Hono / Express handlers)
  *   apps/web/src/app/api/** /route.ts       (Next.js BFF route handlers)
+ *   apps/{platform-admin,help-center,shop}/src/app/** /route.ts
+ *                                           (their Next.js route handlers; their
+ *                                           exemptions are listed per app)
  *
  * For every route declaration we find inside those files, this script extracts
  * the handler body and asks three questions:
@@ -64,7 +67,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { findNextRouteHandlers } from "./release/next-route-handlers.mjs";
+import {
+  findNextRouteHandlers,
+  NEXT_ROUTE_FILE_RE,
+  NEXT_ROUTE_SCAN_ROOTS,
+  nextRouteLocation,
+} from "./release/next-route-handlers.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -249,9 +257,13 @@ const INTERNAL_ROUTE_PATH_SUBSTRINGS = [
 // ---------------------------------------------------------------------------
 // Scope.
 // ---------------------------------------------------------------------------
+// Next route roots: apps/web's BFF and every route.ts of platform-admin,
+// help-center and shop (scripts/release/next-route-handlers.mjs). The other
+// apps' public routes are listed per app in OTHER_APP_PUBLIC_ROUTES, never
+// through web's lists.
 const SCAN_ROUTE_ROOTS = [
   { kind: "service-route", root: "services", patternMatch: /\/services\/[^/]+\/src\/(?:[^/]+\/)*routes\/[^/]+\.ts$/ },
-  { kind: "next-route", root: "apps/web/src/app/api", patternMatch: /\/apps\/web\/src\/app\/api\/.+\/route\.ts$/ },
+  ...NEXT_ROUTE_SCAN_ROOTS.map(({ root }) => ({ kind: "next-route", root, patternMatch: NEXT_ROUTE_FILE_RE })),
 ];
 
 const SCAN_EXTS = new Set([".ts"]);
@@ -302,7 +314,7 @@ const SKIP_BY_BASENAME = new Set([
 
 // Service tree restriction — skip <svc>/scripts/, <svc>/tests/ via EXCLUDE_*.
 const SERVICE_ROUTE_RE = /\/services\/[^/]+\/src\/(?:[^/]+\/)*routes\/[^/]+\.ts$/;
-const NEXT_ROUTE_RE = /\/apps\/web\/src\/app\/api\/.+\/route\.ts$/;
+const NEXT_ROUTE_RE = NEXT_ROUTE_FILE_RE;
 const SCRIPTS_DIR_RE = /(^|\/)(?:apps|packages|services)\/[^/]+\/scripts\//;
 const TOP_SCRIPTS_RE = /(^|\/)scripts\/check-[^/]+\.(mjs|ts|js)$/;
 
@@ -448,16 +460,9 @@ function extractNextRoutes(text, filePath) {
   // can be applied. Convert /apps/web/src/app/api/foo/[bar]/route.ts →
   // /api/foo/:bar
   const slashed = relativize(filePath);
-  const m = /\/apps\/web\/src\/app\/api\/(.+)\/route\.ts$/.exec("/" + slashed);
-  let routePath = "";
-  if (m) {
-    routePath =
-      "/api/" +
-      m[1]
-        .split("/")
-        .map((seg) => seg.replace(/^\[(\.\.\.)?([^\]]+)\]$/, ":$2"))
-        .join("/");
-  }
+  const location = nextRouteLocation(slashed);
+  const app = location?.app ?? "web";
+  const routePath = location?.routePath ?? "";
   // Every export form the App Router accepts (async and non-async function,
   // const / alias, local and module re-export): scripts/release/
   // next-route-handlers.mjs. The handler slice is the handler's own body,
@@ -465,6 +470,7 @@ function extractNextRoutes(text, filePath) {
   for (const h of findNextRouteHandlers(text, { filePath })) {
     out.push({
       method: h.method.toLowerCase(),
+      app,
       routePath,
       registerStart: h.registerStart,
       registerEnd: h.registerEnd,
@@ -672,6 +678,19 @@ const AUTH_SIGNAL_PATTERNS = [
   // — same auth class as verifyBearer, with a device identity instead of a
   // user session (apps/web/src/server/services/devices/policy.ts).
   /\bauthenticateDevice\s*\(/,
+  // apps/platform-admin: readPlatformSession() reads the host-only
+  // aivo_platform_session cookie and validatePlatformClaims(session, {
+  // audience, issuer }) verifies it (signature, audience, issuer, expiry,
+  // platform role, MFA assurance; apps/platform-admin/src/lib/auth/claims.ts).
+  // Every console route answers 401 when the verdict is not ok; this is the
+  // platform plane's equivalent of web's getActor()/authorize().
+  /\bvalidatePlatformClaims\s*\(/,
+  // apps/help-center: hasAttachmentScopedToken(authorization) constant-time
+  // compares the purpose-limited HELP_ATTACH_READ_TOKEN bearer (never the
+  // broad INTERNAL_SERVICE_TOKEN; unset disables it); the attachment download
+  // and maintenance routes answer 401 without it
+  // (apps/help-center/src/lib/attachments/token.ts).
+  /\bhasAttachmentScopedToken\s*\(/,
   /\bisAuthenticated\b/,
   /\bverifyJWT\b/,
   /\bverifyToken\b/,
@@ -760,6 +779,10 @@ const ACTOR_REFERENCE_PATTERNS = [
   /\bgetCurrentActor\s*\(/,
   /\bgetActor\s*\(/,
   /\bauthorize\s*\(/,            // returns the actor binding
+  // apps/platform-admin: the RBAC actor built from the validated platform
+  // session (can(actorFromSession(session), Permission.X)), the console's
+  // per-permission re-check (apps/platform-admin/src/lib/auth/rbac.ts).
+  /\bactorFromSession\s*\(\s*session\b/,
   /\bauthenticateRequest\s*\(/,
   /\baudited\s*\(/,               // closes over the request → emits actor
   // `await someService(db, actor, ...)` — actor variable forwarded to a
@@ -1079,7 +1102,59 @@ const PUBLIC_ROUTE_EXACT = new Set([
   "/api/lti/register",
 ]);
 
-function isPublicRoute(routePath) {
+// Pre-auth routes of the other Next apps, by app and exact URL path, each with
+// its reason. web's PUBLIC_ROUTE_SUBSTRINGS / PUBLIC_ROUTE_EXACT never apply to
+// these apps: a reason written for a web route does not cover another app's
+// route that happens to share its path.
+const OTHER_APP_PUBLIC_ROUTES = {
+  "platform-admin": {
+    "/health": "liveness probe scraped by the kubelet with no session",
+    "/api/health": "liveness probe scraped with no session",
+    "/api/ready": "readiness probe scraped with no session",
+    "/api/auth/login": "the login door mints the session, so none can exist yet; it forwards the password to identity-svc's internal-key-gated platform door",
+    "/api/auth/logout": "logout only clears the platform session cookie and must work with an expired one",
+    "/api/auth/sso/start": "pre-session SSO redirect (state and nonce issued here, checked at the callback)",
+    "/api/auth/sso/callback": "pre-session SSO callback: the IdP code plus the state cookie are the credential",
+    // Pre-session MFA doors: the aivo_platform_mfa_challenge cookie set by
+    // /api/auth/login is the credential. Each handler refuses with 440
+    // CHALLENGE_EXPIRED without it and forwards it to identity-svc's
+    // internal-key-gated admin MFA doors, which verify it (purpose "mfa").
+    // No session exists yet: these routes mint it. Same class as web's
+    // /api/auth/verify-mfa and /api/auth/mfa/* entries.
+    "/api/auth/mfa": "pre-session MFA code completion (challenge cookie is the credential)",
+    "/api/auth/mfa/resend": "pre-session MFA code resend (challenge cookie is the credential)",
+    "/api/auth/mfa/webauthn/options": "pre-session passkey ceremony open (challenge cookie is the credential)",
+    "/api/auth/mfa/webauthn/verify": "pre-session passkey ceremony completion (challenge cookie and ceremony token are the credential)",
+  },
+  // The help center is a public site: readers and people asking for support
+  // have no AIVO session. Every write below is IP-rate-limited, schema-
+  // validated, stores no caller identity beyond what the form asks for, and
+  // never reads or writes user, learner or tenant state.
+  "help-center": {
+    "/api/health": "liveness probe scraped with no session",
+    "/api/feedback": "anonymous article helpfulness vote (30/min/IP, slug must exist)",
+    "/api/search": "public article search",
+    "/api/search/failure": "anonymous no-result search log (query text and locale only, 60/min/IP)",
+    "/api/support/requests": "signed-out Contact Support form (5 per 10 min per IP, honeypot, consent required)",
+    "/api/support/attachments": "upload-first attachment for the Contact Support form (20 per 10 min per IP, malware-scanned before it is served); GET is the uploader's health probe",
+    "/api/support/attachments/:id": "removes an upload no request has claimed; the unguessable upload id is the capability and claimed rows are never deletable here",
+    "/api/support/attachments/:id/status": "scan status of an upload, by its unguessable id",
+  },
+  // The shop is a guest storefront: no AIVO account is involved.
+  shop: {
+    "/api/health": "liveness probe scraped with no session",
+    "/api/catalog": "public product catalog",
+    "/api/checkout": "guest checkout: store-origin check, trusted client IP rate limit, server-side prices; no account",
+    "/api/webhooks/stripe": "Stripe webhook receiver: stripe.webhooks.constructEvent verifies the signature with SHOP_STRIPE_WEBHOOK_SECRET before anything is read; same class as /api/billing/webhook",
+  },
+};
+
+function isOtherAppPublicRoute(app, routePath) {
+  return Object.prototype.hasOwnProperty.call(OTHER_APP_PUBLIC_ROUTES[app] ?? {}, routePath);
+}
+
+function isPublicRoute(routePath, app = "web") {
+  if (app !== "web") return isOtherAppPublicRoute(app, routePath);
   if (PUBLIC_ROUTE_EXACT.has(routePath)) return true;
   for (const p of PUBLIC_ROUTE_SUBSTRINGS) {
     if (routePath.includes(p)) return true;
@@ -1153,6 +1228,12 @@ function isInternalServiceRoute(routePath, scopeText, fileText) {
       /\bAIVO_INTERNAL_SECRET\b/.test(fileHay)
     );
   }
+  // apps/help-center attachment maintenance (the k8s CronJob target): the
+  // purpose-limited HELP_ATTACH_READ_TOKEN bearer is the caller; there is no
+  // person. hasAttachmentScopedToken (apps/help-center/src/lib/attachments/
+  // token.ts) constant-time compares it and the route answers 401 without it;
+  // the broad INTERNAL_SERVICE_TOKEN does not grant.
+  if (/\bif\s*\(\s*!\s*hasAttachmentScopedToken\s*\(/.test(haystackRoute)) return true;
   if (!hasGateInScope) return false;
   // Standalone peer-service contract: a dedicated requireServiceToken /
   // requireInternalKey / requireInternalToken / requireAgsScoreAccess preHandler
@@ -1247,8 +1328,8 @@ function analyzeFile(file) {
   const serviceGlobalHook = isService ? serviceHasGlobalAuthHook(file) : false;
 
   for (const route of routes) {
-    const { method, routePath, registerSlice, handlerSlice, lineNumber } = route;
-    if (isPublicRoute(routePath)) continue;
+    const { method, app, routePath, registerSlice, handlerSlice, lineNumber } = route;
+    if (isPublicRoute(routePath, app)) continue;
     const isMutating = ["post", "put", "patch", "delete"].includes(method);
 
     const scopeText = (registerSlice || "") + "\n" + (handlerSlice || "");

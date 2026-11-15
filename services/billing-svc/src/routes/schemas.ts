@@ -10,6 +10,30 @@ const errorResponse = {
   properties: { error: { type: "string" } },
 } as const;
 
+/**
+ * 401 from a bearer-authenticated route (every `requireAuth` copy in
+ * billing-svc): `code` names the refusal so callers branch on it, never on
+ * the `error` text. `missing_bearer_token` when no bearer is sent,
+ * `invalid_token` when it does not verify.
+ */
+const BEARER_REFUSAL_CODES = ["missing_bearer_token", "invalid_token"] as const;
+const bearerRefusal = {
+  type: "object",
+  required: ["error", "code"],
+  additionalProperties: true,
+  properties: { error: { type: "string" }, code: { type: "string", enum: [...BEARER_REFUSAL_CODES] } },
+} as const;
+/** The same, for a route that also asks for a step-up grant (401 `step_up_required`). */
+const bearerOrStepUpRefusal = {
+  type: "object",
+  required: ["error", "code"],
+  additionalProperties: true,
+  properties: {
+    error: { type: "string" },
+    code: { type: "string", enum: [...BEARER_REFUSAL_CODES, "step_up_required"] },
+  },
+} as const;
+
 const passthroughObject = {
   type: "object",
   additionalProperties: true,
@@ -164,7 +188,7 @@ export const getSubscriptionSchema = {
         },
       },
     },
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
   },
 } as const;
@@ -198,7 +222,7 @@ export const selfServePlanChangeSchema = {
       },
     },
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     404: errorResponse,
     503: errorResponse,
@@ -241,7 +265,7 @@ export const activateFreeSchema = {
       },
     },
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     404: errorResponse,
     // Typed state answers, never a generic conflict:
@@ -304,7 +328,7 @@ export const createSubscriptionSchema = {
       },
     },
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
   },
 } as const;
@@ -325,7 +349,7 @@ export const cancelSubscriptionSchema = {
         cancelAtPeriodEnd: { type: "boolean" },
       },
     },
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
   },
 } as const;
@@ -353,7 +377,7 @@ export const getUsageSchema = {
         usage: passthroughObject,
       },
     },
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
   },
 } as const;
@@ -458,7 +482,7 @@ export const listInvoicesSchema = {
         invoices: { type: "array", items: passthroughObject },
       },
     },
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
   },
 } as const;
@@ -959,7 +983,7 @@ export const adminSubscriptionRecoverySchema = {
   response: {
     200: passthroughObject,
     400: codedRefusal(["invalid_id"]),
-    401: errorResponse,
+    401: bearerRefusal,
     403: codedRefusal(["forbidden", "FORBIDDEN_ROLE"]),
     404: codedRefusal(["subscription_not_found"]),
   },
@@ -973,7 +997,7 @@ export const adminSubscriptionRevokeSchema = {
   response: {
     200: passthroughObject,
     400: codedRefusal(["invalid_recovery_request"]),
-    401: errorResponse,
+    401: bearerOrStepUpRefusal,
     403: codedRefusal(["forbidden", "FORBIDDEN_ROLE"]),
     404: codedRefusal(["subscription_not_found"]),
     409: codedRefusal([
@@ -1018,7 +1042,7 @@ export const adminCreateSubscriptionSchema = {
       },
     },
     400: codedRefusal(["missing_fields", "invalid_duration", "invalid_seat_limit"]),
-    401: errorResponse,
+    401: bearerOrStepUpRefusal,
     403: codedRefusal(["platform_admin_required", "FORBIDDEN_ROLE"]),
     404: codedRefusal(["tenant_not_found"]),
     500: codedRefusal(["provisioning_failed"]),
@@ -1082,7 +1106,7 @@ export const createCheckoutSessionSchema = {
       },
     },
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     // Campaign code ineligible/expired/exhausted/customer-restricted —
     // stable `code` values of the form `campaign.<reason>`.
@@ -1112,7 +1136,7 @@ export const createPortalSessionSchema = {
       properties: { portalUrl: { type: "string" } },
     },
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     404: errorResponse,
     503: errorResponse,
@@ -1135,7 +1159,7 @@ export const resumeSubscriptionSchema = {
         cancelAtPeriodEnd: { type: "boolean" },
       },
     },
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     404: errorResponse,
     503: errorResponse,
@@ -1164,7 +1188,7 @@ export const getEntitlementsSchema = {
         effectiveTutorSkus: { type: "array", items: { type: "string" } },
       },
     },
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
   },
 } as const;
@@ -1238,7 +1262,7 @@ export const seatSummarySchema = {
   operationId: "getBillingSummary",
   summary: "District/tenant billing summary — totals, MRR/ARR, plan, renewal",
   params: tenantIdParam,
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
 } as const;
 
 export const seatPoolSchema = {
@@ -1246,7 +1270,7 @@ export const seatPoolSchema = {
   operationId: "getSeatPool",
   summary: "Seat pool plus per-child-tenant allocations",
   params: tenantIdParam,
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
 } as const;
 
 export const allocateSeatsSchema = {
@@ -1267,7 +1291,7 @@ export const allocateSeatsSchema = {
   response: {
     200: passthroughObject,
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     409: errorResponse,
     422: errorResponse,
@@ -1284,7 +1308,7 @@ export const listInvoicesCacheSchema = {
     type: "object",
     properties: { from: { type: "string" }, to: { type: "string" } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
 } as const;
 
 export const getInvoicePdfSchema = {
@@ -1296,7 +1320,7 @@ export const getInvoicePdfSchema = {
     required: ["tenantId", "id"],
     properties: { tenantId: { type: "string" }, id: { type: "string" } },
   },
-  response: { 401: errorResponse, 403: errorResponse, 404: errorResponse, 503: errorResponse },
+  response: { 401: bearerRefusal, 403: errorResponse, 404: errorResponse, 503: errorResponse },
 } as const;
 
 export const usageSeriesSchema = {
@@ -1308,7 +1332,7 @@ export const usageSeriesSchema = {
     type: "object",
     properties: { granularity: { type: "string", enum: ["day", "month"] } },
   },
-  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
+  response: { 200: passthroughObject, 401: bearerRefusal, 403: errorResponse },
 } as const;
 
 /** The fail-closed plan-change refusals (routes/seats.ts), typed for the client. */
@@ -1343,7 +1367,7 @@ export const changePlanSchema = {
   response: {
     200: passthroughObject,
     400: errorResponse,
-    401: errorResponse,
+    401: bearerRefusal,
     403: errorResponse,
     404: planChangeRefusal(["subscription_not_found"], "The tenant has no subscription row; nothing is written."),
     409: planChangeRefusal(

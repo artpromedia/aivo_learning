@@ -61,6 +61,7 @@ import {
   getIepSchoolQueuesSchema,
   getIepStaffCaseloadSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 /**
  * Batch-resolve learner display names for a set of learnerIds, ALWAYS
@@ -583,7 +584,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
       if (learnerIds.length > 0) {
         const [events, rules] = await Promise.all([
           db.select().from(spedIdeaEvents).where(and(eq(spedIdeaEvents.tenantId, tenantId), inArray(spedIdeaEvents.learnerId, learnerIds))),
-          resolveActiveTimelineRules(db, tenantId, { log: req.log as never }),
+          resolveActiveTimelineRules(db, tenantId, { log: iepRouteLog.logger as never }),
         ]);
         const byLearner = new Map<string, typeof events>();
         for (const e of events) {
@@ -734,7 +735,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
               .from(spedIepVersions)
               .where(inArray(spedIepVersions.id, activeVersionIds))
           : Promise.resolve([]),
-        resolveActiveTimelineRules(db, tenantId, { log: req.log as never }),
+        resolveActiveTimelineRules(db, tenantId, { log: iepRouteLog.logger as never }),
         db.select().from(spedIdeaEvents).where(and(eq(spedIdeaEvents.tenantId, tenantId), inArray(spedIdeaEvents.learnerId, learnerIds))),
         Promise.all(plans.map(async (plan) => [plan.id, plan.activeVersionId ? await evidenceGapCountForVersion(db, plan.activeVersionId) : 0] as const)),
       ]);
@@ -823,7 +824,7 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
         .from(spedTeamMemberships)
         .where(and(eq(spedTeamMemberships.tenantId, claims.tenantId), eq(spedTeamMemberships.personId, claims.sub), eq(spedTeamMemberships.role, "case_manager"), eq(spedTeamMemberships.state, "active")));
 
-      const rules = await resolveActiveTimelineRules(db, claims.tenantId, { log: req.log as never });
+      const rules = await resolveActiveTimelineRules(db, claims.tenantId, { log: iepRouteLog.logger as never });
       const nowIso = new Date().toISOString();
 
       interface CaseloadAction {

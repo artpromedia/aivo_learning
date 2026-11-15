@@ -86,6 +86,7 @@ import {
   FixtureRouteDarkError,
   LearnerTeamNotOwnerError,
   defaultNamespace,
+  curriculumDocumentDeleteOutcome,
   type Verb,
   type ControllerApi,
   type Session,
@@ -149,7 +150,8 @@ function usage(): never {
       "  provision   converge staging to e2e/fixtures/required-state.yaml (idempotent)",
       "  verify      read-only semantic health per the verify: blocks (no mutations)",
       "  reset       re-arm mutated content state (quiz/homework/lesson-run/pro-subject)",
-      "  renew       re-lease per-suite tokens (invite aliases) + extend the lease expiry — LEASE-ONLY, never provisions",
+      "  renew       re-lease per-suite tokens (invite aliases) + extend the lease expiry — LEASE-ONLY, never provisions;",
+      "              with --lane and --lease-resources invite.collaboration it takes and HOLDS that lease (cleanup releases)",
       "  converge    full convergence in one pass: provision + reset semantics + fresh",
       "              per-suite invite leases, every selected alias verified (non-PR CI lane)",
       "  preflight   LANE-LOCAL reconvergence run immediately before a mutable device flow: acquires the",
@@ -799,6 +801,7 @@ const WRITE_REPLAY = {
   setToValue: "idempotent", // PIN, language, subjects, grant permissions
   revokeGrant: "sequential-idempotent", // already REVOKED (409) / gone (404 "Grant not found") counts as done
   archiveVersion: "sequential-idempotent", // a replay of a curriculum draft archive answers 409 (already ARCHIVED)
+  deleteDocument: "sequential-idempotent", // a replay of a curriculum document delete answers 404 (already gone)
   teamInvite: "sequential-idempotent", // learner-team invite: idempotent for an existing active link
   familyCreateOrConsume: "pre-handler-429", // caregiver invite, invitation accept, team/invite removal
   lessonShellPrepare: "unsafe",
@@ -1400,7 +1403,13 @@ export function buildLiveApi(
       async documents(session) {
         const r = await req("GET", "/api/bff/family/api/teacher/curriculum/documents", undefined, session);
         const j = r.json as {
-          documents?: Array<{ id?: unknown; parseStatus?: unknown; parseJob?: { status?: unknown; resultVersionId?: unknown; lastError?: unknown } | null }>;
+          documents?: Array<{
+            id?: unknown;
+            fileName?: unknown;
+            uploadedAt?: unknown;
+            parseStatus?: unknown;
+            parseJob?: { status?: unknown; resultVersionId?: unknown; lastError?: unknown } | null;
+          }>;
         } | null;
         if (r.status !== 200 || !Array.isArray(j?.documents)) {
           throw new Error(`teacher curriculum documents read failed: HTTP ${r.status}`);
@@ -1409,6 +1418,8 @@ export function buildLiveApi(
           .filter((d) => typeof d?.id === "string" && d.id)
           .map((d) => ({
             id: d.id as string,
+            fileName: typeof d.fileName === "string" ? d.fileName : null,
+            uploadedAt: typeof d.uploadedAt === "string" ? d.uploadedAt : null,
             parseStatus: typeof d.parseStatus === "string" ? d.parseStatus : null,
             parseJob: d.parseJob
               ? {
@@ -1447,6 +1458,20 @@ export function buildLiveApi(
         if (r.status !== 200 || j?.archived !== true) {
           throw new Error(`teacher curriculum archive failed: HTTP ${r.status} ${describeUpstreamError(j)}`.trim());
         }
+      },
+      async deleteDocument(session, documentId) {
+        // The teacher's own delete of a never-published fixture document
+        // (D13 document cleanup). Every HTTP answer maps to an outcome; only a
+        // transport failure throws, which the caller reports and moves past.
+        const r = await req(
+          "DELETE",
+          `/api/bff/family/api/teacher/curriculum/documents/${encodeURIComponent(documentId)}`,
+          undefined,
+          session,
+          undefined,
+          WRITE_REPLAY.deleteDocument,
+        );
+        return curriculumDocumentDeleteOutcome(r.status, r.json as { code?: unknown; storedObjectRemoved?: unknown } | null);
       },
     },
     invites: {

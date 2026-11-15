@@ -37,6 +37,7 @@ import {
   type TrialTargetOutcome,
 } from "@aivo/pedagogy";
 import { requireServiceFrom } from "./require-service-token.js";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OUTCOMES: readonly TrialTargetOutcome[] = ["independent_success", "independent_failure", "supported_only", "not_observed"];
@@ -215,7 +216,7 @@ export function registerInternalTransferTrialRoutes(app: FastifyInstance, db: an
       const parsed = parseTransferTrial((req.body ?? {}) as Record<string, unknown>);
       if (typeof parsed === "string") return reply.status(400).send({ error: parsed });
       const result = await applyTransferTrial(db, parsed);
-      req.log?.info?.({ event: "recommendation.transfer_trial", applied: result.applied, findingId: result.findingId }, "transfer trial folded");
+      recommendationRouteLog.logger.info({ event: "recommendation.transfer_trial", applied: result.applied, findingId: result.findingId }, "transfer trial folded");
       // A folded trial changes a learner's Main Brain finding; record who
       // changed it and from which trial. A failed audit write is logged and
       // does not undo the fold, which has already committed.
@@ -241,7 +242,7 @@ export function registerInternalTransferTrialRoutes(app: FastifyInstance, db: an
             userAgent: null,
           });
         } catch (err) {
-          req.log?.warn?.({ findingId: result.findingId, err: (err as Error).message }, "recommendation-svc transfer-trial audit append failed");
+          recommendationRouteLog.logger.warn({ findingId: result.findingId, err }, "recommendation-svc transfer-trial audit append failed");
         }
       }
       return reply.send(result);

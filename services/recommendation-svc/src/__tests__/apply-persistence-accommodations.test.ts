@@ -273,5 +273,14 @@ describeDb("persistAppliedRecommendation — governed accommodation entries (Pos
       .from(adaptiveEventOutbox)
       .where(eq(adaptiveEventOutbox.idempotencyKey, `brain-cmd:recommendation-effect:${r.id}`));
     expect(commands).toHaveLength(0);
+    // Lane T review: the refusal line is live (the route log); it names the
+    // refusal code and the protecting source, never the accommodation itself
+    // next to the learner id.
+    const line = log.warn.mock.calls
+      .map((c) => c[0] as Record<string, unknown>)
+      .filter((o) => o?.event === "recommendation.accommodation_removal_refused" && o.recommendationId === r.id)
+      .at(-1);
+    expect(line).toMatchObject({ learnerId, refusalCode: "accommodation_removal_refused", protectedSource: entry.source, protectedRequired: entry.required });
+    expect(JSON.stringify(line)).not.toContain(token);
   });
 });

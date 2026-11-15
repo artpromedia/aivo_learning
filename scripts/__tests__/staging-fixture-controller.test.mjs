@@ -46,6 +46,10 @@ import {
   isLegacyDebrisName,
   fingerprint,
   scanForSecretLeaks,
+  curriculumDocumentDeleteOutcome,
+  curriculumDocumentDeleteCandidates,
+  CURRICULUM_FIXTURE_FILENAME,
+  CURRICULUM_DOCUMENT_DELETE_LIMIT,
 } from "../ops/staging-fixture-controller-core.mts";
 import { buildFixturesApi, buildLiveApi, describeUpstreamError, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
@@ -832,10 +836,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
   // state.curriculumParsePolls documents reads; a version is owned by the
   // teacher who uploaded it; a PUBLISHED version is read-only.
   state.curriculumVersions ??= []; // { id, ownerUserId, title, status, units: [{ objectives: [{ id, text, sourceAnchor }] }] }
-  state.curriculumDocuments ??= []; // { id, ownerUserId, title, text, pollsLeft, parseJob }
+  state.curriculumDocuments ??= []; // { id, ownerUserId, title, text, fileName, uploadedAt, pollsLeft, parseJob }
   state.curriculumParsePolls ??= 0;
+  // D13 document delete: documentId → { status, code?, storedObjectRemoved? } answered instead of a delete.
+  state.curriculumDeleteAnswers ??= new Map();
   calls.curriculumUpload = [];
   calls.curriculumArchive = [];
+  calls.curriculumDelete = [];
   calls.curriculumDocumentsRead = 0;
   const ownVersion = (session, versionId) =>
     state.curriculumVersions.find((v) => v.id === versionId && v.ownerUserId === bySession(session).userId) ?? null;
@@ -883,7 +890,13 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
       return mine
         .slice()
         .reverse()
-        .map((d) => ({ id: d.id, parseStatus: d.parseJob.status === "succeeded" ? "parsed" : "queued", parseJob: { ...d.parseJob } }));
+        .map((d) => ({
+          id: d.id,
+          fileName: d.fileName ?? null,
+          uploadedAt: d.uploadedAt ?? null,
+          parseStatus: d.parseJob.status === "succeeded" ? "parsed" : "queued",
+          parseJob: { ...d.parseJob },
+        }));
     },
     async uploadDocument(session, input) {
       calls.curriculumUpload.push({ ...input });
@@ -894,6 +907,8 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         ownerUserId: acc.userId,
         title: input.title,
         text: Buffer.from(input.contentBase64, "base64").toString("utf8"),
+        fileName: input.filename,
+        uploadedAt: new Date().toISOString(),
         pollsLeft: state.curriculumParsePolls,
         parseJob: { status: "pending", resultVersionId: null, lastError: null },
       };
@@ -910,6 +925,24 @@ function makeFakeApi({ capabilities = {}, seed = {} } = {}) {
         throw new Error(`teacher curriculum archive failed: HTTP 409 Cannot archive a ${v.status} version`);
       }
       v.status = "ARCHIVED";
+    },
+    // family-svc DELETE /api/teacher/curriculum/documents/:id (uploader only;
+    // refuses a document with a published version), mapped like the live API.
+    async deleteDocument(session, documentId) {
+      calls.curriculumDelete.push(documentId);
+      const planned = state.curriculumDeleteAnswers.get(documentId);
+      if (planned) return curriculumDocumentDeleteOutcome(planned.status, planned);
+      const owner = bySession(session).userId;
+      const doc = state.curriculumDocuments.find((d) => d.id === documentId && d.ownerUserId === owner);
+      if (!doc) return curriculumDocumentDeleteOutcome(404, { code: "document_not_found" });
+      const versionId = doc.parseJob?.resultVersionId;
+      const version = state.curriculumVersions.find((v) => v.id === versionId);
+      if (version && !["DRAFT", "PARSING", "NEEDS_REVIEW", "APPROVED", "REJECTED", "ARCHIVED"].includes(version.status)) {
+        return curriculumDocumentDeleteOutcome(409, { code: "document_has_published_version" });
+      }
+      state.curriculumDocuments = state.curriculumDocuments.filter((d) => d !== doc);
+      if (version) state.curriculumVersions = state.curriculumVersions.filter((v) => v !== version);
+      return curriculumDocumentDeleteOutcome(200, { deleted: true, storedObjectRemoved: true });
     },
   };
   if (capabilities.darkFixtures) {
@@ -4801,6 +4834,173 @@ test("curriculum (D13): an archive the route refuses is reported on the entry, n
   assert.match(entry.verification.detail, /0 older generated fixture draft\(s\) archived .*1 could not be archived: old-refused \(teacher curriculum archive failed: HTTP 503\)/);
 });
 
+// D13 document cleanup: the archive prune leaves every uploaded document (and
+// its stored file) behind toward the 100-row documents list; on a re-arm the
+// controller deletes its own older uploads through the teacher's delete route.
+function addFixtureDocument(state, { id, title, status = "NEEDS_REVIEW", hoursAgo, fileName = CURRICULUM_FIXTURE_FILENAME }) {
+  const teacherId = state.accounts.get(TEACHER_EMAIL).userId;
+  const versionId = `${id}-v`;
+  state.curriculumVersions.push({ id: versionId, ownerUserId: teacherId, title, status, createdAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(), units: [] });
+  state.curriculumDocuments.push({
+    id,
+    ownerUserId: teacherId,
+    title,
+    text: "",
+    fileName,
+    uploadedAt: new Date(Date.now() - hoursAgo * 3_600_000).toISOString(),
+    pollsLeft: 0,
+    parseJob: { status: "succeeded", resultVersionId: versionId, lastError: null },
+  });
+  return versionId;
+}
+
+test("curriculum (D13): a re-arm DELETES the controller's older fixture documents through the teacher delete route, keeping the newest per flow and platform", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const ids = curriculumIds(first.manifest);
+  // Older uploads of earlier runs (any namespace), old enough to delete.
+  addFixtureDocument(state, { id: "doc-old-dirty-android-1", title: "E2E mobile-100-1 curriculum dirty android", hoursAgo: 72 });
+  addFixtureDocument(state, { id: "doc-old-dirty-android-2", title: "E2E mobile-111-1 curriculum dirty android", status: "ARCHIVED", hoursAgo: 48 });
+  addFixtureDocument(state, { id: "doc-old-handoff-ios", title: "E2E mobile-111-1 curriculum handoff ios", status: "APPROVED", hoursAgo: 30 });
+  // Kept: a published version's document (evidence), a young upload, the
+  // teacher's own file, a fixture file whose draft is not a fixture title.
+  addFixtureDocument(state, { id: "doc-old-published", title: "E2E mobile-111-1 curriculum publish android", status: "PUBLISHED", hoursAgo: 48 });
+  addFixtureDocument(state, { id: "doc-young", title: "E2E mobile-222-1 curriculum dirty ios", hoursAgo: 2 });
+  addFixtureDocument(state, { id: "doc-teacher-own", title: "E2E mobile-111-1 curriculum dirty ios", hoursAgo: 96, fileName: "my-syllabus.pdf" });
+  addFixtureDocument(state, { id: "doc-foreign-title", title: "Grade 3 fractions", hoursAgo: 96 });
+
+  // No stale slot → no re-arm → nothing is deleted.
+  await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  assert.deepEqual(calls.curriculumDelete, [], "a converge that re-arms nothing deletes nothing");
+
+  state.curriculumVersions.find((v) => v.id === ids[draftOf("publish", "android").idKey]).status = "PUBLISHED";
+  const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.deepEqual(calls.curriculumDelete, ["doc-old-dirty-android-1", "doc-old-dirty-android-2", "doc-old-handoff-ios"], "oldest first, only the controller's own older uploads");
+  assert.match(entry.verification.detail, /3 older fixture document\(s\) deleted through the teacher delete route/);
+  const docIds = new Set(state.curriculumDocuments.map((d) => d.id));
+  for (const id of ["doc-old-published", "doc-young", "doc-teacher-own", "doc-foreign-title"]) assert.ok(docIds.has(id), `${id} is kept`);
+  for (const d of CURRICULUM_DRAFTS) {
+    const versionId = curriculumIds(result.manifest)[d.idKey];
+    assert.ok(state.curriculumVersions.some((v) => v.id === versionId && v.status === "NEEDS_REVIEW"), `${d.slot} ${d.platform} stays armed`);
+  }
+  assert.equal(pcOf(result, "curriculum-documents.cleaned"), undefined, "a clean cleanup raises no warning");
+  assert.equal(result.blockingFailures.length, 0);
+});
+
+test("curriculum (D13): a document delete the route refuses or fails is a WARNING on the result, never a failed arm", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const ids = curriculumIds(first.manifest);
+  const plan = [
+    ["doc-in-use", { status: 409, code: "document_in_use" }],
+    ["doc-published", { status: 409, code: "document_has_published_version" }],
+    ["doc-parsing", { status: 409, code: "document_parse_in_progress" }],
+    ["doc-audit", { status: 503, code: "audit_unavailable" }],
+    ["doc-broken", { status: 500, code: "document_delete_failed" }],
+    ["doc-file-left", { status: 200, deleted: true, storedObjectRemoved: false }],
+    ["doc-gone", { status: 404, code: "document_not_found" }],
+  ];
+  plan.forEach(([id, answer], i) => {
+    addFixtureDocument(state, { id, title: `E2E mobile-1${i}0-1 curriculum dirty ios`, hoursAgo: 100 - i });
+    state.curriculumDeleteAnswers.set(id, answer);
+  });
+  state.curriculumVersions.find((v) => v.id === ids[draftOf("dirty", "ios").idKey]).status = "PUBLISHED";
+  const result = await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  const entry = entryOf(result.manifest, CURRICULUM_ALIAS);
+  assert.equal(entry.verification.status, "verified", entry.verification.detail);
+  assert.deepEqual(calls.curriculumDelete, plan.map(([id]) => id), "every candidate is tried; one failure does not stop the rest");
+  assert.match(entry.verification.detail, /1 older fixture document\(s\) deleted .*, 1 already gone, 1 stored file\(s\) left behind; 2 kept \(published or in use\); 2 left for the next re-arm; 1 failed/);
+  assert.match(entry.verification.detail, /doc-broken failed \(HTTP 500 document_delete_failed\)/);
+  const warning = pcOf(result, "curriculum-documents.cleaned");
+  assert.equal(warning?.status, "warn", "the result carries a warning");
+  assert.equal(result.blockingFailures.length, 0, "and the arm still succeeds");
+  assert.equal(result.manifest.readiness.status, "ready");
+});
+
+test("curriculum (D13): at most CURRICULUM_DOCUMENT_DELETE_LIMIT documents are deleted per re-arm, oldest first", async () => {
+  const { api, calls, state, env, first } = await convergedFixture();
+  const ids = curriculumIds(first.manifest);
+  for (let i = 0; i < CURRICULUM_DOCUMENT_DELETE_LIMIT + 5; i++) {
+    addFixtureDocument(state, { id: `doc-bulk-${String(i).padStart(2, "0")}`, title: `E2E mobile-${i}-1 curriculum handoff android`, hoursAgo: 200 - i });
+  }
+  state.curriculumVersions.find((v) => v.id === ids[draftOf("handoff", "android").idKey]).status = "PUBLISHED";
+  await runController(...opts("converge", api, { env, only: CURRICULUM_ONLY }));
+  assert.equal(calls.curriculumDelete.length, CURRICULUM_DOCUMENT_DELETE_LIMIT);
+  assert.equal(calls.curriculumDelete[0], "doc-bulk-00", "the oldest goes first");
+});
+
+test("curriculum (D13): a read-only verb, or a converge without the curriculum lease, deletes no document", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  addFixtureDocument(state, { id: "doc-old", title: "E2E mobile-100-1 curriculum dirty android", hoursAgo: 72 });
+  for (const verb of ["verify", "renew", "reset", "preflight", "cleanup"]) {
+    await runController(...opts(verb, api, { env, only: CURRICULUM_ONLY, leaseStore: new InMemoryLeaseStore(), lane: `doc-${verb}` }));
+  }
+  await runController(...opts("converge", api, {
+    env, only: CURRICULUM_ONLY, leaseStore: new InMemoryLeaseStore(), lane: "no-curriculum-lease",
+    leaseResources: ALL_LEASE_RESOURCES.filter((r) => r !== CURRICULUM_LEASE),
+  }));
+  assert.deepEqual(calls.curriculumDelete, []);
+});
+
+test("curriculum (D13): every delete answer maps to its outcome", () => {
+  const cases = [
+    [200, { deleted: true, storedObjectRemoved: true }, "deleted", true],
+    [200, { deleted: true, storedObjectRemoved: false }, "deleted", false],
+    [404, { code: "document_not_found" }, "gone"],
+    [409, { code: "document_has_published_version" }, "kept"],
+    [409, { code: "document_in_use" }, "kept"],
+    [409, { code: "document_parse_in_progress" }, "retry"],
+    [503, { code: "audit_unavailable" }, "retry"],
+    [500, { code: "document_delete_failed" }, "failed"],
+    [409, { code: "something_new" }, "failed"],
+    [403, null, "failed"],
+  ];
+  for (const [status, body, outcome, removed] of cases) {
+    const r = curriculumDocumentDeleteOutcome(status, body);
+    assert.equal(r.outcome, outcome, `${status} ${body?.code ?? ""}`);
+    if (removed !== undefined) assert.equal(r.storedObjectRemoved, removed);
+  }
+});
+
+test("curriculum (D13): document delete candidates never include a document the controller did not upload", () => {
+  const now = new Date("2026-11-15T12:00:00Z");
+  const at = (h) => new Date(now.getTime() - h * 3_600_000).toISOString();
+  const versions = [
+    { id: "v1", title: "E2E a curriculum dirty android", status: "NEEDS_REVIEW" },
+    { id: "v2", title: "E2E b curriculum dirty android", status: "NEEDS_REVIEW" },
+    { id: "v3", title: "E2E c curriculum dirty android", status: "NEEDS_REVIEW" },
+  ];
+  const doc = (id, versionId, h, fileName = CURRICULUM_FIXTURE_FILENAME) => ({ id, fileName, uploadedAt: at(h), parseJob: { resultVersionId: versionId } });
+  assert.deepEqual(
+    curriculumDocumentDeleteCandidates([doc("d1", "v1", 50), doc("d2", "v2", 40, "teacher.pdf"), doc("d3", "v3", 30)], versions, new Set(), now).map((d) => d.id),
+    ["d1"],
+    "the teacher's own file is never a candidate; the newest fixture upload per flow and platform stays",
+  );
+  assert.deepEqual(
+    curriculumDocumentDeleteCandidates([doc("d1", "v1", 50), doc("d3", "v3", 30)], versions, new Set(["v1"]), now),
+    [],
+    "a draft this run resolved keeps its document",
+  );
+  assert.deepEqual(
+    curriculumDocumentDeleteCandidates([{ id: "d0", fileName: CURRICULUM_FIXTURE_FILENAME, uploadedAt: null, parseJob: { resultVersionId: "v1" } }, doc("d3", "v3", 30)], versions, new Set(), now),
+    [],
+    "an upload time that cannot be read keeps the document",
+  );
+});
+
+test("teacher curriculum document delete calls the teacher's own delete route and maps the answer, never throwing for HTTP", async () => {
+  const TEACHER_SESSION = { userId: "teacher-1", tenantId: "t-1", accessToken: "teacher-bearer-SECRET" };
+  const t = fakeTransport([json200({ deleted: true, documentId: "d/1", deletedVersionIds: [], storedObjectRemoved: false })]);
+  const r = await buildLiveApi(BASE, {}, t.transport).teacherCurriculum.deleteDocument(TEACHER_SESSION, "d/1");
+  assert.deepEqual(r, { outcome: "deleted", status: 200, code: null, storedObjectRemoved: false });
+  assert.equal(t.sent[0].url, `${BASE}/api/bff/family/api/teacher/curriculum/documents/d%2F1`);
+  assert.equal(t.sent[0].method, "DELETE");
+  const t2 = fakeTransport([json200({ error: "x", code: "document_delete_failed" }, 500)]);
+  const r2 = await buildLiveApi(BASE, {}, t2.transport).teacherCurriculum.deleteDocument(TEACHER_SESSION, "d1");
+  assert.equal(r2.outcome, "failed");
+  assert.equal(r2.code, "document_delete_failed");
+});
+
 test("curriculum: the draft web-handoff SAVED the flows' text into is re-armed (typing it again would never make it dirty) — the others are reused", async () => {
   const { api, calls, state, env, first } = await convergedFixture();
   const ids = curriculumIds(first.manifest);
@@ -6369,10 +6569,11 @@ test("S8: cleanup revokes pending collaboration invitations ONLY when it finds i
 });
 
 test("S8: a renew or cleanup with NO lane (the web invitation lease, a manual renew) acts on the collaboration invitation unless ANOTHER lane holds invite.collaboration", async () => {
-  // e2e/utils/invitation-lease.ts runs `renew --platform web` and `cleanup --platform web
-  // --lease-resources invite.collaboration` with FIXTURE_AUTH_TOKEN set (a lease store is
-  // wired) and no --lane; it never acquires the lease. Its rotation and its revoke() must
-  // still work while no mobile shard holds the lease, and must stand down while one does.
+  // A manual renew (the provision workflow) and the seed converge's failure cleanup run with
+  // FIXTURE_AUTH_TOKEN set (a lease store is wired) and no --lane; they never acquire the
+  // lease. (Until round four the web Playwright invitation lease ran this way too; it now
+  // holds the lease under its own lane, see the round-four tests below.) Their rotation and
+  // revoke must still work while no mobile shard holds the lease, and stand down while one does.
   const COLLAB = ["invite.collaboration_existing_account"];
   const { api, calls, env } = await convergedFixture();
   const leaseStore = new InMemoryLeaseStore();
@@ -6399,6 +6600,107 @@ test("S8: a renew or cleanup with NO lane (the web invitation lease, a manual re
   await runController(...web("cleanup", { leaseResources: ["invite.collaboration"] }));
   assert.deepEqual(calls.removeInvite, [], "the web cleanup leaves the shard's pending invitation in place");
   assert.equal((await leaseStore.read("invite.collaboration")).record?.owner.endsWith("#android-shard1"), true, "and never releases the shard's lease");
+});
+
+test("round four: a lane-bound renew with --lease-resources invite.collaboration waits for, takes and HOLDS the lease; the same lane's cleanup releases it", async () => {
+  // e2e/utils/invitation-lease.ts (web Playwright) now runs
+  //   renew --platform web --lane web-inv-<hash> --lease-resources invite.collaboration --lease-wait-seconds N
+  // so a web journey that overlaps a mobile invitations shard WAITS for the shard
+  // instead of being refused, and holds the lease while its journey accepts the invitation.
+  const COLLAB = ["invite.collaboration_existing_account"];
+  const { api, calls, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const rotations = () => calls.createCollab.length;
+  const WEB_LANE = "web-inv-0123456789abcdef";
+  const web = (verb, extra = {}) =>
+    opts(verb, api, { env, leaseStore, platform: "web", namespace: "web-run-1", lane: WEB_LANE, only: COLLAB, leaseResources: ["invite.collaboration"], ...extra });
+
+  // Unheld: the renew takes the lease, rotates, and keeps the lease after it returns.
+  const before = rotations();
+  const renewed = await runController(...web("renew"));
+  assert.equal(rotations(), before + 1, "the lease-holding renew mints one fresh invitation");
+  assert.equal(entryOf(renewed.manifest, COLLAB[0]).verification.status, "verified", entryOf(renewed.manifest, COLLAB[0]).verification.detail);
+  assert.equal(pcOf(renewed, "lease.exclusive").status, "pass", pcOf(renewed, "lease.exclusive").detail);
+  assert.equal(renewed.blockingFailures.length, 0, JSON.stringify(renewed.blockingFailures));
+  assert.equal((await leaseStore.read("invite.collaboration")).record?.owner.endsWith(`#${WEB_LANE}`), true, "renew holds the lease after it returns");
+  assert.equal(renewed.manifest.cleanup.status, "pending");
+
+  // While the web journey holds it, a mobile invitations shard's preflight is refused (or waits).
+  const shard = await runController(...opts("preflight", api, {
+    env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"], leaseResources: ["invite.collaboration"], leaseWaitSeconds: 0,
+  }));
+  assert.equal(pcOf(shard, "lease.exclusive").status, "fail", "the shard cannot take invite.collaboration from a live web journey");
+
+  // The web lane's cleanup revokes its invitation and releases the lease.
+  calls.removeInvite.length = 0;
+  await runController(...web("cleanup"));
+  assert.ok(calls.removeInvite.length > 0, "the holder's cleanup revokes the invitation it leased");
+  assert.equal((await leaseStore.read("invite.collaboration")).record, null, "and releases the lease");
+});
+
+test("round four: a lease-holding renew WAITS for a shard's invite.collaboration lease, and is refused with a clear error when the bounded wait runs out", async () => {
+  const COLLAB = ["invite.collaboration_existing_account"];
+  const { api, calls, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const rotations = () => calls.createCollab.length;
+  const shardOpts = { env, leaseStore, lane: "android-shard1", platform: "android", only: ["parent.primary"], leaseResources: ["invite.collaboration"] };
+  await runController(...opts("preflight", api, shardOpts));
+
+  // Bounded wait that runs out: nothing rotated, a lease.* blocking failure naming the holder.
+  const before = rotations();
+  const [refusedOpts, refusedDeps] = opts("renew", api, {
+    env, leaseStore, platform: "web", namespace: "web-run-2", lane: "web-inv-aaaaaaaaaaaaaaaa", only: COLLAB, leaseResources: ["invite.collaboration"], leaseWaitSeconds: 30,
+  });
+  let clock = Date.parse("2026-11-15T12:00:00Z");
+  const refused = await runController({ ...refusedOpts, now: () => new Date(clock) }, { ...refusedDeps, sleep: async (ms) => { clock += ms; } });
+  assert.equal(rotations(), before, "a renew that could not take the lease rotates nothing");
+  assert.equal(pcOf(refused, "lease.exclusive").status, "fail");
+  assert.match(pcOf(refused, "lease.exclusive").detail, /lease-held: .*android-shard1/);
+  assert.match(entryOf(refused.manifest, COLLAB[0]).verification.detail, /blocked: renew could not take the invite\.collaboration lease for lane web-inv-aaaaaaaaaaaaaaaa/);
+  assert.ok(refused.blockingFailures.length > 0, "the renew fails");
+  assert.equal((await leaseStore.read("invite.collaboration")).record?.owner.endsWith("#android-shard1"), true, "the shard keeps its lease");
+
+  // The shard finishes during the wait: the web renew takes the lease and rotates.
+  const [waitOpts, waitDeps] = opts("renew", api, {
+    env, leaseStore, platform: "web", namespace: "web-run-3", lane: "web-inv-bbbbbbbbbbbbbbbb", only: COLLAB, leaseResources: ["invite.collaboration"], leaseWaitSeconds: 300,
+  });
+  let released = false;
+  const waited = await runController(waitOpts, {
+    ...waitDeps,
+    sleep: async () => {
+      if (!released) {
+        released = true;
+        await runController(...opts("cleanup", api, { ...shardOpts, only: COLLAB }));
+      }
+    },
+  });
+  assert.ok(released, "the renew waited at least once");
+  assert.equal(pcOf(waited, "lease.exclusive").status, "pass", pcOf(waited, "lease.exclusive").detail);
+  assert.equal(entryOf(waited.manifest, COLLAB[0]).verification.status, "verified", entryOf(waited.manifest, COLLAB[0]).verification.detail);
+  assert.equal((await leaseStore.read("invite.collaboration")).record?.owner.endsWith("#web-inv-bbbbbbbbbbbbbbbb"), true);
+});
+
+test("round four: a renew that holds invite.collaboration holds only that, only exclusively, and only with a lane", async () => {
+  const COLLAB = ["invite.collaboration_existing_account"];
+  const { api, env } = await convergedFixture();
+  const leaseStore = new InMemoryLeaseStore();
+  const renew = (extra) => runController(...opts("renew", api, { env, leaseStore, platform: "web", only: COLLAB, ...extra }));
+  await assert.rejects(renew({ leaseResources: ["invite.collaboration"] }), /renew --lease-resources invite\.collaboration needs --lane/);
+  await assert.rejects(renew({ lane: "web-inv-x", leaseResources: ["invite.collaboration", "parent.roster"] }), /renew may hold only the invite\.collaboration lease.*refused: parent\.roster/);
+  await assert.rejects(
+    renew({ lane: "web-inv-x", leaseResources: ["invite.collaboration"], leaseSharedResources: ["parent.language-preferences"] }),
+    /renew may hold only the invite\.collaboration lease.*parent\.language-preferences \(shared\)/,
+  );
+  // A list without invite.collaboration is ignored, as before: renew takes no other lease.
+  const ignored = await renew({ lane: "web-inv-y", leaseResources: ["parent.roster"] });
+  assert.equal(pcOf(ignored, "lease.exclusive"), undefined, "no lease taken");
+  assert.equal((await leaseStore.read("parent.roster")).record, null);
+  // Without a store, a renew asked to hold the lease writes nothing and fails.
+  const { api: api2, calls: calls2, env: env2 } = await convergedFixture();
+  const before = calls2.createCollab.length;
+  const unwired = await runController(...opts("renew", api2, { env: env2, platform: "web", lane: "web-inv-x", only: COLLAB, leaseResources: ["invite.collaboration"] }));
+  assert.equal(calls2.createCollab.length, before);
+  assert.equal(pcOf(unwired, "lease.exclusive").status, "fail");
 });
 
 test("notification rows are created ONLY by a mutating verb that holds parent.notifications.read-state — every other verb creates nothing", async () => {

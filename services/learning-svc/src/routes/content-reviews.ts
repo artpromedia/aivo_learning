@@ -32,6 +32,7 @@ import {
   validateReviewerInput,
 } from "../services/content-review/queue.js";
 import { contentReviewAssignments, contentReviewers } from "@aivo/db";
+import { learningRouteLog } from "../lib/route-log.js";
 
 const CONTRACT = "learning-content-review/v1";
 const DIGEST_RE = /^[0-9a-f]{64}$/;
@@ -145,7 +146,7 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
           userAgent: request.headers["user-agent"] ?? null,
         });
       } catch (err) {
-        request.log.warn({ err: (err as Error).message }, "content review audit append failed");
+        learningRouteLog.logger.warn({ err }, "content review audit append failed");
       }
     }
     const settled = await settleAssignmentsForReview(db, { item, reviewerId: values.reviewerId, qualification: values.reviewerQualification, reviewId: row.id, overridden: override ? conflicts : [] });
@@ -181,7 +182,7 @@ export function registerContentReviewRoutes(app: FastifyInstance, db: any): void
         ipAddress: request.ip ?? null, userAgent: request.headers["user-agent"] ?? null,
       });
     } catch (err) {
-      request.log.warn({ err: (err as Error).message }, "reviewer audit append failed");
+      learningRouteLog.logger.warn({ err }, "reviewer audit append failed");
     }
     return reply.code(201).send({ contract: CONTRACT, reviewer: row });
   });

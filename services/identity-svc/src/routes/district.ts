@@ -37,6 +37,7 @@ import {
 } from "@aivo/db";
 import { Permission, verifyJWT } from "@aivo/security";
 import { eq, and, sql, ilike, or, count, desc, asc, isNull, isNotNull, gte, gt, lte, between, inArray, ne } from "drizzle-orm";
+import { ALREADY_REVOKED, inviteStateAfterMiss, markInviteRevokedOrThrow, runInviteRevoke } from "../lib/invite-revoke.js";
 import {
   failClosedRead,
   listReadMeta,
@@ -1505,10 +1506,10 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         return reply
           .status(400)
           .send({ error: "Cannot revoke an accepted invite", code: "invite_already_accepted" });
-      if (invite.revokedAt) return { success: true, alreadyRevoked: true };
+      if (invite.revokedAt) return ALREADY_REVOKED;
 
       const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
-      const op = await runAdminOperation<{ canceledEmails: number }>(db, {
+      const run = await runInviteRevoke(() => runAdminOperation<{ canceledEmails: number }>(db, {
         ...districtOperationActors(req.user),
         tenantId: tid,
         schoolId: invite.schoolId ?? null,
@@ -1520,10 +1521,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         ipAddress: req.ip ?? null,
         userAgent: (req.headers["user-agent"] as string) ?? null,
         mutate: async (tx: any) => {
-          await tx
-            .update(districtAdminInvites)
-            .set({ revokedAt: new Date() })
-            .where(eq(districtAdminInvites.id, id));
+          // Only a pending invite: a concurrent revoke rolls this one back
+          // before its audit row and receipt (lib/invite-revoke.ts).
+          await markInviteRevokedOrThrow(tx, id);
           const canceled = await tx
             .update(adaptiveEventOutbox)
             .set({ status: "dead_letter", lastError: "invite revoked before delivery" })
@@ -1547,7 +1547,15 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           },
         }),
         receipt: () => ({ actionLabel: "Revoke staff invite" }),
-      });
+      }));
+      if (run.missed) {
+        if ((await inviteStateAfterMiss(db, id)) === "accepted")
+          return reply
+            .status(400)
+            .send({ error: "Cannot revoke an accepted invite", code: "invite_already_accepted" });
+        return ALREADY_REVOKED;
+      }
+      const op = run.value;
       if (op.replayed) return reply.status(op.status).send(op.body);
 
       await logActivity(

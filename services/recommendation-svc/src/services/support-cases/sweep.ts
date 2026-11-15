@@ -112,7 +112,7 @@ export async function runSupportCaseSweepWithService(
         }
       });
     } catch (err) {
-      log.warn?.({ caseId: stale.id, err: err instanceof Error ? err.message : String(err) }, "[support-case-sweep] case step failed");
+      log.warn?.({ caseId: stale.id, err }, "[support-case-sweep] case step failed");
     }
   }
 
@@ -137,7 +137,7 @@ export async function runSupportCaseSweepWithService(
       });
       if (created) result.outcomeChecksDue += 1;
     } catch (err) {
-      log.warn?.({ caseId: action.caseId, err: err instanceof Error ? err.message : String(err) }, "[support-case-sweep] outcome-check notification failed");
+      log.warn?.({ caseId: action.caseId, err }, "[support-case-sweep] outcome-check notification failed");
     }
   }
 

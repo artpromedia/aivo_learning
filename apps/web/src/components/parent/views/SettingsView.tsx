@@ -28,7 +28,7 @@ import * as api from "@/lib/api";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { unknownPlacementText } from "@/lib/family/learner-placement-text";
+import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { formatDate } from "@/lib/time";
 import { downloadPdf, downloadCsv, downloadJson } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
@@ -280,7 +280,7 @@ function FamilyOverviewCard() {
               <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach.png"} alt="" className="size-10 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-extrabold text-ink">{l.firstName} {l.lastName}</div>
-                <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: l.gradeBand })}</div>
+                <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: learnerGradeText(tMeta, l) ?? "" })}</div>
               </div>
               <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", active ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong")}>
                 {active ? t("active") : t("inactive")}
@@ -402,10 +402,11 @@ function FamilyPanel({ user }: { user: User }) {
 // Per-learner FERPA export — same real flow as /parent/privacy/export
 // (api.exportLearnerData → /api/learners/:id/data-rights). The download only
 // happens after a confirmed success; failures surface an error toast.
-function ExportPanel() {
+export function ExportPanel() {
   const t = useTranslations("parent.settings.account.export");
   const tp = useTranslations("parent.privacy");
   const tc = useTranslations("common");
+  const tMeta = useTranslations("mobile.components.learnerMeta");
   const { toast } = useToast();
   const { learners, activeLearner } = useParentLearners();
   const [busy, setBusy] = React.useState<string | null>(null);
@@ -433,7 +434,8 @@ function ExportPanel() {
           <div key={l.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
             <div className="min-w-0 flex-1">
               <div className="text-sm font-extrabold text-ink">{l.firstName}{l.lastName ? ` ${l.lastName}` : ""}</div>
-              <div className="text-xs text-muted">{l.gradeBand}</div>
+              {/* The band is worded through the grade vocabulary, never printed as "3-5". */}
+              <div className="text-xs text-muted">{learnerGradeText(tMeta, l) ?? ""}</div>
             </div>
             <button
               type="button"

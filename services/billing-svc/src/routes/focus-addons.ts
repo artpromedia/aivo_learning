@@ -80,14 +80,14 @@ type ScopeRole = "admin" | "district" | "parent" | "learner";
 async function requireAuth(req: FastifyRequest, reply: FastifyReply): Promise<JWTPayload | null> {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
+    reply.status(401).send({ error: "Missing authorization header", code: "missing_bearer_token" });
     return null;
   }
   let user: JWTPayload;
   try {
     user = await verifyJWT(auth.slice(7));
   } catch {
-    reply.status(401).send({ error: "Invalid token" });
+    reply.status(401).send({ error: "Invalid token", code: "invalid_token" });
     return null;
   }
   const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER], {

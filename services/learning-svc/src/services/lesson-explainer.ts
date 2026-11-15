@@ -484,7 +484,7 @@ export async function ensureExplainerForSession(
       const reason = err instanceof ExplainerComposeError ? err.reason : "compose_failed";
       recordExplainerComposeFailure(reason);
       args.log.warn(
-        { event: "lesson_explainer.compose_failed", reason, tutorSlug: args.tutor.slug, detail: String(err) },
+        { event: "lesson_explainer.compose_failed", reason, tutorSlug: args.tutor.slug, err },
         "explainer composition failed, serving the lesson without a preview",
       );
       return null;
@@ -539,7 +539,7 @@ export async function ensureExplainerForSession(
         quotaDegraded,
       });
     } catch (err) {
-      args.log.warn({ err: String(err) }, "explainer serve receipt failed (non-fatal)");
+      args.log.warn({ err }, "explainer serve receipt failed (non-fatal)");
     }
   };
 

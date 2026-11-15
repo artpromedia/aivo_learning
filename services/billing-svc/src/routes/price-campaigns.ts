@@ -68,6 +68,7 @@ import {
 } from "../lib/price-campaigns.js";
 import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import { ensureStripeCouponForDiscount } from "../lib/stripe.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 const log = createLogger("billing-svc.price-campaigns");
 
@@ -122,7 +123,7 @@ async function requireCapability(
   if (!actor) return null;
   const decision = decidePlatformCapability(actor, capability);
   if (!decision.allowed) {
-    req.log?.warn?.(
+    billingRouteLog.logger.warn(
       platformDenialEvent(decision, actor, { service: "billing-svc", method: req.method, path: req.routeOptions?.url }),
       "platform capability denied",
     );
@@ -422,7 +423,7 @@ async function runCampaignOperation(db: any, req: FastifyRequest, reply: Fastify
       const d = err.details as Record<string, unknown>;
       return reply.code(Number(d.httpStatus ?? 409)).send({ error: err.message, ...Object.fromEntries(Object.entries(d).filter(([k]) => k !== "httpStatus")) });
     }
-    req.log?.error?.({ err: String(err) }, "price campaign write failed");
+    billingRouteLog.logger.error({ err }, "price campaign write failed");
     return unavailable(reply);
   }
   if (out.replayed) {
@@ -453,7 +454,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
     try {
       return { items: campaignTemplates(), readAt: new Date().toISOString() };
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "campaign templates unavailable");
+      billingRouteLog.logger.error({ err }, "campaign templates unavailable");
       return unavailable(reply);
     }
   });
@@ -509,7 +510,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
         sourceAsOf: latest(items.map((i) => i.metricsAsOf)),
       };
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "price campaign list unavailable");
+      billingRouteLog.logger.error({ err }, "price campaign list unavailable");
       return unavailable(reply);
     }
   });
@@ -525,7 +526,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
       if (!campaign) return notFound(reply, id);
       return { campaign, readAt: now.toISOString(), sourceAsOf: campaign.metricsAsOf };
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "price campaign read unavailable");
+      billingRouteLog.logger.error({ err }, "price campaign read unavailable");
       return unavailable(reply);
     }
   });
@@ -608,7 +609,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
         },
       });
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "price campaign create unavailable");
+      billingRouteLog.logger.error({ err }, "price campaign create unavailable");
       return unavailable(reply);
     }
   });
@@ -733,7 +734,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
         },
       });
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "price campaign publish unavailable");
+      billingRouteLog.logger.error({ err }, "price campaign publish unavailable");
       return unavailable(reply);
     }
   });
@@ -848,7 +849,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
         },
       });
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "price campaign revoke unavailable");
+      billingRouteLog.logger.error({ err }, "price campaign revoke unavailable");
       return unavailable(reply);
     }
   });
@@ -911,7 +912,7 @@ export function registerPriceCampaignRoutes(app: FastifyInstance, db: any) {
         },
       });
     } catch (err) {
-      req.log?.error?.({ err: String(err) }, "price campaign sync unavailable");
+      billingRouteLog.logger.error({ err }, "price campaign sync unavailable");
       return unavailable(reply);
     }
   });

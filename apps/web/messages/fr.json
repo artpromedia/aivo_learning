@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "Ajouter un apprenant",
       "addLearner": "Ajouter un autre apprenant",
-      "ageGrade": "{age} ans · Niveau {grade}",
       "continue": "Continuer",
       "downloadPdf": "Télécharger le PDF",
       "emptyBody": "Ajoutez votre premier apprenant et Aivo construira son clone cérébral personnalisé.",
@@ -6232,6 +6231,7 @@
         "sessions": "{done} sur {total} séances"
       },
       "meta": "{age} ans · Niveau {grade} · Série de {streak} jours · Axe lecture et maths",
+      "metaNamedGrade": "{age} ans · {grade} · Série de {streak} jours · Axe lecture et maths",
       "notFound": "Nous n’avons pas trouvé cet apprenant.",
       "openLearning": "Ouvrir l’apprentissage →",
       "overview": {
@@ -7161,7 +7161,7 @@
     },
     "sessions": {
       "details": "Détails",
-      "empty": "Aucune séance prévue",
+      "empty": "Aucune séance passée pour l’instant",
       "emptyBody": "Lorsque {learner} aura une leçon ou une séance de thérapie, elle apparaîtra ici.",
       "errorTitle": "Impossible de charger les séances",
       "olderEnd": "Ce sont toutes les séances enregistrées.",
@@ -7173,7 +7173,7 @@
       "openSession": "Ouvrir la séance",
       "readyBody": "Une leçon IA avec {tutor} est en file d’attente et prête pour {learner} quand il le souhaite.",
       "readyTitle": "{subject} — prête maintenant",
-      "subtitle": "Séances d’apprentissage en cours et à venir dans les matières de {learner}.",
+      "subtitle": "Séances d’apprentissage passées dans les matières de {learner}, les plus récentes d’abord, et toute leçon prête à commencer.",
       "tag": {
         "ai_lesson": "Leçon IA",
         "assessment": "Évaluation",
@@ -22258,8 +22258,8 @@
       },
       "parentSessions": {
         "title": "Séances",
-        "sub": "Séances d'apprentissage en cours et à venir.",
-        "subForLearner": "Séances d'apprentissage en cours et à venir pour {name}.",
+        "sub": "Séances d'apprentissage passées, les plus récentes d'abord, et toute leçon prête à commencer.",
+        "subForLearner": "Séances d'apprentissage passées pour {name}, les plus récentes d'abord, et toute leçon prête à commencer.",
         "masterySummary": "{pct}% de maîtrise",
         "homeworkSummary": "{count} devoirs",
         "goalsSummary": "{count} objectifs",

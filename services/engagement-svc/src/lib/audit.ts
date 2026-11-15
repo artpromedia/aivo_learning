@@ -13,6 +13,7 @@
  */
 import type { FastifyRequest } from "fastify";
 import { auditEvents, appendAudit } from "@aivo/db";
+import { engagementRouteLog } from "./route-log.js";
 
 export type EngagementAuditEventType =
   | "XP_AWARDED"
@@ -83,10 +84,10 @@ export async function emitEngagementAudit(input: EmitEngagementAuditInput): Prom
     });
   } catch (err) {
     // No learner or actor identifiers in the log line.
-    input.request.log.warn(
+    engagementRouteLog.logger.warn(
       {
         eventType: input.eventType,
-        err: (err as Error).message,
+        err,
       },
       "engagement-svc audit append failed",
     );

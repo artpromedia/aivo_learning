@@ -25,6 +25,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import crypto from "node:crypto";
 import { and, eq, like } from "drizzle-orm";
 import { homeworkAssignments, learners } from "@aivo/db";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 const FIXTURE_AUTH_HEADER = "x-fixture-auth";
 
@@ -103,13 +104,13 @@ export function registerTestHelperRoutes(app: FastifyInstance, db: any): void {
   if (!process.env.FIXTURE_AUTH_TOKEN) {
     // Misconfiguration: test mode requested but no shared secret to gate the
     // helpers behind. Register nothing. (Never log the token itself.)
-    app.log.warn(
+    tutorRouteLog.logger.warn(
       "TUTOR_TEST_MODE=1 but FIXTURE_AUTH_TOKEN is unset — /api/__test__/* helper routes NOT registered.",
     );
     return;
   }
 
-  app.log.warn(
+  tutorRouteLog.logger.warn(
     "TUTOR_TEST_MODE=1: registering /api/__test__/* helper routes (x-fixture-auth gated). NEVER enable in production.",
   );
 

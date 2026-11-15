@@ -214,6 +214,13 @@ export const ROW_NAME_OVERRIDES = {
   "AI-004": ["AZURE_SPEECH_KEY"],
 };
 
+/** The env var names a row stands for: the explicit override, else the
+ * names its display name expands to. scripts/env/check-env.mjs uses this
+ * too, so both checkers read a row's names the same way. */
+export function rowNames(row) {
+  return ROW_NAME_OVERRIDES[row.id] || expandNames(row.name);
+}
+
 /** Deduplicate probes: several rows share one probe family (e.g. the four
  * AVATAR_S3_* rows are one S3 probe). */
 export function planChecks(matrix, env, envVars = {}) {
@@ -221,7 +228,7 @@ export function planChecks(matrix, env, envVars = {}) {
   for (const row of matrix.credentials || []) {
     if (PIPELINE_ONLY_ROWS.has(row.id)) continue;
     const required = isRowRequired(row, env, envVars);
-    const names = ROW_NAME_OVERRIDES[row.id] || expandNames(row.name);
+    const names = rowNames(row);
     checks.push({
       id: row.id,
       names,

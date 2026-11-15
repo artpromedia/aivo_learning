@@ -58,6 +58,7 @@ import {
   getSessionBySessionIdSchema,
   sessionBySessionIdCoLearnSchema,
 } from "./schemas.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 const logger = createLogger("tutor-svc.chat");
 const logReplyLanguage = (event: Record<string, unknown>) => logger.info("model_response_language", event);
@@ -936,8 +937,8 @@ export function registerChatRoutes(app: FastifyInstance, db: any) {
           attentionMinutes: Math.round(durationSeconds / 60),
         });
       } catch (err: any) {
-        request.log?.warn?.(
-          { err: String(err?.message ?? err), sessionId, learnerId: session.learnerId },
+        tutorRouteLog.logger.warn(
+          { err, sessionId, learnerId: session.learnerId },
           "ef session-outcome ledger write failed (non-fatal)",
         );
       }

@@ -14,6 +14,7 @@ import {
   assertReportArtifactStorageConfigured,
   ensureReportArtifactLifecycle,
 } from "./lib/report-artifact-store.js";
+import { reportsRouteLog } from "./lib/route-log.js";
 
 export interface BuildAppOptions {
   skipAuth?: boolean;
@@ -74,10 +75,10 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   // writes themselves stay fail-closed either way.
   void ensureReportArtifactLifecycle()
     .then((applied) => {
-      if (applied) app.log.info("report artifact lifecycle rule applied");
+      if (applied) reportsRouteLog.logger.info("report artifact lifecycle rule applied");
     })
     .catch((error) => {
-      app.log.error({ err: error }, "failed to apply report artifact lifecycle rule");
+      reportsRouteLog.logger.error({ err: error }, "failed to apply report artifact lifecycle rule");
     });
 
   const repo =

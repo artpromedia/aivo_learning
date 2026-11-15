@@ -28,6 +28,7 @@ import { retryFailedNotificationDeliveriesOnce } from "./services/notification-r
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
 import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
+import { recommendationRouteLog } from "./lib/route-log.js";
 
 const logger = createLogger("recommendation-svc");
 const SERVICE_NAME = "recommendation-svc";
@@ -111,7 +112,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       ...(db
         ? {
             evaluateLearner: (learnerId: string) =>
-              evaluateLearner(db, store, app.log, learnerId),
+              evaluateLearner(db, store, recommendationRouteLog.logger, learnerId),
           }
         : {}),
     });
@@ -141,7 +142,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   const effectiveStore: RecommendationStore = store ?? defaultStore;
   const consumer = createObservationConsumer({
     db,
-    log: app.log,
+    log: recommendationRouteLog.logger,
     onRecommendations: async (learnerId, recommendations) => {
       const existing = await effectiveStore.listByLearner(learnerId);
       const fresh = dedupeAgainstPending(recommendations, existing);
@@ -153,7 +154,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
           // Unique-index races across replicas surface here — that IS the
           // dedup working (the replica that won the insert notifies);
           // anything else is logged for the retry sweep.
-          app.log.warn({ err }, "failed to persist observation-derived recommendation");
+          recommendationRouteLog.logger.warn({ err }, "failed to persist observation-derived recommendation");
           continue;
         }
         // Same care-team fan-out as every other creation path (monitor,
@@ -164,7 +165,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         // observation is filtered by dedupeAgainstPending above, so
         // redelivery never double-notifies. Never throws.
         if (db) {
-          await notifyCareTeamOfPending(db, app.log, {
+          await notifyCareTeamOfPending(db, recommendationRouteLog.logger, {
             learnerId,
             recommendations: [created],
           });
@@ -194,7 +195,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       run: async () => {
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: SERVICE_NAME,
-          log: app.log,
+          log: recommendationRouteLog.logger,
           deliver: async (row: {
             eventType: string;
             payload: Record<string, unknown>;
@@ -213,7 +214,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
             if (row.audience === "brain-svc") {
               return deliverBrainCommandRow(row, {
                 db,
-                log: app.log,
+                log: recommendationRouteLog.logger,
                 baseUrl: process.env.BRAIN_SVC_URL,
               });
             }
@@ -276,7 +277,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       ledger,
       log: logger,
       run: async () => {
-        const result = await runSupportCaseSweepOnce(db, new Date(), app.log);
+        const result = await runSupportCaseSweepOnce(db, new Date(), recommendationRouteLog.logger);
         return {
           status: "ok" as const,
           sent: result.escalated + result.reviewerUnavailable + result.outcomeChecksDue + result.reassigned,
@@ -297,7 +298,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       ledger,
       log: logger,
       run: async () => {
-        const result = await retryFailedNotificationDeliveriesOnce(db, app.log);
+        const result = await retryFailedNotificationDeliveriesOnce(db, recommendationRouteLog.logger);
         return {
           status: result.exhausted > 0 ? ("partial" as const) : ("ok" as const),
           sent: result.delivered,

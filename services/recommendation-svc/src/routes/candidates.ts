@@ -42,6 +42,7 @@ assertRegisteredPolicyVersion(DOWNWARD_DELIVERY_POLICY_VERSION);
 import { defaultStore } from "./recommendations.js";
 import { emitAuditEvent } from "@aivo/audit-svc";
 import type { EvidenceSource } from "../services/types.js";
+import { recommendationRouteLog } from "../lib/route-log.js";
 
 export interface CandidateRouteDeps {
   store?: RecommendationStore;
@@ -212,7 +213,7 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
         if (deps.db) {
           // Durable care-team tasks + channel delivery; failures persist on
           // the task rows, never silently dropped.
-          await notifyCareTeamOfPending(deps.db, request.log, {
+          await notifyCareTeamOfPending(deps.db, recommendationRouteLog.logger, {
             learnerId: body.learnerId,
             recommendations: persisted,
           });
@@ -224,8 +225,8 @@ export function registerCandidateRoutes(app: FastifyInstance, deps: CandidateRou
         try {
           await deps.evaluateLearner(body.learnerId);
         } catch (err) {
-          request.log.warn(
-            { err: err instanceof Error ? err.message : String(err) },
+          recommendationRouteLog.logger.warn(
+            { err },
             "[candidates] event-driven monitor evaluation failed (will reconcile on sweep)",
           );
         }

@@ -37,6 +37,7 @@ import { requireFeature } from "../lib/feature-gate.js";
 import { PlatformOwnedByAnotherTenantError } from "../lti/persistence.js";
 import type { LtiRuntimeStore } from "../lti/store.js";
 import { isUuid } from "../lti/jit.js";
+import { integrationRouteLog } from "../lib/route-log.js";
 
 export const DYNREG_TOKEN_USE = "lti_dynreg";
 export const DYNREG_ROUTE = "lti.dynreg";
@@ -253,7 +254,7 @@ export function registerLtiDynamicRegistrationAdminRoutes(
         .setIssuedAt()
         .setExpirationTime(exp)
         .sign(opts.secret());
-      request.log?.info(
+      integrationRouteLog.logger.info(
         { event: "lti.dynreg.token_minted", actor: claims.sub, tenantId: claims.tenantId },
         "LTI dynamic-registration token minted",
       );
@@ -383,7 +384,7 @@ export function registerLtiDynamicRegistrationPublicRoutes(
       // Consumed BEFORE any outbound call: a leaked URL registers at most once.
       const fresh = await store.consumeSingleUseKey({ tenantId, route: DYNREG_ROUTE, key: jti, expiresAt });
       if (!fresh) {
-        request.log?.warn({ tenantId }, "LTI dynamic registration token replayed");
+        integrationRouteLog.logger.warn({ tenantId }, "LTI dynamic registration token replayed");
         return sendPage(reply, 409, { ok: false, code: "registration_token_used" });
       }
 
@@ -411,7 +412,7 @@ export function registerLtiDynamicRegistrationPublicRoutes(
           body: JSON.stringify(buildToolRegistrationRequest(opts.launchRedirectUri())),
         });
         if (res.ok) registration = await readBoundedJson(res);
-        else request.log?.warn({ tenantId, status: res.status }, "LTI platform refused the registration");
+        else integrationRouteLog.logger.warn({ tenantId, status: res.status }, "LTI platform refused the registration");
       } catch {
         registration = null;
       }
@@ -438,7 +439,7 @@ export function registerLtiDynamicRegistrationPublicRoutes(
           label,
           deployments: deploymentId ? [{ deploymentId }] : [],
         });
-        request.log?.info(
+        integrationRouteLog.logger.info(
           {
             event: "lti.dynreg.registered",
             tenantId,
@@ -452,7 +453,7 @@ export function registerLtiDynamicRegistrationPublicRoutes(
         if (err instanceof PlatformOwnedByAnotherTenantError) {
           return sendPage(reply, 409, { ok: false, code: "platform_owned_by_another_tenant" });
         }
-        request.log?.error({ err: (err as Error)?.message, tenantId }, "LTI dynamic registration persist failed");
+        integrationRouteLog.logger.error({ err, tenantId }, "LTI dynamic registration persist failed");
         return sendPage(reply, 503, { ok: false, code: "platform_registration_failed" });
       }
       return sendPage(reply, 200, { ok: true });

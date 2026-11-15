@@ -34,6 +34,7 @@ import {
   speechBuddySessionsByIdEndSchema,
   getSpeechBuddySessionsByIdStreamSchema,
 } from "./schemas.js";
+import { tutorRouteLog } from "../lib/route-log.js";
 
 interface ChildJWT {
   sub: string;
@@ -246,7 +247,7 @@ export async function registerSpeechBuddyRoutes(app: FastifyInstance, db?: any) 
         });
         return reply.send(session);
       } catch (err: any) {
-        req.log?.error?.({ err }, "speech_buddy.start_failed");
+        tutorRouteLog.logger.error({ err }, "speech_buddy.start_failed");
         return reply.code(502).send({ error: "Failed to start Speech Buddy session" });
       }
     },

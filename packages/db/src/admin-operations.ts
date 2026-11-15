@@ -290,6 +290,7 @@ async function readIdempotentResponse(
   tenantId: string,
   route: string,
   key: string,
+  now: Date,
 ): Promise<{ status: number; body: unknown } | null> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const rows = await (db as any)
@@ -308,7 +309,7 @@ async function readIdempotentResponse(
     )
     .limit(1);
   const row = rows[0];
-  if (!row || row.expiresAt <= new Date()) return null;
+  if (!row || row.expiresAt <= now) return null;
   return { status: row.responseStatus, body: row.responseBody };
 }
 
@@ -324,6 +325,12 @@ export async function runAdminOperation<T>(
     input.tenantId ??
     `platform:${input.impersonator?.id ?? input.actor.id}`;
 
+  // One clock for the whole operation: the snapshot's expiry is judged at
+  // `requestedAt` on the fast path, in the in-transaction delete of an
+  // expired twin and in the new snapshot's expires_at alike. Defaults to the
+  // wall clock; a caller (or test) passes it to pin the time.
+  const requestedAt = input.requestedAt ?? new Date();
+
   // Fast path: a completed twin of this request replays without executing.
   if (input.idempotency && idemKey) {
     const stored = await readIdempotentResponse(
@@ -331,13 +338,13 @@ export async function runAdminOperation<T>(
       idemScope,
       input.idempotency.route,
       idemKey,
+      requestedAt,
     );
     if (stored) return { replayed: true, status: stored.status, body: stored.body };
   }
 
   const operationId = input.operationId ?? crypto.randomUUID();
   const correlationId = input.correlationId ?? operationId;
-  const requestedAt = input.requestedAt ?? new Date();
 
   try {
     return await db.transaction(async (tx: any) => {
@@ -527,6 +534,7 @@ export async function runAdminOperation<T>(
         idemScope,
         input.idempotency.route,
         idemKey,
+        requestedAt,
       );
       if (stored) return { replayed: true, status: stored.status, body: stored.body };
     }

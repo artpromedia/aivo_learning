@@ -93,26 +93,27 @@ import {
   selfServePlanChangeSchema,
   activateFreeSchema,
 } from "./schemas.js";
+import { billingRouteLog } from "../lib/route-log.js";
 
 const auditLog = createLogger("billing-svc.plans");
 
 async function requireAuth(req: FastifyRequest, reply: FastifyReply) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
+    return reply.status(401).send({ error: "Missing authorization header", code: "missing_bearer_token" });
   }
   let user: JWTPayload;
   try {
     user = await verifyJWT(auth.slice(7));
   } catch {
-    return reply.status(401).send({ error: "Invalid token" });
+    return reply.status(401).send({ error: "Invalid token", code: "invalid_token" });
   }
   // ADR 0020 — x-aivo-active-role is a hint, never a grant.
   const activeRole = checkActiveRole(user.role, req.headers[ACTIVE_ROLE_HEADER], {
     availableRoles: user.availableRoles,
   });
   if (!activeRole.ok) {
-    req.log?.warn?.(
+    billingRouteLog.logger.warn(
       {
         event: ACTIVE_ROLE_SPOOFING_EVENT,
         userId: user.sub,
@@ -405,14 +406,14 @@ export function registerPlanRoutes(app: FastifyInstance, db: any) {
             })
             .where(eq(subscriptions.id, row.id));
           row = await loadSubscriptionRow(db, tenantId);
-          request.log.warn(
+          billingRouteLog.logger.warn(
             { tenantId, subscriptionId: row?.stripeSubscriptionId },
             "billing: healed implausible current_period_end from Stripe",
           );
         } catch (err) {
           // Reads never fail on a heal attempt — serve the stored row.
-          request.log.warn(
-            { tenantId, err: err instanceof Error ? err.message : String(err) },
+          billingRouteLog.logger.warn(
+            { tenantId, err },
             "billing: period-end self-heal failed; serving stored row",
           );
         }

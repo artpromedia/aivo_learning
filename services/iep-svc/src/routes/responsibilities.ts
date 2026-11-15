@@ -46,6 +46,7 @@ import {
   reassignIepResponsibilitySchema,
   respondIepImplementationBlockerSchema,
 } from "./schemas.js";
+import { iepRouteLog } from "../lib/route-log.js";
 
 interface AssignBody {
   personId: string;
@@ -212,7 +213,7 @@ export function registerResponsibilityRoutes(app: FastifyInstance, db: Database)
       // item that needs an implementer has none.
       if (version.state === "draft") {
         await retriggerPlanSagas(db, version.planId, req.id).catch((err) => {
-          req.log.error({ err: String(err), planId: version.planId }, "[iep-svc] saga re-trigger after responsibility assignment failed");
+          iepRouteLog.logger.error({ err, planId: version.planId }, "[iep-svc] saga re-trigger after responsibility assignment failed");
         });
       }
       return reply.status(201).send({ responsibility: row, idempotent: false, receipt: receiptFor(row, claims.sub, access.authorityBasis ?? null, access.policyVersion) });

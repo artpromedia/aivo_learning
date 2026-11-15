@@ -20,6 +20,7 @@ import { and, eq } from "drizzle-orm";
 import { subscriptions, tutorSubscriptions, invoices as invoicesTable } from "@aivo/db";
 import { dispatchStripeEvent } from "./webhooks.js";
 import type Stripe from "stripe";
+import { billingRouteLog } from "../lib/route-log.js";
 
 function testModeEnabled(): boolean {
   return process.env.BILLING_TEST_MODE === "1" && process.env.NODE_ENV !== "production";
@@ -27,7 +28,7 @@ function testModeEnabled(): boolean {
 
 export function registerBillingTestHelperRoutes(app: FastifyInstance, db: any): void {
   if (!testModeEnabled()) return;
-  app.log.warn(
+  billingRouteLog.logger.warn(
     "BILLING_TEST_MODE=1: registering /api/__test__/billing/* helpers. NEVER enable in production.",
   );
 
@@ -146,10 +147,10 @@ export function registerBillingTestHelperRoutes(app: FastifyInstance, db: any): 
       type: body.type,
     } as unknown as Stripe.Event;
     try {
-      await dispatchStripeEvent(db, event, app.log);
+      await dispatchStripeEvent(db, event, billingRouteLog.logger);
       return { dispatched: true, type: event.type, id: event.id };
     } catch (err: any) {
-      app.log.error({ err: err?.message, type: event.type }, "dispatch-webhook failed");
+      billingRouteLog.logger.error({ err, type: event.type }, "dispatch-webhook failed");
       return reply.code(500).send({ error: "dispatch_failed", details: err?.message });
     }
   });

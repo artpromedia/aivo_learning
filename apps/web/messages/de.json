@@ -5736,7 +5736,6 @@
       "openLearning": "Lernen für {learner} öffnen",
       "addLearner": "Weitere:n Lernende:n hinzufügen",
       "streak": "{count}-Tage-Lernserie",
-      "ageGrade": "Alter {age} · Klasse {grade}",
       "thisWeek": "Diese Woche",
       "glance": "Heute auf einen Blick",
       "metrics": {
@@ -6232,6 +6231,7 @@
         "sessions": "{done} von {total} Sitzungen"
       },
       "meta": "{age} Jahre · Klasse {grade} · {streak}-Tage-Serie · Schwerpunkt Lesen & Mathe",
+      "metaNamedGrade": "{age} Jahre · {grade} · {streak}-Tage-Serie · Schwerpunkt Lesen & Mathe",
       "notFound": "Wir konnten dieses Kind nicht finden.",
       "openLearning": "Lernen öffnen →",
       "overview": {
@@ -7161,7 +7161,7 @@
     },
     "sessions": {
       "details": "Details",
-      "empty": "Keine Sitzungen geplant",
+      "empty": "Noch keine vergangenen Sitzungen",
       "emptyBody": "Wenn {learner} eine Lektion oder Therapiesitzung hat, erscheint sie hier.",
       "errorTitle": "Wir konnten die Sitzungen nicht laden",
       "olderEnd": "Das sind alle erfassten Sitzungen.",
@@ -7173,7 +7173,7 @@
       "openSession": "Sitzung öffnen",
       "readyBody": "Eine KI-Lektion mit {tutor} steht für {learner} bereit – jederzeit abrufbar.",
       "readyTitle": "{subject} – jetzt verfügbar",
-      "subtitle": "Laufende und anstehende Lernsitzungen in allen Fächern von {learner}.",
+      "subtitle": "Vergangene Lernsitzungen in allen Fächern von {learner}, die neuesten zuerst, und jede Lektion, die jetzt bereitsteht.",
       "tag": {
         "ai_lesson": "KI-Lektion",
         "assessment": "Einstufung",
@@ -22258,8 +22258,8 @@
       },
       "parentSessions": {
         "title": "Sitzungen",
-        "sub": "Laufende und anstehende Lernsitzungen.",
-        "subForLearner": "Laufende und anstehende Lernsitzungen für {name}.",
+        "sub": "Vergangene Lernsitzungen, die neuesten zuerst, und jede Lektion, die jetzt bereitsteht.",
+        "subForLearner": "Vergangene Lernsitzungen für {name}, die neuesten zuerst, und jede Lektion, die jetzt bereitsteht.",
         "masterySummary": "{pct}% Beherrschung",
         "homeworkSummary": "{count} Hausaufgaben",
         "goalsSummary": "{count} Ziele",

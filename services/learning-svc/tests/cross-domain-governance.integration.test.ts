@@ -29,6 +29,62 @@ let db: any;
 let closeDb: any;
 const saved: Record<string, string | undefined> = {};
 
+// T3: what this suite wrote, so `after` deletes it again and a database an
+// earlier run used holds none of it. The review-queue cases also deactivate
+// every reviewer another suite registered (their "nobody qualified" start);
+// those are reactivated afterwards instead of being left switched off.
+const RUN = randomUUID();
+let seq = 0;
+const createdTenants: string[] = [];
+const contentKeys: string[] = [];
+const reviewerTags: string[] = [];
+
+/** Tables holding this suite's tenant-scoped rows, children before parents. */
+const TENANT_TABLES = [
+  "lesson_shell_events",
+  "lesson_support_decisions",
+  "lesson_session_summaries",
+  "adaptive_explainability_events",
+  "adaptive_next_action_decisions",
+  "adaptive_lesson_plans",
+  "adaptive_event_outbox",
+  "learner_prerequisite_frontiers",
+  "cross_domain_support_controls",
+  "lesson_sessions",
+  "consents",
+  "learner_profiles",
+  "brain_states",
+  "subscriptions",
+  "learners",
+  "users",
+];
+
+async function cleanup() {
+  const { sql } = await import("drizzle-orm");
+  if (contentKeys.length > 0) {
+    await db.execute(sql`DELETE FROM adaptive_event_outbox WHERE event_type LIKE 'content_review.%' AND payload->>'contentKey' IN ${contentKeys}`);
+    await db.execute(sql`DELETE FROM content_review_assignments WHERE content_key IN ${contentKeys}`);
+    await db.execute(sql`DELETE FROM learning_content_reviews WHERE content_key IN ${contentKeys}`);
+  }
+  for (const tag of reviewerTags) await db.execute(sql`DELETE FROM content_reviewers WHERE reviewer_id LIKE ${`%-${tag}`}`);
+  if (createdTenants.length === 0) return;
+  for (const table of TENANT_TABLES) {
+    await db.execute(sql`DELETE FROM ${sql.identifier(table)} WHERE tenant_id IN ${createdTenants}`);
+  }
+  await db.execute(sql`DELETE FROM tenants WHERE id IN ${createdTenants}`);
+}
+
+/** Deactivate every active reviewer; returns the restore step. */
+async function deactivateAllReviewers(): Promise<() => Promise<void>> {
+  const { contentReviewers } = await import("@aivo/db");
+  const { eq, inArray } = await import("drizzle-orm");
+  const was = await db.update(contentReviewers).set({ active: false }).where(eq(contentReviewers.active, true)).returning({ id: contentReviewers.id });
+  const ids = was.map((r: { id: string }) => r.id);
+  return async () => {
+    if (ids.length > 0) await db.update(contentReviewers).set({ active: true }).where(inArray(contentReviewers.id, ids));
+  };
+}
+
 async function boot() {
   const { initKeys } = await import("@aivo/security");
   await initKeys();
@@ -47,8 +103,9 @@ interface Family {
 
 async function seedFamily(): Promise<Family> {
   const { tenants, users, learners, brainStates, learnerProfiles, subscriptions } = await import("@aivo/db");
-  const stamp = `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;
+  const stamp = `${RUN}-${++seq}`;
   const [t] = await db.insert(tenants).values({ name: `xg-${stamp}`, type: "B2C_FAMILY" } as any).returning();
+  createdTenants.push(t.id);
   const [parent] = await db
     .insert(users)
     .values({ tenantId: t.id, name: "Synthetic Parent", email: `xg-p-${stamp}@test.local`, role: "PARENT" } as any)
@@ -202,6 +259,7 @@ after(async () => {
   }
   setRelationCatalogueForTests(null);
   await app?.close?.();
+  if (db) await cleanup();
   if (db && closeDb) await closeDb(db);
 });
 
@@ -281,30 +339,36 @@ test("learner/adult controls: decline a support, decline everything, role rules 
 });
 
 test("review queue: no reviewer → honest pending; register → assign → lease rules → expiry/escalation → reviews make the relation servable", { skip: SKIP }, async () => {
-  setRelationCatalogueForTests([...CROSS_DOMAIN_RELATIONS, UNDER_REVIEW]);
-  const { contentReviewAssignments, contentReviewers } = await import("@aivo/db");
-  const { eq } = await import("drizzle-orm");
-  // Re-runnable on a shared test database: earlier runs' FIXTURE reviewers
-  // are deactivated so "nobody qualified" is true at the start of this run.
-  await db.update(contentReviewers).set({ active: false });
+  // T3: the relation key is per run. A fixed key carried the previous run's
+  // approving reviews, so on a reused database the relation was already
+  // servable before this run reviewed it.
+  const tag = randomUUID().slice(0, 8);
+  const key = `FIXTURE-UNDER-REVIEW-${tag}`;
+  contentKeys.push(key);
+  setRelationCatalogueForTests([...CROSS_DOMAIN_RELATIONS, { ...UNDER_REVIEW, id: key }]);
+  const { contentReviewAssignments } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  reviewerTags.push(tag);
+  // Re-runnable on a shared test database: every other reviewer is
+  // deactivated so "nobody qualified" is true at the start of this run.
+  const reactivate = await deactivateAllReviewers();
   try {
     const fam = await seedFamily();
     await grantConsent(fam);
     await seedSageSession(fam, { readAloud: false, correct: true, n: 3 });
     let p = await plan(await prepare(fam, "spark"));
-    assert.deepEqual(p.considered, [{ relationId: "FIXTURE-UNDER-REVIEW", decision: "not_reviewed" }]);
+    assert.deepEqual(p.considered, [{ relationId: key, decision: "not_reviewed" }]);
 
     const op = await admin();
     const queueOf = async () => {
       const q = await inject(op, "GET", "/api/learning/content-reviews/queue?kind=cross_domain_relation");
       assert.equal(q.status, 200, JSON.stringify(q.body));
-      return q.body.queue.find((i: any) => i.key === "FIXTURE-UNDER-REVIEW");
+      return q.body.queue.find((i: any) => i.key === key);
     };
     let item = await queueOf();
     assert.deepEqual(item.groups.map((g: any) => g.groupId), ["source_subject_teacher", "target_subject_teacher", "access_specialist"]);
     // Honest pending: assigning with nobody qualified refuses, never guesses.
-    const tag = randomUUID().slice(0, 8);
-    const none = await inject(op, "POST", "/api/learning/content-reviews/assignments", { contentKind: "cross_domain_relation", contentKey: "FIXTURE-UNDER-REVIEW", groupId: "access_specialist" });
+    const none = await inject(op, "POST", "/api/learning/content-reviews/assignments", { contentKind: "cross_domain_relation", contentKey: key, groupId: "access_specialist" });
     assert.equal(none.status, 409);
     assert.equal(none.body.error.code, "no_qualified_reviewer");
 
@@ -318,7 +382,7 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     ] as const) assert.equal((await reg(id, [...q], [...subj])).status, 201);
 
     const assign = (groupId: string, reviewerId?: string) =>
-      inject(op, "POST", "/api/learning/content-reviews/assignments", { contentKind: "cross_domain_relation", contentKey: "FIXTURE-UNDER-REVIEW", groupId, ...(reviewerId ? { reviewerId } : {}) });
+      inject(op, "POST", "/api/learning/content-reviews/assignments", { contentKind: "cross_domain_relation", contentKey: key, groupId, ...(reviewerId ? { reviewerId } : {}) });
     // Subject routing: the science teacher is not eligible for the reading group.
     assert.equal((await assign("source_subject_teacher", `sci-${tag}`)).status, 409);
     const a1 = await assign("source_subject_teacher");
@@ -329,7 +393,7 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     // Expiry → back to the queue; repeated expiry → escalated.
     const a3 = await assign("access_specialist", `sped-${tag}`);
     for (let i = 0; i < 2; i++) {
-      await db.update(contentReviewAssignments).set({ leaseExpiresAt: new Date(Date.now() - 60_000) }).where(eq(contentReviewAssignments.status, "assigned"));
+      await db.update(contentReviewAssignments).set({ leaseExpiresAt: new Date(Date.now() - 60_000) }).where(and(eq(contentReviewAssignments.status, "assigned"), eq(contentReviewAssignments.contentKey, key)));
       item = await queueOf();
       if (i === 0) {
         assert.equal(item.groups.find((g: any) => g.groupId === "access_specialist").state, "unassigned");
@@ -342,11 +406,11 @@ test("review queue: no reviewer → honest pending; register → assign → leas
 
     // Leases and reviews.
     const items = (await inject(op, "GET", "/api/learning/content-reviews/items")).body.items;
-    const it = items.find((i: any) => i.kind === "cross_domain_relation" && i.key === "FIXTURE-UNDER-REVIEW");
+    const it = items.find((i: any) => i.kind === "cross_domain_relation" && i.key === key);
     const review = (reviewerId: string, qualification: string, extra: Record<string, unknown> = {}) =>
       inject(op, "POST", "/api/learning/content-reviews", {
         clientRequestId: `rv-${reviewerId}-${randomUUID().slice(0, 6)}`,
-        contentKind: "cross_domain_relation", contentKey: "FIXTURE-UNDER-REVIEW", contentVersion: it.version, contentDigest: it.digest,
+        contentKind: "cross_domain_relation", contentKey: key, contentVersion: it.version, contentDigest: it.digest,
         reviewer: { id: reviewerId, name: `FIXTURE ${reviewerId}`, qualification, qualificationDetail: "FIXTURE qualification" },
         decision: "approved", reviewedAt: new Date().toISOString(), ...extra,
       });
@@ -365,16 +429,16 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     assert.equal(r2.status, 201);
     assert.equal(r2.body.assignments.superseded, 1);
     p = await plan(await prepare(fam, "spark"));
-    assert.deepEqual(p.considered, [{ relationId: "FIXTURE-UNDER-REVIEW", decision: "not_reviewed" }], "a missing group keeps it unreviewed");
+    assert.deepEqual(p.considered, [{ relationId: key, decision: "not_reviewed" }], "a missing group keeps it unreviewed");
     const r3 = await review(`sci-${tag}`, "certified_teacher");
     assert.equal(r3.status, 201);
     assert.equal(r3.body.review.status, "reviewed");
 
     const prep = await prepare(fam, "spark");
     p = await plan(prep);
-    assert.deepEqual(p.considered, [{ relationId: "FIXTURE-UNDER-REVIEW", decision: "applied" }]);
+    assert.deepEqual(p.considered, [{ relationId: key, decision: "applied" }]);
     const row = await storedRow(prep.body.sessionId);
-    assert.ok(row.sessionData.lessonShell.lesson.steps.some((s: Step) => s.id === "xd-FIXTURE-UNDER-REVIEW"));
+    assert.ok(row.sessionData.lessonShell.lesson.steps.some((s: Step) => s.id === `xd-${key}`));
 
     const cov = await inject(op, "GET", "/api/learning/cross-domain/coverage");
     assert.equal(cov.status, 200);
@@ -382,18 +446,21 @@ test("review queue: no reviewer → honest pending; register → assign → leas
     assert.equal(cov.body.coverage.fullReady, false);
   } finally {
     setRelationCatalogueForTests(null);
+    await reactivate();
   }
 });
 
 test("reviewer notifications: assigned and due-soon go to the reviewer, escalation to the operator inbox, once each; no address → nothing enqueued", { skip: SKIP }, async () => {
   const tag = randomUUID().slice(0, 8);
   const key = `FIXTURE-NOTIFY-${tag}`;
+  contentKeys.push(key);
+  reviewerTags.push(tag);
   setRelationCatalogueForTests([...CROSS_DOMAIN_RELATIONS, { ...UNDER_REVIEW, id: key }]);
-  const { adaptiveEventOutbox, contentReviewAssignments, contentReviewers } = await import("@aivo/db");
+  const { adaptiveEventOutbox, contentReviewAssignments } = await import("@aivo/db");
   const { and, eq } = await import("drizzle-orm");
   const savedInbox = process.env.CONTENT_REVIEW_ESCALATION_EMAIL;
   delete process.env.CONTENT_REVIEW_ESCALATION_EMAIL;
-  await db.update(contentReviewers).set({ active: false });
+  const reactivate = await deactivateAllReviewers();
   try {
     const op = await admin();
     const reg = (reviewerId: string, contactEmail?: string) =>
@@ -468,5 +535,6 @@ test("reviewer notifications: assigned and due-soon go to the reviewer, escalati
     if (savedInbox === undefined) delete process.env.CONTENT_REVIEW_ESCALATION_EMAIL;
     else process.env.CONTENT_REVIEW_ESCALATION_EMAIL = savedInbox;
     setRelationCatalogueForTests(null);
+    await reactivate();
   }
 });

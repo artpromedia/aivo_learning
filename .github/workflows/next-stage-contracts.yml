@@ -24,7 +24,7 @@ jobs:
           POSTGRES_DB: next_stage_contracts
         ports: ["5432:5432"]
         options: >-
-          --health-cmd "pg_isready -U postgres -d next_stage_contracts"
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres -d next_stage_contracts"
           --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/next_stage_contracts

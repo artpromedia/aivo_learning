@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "학습자 추가",
       "addLearner": "다른 학습자 추가",
-      "ageGrade": "{age}세 · {grade}학년",
       "continue": "계속",
       "downloadPdf": "PDF 다운로드",
       "emptyBody": "첫 번째 학습자를 추가하면 Aivo가 맞춤형 가상 두뇌를 구축합니다.",
@@ -6232,6 +6231,7 @@
         "sessions": "{total}개 중 {done}개 세션"
       },
       "meta": "나이 {age}세 · {grade}학년 · {streak}일 연속 · 읽기 및 수학 중점",
+      "metaNamedGrade": "나이 {age}세 · {grade} · {streak}일 연속 · 읽기 및 수학 중점",
       "notFound": "해당 학습자를 찾을 수 없습니다.",
       "openLearning": "학습 열기 →",
       "overview": {
@@ -7017,7 +7017,7 @@
     },
     "sessions": {
       "details": "세부 정보",
-      "empty": "예정된 세션이 없습니다",
+      "empty": "아직 지난 세션이 없습니다",
       "emptyBody": "{learner}님에게 수업이나 치료 세션이 있으면 여기에 표시됩니다.",
       "errorTitle": "세션을 불러올 수 없습니다",
       "olderEnd": "기록된 세션은 여기까지입니다.",
@@ -7029,7 +7029,7 @@
       "openSession": "세션 열기",
       "readyBody": "{tutor} 튜터와의 AI 수업이 대기 중이며 {learner}님이 준비되면 언제든 시작할 수 있습니다.",
       "readyTitle": "{subject} — 지금 시작 가능",
-      "subtitle": "{learner}님의 과목 전반에 걸친 진행 중 및 예정된 학습 세션입니다.",
+      "subtitle": "{learner}님의 과목 전반에 걸친 지난 학습 세션(최신순)과 지금 시작할 수 있는 수업입니다.",
       "tag": {
         "ai_lesson": "AI 수업",
         "assessment": "평가",
@@ -22258,8 +22258,8 @@
       },
       "parentSessions": {
         "title": "세션",
-        "sub": "진행 중이거나 예정된 학습 세션.",
-        "subForLearner": "{name}의 진행 중이거나 예정된 학습 세션.",
+        "sub": "지난 학습 세션(최신순)과 지금 시작할 수 있는 수업.",
+        "subForLearner": "{name}의 지난 학습 세션(최신순)과 지금 시작할 수 있는 수업.",
         "masterySummary": "숙달도 {pct}%",
         "homeworkSummary": "숙제 {count}개",
         "goalsSummary": "목표 {count}개",

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import {
   createDb,
@@ -7,12 +7,38 @@ import {
   learners,
   iepSourceDocuments,
 } from "@aivo/db";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { deleteIepDocumentDurably, runIepDocumentRetentionOnce } from "../src/jobs/iep-document-retention.js";
 import { dbSuiteSkip } from "./helpers/db-gate.js";
 const skip = dbSuiteSkip();
 if (skip && process.env.AIVO_REQUIRE_DB_CERTIFICATION === "1")
   throw new Error("N5 requires DATABASE_URL");
+
+// T3: every run owns its rows. storage_key is globally unique
+// (iep_source_documents_storage_key_uidx), so a fixed key collides on a
+// database an earlier run already used; each run suffixes its keys and
+// deletes what it wrote in `after`.
+const RUN = crypto.randomUUID();
+const key = (name: string) => `${name}-${RUN}`;
+const created = { tenants: [] as string[], subjects: [] as string[] };
+function track(tenantId: string, ...subjects: string[]) {
+  created.tenants.push(tenantId);
+  created.subjects.push(...subjects);
+}
+after(async () => {
+  if (skip || created.tenants.length === 0) return;
+  const { dsarErasureFences } = await import("@aivo/db");
+  const db = createDb(process.env.DATABASE_URL!);
+  try {
+    await db.delete(dsarErasureFences).where(inArray(dsarErasureFences.subjectId, created.subjects));
+    await db.delete(iepSourceDocuments).where(inArray(iepSourceDocuments.tenantId, created.tenants));
+    await db.delete(learners).where(inArray(learners.tenantId, created.tenants));
+    await db.delete(users).where(inArray(users.tenantId, created.tenants));
+    await db.delete(tenants).where(inArray(tenants.id, created.tenants));
+  } finally {
+    await (db as any).$client?.end?.();
+  }
+});
 
 test(
   "N5 a historical review tombstone completes only after an idempotent storage delete; holds still win",
@@ -42,6 +68,7 @@ test(
           name: "Synthetic",
         } as any)
         .returning();
+      track(tenant.id, learner.id, user.id);
       const deletedAt = new Date("2026-10-01T12:00Z");
       const [doc] = await db
         .insert(iepSourceDocuments)
@@ -52,7 +79,7 @@ test(
           mimeType: "application/pdf",
           sizeBytes: 1,
           sha256: "a".repeat(64),
-          storageKey: "historical-synthetic",
+          storageKey: key("historical-synthetic"),
           deletedAt,
           deletionStatus: "review",
           legalHold: true,
@@ -68,7 +95,7 @@ test(
         "held",
       );
       assert.equal(calls, 0);
-    await db.insert(iepSourceDocuments).values({ tenantId: tenant.id, learnerId: learner.id, fileName: "held.pdf", mimeType: "application/pdf", sizeBytes: 1, sha256: "b".repeat(64), storageKey: "held-synthetic", legalHold: true, retentionMode: "retain_30d", retainUntil: deletedAt });
+    await db.insert(iepSourceDocuments).values({ tenantId: tenant.id, learnerId: learner.id, fileName: "held.pdf", mimeType: "application/pdf", sizeBytes: 1, sha256: "b".repeat(64), storageKey: key("held-synthetic"), legalHold: true, retentionMode: "retain_30d", retainUntil: deletedAt });
     assert.ok((await runIepDocumentRetentionOnce(db)).skippedLegalHold >= 1);
       await db
         .update(iepSourceDocuments)
@@ -130,6 +157,7 @@ test(
         name: "N5 synthetic",
       } as any)
       .returning();
+    track(tenant.id, learner.id, user.id);
     const [doc] = await db
       .insert(iepSourceDocuments)
       .values({
@@ -139,7 +167,7 @@ test(
         mimeType: "application/pdf",
         sizeBytes: 1,
         sha256: "a".repeat(64),
-        storageKey: "synthetic-locator",
+        storageKey: key("synthetic-locator"),
       })
       .returning();
     const now = new Date();
@@ -211,6 +239,7 @@ test(
         name: "Synthetic",
       } as any)
       .returning();
+    track(tenant.id, learner.id, user.id);
     let writes = 0;
     await withDocumentWrite(db, learner, async () => {
       writes++;
@@ -257,6 +286,7 @@ test(
         name: "Synthetic",
       } as any)
       .returning();
+    track(tenant.id, learner.id, user.id);
     const [doc] = await db
       .insert(iepSourceDocuments)
       .values({
@@ -266,7 +296,7 @@ test(
         mimeType: "application/pdf",
         sizeBytes: 1,
         sha256: "a".repeat(64),
-        storageKey: "synthetic-held-locator",
+        storageKey: key("synthetic-held-locator"),
         legalHold: true,
       })
       .returning();
