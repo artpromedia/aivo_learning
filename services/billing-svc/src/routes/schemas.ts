@@ -1258,6 +1258,20 @@ export const usageSeriesSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
 
+/** The fail-closed plan-change refusals (routes/seats.ts), typed for the client. */
+const planChangeRefusal = (codes: readonly string[], description: string) =>
+  ({
+    type: "object",
+    description,
+    required: ["error"],
+    additionalProperties: true,
+    properties: {
+      error: { type: "string", enum: codes },
+      code: { type: "string", enum: codes },
+      reconciliationRequired: { type: "boolean" },
+    },
+  }) as const;
+
 export const changePlanSchema = {
   tags: ["Billing", "Plans"],
   operationId: "changeBillingPlan",
@@ -1278,8 +1292,14 @@ export const changePlanSchema = {
     400: errorResponse,
     401: errorResponse,
     403: errorResponse,
-    404: errorResponse,
-    409: errorResponse,
-    503: errorResponse,
+    404: planChangeRefusal(["subscription_not_found"], "The tenant has no subscription row; nothing is written."),
+    409: planChangeRefusal(
+      ["provider_price_required"],
+      "A live Stripe subscription exists and the target plan has no provider price; nothing is written.",
+    ),
+    503: planChangeRefusal(
+      ["provider_unconfigured", "provider_update_unconfirmed"],
+      "The Stripe update could not be confirmed; nothing is written. reconciliationRequired is true when Stripe may have applied it.",
+    ),
   },
 } as const;
