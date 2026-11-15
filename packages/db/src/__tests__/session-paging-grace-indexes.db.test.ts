@@ -68,14 +68,20 @@ function sessionsPageQuery(learnerId: string, cursor: { before: Date; beforeId: 
   return q.toSQL();
 }
 
-/** The job's candidate read (addon-grace-expiry.ts graceEndedWhere), literal status as the planner's custom plan sees it. */
+/**
+ * The job's candidate read (addon-grace-expiry.ts graceEndedWhere), built as
+ * the job builds it: the status is a BOUND parameter, not a literal. An
+ * unnamed statement with parameters is planned with their values (a custom
+ * plan), which is how the job's read reaches the database, so the partial
+ * index must match with the parameter.
+ */
 function graceQuery(now: Date) {
   const q = builder
     .selectDistinct({ tenantId: tutorSubscriptions.tenantId })
     .from(tutorSubscriptions)
     .where(
       and(
-        sql`${tutorSubscriptions.status} = 'grace_period'`,
+        eq(tutorSubscriptions.status, "grace_period"),
         isNotNull(tutorSubscriptions.graceEndsAt),
         lte(tutorSubscriptions.graceEndsAt, now),
       ),
@@ -146,7 +152,9 @@ describe.skipIf(!url)("0410 session paging + grace expiry indexes (real Postgres
 
   it("serves the grace-expiry read from the partial index", async () => {
     await rolledBack(db, async (tx) => {
-      expect(await plan(tx, graceQuery(new Date()))).toContain(GRACE_INDEX);
+      const read = graceQuery(new Date());
+      expect(read.params).toContain("grace_period"); // bound, as the job sends it
+      expect(await plan(tx, read)).toContain(GRACE_INDEX);
     });
   });
 
@@ -157,6 +165,7 @@ describe.skipIf(!url)("0410 session paging + grace expiry indexes (real Postgres
         SELECT count(*)::int AS n FROM pg_class WHERE relname IN (${PAGING_INDEX}, ${GRACE_INDEX})`;
       expect(n).toBe(0);
       expect(await plan(tx, sessionsPageQuery(randomUUID(), null))).toMatch(/\bSort\b/);
+      expect(await plan(tx, graceQuery(new Date()))).not.toContain(GRACE_INDEX);
     });
   });
 });
