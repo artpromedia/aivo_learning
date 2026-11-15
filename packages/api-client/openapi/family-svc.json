@@ -20611,6 +20611,15 @@
             "schema": {
               "type": "string"
             },
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "description": "YYYY-MM (UTC)"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
             "in": "path",
             "name": "learnerId",
             "required": true
@@ -20622,10 +20631,57 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "month",
+                        "events",
+                        "truncated"
+                      ],
+                      "additionalProperties": true,
+                      "properties": {
+                        "month": {
+                          "type": "string"
+                        },
+                        "events": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": true
+                          }
+                        },
+                        "truncated": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
                   }
                 }
               }

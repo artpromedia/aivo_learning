@@ -2157,8 +2157,25 @@ export const listSessions = (id: ID, page?: SessionsPage, opts?: { strict?: bool
   return degradeSetupToEmpty(read, () => []);
 };
 // Flipped → family-svc (learner sessions as calendar events).
-export const listCalendarEvents = (id: ID, _month: string) =>
-  degradeSetupToEmpty(viaService<CalendarEvent[], CalendarEvent[]>("family", `/api/family/learners/${encodeURIComponent(id)}/calendar`, (w) => w, () => resolve<CalendarEvent[]>([], [])), () => []);
+//
+// D2: a `month` of the form YYYY-MM (UTC) is sent to family-svc, which then
+// answers that month's sessions (bounded at 500) as `{ month, events,
+// truncated }`. Any other value (the legacy "current" placeholder) sends no
+// month and keeps the old bare-array read of the newest 20.
+const CALENDAR_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+type CalendarWire = CalendarEvent[] | { month?: string; events?: CalendarEvent[]; truncated?: boolean };
+export const listCalendarEvents = (id: ID, month: string) => {
+  const query = CALENDAR_MONTH.test(month) ? `?month=${encodeURIComponent(month)}` : "";
+  return degradeSetupToEmpty(
+    viaService<CalendarWire, CalendarEvent[]>(
+      "family",
+      `/api/family/learners/${encodeURIComponent(id)}/calendar${query}`,
+      (w) => (Array.isArray(w) ? w : Array.isArray(w?.events) ? w.events : []),
+      () => resolve<CalendarEvent[]>([], []),
+    ),
+    () => [],
+  );
+};
 
 // ---------- billing ----------
 // Flipped to billing-svc via the BFF (M4 template). Falls back to fixtures when BILLING_SVC_URL is

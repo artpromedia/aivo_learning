@@ -1257,7 +1257,32 @@ export const getLearnersByLearnerIdCalendarSchema = {
   operationId: "getLearnersByLearnerIdCalendar",
   summary: "GET /api/family/learners/:learnerId/calendar",
   params: learnerIdParam,
-  response: { 200: passthroughArray, 403: errorResponse },
+  // D2: `month=YYYY-MM` (UTC) answers that month, bounded at 500 sessions,
+  // as an object; without it, the newest 20 as a bare array (old clients).
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { month: { type: "string", description: "YYYY-MM (UTC)" } },
+  },
+  response: {
+    200: {
+      oneOf: [
+        passthroughArray,
+        {
+          type: "object",
+          required: ["month", "events", "truncated"],
+          additionalProperties: true,
+          properties: {
+            month: { type: "string" },
+            events: passthroughArray,
+            truncated: { type: "boolean" },
+          },
+        },
+      ],
+    },
+    400: errorResponse,
+    403: errorResponse,
+  },
 } as const;
 
 export const getLearnersByLearnerIdRewardsSchema = {

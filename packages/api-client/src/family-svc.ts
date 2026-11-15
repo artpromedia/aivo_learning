@@ -20423,7 +20423,10 @@ export interface operations {
     };
     getLearnersByLearnerIdCalendar: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description YYYY-MM (UTC) */
+                month?: string;
+            };
             header?: never;
             path: {
                 learnerId: string;
@@ -20440,7 +20443,28 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: unknown;
-                    }[];
+                    }[] | ({
+                        month: string;
+                        events: {
+                            [key: string]: unknown;
+                        }[];
+                        truncated: boolean;
+                    } & {
+                        [key: string]: unknown;
+                    });
+                };
+            };
+            /** @description Default Response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Default Response */

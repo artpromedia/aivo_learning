@@ -23,7 +23,7 @@ import { emitTransferTrials, planCrossDomainForPrepare, type CrossDomainReceipt 
 import { createHash } from "node:crypto";
 import { coLearningPracticeForStep } from "../services/co-learning/practice.js";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, ne, sql } from "drizzle-orm";
 import {
   adaptiveLessonPlans,
   assignmentCompletionLedger,
@@ -800,6 +800,20 @@ function summaryForReader<T>(summary: T, self: boolean): T {
  * cannot hold is a segmentation problem, never a silent truncation.
  */
 export const HOMEWORK_TASK_TEXT_MAX = 4000;
+
+/** D2: the bound on one month of the summaries list. */
+export const SUMMARY_MONTH_BOUND = 500;
+
+/**
+ * D2: a `month` query value as a UTC window (`start` in, `end` — the next
+ * month's first instant — out), or null when it is not a real `YYYY-MM`.
+ */
+export function parseSummaryMonth(value: unknown): { key: string; start: Date; end: Date } | null {
+  if (typeof value !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const monthIndex = Number(value.slice(5, 7)) - 1;
+  return { key: value, start: new Date(Date.UTC(year, monthIndex, 1)), end: new Date(Date.UTC(year, monthIndex + 1, 1)) };
+}
 
 export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
   // abc-design §A: banked itemRef steps get their learner-visible payload
@@ -7617,23 +7631,74 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       tags: ["LessonShell"],
       operationId: "listLessonShellSummaries",
       summary: "List recent session summaries for a learner (dashboards)",
-      response: { 200: { type: "array", items: { type: "object", additionalProperties: true } } },
+      // D2: `month=YYYY-MM` (UTC) answers that month's summaries, bounded at
+      // 500, as an object; without it, the newest 20 as a bare array.
+      querystring: {
+        type: "object",
+        additionalProperties: true,
+        properties: { month: { type: "string", description: "YYYY-MM (UTC)" } },
+      },
+      response: {
+        200: {
+          oneOf: [
+            { type: "array", items: { type: "object", additionalProperties: true } },
+            {
+              type: "object",
+              required: ["month", "summaries", "truncated"],
+              additionalProperties: true,
+              properties: {
+                month: { type: "string" },
+                summaries: { type: "array", items: { type: "object", additionalProperties: true } },
+                truncated: { type: "boolean" },
+              },
+            },
+          ],
+        },
+        400: LOOSE,
+      },
     },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
     const access = await requireLearnerAccess(request, reply, db, learnerId);
     if (!access) return;
-    const rows = await db
-      .select()
-      .from(lessonSessionSummaries)
-      .where(eq(lessonSessionSummaries.learnerId, learnerId))
-      .orderBy(desc(lessonSessionSummaries.createdAt))
-      .limit(20);
+    // D2 (owner accepted the recommended default on 2026-11-15): an optional
+    // `month=YYYY-MM` (UTC, by the summary's createdAt) answers that month,
+    // newest first, up to SUMMARY_MONTH_BOUND, as `{ month, summaries,
+    // truncated }`; `truncated` says the month held more. Without it the
+    // route answers exactly as before (newest 20, bare array) so every
+    // existing caller is unaffected. A malformed month is a 400.
+    const monthQuery = (request.query as { month?: unknown } | undefined)?.month;
+    const month = monthQuery === undefined ? null : parseSummaryMonth(monthQuery);
+    if (monthQuery !== undefined && !month) {
+      return reply.code(400).send({ error: "month must be YYYY-MM", code: "invalid_month" });
+    }
+    const fetched = month
+      ? await db
+          .select()
+          .from(lessonSessionSummaries)
+          .where(
+            and(
+              eq(lessonSessionSummaries.learnerId, learnerId),
+              gte(lessonSessionSummaries.createdAt, month.start),
+              lt(lessonSessionSummaries.createdAt, month.end),
+            ),
+          )
+          .orderBy(desc(lessonSessionSummaries.createdAt))
+          .limit(SUMMARY_MONTH_BOUND + 1)
+      : await db
+          .select()
+          .from(lessonSessionSummaries)
+          .where(eq(lessonSessionSummaries.learnerId, learnerId))
+          .orderBy(desc(lessonSessionSummaries.createdAt))
+          .limit(20);
+    const rows = month ? fetched.slice(0, SUMMARY_MONTH_BOUND) : fetched;
     // Spec 4: the list read applies the SAME server-side audience trim as the
     // single-summary read — one shared pure projection, both routes.
     const audience = summaryAudienceForRole((request.auth as { role?: string } | undefined)?.role);
     const self = access.relationship === "self";
-    return rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: summaryForReader(projectSummaryForAudience(r.summary, audience), self), createdAt: r.createdAt }));
+    const items = rows.map((r: any) => ({ sessionId: r.lessonSessionId, tutorSlug: r.tutorSlug, subject: r.subject, summary: summaryForReader(projectSummaryForAudience(r.summary, audience), self), createdAt: r.createdAt }));
+    if (!month) return items;
+    return { month: month.key, summaries: items, truncated: fetched.length > SUMMARY_MONTH_BOUND };
   });
 
   // P04: the completion RECEIPT — a content-free, exactly-once projection of

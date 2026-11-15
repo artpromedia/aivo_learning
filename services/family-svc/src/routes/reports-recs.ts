@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import crypto from "node:crypto";
-import { eq, and, desc, gte, sql } from "drizzle-orm";
+import { eq, and, desc, gte, lt, sql } from "drizzle-orm";
 import { recordSubmissionInsertVersion, nextSubmissionVersion, recordSubmissionVersion } from "@aivo/db";
 import { iepGoals, brainStates, learnerTherapists, lessonSessions, learnerMilestones, learners, learnerStreaks, parentAssessments, learnerCaregivers, supportTickets, users, webCalendarEvents } from "@aivo/db";
 import { authenticateRequest, isUuid, runScoped, verifyParentOwnership } from "../auth.js";
@@ -47,6 +47,18 @@ const ACTIVITY_KIND: Record<string, string> = { lesson: "lesson", mastery: "mast
  * <learnerId>` ids with a hard-coded "pacing" change out of brain_states.masteryLevels — nothing a
  * parent could respond to — and was removed (2026-09 red-team remediation).
  */
+/**
+ * D2: a `month` query value as a UTC month window, or null when it is not a
+ * real `YYYY-MM` month. `start` is the first instant of the month, `end` the
+ * first instant of the next (exclusive).
+ */
+export function parseUtcMonth(value: unknown): { key: string; start: Date; end: Date } | null {
+  if (typeof value !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return null;
+  const year = Number(value.slice(0, 4));
+  const monthIndex = Number(value.slice(5, 7)) - 1;
+  return { key: value, start: new Date(Date.UTC(year, monthIndex, 1)), end: new Date(Date.UTC(year, monthIndex + 1, 1)) };
+}
+
 export async function registerReportsRecsRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
 
@@ -473,6 +485,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   // MERGED with the caller's parent-created events (POST /api/family/calendar
   // persists those into web_calendar_events, owner-scoped) so created events
   // come back on reload instead of disappearing.
+  const CALENDAR_MONTH_BOUND = 500;
   const CALENDAR_KIND_COLOR: Record<string, string> = {
     ai_lesson: "#7C3AED", therapy: "#C2410C", meeting: "#0EA5E9", assessment: "#D97706",
   };
@@ -482,10 +495,30 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     // the same SESSIONS_READ policy: a caregiver/therapist grant carrying a
     // schedule or progress key reads it; revoked / suspended / expired grants
     // and grants without the key get the typed policy denial.
+    // D2 (owner accepted the recommended default on 2026-11-15): an optional
+    // `month=YYYY-MM` (UTC) answers that month's sessions, newest first, up to
+    // CALENDAR_MONTH_BOUND, as `{ month, events, truncated }` — `truncated`
+    // says the month held more. Without it the route answers exactly as
+    // before: the newest 20 sessions as a bare array, so an old client is
+    // unaffected. A malformed month is a 400 (after the read decision).
     const read = await authLearnerRead(request, reply, SESSIONS_READ, {});
     if (!read) return;
     const { learnerId, claims } = read;
-    const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
+    const monthQuery = (request.query as { month?: unknown } | undefined)?.month;
+    const month = monthQuery === undefined ? null : parseUtcMonth(monthQuery);
+    if (monthQuery !== undefined && !month) {
+      return reply.code(400).send({ error: "month must be YYYY-MM", code: "invalid_month" });
+    }
+    const fetched = month
+      ? await db
+          .select()
+          .from(lessonSessions)
+          .where(and(eq(lessonSessions.learnerId, learnerId), gte(lessonSessions.startedAt, month.start), lt(lessonSessions.startedAt, month.end)))
+          .orderBy(desc(lessonSessions.startedAt))
+          .limit(CALENDAR_MONTH_BOUND + 1)
+      : await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
+    const truncated = month ? fetched.length > CALENDAR_MONTH_BOUND : false;
+    const rows = month ? fetched.slice(0, CALENDAR_MONTH_BOUND) : fetched;
     const sessionEvents = rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
       // Same rule as GET /sessions (D2): the RECORDED completion, or null for
@@ -523,7 +556,9 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
         color: CALENDAR_KIND_COLOR[kind],
       }];
     });
-    return [...sessionEvents, ...createdEvents];
+    if (!month) return [...sessionEvents, ...createdEvents];
+    const inMonth = createdEvents.filter((e) => e.startsAt.slice(0, 7) === month.key);
+    return { month: month.key, events: [...sessionEvents, ...inMonth], truncated };
   });
 
   // Parent intake questionnaire (getOrCreateParentAssessment) — backed by parent_assessments.responses.
