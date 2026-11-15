@@ -1,0 +1,107 @@
+{
+ "ok": true,
+ "summary": "Review of lane H (commits c3e775f1e, c341d1025, e3fe35d67, 544d6d3c1). T2 holds up. I added two follow-up commits, both on burn/deferred and neither pushed. (1) 4779fde08 fixes the keyboard-race class: two tests in lesson-shell-state-contract.ui.spec.ts still acted on the preparing screen. The resume-offer test passed without ever asserting the offer, and the single-root test read a state that goes stale. (2) c835daa99 restores a T13 assertion that had been weakened: the onboarding spec now checks which date-of-birth refusal appears, through a new data-reason attribute on #ln-dob-error, with a unit test that fails on the old code. S16 stays open, and no journey was recorded.",
+ "items": [
+  {
+   "id": "keyboard-race (w2-a11y:152)",
+   "state": "closed",
+   "what": "c3e775f1e adds openLessonReady in e2e/utils/learner-shell.ts. It waits until lesson-shell-root[data-state] is welcome, step, feedback, reflection, speech or movement and no resume offer is showing, and takes the offer by id whenever it appears. I checked this against packages/ui-state-contracts/src/lessonShell.ts and LessonShellClient.tsx: preparing is the loading screen, the resume card is a welcome variant whose lesson-resume-offer mounts in the same render, and SupportTray mounts in the inStep branch. The w2-a11y, support-tray and w2-visual specs use it, and the 60-tab bound and the assertion are unchanged. The teammate said the other lesson-shell specs had no race, but two tests in lesson-shell-state-contract.ui.spec.ts did: (a) 'the resume offer is id-addressable' checked the offer as soon as the root mounted, so on the preparing screen it took the else branch and never asserted the offer; (b) 'exactly one lesson-root-*' read data-state once and then waited for lesson-root-<that state>, which disappears when prepare answers. Follow-up 4779fde08 adds a shared waitForLessonSettled helper (any state except preparing) and uses it in both tests. A synthetic preparing-then-resume page in local Chrome shows the root-only wait missing the offer and reading 'preparing'; the helper reads 'welcome' with the offer visible.",
+   "commits": [
+    "c3e775f1e",
+    "4779fde08"
+   ],
+   "remains": "No CI run yet. The proof is the next E2E run's ui-journeys lanes that hold w2-a11y, the support tray and lesson-shell-state-contract. The w2-visual part runs only with E2E_VISUAL=1."
+  },
+  {
+   "id": "T2",
+   "state": "closed",
+   "what": "Math is now answered all-right per item (LANE_POLICY), and the steered math target is removed. lowestMathTheta replays packages/adaptive-baseline replaySgd over every ordered draw of 4 to 6 items from the grade-5 pool and requires a theta of at least 0.4. It also refuses a steered math policy, so it fails on the old code. The spec asserts math.itemsSeen >= 4, and the band-5 assertion is unchanged. I confirmed that DELIVERY_THETA_BOUNDARIES in packages/scoring/src/delivery-level.ts is [0.4, -0.3, -1.0], with offset 0 at the top, so all-right answers cannot place math above grade.",
+   "commits": [
+    "c341d1025"
+   ],
+   "remains": "No CI learning-loop run yet. The teammate ran the lane locally 4 times (10/10 each); I did not re-run it."
+  },
+  {
+   "id": "T13",
+   "state": "closed",
+   "what": "The ratchet passes 2/2, marketing-home's allowance went from 3 to 2, and no allowance was raised. I read every conversion against the product code. readiness-banner data-state=ready matches the old exact 'Ready' text, role-assessment-sync-status renders only on the submitted panel, the attestation is a real checkbox in RoleAssessmentRunner, safe-unknown-banner is the only element with that copy, and in the near-cutoff test two suggested grades with no grade-confirm prove the same branch. One conversion was weaker than before: the impossible-date check had become 'some #ln-dob-error is visible', and that span carries four different messages. Follow-up c835daa99 adds data-reason (invalid, too_young, too_old or required) to the span in DobGradeFields.tsx. The spec now asserts data-reason=invalid, and the add-learner unit test asserts invalid and too_old; both assertions fail with the product change reverse-applied.",
+   "commits": [
+    "e3fe35d67",
+    "544d6d3c1",
+    "c835daa99"
+   ],
+   "remains": "CI proof per spec: the ui-journeys lanes (w4-a11y, family-roles, learner-today-captures, parent, marketing-pricing, and onboarding-dob-grade's lane) and the discovery-ui job. No workflow runs these, so their conversions are proven only by typecheck: w1-visual, the w4 goldens and w5 (all need E2E_VISUAL=1), plane-overview, investor-case-study, and the ratchet test itself."
+  },
+  {
+   "id": "S16",
+   "state": "open-not-done",
+   "what": "Confirmed nothing was recorded. docs/teaching-studios/studio-kind-checklist.json still has 168 rows, each with web_journey 'owner-attested:2026-11-14' and none journey-tested, and this branch made no change under docs/teaching-studios. The teammate's account of what is missing matches the code.",
+   "remains": "Covered: 0 of 168 kinds and 0 of 2 Nova pinned studios. Needed: (1) a real-service browser lane, apps/web plus learning-svc with studio-practice lessons on, using ci.yml's measured settings; the e2e.yml owner owns this lane; (2) a data-model-kind attribute on the TeachingStudio section; (3) a way to pin each kind's skill at prepare; (4) one driver per renderer family. Each kind's run then goes into journey_evidence.web."
+  }
+ ],
+ "corrections": [
+  "The teammate's report said lesson-shell-state-contract had no race. Two of its tests did. The resume-offer test passed without ever asserting the offer, and the single-root test could time out on a stale lesson-root-preparing. Fixed in 4779fde08 with the shared waitForLessonSettled helper.",
+  "T13 weakened the onboarding impossible-date assertion: it went from the specific 'real day in the past' message to any visible date error. Restored by state, not copy, in c835daa99 (product data-reason on #ln-dob-error, plus a unit test that fails on the old code)."
+ ],
+ "newItems": [
+  "openLessonReady's default timeout is 120 s, but the w2-a11y tests run under the 60 s global test timeout. A slow prepare therefore ends with Playwright's generic test-timeout error instead of the helper's 'last lesson state' message. The fix is a per-test test.setTimeout or a helper timeout below the test budget. The support-tray spec already sets 300 s.",
+  "No CI job runs the e2e/utils helpers' own checks. openLessonReady and waitForLessonSettled are proven only by synthetic local pages under the scratchpad directory (helpercheck and settledcheck) and by the specs that use them.",
+  "apps/web tsc --noEmit runs out of memory with a 4096 MB heap on this machine. It needs about 7 GB (max-old-space-size=7168 passed)."
+ ],
+ "unproven": [
+  "No browser E2E run has happened for c3e775f1e, 4779fde08, e3fe35d67, 544d6d3c1 or the onboarding spec change in c835daa99. All are checked statically, plus synthetic local pages for the two helpers.",
+  "T2 is proven only by the teammate's 4 local lane runs and the engine replay. I did not re-run the lane, and no CI learning-loop run has happened yet.",
+  "Specs that no workflow runs (investor-case-study, plane-overview, and the E2E_VISUAL-gated w1, w4-golden and w5 specs) are proven only by typecheck."
+ ],
+ "checks": [
+  {
+   "command": "node --test scripts/ci/__tests__/copy-selector-ratchet.test.mjs",
+   "result": "pass",
+   "detail": "2 pass, 0 fail, after both follow-ups"
+  },
+  {
+   "command": "cd e2e && npm run typecheck",
+   "result": "pass"
+  },
+  {
+   "command": "playwright test settled.spec.ts (synthetic preparing-then-resume page, local Chrome, scratchpad settledcheck)",
+   "result": "pass",
+   "detail": "The root-only wait misses the offer and reads 'preparing'; waitForLessonSettled reads 'welcome' with the offer visible."
+  },
+  {
+   "command": "cd apps/web && npx vitest run add-learner-exact-grade.test.tsx",
+   "result": "pass",
+   "detail": "21/21. With the DobGradeFields change reverse-applied, 2 tests fail."
+  },
+  {
+   "command": "cd apps/web && npx vitest run edit-learner.test.tsx",
+   "result": "pass",
+   "detail": "18/18. This page also renders DobGradeFields."
+  },
+  {
+   "command": "cd apps/web && npx eslint DobGradeFields.tsx add-learner-exact-grade.test.tsx",
+   "result": "pass"
+  },
+  {
+   "command": "cd apps/web && NODE_OPTIONS=--max-old-space-size=7168 npx tsc --noEmit",
+   "result": "pass",
+   "detail": "Exit 0; it ran out of memory at 4096 MB."
+  },
+  {
+   "command": "pnpm i18n:surface-copy && pnpm i18n:call-sites",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/{e2e-certification,e2e-heavy-isolation}.test.mjs",
+   "result": "pass",
+   "detail": "37 pass"
+  },
+  {
+   "command": "pnpm rbac:audit / audit-trail:audit / check-log-pii",
+   "result": "not-run",
+   "detail": "Not run: lane H and the follow-ups change no route, authorization, audit or logging code."
+  }
+ ],
+ "notes": "Follow-up commits: 4779fde08 (e2e/utils/learner-shell.ts, e2e/tests/ui/lesson-shell-state-contract.ui.spec.ts) and c835daa99 (apps/web/src/components/onboarding/DobGradeFields.tsx, apps/web/src/app/onboarding/learner/new/__tests__/add-learner-exact-grade.test.tsx, e2e/tests/ui/onboarding-dob-grade.ui.spec.ts). DobGradeFields.tsx is outside lane H: the only change there is one added data attribute. Both commits were made with explicit pathspecs. services/identity-svc/tests/helpers/dob-grade.ts has another agent's uncommitted changes; I left it untouched. The teammate's commit messages match the rule, and their commits contain only their own files."
+}

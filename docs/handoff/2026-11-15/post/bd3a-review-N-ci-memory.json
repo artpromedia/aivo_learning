@@ -1,0 +1,94 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane N's commit 1eaf42c94 and made two follow-up commits on burn/deferred; nothing is pushed. The journey fix holds up. The step builds apps/web the same way e2e.yml's Discovery UI job does (lesson-shell first; the other workspace packages are built at install by their `prepare` scripts). The build uses a 5120 MB heap, NEXT_BUILD_CACHE=off and the server target, and the journey runs `next start` on that build with Redis. It still requires at least 2 passing cases, with no skips and no retries, and the run keeps the test's exit code. Their claim that the two new workspace-shards tests fail on the old ci.yml is true: I checked both against the 584875108 ci.yml. Two things were wrong. (1) The memory audit missed a job: the infra-integration step 'Real-infra event-chain E2E' starts apps/web through e2e/playwright.config.ts's default web server, `next dev --turbopack` with a 6144 MB heap, beside Redis, Postgres and NATS on the same 7.9 GB runner. It printed no memory numbers. Commit 947b09a03 adds the same telemetry, keeps the test's exit status, adds a row to the docs table and pins it with a new test that fails on the previous ci.yml. No setting changed, because there is no measurement or recorded failure to support one. (2) Nothing ignored apps/web/.next-public-enquiry, the full production build that a local run following e2e/README.md leaves behind, or the per-run dev dist folders left behind when the stack is killed. Commit 7f4fc40cb adds both to the root .gitignore, which is outside the lane. The new fail-closed checks in e2e/utils/public-enquiry-stack.ts have no direct unit test. They are covered only indirectly: the ci.yml test checks that CI sets the build directory and Redis URL.",
+ "items": [
+  {
+   "id": "N-real-service-journeys-runner-loss",
+   "state": "partly-closed",
+   "what": "Checked the code in 1eaf42c94. The web app now runs as `next start` on a build made in an earlier step, under the web build's measured settings (5120 MB heap, NEXT_BUILD_CACHE=off, NEXT_SKIP_BUILD_CHECKS=1, NEXT_BUILD_TARGET=server, NEXT_DIST_DIR=.next-public-enquiry). apps/web/next.config.mjs reads every one of those settings. The build recipe matches e2e.yml's 'Build production web' (lesson-shell, then `pnpm --filter @aivo/web build`; the other workspace packages build at install through their `prepare` scripts). A Redis service is added because production rate limiting fails closed without it (apps/web/src/server/core/ratelimit.ts). The CI exit code still reaches assert-journeys-ran: with no retries, at least 2 cases, and no `|| true` or continue-on-error. /usr/bin/time passes the child's exit status through. Under CI=true the stack throws if the build or Redis is missing. Review fix 7f4fc40cb: .gitignore now ignores .next-public-enquiry/ and .next-public-enquiry-*/. Before it, a local run per e2e/README.md left a full production build as untracked files.",
+   "commits": [
+    "1eaf42c94",
+    "7f4fc40cb"
+   ],
+   "remains": "Only a hosted runner proves it. In the next ci.yml run, job real-service-journeys: (1) In step 'Build the production web app for the public enquiry browser journey', read 'web build (public enquiry): \u2026 s; its largest process peaked at \u2026 kB' and the `free -m` before it. Expect about 6.1 GB. Its headroom is a little less than verify-build-target's, because the Postgres, NATS and Redis containers run beside it. (2) In the journey step, read '2 passed', the assert-journeys-ran summary (min 2, 0 skipped), 'public enquiry journey: \u2026 kB' and the [memory] lines. Gap: the fail-closed checks in prebuiltWebDistDir and the Redis check have no unit test. No CI job runs e2e/utils/*.test.ts files: invitation-lease.test.ts exists, but nothing runs it."
+  },
+  {
+   "id": "N-ci-memory-audit",
+   "state": "partly-closed",
+   "what": "Their audit missed one ci.yml job. In infra-integration, the step 'Real-infra event-chain E2E (web + JetStream, blocking)' starts apps/web as Playwright's default web server: `next dev --turbopack`, NODE_OPTIONS --max-old-space-size=6144, from e2e/playwright.config.ts. Redis, Postgres and NATS run beside it on the 7.9 GB runner. It had no telemetry. Commit 947b09a03 makes the step print free -m before and after and /usr/bin/time's 'real-infra event chain: \u2026 largest process peaked at \u2026 kB'. It still exits with Playwright's status (`|| status=$?` then `exit \"${status}\"`, no retry). It adds a row to docs/ci/run-ci-locally.md and a workspace-shards test that fails on the previous ci.yml. I changed no heap or concurrency setting: there is no measurement and no recorded failure for this step. The rest of their audit checks out: typecheck at 8192 MB with --concurrency=2, plus telemetry; four web unit shards with no heap set, plus telemetry; verify-build-target numbers as recorded. The ci.yml builds at lines 301, 711, 771, 1400, 1895 and 2422 are workspace package builds, not Next apps. migrations.yml and reusable-python-validate.yml run no Next work.",
+   "commits": [
+    "1eaf42c94",
+    "947b09a03"
+   ],
+   "remains": "These peaks are still not recorded in CI, so read them in the next ci.yml run: verify-static's 'typecheck: \u2026 kB' (threshold 6,500,000 kB); verify-web-test's 'web unit shard N/4: \u2026 kB' (threshold 6,500,000 kB); infra-integration's 'real-infra event chain: \u2026 kB' (threshold 6,000,000 kB; past it, run that step on a production build as well)."
+  },
+  {
+   "id": "N-web-build-headroom-note",
+   "state": "closed",
+   "what": "Confirmed. The verify-build-target comment in ci.yml and the 'Runner memory budget' table in docs/ci/run-ci-locally.md record the 6,102,896 kB peak (CI 43684510183) and the 6,500,000 kB threshold with what to do next. The GB/GiB correction is right: 6,102,896 KiB is about 5,960 MiB, against about 6,960 MiB available, which is about 0.98 GiB. workspace-shards.test.mjs still pins verify-build-target (web heap \u2264 5120, cache off, turbo passThroughEnv NEXT_BUILD_CACHE) and also pins the journey build to the same rules.",
+   "commits": [
+    "1eaf42c94"
+   ]
+  }
+ ],
+ "unproven": [
+  "No hosted runner was run. The journey's fit on a 2-core, 7.9 GB runner rests on the teammate's local measurements; I did not repeat the 6 GB local build and journey, because the machine is shared with another agent.",
+  "The free -m figure of about 6,960 MB available before each verify-build-target build comes from the teammate reading the logs of CI run 43684510183; I did not re-read those logs.",
+  "/usr/bin/time is not installed on this machine. It is assumed on the hosted runner, because run 43684510183 printed 'largest process peaked at' lines from the same guarded pattern. If it is missing, each step falls back to running without telemetry.",
+  "Whether %M includes the dev server Playwright starts in infra-integration depends on Playwright waiting for (reaping) its child process."
+ ],
+ "checks": [
+  {
+   "command": "node --test scripts/ci/__tests__/workspace-shards.test.mjs scripts/ci/__tests__/production-mutation-graph.test.mjs scripts/ci/__tests__/verify-candidate-evidence.test.mjs scripts/ci/__tests__/ci-check-map.test.mjs",
+   "result": "pass",
+   "detail": "236/236 after 947b09a03 (235 before plus 1 new)"
+  },
+  {
+   "command": "the two 1eaf42c94 tests and the new infra-integration test against the ci.yml from 584875108 (a temporary copy of the test file pointing at the old YAML; the copy is removed)",
+   "result": "pass",
+   "detail": "all three fail on the old ci.yml, as required"
+  },
+  {
+   "command": "node --test scripts/release/__tests__/production-certificate.test.mjs",
+   "result": "pass",
+   "detail": "300/300"
+  },
+  {
+   "command": "python3 yaml.safe_load(.github/workflows/ci.yml)",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/check-reusable-workflow-permissions.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "bash -e: /usr/bin/time \u2026 || status=$?; exit $status, run against a failing command",
+   "result": "pass",
+   "detail": "the non-zero status is passed through"
+  },
+  {
+   "command": "git check-ignore for apps/web/.next-public-enquiry/BUILD_ID and apps/web/.next-public-enquiry-<id>/x",
+   "result": "pass",
+   "detail": "both ignored after 7f4fc40cb; neither was before"
+  },
+  {
+   "command": "pnpm rbac:audit / audit-trail:audit / i18n checks",
+   "result": "not-run",
+   "detail": "no route, authorization, audit or copy change in this lane or my follow-ups"
+  },
+  {
+   "command": "actionlint",
+   "result": "not-run",
+   "detail": "not installed here; verify-static runs it"
+  }
+ ],
+ "corrections": [
+  "The teammate's audit said it covered every ci.yml job that runs a Next build or dev server. It missed infra-integration's 'Real-infra event-chain E2E' step, which runs `next dev --turbopack` with a 6144 MB heap. Telemetry, a docs table row and a test were added in 947b09a03.",
+  "1eaf42c94 left the journey's production build directory apps/web/.next-public-enquiry unignored, so a local run following e2e/README.md showed a full build as untracked files. Fixed in 7f4fc40cb (root .gitignore, a file outside lane N; one block added)."
+ ],
+ "newItems": [
+  "The new fail-closed checks in e2e/utils/public-enquiry-stack.ts (prebuiltWebDistDir throws under CI=true, rejects absolute or `..` paths and needs BUILD_ID; Redis is required with a build) have no direct unit test. No CI job runs e2e/utils/*.test.ts: e2e/utils/invitation-lease.test.ts exists but nothing runs it. Recommended: add a node --test step for e2e/utils tests in verify-static.",
+  "e2e-realinfra.yml's tests/realinfra step also runs `next dev --turbopack` with a 6144 MB heap and has no memory telemetry. It is not called from ci.yml, so I left it alone."
+ ],
+ "notes": "My follow-up commits on burn/deferred are listed below. The files are committed with explicit pathspecs only. Another agent's comms-svc changes were left uncommitted.\n- 947b09a03 ci(infra-integration): print the real-infra event chain's memory peak. Files: /home/user/aivo-land/.github/workflows/ci.yml, /home/user/aivo-land/scripts/ci/__tests__/workspace-shards.test.mjs, /home/user/aivo-land/docs/ci/run-ci-locally.md\n- 7f4fc40cb chore(e2e): ignore the public enquiry journey's web build directories. File: /home/user/aivo-land/.gitignore\n\nThe old ci.yml used for the fail-on-old checks is at /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/revN/old-ci.yml.\n\nNo decision-sheet item touches this lane. No secret was printed."
+}

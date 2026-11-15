@@ -1,0 +1,190 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane A5's 8 commits (5fba069fa through 857e5347a) on burn/decisions in /home/user/aivo-dec and found two defects. I fixed both with follow-up commits and pushed nothing. (1) P8: the aivo_web export and count picked rows by created_at >= the start point. created_at is the start time of the transaction that did the append, so a later seq can carry an earlier timestamp. A row like that just before the start point is left out, and an intact chain fails the drill as a seq gap. This is shown on real PostgreSQL. 87460a46d now picks each tenant's first seq at or after the start point and adds real-Postgres cases (one fails on the old query). (2) P7 covered only the drill, but the sheet also names the deploy gate and verify-release-manifest.mjs. 291c2cc52 adds that half behind a repository variable that stays off, with tests that fail on the old code. S14, the two new verify needs, B8, O9 and the history scan match the sheet; O14 and S8 stay as the teammate reported. The checks I re-ran pass, apart from api:check and the two lint tools (not run here) and the gitleaks canary self-test, which skips without GITLEAKS_BIN.",
+ "items": [
+  {
+   "id": "S14",
+   "state": "closed",
+   "what": "authority-stacks is now in the e2e-api-ui requiredJobs of scripts/ci/candidate-evidence-policy.json. I confirmed read-only that run 43708297835 (E2E, workflow_dispatch, an event the policy accepts) has authority-stacks = success. The job has no 'if:', so push, schedule and dispatch runs all produce it. The new self-test HOLDs a run where the job is missing, failed, skipped or cancelled. Small gap: docs/ci/run-ci-locally.md line 15 still leaves authority-stacks out of the e2e.yml job list.",
+   "commits": [
+    "5fba069fa"
+   ]
+  },
+  {
+   "id": "CI jobs with no required check",
+   "state": "closed",
+   "what": "ci.yml verify now needs model-plane-network-policy and coverage-matrix. verify judges every need fail-closed with always() and fails on any result that is not success. Neither job has an 'if:', so neither can be skipped. In main CI run 43711721296 (push, success, checked read-only) both jobs and infra-integration were green. infra-integration stays advisory and the required check names are unchanged. The ci-check-map pin and the check-map rows changed with the policy, and the commit says so.",
+   "commits": [
+    "bf75deb0b"
+   ]
+  },
+  {
+   "id": "B8",
+   "state": "closed",
+   "what": "AIVO_AI_KILL_SWITCH is read on every call; there is no boot guard. When engaged, these all refuse with AiKillSwitchEngaged, a SelfHostedUnavailable subclass with the existing retryable 503 dependency-unavailable envelope: generate_completion, chat, strict self-hosted, the legacy litellm chains, the Anthropic fallback (checked again before the vendor call) and post_gateway_invoke. try_self_hosted and the shadow fan-out send nothing. OCR and owned media use their existing typed refusals. I checked every model call site in ai-svc. Speech Buddy's Whisper and litellm TTS go through run_governed_media_call, which always refuses already. The agent, planning and term-syllabus callers catch SelfHostedUnavailable. Moderation and responsible-AI are service calls, not model calls. tests/test_ai_kill_switch.py: 29 passed. The switch is documented in docs/devops/anthropic-fallback.md and .env.example.",
+   "commits": [
+    "f3add0496"
+   ]
+  },
+  {
+   "id": "O9",
+   "state": "closed",
+   "what": "One module, scripts/curriculum/attestation-rule.mjs, accepts owner-attested:<date> or 'reviewer:<name>; role:<role>; date:<date>'. It refuses placeholders, impossible dates and AI or system identities. It is used by k12-3-validate-bank.mjs and by the studio checklist tests in lesson-shell, learning-svc and web. The committed 18,810-item bank still validates. I put back the old validator and the new bank test fails (19 pass, 1 fail). The pinned planted-defect lists changed with the policy, and the commit says so. No stored record was changed.",
+   "commits": [
+    "60abf7662"
+   ]
+  },
+  {
+   "id": "O14",
+   "state": "partly-closed",
+   "what": "nova-frozen-universe.test.ts pins the frozen scope: no M19 or M20 skills, discount_tax, recursion_trace and insurance_ev unbound, HSS-MD.B.5b on its probability scene, and personal finance with the 36 Chrono skills. I confirmed that the generator inputs are in neither the tree nor any branch's history, nor in the session files.",
+   "remains": "The generator inputs crosswalk_json and family_matrix_csv for packages/lesson-shell/scripts/generate-nova-topic-crosswalk.py have to come from the contributor who added the script in 36b382125. After they are committed, the template has to absorb the later hand edits (8aea0904a, 710a14435, 54166ffff) before a regenerate-and-compare drift test can pass. Separately, discount_tax (ccss-math.7.RP.A.3) and recursion_trace (ccss-math.HSF.BF.A.2) are still served as Nova pinned-studio practice lessons (templates/studio-practice-manifest.ts lines 161-168), so the owner has to decide whether they are pulled (see newItems).",
+   "commits": [
+    "8ce0b2a9f"
+   ]
+  },
+  {
+   "id": "Secret scanning of history",
+   "state": "partly-closed",
+   "what": "gitleaks-history.yml runs weekly and on dispatch. It uses the same digest-pinned image and .gitleaks.toml as the tree scans, in 'gitleaks git' mode with --redact, against an empty .gitleaks-history-baseline.json. It is report-only while GITLEAKS_HISTORY_ENFORCE is \"false\"; a scan error (any exit code other than 0 or 2) still fails it. It has no push or pull_request trigger, so it never blocks a merge. gitleaks-config.test.mjs pins it.",
+   "remains": "Once the workflow is on the default branch, a person dispatches it (or waits for the Tuesday 04:41 UTC run) and downloads the gitleaks-history-<run id> artifact. They rotate, or confirm revoked, every credential it names, including the expired download token, and commit the reviewed findings to .gitleaks-history-baseline.json. Then they set GITLEAKS_HISTORY_ENFORCE to \"true\".",
+   "commits": [
+    "c6d68ae93"
+   ]
+  },
+  {
+   "id": "P7",
+   "state": "partly-closed",
+   "what": "Drill: backup-restore-drill.yml has the input require_audit_content_verification, default false (1d232f6c9). Review fix 291c2cc52 adds the gate half the sheet names. verify-release-manifest.mjs takes --require-restore-audit-content-verification. deploy-production.yml passes it only when the repository variable AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION is \"true\". I used a variable rather than an input because the workflow already has 10 dispatch inputs. New gate test: with the flag off, pre-verifier, legacy and content-verified receipts all promote; with it on, only the content-verified one does. The seam test pins the variable and checks the flag is added only inside the switch. Both fail on the old code. The runbook names both switches.",
+   "remains": "After the P5 dry run passes on restored production data, the release owner turns it on in two places. They dispatch backup-restore-drill with require_audit_content_verification=true, and they set the repository (or production environment) variable AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION=true for the deploy gate. Both stay off until then.",
+   "commits": [
+    "1d232f6c9",
+    "291c2cc52"
+   ]
+  },
+  {
+   "id": "P8",
+   "state": "partly-closed",
+   "what": "There is a new verify-audit-chain.mjs --profile aivo_web, a second database in the drill (RECOVERY_WEB_DB=aivo_web), and a start point that comes only from configmap/backup-dr-drill-config. Until that start point is set, the receipt records 'not-enabled' and nothing is read from aivo_web. Review fix 87460a46d: the start point now picks each tenant's first seq written at or after it, instead of picking rows by created_at. It adds real-Postgres drill cases: an intact web chain whose timestamps run out of seq order at the start point passes (it fails on the old query with seq-gap at seq 4), and altered content after the start point fails, with no tenant, actor, ip or payload in the output or receipt. The pinned SQL assertions changed with the query. The X20 fix is commit 053f522e6.",
+   "remains": "Operator steps (docs/devops/production-deployment-runbook.md): (1) confirm aivo_web is in the cluster the aivo stanza backs up; (2) after 053f522e6 is deployed to production, pick an RFC3339 UTC instant after that deploy and do a read-only dry run of verify-audit-chain.mjs --profile aivo_web --verify-from <instant> (export-sql, count-sql, verify) against a restored copy of aivo_web; (3) add RECOVERY_WEB_AUDIT_VERIFY_FROM=<instant> to configmap/backup-dr-drill-config in aivo-system. The changed verifier is baked into the backup-dr image, so it takes effect only with a newly built, staging-certified candidate.",
+   "commits": [
+    "857e5347a",
+    "87460a46d"
+   ]
+  },
+  {
+   "id": "S8",
+   "state": "open-not-done",
+   "what": "Not implemented, by the teammate or by me. The flow apps/mobile/.maestro/flows/session-review.yaml still reads the shared learner (MAESTRO_LEARNER_ID / MAESTRO_SESSION_ID), and e2e-journey-groups.mjs line 99 lists it among the read-only flows. A dedicated learner touches e2e/fixtures/schema.ts, required-state.yaml, the 6,481-line staging-fixture-controller-core.mts and its entry point, the flow, and the journey-group planner. Lane A3 was editing the controller and its test during this round; both still showed as modified in the worktree.",
+   "remains": "Do this in a later round, after lane A3's controller changes land. Add a learner.session_review alias with its own MAESTRO_SESSION_REVIEW_* env bridge, required-state revision and text, a distinctness check, and a completed-session block under its own lease domain. Point the flow at it and update the planner, then run the e2e-plan, journey-group, fixture-lease and controller tests. The operator then provisions the learner on staging (the Provision Staging E2E Fixtures workflow or the controller's provision verb) and confirms the alias verifies in seed-preflight."
+  }
+ ],
+ "corrections": [
+  "P8 (87460a46d): webExportSql and webCountSql picked rows with created_at >= the start point. created_at is now() of the appending transaction (appendAudit runs as a savepoint inside the caller's transaction), so a later seq can carry an earlier created_at. A row like that just before the start point was left out, and the drill failed an intact chain as seq-gap plus prev-hash-link. Shown on local PostgreSQL 16 and in verify-restore-real-postgres.test.mjs, where the new case fails on the old query. The query now picks each tenant's min(seq) with created_at >= start and reads every row from that seq on; the count uses the same predicate. The pinned SQL assertions in verify-audit-chain.test.mjs and verify-restore-fake.test.mjs changed with the query; verify-restore.sh (comments only) and the runbook wording were updated.",
+  "P7 (291c2cc52): the sheet's 'what changes' column names the flag in backup-restore-drill.yml AND the deploy gate, plumbed through verify-release-manifest.mjs. Only the drill input had been built. I added --require-restore-audit-content-verification to verify-release-manifest.mjs, and deploy-production.yml passes it only when vars.AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION is \"true\" (unset by default). It is a variable, not an input, because the workflow already has 10 dispatch inputs. Tests in restore-drill-gate.test.mjs and the seam test in scripts/deploy/__tests__/render-backup-dr-cronjob.test.mjs both fail on the old code. The runbook now names both switches.",
+  "The teammate's P7 'remains' said the gate plumbing was left for a later change; it is now built and stays off until the operator step."
+ ],
+ "newItems": [
+  "O14, owner decision: the sheet's default says discount_tax and recursion_trace 'stay out of Nova until reviewed', and its risk column says 'Nova loses those topics'. Both are still served as Nova pinned-studio practice lessons (templates/studio-practice-manifest.ts lines 161-168). The nova list in the learning-svc studio-practice attestation (ATTESTED_LISTS) carries an owner attestation digest. The lane kept the reading that changes least and left them served, since pulling them would change that digest and need a new human attestation. The owner should confirm whether they should be withdrawn.",
+  "O14: until the generator inputs arrive, nothing stops a hand edit of nova-topic-crosswalk.ts. If the owner wants that enforced now, a digest pin of the committed file would do it.",
+  "O9: the AI-identity rule refuses human reviewer names that are also AI names, for example 'reviewer:Claude Martin; role:...' or a reviewer named 'Ai ...'. That is stricter than a reading of the sheet's 'AI identity' that looks at the person, not the name. The owner should confirm, or say how such reviewers should be recorded.",
+  "O9: free-text reviewer strings such as 'Pat Teacher, certified teacher' are now refused. A named-reviewer journey value counts in a new 'reviewer-attested' summary bucket. No stored record uses either yet.",
+  "Secret scanning of history: a gitleaks baseline entry includes the commit's Author and Email, and gitleaks matches baseline entries on them. Triaging findings into .gitleaks-history-baseline.json will therefore put contributors' names and emails into the repository. The person doing the triage should decide whether that is acceptable.",
+  "P8: the promotion gate does not require a verified web chain; a receipt whose web chain is 'not-enabled' still promotes. Whether production should require it is a later decision.",
+  "docs/ci/run-ci-locally.md line 15 lists the e2e.yml jobs without authority-stacks (cosmetic, S14)."
+ ],
+ "checks": [
+  {
+   "command": "node --test scripts/ci/__tests__/*.test.mjs",
+   "result": "pass",
+   "detail": "1325 tests: 1321 passed, 0 failed, 4 skipped; run after both fixes"
+  },
+  {
+   "command": "node --test scripts/__tests__/check-branch-protection.test.mjs",
+   "result": "pass",
+   "detail": "12 passed"
+  },
+  {
+   "command": "node --test --test-name-pattern 'audit history is verified by CONTENT' scripts/ci/__tests__/verify-restore-real-postgres.test.mjs",
+   "result": "pass",
+   "detail": "Passes with the fix, on the local PG16 binaries. With the old verify-audit-chain.mjs put back it fails: 'intact web chain must pass', seq-gap at seq 4."
+  },
+  {
+   "command": "pnpm backup:restore:test",
+   "result": "pass",
+   "detail": "90 passed, 3 skipped, 0 failed"
+  },
+  {
+   "command": "node --test scripts/ci/__tests__/restore-drill-gate.test.mjs scripts/deploy/__tests__/render-backup-dr-cronjob.test.mjs",
+   "result": "pass",
+   "detail": "20 passed. With the old verify-release-manifest.mjs the new P7 gate test fails; with the old deploy-production.yml the seam test fails."
+  },
+  {
+   "command": "node infra/backup/verify-audit-chain.mjs self-test",
+   "result": "pass"
+  },
+  {
+   "command": "services/ai-svc: ../../.venv-ai/bin/python -m pytest -q tests/test_ai_kill_switch.py",
+   "result": "pass",
+   "detail": "29 passed (I did not re-run the full suite)"
+  },
+  {
+   "command": "node --test scripts/curriculum/__tests__/attestation-rule.test.mjs scripts/curriculum/__tests__/k12-3-validate-bank.test.mjs; node scripts/curriculum/k12-3-validate-bank.mjs",
+   "result": "pass",
+   "detail": "27 passed; the 18,810-slot bank validates. With the old validator put back, the bank test has 1 failure."
+  },
+  {
+   "command": "packages/lesson-shell: npx vitest run tests/studio-kind-checklist.test.ts tests/nova-frozen-universe.test.ts",
+   "result": "pass",
+   "detail": "14 passed"
+  },
+  {
+   "command": "services/learning-svc: npx tsx --test tests/studio-practice-copy-attestation.test.ts",
+   "result": "pass",
+   "detail": "5 passed"
+  },
+  {
+   "command": "apps/web: npx vitest run studioKindChecklist.test.ts restore-web-audit-verifier.test.ts",
+   "result": "pass",
+   "detail": "173 passed"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/check-shell-script-modes.mjs",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "gh api (read-only) runs 43711721296 and 43708297835",
+   "result": "pass",
+   "detail": "CI main push: model-plane-network-policy, coverage-matrix and infra-integration all success. E2E workflow_dispatch: authority-stacks success."
+  },
+  {
+   "command": "pnpm rbac:audit / pnpm audit-trail:audit",
+   "result": "not-run",
+   "detail": "No route, authorization or audit-trail code changed in this lane or in my fixes"
+  },
+  {
+   "command": "pnpm --filter @aivo/api-client run api:check",
+   "result": "not-run",
+   "detail": "No service contract in the generated client changed (ai-svc is not in it); the teammate's run failed for lack of built dist folders"
+  },
+  {
+   "command": "actionlint / zizmor",
+   "result": "not-run",
+   "detail": "Not installed here; CI's verify-static and security.yml run both"
+  }
+ ],
+ "unproven": [
+  "gitleaks-history.yml has never run. Not checked against the real v8.30.1 binary: 'gitleaks git' with an empty baseline array, --exit-code 2, and how the container handles the mounted repository's ownership and the /out write.",
+  "The new deploy-production variable path has not run in Actions: the vars context at the production environment, and the added step-summary line.",
+  "The aivo_web profile has never run on real or restored aivo_web data. A Date or other non-JSON value in a details object hashes as {} in the web canonical form but is stored as a string, which would show up as a false content-hash failure. The runbook's read-only dry run is meant to catch this.",
+  "Whether aivo_web is in the cluster the aivo pgBackRest stanza backs up is unknown.",
+  "The kill switch has not been exercised on a deployed pod.",
+  "apps/web's full typecheck was not run against the .d.mts import."
+ ],
+ "notes": "My commits are 87460a46d (P8) and 291c2cc52 (P7). I staged them with explicit pathspecs only, and they match the commit message rule and carry the trailers. I pushed nothing. I did not touch scripts/ops/staging-fixture-controller.mts or scripts/__tests__/staging-fixture-controller.test.mjs, which another lane had modified. The scratch role and database I created on local PostgreSQL (a5rev, a5rev_web) have been dropped. The teammate's 8 commits contain only this lane's paths and follow the message rule."
+}

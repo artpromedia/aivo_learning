@@ -1,0 +1,135 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane W2's four commits (9d70b3e98 learning-svc, 489fcda19 billing-svc, 82cee1e23 engagement-svc, 019134da1 assessment-svc). I found no authorization defect, so I made no commits.\n\nEvery new rule applies only to a LEARNER-role token, in the learner's own tenant, for that learner's own row. I tried to break each one:\n- A non-learner role whose sub equals a learners.id: refused.\n- A non-learner role carrying the learnerId claim: refused.\n- Another learner in the same tenant, with either identity: refused.\n- A learner in another tenant, and the learner's own row id under another tenant's claim: refused.\n- Service and admin paths: unchanged.\n- learning-svc now refuses a token whose sub and claim point at two different learners, where the old code picked one at random.\n- billing-svc writes requested_by_user_id (a foreign key to users.id) and the audit actor as learners.userId, which is never null. Either identity stores the same users.id.\n- engagement-svc goes around the shared resolver for the learner's own session. It still honours the route's allowed relationships, and \"self\" was already allowed to write, so it grants nothing an identity-issued learner did not already have. isSelf now only skips the adult-read audit and is used nowhere else.\n- No released- or inactive-learner refusal existed on these routes, so none was lost.\n\nI re-ran the four new suites against a scratch Postgres 16: 2, 3, 4 and 2 pass. With the old code put back temporarily, three of them fail: learning-svc 0 pass / 2 fail, billing-svc 1/2, engagement-svc 1/3. I restored each file exactly; the working tree is clean.\n\npnpm rbac:audit, pnpm audit-trail:audit, check-log-pii and the db-certification manifest check all pass. The cherry-pick claim holds: three commits apply cleanly to main, and 019134da1 conflicts only in the two manifest JSON files.\n\nI checked 17 matrix rows against the code: tutor entitlements, availability, k-lessons, chat and session start, homework, learning-svc checkLearnerAccess, requireLearnerRelationshipAccess, scratch-pad, classroom live, engagement levels, billing usage and upgrade, assessment preferences, access modes, readiness, kindergarten observations, family resolveLearnerRowId and homework-svc. All are accurate. The kindergarten and chat rows are correctly marked as fixed by the shared change, not as already accepted: they authorize only through loadAuthorizedLearner, and chat's only other sub check (co-learn) is adult-only by design.\n\nThe kindergarten answer is confirmed. The stage page passes learners.id to KStageSwitch, any refused eligibility read renders the lesson shell, and no feature flag gates the switch. One correction is below. The web tutor-page commit (62ebdbf49) belongs to another lane, so I did not review it. The 'Start with Nova' half of the request is not checked here.",
+ "items": [
+  {
+   "id": "matrix",
+   "state": "closed",
+   "what": "The per-call matrix at /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/handoff/work/web-learner-identity-matrix.md. I checked 17 rows across tutor-svc, learning-svc, engagement-svc, billing-svc, assessment-svc, family-svc and homework-svc against the code, and all are accurate. The kindergarten and chat rows are correctly marked as fixed by the shared change. Two things should be added: the kindergarten eligibility conditions (see the kindergarten item) and one more latent route (integration-svc, under newItems).",
+   "commits": []
+  },
+  {
+   "id": "learning-svc-resolveSelfLearner",
+   "state": "closed",
+   "what": "Verified. The route is LEARNER-only and tenant-bound. It matches learners.userId = sub, or learners.id equal to the claim (or to sub when there is no claim). It refuses when more than one row matches, so a token whose sub and claim name different learners resolves to neither. Everything downstream keys on self.learnerId. The suite is registered in both manifests and runs in the CI learning leg. It fails 0/2 on the old code.",
+   "commits": [
+    "9d70b3e98"
+   ]
+  },
+  {
+   "id": "billing-svc-scopeLearner",
+   "state": "closed",
+   "what": "Verified. Only a LEARNER token in the same tenant, whose sub or claim is learners.id, gets the read-only learner scope. A learner still cannot manage the plan or subjects (canManagePlan). requested_by_user_id and the audit actor are learners.userId (NOT NULL and a users.id), so there is no foreign-key failure and both identities write the same value. The suite runs in the CI billing-comms-lti leg. It fails 2/3 on the old code.",
+   "commits": [
+    "489fcda19"
+   ]
+  },
+  {
+   "id": "engagement-svc-requireLearnerAccess",
+   "state": "closed",
+   "what": "Verified. The bridge is LEARNER-only, checks the tenant and honours options.relationships. 'self' is already in WRITE_RELATIONSHIPS, so no write is widened. isSelf only skips the adult-read audit in sel.ts. The learnerId claim is copied from the verified payload only. The suite fails 3/4 on the old code. However, it does not run in CI (see newItems).",
+   "commits": [
+    "82cee1e23"
+   ]
+  },
+  {
+   "id": "assessment-svc-accessibility-preferences",
+   "state": "closed",
+   "what": "Verified. Only a LEARNER token in the same tenant, presenting the learner's own row id, is accepted. The support floor still applies because auth.role is LEARNER. Other roles keep their old rules. The suite passes 2/2 and is registered in both manifests; I did not run it on the old code. The cherry-pick onto main conflicts only in the two manifest JSON files, as the lane reported.",
+   "commits": [
+    "019134da1"
+   ]
+  },
+  {
+   "id": "kindergarten-question",
+   "state": "closed",
+   "what": "Confirmed. Before 92c067651 a web PIN learner never reached the kindergarten runtime: the stage page passes user.id (learners.id) to KStageSwitch, eligibility goes through resolveKBand, loadAuthorizedLearner and resolveLearnerAccess, the 403 makes eligible false, and the lesson shell renders. No feature flag gates the switch. After the fix, the learner must still pass these checks in resolveKBand: tenant resolution, the governing-profile lookup (refusalForLookup), the entitlement check (checkLearnerSessionAccess), a usable brain and the kindergarten planning band.",
+   "commits": []
+  },
+  {
+   "id": "D1-k-facilitator-observation",
+   "state": "open-needs-decision",
+   "what": "assessment-svc refuses POST /api/assessment/k/observations from any LEARNER token (prek-observations.ts:161, adult_observer_required). KStageClient records the observation for pre-symbolic learners from the learner's own session.",
+   "remains": "Options: (a) keep the refusal and show 'a grown-up records this' instead of a failed save (recommended default); (b) require an adult step-up on the device; (c) accept a facilitator attestation in the learner session."
+  },
+  {
+   "id": "D2-actor-columns",
+   "state": "open-needs-decision",
+   "what": "Several actor columns are written from sub, so the same learner writes learners.id from the web and users.id from an identity-issued token. I checked the listed columns, plus learning-svc homework_intakes.confirmed_by: none has a foreign key (audit_events.user_id and homework_intakes.confirmed_by are plain uuid columns). The learning-svc cross-domain revoke comparison is still latent.",
+   "remains": "Options: (a) store a learner actor as learners.userId and compare against both ids (recommended default; billing already does this); (b) store learners.id; (c) document that either value can appear."
+  },
+  {
+   "id": "H1-non-learner-sub-equals-learners-id",
+   "state": "open-not-done",
+   "what": "Confirmed. read-policy authorizeLearnerRead, tutor-svc homework verifyLearnerOwnership, learning-svc scratch-pad-access relationshipFor and homework-svc learner-access accept sub === learners.id for any role. Scratch-pad also skips the tenant check for the 'learner' relationship. The web BFF has only one setSession call site, the learner PIN login (role learner), so a non-learner web token never carries a learners.id. Exploiting this would need two UUIDs to collide.",
+   "remains": "Recommended: require role LEARNER and the learner's tenant on that branch in each of the four gates. read-policy.ts needs its owner's sign-off because family-svc uses it too."
+  }
+ ],
+ "unproven": [
+  "I did not review the web tutor-page change (62ebdbf49, another lane): that the message appears once, that Start is properly disabled for sighted and assistive-technology users, and the locale copy. The 'Start with Nova' half of the request is not checked by this review.",
+  "No end-to-end run through the web BFF with the services running together. Each fix is proven only at the service, against a local database.",
+  "I did not run the assessment-svc web-learner suite on the old code (I did this for learning-svc, billing-svc and engagement-svc).",
+  "Whether a deployed kindergarten learner passes the governing-profile, entitlement, brain and planning-band checks depends on production data.",
+  "My foreign-key check of the actor columns covered only the columns named in D2 plus homework_intakes.confirmed_by, not every column on a learner path that is written from sub."
+ ],
+ "corrections": [
+  "Kindergarten answer: after the shared change, resolveKBand also requires tenant resolution and a governing-profile lookup without a refusal (refusalForLookup), not only the entitlement check, a usable brain and the kindergarten planning band.",
+  "Check 'engagement-svc ... pass': the new engagement suite needs a database, and no CI job gives engagement-svc a DATABASE_URL. engagement-svc is in no billing-integration-suites leg and not in the db-certification manifest. So the suite skips in CI and does not stop a regression, even though it fails on the old code locally."
+ ],
+ "newItems": [
+  "Run engagement-svc's database suites in CI, for example by adding @aivo/engagement-svc to a billing-integration-suites leg. Today learner-access-web-learner, learner-access-sel and the other database suites skip in CI. Run against a database, the existing bx04-review-fixes suite fails one subtest ('refuses the dev fallback service token outside development/test': expected 200, got 401). That failure is not caused by this lane's change (it fails the same way with the old learner-access.ts and auth.ts); fix it before adding the package to a leg.",
+  "Latent case of the same defect: integration-svc /api/lms/assignments canReadClassroom (lms-assignments.ts:464) recognises a LEARNER only by learners.userId = sub, so a web learner would be refused. No web code calls it today, though the route is in bff-allowlist.",
+  "Latent case: identity-svc GET learners for role LEARNER (users.ts:329) matches learners.userId = sub and returns an empty list for a web learner's token. It is not on the web learner path today."
+ ],
+ "checks": [
+  {
+   "command": "node --test --import tsx services/learning-svc/tests/web-learner-self-classroom-live.integration.test.ts (scratch Postgres 16)",
+   "result": "pass",
+   "detail": "2 pass. With learning-experience.ts from 9d70b3e98^: 0 pass / 2 fail."
+  },
+  {
+   "command": "node --test --import tsx services/billing-svc/tests/learner-billing-web-learner.test.ts",
+   "result": "pass",
+   "detail": "3 pass. With learner-billing.ts from 489fcda19^: 1 pass / 2 fail."
+  },
+  {
+   "command": "node --test --import tsx services/engagement-svc/tests/learner-access-web-learner.test.ts",
+   "result": "pass",
+   "detail": "4 pass. With learner-access.ts from 82cee1e23^: 1 pass / 3 fail."
+  },
+  {
+   "command": "tsx --test services/assessment-svc/test/accessibility-preferences-web-learner-db.test.ts",
+   "result": "pass",
+   "detail": "2 pass"
+  },
+  {
+   "command": "node --test --import tsx services/engagement-svc/tests/*.test.ts (with a database)",
+   "result": "fail",
+   "detail": "68 pass, 1 fail. The failing subtest is in bx04-review-fixes ('refuses the dev fallback service token...': expected 200, got 401). It fails the same way with the old learner-access.ts and auth.ts, so it was not caused by this lane."
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings across 679 route files"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "0 findings across 669 route files"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "node scripts/ci/db-certification.mjs check-manifest",
+   "result": "pass"
+  },
+  {
+   "command": "git merge-tree onto main for 9d70b3e98, 489fcda19, 82cee1e23, 019134da1",
+   "result": "pass",
+   "detail": "The first three are clean. 019134da1 conflicts only in candidate-evidence-policy.json and db-certification-manifest.json, as reported."
+  }
+ ],
+ "notes": "I made no commits, pushed nothing, and touched no GitHub state. I put the old source files back only temporarily, restored each with git show HEAD:<path>, and git status is clean afterwards. The scratch database and role (rv_s16) were dropped."
+}

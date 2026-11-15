@@ -1,0 +1,128 @@
+{
+ "ok": true,
+ "summary": "I reviewed Lane E's six commits on burn/deferred (cc823e5bf, 61972a0e2, 86b7f1f8c, 2bfee6d23, 814f71f96, 94cea9464) and found no defect that needed a follow-up commit, so I made none and pushed nothing. The teammate's report says 7 commits; there are 6. All six subjects match the message rule and carry the attribution trailers. Every file they touch is under apps/web/, and none of the other agent's files are in them. I put the old code back for three changes and the new tests failed each time: O35/O36 failed 6 of 7 (guardian-scope-sync.ts), O37 failed 2 of 3 (recommendations.ts), and C6 failed 5 of 10 (layout.tsx). After each check I restored the file and git status showed it clean. I re-ran their checks and all pass: the focused vitest suites (206 tests in 14 files, plus 238 in the 24 files that cover guardian-scope-sync, listRecommendations and the BFF proxy), the five i18n scripts, web i18n:check (platform i18n matrix unchanged), eslint on every touched file, and the apps/web typecheck with a 6 GB heap (exit 0). Nothing they implemented is an open owner decision in decision-sheet.md. The rest of this report corrects how far some claims go and lists the gaps that remain.",
+ "items": [
+  {
+   "id": "O35",
+   "state": "closed",
+   "what": "Parallel scope checks of one parent now share one roster read. The read is keyed by parent; a check from another tenant does not join it. A read that times out fails closed: false, nothing copied, nothing remembered. The signature and true/false meaning are unchanged for assertCanReadLearner and resolveConsentDecisionAuthority, the two production callers. Neither passes a transaction handle, so sharing one parent's read across requests does not cross a transaction boundary. Clarification: the 4 s ROSTER_FETCH_TIMEOUT_MS abort covers the family-svc request and reading its body. Session read, local token signing and the local DB writes run outside it. These are local steps, not network calls, so this is acceptable. A check that joins a read now waits up to 4 s where it used to get false at once.",
+   "commits": [
+    "cc823e5bf"
+   ]
+  },
+  {
+   "id": "O36",
+   "state": "closed",
+   "what": "clearGuardianScopeSyncThrottle runs in the BFF proxy after family-svc answers 2xx to one of three acceptance routes. The routes, and the accepted-list response they check, match family-svc's real handlers: collaboration.ts returns { accepted, count, notAccepted }; reports-recs.ts invite/:token/respond; access-grants.ts invitations/:id/accept. All three are on the family svc's allowlist. The clear keys on session.userId, which equals actor.id. It runs before the response goes back to the client, so the client's next read on the same instance sees it. It never changes the relayed response. Multi-replica, as the report says: the throttle lives in each process, so only the replica that proxied the acceptance forgets it. Another replica can still be up to 5 s late, or up to 60 s for a learner it already asked about.",
+   "commits": [
+    "cc823e5bf"
+   ],
+   "remains": "Shared-store invalidation across replicas is not built. Acceptances outside the generic proxy do not clear the throttle: lib/auth/actions.ts copies the learner locally itself, and app/api/auth/clerk/accept-invite is identity-svc's staff-invitation flow."
+  },
+  {
+   "id": "O37",
+   "state": "closed",
+   "what": "For parents and caregivers, the unfiltered inbox is now filtered by one readableLearnerIds read, with no roster fetch. A read filtered to one learner keeps the per-learner check. Admins and teachers are unchanged. The test fails on the old code. Behaviour change, documented in the code: the unfiltered inbox no longer copies locally a guardianship that so far exists only in family-svc. Such a learner's recommendations appear only after a per-learner read copies it.",
+   "commits": [
+    "61972a0e2"
+   ]
+  },
+  {
+   "id": "C1",
+   "state": "closed",
+   "what": "The key is renamed upcomingTitle -> pastTitle in all ten catalogs, at the same position. No other reference to parent.sessions.upcomingTitle exists in apps/web/src, docs or scripts; caregiver week.upcomingTitle is a different key. The test renders the heading. The i18n checks pass and the matrix is unchanged.",
+   "commits": [
+    "86b7f1f8c"
+   ],
+   "remains": "Translator review of the nine non-English strings (C5 process). subtitle and empty still describe upcoming sessions (newItems)."
+  },
+  {
+   "id": "C6",
+   "state": "partly-closed",
+   "what": "(1) The profile layout reads name, grade and date of birth back from identity-svc through readCanonicalPlacements (4 s timeout). It writes them to the local row unless the session is View As, and falls back to the stored row when identity-svc does not answer. (2) router.refresh() runs after a save that succeeds. (3) The doubled \"Grade Grade 4\" is gone. (4) The name field is prefilled with the whole name. getCurrentUser passes the session's real role, so the role === \"parent\" condition holds in production, not only in the test. The tests render the real layout and fail on the old layout.",
+   "commits": [
+    "2bfee6d23"
+   ],
+   "remains": "(a) parent.learnerProfile.meta still hard-codes \"Reading & Math focus\". Options: drop the clause, or read the selected subjects from billing-svc in the server layout. Recommended default: drop it now, then add the subjects read. (b) readCanonicalPlacements keeps only records where learner.parentId equals the parent, so a co-parent's header is never refreshed after a save. (c) The header prints gradeBand (\"Grade 3-5\"), not the saved grade, so a save that moves the grade inside the same band (for example 4 to 5) changes nothing visible. (d) A learner known only to family-svc (no local row) is not refreshed."
+  },
+  {
+   "id": "C7",
+   "state": "closed",
+   "what": "guard() passes { correlationId } to the handler it wraps. The two test mocks of guard sit on other routes and ignore the argument, and tsc passes. All four baseline-contributor routes pass the id into the saga context, use compositeAuditDetails for the audit row, and add the id to the leg_failed log line. The audit details hold only tokens, statuses and booleans. Audit redaction is top-level only, but nothing nested in these details holds personal data. Nothing outside these routes and their tests reads details.partial or details.failedLeg.",
+   "commits": [
+    "814f71f96",
+    "94cea9464"
+   ]
+  }
+ ],
+ "corrections": [
+  "The report says 7 commits; Lane E has 6 (cc823e5bf, 61972a0e2, 86b7f1f8c, 2bfee6d23, 814f71f96, 94cea9464).",
+  "O35: 'a read is cut off after 4 s' covers the family-svc request and reading its body only. Session read, local token signing and the local DB writes are not under the abort. A check that joins a read can now wait up to 4 s instead of getting false at once.",
+  "O37: the unfiltered parent inbox no longer copies locally a guardianship that so far exists only in family-svc (only a read filtered to one learner does). The caregiver branch of the new filter has no test of its own.",
+  "C6 'remains' should also name: a co-parent's header is not refreshed (readCanonicalPlacements keeps only records where parentId equals the parent), and the header shows the grade band rather than the saved grade."
+ ],
+ "newItems": [
+  "C6 follow-up: the learner profile header prints learner.gradeBand ('Grade 3-5') through 'Grade {grade}', so a grade change inside one band (4 to 5) shows no change after a child-settings save. Printing the saved gradeLevel needs a copy call.",
+  "C6/D10 follow-up: canonical-placement-sync readCanonicalPlacements keeps only identity records whose parentId equals the parent, so a co-parent's profile header and roster never pick up a child-settings save.",
+  "O37 follow-up: the caregiver branch of listRecommendations' readableLearnerIds filter has no test. It also drops grant learners that have no local learners row, which the old per-row caregiverHasAcceptedGrant path would have shown.",
+  "C1 follow-up (also reported by the teammate): parent.sessions.subtitle and parent.sessions.empty still describe upcoming sessions on the past-sessions list."
+ ],
+ "unproven": [
+  "O36 across replicas: only the replica that proxied the acceptance forgets the throttle; not tested across processes.",
+  "C6 router.push then router.refresh re-rendering the shared layout was verified only with a mocked router, not in a running Next 15 app.",
+  "C1: the nine non-English headings have not been reviewed by a translator.",
+  "O37: assumes every iep_recommendations row's learner has a local learners row in the tenant (the caregiver filter relies on it)."
+ ],
+ "checks": [
+  {
+   "command": "npx vitest run guardian-scope-sync-single-flight, guardian-acceptance-readback, recommendations-roster-scope",
+   "result": "pass",
+   "detail": "15 tests"
+  },
+  {
+   "command": "revert guardian-scope-sync.ts to cc823e5bf^ and run single-flight suite",
+   "result": "pass",
+   "detail": "6 of 7 fail on old code as expected; file restored, clean"
+  },
+  {
+   "command": "revert recommendations.ts to 61972a0e2^ and run recommendations-roster-scope",
+   "result": "pass",
+   "detail": "2 of 3 fail on old code; restored"
+  },
+  {
+   "command": "revert [learnerId]/layout.tsx to 2bfee6d23^ and run layout-placement + layout-canonical-placement",
+   "result": "pass",
+   "detail": "5 of 10 fail on old code; restored"
+  },
+  {
+   "command": "npx vitest run [learnerId] tests, src/lib/family, c01-fix5, baseline-contributors compose/diagnostics, core/http, SessionsView.paging, CaregiverViews.destination, caregiver-scope-sync, teacher-scope-sync",
+   "result": "pass",
+   "detail": "14 files, 206 tests"
+  },
+  {
+   "command": "npx vitest run every test file referencing guardian-scope-sync, listRecommendations or the bff [svc] proxy",
+   "result": "pass",
+   "detail": "24 files, 238 tests"
+  },
+  {
+   "command": "node scripts/i18n-audit.mjs; check-i18n-call-sites; i18n/ui-term-consistency; check-language-surface-copy; check-locale-single-registry; pnpm --filter @aivo/web i18n:check",
+   "result": "pass",
+   "detail": "all exit 0; docs/i18n unchanged"
+  },
+  {
+   "command": "npx eslint <all ts/tsx files in the six commits>",
+   "result": "pass"
+  },
+  {
+   "command": "NODE_OPTIONS=--max-old-space-size=6144 pnpm --filter @aivo/web exec tsc --noEmit",
+   "result": "pass",
+   "detail": "exit 0"
+  },
+  {
+   "command": "commit subject regex and trailer check on the six commits; file scope check",
+   "result": "pass",
+   "detail": "all files under apps/web; none of the other agent's files"
+  }
+ ],
+ "notes": "I made no commits and edited no files. The temporary rollbacks used for the old-code checks were restored, and git status was clean for each path afterwards. The other agent's uncommitted billing-svc files were left untouched."
+}

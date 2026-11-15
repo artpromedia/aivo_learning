@@ -1,0 +1,135 @@
+{
+ "header": "Everything in this file is on main as of 17:53 UTC on 2026-11-15 (`91d1e9d7c`): burn-down rounds one to four, the web learner identity fix, the first group of accepted defaults, the 7-day grace migration and the fixes found while assembling the release. Each fix has a test that fails on the old code and was checked by an independent reviewer. The candidate passed E2E, Security, E2E real-infra and Mobile on hosted runners, and CI with every job green except the release gate, which waited for the owner's choice on the shop audit finding (made at 17:40 UTC). Three commits after that last hosted CI run have local proof only until main's CI finishes: the annual price mapping fix, the shop audit acceptance and the annual price ids.",
+ "aliases": {
+  "X13-remainder": "X13",
+  "D13-remainder": "D13",
+  "review-new: chapter/complete existence oracle (404 Learner not found vs 403)": "discovery-chapter-oracle",
+  "H7": "D4",
+  "T3/assessment-svc n5-document-retention": "T3",
+  "T3/engagement-svc bx04-review-fixes": "T3",
+  "T3/family-svc sca-ingestion-parse-jobs": "T3",
+  "T3/learning-svc cross-domain-governance": "T3",
+  "T3/packages/db admin-operations idempotency TTL": "T3",
+  "T3/web consent-decision-authority.pg.test.ts:227-228": "T3",
+  "T3/admin-svc lead-intake-backfill-recovery": "T3",
+  "T3/admin-svc seats": "T3",
+  "T3/billing-svc ops-recovery": "T3",
+  "T3/CI proof scripts/ci/reused-db-twice.mjs": "T3"
+ },
+ "labels": {
+  "discovery-chapter-oracle": "Discovery chapter/complete answered 404 or 403 depending on whether the learner exists",
+  "api-client-drift-ci": "No CI job ran the API client drift check",
+  "minio-mc-tag": "MinIO client image pin in Terraform (operator report)",
+  "followup-sendPush-404": "Push send answered 404 outside its schema",
+  "followup-s3-sha256": "Transcript digest compare",
+  "R1-consent-delete-audit": "Consent delete wrote no audit row",
+  "R1-baseline-access-modes": "Discovery access-preference authority",
+  "R1-docs-opt-in-docs": "Docs opt-in documentation",
+  "R2-billing-404-code": "Plan-change 404 carried no code",
+  "N-real-service-journeys-runner-loss": "Public enquiry journey lost its runner (memory)",
+  "N-ci-memory-audit": "Memory audit of the other CI jobs",
+  "N-web-build-headroom-note": "Web build headroom recorded and pinned",
+  "keyboard-race (w2-a11y:152)": "Keyboard test acted before the lesson was ready",
+  "P1-error-objects": "Logged error objects carried query parameters",
+  "P1-dead-logs": "Log lines in five services were no-ops in deployed pods",
+  "P1-sso-refusals": "Refused SSO sign-ins were not logged",
+  "P1-consent-revoke": "A repeat consent revoke wrote a second audit row",
+  "P1-safety-mail": "Dead-lettered safety mail raised no alert",
+  "tutor-curriculum-drilldown (X29/X30 class)": "tutor-svc curriculum drilldown ran without tenant context",
+  "billing-admin-subscriptions-refusal-codes": "billing admin-subscriptions refusals carried no code",
+  "auditor-export-forms": "Release-gate auditors missed some Next.js route export forms",
+  "api-check-untracked": "api:check passed on a generated file that was never committed",
+  "authority-judge-2xx": "The authority probe counted a 403 on the live bearer as a pass"
+ },
+ "overrides": {
+  "N-real-service-journeys-runner-loss": {
+   "state": "closed",
+   "round": "Round three",
+   "remains": ""
+  },
+  "N-ci-memory-audit": {
+   "state": "closed",
+   "round": "Round three",
+   "remains": ""
+  },
+  "S14": {
+   "state": "closed",
+   "round": "Round three",
+   "remains": ""
+  },
+  "authority-judge-2xx": {
+   "state": "closed",
+   "round": "Round three",
+   "commits": [
+    "1245a23d7"
+   ],
+   "remains": ""
+  },
+  "X13": {
+   "state": "closed",
+   "round": "Accepted defaults",
+   "remains": ""
+  },
+  "O21": {
+   "state": "closed",
+   "round": "Grace provision",
+   "remains": ""
+  },
+  "P14": {
+   "state": "closed",
+   "round": "Grace provision",
+   "commits": [
+    "79a36cacd",
+    "50a0b7064"
+   ],
+   "remains": ""
+  },
+  "T3": {
+   "state": "closed",
+   "round": "Round four",
+   "remains": ""
+  }
+ },
+ "openEngineeringIntro": "Still to build. None of these blocks the staging deploy.",
+ "openEngineering": [
+  "Studios as the teaching surface for every lesson, kindergarten included (your instruction of 2026-11-15). The gap report is `studio-teaching-gap.md`; the design and build come next.",
+  "S16: browser journeys for all 168 studio kinds on real services. The design is done (`work/s16-design.md`); the build follows the studio-led lesson design. It includes the journey 'sign in with a PIN, open a tutor, press Start, reach a lesson', which no browser has run.",
+  "Accepted defaults, group B: O17 and O18 (SCIM and SIS conflicts), O19 and X23 (per-request authority in every service), O4 and B6 (erasure and export classes), X21 (audit anchors).",
+  "Accepted defaults, group C, one at a time: X2 (approval of self-registered districts), X3 (adult web session lifetime), X5, X6 and B4 (the rest of PR #374), B7 (database pooler).",
+  "S8: a dedicated fixture learner for the mobile session-review flow (not built in group A).",
+  "O3 remainder: kindergarten lessons now pass the baseline gate; the whole-learner serve policy and the tutor-unavailable gate are not yet applied to them.",
+  "O14: the Nova crosswalk generator's inputs are not in the repository; the contributor who added the script has them.",
+  "Four older access checks accept a token whose subject equals a learner id without requiring the LEARNER role or the tenant (tutor-svc homework and curriculum, family-svc recognition and accommodation requests, the shared read policy). Narrow them.",
+  "engagement-svc's database suites do not run in CI (no job gives it a database).",
+  "Web build memory: 6.24 GB peak on a 7.9 GB runner. Bring it under 5.5 GB.",
+  "E2E tests that pass only on retry on a cold dev server: the first test of the parent lane (`onboarding-dob-grade`), the admin navigation drawer at 200% zoom, and two lesson specs that need a per-spec timeout.",
+  "family-svc suites that call the parse job with no tenant scope claim other suites' jobs on a shared database.",
+  "recommendation-svc stores a raw driver error message as a decline reason.",
+  "The native roster still prints some Pre-K spellings raw; web words them.",
+  "Web route files outside `src/app/api` are scanned by no release-gate auditor.",
+  "Two latent cases of the learner identity defect, on routes the web learner app does not call today: integration-svc LMS assignments and identity-svc's learner list for a LEARNER token.",
+  "The fixture cleanup cannot see fixture documents once the teacher's versions list passes 100 rows.",
+  "ai-svc's 'could not verify the queue grant' boot path leaves only a log line; no alert watches it."
+ ],
+ "openOwnerIntro": "These need a choice, a person or an action outside the code.",
+ "openOwner": [
+  "Production promotion: apply migrations 0395 to 0412 in production, then deploy within seven days of that migrate (the grace provision runs at migrate and prints how many add-ons and tenants it covers); tell those customers before the printed end time.",
+  "Annual prices: confirm in Stripe that `price_1Uc7QAGfp5ieRP4ZM7SfZlFa` is Pro at $399.90 a year and `price_1Uc7QtGfp5ieRP4Z3JIfHYQS` is Premium at $599.90 a year. I could not read the amounts.",
+  "O34: provision the district fixture tenant and admin, enrol TOTP, store the four settings, then delete the probe waiver.",
+  "P16: provision the production login-gate fixtures before the next production deploy.",
+  "P13 (RTDN): set `RTDN_PUSH_TOKEN` in production and on the Pub/Sub push URL, then set `BILLING_RTDN_PUSH_TOKEN_REQUIRED=true` in the same change.",
+  "O23: read family-svc's staging logs for 30 days for consent writes with a non-UUID tenant claim; if none, set `FAMILY_CONSENT_REFUSE_NON_UUID_TENANT=1`.",
+  "P7 and P8: after the audit-content dry run passes on restored production data, turn on the two switches; P8 also needs an operator dry run of the web database's audit chain.",
+  "MinIO client image: mirror an `mc` image into the project registry; I then pin it by digest.",
+  "History secret scan: once the new workflow has run on main, a person triages its findings into the baseline and rotates anything live.",
+  "Translator review: the nine non-English versions of the tutor-page message, the sessions strings and the grade wording were written by an engineer.",
+  "Kindergarten facilitator observations: a learner session is refused when saving one. Recommended: keep the refusal and show 'a grown-up records this'.",
+  "Learner actor columns: a web learner's audit rows carry the learner record id, an app learner's carry the user id. Recommended: store the user id for both.",
+  "Invite audits store the invitee's address in every identity-svc invite audit, and the district audit search reads it. Recommended: keep it for now.",
+  "Discovery access preferences: an earlier commit already restricts these writes to run-authority holders, which is the option you did not pick. Confirm it or I revert it to the accepted default.",
+  "Tutor page message: one sentence now covers both 'signed out' and 'refused'. Recommended: keep one.",
+  "A database-test certification leg for tutor-svc. Recommended: add it.",
+  "C9 and C8: iOS coverage of the parent Curriculum flow, and a device check of the Sessions screen's accessibility containers.",
+  "The studio journey design raised eight questions and the studio gap report nine; both lists come to you with the studio-led lesson design."
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "ok": true,
+ "summary": "I reviewed lane A1's six commits (0c79a48d1 to 9bfd19f9a) against decision-sheet rows O40, O20, O21, P12, P13 (rows 34 and 123) and X27. O40, O20, O21, P12 and P13 do what their defaults say, no more and no less. P13's switch is off by default, so today's behaviour holds until the operator turns it on. O21 is a dry run unless --apply is passed. X27 was implemented too narrowly: three POST previews read another tenant's billing state, and a PLATFORM_ADMIN could call them with no reason and leave no audit row. Its audit-failure log also wrote the whole Postgres error, whose detail can hold the operator-typed reason. I fixed both in one follow-up commit, 3e544753f, which adds a test that fails on 9bfd19f9a. Nothing was pushed.\n\nFor lane A2, the X27 list gains three routes, all answering 403 admin_requires_reason without the header: POST /api/billing/admin/tenants/:tenantId/entitlement-preview (only for a PLATFORM_ADMIN bearer token; admin-svc's service-token call is not gated), POST /api/billing/learners/:learnerId/price-preview and POST /api/billing/learners/:learnerId/cancellation-preview. No console, web, native or service caller uses them as a platform admin, so A2 needs no change.\n\nTo check that tests fail on the old code, I put it back temporarily in four places: O40's fallbacks (3 of 5 tests fail), the X27 gate (4 of 6 fail), O20's store-row refusal (1 fails) and P12's annual flag (3 of 4 fail). Each file was restored afterwards.",
+ "items": [
+  {
+   "id": "O40",
+   "state": "closed",
+   "commits": [
+    "0c79a48d1"
+   ],
+   "what": "Both `?? \"family\"` fallbacks in services/billing-svc/src/routes/webhooks.ts are gone. When neither the price nor the metadata names a plan, a new row is recorded on `free`, which normalizeStoredPlan reads as free with no paid access, and an update keeps the stored plan. Both raise a critical ops page through lib/ops-pager.ts. A checkout.session.completed event carries no line_items, so the page raised at checkout says the price is '(not on the event)'. The price id is named by the page on the customer.subscription.created event that follows, which keeps the stored `free` plan. The remaining `?? \"family\"` at webhooks.ts:1294 only sets the label in the subscription-ended email and grants nothing. Verified: with the old fallbacks restored, 3 of the 5 tests in tests/unmapped-price.test.ts fail.",
+   "remains": "Operator check: the production ops-alerts outbox must be wired to the on-call channel, or the page reaches no one. This was not verified."
+  },
+  {
+   "id": "O20",
+   "state": "closed",
+   "commits": [
+    "f3c8dd20a"
+   ],
+   "what": "The plan-change route keeps its 409 provider_price_required. It now refuses an unknown planId with 400 invalid_plan_id, checked before any read, and refuses a latest row whose provider is apple or google with 409 store_billed_subscription. The provider values match what the writers store. The enterprise-move runbook section is in docs/deploy/stripe-live-mode.md, and the schema, OpenAPI document and client carry the new code. The other plan routes cannot re-plan a store row: the self-serve /plan-change needs a stripeSubscriptionId, and /subscription/:tenantId/plan answers 404 in production. Verified: with the store-row refusal removed, its test fails."
+  },
+  {
+   "id": "O21",
+   "state": "partly-closed",
+   "commits": [
+    "a984a809f"
+   ],
+   "what": "The backfill sets grace_ends_at = deactivated_at + 7 days. deactivated_at is the date of the move to grace_period; every writer that makes that move sets it, so it is the row's last status change, and 7 days is the grace the writers and the job use. It is a dry run by default, printing counts and tenant and row ids only. It writes only with --apply, one transaction per tenant, each with a strict audit event. The UPDATE repeats the selection, so a second run writes nothing. A test pins that the expiry job ends a NULL-end row after --apply.",
+   "remains": "Operator steps: (1) run the dry run against production with DATABASE_URL from the production secret store and record the count and tenant ids; (2) notify the affected customers (checklist step 23); (3) run with --apply; (4) the next billing.addon-grace-expiry run ends the rows whose 7 days have passed. Rows whose deactivated_at is also NULL are listed only and wait for the owner (see newItems)."
+  },
+  {
+   "id": "P12",
+   "state": "closed",
+   "commits": [
+    "b6757fd19"
+   ],
+   "what": "GET /api/billing/plans sends annualCheckoutAvailable for each plan, read from the env on every request. The web adapter reads an absent flag as false. AddLearnerJourney shows the toggle only when every plan on offer reports true, and quotes monthly otherwise. Both annual prices stay P0 in the preflight. No other surface needed a change: mobile has no annual toggle. Verified: forcing the toggle on fails 3 of the 4 component tests; with the code restored, 10 of 10 web tests pass."
+  },
+  {
+   "id": "P13",
+   "state": "partly-closed",
+   "commits": [
+    "fff1b7993"
+   ],
+   "what": "The switch BILLING_RTDN_PUSH_TOKEN_REQUIRED is off by default, so billing-svc boots without the token and the preflight rates a missing token P1. Turned on with NODE_ENV=production, it makes the token a 16-plus character boot secret, and a missing token becomes P0. The preflight accepts the same values for the switch as the @aivo/security boolean kind (0/1/true/false); anything else is P0 and fails the boot. The pinned test was changed with the policy and says so, and it now pins both states. Boot-contract parity passes.",
+   "remains": "Operator steps, in this order: (1) store a random secret of 16 or more characters as RTDN_PUSH_TOKEN in the production secret store for billing-svc; (2) append ?token=<it> to the Google Play Pub/Sub push subscription URL; (3) in the same change that delivers the token to the production pods, set BILLING_RTDN_PUSH_TOKEN_REQUIRED=true in the production billing-svc values (infra/helm was not edited); (4) run `node scripts/check-billing-env.mjs` with the production env loaded and confirm there is no RTDN P0."
+  },
+  {
+   "id": "X27",
+   "state": "closed",
+   "commits": [
+    "9bfd19f9a",
+    "3e544753f"
+   ],
+   "what": "The gate requireBillingSupportReason is called after each route's own authorization check and before any read. It admits no one. The 16 GET routes plus, after the review fix, three POST previews require x-support-reason from a PLATFORM_ADMIN or SUPPORT caller reading another tenant. Without it the answer is 403 admin_requires_reason (the console branches on body.code). With it a strict BILLING_SUPPORT_ACCESS_READ row is written first, and 503 support_access_audit_failed is returned if that write fails. The fix 3e544753f adds the three previews: entitlement-preview (PLATFORM_ADMIN bearer token only; admin-svc's service-token call is unchanged), household price-preview and cancellation-preview. It also stops the failure log from writing the error object, logging only the error name and code. SECURITY_MODEL.md now lists the three previews. Verified: with the gate disabled, 4 of the 6 original tests fail; the new preview test fails on 9bfd19f9a.",
+   "remains": "Lane A2 (console): the extra routes need no change, because the console does not call them. The full route list for A2: the 16 GET routes in the teammate's report, plus POST /api/billing/admin/tenants/:tenantId/entitlement-preview, POST /api/billing/learners/:learnerId/price-preview and POST /api/billing/learners/:learnerId/cancellation-preview, all with refusal code admin_requires_reason (403) and support_access_audit_failed (503)."
+  }
+ ],
+ "corrections": [
+  "X27 was narrower than written. A PLATFORM_ADMIN could read another tenant's billing state through three POST previews (entitlement-preview, household price-preview, household cancellation-preview) with no reason and no audit row. They are now gated, and a test that fails on 9bfd19f9a covers them (commit 3e544753f).",
+  "X27 log PII: lib/support-read.ts logged the whole error when the audit write failed. A Postgres error's detail can carry the failing row, including the operator-typed reason. It now logs only the error name and code (commit 3e544753f).",
+  "The teammate's X27 report described the scope as 'billing changes need no reason'. The previews are not changes, and the corrected route list for lane A2 now includes them."
+ ],
+ "newItems": [
+  "X27: entitlement-preview is still answered without a reason for FINANCE (it holds billing.read). The sheet names only PLATFORM_ADMIN and SUPPORT. Owner: confirm, or widen the rule to FINANCE.",
+  "X27: price-preview and cancellation-preview create the household billing account (ensureHouseholdBillingAccount) before the reason check, so a reason-less PLATFORM_ADMIN call that is refused can still create an empty account row. This was existing behaviour and is left as is. Owner or billing: decide whether to move the check before the account is created.",
+  "O40: the ops page raised at checkout cannot name the price id, because checkout.session.completed carries no line_items. The id is named by the page on the customer.subscription.created event that follows. The teammate's open questions still stand: the confirmation email names Free until ops maps the price, and pages are not de-duplicated.",
+  "O21: rows with both grace_ends_at and deactivated_at NULL are listed and never written, so they keep granting. Owner: pick an end date for them, or confirm they keep the add-on (the teammate already raised this).",
+  "P12: the toggle appears only when both annual prices are set; this is the least-change reading of 'until ... and ... are set'. P13: the switch applies only with NODE_ENV=production. Both were already raised by the teammate."
+ ],
+ "unproven": [
+  "Delivery of the O40 ops page through the production ops-alerts outbox to on-call is not verified.",
+  "The X27 console flow was not run end to end, with the platform-admin dialog and billing-svc together.",
+  "services/billing-svc/tests/enrollment-certification-transactions.test.ts was not run, because it needs Redis at 127.0.0.1:6379, which is not running here.",
+  "The apps/web build and full web test suite were not run; only the two touched test files were.",
+  "audit:network-policy-render and audit:guardrail-flags-render were not run because helm and kustomize are not installed (RENDER-TOOL-MISSING)."
+ ],
+ "checks": [
+  {
+   "command": "node --test --import tsx services/billing-svc/tests/*.test.ts except enrollment-certification-transactions (scratch PG16 database, migrated with packages/db db:migrate, dropped afterwards)",
+   "result": "pass",
+   "detail": "534/534 pass, after the follow-up commit. Log: /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/a6aa892f-9f0c-57f8-af30-9ca407e49406/scratchpad/a1rev-billing.log"
+  },
+  {
+   "command": "old code put back temporarily: O40 fallbacks, X27 gate, O20 store-row refusal, P12 annualAvailable forced true, and the X27 previews (routes at HEAD before 3e544753f)",
+   "result": "pass",
+   "detail": "The tests fail in every case: 3 of 5, 4 of 6, 1 of 12, 3 of 4 and 1 of 7. Every file was restored and git diff confirmed it was clean."
+  },
+  {
+   "command": "apps/web: npx vitest run AddLearnerJourney.test.tsx household-billing.test.ts",
+   "result": "pass",
+   "detail": "10/10"
+  },
+  {
+   "command": "node --test scripts/__tests__/check-billing-env.test.mjs; node scripts/check-billing-env.mjs --selftest",
+   "result": "pass",
+   "detail": "18 tests; selftest 16 cases"
+  },
+  {
+   "command": "node scripts/ci/boot-contract-parity.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "pnpm rbac:audit",
+   "result": "pass",
+   "detail": "0 findings"
+  },
+  {
+   "command": "pnpm audit-trail:audit",
+   "result": "pass",
+   "detail": "2 P2 findings, both already there before this lane and both in apps/shop"
+  },
+  {
+   "command": "node scripts/ci/check-log-pii.mjs",
+   "result": "pass"
+  },
+  {
+   "command": "packages/api-client: dump-openapi --only billing-svc + openapi-typescript + check-generated",
+   "result": "pass",
+   "detail": "The generated files match the committed ones; the gated POST routes have no response schemas, so the client does not change."
+  },
+  {
+   "command": "services/billing-svc: npx tsc --noEmit -p .",
+   "result": "pass"
+  }
+ ],
+ "notes": "The follow-up commit is 3e544753f on burn/decisions in /home/user/aivo-dec. It touches services/billing-svc/src/lib/support-read.ts, src/routes/entitlement-preview.ts, src/routes/household-billing.ts, tests/billing-support-read.test.ts and SECURITY_MODEL.md (one sentence on billing-svc). It was committed with explicit pathspecs, its message matches the commit rule, and it ends with the trailer and Claude-Session lines. The teammate's six commit messages also match the rule and contain no other agent's files. No migration was used. The scratch role and database a1rev were dropped. Untracked or modified files of other agents (scripts/ci/__tests__/gitleaks-config.test.mjs, packages/lesson-shell/tests/nova-frozen-universe.test.ts) were not touched."
+}
