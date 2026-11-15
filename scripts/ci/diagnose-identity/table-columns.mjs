@@ -3,12 +3,22 @@
  * stdin (`kubectl exec -i deploy/<svc> -- node --input-type=module -`), with
  * the pod's own database connection, in a READ ONLY transaction.
  *
- * Prints one table's columns (name, type, nullable, default), its triggers and
- * its indexes: schema metadata only, never a row. It exists because a NOT NULL
+ * Prints, for each mastery table, its columns (name, type, nullable, default),
+ * triggers and indexes: schema metadata only, never a row. It exists because a NOT NULL
  * failure on a column the code leaves to its database default cannot be told
  * from the service log, which carries neither the column nor the bound values.
  */
-const TABLE = "learner_skill_mastery";
+// The tables mastery-svc's startup `create_all` can create on a database the
+// migrations have not reached yet. A table it created carries the ORM's
+// column types and none of the migrations' database defaults.
+const TABLES = [
+  "learner_skill_mastery",
+  "learner_skill_memory",
+  "mastery_observations",
+  "mastery_observation_intake",
+  "mastery_observation_adjudications",
+  "learner_skill_mastery_recomputes",
+];
 const { createDb } = await import("@aivo/db");
 const { sql } = await import("drizzle-orm");
 const db = createDb(process.env.DATABASE_URL ?? "");
@@ -17,33 +27,33 @@ let code = 0;
 try {
   await db.transaction(
     async (tx) => {
-      const columns = rowsOf(
-        await tx.execute(sql`
-          select column_name, data_type, is_nullable, column_default
-          from information_schema.columns
-          where table_schema = current_schema() and table_name = ${TABLE}
-          order by ordinal_position`),
-      );
-      console.log(`== ${TABLE}: ${columns.length} columns (name | type | nullable | default) ==`);
-      for (const c of columns) {
-        console.log(`  ${c.column_name} | ${c.data_type} | ${c.is_nullable} | ${c.column_default ?? "<none>"}`);
+      for (const table of TABLES) {
+        const columns = rowsOf(
+          await tx.execute(sql`
+            select column_name, data_type, is_nullable, column_default
+            from information_schema.columns
+            where table_schema = current_schema() and table_name = ${table}
+            order by column_name`),
+        );
+        console.log(`== ${table}: ${columns.length} columns (name | type | nullable | default) ==`);
+        for (const c of columns) {
+          console.log(`  ${table}.${c.column_name} | ${c.data_type} | ${c.is_nullable} | ${c.column_default ?? "<none>"}`);
+        }
+        const triggers = rowsOf(
+          await tx.execute(sql`
+            select pg_get_triggerdef(t.oid) as def
+            from pg_trigger t join pg_class c on c.oid = t.tgrelid
+            where c.relname = ${table} and c.relnamespace = current_schema()::regnamespace and not t.tgisinternal
+            order by t.tgname`),
+        );
+        for (const t of triggers) console.log(`  trigger: ${t.def}`);
+        const indexes = rowsOf(
+          await tx.execute(sql`
+            select indexdef from pg_indexes
+            where schemaname = current_schema() and tablename = ${table} order by indexname`),
+        );
+        for (const i of indexes) console.log(`  index: ${i.indexdef}`);
       }
-      const triggers = rowsOf(
-        await tx.execute(sql`
-          select t.tgname as name, pg_get_triggerdef(t.oid) as def
-          from pg_trigger t join pg_class c on c.oid = t.tgrelid
-          where c.relname = ${TABLE} and c.relnamespace = current_schema()::regnamespace and not t.tgisinternal
-          order by t.tgname`),
-      );
-      console.log(`== triggers: ${triggers.length} ==`);
-      for (const t of triggers) console.log(`  ${t.def}`);
-      const indexes = rowsOf(
-        await tx.execute(sql`
-          select indexdef from pg_indexes
-          where schemaname = current_schema() and tablename = ${TABLE} order by indexname`),
-      );
-      console.log(`== indexes: ${indexes.length} ==`);
-      for (const i of indexes) console.log(`  ${i.indexdef}`);
     },
     { accessMode: "read only" },
   );
