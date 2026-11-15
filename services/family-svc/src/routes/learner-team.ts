@@ -572,7 +572,7 @@ export async function removeTeamMember(
 // ── invitation reissue (one implementation for both resend routes) ──────────
 
 /** What reissuing an invitation found; the calling route maps it to its own reply. */
-export type TeamInvitationReissue =
+type TeamInvitationReissue =
   | { code: 404 }
   | { code: 409; member: NormalizedMember }
   | { code: 200; member: NormalizedMember; rawToken: string };
@@ -581,12 +581,7 @@ export type TeamInvitationReissue =
 const LAPSED_INVITATION_STATUSES = new Set(["EXPIRED", "DECLINED", "CANCELLED"]);
 
 /**
- * Give an invitation a new single-use link and restart its expiry clock. The
- * caller has already authorized the request and sends the email.
- *
- * One implementation for both resend routes: the current one below and the
- * older Team page route in collaboration.ts, which knew three of the four
- * role tables and so refused every co-parent row.
+ * Give an invitation a new single-use link and restart its expiry clock.
  *
  * `reopenLapsed` is the older route's contract, because the Team page offers
  * Remind on an expired row: an EXPIRED, DECLINED or CANCELLED invitation
@@ -600,7 +595,7 @@ const LAPSED_INVITATION_STATUSES = new Set(["EXPIRED", "DECLINED", "CANCELLED"])
  * Each write names the status it read, so an accept or a removal that commits
  * in between is not overwritten: the reissue then answers 409.
  */
-export async function reissueTeamInvitation(
+async function reissueTeamInvitation(
   db: ReturnType<typeof import("@aivo/db").createDb>,
   claims: AuthUser,
   args: {
@@ -671,6 +666,92 @@ export async function reissueTeamInvitation(
     { source: "family_invitation", action: "invite", userId: claims.sub },
   );
   return reopened ? { code: 200, member: { ...member, status: "PENDING", canonicalStatus: "PENDING" }, rawToken } : { code: 409, member };
+}
+
+/** What a resend did; the calling route maps it to its own reply. */
+export type TeamInvitationResend =
+  | { code: 404 }
+  | { code: 409; member: NormalizedMember }
+  | { code: 200; member: NormalizedMember; emailDelivery: TeamInviteEmailDelivery };
+
+/**
+ * Resend one invitation: reissue its link, send the email, record the audit
+ * row. The caller has already authorized the request.
+ *
+ * One implementation for both resend routes, the current one below and the
+ * older Team page route in collaboration.ts. That route knew three of the
+ * four role tables, so it refused every co-parent row, and it sent the email
+ * without waiting for the outcome, so it answered success when nothing went
+ * out. Both now return the same `emailDelivery`: what the messaging service
+ * said, or "failed" with the reason. A failed send never undoes the reissue;
+ * the parent can resend again.
+ *
+ * Throws SeatLimitError when `reopenLapsed` would reopen past the seat limit
+ * (see reissueTeamInvitation).
+ */
+export async function resendTeamInvitation(
+  db: ReturnType<typeof import("@aivo/db").createDb>,
+  app: FastifyInstance,
+  request: FastifyRequest,
+  claims: AuthUser,
+  args: {
+    tenantId: string;
+    learnerId: string;
+    inviteId: string;
+    role?: CollaborationRole;
+    reopenLapsed?: boolean;
+    learnerName: string;
+    inviterName: string;
+  },
+): Promise<TeamInvitationResend> {
+  const { tenantId, learnerId, inviteId } = args;
+  const outcome = await reissueTeamInvitation(db, claims, {
+    tenantId,
+    learnerId,
+    inviteId,
+    role: args.role,
+    reopenLapsed: args.reopenLapsed,
+  });
+  if (outcome.code !== 200) return outcome;
+
+  // Re-dispatch the invite email and surface the delivery outcome (F-20):
+  // a resend whose email is silently dropped is exactly the bug we are
+  // fixing, so a missing/broken comms-svc must be visible here too.
+  let emailDelivery: TeamInviteEmailDelivery = { status: "pending" };
+  if (outcome.member.email) {
+    try {
+      emailDelivery = await sendTeamInviteEmail(db, app, {
+        to: outcome.member.email,
+        role: outcome.member.role,
+        learnerName: args.learnerName,
+        inviterName: args.inviterName,
+        token: outcome.rawToken,
+        tenantId,
+        learnerId,
+      });
+    } catch (mailErr) {
+      emailDelivery = {
+        status: "failed",
+        reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
+      };
+      familyRouteLog.logger.error(
+        { err: mailErr instanceof Error ? mailErr.message : String(mailErr) },
+        "team-invite resend email dispatch failed",
+      );
+    }
+  }
+
+  await emitFamilyAudit({
+    db,
+    request,
+    eventType: "TEAM_INVITE_RESENT",
+    tenantId,
+    learnerId,
+    resourceId: inviteId,
+    details: { role: outcome.member.role, emailDelivery },
+    actor: { userId: claims.sub, role: "parent" },
+  });
+  return { code: 200, member: outcome.member, emailDelivery };
 }
 
 // ── durable upgrade request (integrates with learner_upgrade_requests) ───────
@@ -1123,53 +1204,17 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
       const lctx = await loadLearnerContext(claims, learnerId);
       if (!lctx) return reply.code(404).send({ error: "Learner not found" });
 
-      const outcome = await reissueTeamInvitation(db, claims, {
+      const outcome = await resendTeamInvitation(db, app, request, claims, {
         tenantId: lctx.tenantId,
         learnerId,
         inviteId,
+        learnerName: lctx.name ?? "their learner",
+        inviterName: claims.name ?? "A parent",
       });
-
       if (outcome.code === 404) return reply.code(404).send({ error: "Invitation not found" });
       if (outcome.code === 409)
         return reply.code(409).send({ error: "Only pending invitations can be resent" });
-
-      // Re-dispatch the invite email and surface the delivery outcome (F-20):
-      // a resend whose email is silently dropped is exactly the bug we are
-      // fixing, so a missing/broken comms-svc must be visible here too.
-      let emailDelivery: TeamInviteEmailDelivery = { status: "pending" };
-      if (outcome.member.email) {
-        try {
-          emailDelivery = await sendTeamInviteEmail(db, app, {
-            to: outcome.member.email,
-            role: outcome.member.role,
-            learnerName: lctx.name ?? "their learner",
-            inviterName: claims.name ?? "A parent",
-            token: outcome.rawToken,
-            tenantId: lctx.tenantId,
-            learnerId,
-          });
-        } catch (mailErr) {
-          emailDelivery = {
-            status: "failed",
-            reason: mailErr instanceof Error ? mailErr.message : "email delivery failed",
-          };
-          familyRouteLog.logger.error(
-            { err: mailErr instanceof Error ? mailErr.message : String(mailErr) },
-            "team-invite resend email dispatch failed",
-          );
-        }
-      }
-
-      await emitFamilyAudit({
-        db,
-        request,
-        eventType: "TEAM_INVITE_RESENT",
-        tenantId: lctx.tenantId,
-        learnerId,
-        resourceId: inviteId,
-        details: { role: outcome.member.role, emailDelivery },
-        actor: { userId: claims.sub, role: "parent" },
-      });
+      const { emailDelivery } = outcome;
       return { status: "resent", emailDelivery };
     },
   );

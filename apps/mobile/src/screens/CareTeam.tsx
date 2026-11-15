@@ -193,7 +193,9 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
   const remind = async (m: TeamMember) => {
     setReminded((s) => new Set(s).add(m.id)); // optimistic
     const res = await api.remindTeamMember(id, m.teamRole, m.id);
-    if (res.status === "error") {
+    // A 2xx only says the link was reissued; family-svc reports separately
+    // whether the email went out. A reminder it could not send is a failure.
+    if (res.status === "error" || !res.data?.reminded) {
       setReminded((s) => { const n = new Set(s); n.delete(m.id); return n; });
       flash(t("remindFailed", { name: m.name }));
     } else flash(t("remindSent", { name: m.name }));

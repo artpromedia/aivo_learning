@@ -114,3 +114,19 @@ export function sagaOutcome(
   const plan = composite.invitation?.recommendedPlanId;
   return { kind: "denied", denialKey, recommendedPlanId: typeof plan === "string" && plan ? plan : null };
 }
+
+/** What family-svc reports happened to an invitation or reminder email. */
+export type InviteEmailDeliveryStatus = "sent" | "queued" | "pending" | "not_sent" | "failed";
+
+/**
+ * Whether a reminder may be shown as sent. family-svc reissues the invitation
+ * link whether or not the email goes out, so a 2xx alone says nothing about
+ * the email: "failed" (the messaging service was unreachable or refused it)
+ * and "not_sent" (no email provider is configured) mean nobody was reminded.
+ * "sent", "queued" and "pending" mean the email went out or is held for
+ * delivery. An answer without a delivery status comes from a service version
+ * that did not report one, and keeps the meaning it had then.
+ */
+export function reminderWentOut(status: unknown): boolean {
+  return status !== "failed" && status !== "not_sent";
+}

@@ -173,8 +173,12 @@ export default function TeamHubPage() {
   // Both actions confirm against the server before the UI claims anything —
   // a failed remind/revoke previously flipped the row anyway (fake success).
   const remind = async (m: TeamMember) => {
+    setSendErr(null);
     const res = await api.remindTeamMember(learnerId, m.teamRole, m.id);
-    if (res.status === "success") setReminded((r) => ({ ...r, [m.id]: true }));
+    // A 2xx only says the link was reissued. "Reminded" needs the email to
+    // have gone out too: family-svc reports that separately, and a reminder
+    // it could not send gets the delivery warning, with Remind still offered.
+    if (res.status === "success" && res.data?.reminded) setReminded((r) => ({ ...r, [m.id]: true }));
     else setSendErr(t("deliveryWarnMsg", { email: m.email }));
   };
   const confirmRemove = async () => {
