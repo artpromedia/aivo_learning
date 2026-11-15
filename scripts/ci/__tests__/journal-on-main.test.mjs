@@ -16,7 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { entriesMainLacks, main, parseJournal } from "../check-journal-on-main.mjs";
+import { CONTENTS_LISTING_LIMIT, entriesMainLacks, gitBlobSha, main, parseJournal, parseListing } from "../check-journal-on-main.mjs";
 import { evaluate } from "./github-expression.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
@@ -47,6 +47,21 @@ const write = (doc) => {
 };
 const quiet = { log: () => {}, error: () => {} };
 
+// The ref's migration files, and main's contents-API listing of its own
+// (name + git blob sha). MAIN_FILES is main's view of 0000 and 0001.
+const SQL = { "0000_init": "CREATE TABLE a (id int);\n", "0001_users": "CREATE TABLE users (id int);\n", "0002_branch_only": "CREATE TABLE b (id int);\n" };
+const sqlDir = (overrides = {}) => {
+  const dir = path.join(tmp, `sql-${n++}`);
+  fs.mkdirSync(dir);
+  for (const [tag, body] of Object.entries({ ...SQL, ...overrides })) fs.writeFileSync(path.join(dir, `${tag}.sql`), body);
+  return dir;
+};
+const listing = (tags, overrides = {}) =>
+  [...tags.map((tag) => ({ name: `${tag}.sql`, sha: gitBlobSha(Buffer.from(overrides[tag] ?? SQL[tag])), type: "file" })), { name: "meta", sha: "0".repeat(40), type: "dir" }];
+const MAIN_FILES = listing(["0000_init", "0001_users"]);
+const EDITED = { "0001_users": "CREATE TABLE users (id bigint);\n" };
+const filesOf = (doc) => new Map(doc.map((f) => [f.name, f.sha]));
+
 test("entries main lacks: absent tags and same-tag entries that differ, nothing for a ref at or behind main", () => {
   assert.deepEqual(entriesMainLacks(MAIN, MAIN), []);
   assert.deepEqual(entriesMainLacks(BEHIND, MAIN), [], "a ref behind main carries nothing main lacks");
@@ -57,13 +72,47 @@ test("entries main lacks: absent tags and same-tag entries that differ, nothing 
   assert.match(differs.detail, /^when 42 vs main/);
 });
 
-test("the CLI exits 0 / 1 / 2 and never judges an unreadable journal", () => {
+test("entries main lacks: a same-tag entry whose SQL differs from main's file is not main's entry", () => {
+  const same = { mainFiles: filesOf(MAIN_FILES), migrationsDir: sqlDir() };
+  assert.deepEqual(entriesMainLacks(MAIN, MAIN, same), []);
+  assert.deepEqual(entriesMainLacks(AHEAD, MAIN, same), [{ tag: "0002_branch_only", reason: "absent" }]);
+  const [edited, ...rest] = entriesMainLacks(MAIN, MAIN, { mainFiles: filesOf(MAIN_FILES), migrationsDir: sqlDir(EDITED) });
+  assert.deepEqual(rest, []);
+  assert.equal(edited.tag, "0001_users");
+  assert.equal(edited.reason, "differs");
+  assert.match(edited.detail, /0001_users\.sql differs from main's/);
+  const [missing] = entriesMainLacks(MAIN, MAIN, { mainFiles: filesOf(listing(["0000_init"])), migrationsDir: sqlDir() });
+  assert.match(missing.detail, /0001_users\.sql missing from main/);
+  // The id is git's blob id, which the contents API reports as `sha`
+  // (`git hash-object /dev/null`, and of SQL["0000_init"]).
+  assert.equal(gitBlobSha(Buffer.alloc(0)), "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391");
+  assert.equal(gitBlobSha(Buffer.from(SQL["0000_init"])), "75afa8faf7b29c5f6e08df9e881178cafe861812");
+});
+
+test("main's listing must be a readable, untruncated directory listing", () => {
+  assert.equal(parseListing(JSON.stringify(MAIN_FILES), "x").get("0000_init.sql"), MAIN_FILES[0].sha);
+  assert.throws(() => parseListing("<html>", "x"), /not JSON/);
+  assert.throws(() => parseListing("[]", "x"), /non-empty/);
+  assert.throws(() => parseListing(JSON.stringify({ message: "Not Found" }), "x"), /non-empty/);
+  assert.throws(() => parseListing(JSON.stringify([{ name: "a.sql" }]), "x"), /no name\/sha/);
+  const full = Array.from({ length: CONTENTS_LISTING_LIMIT }, (_, i) => ({ name: `${i}.sql`, sha: "0".repeat(40) }));
+  assert.throws(() => parseListing(JSON.stringify(full), "x"), /may be truncated/);
+});
+
+test("the CLI exits 0 / 1 / 2 and never judges an unreadable journal or listing", () => {
   const m = write(MAIN);
-  assert.equal(main(["--journal", write(MAIN), "--main-journal", m], quiet), 0);
-  assert.equal(main(["--journal", write(AHEAD), "--main-journal", m], quiet), 1);
-  assert.equal(main(["--journal", write(AHEAD), "--main-journal", write("not json")], quiet), 2);
-  assert.equal(main(["--journal", write(AHEAD), "--main-journal", write({ entries: [] })], quiet), 2, "an empty main journal proves nothing");
-  assert.equal(main(["--journal", write(AHEAD), "--main-journal", path.join(tmp, "missing.json")], quiet), 2);
+  const files = write(MAIN_FILES);
+  const dir = sqlDir();
+  const cli = (ref, mainJournal, mainFiles = files, migrationsDir = dir) =>
+    main(["--journal", ref, "--main-journal", mainJournal, "--main-files", mainFiles, "--migrations-dir", migrationsDir], quiet);
+  assert.equal(cli(write(MAIN), m), 0);
+  assert.equal(cli(write(AHEAD), m), 1);
+  assert.equal(cli(write(MAIN), m, files, sqlDir(EDITED)), 1, "an edited migration main already defines is refused");
+  assert.equal(cli(write(AHEAD), write("not json")), 2);
+  assert.equal(cli(write(AHEAD), write({ entries: [] })), 2, "an empty main journal proves nothing");
+  assert.equal(cli(write(AHEAD), path.join(tmp, "missing.json")), 2);
+  assert.equal(cli(write(MAIN), m, write("<html>")), 2, "an unreadable listing proves nothing");
+  assert.equal(main(["--journal", write(MAIN), "--main-journal", m], quiet), 2, "the listing is required");
   assert.equal(main(["--journal", write(AHEAD)], quiet), 2);
   assert.throws(() => parseJournal(JSON.stringify({ entries: [{ idx: 0 }] }), "x"), /entry 0 has no tag/);
 });
@@ -104,16 +153,23 @@ test("reusable-db-migrate: the guard runs for exactly the journal-writing action
   assert.equal(GUARD.env.ENVIRONMENT, "${{ inputs.environment }}");
   assert.equal(GUARD.env.MAIN_REF, "main");
   assert.equal(GUARD.env.JOURNAL, "packages/db/drizzle/meta/_journal.json");
+  assert.equal(GUARD.env.MIGRATIONS_DIR, "packages/db/drizzle");
+  assert.match(GUARD.run, /--main-files "\$\{main_files\}"/, "the guard compares the migration files, not only the journal");
 });
 
-/** Run the guard's shell with a stub `gh` that serves `mainDoc` (or fails). */
-function runGuard({ environment, action = "migrate", allow = false, ref, mainDoc }) {
+/**
+ * Run the guard's shell with a stub `gh` that serves `mainDoc` for the
+ * journal and `mainFiles` for the migrations-directory listing (a missing
+ * `mainDoc` or a null `mainFiles`: that call fails).
+ */
+function runGuard({ environment, action = "migrate", allow = false, ref, mainDoc, mainFiles = MAIN_FILES, sql = {} }) {
   const bin = path.join(tmp, `bin-${n++}`);
   fs.mkdirSync(bin);
-  const served = mainDoc === undefined ? null : write(mainDoc);
+  const migrationsDir = sqlDir(sql);
+  const serve = (doc) => (doc == null ? `echo "HTTP 404" >&2; exit 1` : `cat ${JSON.stringify(write(doc))}`);
   fs.writeFileSync(
     path.join(bin, "gh"),
-    served ? `#!/usr/bin/env bash\ncat ${JSON.stringify(served)}\n` : `#!/usr/bin/env bash\necho "HTTP 404" >&2\nexit 1\n`,
+    `#!/usr/bin/env bash\ncase "$*" in\n  *"/contents/${migrationsDir}?"*) ${serve(mainFiles)} ;;\n  *) ${serve(mainDoc)} ;;\nesac\n`,
     { mode: 0o755 },
   );
   const summary = path.join(tmp, `summary-${n++}.md`);
@@ -129,6 +185,7 @@ function runGuard({ environment, action = "migrate", allow = false, ref, mainDoc
       GH_TOKEN: "unused",
       GITHUB_REPOSITORY: "owner/repo",
       JOURNAL: write(ref),
+      MIGRATIONS_DIR: migrationsDir,
       MAIN_REF: "main",
       GITHUB_STEP_SUMMARY: summary,
     },
@@ -148,6 +205,9 @@ test("staging refuses a journal main lacks unless the override is set, and recor
   assert.match(allowed.out, /::warning title=Unmerged journal allowed::/);
   assert.match(allowed.summary, /OVERRIDDEN/);
   assert.equal(runGuard({ environment: "staging", ref: RENUMBERED, mainDoc: MAIN }).code, 1, "a same-tag entry that differs from main is refused");
+  const edited = runGuard({ environment: "staging", ref: MAIN, mainDoc: MAIN, sql: EDITED });
+  assert.equal(edited.code, 1, "a migration file edited on this ref is refused although its journal entry matches main");
+  assert.match(edited.out, /0001_users\.sql differs from main's/);
 });
 
 test("staging passes a ref at or behind main, and fails closed when main's journal cannot be read", () => {
@@ -159,6 +219,9 @@ test("staging passes a ref at or behind main, and fails closed when main's journ
   assert.equal(unreadable.code, 1, "no main journal, no proof");
   assert.match(unreadable.out, /could not compare/);
   assert.equal(runGuard({ environment: "staging", ref: MAIN, mainDoc: "<html>" }).code, 1, "an unparseable main journal is no proof either");
+  const noListing = runGuard({ environment: "staging", ref: MAIN, mainDoc: MAIN, mainFiles: null });
+  assert.equal(noListing.code, 1, "no listing of main's migration files, no proof");
+  assert.match(noListing.out, /could not compare/);
   assert.equal(runGuard({ environment: "staging", ref: MAIN, allow: true }).code, 0, "the override also covers an unreadable main journal, on staging only");
 });
 

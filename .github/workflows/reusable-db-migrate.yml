@@ -115,6 +115,7 @@ jobs:
           ALLOW_UNMERGED_JOURNAL: ${{ inputs.allow_unmerged_journal }}
           GH_TOKEN: ${{ github.token }}
           JOURNAL: packages/db/drizzle/meta/_journal.json
+          MIGRATIONS_DIR: packages/db/drizzle
           MAIN_REF: main
         run: |
           set -euo pipefail
@@ -127,9 +128,15 @@ jobs:
             exit 0
           fi
           main_journal="$(mktemp)"
+          main_files="$(mktemp)"
           verdict=0
-          if gh api -H "Accept: application/vnd.github.raw" "repos/${GITHUB_REPOSITORY}/contents/${JOURNAL}?ref=${MAIN_REF}" > "${main_journal}"; then
-            node scripts/ci/check-journal-on-main.mjs --journal "${JOURNAL}" --main-journal "${main_journal}" || verdict=$?
+          # main's journal, and main's listing of the migration files (blob
+          # shas): a same-tag entry whose SQL differs from main's is refused
+          # like an entry main lacks.
+          if gh api -H "Accept: application/vnd.github.raw" "repos/${GITHUB_REPOSITORY}/contents/${JOURNAL}?ref=${MAIN_REF}" > "${main_journal}" \
+            && gh api "repos/${GITHUB_REPOSITORY}/contents/${MIGRATIONS_DIR}?ref=${MAIN_REF}" > "${main_files}"; then
+            node scripts/ci/check-journal-on-main.mjs --journal "${JOURNAL}" --main-journal "${main_journal}" \
+              --main-files "${main_files}" --migrations-dir "${MIGRATIONS_DIR}" || verdict=$?
           else
             echo "could not read ${JOURNAL} at ${MAIN_REF}"
             verdict=2

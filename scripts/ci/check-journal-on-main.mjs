@@ -16,13 +16,51 @@
  * An entry is identified by its tag (`0410_session_paging_grace_expiry_indexes`).
  * An entry with the same tag but a different idx or `when` is reported too:
  * the migrator orders and records by them, so it is not the entry main has.
+ * So is an entry whose `<tag>.sql` differs from main's file of that name
+ * (compared by git blob sha against main's directory listing): the migrator
+ * would apply and record the ref's SQL under a tag main defines differently,
+ * and never re-run it once main's version lands.
  *
  * Usage:
- *   node scripts/ci/check-journal-on-main.mjs --journal <ref journal> --main-journal <main journal> [--json]
+ *   node scripts/ci/check-journal-on-main.mjs --journal <ref journal> --main-journal <main journal> \
+ *     --main-files <main's contents-API listing of the migrations dir> [--migrations-dir <dir>] [--json]
+ *   --migrations-dir defaults to the journal's grandparent (packages/db/drizzle).
  * Exit: 0 every entry is on main, 1 entries main lacks (listed), 2 unreadable input.
  */
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+/** The contents API lists at most this many entries of one directory. */
+export const CONTENTS_LISTING_LIMIT = 1000;
+
+/** git's blob id of `bytes` (what the contents API reports as `sha`). */
+export function gitBlobSha(bytes) {
+  return createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+}
+
+/**
+ * Parse main's contents-API listing of the migrations directory into
+ * Map<file name, blob sha>; throws with a reason. A listing at the API's
+ * per-directory limit may be truncated, so it proves nothing.
+ */
+export function parseListing(text, label) {
+  let doc;
+  try {
+    doc = JSON.parse(text);
+  } catch (e) {
+    throw new Error(`${label}: not JSON (${e.message})`);
+  }
+  if (!Array.isArray(doc) || doc.length === 0) throw new Error(`${label}: not a non-empty directory listing`);
+  if (doc.length >= CONTENTS_LISTING_LIMIT) throw new Error(`${label}: ${doc.length} entries reaches the contents API listing limit; it may be truncated`);
+  const files = new Map();
+  for (const [i, f] of doc.entries()) {
+    if (!f || typeof f.name !== "string" || typeof f.sha !== "string") throw new Error(`${label}: entry ${i} has no name/sha`);
+    files.set(f.name, f.sha);
+  }
+  return files;
+}
 
 /** Parse and shape-check a drizzle `_journal.json`; throws with a reason. */
 export function parseJournal(text, label) {
@@ -44,7 +82,7 @@ export function parseJournal(text, label) {
  * Entries of `ref` that `main` does not carry. Returns
  * [{ tag, reason: "absent" | "differs", detail? }] in journal order.
  */
-export function entriesMainLacks(ref, main) {
+export function entriesMainLacks(ref, main, { mainFiles, migrationsDir } = {}) {
   const onMain = new Map(main.entries.map((e) => [e.tag, e]));
   const out = [];
   for (const entry of ref.entries) {
@@ -54,6 +92,14 @@ export function entriesMainLacks(ref, main) {
       continue;
     }
     const diffs = ["idx", "when"].filter((k) => m[k] !== entry[k]).map((k) => `${k} ${JSON.stringify(entry[k])} vs main ${JSON.stringify(m[k])}`);
+    if (mainFiles) {
+      const name = `${entry.tag}.sql`;
+      const local = join(migrationsDir, name);
+      const localSha = existsSync(local) ? gitBlobSha(readFileSync(local)) : null;
+      if (localSha === null) diffs.push(`${name} missing from this ref`);
+      else if (!mainFiles.has(name)) diffs.push(`${name} missing from main`);
+      else if (mainFiles.get(name) !== localSha) diffs.push(`${name} differs from main's (blob ${localSha.slice(0, 12)} vs ${mainFiles.get(name).slice(0, 12)})`);
+    }
     if (diffs.length) out.push({ tag: entry.tag, reason: "differs", detail: diffs.join(", ") });
   }
   return out;
@@ -66,9 +112,12 @@ function parseArgs(argv) {
     if (a === "--json") args.json = true;
     else if (a === "--journal") args.journal = argv[++i];
     else if (a === "--main-journal") args.mainJournal = argv[++i];
+    else if (a === "--main-files") args.mainFiles = argv[++i];
+    else if (a === "--migrations-dir") args.migrationsDir = argv[++i];
     else throw new Error(`unknown argument ${a}`);
   }
-  if (!args.journal || !args.mainJournal) throw new Error("--journal and --main-journal are required");
+  if (!args.journal || !args.mainJournal || !args.mainFiles) throw new Error("--journal, --main-journal and --main-files are required");
+  args.migrationsDir ??= dirname(dirname(args.journal));
   return args;
 }
 
@@ -76,15 +125,17 @@ export function main(argv = process.argv.slice(2), out = console) {
   let args;
   let ref;
   let mainJournal;
+  let mainFiles;
   try {
     args = parseArgs(argv);
     ref = parseJournal(readFileSync(args.journal, "utf8"), args.journal);
     mainJournal = parseJournal(readFileSync(args.mainJournal, "utf8"), "main journal");
+    mainFiles = parseListing(readFileSync(args.mainFiles, "utf8"), "main migrations listing");
   } catch (e) {
     out.error(`check-journal-on-main: cannot judge: ${e.message}`);
     return 2;
   }
-  const lacking = entriesMainLacks(ref, mainJournal);
+  const lacking = entriesMainLacks(ref, mainJournal, { mainFiles, migrationsDir: args.migrationsDir });
   if (args.json) {
     out.log(JSON.stringify({ refEntries: ref.entries.length, mainEntries: mainJournal.entries.length, lacking }, null, 2));
   } else if (lacking.length === 0) {
