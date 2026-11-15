@@ -179,10 +179,14 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerSpeechEducationalProbeRoutes(app);
 
   // Outbox observability: backlog depth + oldest undelivered age. Internal
-  // surface — requires the service token when one is configured.
+  // surface — requires the service token, and fails closed (503) when none
+  // is configured (X8: it used to skip the check and answer anyone).
   app.get("/internal/outbox-backlog", async (req: any, reply: any) => {
     const token = process.env.INTERNAL_SERVICE_TOKEN;
-    if (token && !matchesLegacyInternalSecret(req.headers["x-service-token"], token)) {
+    if (!token) {
+      return reply.status(503).send({ error: "INTERNAL_SERVICE_TOKEN is not configured" });
+    }
+    if (!matchesLegacyInternalSecret(req.headers["x-service-token"], token)) {
       return reply.status(401).send({ error: "service token required" });
     }
     const [outbox, unfinalized] = await Promise.all([
