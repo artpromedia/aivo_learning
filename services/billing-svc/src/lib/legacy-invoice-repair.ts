@@ -117,7 +117,25 @@ export interface LegacyInvoiceRepairReport {
 
 const rowsOf = (result: any): any[] => (Array.isArray(result) ? result : (result?.rows ?? []));
 
-async function selectRows(db: any) {
+/**
+ * Optional tenant scope. The CLI never sets it (the repair is a whole-table
+ * scan in production); a test sets it so an --apply run touches only the
+ * rows that test seeded, never another suite's rows in a shared database.
+ */
+export interface LegacyInvoiceRepairScope {
+  tenantIds?: readonly string[];
+}
+
+function tenantFilter(column: string, scope: LegacyInvoiceRepairScope) {
+  if (!scope.tenantIds) return sql``;
+  if (scope.tenantIds.length === 0) return sql` AND false`;
+  return sql` AND ${sql.raw(column)} IN (${sql.join(
+    scope.tenantIds.map((id) => sql`${id}::uuid`),
+    sql`, `,
+  )})`;
+}
+
+async function selectRows(db: any, scope: LegacyInvoiceRepairScope) {
   const subscriptions = rowsOf(
     await db.execute(sql`
       SELECT s.id::text AS id,
@@ -135,21 +153,21 @@ async function selectRows(db: any) {
         ) li ON true
        WHERE s.payment_status = 'paid'
          AND s.stripe_subscription_id IS NOT NULL
-         AND li.status <> 'paid'
+         AND li.status <> 'paid'${tenantFilter("s.tenant_id", scope)}
        ORDER BY s.id`),
   ) as SubscriptionCandidateRow[];
   const unpaidInvoicesWithPaidAt = rowsOf(
     await db.execute(sql`
       SELECT id::text AS id, stripe_invoice_id AS "stripeInvoiceId", status
         FROM invoices
-       WHERE status <> 'paid' AND paid_at IS NOT NULL
+       WHERE status <> 'paid' AND paid_at IS NOT NULL${tenantFilter("tenant_id", scope)}
        ORDER BY id`),
   ) as UnpaidInvoiceWithPaidAtRow[];
   const paidInvoicesWithoutPaidAt = rowsOf(
     await db.execute(sql`
       SELECT id::text AS id, stripe_invoice_id AS "stripeInvoiceId"
         FROM invoices
-       WHERE status = 'paid' AND paid_at IS NULL
+       WHERE status = 'paid' AND paid_at IS NULL${tenantFilter("tenant_id", scope)}
        ORDER BY id`),
   ) as PaidInvoiceWithoutPaidAtRow[];
   return { subscriptions, unpaidInvoicesWithPaidAt, paidInvoicesWithoutPaidAt };
@@ -157,9 +175,11 @@ async function selectRows(db: any) {
 
 export async function repairLegacyInvoiceRows(
   db: any,
-  opts: { apply?: boolean } = {},
+  opts: { apply?: boolean } & LegacyInvoiceRepairScope = {},
 ): Promise<LegacyInvoiceRepairReport> {
-  const plan = planLegacyInvoiceRepair(await selectRows(db));
+  // The UPDATEs below are by row id, so the scope of the selection is the
+  // scope of every write.
+  const plan = planLegacyInvoiceRepair(await selectRows(db, opts));
   let subscriptionsRepaired = 0;
   let invoicePaidAtCleared = 0;
   if (opts.apply) {

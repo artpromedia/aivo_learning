@@ -110,7 +110,7 @@ async function seed(db: any) {
       inv(settled, "settled_new", "paid", null, newer), // paid, no paid_at → listed only
     ] as any)
     .returning();
-  return { pastDue, active, settled, invRows, receiverClock };
+  return { tenantId: t.id as string, pastDue, active, settled, invRows, receiverClock };
 }
 
 test("dry run writes nothing; --apply repairs; a second --apply writes nothing", { skip: SKIP }, async () => {
@@ -119,14 +119,20 @@ test("dry run writes nothing; --apply repairs; a second --apply writes nothing",
   const { repairLegacyInvoiceRows } = await import("../src/lib/legacy-invoice-repair.js");
   const db = createDb(process.env.DATABASE_URL!);
   try {
-    const { pastDue, active, settled, invRows, receiverClock } = await seed(db);
+    const { tenantId, pastDue, active, settled, invRows, receiverClock } = await seed(db);
+    // Scoped to this case's tenant: an --apply run is a whole-table write,
+    // and other suites seed rows in the same database concurrently.
+    const scope = { tenantIds: [tenantId] };
+    // A second tenant with the same kind of rows: the scoped run must not
+    // see or write them.
+    const other = await seed(db);
     const [, openStamped, , paidNoTime] = invRows;
     const subStatus = async (id: string) =>
       (await db.select({ p: subscriptions.paymentStatus }).from(subscriptions).where(eq(subscriptions.id, id)))[0].p;
     const invPaidAt = async (id: string) =>
       (await db.select({ p: invoices.paidAt }).from(invoices).where(eq(invoices.id, id)))[0].p as Date | null;
 
-    const dry = await repairLegacyInvoiceRows(db);
+    const dry = await repairLegacyInvoiceRows(db, scope);
     assert.equal(dry.mode, "dry-run");
     assert.equal(dry.counts.subscriptionsRepaired, 0);
     assert.equal(dry.counts.invoicePaidAtCleared, 0);
@@ -143,10 +149,19 @@ test("dry run writes nothing; --apply repairs; a second --apply writes nothing",
     assert.equal(await subStatus(pastDue.id), "paid");
     assert.equal((await invPaidAt(openStamped.id))?.toISOString(), receiverClock.toISOString());
 
-    const applied = await repairLegacyInvoiceRows(db, { apply: true });
+    assert.deepEqual(dry.counts, {
+      subscriptionsToRepair: 1,
+      subscriptionsRepaired: 0,
+      subscriptionsListedOnly: 1,
+      invoicePaidAtToClear: 1,
+      invoicePaidAtCleared: 0,
+      paidInvoicesMissingPaidAt: 1,
+    });
+
+    const applied = await repairLegacyInvoiceRows(db, { apply: true, ...scope });
     assert.equal(applied.mode, "apply");
-    assert.ok(applied.counts.subscriptionsRepaired >= 1);
-    assert.ok(applied.counts.invoicePaidAtCleared >= 1);
+    assert.equal(applied.counts.subscriptionsRepaired, 1);
+    assert.equal(applied.counts.invoicePaidAtCleared, 1);
     assert.equal(await subStatus(pastDue.id), "failed");
     assert.equal(await invPaidAt(openStamped.id), null);
     // Listed-only and settled rows are untouched.
@@ -154,7 +169,20 @@ test("dry run writes nothing; --apply repairs; a second --apply writes nothing",
     assert.equal(await subStatus(settled.id), "paid");
     assert.equal(await invPaidAt(paidNoTime.id), null);
 
-    const again = await repairLegacyInvoiceRows(db, { apply: true });
+    assert.equal(await subStatus(other.pastDue.id), "paid", "another tenant's row is outside the scope");
+    assert.equal(
+      (await invPaidAt(other.invRows[1].id))?.toISOString(),
+      other.receiverClock.toISOString(),
+      "another tenant's invoice is outside the scope",
+    );
+    assert.equal(
+      applied.plan.subscriptionRepairs.some((r) => r.id === other.pastDue.id),
+      false,
+    );
+
+    const again = await repairLegacyInvoiceRows(db, { apply: true, ...scope });
+    assert.equal(again.counts.subscriptionsRepaired, 0);
+    assert.equal(again.counts.invoicePaidAtCleared, 0);
     assert.equal(again.plan.subscriptionRepairs.some((r) => r.id === pastDue.id), false);
     assert.equal(again.plan.invoicePaidAtClears.some((r) => r.id === openStamped.id), false);
     assert.equal(await subStatus(pastDue.id), "failed");
