@@ -442,6 +442,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1735,6 +1764,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1824,6 +1882,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -1953,6 +2040,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -4049,6 +4165,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4123,6 +4268,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }
@@ -4411,6 +4585,35 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -4611,6 +4814,35 @@
                   "properties": {
                     "error": {
                       "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "A support read whose audit row could not be written; nothing is served.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "description": "A support read whose audit row could not be written; nothing is served.",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "support_access_audit_failed"
+                      ]
                     }
                   }
                 }

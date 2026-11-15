@@ -200,17 +200,35 @@ test("a foreign DISTRICT_ADMIN's refused mutations write no subscription and no 
   assert.equal(subs.length, 0, "a refused request creates no subscription");
 });
 
-test("PLATFORM_ADMIN reads another tenant's subscription, with or without a support reason", { skip: SKIP }, async () => {
-  // billing-svc models no support reason: platform support is global here
-  // (pinned so that adding a reason requirement is a deliberate change).
-  for (const extra of [{}, { "x-support-reason": "ticket 4821" }]) {
-    const res = await app.inject({
-      method: "GET",
-      url: `/api/billing/subscription/${tenantId}`,
-      headers: { authorization: `Bearer ${await token("PLATFORM_ADMIN", otherTenantId)}`, ...extra },
-    });
-    assert.equal(res.statusCode, 200, res.body);
-  }
+test("PLATFORM_ADMIN reads another tenant's subscription only with an audited support reason (X27)", { skip: SKIP }, async () => {
+  // A reviewed policy change (X27, owner accepted the recommended default on
+  // 2026-11-15). This test used to pin "with or without a support reason"
+  // (billing-svc modelled none). Without the reason the read is refused;
+  // with it the read is served and a BILLING_SUPPORT_ACCESS_READ row is filed
+  // under the tenant read.
+  const { and, eq } = await import("drizzle-orm");
+  const { auditEvents } = await import("@aivo/db");
+  const rows = () =>
+    db
+      .select()
+      .from(auditEvents)
+      .where(and(eq(auditEvents.tenantId, tenantId), eq(auditEvents.eventType, "BILLING_SUPPORT_ACCESS_READ")));
+  const before = (await rows()).length;
+  const authorization = `Bearer ${await token("PLATFORM_ADMIN", otherTenantId)}`;
+  const refused = await app.inject({ method: "GET", url: `/api/billing/subscription/${tenantId}`, headers: { authorization } });
+  assert.equal(refused.statusCode, 403, refused.body);
+  assert.equal(refused.json().code, "admin_requires_reason");
+  assert.equal((await rows()).length, before, "a refused read writes no row");
+
+  const served = await app.inject({
+    method: "GET",
+    url: `/api/billing/subscription/${tenantId}`,
+    headers: { authorization, "x-support-reason": "ticket 4821" },
+  });
+  assert.equal(served.statusCode, 200, served.body);
+  const after = await rows();
+  assert.equal(after.length, before + 1);
+  assert.ok(after.some((r: any) => r.details?.supportReason === "ticket 4821"), "the row carries the stated reason");
 });
 
 test("an own-tenant DISTRICT_ADMIN's admitted mutation is audited to that admin and that tenant", { skip: SKIP }, async () => {

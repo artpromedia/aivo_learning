@@ -50,6 +50,19 @@ describe("billing-svc and tutor-svc generated contracts", () => {
     expect(op.description).toContain("400 invalid_plan_id");
   });
 
+  it("the tenant billing reads list X27's fail-closed support-read 503", () => {
+    const spec = json("openapi", "billing-svc.json");
+    for (const p of [
+      "/api/billing/subscription/{tenantId}",
+      "/api/billing/invoices/{tenantId}",
+      "/api/billing/{tenantId}/summary",
+      "/api/billing/{tenantId}/pool",
+    ]) {
+      const schema = spec.paths[p].get.responses["503"].content["application/json"].schema;
+      expect(schema.properties.code.enum, p).toEqual(["support_access_audit_failed"]);
+    }
+  });
+
   it("the parent homework route lists its 503", () => {
     const spec = json("openapi", "tutor-svc.json");
     const op = spec.paths["/api/tutors/homework/parent/{parentId}"].get;

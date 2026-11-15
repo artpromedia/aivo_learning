@@ -21,6 +21,7 @@
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { adminScopeAllows } from "../lib/tenant-scope.js";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 import {
   verifyJWT,
   type JWTPayload,
@@ -251,6 +252,16 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
           .status(403)
           .send({ error: "Household billing is only visible to the billing owner" });
       }
+      // X27: a PLATFORM_ADMIN read of another tenant's household billing states an audited reason.
+      if (
+        !isOwner &&
+        !(await requireBillingSupportReason(db, req, reply, user, {
+          tenantId: account.tenantId,
+          resource: "household_summary",
+          householdId,
+        }))
+      )
+        return;
       return buildHouseholdSummary(db, householdId);
     },
   );

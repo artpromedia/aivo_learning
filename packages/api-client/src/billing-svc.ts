@@ -3195,6 +3195,22 @@ export interface operations {
                     };
                 };
             };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
     };
     createSubscription: {
@@ -3933,6 +3949,22 @@ export interface operations {
                     };
                 };
             };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
     };
     listInvoices: {
@@ -3985,6 +4017,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
                     } & {
                         [key: string]: unknown;
                     };
@@ -4048,6 +4096,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5075,6 +5139,22 @@ export interface operations {
                     };
                 };
             };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
     };
     getSeatPool: {
@@ -5122,6 +5202,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
                     } & {
                         [key: string]: unknown;
                     };
@@ -5296,6 +5392,22 @@ export interface operations {
                     };
                 };
             };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
         };
     };
     getInvoicePdf: {
@@ -5413,6 +5525,22 @@ export interface operations {
                 content: {
                     "application/json": {
                         error: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description A support read whose audit row could not be written; nothing is served. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        error: "support_access_audit_failed";
+                        /** @enum {string} */
+                        code?: "support_access_audit_failed";
                     } & {
                         [key: string]: unknown;
                     };

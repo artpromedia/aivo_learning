@@ -13,6 +13,7 @@
  */
 
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 import {
   verifyJWT,
   type JWTPayload,
@@ -160,6 +161,15 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     async (req, reply) => {
       const scope = await scopeLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: a PLATFORM_ADMIN read of another tenant's learner billing states an audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "learner_plan",
+          learnerId: scope.learner.id,
+        }))
+      )
+        return;
       const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
       const def = getPlanDefinition(eff.planId);
       return {
@@ -185,6 +195,15 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     async (req, reply) => {
       const scope = await scopeLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: a PLATFORM_ADMIN read of another tenant's learner billing states an audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "learner_entitlements",
+          learnerId: scope.learner.id,
+        }))
+      )
+        return;
       const { effective, subjects } = await resolveLearnerEntitlementSnapshot(
         db,
         scope.learner.id,
@@ -218,6 +237,15 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     async (req, reply) => {
       const scope = await scopeLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: a PLATFORM_ADMIN read of another tenant's learner billing states an audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "learner_subjects",
+          learnerId: scope.learner.id,
+        }))
+      )
+        return;
       const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
       const active = await loadActiveSelections(db, scope.learner.id);
       return {
@@ -289,6 +317,15 @@ export function registerLearnerBillingRoutes(app: FastifyInstance, db: any): voi
     async (req, reply) => {
       const scope = await scopeLearner(db, req, reply, req.params.learnerId);
       if (!scope) return;
+      // X27: a PLATFORM_ADMIN read of another tenant's learner billing states an audited reason.
+      if (
+        !(await requireBillingSupportReason(db, req, reply, scope.user, {
+          tenantId: scope.learner.tenantId,
+          resource: "learner_usage",
+          learnerId: scope.learner.id,
+        }))
+      )
+        return;
       const eff = await loadLearnerEffectivePlan(db, scope.learner.id, scope.learner.tenantId);
       const now = new Date();
       const week = usageWeekKey(now);

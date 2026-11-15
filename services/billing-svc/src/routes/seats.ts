@@ -66,6 +66,7 @@ import {
   changePlanSchema,
 } from "./schemas.js";
 import { billingRouteLog } from "../lib/route-log.js";
+import { requireBillingSupportReason } from "../lib/support-read.js";
 
 const log = createLogger("billing-svc.seats");
 
@@ -295,6 +296,8 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       if (!user) return;
       const { tenantId } = request.params as { tenantId: string };
       if (!ensureOwnTenant(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "seat_summary" }))) return;
 
       const [pool, sub] = await Promise.all([
         loadPool(db, tenantId),
@@ -336,6 +339,8 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
     if (!user) return;
     const { tenantId } = request.params as { tenantId: string };
     if (!ensureOwnTenant(user, tenantId, reply)) return;
+    // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+    if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "seat_pool" }))) return;
 
     const pool = await loadPool(db, tenantId);
     const timeline = await loadTimeline(db, pool.id);
@@ -581,6 +586,8 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       if (!user) return;
       const { tenantId } = request.params as { tenantId: string };
       if (!ensureOwnTenant(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "invoices_cache" }))) return;
       const { from, to } = request.query as { from?: string; to?: string };
 
       const filters = [eq(invoicesCache.tenantId, tenantId)];
@@ -622,6 +629,8 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
       if (!user) return;
       const { tenantId, id } = request.params as { tenantId: string; id: string };
       if (!ensureOwnTenant(user, tenantId, reply)) return;
+      // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+      if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "invoice_pdf" }))) return;
 
       const [row] = await db
         .select()
@@ -662,6 +671,8 @@ export function registerSeatRoutes(app: FastifyInstance, db: any) {
     if (!user) return;
     const { tenantId } = request.params as { tenantId: string };
     if (!ensureOwnTenant(user, tenantId, reply)) return;
+    // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant states an audited reason.
+    if (!(await requireBillingSupportReason(db, request, reply, user, { tenantId, resource: "seat_usage" }))) return;
     const granularity =
       (request.query as { granularity?: string }).granularity === "month" ? "month" : "day";
 

@@ -119,7 +119,10 @@ export type BillingAuditEventType =
   | "billing.addon.grace_expired"
   // O21: the operator backfill gave legacy NULL-end grace rows an end date
   // (one per tenant; scripts/backfill-legacy-grace-ends-at.ts --apply).
-  | "billing.addon.grace_backfilled";
+  | "billing.addon.grace_backfilled"
+  // X27: a PLATFORM_ADMIN / SUPPORT read of another tenant's billing under a
+  // stated x-support-reason (TUTOR_ / COMMS_SUPPORT_ACCESS_READ's peer).
+  | "BILLING_SUPPORT_ACCESS_READ";
 
 export interface EmitArgs {
   strict?: boolean;

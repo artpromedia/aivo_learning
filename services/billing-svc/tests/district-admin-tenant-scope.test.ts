@@ -264,21 +264,51 @@ test("own-tenant DISTRICT_ADMIN, the account-owner PARENT and a SCHOOL_ADMIN pas
   }
 });
 
-test("PLATFORM_ADMIN stays global, with or without a support reason (billing-svc models none)", async () => {
-  for (const extra of [{}, { "x-support-reason": "ticket 4821" }]) {
-    for (const tokenTenant of [OTHER_TENANT, undefined]) {
-      const { db, touches } = recordingDb();
-      const app = await appWith(db);
-      const res = await app.inject({
-        method: "GET",
-        url: `/api/billing/invoices/${TENANT}`,
-        headers: { ...(await bearer("PLATFORM_ADMIN", tokenTenant)), ...extra },
-      });
-      assert.equal(res.statusCode, 200, res.body);
-      assert.deepEqual(touches, ["select"]);
-      await app.close();
-    }
+// X27, billing half — a reviewed policy change (owner accepted the
+// recommended default on 2026-11-15). This test used to pin "PLATFORM_ADMIN
+// stays global, with or without a support reason (billing-svc models none)".
+// A PLATFORM_ADMIN read of ANOTHER tenant's billing now needs an audited
+// x-support-reason; the audit row is written before any read (here the
+// recording db refuses the audit transaction, so the read fails closed with
+// 503 and no select runs). Its own token tenant is not a support read.
+// tests/billing-support-read.test.ts covers the served path on real Postgres.
+test("PLATFORM_ADMIN reading another tenant needs an audited support reason (X27)", async () => {
+  for (const tokenTenant of [OTHER_TENANT, undefined]) {
+    const none = recordingDb();
+    const noneApp = await appWith(none.db);
+    const refused = await noneApp.inject({
+      method: "GET",
+      url: `/api/billing/invoices/${TENANT}`,
+      headers: await bearer("PLATFORM_ADMIN", tokenTenant),
+    });
+    assert.equal(refused.statusCode, 403, refused.body);
+    assert.equal(refused.json().code, "admin_requires_reason");
+    assert.deepEqual(none.touches, [], "nothing is read without a reason");
+    await noneApp.close();
+
+    const withReason = recordingDb();
+    const reasonApp = await appWith(withReason.db);
+    const res = await reasonApp.inject({
+      method: "GET",
+      url: `/api/billing/invoices/${TENANT}`,
+      headers: { ...(await bearer("PLATFORM_ADMIN", tokenTenant)), "x-support-reason": "ticket 4821" },
+    });
+    assert.equal(res.statusCode, 503, res.body);
+    assert.equal(res.json().code, "support_access_audit_failed");
+    assert.equal(withReason.touches.includes("select"), false, "no read before the audit row is written");
+    await reasonApp.close();
   }
+
+  const own = recordingDb();
+  const ownApp = await appWith(own.db);
+  const ownRead = await ownApp.inject({
+    method: "GET",
+    url: `/api/billing/invoices/${TENANT}`,
+    headers: await bearer("PLATFORM_ADMIN", TENANT),
+  });
+  assert.equal(ownRead.statusCode, 200, ownRead.body);
+  assert.deepEqual(own.touches, ["select"]);
+  await ownApp.close();
 });
 
 test("entitlements stay tenant-readable for a same-tenant care-team member, and only for the same tenant", async () => {
