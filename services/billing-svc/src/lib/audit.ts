@@ -116,7 +116,10 @@ export type BillingAuditEventType =
   // Operator recovery console (R15/D06): manual provider-inbox replay.
   | "billing.recovery.replay_dispatched"
   // G-049: the daily job ended tutor add-on grace periods (one per tenant).
-  | "billing.addon.grace_expired";
+  | "billing.addon.grace_expired"
+  // O21: the operator backfill gave legacy NULL-end grace rows an end date
+  // (one per tenant; scripts/backfill-legacy-grace-ends-at.ts --apply).
+  | "billing.addon.grace_backfilled";
 
 export interface EmitArgs {
   strict?: boolean;

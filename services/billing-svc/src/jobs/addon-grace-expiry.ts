@@ -18,7 +18,9 @@
  *
  * A legacy `grace_period` row with a NULL `grace_ends_at` is left alone: the
  * predicate keeps granting it (its pre-expiry reading) and there is no end
- * date to expire it at.
+ * date to expire it at. O21: the operator backfill
+ * (scripts/backfill-legacy-grace-ends-at.ts, lib/legacy-grace-backfill.ts)
+ * gives such a row `deactivated_at + 7 days`, after which this job ends it.
  *
  * Each tenant is flipped in its own transaction together with exactly one
  * strict audit event, so a tenant is either flipped and audited or untouched
