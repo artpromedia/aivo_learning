@@ -46,7 +46,7 @@ import {
   fingerprint,
   scanForSecretLeaks,
 } from "../ops/staging-fixture-controller-core.mts";
-import { buildFixturesApi, buildLiveApi, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
+import { buildFixturesApi, buildLiveApi, describeUpstreamError, writeSecretsOut, createHttpTransport, formatRequestLedger, FIXTURE_ROUTE_REPLAY } from "../ops/staging-fixture-controller.mts";
 import { InMemoryLeaseStore, readerSlotResource, scopedLeaseStore } from "../ops/fixture-lease.mts";
 import { controllerEnv, resolveFamily } from "../ci/fixture-family.mjs";
 import { assertValidManifest, ALIAS_ENV_BRIDGE, FIXTURE_ALIASES, isSecretEnvName } from "../../e2e/fixtures/schema.ts";
@@ -2441,6 +2441,56 @@ test("adaptive domains transport preserves fresh and completed projections witho
       /adaptive domains read returned/,
     );
   }
+});
+
+// Mobile E2E run 43668927185: curriculum.version_publishable failed with only
+// "teacher curriculum upload failed: HTTP 500 Internal Server Error" — the
+// cause family-svc put in `message` never reached the log.
+test("teacher curriculum upload failure carries the server's message and code, bounded and token-free", async () => {
+  const TEACHER_SESSION = { userId: "teacher-1", tenantId: "t-1", accessToken: "teacher-bearer-SECRET" };
+  const input = { filename: "plan.txt", contentType: "text/plain", contentBase64: Buffer.from("UPLOAD-BODY-SECRET ".repeat(8)).toString("base64") };
+  const rofs = "EROFS: read-only file system, mkdir '/data/syllabi/curriculum/consumer/0f6c3c52-3b7e-4f5e-9d0c-1f2e3d4c5b6a'";
+  const t = fakeTransport([json200({ statusCode: 500, code: "EROFS", error: "Internal Server Error", message: rofs }, 500)]);
+  const err = await buildLiveApi(BASE, {}, t.transport).teacherCurriculum.uploadDocument(TEACHER_SESSION, input).then(
+    () => assert.fail("a 500 must reject"),
+    (e) => e,
+  );
+  assert.equal(err.message, `teacher curriculum upload failed: HTTP 500 Internal Server Error: ${rofs} (code EROFS)`);
+  assert.equal(t.sent.length, 1, "a 500 is never replayed (the alias still requires a 201)");
+  assert.equal(t.sent[0].url, `${BASE}/api/bff/family/api/teacher/curriculum/documents`);
+  assert.doesNotMatch(err.message, /SECRET|UPLOAD-BODY/);
+
+  // The BFF envelope shape, a long message and planted token-shaped runs.
+  const planted = `upstream said Bearer abc.def.ghi and key ${"A1b2C3d4".repeat(8)} ${"then a long tail ".repeat(30)}`;
+  const t2 = fakeTransport([json200({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: planted } }, 502)]);
+  const err2 = await buildLiveApi(BASE, {}, t2.transport).teacherCurriculum.uploadDocument(TEACHER_SESSION, input).then(
+    () => assert.fail("a 502 must reject"),
+    (e) => e,
+  );
+  assert.match(err2.message, /^teacher curriculum upload failed: HTTP 502 upstream said Bearer \[redacted\] and key \[redacted\] /);
+  assert.match(err2.message, /… \(code SERVICE_UNREACHABLE\)$/);
+  assert.doesNotMatch(err2.message, /abc\.def\.ghi|A1b2C3d4A1b2/);
+  assert.ok(err2.message.length < 320, `bounded line, got ${err2.message.length} chars`);
+
+  // Non-string fields and a non-JSON body add nothing; the status still names the failure.
+  const t3 = fakeTransport([json200({ error: 42, message: { nested: true }, code: null }, 500)]);
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t3.transport).teacherCurriculum.uploadDocument(TEACHER_SESSION, input),
+    (e) => e.message === "teacher curriculum upload failed: HTTP 500",
+  );
+  const t4 = fakeTransport([new Response("<html>bad gateway</html>", { status: 502 })]);
+  await assert.rejects(
+    buildLiveApi(BASE, {}, t4.transport).teacherCurriculum.uploadDocument(TEACHER_SESSION, input),
+    (e) => e.message === "teacher curriculum upload failed: HTTP 502",
+  );
+});
+
+test("describeUpstreamError keeps the plain error string when the body carries only that", () => {
+  assert.equal(describeUpstreamError({ error: "Teacher role required" }), "Teacher role required");
+  assert.equal(describeUpstreamError({ error: "File rejected: magic_mismatch", code: "magic_mismatch" }), "File rejected: magic_mismatch (code magic_mismatch)");
+  assert.equal(describeUpstreamError({ message: "only a message" }), "only a message");
+  assert.equal(describeUpstreamError(null), "");
+  assert.equal(describeUpstreamError("text"), "");
 });
 
 test("baseline readiness reads the canonical assessment BFF endpoint", async () => {

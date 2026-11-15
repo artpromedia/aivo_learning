@@ -804,6 +804,48 @@ const WRITE_REPLAY = {
   lessonShellComplete: "sequential-idempotent",
 } as const satisfies Record<string, ReplayClass>;
 
+/** Longest server-error field carried into a failure line. */
+export const UPSTREAM_ERROR_FIELD_MAX = 200;
+
+function boundErrorField(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const cleaned = raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(/\b(Bearer|Basic)\s+\S+/gi, "$1 [redacted]")
+    // Token-, key- or base64-shaped runs (a credential, a request body echo).
+    // Slashes and dashes stay out of the class so a file path or a uuid in
+    // the message (the part that names the cause) survives.
+    .replace(/[A-Za-z0-9+=]{40,}/g, "[redacted]")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!cleaned) return null;
+  return cleaned.length > UPSTREAM_ERROR_FIELD_MAX ? `${cleaned.slice(0, UPSTREAM_ERROR_FIELD_MAX)}…` : cleaned;
+}
+
+/**
+ * The server's own account of a failed write, for the failure line: the
+ * `error`, `message` and `code` string fields of a Fastify error body
+ * (`{ statusCode, code?, error, message }`) or of the BFF envelope
+ * (`{ status: "error", error: { code, message } }`). Each field is
+ * whitespace-collapsed, stripped of token-shaped runs and capped at
+ * UPSTREAM_ERROR_FIELD_MAX characters; non-string fields are ignored and the
+ * request body is never consulted. "" when the body carries none of them.
+ */
+export function describeUpstreamError(json: unknown): string {
+  if (!json || typeof json !== "object") return "";
+  const j = json as Record<string, unknown>;
+  const nested = j.error && typeof j.error === "object" ? (j.error as Record<string, unknown>) : null;
+  const error = boundErrorField(j.error);
+  const message = boundErrorField(j.message) ?? boundErrorField(nested?.message);
+  const code = boundErrorField(j.code) ?? boundErrorField(nested?.code);
+  const parts: string[] = [];
+  if (error) parts.push(error);
+  if (message && message !== error) parts.push(parts.length ? `: ${message}` : message);
+  if (code) parts.push(` (code ${code})`);
+  return parts.join("").trim();
+}
+
 export function buildLiveApi(
   base: string,
   env: Record<string, string | undefined>,
@@ -1378,7 +1420,9 @@ export function buildLiveApi(
         const r = await req("POST", "/api/bff/family/api/teacher/curriculum/documents", input, session, undefined, WRITE_REPLAY.familyCreateOrConsume);
         const j = r.json as { document?: { id?: unknown }; parseJobId?: unknown; error?: unknown } | null;
         if (r.status !== 201 || typeof j?.document?.id !== "string") {
-          throw new Error(`teacher curriculum upload failed: HTTP ${r.status} ${typeof j?.error === "string" ? j.error : ""}`.trim());
+          // The server's message and code name the cause (Mobile E2E run
+          // 43668927185 printed only "HTTP 500 Internal Server Error").
+          throw new Error(`teacher curriculum upload failed: HTTP ${r.status} ${describeUpstreamError(j)}`.trim());
         }
         return { documentId: j.document.id, parseJobId: typeof j.parseJobId === "string" ? j.parseJobId : null };
       },
