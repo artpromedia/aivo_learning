@@ -184,9 +184,14 @@ describe("scripts/e2e/assert-access-token-authority.mjs", () => {
     assert.deepEqual(AUTHORITY_TARGETS.map((t) => t.service), ["identity-svc", "admin-svc", "billing-svc"]);
   });
 
-  test("passes only when live is honoured and revoked + session-less are 401", () => {
+  test("passes only when live is served (2xx) and revoked + session-less are 401", () => {
     assert.deepEqual(judge({ live: 200, revoked: 401, sessionless: 401 }), []);
-    assert.deepEqual(judge({ live: 403, revoked: 401, sessionless: 401 }), []);
+    assert.deepEqual(judge({ live: 204, revoked: 401, sessionless: 401 }), []);
+    // A live bearer refused for scope, or a route that is gone, proves nothing
+    // about the authority check: the route has to serve the live bearer.
+    assert.match(judge({ live: 403, revoked: 401, sessionless: 401 }).join(), /live bearer got 403, want 2xx/);
+    assert.match(judge({ live: 404, revoked: 401, sessionless: 401 }).join(), /live bearer got 404, want 2xx/);
+    assert.match(judge({ live: 302, revoked: 401, sessionless: 401 }).join(), /live bearer got 302, want 2xx/);
     // A signature-only service answers all three alike.
     assert.equal(judge({ live: 200, revoked: 200, sessionless: 200 }).length, 2);
     assert.match(judge({ live: 200, revoked: 200, sessionless: 401 }).join(), /revoked bearer got 200/);

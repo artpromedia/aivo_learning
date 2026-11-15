@@ -47,13 +47,19 @@ export function signAccessToken(privateKeyPem, claims, nowSec = Math.floor(Date.
 }
 
 /**
- * The verdict for one service's three statuses: live must be honoured (any
- * status but 401, and not a 5xx), revoked and session-less must be 401.
+ * The verdict for one service's three statuses: live must be served (2xx),
+ * revoked and session-less must be 401.
+ *
+ * "Served" is 2xx, not merely "anything but 401": a 403 or 404 on the live
+ * bearer would mean the route refused it for scope or no longer exists, and
+ * the revoked and session-less 401s would then prove nothing about the
+ * authority check on a route that serves. All three routes answered 200 on
+ * the hosted runner (e2e.yml run 43708297835, job authority-stacks).
  */
 export function judge({ live, revoked, sessionless }) {
   const problems = [];
   if (live === 401) problems.push("live bearer refused (401)");
-  if (live >= 500 || live === 0) problems.push(`live bearer got ${live}`);
+  else if (!(live >= 200 && live < 300)) problems.push(`live bearer got ${live}, want 2xx (the route must serve the live bearer)`);
   if (revoked !== 401) problems.push(`revoked bearer got ${revoked}, want 401 (authority check not on?)`);
   if (sessionless !== 401) problems.push(`session-less platform bearer got ${sessionless}, want 401 (authority check not on?)`);
   return problems;
