@@ -566,6 +566,18 @@ test("ci.yml verify-static's typecheck and every verify-web-test shard print the
   assert.match(web.run, /free -m[\s\S]*largest process peaked at %M kB[\s\S]*free -m/);
 });
 
+// infra-integration's event-chain step boots apps/web as Playwright's default
+// webServer (`next dev --turbopack`, 6144 MB heap) on the same 7.9 GB runner;
+// it prints its peak too, and the test's failure still fails the step.
+test("ci.yml infra-integration's real-infra event chain prints its memory peak and keeps the test's exit status", () => {
+  const step = JOBS["infra-integration"].steps.find((s) => s.name === "Real-infra event-chain E2E (web + JetStream, blocking)");
+  assert.ok(step, "the real-infra event-chain step is still there");
+  assert.match(step.run, /free -m[\s\S]*largest process peaked at %M kB[\s\S]*npx playwright test tests\/realinfra[\s\S]*free -m/);
+  assert.match(step.run, /\|\| status=\$\?[\s\S]*exit "\$\{status\}"\s*$/, "the step exits with the test's status");
+  assert.doesNotMatch(step.run, /--retries|\|\| true/);
+  assert.equal(step["continue-on-error"], undefined);
+});
+
 test("verify-test and verify-build are fail-closed fan-ins over every shard, and verify still needs both", () => {
   const fanIns = { "verify-test": ["verify-web-test", "verify-test-shard"], "verify-build": ["verify-build-target"] };
   for (const [id, legs] of Object.entries(fanIns)) {

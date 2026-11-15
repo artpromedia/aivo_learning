@@ -2849,13 +2849,34 @@ jobs:
       # POSTs the baseline, and proves the completion events were PERSISTED by
       # the broker via the NATS monitoring endpoint — the same spec the
       # dispatch-only realinfra workflow runs, now blocking.
+      #
+      # Memory (7.9 GB, 2-core runner). Playwright's webServer here is
+      # e2e/playwright.config.ts's default, `next dev --turbopack` with a
+      # 6144 MB heap, beside the Redis, Postgres and NATS containers. No peak
+      # was recorded for it and no lost runner is recorded for this step, so
+      # nothing changes; the step prints memory before and after and the
+      # peak of its largest process (the dev server is Playwright's child),
+      # so the number exists before a lost runner does. Past 6,000,000 kB,
+      # run it on a production build as real-service-journeys does.
+      # docs/ci/run-ci-locally.md keeps the per-job table.
       - name: Real-infra event-chain E2E (web + JetStream, blocking)
         working-directory: e2e
         env:
           CI: "1"
           E2E_REALINFRA: "1"
           NATS_JETSTREAM: "on"
-        run: npx playwright test tests/realinfra --reporter=list
+        run: |
+          set -uo pipefail
+          free -m
+          status=0
+          if [ -x /usr/bin/time ]; then
+            /usr/bin/time -f 'real-infra event chain: %e s; its largest process peaked at %M kB' \
+              npx playwright test tests/realinfra --reporter=list || status=$?
+          else
+            npx playwright test tests/realinfra --reporter=list || status=$?
+          fi
+          free -m
+          exit "${status}"
 
       - name: Tear down NATS
         if: always()
