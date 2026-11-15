@@ -311,6 +311,12 @@ test("seam: deploy-production.yml wires verify-restore-drill into the promotion 
   assert.match(job, /RESTORE_RECEIPT_HMAC_KEY: \$\{\{ secrets\.BACKUP_DR_RECEIPT_HMAC_KEY \}\}/);
   assert.match(job, /node --test scripts\/ci\/__tests__\/restore-drill-gate\.test\.mjs/);
   assert.ok(!/continue-on-error/.test(job), "no tolerated failure");
+  // P7: audit content verification at promotion is an explicit operator
+  // switch (a repository variable, unset by default), turned on only after
+  // the P5 dry run passed on restored production data.
+  assert.match(job, /REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION: \$\{\{ vars\.AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION \}\}/);
+  assert.match(job, /if \[ "\$\{REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION:-\}" = "true" \]; then\n\s+args\+=\(--require-restore-audit-content-verification\)/);
+  assert.equal((job.match(/--require-restore-audit-content-verification/g) ?? []).length, 1, "the flag is added only inside the switch");
   // waiver: explicit input, mandatory reason, recorded — never silent
   assert.match(wf, /require_restore_drill:\n\s+description:[^\n]*\n\s+required: false\n\s+type: boolean\n\s+default: true/);
   assert.match(job, /restore_drill_waiver_reason/);

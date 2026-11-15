@@ -608,6 +608,37 @@ test("production gate: --require-restore-drill passes only with a fresh signed r
   }
 });
 
+test("P7 production gate: --require-restore-audit-content-verification is off unless given; given, only a content-verified receipt promotes", () => {
+  const f = buildFixture();
+  try {
+    const base = (path) => ["--require-restore-drill", "--restore-receipt", path, "--require-restore-signature", "--max-restore-age-hours", "48", "--restore-stanza", "aivo", "--restore-db", "aivo", "--restore-required-tables", "tenants,learners,iep_profiles,audit_events"];
+    const verified = {
+      checks: { auditChain: { mode: "hash-chain", contentVerified: true, rows: 9812311, hashedRows: 9812000, preChainUnhashedRows: 311, seqGaps: 17, firstSeq: "1", lastSeq: "9812400", failures: { total: 0, rows: 0 }, firstFailure: null, truncated: false, keySets: {}, cannotVerify: null } },
+      auditChainVerifierSha256: "7".repeat(64),
+    };
+    const preVerifier = writeReceipt(join(f.dir, "pre-verifier"), pack(referenceReceipt()));
+    const legacy = writeReceipt(join(f.dir, "legacy"), pack(referenceReceipt({ checks: { auditChain: { mode: "legacy-seq", contentVerified: false, sequenceGaps: 0 } } })));
+    const content = writeReceipt(join(f.dir, "content"), pack(referenceReceipt(verified)));
+    // Off (today's gate): every passing receipt promotes, as before.
+    for (const path of [preVerifier, legacy, content]) {
+      const v = verify(f, base(path), { RESTORE_RECEIPT_HMAC_KEY: KEY });
+      assert.equal(v.status, 0, v.stderr);
+    }
+    // On: a receipt whose audit rows were not recomputed from content is refused.
+    const flag = "--require-restore-audit-content-verification";
+    let v = verify(f, [...base(preVerifier), flag], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /restore drill: audit content verification is required but the receipt carries no checks\.auditChain/);
+    v = verify(f, [...base(legacy), flag], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 1);
+    assert.match(v.stderr, /restore drill: audit content verification is required but the receipt records audit mode "legacy-seq"/);
+    v = verify(f, [...base(content), flag], { RESTORE_RECEIPT_HMAC_KEY: KEY });
+    assert.equal(v.status, 0, v.stderr);
+  } finally {
+    rmSync(f.dir, { recursive: true, force: true });
+  }
+});
+
 // ── fetch script (kubectl shim) ──────────────────────────────────────────────
 
 const KUBECTL_SHIM = `#!/usr/bin/env bash

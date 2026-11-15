@@ -186,10 +186,17 @@ restored schema, never by configuration:
   `contentVerified` is `false`. Production is not expected to take this path.
   A gate can refuse such a receipt, and any receipt from a drill image without
   the content verifier, with
-  `verify-restore-receipt.mjs --require-audit-content-verification`. No
-  workflow passes that flag yet: switching it on makes the content-verifying
-  image mandatory for the restore evidence and is a release-owner decision,
-  to be taken after the dry run below.
+  `verify-restore-receipt.mjs --require-audit-content-verification`. P7
+  (owner-accepted default, 2026-11-15) wires it in behind two switches that
+  are OFF until the dry run below has passed on restored production data:
+  the `require_audit_content_verification` input of
+  `backup-restore-drill.yml` (default `false`, per dispatch) and, for the
+  promotion gate in `deploy-production.yml`, the repository variable
+  `AIVO_REQUIRE_RESTORE_AUDIT_CONTENT_VERIFICATION` (unset; set it to `true`
+  to make `verify-release-manifest.mjs` pass
+  `--require-restore-audit-content-verification`). Switching them on makes
+  the content-verifying image mandatory for the restore evidence; it is the
+  release owner's step, taken after that dry run.
 - **Anything else fails closed:** a table with only one of the two columns, a
   hash chain of another shape, a table in which no row carries a hash, a
   missing verifier or node runtime in the image, and a row export that fails or
