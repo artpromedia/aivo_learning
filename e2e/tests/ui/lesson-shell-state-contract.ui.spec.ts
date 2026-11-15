@@ -1,5 +1,6 @@
 import { test, expect, type Browser } from "@playwright/test";
 import { mintCookie, type Role } from "../../utils/session";
+import { waitForLessonSettled } from "../../utils/learner-shell";
 
 /**
  * Lesson-shell semantic state contract (design/e2e-state-contracts docs
@@ -120,6 +121,9 @@ test("exactly one lesson-root-* state view is mounted at a time", async ({ brows
   const page = await context.newPage();
   await page.goto(`/learner/stage/${TUTOR}`);
   await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+  // Read the state once it has settled: a state read on the preparing screen
+  // goes stale the moment prepare answers, and lesson-root-preparing with it.
+  await waitForLessonSettled(page);
 
   const roots = page.locator('[data-testid^="lesson-root-"]');
   await expect(roots).toHaveCount(1);
@@ -141,6 +145,10 @@ test("the resume offer is id-addressable and counter-free", async ({ browser, ba
   const page = await context.newPage();
   await page.goto(`/learner/stage/${TUTOR}`);
   await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+  // The root also mounts while prepare is in flight (data-state="preparing",
+  // no resume offer yet). Deciding the branch below on that screen took the
+  // "opened straight into the shell" branch and never checked the offer.
+  await waitForLessonSettled(page);
 
   const resumeOffer = page.getByTestId("lesson-resume-offer");
   if (await resumeOffer.isVisible().catch(() => false)) {

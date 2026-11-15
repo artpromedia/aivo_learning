@@ -124,3 +124,22 @@ export async function openLessonReady(
     await page.waitForTimeout(250);
   }
 }
+
+/**
+ * Waits until the lesson shell has LEFT its preparing state: the root mounts
+ * with `data-state="preparing"` before prepare answers, so a spec that reads
+ * the state (or checks for the resume offer) straight after the root appears
+ * reads the preparing screen and takes whatever branch "nothing yet" falls
+ * into. Returns the settled state, whatever it is (a gate, the resume offer's
+ * welcome variant, or an in-step state); use openLessonReady to require a
+ * ready lesson. Semantic state contract: data-state only, never copy.
+ */
+export async function waitForLessonSettled(page: Page, { timeout = 60_000 }: { timeout?: number } = {}): Promise<string> {
+  const root = page.getByTestId("lesson-shell-root");
+  await expect(root, "the lesson shell leaves its preparing state").toHaveAttribute(
+    "data-state",
+    /^(?!preparing$)[a-z-]+$/,
+    { timeout },
+  );
+  return (await root.getAttribute("data-state")) ?? "";
+}
