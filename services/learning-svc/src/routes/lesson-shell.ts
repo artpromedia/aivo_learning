@@ -248,13 +248,6 @@ import {
 } from "../services/mastery-signal-emitter.js";
 import { resolveGraphEvidenceKeying } from "../services/graph-evidence.js";
 import {
-  collectPrekProbeObservations,
-  enqueuePrekProbeObservations,
-  loadPartnerAssistedStepIds,
-  prekProbeBindingOf,
-  type PrekProbeBinding,
-} from "../services/prek-observation-probe.js";
-import {
   applyPlacementProbeResult,
   placementProbeFor,
   probeBandFromAccuracy,
@@ -515,15 +508,6 @@ export interface ShellSessionData {
       intakeId: string | null;
       objective: Record<string, unknown> | null;
     } | null;
-    /**
-     * B07: server-held PreK probe binding — present only when the lesson was
-     * composed from a PRE_K-labelled content pack; names the steps whose
-     * pack activity carries the observation-ladder rubric and the
-     * `k12w5-prek-*` skill each observes. The completion turns every bound
-     * step into one ladder observation for assessment-svc
-     * (prek-observation-probe.ts). Absent on every other session.
-     */
-    prekObservationProbes?: PrekProbeBinding | null;
   };
   [key: string]: unknown;
 }
@@ -7126,34 +7110,6 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             ...taskObservationFields(o),
           })),
         });
-
-        // B07: PreK first-lesson probe. A session composed from a PRE_K pack
-        // carries a server-held probe binding; every bound step becomes ONE
-        // observation on the four-state ladder, derived only from durable
-        // server facts (outcome result / practice class / partner input mode
-        // in the event ledger), and travels to assessment-svc's internal
-        // intake as one outbox row per observed skill on THIS transaction.
-        // Never a mastery movement: the fold above is untouched by it. A
-        // quarantined completion is saved work and proposes no evidence, and
-        // a practice_only (studio/homework) session emits no graph-skill
-        // evidence of any kind.
-        const prekBinding = prekProbeBindingOf(shellData);
-        if (prekBinding && !completionQuarantine && !evidenceKeying.practiceOnly) {
-          at("prek_observations");
-          const partnerSteps = await loadPartnerAssistedStepIds(tx, sessionId, prekBinding.probes.map((p) => p.stepId));
-          const prekObservations = collectPrekProbeObservations(prekBinding, state.outcomes, partnerSteps, now);
-          const prekEnqueue = await enqueuePrekProbeObservations(tx, {
-            tenantId: row.tenantId,
-            learnerId: row.learnerId,
-            sessionId,
-            binding: prekBinding,
-            observations: prekObservations,
-          });
-          learningRouteLog.logger.info(
-            { event: "lesson_shell.prek_probe_observations_enqueued", sessionId, contentPackId: prekBinding.contentPackId, skills: prekEnqueue.skillIds, observations: prekEnqueue.observations, enqueued: prekEnqueue.enqueued },
-            "PreK probe observations proposed to assessment-svc",
-          );
-        }
 
         // Scaffold evidence to the ladder's owner (same tx).
         if (brainNow) {

@@ -1,7 +1,9 @@
 # B07 — PreK observation evidence contract
 
 Contract version: `prek-observation/1`. Owner: assessment-svc (store, routes, derivation);
-learning-svc produces first-lesson probe observations through the internal intake only.
+tutor-svc produces first-lesson probe observations through the internal intake only
+(`services/tutor-svc/src/lib/prek-probe-observations.ts`). The learning-svc lesson-shell producer
+was removed on 2026-11-15 (O5, owner accepted the recommended default): nothing wrote its binding.
 
 This replaces the "scaffold relabel" state recorded in [README.md §5](./README.md): PreK
 evidence can now be recorded, read and consumed, on the K12-5 observation ladder
@@ -124,8 +126,9 @@ Non-success: `400` (query shape), `401`, `403` (as §2), `404 learner_not_found`
 ## 4. POST `/api/assessment/internal/prek-observations` — first-lesson probe intake
 
 Auth: `x-service-token` equal to `INTERNAL_SERVICE_TOKEN` ONLY (no JWT path; `401 service token
-required` otherwise). Producer: learning-svc's outbox drain (`deliverLearningOutboxRow`, audience
-`assessment-svc` → `ASSESSMENT_SVC_URL`; production fails closed when unset).
+required` otherwise). Producer: tutor-svc's outbox drain (§4.1). learning-svc's drain
+(`deliverLearningOutboxRow`) still routes audience `assessment-svc` → `ASSESSMENT_SVC_URL`
+(production fails closed when unset), though learning-svc no longer enqueues probe rows.
 
 Body (one row per `(lesson session, skill)`)
 ```json
@@ -143,17 +146,20 @@ another level → `409 idempotency_key_conflict`. Alignment side effect as §2.
 Non-success: `400 observations_invalid{details}`, `400` schema, `401`, `404 learner_not_found`
 (unknown learner, or `tenantId` not the learner's), `409 idempotency_key_conflict`.
 
-### 4.1 learning-svc producer rules (prek-observation-probe.ts)
-- A lesson-shell session composed from a PRE_K-labelled pack carries a server-held binding
-  `lessonShell.prekObservationProbes = { contentPackId, contentPackVersion, gradeBand: "PRE_K", probes: [{ stepId, skillId, graphId, activityId, criterionId: "observation" }] }`.
-  `prekProbeBindingFromPack(pack, stepIdByActivityId)` builds it: only activities whose rubric
-  carries the `observation` criterion (how `math-prek-fall-2026` marks its checks) and whose skill
-  belongs to one of the pack's `k12w5-prek-*` graphs; a non-PRE_K pack binds nothing.
-- On completion (stage `prek_observations`, same transaction as the claim; skipped for a quarantined
-  completion) every bound step yields ONE observation from server facts only:
+### 4.1 Producer (tutor-svc)
+The probe producer is tutor-svc's agent-outcome producer (`services/tutor-svc/src/lib/prek-probe-observations.ts`,
+tests in `services/tutor-svc/tests/prek-probe-observations.test.ts`): PRE_K packs are served through
+tutor-svc's plan resolver, not the lesson shell. It derives the ladder level from server facts only
+(partner_assisted / prompted / independent / not_observed; an incorrect attempt yields no record) and
+enqueues one outbox row per observed skill, keyed `prek-probe:<sessionId>:<skillId>`.
 
-  | server fact | level |
-  |---|---|
+learning-svc had a second, lesson-shell producer (`prek-observation-probe.ts`: a
+`lessonShell.prekObservationProbes` binding read at completion stage `prek_observations`). Its binding
+builder `prekProbeBindingFromPack` had no caller outside tests, so no session ever carried a binding
+and the producer never ran. It was removed with its tests on 2026-11-15 (O5, owner accepted the
+recommended default).
+
+---|---|
   | no `StepOutcome` for the step | `not_observed` |
   | a `response_submitted` event for the step with `inputMode: "partner"` | `partner_assisted` |
   | outcome `result: "support"` or `practice: "guided"` | `prompted` |
@@ -210,6 +216,6 @@ never depended on that gate and this contract did not relabel it.
 The gate was closed upstream, not here: the owner-approved PreK program (`claude/new-session-ftvl6b`
 `7a0775b7`, merged as `0812fdb9`) records the owner's approval as an attestation, promotes all 16 graphs
 to `status: "reviewed"` 1.0.0 and flips PRE_K to `authored` for all 14 tutors after `curriculum:coverage`
-proved each cell. Production therefore plans PRE_K packs, and both probe producers (learning-svc shell
-completion and tutor-svc agent outcomes) now run on real PreK sessions. The skill validation in this
+proved each cell. Production therefore plans PRE_K packs, and the tutor-svc probe producer (agent outcomes)
+runs on real PreK sessions (the dormant learning-svc shell producer was removed, §4.1). The skill validation in this
 contract is unchanged: `aivo.<subject>.prek.<slug>` must be a skill of a `k12w5-prek-*` graph.

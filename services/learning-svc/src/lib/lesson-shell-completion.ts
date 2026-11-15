@@ -99,7 +99,6 @@ export const COMPLETION_STAGES = [
   "web_mastery",
   "mastery_signals",
   "mastery_observations",
-  "prek_observations",
   "scaffold_command",
   "scaffold_explainability",
   "mastery_evidence",

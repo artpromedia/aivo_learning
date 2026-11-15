@@ -1400,10 +1400,6 @@
           "minCases": 7
         },
         {
-          "file": "tests/prek-observation-probe.test.ts",
-          "minCases": 6
-        },
-        {
           "file": "tests/b13-safe-error-masking.test.ts",
           "minCases": 2
         },
