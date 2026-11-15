@@ -127,14 +127,25 @@ then update the env var within Stripe's overlap window.
    node scripts/check-billing-env.mjs
    ```
 
+   Then run it again with the household discount ladder switched on, as the
+   ladder rollout will configure production (the flag is dark in production
+   until then, so the first run does not check the household coupons):
+
+   ```
+   AIVO_FEATURE_HOUSEHOLD_DISCOUNT_POLICY=true node scripts/check-billing-env.mjs
+   ```
+
+   Both runs must pass before the flag is flipped in production.
+
    It prints presence/mode/length-class only (never values) and exits non-zero
-   on any P0: missing secret key in production, test-mode key in production,
+   on any P0: missing secret key or webhook signing secret in production
+   (billing-svc refuses to boot without either), test-mode key in production,
    a publishable/secret mode mismatch, a missing per-plan monthly or annual
    price in production, or — while the household discount ladder is on — a
-   missing household coupon. Fix every P0, review every P1 (missing `whsec_`,
-   missing Focus add-on price, missing or weak `RTDN_PUSH_TOKEN`, malformed
-   ids) before cutover. `--json` is available for CI; `--selftest` checks the
-   preflight's own rules against built-in fixtures.
+   missing household coupon. Fix every P0, review every P1 (malformed
+   `whsec_`, missing Focus add-on price, missing or weak `RTDN_PUSH_TOKEN`,
+   malformed ids) before cutover. `--json` is available for CI; `--selftest`
+   checks the preflight's own rules against built-in fixtures.
 6. **Deploy / restart** so the new env is picked up.
 7. **First-live-transaction smoke test:**
    - Sign in as a parent, start an upgrade → `POST /api/billing/checkout/session`

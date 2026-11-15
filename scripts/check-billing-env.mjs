@@ -27,7 +27,12 @@
  *                          When unset in production, parseWebhook FAIL-CLOSES:
  *                          every webhook is rejected (400 WEBHOOK_REJECTED), so
  *                          paid checkouts never reconcile past "pending".
- *     [P1] missing while STRIPE_SECRET_KEY is set (webhooks silently unverifiable).
+ *                          billing-svc lists it in its boot contract
+ *                          (services/billing-svc/src/boot-env.ts), so
+ *                          production refuses to boot without it.
+ *     [P0] NODE_ENV=production and the secret is MISSING.
+ *     [P1] non-production, missing while STRIPE_SECRET_KEY is set (webhooks
+ *          silently unverifiable).
  *     [P1] present but not whsec_-prefixed.
  *
  *   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY / STRIPE_PUBLISHABLE_KEY
@@ -273,11 +278,22 @@ export function evaluateBillingEnv(env) {
       `len-class=${webhook.lengthClass}; every Stripe-Signature check will fail → 400 WEBHOOK_REJECTED`,
     );
   }
-  if (!webhook.present && secret.present) {
+  if (!webhook.present && isProduction) {
+    // P13: billing-svc lists the secret in its boot contract
+    // (services/billing-svc/src/boot-env.ts) and PRODUCTION_ENV_SPECS
+    // (src/index.ts), so production refuses to boot without it — whether or
+    // not the secret key is set.
+    add(
+      "P0",
+      "STRIPE_WEBHOOK_SECRET",
+      "missing in production — billing-svc refuses to boot (boot-env.ts); the web webhook route FAIL-CLOSES (every event rejected 400 WEBHOOK_REJECTED), so paid checkouts stay 'pending' forever",
+      "copy the endpoint's whsec_… from Stripe dashboard → Developers → Webhooks",
+    );
+  } else if (!webhook.present && secret.present) {
     add(
       "P1",
       "STRIPE_WEBHOOK_SECRET",
-      "missing while STRIPE_SECRET_KEY is set — webhooks are unverifiable. In production parseWebhook FAIL-CLOSES (every event rejected 400 WEBHOOK_REJECTED), so paid checkouts stay 'pending' forever; in non-production unsigned events are trusted (sandbox seam)",
+      "missing while STRIPE_SECRET_KEY is set (non-production) — webhooks are unverifiable: unsigned events are trusted (sandbox seam)",
       "copy the endpoint's whsec_… from Stripe dashboard → Developers → Webhooks",
     );
   }
@@ -515,6 +531,26 @@ export const SELFTEST_CASES = [
     env: without(completeProductionEnv(), "RTDN_PUSH_TOKEN"),
     p0: [],
     p1: ["RTDN_PUSH_TOKEN"],
+  },
+  {
+    name: "production missing STRIPE_WEBHOOK_SECRET is P0 (billing-svc refuses to boot)",
+    env: without(completeProductionEnv(), "STRIPE_WEBHOOK_SECRET"),
+    p0: ["STRIPE_WEBHOOK_SECRET"],
+    p1: [],
+  },
+  {
+    name: "production missing both Stripe secrets rates the webhook secret P0 too",
+    env: without(completeProductionEnv(), "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"),
+    p0: ["STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET"],
+  },
+  {
+    name: "non-production missing STRIPE_WEBHOOK_SECRET with a key set stays P1",
+    env: {
+      NODE_ENV: "development",
+      STRIPE_SECRET_KEY: ["sk", "test", "selftestSELFTESTselftest0001"].join("_"),
+    },
+    p0: [],
+    p1: ["STRIPE_WEBHOOK_SECRET"],
   },
   {
     name: "production without the Focus add-on price is P1, not P0",
