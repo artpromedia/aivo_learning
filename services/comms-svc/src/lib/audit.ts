@@ -17,6 +17,9 @@ export type CommsAuditEventType =
   | "NOTIFICATION_FAILED"
   | "NOTIFICATION_SKIPPED"
   | "NOTIFICATION_PREFERENCE_UPDATED"
+  // X27: a PLATFORM_ADMIN read another user's notification preferences or
+  // inbox under a stated x-support-reason (TUTOR_SUPPORT_ACCESS_READ's peer).
+  | "COMMS_SUPPORT_ACCESS_READ"
   | "PARENT_DIGEST_DISPATCHED"
   | "MESSAGE_THREAD_CREATED"
   | "MESSAGE_SENT"

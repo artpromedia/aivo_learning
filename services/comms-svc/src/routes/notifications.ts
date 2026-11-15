@@ -19,7 +19,7 @@ import { withUnsubscribeLink } from "../lib/unsubscribe.js";
 import { createLogger } from "@aivo/observability";
 import { enforceRateLimitResilient } from "@aivo/rate-limit";
 import { emitCommsAudit } from "../lib/audit.js";
-import { auditTenantOfUser, resolveUserScope } from "../lib/user-scope.js";
+import { auditTenantOfUser, isParentInAdminTenant, resolveUserScope } from "../lib/user-scope.js";
 import { hashAddress } from "../lib/address-hash.js";
 import { insertParentInAppNotificationOnce } from "../lib/in-app-notifications.js";
 import { resolveNotificationDestination } from "../lib/notification-destination.js";
@@ -123,17 +123,93 @@ async function requireAdmin(req: any, reply: any) {
  * other caller gets the route's existing 403. An unknown user is answered
  * exactly like one in another tenant, so the route never tells a district
  * admin whether an id outside their tenant exists.
+ *
+ * Owner accepted the recommended defaults on 2026-11-15:
+ *
+ *   - O27: a same-tenant DISTRICT_ADMIN is refused (the same 403) a
+ *     parent's preferences (read or change) and a parent's inbox; a
+ *     parent's inbox problem goes to platform support under X27. A district
+ *     admin's access to a non-parent user of their own tenant is unchanged.
+ *   - X27: a PLATFORM_ADMIN reading ANOTHER user's preferences or inbox
+ *     must state an audited need-to-know reason in `x-support-reason` (the
+ *     header tutor-svc, iep-svc and recommendation-svc read). Without one:
+ *     403 `admin_requires_reason`. With one: a COMMS_SUPPORT_ACCESS_READ
+ *     audit row is appended BEFORE anything is served; if that write fails
+ *     the read is refused (503 `support_access_audit_failed`), so no
+ *     support read goes unrecorded. A PLATFORM_ADMIN's preference change is
+ *     not a read and keeps its NOTIFICATION_PREFERENCE_UPDATED row naming
+ *     the admin. SUPPORT and every other role stay refused, as before.
  */
 async function requireSelfOrScopedAdmin(
   db: any,
+  request: any,
   caller: any,
   userId: unknown,
   reply: any,
   deniedError: string,
+  access: { op: "read" | "write"; resource: "notification_preferences" | "in_app_inbox" },
 ): Promise<boolean> {
-  if ((await resolveUserScope(db, caller, userId, { allowSelf: true })) === "allowed") return true;
-  reply.status(403).send({ error: deniedError });
-  return false;
+  if ((await resolveUserScope(db, caller, userId, { allowSelf: true })) !== "allowed") {
+    reply.status(403).send({ error: deniedError });
+    return false;
+  }
+  const self = typeof caller?.sub === "string" && caller.sub.length > 0 && caller.sub === userId;
+  if (self) return true;
+  if (caller?.role === "DISTRICT_ADMIN") {
+    if (await isParentInAdminTenant(db, caller, userId)) {
+      reply.status(403).send({ error: deniedError });
+      return false;
+    }
+    return true;
+  }
+  if (caller?.role === "PLATFORM_ADMIN" && access.op === "read") {
+    const supportReason = supportReasonFrom(request);
+    if (!supportReason) {
+      reply.status(403).send({ error: deniedError, code: "admin_requires_reason" });
+      return false;
+    }
+    const written = await emitCommsAudit({
+      db,
+      request,
+      eventType: "COMMS_SUPPORT_ACCESS_READ",
+      // X28: filed under the affected user's tenant, read from `users`.
+      tenantId: await auditTenantOfUser(db, userId, caller),
+      userId: userId as string,
+      details: {
+        resource: access.resource,
+        route: request.routeOptions?.url ?? null,
+        supportReason,
+        actorId: caller.sub ?? null,
+        actorRole: caller.role,
+      },
+    });
+    if (!written) {
+      reply.status(503).send({ error: "support_access_audit_failed", code: "support_access_audit_failed" });
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * The audited need-to-know reason a support read states (`x-support-reason`,
+ * the platform-wide drilldown convention; tutor-svc lib/scope.ts). The
+ * console sends it percent-encoded UTF-8 (apps/platform-admin
+ * encodeSupportReason); it is decoded here, trimmed and capped at 500
+ * characters. Blank or absent is no reason.
+ */
+function supportReasonFrom(request: any): string | undefined {
+  const header = request?.headers?.["x-support-reason"];
+  const raw = Array.isArray(header) ? header[0] : header;
+  if (typeof raw !== "string") return undefined;
+  let value = raw;
+  try {
+    value = decodeURIComponent(raw);
+  } catch {
+    /* not percent-encoded: keep it as sent */
+  }
+  const trimmed = value.trim().slice(0, 500);
+  return trimmed.length > 0 ? trimmed : undefined;
 }
 
 type RelayCaller =
@@ -698,7 +774,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { userId } = request.params as any;
       const user = (request as any).user;
-      if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Access denied"))) return reply;
+      if (!(await requireSelfOrScopedAdmin(db, request, user, userId, reply, "Access denied", { op: "read", resource: "notification_preferences" }))) return reply;
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const [row] = await db
@@ -733,7 +809,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const { userId } = request.params as any;
       const user = (request as any).user;
-      if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Access denied"))) return reply;
+      if (!(await requireSelfOrScopedAdmin(db, request, user, userId, reply, "Access denied", { op: "write", resource: "notification_preferences" }))) return reply;
       const prefs = (request.body as any) ?? {};
       if (!validNotificationPreferences(prefs)) return reply.code(400).send({ error: "Invalid notification preferences", code: "notification_preferences_invalid" });
       // X28: an admin's change is filed under the affected user's tenant
@@ -1383,7 +1459,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
     async (request, reply) => {
       const user = (request as any).user;
       const { userId } = request.params as { userId: string };
-      if (!(await requireSelfOrScopedAdmin(db, user, userId, reply, "Forbidden"))) return reply;
+      if (!(await requireSelfOrScopedAdmin(db, request, user, userId, reply, "Forbidden", { op: "read", resource: "in_app_inbox" }))) return reply;
       const { parentInAppNotifications } = await import("@aivo/db");
       const { desc, eq } = await import("drizzle-orm");
       const rows = await db
