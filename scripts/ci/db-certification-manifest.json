@@ -2026,6 +2026,10 @@
           "minCases": 8
         },
         {
+          "file": "test/accessibility-preferences-web-learner-db.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "test/k-facilitator-observations.test.ts",
           "minCases": 5
         },
