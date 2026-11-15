@@ -16,6 +16,8 @@ import {
   districtLearnerFilter,
   authorizeLearnerRead,
   CAREGIVER_ASSIGNMENTS_READ,
+  isTenantContextId,
+  withTenantContext,
 } from "@aivo/db";
 import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
@@ -619,10 +621,23 @@ async function verifyLearnerOwnership(
   // a PIN session 403'd on its own homework list).
   if (typeof authUser.learnerId === "string" && authUser.learnerId === learnerId) return true;
 
-  const [learner] = await db
-    .select({ parentId: learners.parentId, tenantId: learners.tenantId, userId: learners.userId })
-    .from(learners)
-    .where(eq(learners.id, learnerId));
+  const learnerLookup = (q: any) =>
+    q
+      .select({ parentId: learners.parentId, tenantId: learners.tenantId, userId: learners.userId })
+      .from(learners)
+      .where(eq(learners.id, learnerId));
+  // X29: a DISTRICT_ADMIN's lookup runs inside the admin's own tenant context
+  // (learners has row-level security, 0106; under app_runtime a lookup with
+  // no context reads nothing). Another tenant's learner is invisible there,
+  // which the fence below already refuses. A tenant claim that is not a
+  // tenant id matches nobody and never reaches the database.
+  let learner: { parentId: string | null; tenantId: string | null; userId: string | null } | undefined;
+  if (authUser.role === "DISTRICT_ADMIN") {
+    if (!isTenantContextId(authUser.tenantId)) return false;
+    [learner] = await withTenantContext(db, authUser.tenantId, (tx: any) => learnerLookup(tx));
+  } else {
+    [learner] = await learnerLookup(db);
+  }
 
   if (!learner) return false;
 
@@ -3256,39 +3271,48 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
           return reply.code(403).send({ error: "Access denied" });
         }
         if (authUser.role === "DISTRICT_ADMIN") {
-          if (typeof authUser.tenantId !== "string" || authUser.tenantId.length === 0) {
+          // X29: a tenant claim that is not a tenant id matches nobody; the
+          // parent lookup runs inside the admin's tenant context (users has
+          // row-level security, 0106).
+          if (!isTenantContextId(authUser.tenantId)) {
             return reply.code(403).send({ error: "Access denied" });
           }
-          const [parent] = await db
-            .select({ tenantId: users.tenantId })
-            .from(users)
-            .where(eq(users.id, parentId))
-            .limit(1);
-          if (!parent || parent.tenantId !== authUser.tenantId) {
+          const adminTenantId = authUser.tenantId;
+          const [parent]: Array<{ tenantId: string | null }> = await withTenantContext(db, adminTenantId, (tx: any) =>
+            tx.select({ tenantId: users.tenantId }).from(users).where(eq(users.id, parentId)).limit(1),
+          );
+          if (!parent || parent.tenantId !== adminTenantId) {
             return reply.code(403).send({ error: "Access denied" });
           }
-          districtTenantId = authUser.tenantId;
+          districtTenantId = adminTenantId;
         }
       }
 
+      const childQuery = (q: any) =>
+        q
+          .select({
+            id: learners.id,
+            displayName: learners.name,
+            tenantId: learners.tenantId,
+            districtReleasedAt: learners.districtReleasedAt,
+          })
+          .from(learners)
+          .where(
+            districtTenantId
+              ? and(eq(learners.parentId, parentId), districtLearnerFilter(districtTenantId))
+              : eq(learners.parentId, parentId),
+          );
+      // X29: a district admin's child read runs in the district's tenant
+      // context, like the parent lookup above.
+      const scopedTenantId = districtTenantId;
       const childLearners: Array<{
         id: string;
         displayName: string | null;
         tenantId: string | null;
         districtReleasedAt: Date | string | null;
-      }> = await db
-        .select({
-          id: learners.id,
-          displayName: learners.name,
-          tenantId: learners.tenantId,
-          districtReleasedAt: learners.districtReleasedAt,
-        })
-        .from(learners)
-        .where(
-          districtTenantId
-            ? and(eq(learners.parentId, parentId), districtLearnerFilter(districtTenantId))
-            : eq(learners.parentId, parentId),
-        );
+      }> = scopedTenantId
+        ? await withTenantContext(db, scopedTenantId, (tx: any) => childQuery(tx))
+        : await childQuery(db);
 
       if (!isSelf) {
         // Defence in depth behind the scoped query above: a district admin
