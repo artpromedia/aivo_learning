@@ -525,13 +525,19 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
 
       if (caller.kind === "district_admin") {
         const wanted = [...new Set(emails.map((e: any) => String(e.to).trim().toLowerCase()))];
-        const { users } = await import("@aivo/db");
+        const { users, isTenantContextId, withTenantContext } = await import("@aivo/db");
         const { and, eq, inArray, sql } = await import("drizzle-orm");
-        const found = caller.tenantId
-          ? await db
-              .select({ email: users.email })
-              .from(users)
-              .where(and(eq(users.tenantId, caller.tenantId), inArray(sql`lower(${users.email})`, wanted)))
+        // X29: the recipient lookup runs in the admin's tenant context, so it
+        // resolves under app_runtime (users has RLS); a tenantless admin (or a
+        // tenant claim that is not a tenant id) matches nobody.
+        const tenantId = caller.tenantId;
+        const found: Array<{ email: string }> = isTenantContextId(tenantId)
+          ? await withTenantContext(db, tenantId, (tx: any) =>
+              tx
+                .select({ email: users.email })
+                .from(users)
+                .where(and(eq(users.tenantId, tenantId), inArray(sql`lower(${users.email})`, wanted))),
+            )
           : [];
         const inTenant = new Set(found.map((u: { email: string }) => u.email.toLowerCase()));
         if (wanted.some((addr) => !inTenant.has(addr))) {
@@ -611,7 +617,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       }
       // X28: the audit row belongs to the affected user's tenant (read from
       // users, before anything is sent), not the tenant in the caller's token.
-      const auditTenantId = await auditTenantOfUser(db, userId);
+      const auditTenantId = await auditTenantOfUser(db, userId, caller);
 
       // Resolve the user's registered devices, fan out via the push-router,
       // and prune any tokens the provider reports as invalid. Previously this
@@ -733,7 +739,7 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       // X28: an admin's change is filed under the affected user's tenant
       // (read before the write), not the tenant in the admin's token. The
       // user's own change stays under their token's tenant.
-      const auditTenantId = user?.sub === userId ? (user?.tenantId ?? null) : await auditTenantOfUser(db, userId);
+      const auditTenantId = user?.sub === userId ? (user?.tenantId ?? null) : await auditTenantOfUser(db, userId, user);
       const { parentNotificationPreferences } = await import("@aivo/db");
       const { eq } = await import("drizzle-orm");
       const existing = await db

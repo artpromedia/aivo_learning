@@ -91,6 +91,9 @@ const fakeDb: any = {
   async transaction(run: (tx: any) => Promise<unknown>) {
     return run({
       execute: async () => ({ rows: [] }),
+      // X29: a district admin's `users` lookup runs inside withTenantContext's
+      // transaction; it reads the same fake rows.
+      select: (...args: unknown[]) => fakeDb.select(...args),
       insert: () => ({
         values: (row: Record<string, any>) => ({
           returning: async () => {
