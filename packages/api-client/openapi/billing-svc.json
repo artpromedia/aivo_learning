@@ -4869,6 +4869,12 @@
     },
     "/api/billing/admin/tenants/{tenantId}/subscriptions/{subscriptionId}/recovery": {
       "get": {
+        "operationId": "adminSubscriptionRecovery",
+        "summary": "Platform admin: read a subscription's recovery state and version",
+        "tags": [
+          "Billing",
+          "Plans"
+        ],
         "parameters": [
           {
             "schema": {
@@ -4889,13 +4895,125 @@
         ],
         "responses": {
           "200": {
-            "description": "Default Response"
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_id"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden",
+                        "FORBIDDEN_ROLE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "subscription_not_found"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
     },
     "/api/billing/admin/tenants/{tenantId}/subscriptions/{subscriptionId}/revoke": {
       "post": {
+        "operationId": "adminSubscriptionRevoke",
+        "summary": "Platform admin: revoke a subscription's plan access (no refund)",
+        "tags": [
+          "Billing",
+          "Plans"
+        ],
         "parameters": [
           {
             "schema": {
@@ -4916,7 +5034,188 @@
         ],
         "responses": {
           "200": {
-            "description": "Default Response"
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "invalid_recovery_request"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "forbidden",
+                        "FORBIDDEN_ROLE"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "subscription_not_found"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "idempotency_conflict",
+                        "subscription_version_conflict",
+                        "store_managed_subscription",
+                        "ambiguous_provider_scope"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Default Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error",
+                    "code"
+                  ],
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "recovery_unconfirmed",
+                        "provider_cancellation_pending"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -5022,12 +5321,21 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "missing_fields",
+                        "invalid_duration",
+                        "invalid_seat_limit"
+                      ]
                     }
                   }
                 }
@@ -5060,12 +5368,20 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "platform_admin_required",
+                        "FORBIDDEN_ROLE"
+                      ]
                     }
                   }
                 }
@@ -5079,12 +5395,19 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "tenant_not_found"
+                      ]
                     }
                   }
                 }
@@ -5098,12 +5421,19 @@
                 "schema": {
                   "type": "object",
                   "required": [
-                    "error"
+                    "error",
+                    "code"
                   ],
                   "additionalProperties": true,
                   "properties": {
                     "error": {
                       "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "provisioning_failed"
+                      ]
                     }
                   }
                 }
