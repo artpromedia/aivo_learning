@@ -128,6 +128,10 @@ export function Onboarding({
   // read, which is why it is a promise and not a flag.
   const pendingLearnerCreateRestored = React.useRef<Promise<void> | null>(null);
   React.useEffect(() => {
+    // Entered for a learner who already exists (an invite, or a consent
+    // start): this flow never shows the add-learner station, so there is no
+    // save to retry and the device store is not read.
+    if (initialLearnerId) return;
     pendingLearnerCreateRestored.current = loadPendingLearnerCreate(secureKeyValueStore, userId).then((raw) => {
       if (!pendingLearnerCreateRef.current) pendingLearnerCreateRef.current = parsePendingLearnerCreate(raw);
     });
