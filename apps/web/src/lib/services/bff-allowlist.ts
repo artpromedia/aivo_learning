@@ -885,6 +885,10 @@ export const HARNESS_ROUTES: Record<ServiceKey, BffRoute[]> = {
     // scripts/ops/staging-fixture-controller.mts (fixture-team cleanup as the parent)
     { method: "GET", pattern: "/api/learners/:param/team/members" },
     { method: "DELETE", pattern: "/api/learners/:param/team/members/:param" },
+    // D13: fixture re-arm removes the fixture teacher's older never-published
+    // curriculum documents (family-svc refuses a document with a published
+    // version, or anyone but the uploading teacher).
+    { method: "DELETE", pattern: "/api/teacher/curriculum/documents/:param" },
   ],
   tutor: [{ method: "GET", pattern: "/health" }],
   learning: [

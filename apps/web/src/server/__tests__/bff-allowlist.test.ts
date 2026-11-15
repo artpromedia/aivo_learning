@@ -194,6 +194,14 @@ describe("BFF proxy — hard denials 404 without an upstream request", () => {
     expect(allowlist.isAllowed("learning", "GET", ["api", "learning", "progress", "internal"])).toBe(false);
     expect(allowlist.isAllowed("learning", "GET", ["api", "learning", "progress", "__test__"])).toBe(false);
   });
+
+  it("D13: the fixture harness may DELETE one curriculum document, nothing wider", () => {
+    const doc = ["api", "teacher", "curriculum", "documents"];
+    expect(allowlist.isAllowed("family", "DELETE", [...doc, LEARNER])).toBe(true);
+    expect(allowlist.isAllowed("family", "DELETE", doc)).toBe(false);
+    expect(allowlist.isAllowed("family", "DELETE", [...doc, LEARNER, "download"])).toBe(false);
+    expect(allowlist.isAllowed("family", "DELETE", [...doc, "internal"])).toBe(false);
+  });
 });
 
 describe("BFF proxy — allowlisted calls are unchanged", () => {
