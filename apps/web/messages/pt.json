@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "Adicionar um aluno",
       "addLearner": "Adicionar outro aluno",
-      "ageGrade": "{age} anos · {grade}ª série",
       "continue": "Continuar",
       "downloadPdf": "Baixar PDF",
       "emptyBody": "Adicione seu primeiro aluno e a Aivo criará o Cérebro Virtual personalizado dele.",
@@ -6232,6 +6231,7 @@
         "sessions": "{done} de {total} sessões"
       },
       "meta": "{age} anos · {grade}º ano · sequência de {streak} dias · foco em Leitura e Matemática",
+      "metaNamedGrade": "{age} anos · {grade} · sequência de {streak} dias · foco em Leitura e Matemática",
       "notFound": "Não encontramos esse aluno.",
       "openLearning": "Abrir aprendizagem →",
       "overview": {

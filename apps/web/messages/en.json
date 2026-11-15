@@ -2248,7 +2248,6 @@
       "openLearning": "Open learning for {learner}",
       "addLearner": "Add another learner",
       "streak": "{count}-day learning streak",
-      "ageGrade": "Age {age} · Grade {grade}",
       "thisWeek": "This week",
       "glance": "Today at a glance",
       "metrics": {
@@ -2689,6 +2688,7 @@
       "back": "Back to dashboard",
       "activeLearning": "Active learning",
       "meta": "Age {age} · Grade {grade} · {streak}-day streak · Reading & Math focus",
+      "metaNamedGrade": "Age {age} · {grade} · {streak}-day streak · Reading & Math focus",
       "openLearning": "Open learning →",
       "editProfile": "Edit profile",
       "edit": {

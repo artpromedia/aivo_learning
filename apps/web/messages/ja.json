@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "学習者を追加",
       "addLearner": "別の学習者を追加",
-      "ageGrade": "{age}歳 · {grade}年生",
       "continue": "続ける",
       "downloadPdf": "PDFをダウンロード",
       "emptyBody": "最初の学習者を追加すると、Aivoがその子専用のバーチャル・ブレインを構築します。",
@@ -6232,6 +6231,7 @@
         "sessions": "{total}セッション中{done}セッション"
       },
       "meta": "{age}歳 · {grade}年 · {streak}日連続 · 読解と算数を重点",
+      "metaNamedGrade": "{age}歳 · {grade} · {streak}日連続 · 読解と算数を重点",
       "notFound": "その学習者が見つかりませんでした。",
       "openLearning": "学習を開く →",
       "overview": {

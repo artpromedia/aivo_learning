@@ -53,9 +53,9 @@ describe("learners list", () => {
     roster = [KNOWN, UNAVAILABLE, NO_AGE];
     view = await renderWithIntl(<LearnersView />);
     const text = view.container.textContent ?? "";
-    expect(text).toContain("Age 9 · 3-5");
+    expect(text).toContain("Age 9 · Grades 3–5");
     expect(text).toContain("Age and grade not available right now");
-    expect(text).toContain("Age not provided · Grade K-2");
+    expect(text).toContain("Age not provided · Grades K–2");
     expect(text).not.toMatch(/Age 0\b/);
     expect(view.intlErrors).toEqual([]);
   });
@@ -80,10 +80,55 @@ describe("learner switcher", () => {
     const trigger = view.container.querySelector('button[aria-haspopup="listbox"]') as HTMLButtonElement;
     await act(async () => trigger.click());
     const options = view.container.querySelector('[role="listbox"]')?.textContent ?? "";
-    expect(options).toContain("Age 9 · Grade 3-5");
+    expect(options).toContain("Age 9 · Grades 3–5");
     expect(options).toContain("Age and grade not available right now");
-    expect(options).toContain("Age not provided · Grade K-2");
+    expect(options).toContain("Age not provided · Grades K–2");
     expect(view.container.textContent).not.toMatch(/Age 0\b/);
     expect(view.intlErrors).toEqual([]);
+  });
+});
+
+/**
+ * The roster cards and the switcher word the stored grade band through the
+ * shared grade vocabulary (lib/family/learner-placement-text, grade-label.ts),
+ * so a band such as "3-5" or a legacy "PRE_K" never prints as a code.
+ */
+describe("roster grade wording", () => {
+  type Meta = { grade: { range: string; preK: string; kindergarten: string } };
+  const metaOf = (messages: unknown) =>
+    (messages as { mobile: { components: { learnerMeta: Meta } } }).mobile.components.learnerMeta;
+  const BANDS = [
+    learner({ id: "l-35", gradeBand: "3-5" }),
+    learner({ id: "l-prek", firstName: "Ana", gradeBand: "PRE_K", age: 4 }),
+    learner({ id: "l-k", firstName: "Kai", gradeBand: "K", age: 5 }),
+  ];
+
+  it.each(WEB_LOCALES)("prints the worded band in %s on the learners list", async (locale) => {
+    roster = BANDS;
+    const messages = await messagesFor(locale);
+    view = await renderWithIntl(<LearnersView />, { locale, messages });
+    expect(view.intlErrors).toEqual([]);
+    const meta = metaOf(messages);
+    const text = view.container.textContent ?? "";
+    expect(text).toContain(meta.grade.range.replace("{from}", "3").replace("{to}", "5"));
+    expect(text).toContain(meta.grade.preK);
+    expect(text).toContain(meta.grade.kindergarten);
+    expect(text).not.toContain("3-5");
+    expect(text).not.toContain("PRE_K");
+  });
+
+  it.each(WEB_LOCALES)("prints the worded band in %s in the learner switcher", async (locale) => {
+    roster = BANDS;
+    const messages = await messagesFor(locale);
+    view = await renderWithIntl(<ParentLearnerSwitcher />, { locale, messages });
+    const trigger = view.container.querySelector('button[aria-haspopup="listbox"]') as HTMLButtonElement;
+    await act(async () => trigger.click());
+    expect(view.intlErrors).toEqual([]);
+    const meta = metaOf(messages);
+    const options = view.container.querySelector('[role="listbox"]')?.textContent ?? "";
+    expect(options).toContain(meta.grade.range.replace("{from}", "3").replace("{to}", "5"));
+    expect(options).toContain(meta.grade.preK);
+    expect(options).not.toContain("3-5");
+    expect(options).not.toContain("PRE_K");
   });
 });

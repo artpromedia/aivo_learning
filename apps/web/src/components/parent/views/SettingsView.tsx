@@ -28,7 +28,7 @@ import * as api from "@/lib/api";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { unknownPlacementText } from "@/lib/family/learner-placement-text";
+import { learnerGradeText, unknownPlacementText } from "@/lib/family/learner-placement-text";
 import { formatDate } from "@/lib/time";
 import { downloadPdf, downloadCsv, downloadJson } from "@/lib/download";
 import { useToast } from "@/components/primitives/Toast";
@@ -280,7 +280,7 @@ function FamilyOverviewCard() {
               <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach.png"} alt="" className="size-10 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-extrabold text-ink">{l.firstName} {l.lastName}</div>
-                <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: l.gradeBand })}</div>
+                <div className="text-xs text-muted">{unknownPlacementText(tMeta, l) ?? tl("ageGrade", { age: l.age, grade: learnerGradeText(tMeta, l) ?? "" })}</div>
               </div>
               <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", active ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong")}>
                 {active ? t("active") : t("inactive")}

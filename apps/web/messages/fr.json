@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "Ajouter un apprenant",
       "addLearner": "Ajouter un autre apprenant",
-      "ageGrade": "{age} ans · Niveau {grade}",
       "continue": "Continuer",
       "downloadPdf": "Télécharger le PDF",
       "emptyBody": "Ajoutez votre premier apprenant et Aivo construira son clone cérébral personnalisé.",
@@ -6232,6 +6231,7 @@
         "sessions": "{done} sur {total} séances"
       },
       "meta": "{age} ans · Niveau {grade} · Série de {streak} jours · Axe lecture et maths",
+      "metaNamedGrade": "{age} ans · {grade} · Série de {streak} jours · Axe lecture et maths",
       "notFound": "Nous n’avons pas trouvé cet apprenant.",
       "openLearning": "Ouvrir l’apprentissage →",
       "overview": {

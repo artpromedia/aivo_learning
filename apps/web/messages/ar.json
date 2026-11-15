@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "إضافة متعلّم",
       "addLearner": "إضافة متعلّم آخر",
-      "ageGrade": "العمر {age} · الصف {grade}",
       "continue": "متابعة",
       "downloadPdf": "تنزيل PDF",
       "emptyBody": "أضِف أول متعلّم لك وسيبني Aivo نسخة دماغه المخصصة.",
@@ -6232,6 +6231,7 @@
         "sessions": "{done} من {total} جلسة"
       },
       "meta": "العمر {age} · الصف {grade} · سلسلة {streak} يوم · التركيز على القراءة والرياضيات",
+      "metaNamedGrade": "العمر {age} · {grade} · سلسلة {streak} يوم · التركيز على القراءة والرياضيات",
       "notFound": "تعذّر علينا العثور على هذا المتعلّم.",
       "openLearning": "فتح التعلّم ←",
       "overview": {

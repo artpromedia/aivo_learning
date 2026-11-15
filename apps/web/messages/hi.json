@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "एक शिक्षार्थी जोड़ें",
       "addLearner": "एक और शिक्षार्थी जोड़ें",
-      "ageGrade": "उम्र {age} · ग्रेड {grade}",
       "continue": "जारी रखें",
       "downloadPdf": "PDF डाउनलोड करें",
       "emptyBody": "अपना पहला शिक्षार्थी जोड़ें और Aivo उनका वैयक्तिकृत वर्चुअल ब्रेन बनाएगा।",
@@ -6232,6 +6231,7 @@
         "sessions": "{total} में से {done} सत्र"
       },
       "meta": "आयु {age} · कक्षा {grade} · {streak}-दिन की लगातार सक्रियता · पठन और गणित पर फोकस",
+      "metaNamedGrade": "आयु {age} · {grade} · {streak}-दिन की लगातार सक्रियता · पठन और गणित पर फोकस",
       "notFound": "हमें वह शिक्षार्थी नहीं मिल सका।",
       "openLearning": "लर्निंग खोलें →",
       "overview": {

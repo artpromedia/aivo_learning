@@ -128,7 +128,8 @@ describe("learner profile header after a child-settings save", () => {
     process.env.IDENTITY_SVC_URL = IDENTITY;
     const calls = stubIdentity(null);
     const { meta, name } = await header();
-    expect(meta).toContain("Age 7 · Grade K-2 · ");
+    // The saved grade (C6 c), not its band ("Grades K–2").
+    expect(meta).toContain("Age 7 · Grade 2 · ");
     expect(name).toBe("Maya Okoro");
     expect(calls).toEqual([`${IDENTITY}/api/users/learners`]);
   });
@@ -146,8 +147,9 @@ describe("learner profile header after a child-settings save", () => {
       ageYears: 9,
     });
     const { meta, name } = await header();
-    // Old code: "Age 7 · Grade K-2" until a roster read refreshed the row.
-    expect(meta).toContain("Age 9 · Grade 3-5 · ");
+    // Old code: "Age 7 · Grade K-2" until a roster read refreshed the row,
+    // then the band "Grade 3-5" rather than the saved grade.
+    expect(meta).toContain("Age 9 · Grade 4 · ");
     expect(meta).not.toContain("Grade Grade");
     expect(name).toBe("Maya Okoro Diaz");
     expect(calls).toEqual([`${IDENTITY}/api/users/learners`]);
@@ -159,7 +161,8 @@ describe("learner profile header after a child-settings save", () => {
     process.env.IDENTITY_SVC_URL = IDENTITY;
     stubIdentity({ id: LEARNER, tenantId: T, parentId: "c6-someone-else", name: "Other Name", gradeLevel: "Grade 8" });
     const { meta, name } = await header();
-    expect(meta).toContain("Age 9 · Grade 3-5 · ");
+    expect(meta).toContain("Age 9 · Grade 4 · ");
+    expect(meta).not.toContain("Grade 8");
     expect(name).toBe("Maya Okoro Diaz");
   });
 });

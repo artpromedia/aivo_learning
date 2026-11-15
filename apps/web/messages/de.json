@@ -5736,7 +5736,6 @@
       "openLearning": "Lernen für {learner} öffnen",
       "addLearner": "Weitere:n Lernende:n hinzufügen",
       "streak": "{count}-Tage-Lernserie",
-      "ageGrade": "Alter {age} · Klasse {grade}",
       "thisWeek": "Diese Woche",
       "glance": "Heute auf einen Blick",
       "metrics": {
@@ -6232,6 +6231,7 @@
         "sessions": "{done} von {total} Sitzungen"
       },
       "meta": "{age} Jahre · Klasse {grade} · {streak}-Tage-Serie · Schwerpunkt Lesen & Mathe",
+      "metaNamedGrade": "{age} Jahre · {grade} · {streak}-Tage-Serie · Schwerpunkt Lesen & Mathe",
       "notFound": "Wir konnten dieses Kind nicht finden.",
       "openLearning": "Lernen öffnen →",
       "overview": {

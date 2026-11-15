@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "Añadir un estudiante",
       "addLearner": "Añadir otro estudiante",
-      "ageGrade": "{age} años · Grado {grade}",
       "continue": "Continuar",
       "downloadPdf": "Descargar PDF",
       "emptyBody": "Añade a tu primer estudiante y Aivo creará su Clon Cerebral personalizado.",
@@ -6232,6 +6231,7 @@
         "sessions": "{done} de {total} sesiones"
       },
       "meta": "{age} años · {grade}.º grado · racha de {streak} días · enfoque en Lectura y Matemáticas",
+      "metaNamedGrade": "{age} años · {grade} · racha de {streak} días · enfoque en Lectura y Matemáticas",
       "notFound": "No pudimos encontrar a ese estudiante.",
       "openLearning": "Abrir aprendizaje →",
       "overview": {

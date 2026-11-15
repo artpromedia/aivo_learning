@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "학습자 추가",
       "addLearner": "다른 학습자 추가",
-      "ageGrade": "{age}세 · {grade}학년",
       "continue": "계속",
       "downloadPdf": "PDF 다운로드",
       "emptyBody": "첫 번째 학습자를 추가하면 Aivo가 맞춤형 가상 두뇌를 구축합니다.",
@@ -6232,6 +6231,7 @@
         "sessions": "{total}개 중 {done}개 세션"
       },
       "meta": "나이 {age}세 · {grade}학년 · {streak}일 연속 · 읽기 및 수학 중점",
+      "metaNamedGrade": "나이 {age}세 · {grade} · {streak}일 연속 · 읽기 및 수학 중점",
       "notFound": "해당 학습자를 찾을 수 없습니다.",
       "openLearning": "학습 열기 →",
       "overview": {

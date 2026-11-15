@@ -5772,7 +5772,6 @@
     "home": {
       "addFirstLearner": "添加学习者",
       "addLearner": "添加另一位学习者",
-      "ageGrade": "{age} 岁 · {grade} 年级",
       "continue": "继续",
       "downloadPdf": "下载 PDF",
       "emptyBody": "添加你的第一位学习者，Aivo 将为其构建个性化的虚拟大脑。",
@@ -6232,6 +6231,7 @@
         "sessions": "{total} 节中已完成 {done} 节"
       },
       "meta": "{age} 岁 · {grade} 年级 · 连续 {streak} 天 · 重点：阅读与数学",
+      "metaNamedGrade": "{age} 岁 · {grade} · 连续 {streak} 天 · 重点：阅读与数学",
       "notFound": "我们找不到该学习者。",
       "openLearning": "打开学习 →",
       "overview": {
